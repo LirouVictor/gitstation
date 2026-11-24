@@ -1,0 +1,50 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Validar a versão
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -notmatch '^v\d+\.\d+\.\d+$') {
+            throw 'Use uma tag vMAJOR.MINOR.PATCH, por exemplo v0.1.0.'
+          }
+          "GITSTATION_RELEASE_VERSION=$($env:GITHUB_REF_NAME.Substring(1))" >> $env:GITHUB_ENV
+      - name: Testar
+        run: dotnet test Menage.sln -c Release
+      - name: Gerar os pacotes Windows x64
+        shell: pwsh
+        run: ./publicar.ps1 -Versao $env:GITSTATION_RELEASE_VERSION
+      - name: Publicar a release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITSTATION_RELEASE_TOKEN }}
+        run: |
+          if (-not $env:GH_TOKEN) { throw 'Configure GITSTATION_RELEASE_TOKEN para publicar em LirouVictor/gitstation-releases.' }
+          $pasta = 'artifacts/releases'
+          $arquivos = @(
+            "$pasta/GitStationApp-win-Setup.exe"
+            "$pasta/GitStationApp-win-Portable.zip"
+            "$pasta/GitStationApp-$env:GITSTATION_RELEASE_VERSION-full.nupkg"
+            "$pasta/releases.win.json"
+          )
+          foreach ($arquivo in $arquivos) {
+            if (-not (Test-Path -LiteralPath $arquivo -PathType Leaf)) { throw "Pacote ausente: $arquivo" }
+          }
+          gh release create $env:GITHUB_REF_NAME @arquivos --repo LirouVictor/gitstation-releases --title "GitStation $env:GITSTATION_RELEASE_VERSION" --notes "GitStation $env:GITSTATION_RELEASE_VERSION para Windows x64."
+          exit $LASTEXITCODE

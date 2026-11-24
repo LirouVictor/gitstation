@@ -1,0 +1,132 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:c="clr-namespace:Menage.App.Controles">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/Menage;component/Tema/Tokens.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+  <!-- Cartão padrão: sem sombra, mesmo contorno e cantos em todas as telas. -->
+  <Style x:Key="Cartao.Padrao" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Tema.Painel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Tema.Borda}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{StaticResource Raio.Controle}"/>
+    <Setter Property="Padding" Value="{DynamicResource Margem.Cartao}"/>
+  </Style>
+
+  <!-- Área de Saída: preta em qualquer tema (só texto e botões mudam de tom). -->
+  <Style x:Key="Saida.Area" TargetType="TextBox">
+    <Setter Property="Background" Value="{DynamicResource Tema.Console}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleTexto}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Tema.ConsoleTexto}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Tema.ConsoleBotaoHover}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FontFamily" Value="{StaticResource Fonte.Mono}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Padding" Value="10,8"/>
+    <Setter Property="IsReadOnly" Value="True"/>
+    <Setter Property="TextWrapping" Value="NoWrap"/>
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource Raio.Controle}" Padding="{TemplateBinding Padding}">
+            <ScrollViewer x:Name="PART_ContentHost"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+
+  <Style TargetType="c:CampoDeBusca" BasedOn="{StaticResource {x:Type ui:TextBox}}"/>
+
+  <!-- Item compacto: seleção e hover nos mesmos tons da grade. -->
+  <Style x:Key="Lista.Item" TargetType="ListBoxItem">
+    <Setter Property="Padding" Value="8,3"/>
+    <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Fundo" Background="Transparent" CornerRadius="{StaticResource Raio.Etiqueta}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource Tema.GradeHover}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource Tema.GradeSel}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Lista virtualizada; com xf:AnimatedListBox faz a entrada em cascata (exemplo em docs/DESIGN-SYSTEM.md). -->
+  <Style x:Key="Lista.Virtualizada" TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+    <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="ItemContainerStyle" Value="{StaticResource Lista.Item}"/>
+  </Style>
+
+  <Style TargetType="c:GradePadrao" BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="AutoGenerateColumns" Value="False"/>
+    <Setter Property="IsReadOnly" Value="True"/>
+    <Setter Property="HeadersVisibility" Value="Column"/>
+    <Setter Property="CanUserAddRows" Value="False"/>
+    <Setter Property="SelectionMode" Value="Extended"/>
+    <Setter Property="Background" Value="{DynamicResource Tema.Painel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Tema.Borda}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
+    <Setter Property="Border.CornerRadius" Value="{StaticResource Raio.Controle}"/>
+    <Setter Property="EnableRowVirtualization" Value="True"/>
+    <Setter Property="EnableColumnVirtualization" Value="True"/>
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+    <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+    <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    <Setter Property="RowStyle">
+      <Setter.Value>
+        <Style TargetType="DataGridRow">
+          <Setter Property="Background" Value="Transparent"/>
+          <Setter Property="MinHeight" Value="{DynamicResource Altura.Linha}"/>
+          <Setter Property="SnapsToDevicePixels" Value="True"/>
+          <!-- Template próprio: o do WPF UI usa o mesmo tom para hover e seleção e ignora o Background da linha. -->
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="DataGridRow">
+                <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                  <SelectiveScrollingGrid>
+                    <SelectiveScrollingGrid.RowDefinitions>
+                      <RowDefinition Height="*"/>
+                      <RowDefinition Height="Auto"/>
+                    </SelectiveScrollingGrid.RowDefinitions>
+                    <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                    <DataGridDetailsPresenter Grid.Row="1" SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" Visibility="{TemplateBinding DetailsVisibility}"/>
+                  </SelectiveScrollingGrid>
+                </Border>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+          <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Background" Value="{DynamicResource Tema.GradeHover}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter Property="Background" Value="{DynamicResource Tema.GradeSel}"/>
+            </Trigger>
+          </Style.Triggers>
+        </Style>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>
