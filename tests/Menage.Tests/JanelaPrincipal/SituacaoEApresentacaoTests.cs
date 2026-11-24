@@ -55,7 +55,7 @@ public sealed class SituacaoEApresentacaoTests : IDisposable
     }
 
     [Fact]
-    public async Task Leitor_de_situacao_traz_estado_e_versao_do_pom_de_repositorio_real()
+    public async Task Leitor_de_situacao_traz_estado_sem_depender_de_versao_do_pom()
     {
         File.WriteAllText(Path.Combine(_repo.Caminho, "pom.xml"), "<project><artifactId>a</artifactId><version>3.4.5</version></project>");
         File.WriteAllText(Path.Combine(_repo.Caminho, "README.md"), "mudou\n");
@@ -64,7 +64,7 @@ public sealed class SituacaoEApresentacaoTests : IDisposable
 
         var situacao = (await leitor.LerTodosAsync([_repo.ComoProjeto()])).Single();
 
-        situacao.Versao.Should().Be("3.4.5");
+        situacao.Versao.Should().BeNullOrEmpty();
         situacao.Estado.Branch.Should().Be("main");
         situacao.Estado.Alteracoes.Should().Be(1);
         situacao.Estado.NaoVersionados.Should().Be(1);
