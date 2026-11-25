@@ -28,6 +28,8 @@ public sealed class GitDoctorEmLote(IProjetos projetos, IServicoDeDialogos dialo
     protected override async Task<ResultadoDoProjeto<ResultadoDoGitDoctor>> ExecutarEmProjeto(Projeto projeto, OpcoesDoGitDoctor opcoes, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
+        if (await consultas.OperacaoEmAndamentoAsync(repo, cancelar) is { Length: > 0 } andamento)
+            return ResultadoDoProjeto<ResultadoDoGitDoctor>.Falha(andamento, null, "Conclua ou aborte a operação antes de descartar alterações.");
         var pendencias = await consultas.PendenciasAsync(repo, cancelar);
         var versionados = pendencias.Any(l => !l.StartsWith("??", StringComparison.Ordinal));
         var novos = pendencias.Any(l => l.StartsWith("??", StringComparison.Ordinal));

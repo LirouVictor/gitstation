@@ -33,6 +33,13 @@
                      VirtualizingPanel.VirtualizationMode="Recycling" SelectionChanged="AoSelecionar">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
+                        <Setter Property="ContextMenu">
+                            <Setter.Value>
+                                <ContextMenu>
+                                    <MenuItem Header="Descartar alterações deste arquivo..." Click="AoDescartar"/>
+                                </ContextMenu>
+                            </Setter.Value>
+                        </Setter>
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">

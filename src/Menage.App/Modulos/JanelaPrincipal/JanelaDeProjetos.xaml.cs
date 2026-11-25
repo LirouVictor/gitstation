@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.IO;
 using Menage.App.Modulos.OperacoesLote.Formulario;
 using System.Windows;
@@ -44,18 +43,34 @@ public partial class JanelaDeProjetos : JanelaBase
         Grupos.SelectedItem = grupo;
     }
 
-    async void AoAdicionar(object sender, RoutedEventArgs e)
+    async void AoAdicionar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
     {
-        var dialogo = new OpenFolderDialog { Title = "Escolha a pasta do repositório" };
+        var dialogo = new OpenFolderDialog { Title = "Escolha um repositório ou uma pasta com repositórios" };
         if (dialogo.ShowDialog(this) != true) return;
-        if (!ConsultasGit.EhRepositorio(dialogo.FolderName))
+        var pasta = dialogo.FolderName;
+        if (ConsultasGit.EhRepositorio(pasta))
         {
-            await _dialogos.InformarAsync("Não é um repositório Git", "A pasta escolhida não tem uma pasta .git.");
+            await CadastrarAsync([pasta]);
             return;
         }
 
-        await CadastrarAsync(dialogo.FolderName);
-    }
+        await DuranteOperacaoAsync(async () =>
+        {
+            var (caminhos, avisos) = await Task.Run(() => ResolvedorDeProjetos.DescobrirRepositorios(pasta));
+            if (caminhos.Count == 0)
+            {
+                await _dialogos.InformarAsync("Nenhum repositório encontrado",
+                    avisos.Count == 0 ? "Nenhuma subpasta contém um repositório Git." : avisos[0]);
+                return;
+            }
+
+            var mensagem = $"Adicionar {caminhos.Count} repositório(s) ao dashboard?";
+            if (avisos.Count > 0) mensagem += $" Não foi possível ler {avisos.Count} pasta(s).";
+            if (await _dialogos.ConfirmarAsync(new Previa("Adicionar repositórios da pasta", mensagem,
+                [.. caminhos.Take(12), .. caminhos.Count > 12 ? [$"Mais {caminhos.Count - 12} repositório(s)."] : Array.Empty<string>()])))
+                await CadastrarAsync(caminhos);
+        });
+    });
 
     async void AoClonar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
     {
@@ -100,14 +115,22 @@ public partial class JanelaDeProjetos : JanelaBase
             return;
         }
 
+        await DuranteOperacaoAsync(async () =>
+        {
+            var resultado = await _git.ExecutarAsync(comando);
+            if (resultado.EhOk) await CadastrarAsync([destino]);
+            else await _dialogos.MostrarErroAsync(resultado.Erro);
+        });
+    }
+
+    async Task DuranteOperacaoAsync(Func<Task> executar)
+    {
         _ocupada = true;
         Acoes.IsEnabled = false;
         Andamento.Visibility = Visibility.Visible;
         try
         {
-            var resultado = await _git.ExecutarAsync(comando);
-            if (resultado.EhOk) await CadastrarAsync(destino);
-            else await _dialogos.MostrarErroAsync(resultado.Erro);
+            await executar();
         }
         finally
         {
@@ -117,13 +140,11 @@ public partial class JanelaDeProjetos : JanelaBase
         }
     }
 
-    protected override void OnClosing(CancelEventArgs e)
-    {
-        base.OnClosing(e);
-        if (_ocupada) e.Cancel = true;
-    }
+    void AoFechar(object sender, RoutedEventArgs e) => Close();
 
-    async Task CadastrarAsync(string caminho)
+    protected override bool PodeFechar() => !_ocupada;
+
+    async Task CadastrarAsync(IReadOnlyList<string> caminhos)
     {
         var catalogo = _configuracao.Catalogo;
         var nome = Grupos.Text.Trim();
@@ -133,15 +154,15 @@ public partial class JanelaDeProjetos : JanelaBase
         {
             var indice = grupos.FindIndex(g => g.Nome.Equals(nome, StringComparison.OrdinalIgnoreCase));
             if (indice < 0)
-                grupos.Add(new GrupoDeProjetos(Guid.NewGuid().ToString("N"), nome) { Projetos = [caminho] });
+                grupos.Add(new GrupoDeProjetos(Guid.NewGuid().ToString("N"), nome) { Projetos = caminhos });
             else
             {
                 var grupo = grupos[indice];
-                grupos[indice] = grupo with { Projetos = [.. grupo.Projetos.Append(caminho).Distinct(StringComparer.OrdinalIgnoreCase)] };
+                grupos[indice] = grupo with { Projetos = [.. grupo.Projetos.Concat(caminhos).Distinct(StringComparer.OrdinalIgnoreCase)] };
                 nome = grupo.Nome;
             }
         }
-        var repositorios = catalogo.Repositorios.Append(caminho).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var repositorios = catalogo.Repositorios.Concat(caminhos).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         if (await Salvar(catalogo with { Grupos = grupos, Repositorios = repositorios })) AtualizarGrupos(nome);
     }
 

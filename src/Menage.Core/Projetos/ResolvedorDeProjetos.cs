@@ -48,6 +48,14 @@ public static class ResolvedorDeProjetos
         return new(projetos, principais, avisos);
     }
 
+    public static (IReadOnlyList<string> Caminhos, IReadOnlyList<string> Avisos) DescobrirRepositorios(string raiz)
+    {
+        var caminhos = new List<string>();
+        var avisos = new List<string>();
+        Buscar(raiz, caminhos.Add, new HashSet<string>(StringComparer.OrdinalIgnoreCase), avisos, pararNoRepositorio: true);
+        return (caminhos.Order(StringComparer.OrdinalIgnoreCase).ToArray(), avisos);
+    }
+
     static Projeto Montar(Achado achado, CatalogoDeProjetos catalogo, Dictionary<string, string> principais)
     {
         var nome = Path.GetFileName(achado.Caminho);
@@ -92,15 +100,19 @@ public static class ResolvedorDeProjetos
     }
 
     // Continua dentro dos repositórios (aninhados e submódulos); não entra em .git nem segue junções.
-    static void Buscar(string pasta, Action<string> adicionar, HashSet<string> visitadas, List<string> avisos)
+    static void Buscar(string pasta, Action<string> adicionar, HashSet<string> visitadas, List<string> avisos, bool pararNoRepositorio = false)
     {
         try
         {
             var caminho = Normalizar(pasta);
             if (Path.GetFileName(caminho).Equals(".git", StringComparison.OrdinalIgnoreCase) || !visitadas.Add(caminho)) return;
             if (File.GetAttributes(caminho).HasFlag(FileAttributes.ReparsePoint)) return;
-            if (ConsultasGit.EhRepositorio(caminho)) adicionar(caminho);
-            foreach (var filha in Directory.GetDirectories(caminho)) Buscar(filha, adicionar, visitadas, avisos);
+            if (ConsultasGit.EhRepositorio(caminho))
+            {
+                adicionar(caminho);
+                if (pararNoRepositorio) return;
+            }
+            foreach (var filha in Directory.GetDirectories(caminho)) Buscar(filha, adicionar, visitadas, avisos, pararNoRepositorio);
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or ArgumentException)
         {

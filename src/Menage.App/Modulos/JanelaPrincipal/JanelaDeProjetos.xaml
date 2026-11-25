@@ -2,10 +2,10 @@
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:c="clr-namespace:Menage.App.Controles"
-              Title="Gerenciar projetos" Width="760" Height="460" WindowStartupLocation="CenterOwner" MostrarMinimizar="False">
+              Title="Gerenciar projetos" Width="760" Height="460" WindowStartupLocation="CenterOwner" MostrarMinimizar="False" FechaComEsc="True">
   <Grid Margin="20,8,20,16">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <TextBlock Text="Adicione, clone ou inicialize repositórios. Para criar um grupo, digite o nome antes de adicionar uma pasta." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
+    <TextBlock Text="Adicione um repositório ou uma pasta com vários projetos. Para agrupá-los, digite ou escolha o grupo antes de adicionar." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
     <ListBox x:Name="Lista" Grid.Row="1" Margin="0,8" Style="{StaticResource Lista.Virtualizada}">
       <ListBox.ItemTemplate>
         <DataTemplate>
@@ -28,7 +28,7 @@
         <Button Content="Clonar..." DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoClonar"/>
         <Button Content="Inicializar..." DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoInicializar"/>
         <Button Content="Remover" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoRemover"/>
-        <Button Content="Fechar" IsCancel="True" DockPanel.Dock="Right" MinWidth="90"/>
+        <Button Content="Fechar" Click="AoFechar" DockPanel.Dock="Right" MinWidth="90"/>
       </DockPanel>
     </StackPanel>
   </Grid>

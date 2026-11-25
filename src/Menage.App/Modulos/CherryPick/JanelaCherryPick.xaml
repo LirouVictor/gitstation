@@ -40,7 +40,7 @@
         <DataTemplate>
           <Border Style="{StaticResource Cartao.Padrao}" Margin="0,0,8,0" Padding="8">
             <Grid>
-              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="150"/></Grid.RowDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="3*"/><RowDefinition Height="Auto"/><RowDefinition Height="90"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
               <DockPanel Margin="0,0,0,6">
                 <TextBlock Text="{Binding Status}" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
                 <TextBlock Text="{Binding Projeto.Nome}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Tema.TextoForte}"/>
@@ -81,6 +81,17 @@
                   </MultiBinding>
                 </TextBox.Text>
               </TextBox>
+              <c:GradePadrao Grid.Row="4" ItemsSource="{Binding ArquivosDoCommit}" Margin="0,6,0,0"
+                             AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                             TituloVazio="Nenhum arquivo" DescricaoVazia="Selecione um commit para ver os arquivos alterados.">
+                <c:GradePadrao.Columns>
+                  <DataGridTextColumn Header="Arquivo" Binding="{Binding Caminho}" Width="*"/>
+                  <DataGridTextColumn Header="Extensão" Binding="{Binding Extensao}" Width="70"/>
+                  <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="96"/>
+                  <DataGridTextColumn Header="Adições" Binding="{Binding Adicoes}" Width="66"/>
+                  <DataGridTextColumn Header="Remoções" Binding="{Binding Remocoes}" Width="76"/>
+                </c:GradePadrao.Columns>
+              </c:GradePadrao>
             </Grid>
           </Border>
         </DataTemplate>

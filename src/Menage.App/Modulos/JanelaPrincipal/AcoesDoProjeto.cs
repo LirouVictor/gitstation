@@ -30,7 +30,7 @@ public sealed class AcoesDoProjeto(
     /// <summary>Ações do dia a dia oferecidas "só neste projeto", na ordem do Git Manager: (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
     [
-        ("git.merge", "Merge"), ("git.revert", "Reverter commit"), ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.sync", "Sync"), ("git.commit", "Commit"), ("git.push", "Push"),
+        ("git.merge", "Merge"), ("git.revert", "Reverter commit"), ("ferramentas.git-doctor", "Descartar alterações locais"), ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.sync", "Sync"), ("git.commit", "Commit"), ("git.push", "Push"),
     ];
 
     public string? MotivoParaMarcar => coordenador.EmAndamento ? "Aguarde a operação terminar" : null;

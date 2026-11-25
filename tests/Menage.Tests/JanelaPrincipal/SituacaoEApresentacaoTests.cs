@@ -101,4 +101,23 @@ public sealed class SituacaoEApresentacaoTests : IDisposable
             Directory.Delete(raiz, recursive: true);
         }
     }
+    [Fact]
+    public void Descoberta_em_pasta_pai_inclui_repositorios_em_subpastas_sem_entrar_neles()
+    {
+        using var avulso = RepositorioDescartavel.Criar();
+        var raiz = Path.Combine(avulso.Caminho, "projetos");
+        var direto = Path.Combine(raiz, "direto");
+        var agrupado = Path.Combine(raiz, "grupo", "agrupado");
+        Directory.CreateDirectory(Path.Combine(direto, ".git"));
+        Directory.CreateDirectory(Path.Combine(agrupado, ".git"));
+        Directory.CreateDirectory(Path.Combine(direto, "submodulo"));
+        File.WriteAllText(Path.Combine(direto, "submodulo", ".git"), "gitdir: outro");
+        Directory.CreateDirectory(Path.Combine(raiz, "sem-git"));
+
+        var (caminhos, avisos) = ResolvedorDeProjetos.DescobrirRepositorios(raiz);
+
+        caminhos.Should().Equal(direto, agrupado);
+        avisos.Should().BeEmpty();
+    }
+
 }

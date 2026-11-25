@@ -105,4 +105,47 @@ public sealed class ServicoDiffTests : IDisposable
         m.Esq[0].Should().Be("ação");
         m.Direita!.NomeCodificacao.Should().Be("Windows-1252");
     }
+    [Fact]
+    public async Task Descartar_restaura_indice_e_arquivo_sem_mudar_os_demais()
+    {
+        _repo.Commitar("arquivo[1].txt", "original\n", "base");
+        _repo.Commitar("arquivo1.txt", "original\n", "vizinho");
+        Gravar("arquivo[1].txt", "staging\n");
+        _repo.Rodar("add", "--", "arquivo[1].txt");
+        Gravar("arquivo[1].txt", "local\n");
+        Gravar("arquivo1.txt", "outra alteração\n");
+
+        var resultado = await _servico.DescartarAsync(_repo.Caminho, await Status("arquivo[1].txt"));
+
+        resultado.EhOk.Should().BeTrue(resultado.ToString());
+        File.ReadAllText(Path.Combine(_repo.Caminho, "arquivo[1].txt")).Should().Be("original\n");
+        _repo.Rodar("diff", "--cached", "--name-only").Should().BeEmpty();
+        _repo.Rodar("diff", "--name-only").Should().Be("arquivo1.txt");
+    }
+
+    [Fact]
+    public async Task Descartar_arquivo_renomeado_restaura_o_nome_original()
+    {
+        _repo.Commitar("antigo.txt", "original\n", "base");
+        _repo.Rodar("mv", "antigo.txt", "novo.txt");
+
+        var resultado = await _servico.DescartarAsync(_repo.Caminho, await Status("novo.txt"));
+
+        resultado.EhOk.Should().BeTrue(resultado.ToString());
+        _repo.Rodar("status", "--porcelain").Should().BeEmpty();
+        File.Exists(Path.Combine(_repo.Caminho, "antigo.txt")).Should().BeTrue();
+        File.Exists(Path.Combine(_repo.Caminho, "novo.txt")).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Descartar_preserva_arquivo_nao_rastreado()
+    {
+        Gravar("local.txt", "rascunho\n");
+
+        var resultado = await _servico.DescartarAsync(_repo.Caminho, await Status("local.txt"));
+
+        resultado.EhOk.Should().BeFalse();
+        File.ReadAllText(Path.Combine(_repo.Caminho, "local.txt")).Should().Be("rascunho\n");
+    }
+
 }

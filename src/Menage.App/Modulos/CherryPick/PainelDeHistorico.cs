@@ -131,6 +131,9 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         BranchesTexto = limpas.Count == 0 ? "Nenhuma branch contém este commit (só tags ou stash)." : $"Branches que contêm ({limpas.Count}):\n" + string.Join("\n", limpas);
     }
 
+    [ObservableProperty]
+    IReadOnlyList<ArquivoDoCommit> _arquivosDoCommit = [];
+
     partial void OnSelecionadaChanged(LinhaDeCommit? value) => _ = CarregarDetalheAsync(value);
 
     LinhaDeCommit Linha(int indice)
@@ -150,6 +153,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     {
         _detalheEmCurso?.Cancel();
         BranchesTexto = "";
+        ArquivosDoCommit = [];
         if (linha is null)
         {
             DetalheTexto = "";
@@ -162,7 +166,8 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
             var d = await detalhes.LerAsync(Projeto.Caminho, linha.Commit.Hash, cancelar.Token);
             if (cancelar.IsCancellationRequested) return;
             var cabecalho = $"{linha.Commit.Hash}\n{linha.Autor} <{linha.Commit.Email}> · {linha.Data:dd/MM/yyyy HH:mm}\n\n";
-            DetalheTexto = cabecalho + d.Mensagem + "\n\nArquivos (" + d.Arquivos.Count + "):\n" + string.Join("\n", d.Arquivos);
+            DetalheTexto = cabecalho + d.Mensagem;
+            ArquivosDoCommit = d.Arquivos;
         }
         catch (OperationCanceledException)
         {

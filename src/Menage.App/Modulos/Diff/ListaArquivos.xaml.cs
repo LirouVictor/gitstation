@@ -36,6 +36,8 @@ public partial class ListaArquivos : UserControl
 
     public event Action? PediuAtualizar;
 
+    public event Action<ArquivoAlterado>? PediuDescartar;
+
     public event Action? PediuRecolher;
 
     public ArquivoAlterado? Selecionado => (Lista.SelectedItem as ItemArquivo)?.Arquivo;
@@ -88,6 +90,12 @@ public partial class ListaArquivos : UserControl
     void AoSelecionar(object sender, SelectionChangedEventArgs e)
     {
         if (Selecionado is { } a) Escolheu?.Invoke(a);
+    }
+
+    void AoDescartar(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.MenuItem { Parent: ContextMenu { PlacementTarget: ListBoxItem { DataContext: ItemArquivo item } } })
+            PediuDescartar?.Invoke(item.Arquivo);
     }
 
     void AoAtualizar(object sender, RoutedEventArgs e) => PediuAtualizar?.Invoke();

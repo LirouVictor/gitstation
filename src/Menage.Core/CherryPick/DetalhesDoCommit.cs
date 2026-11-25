@@ -2,7 +2,12 @@ using Menage.Core.Historico;
 
 namespace Menage.Core.CherryPick;
 
-public sealed record DetalhesDoCommit(string Hash, string Mensagem, IReadOnlyList<string> Arquivos);
+public sealed record ArquivoDoCommit(string Caminho, string Estado, string Adicoes, string Remocoes)
+{
+    public string Extensao => Path.GetExtension(Caminho);
+}
+
+public sealed record DetalhesDoCommit(string Hash, string Mensagem, IReadOnlyList<ArquivoDoCommit> Arquivos);
 
 /// <summary>Painel de detalhes do commit: mensagem inteira e arquivos alterados (com +/-).</summary>
 public sealed class LeitorDeDetalhes(IGit git)
@@ -10,16 +15,31 @@ public sealed class LeitorDeDetalhes(IGit git)
     public async Task<DetalhesDoCommit> LerAsync(string repo, string hash, CancellationToken cancelar = default)
     {
         var mensagem = (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("log").Opcao("-1").Opcao("--format=%B").Argumento(hash), cancelar)).Texto.Trim();
-        var args = Git.Em(repo).Comando("show").Opcao("--numstat").Opcao("--format=").Opcao("-m").Opcao("--first-parent").Argumento(hash);
-        var arquivos = (await git.ExecutarBrutoAsync(args, cancelar)).Linhas().Select(Formatar).ToList();
-        return new(hash, mensagem, arquivos);
-    }
+        var args = Git.Em(repo).Comando("show").Opcao("--format=").Opcao("--first-parent").Opcao("-m").Opcao("--no-renames").Opcao("-z");
+        var lerEstados = git.ExecutarBrutoAsync(args.Opcao("--name-status").Argumento(hash), cancelar);
+        var lerEstatisticas = git.ExecutarBrutoAsync(args.Opcao("--numstat").Argumento(hash), cancelar);
+        await Task.WhenAll(lerEstados, lerEstatisticas);
 
-    static string Formatar(string linha)
-    {
-        var p = linha.Split('\t');
-        if (p.Length < 3) return linha;
-        return p[0] == "-" ? $"{p[2]}   (binário)" : $"{p[2]}   (+{p[0]} -{p[1]})";
+        var estados = (await lerEstados).Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        var porCaminho = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (var i = 1; i < estados.Length; i += 2)
+            porCaminho[estados[i]] = estados[i - 1].Trim() switch
+            {
+                "A" => "Adicionado",
+                "D" => "Excluído",
+                "M" => "Modificado",
+                "T" => "Tipo alterado",
+                var codigo => codigo,
+            };
+
+        var arquivos = new List<ArquivoDoCommit>();
+        foreach (var linha in (await lerEstatisticas).Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var p = linha.Split('\t', 3);
+            if (p.Length == 3)
+                arquivos.Add(new(p[2], porCaminho.GetValueOrDefault(p[2], ""), p[0].Trim(), p[1]));
+        }
+        return new(hash, mensagem, arquivos);
     }
 
     /// <summary>Linha do assunto, pronta para a fila.</summary>

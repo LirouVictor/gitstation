@@ -7,11 +7,13 @@ Cliente Git para Windows x64 com dashboard de repositórios, checkout em lote, f
 1. Baixe `GitStationApp-win-Setup.exe` na [primeira release](https://github.com/LirouVictor/gitstation-releases/releases) e instale.
 2. Nas próximas versões, o app avisa ao abrir. Em **Mais → Sobre / Atualizações**, escolha **Atualizar** para baixar a release e reiniciar. Você também pode clicar em **Verificar agora** nessa tela.
 
-Em **Gerenciar projetos**, use **Clonar** para baixar um repositório em uma pasta vazia ou **Inicializar** para criar um repositório Git em uma pasta local. O repositório aparece no dashboard após a operação.
+Em **Gerenciar projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. Use **Clonar** para baixar um repositório em uma pasta vazia ou **Inicializar** para criar um repositório Git em uma pasta local. O repositório aparece no dashboard após a operação.
 
 No menu de cada projeto no dashboard, **Ver histórico de commits** abre o histórico integrado. **Merge** mescla uma branch local na atual e **Reverter commit** cria um novo commit com as alterações inversas.
 
 No menu do projeto e no histórico, o reset para um commit oferece os modos soft, mixed e hard. O hard pede confirmação e guarda o commit anterior em uma branch de backup.
+
+No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido.
 
 Para remotos GitHub por HTTPS, configure o Git Credential Manager do Git for Windows. Para SSH, use a sua configuração Git/OpenSSH. O token de publicação das releases é exclusivo do GitHub Actions.
 

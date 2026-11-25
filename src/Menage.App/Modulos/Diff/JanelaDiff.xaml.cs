@@ -15,6 +15,8 @@ public partial class JanelaDiff : FluentWindow
     readonly ServicoDiff _servico;
     readonly string _repo;
     readonly string? _arquivoInicial;
+    readonly DialogosDiff _dialogos = new();
+    bool _descartando;
 
     public JanelaDiff(ServicoDiff servico, string repo, string? arquivoInicial = null)
     {
@@ -25,6 +27,7 @@ public partial class JanelaDiff : FluentWindow
         Animador.Terminou += Lista.AoMudarEstado;
         Painel.Configurar(servico, repo);
         Lista.Escolheu += a => _ = Painel.MostrarAsync(a);
+        Lista.PediuDescartar += a => _ = DescartarAsync(a);
         Lista.PediuAtualizar += () => _ = RecarregarAsync();
         Lista.PediuRecolher += Animador.Alternar;
         Loaded += async (_, _) =>
@@ -58,6 +61,35 @@ public partial class JanelaDiff : FluentWindow
         }
         if (lista.Valor.Count == 0) Painel.SemDiff("Nenhum arquivo alterado neste projeto.");
         Lista.Definir(lista.Valor, escolher);
+    }
+
+    async Task DescartarAsync(ArquivoAlterado arquivo)
+    {
+        if (_descartando) return;
+        _descartando = true;
+        try
+        {
+            if (arquivo.Tipo is TipoAlteracao.Novo or TipoAlteracao.EmConflito)
+            {
+                await _dialogos.InformarAsync("Descartar alterações", "Escolha um arquivo rastreado e sem conflito.");
+                return;
+            }
+
+            var efeito = arquivo.Tipo == TipoAlteracao.Adicionado
+                ? "O arquivo foi adicionado na staging e será removido do disco."
+                : "As alterações locais e na staging serão substituídas pela versão do último commit.";
+            var titulo = "Descartar alterações deste arquivo?";
+            if (!await _dialogos.ConfirmarAsync(new Menage.Core.Interacao.Previa(titulo,
+                $"{arquivo.Caminho}\n\n{efeito}", []))) return;
+
+            var resultado = await _servico.DescartarAsync(_repo, arquivo);
+            if (!resultado.EhOk) await _dialogos.MostrarErroAsync(resultado.Erro);
+            await RecarregarAsync();
+        }
+        finally
+        {
+            _descartando = false;
+        }
     }
 
     void AoTecla(object sender, KeyEventArgs e)
