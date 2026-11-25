@@ -15,7 +15,7 @@
       <ui:TextBox Width="150" Margin="0,0,8,4" PlaceholderText="Autor" Text="{Binding Autor, UpdateSourceTrigger=PropertyChanged}"/>
       <DatePicker Width="130" Margin="0,0,8,4" SelectedDate="{Binding De, Mode=TwoWay}" ToolTip="Data inicial"/>
       <DatePicker Width="130" Margin="0,0,8,4" SelectedDate="{Binding Ate, Mode=TwoWay}" ToolTip="Data final"/>
-      <ui:TextBox Width="180" Margin="0,0,8,4" PlaceholderText="Branch ou tag (vazio: todas)" ToolTip="Escopo do histórico; Enter aplica"
+      <ui:TextBox Width="180" Margin="0,0,8,4" PlaceholderText="HEAD, branch ou tag (vazio: todas)" ToolTip="Escopo do histórico; Enter aplica"
                Text="{Binding Escopo, UpdateSourceTrigger=LostFocus}"/>
       <CheckBox Content="Mostrar merges" Margin="0,0,12,4" IsChecked="{Binding MostrarMerges}"/>
       <Button Content="Limpar filtros" Margin="0,0,8,4" Click="AoLimparFiltros"/>
@@ -41,11 +41,14 @@
           <Border Style="{StaticResource Cartao.Padrao}" Margin="0,0,8,0" Padding="8">
             <Grid>
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="3*"/><RowDefinition Height="Auto"/><RowDefinition Height="90"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
-              <DockPanel Margin="0,0,0,6">
-                <TextBlock Text="{Binding Status}" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding Projeto.Nome}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Tema.TextoForte}"/>
-              </DockPanel>
-              <c:GradePadrao Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
+              <StackPanel Margin="0,0,0,6">
+                <DockPanel Margin="0,0,0,6">
+                  <TextBlock Text="{Binding Status}" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Projeto.Nome}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Tema.TextoForte}"/>
+                </DockPanel>
+                <Button Content="Alterações locais" HorizontalAlignment="Left" Click="AoAlteracoesLocais"/>
+              </StackPanel>
+              <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
                              SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="True"
                              TituloVazio="Nenhum commit" DescricaoVazia="Ajuste os filtros ou espere a leitura do histórico."
                              PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
@@ -58,7 +61,7 @@
                   <DataGridTextColumn Header="Refs" Binding="{Binding Refs}" Width="100" IsReadOnly="True"/>
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
-              <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,6">
+              <WrapPanel Grid.Row="2" Margin="0,6">
                 <Button Content="Ver branches que contêm" Click="AoVerBranches"/>
                 <Button Content="Reset para este commit..." Margin="8,0,0,0" Click="AoReset">
                   <Button.Style>
@@ -71,8 +74,9 @@
                     </Style>
                   </Button.Style>
                 </Button>
-                <Button Content="Ver diff do commit" IsEnabled="False" Margin="8,0,0,0" ToolTip="Em breve"/>
-              </StackPanel>
+                <Button Content="Ver diff do commit" Margin="8,0,0,0" Click="AoDiffDoCommit" Tag="{Binding ElementName=GradeArquivos}"/>
+                <Button Content="Comparar dois commits" Margin="8,0,0,0" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"/>
+              </WrapPanel>
               <TextBox Grid.Row="3" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12">
                 <TextBox.Text>
                   <MultiBinding StringFormat="{}{0}{1}">
@@ -81,7 +85,7 @@
                   </MultiBinding>
                 </TextBox.Text>
               </TextBox>
-              <c:GradePadrao Grid.Row="4" ItemsSource="{Binding ArquivosDoCommit}" Margin="0,6,0,0"
+              <c:GradePadrao x:Name="GradeArquivos" Grid.Row="4" ItemsSource="{Binding ArquivosDoCommit}" MouseDoubleClick="AoDuploCliqueArquivo" Margin="0,6,0,0"
                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                              TituloVazio="Nenhum arquivo" DescricaoVazia="Selecione um commit para ver os arquivos alterados.">
                 <c:GradePadrao.Columns>

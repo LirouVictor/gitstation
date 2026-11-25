@@ -8,9 +8,12 @@ public sealed class LeitorDeHistorico(IGit git)
     /// <param name="escopo">Vazio é todas as branches; senão, um ref (branch, origin/branch ou tag).</param>
     public async Task<Resultado<IReadOnlyList<CommitLinha>>> LerAsync(string repo, string escopo = "", bool merges = true, CancellationToken cancelar = default)
     {
-        var args = Git.Em(repo).Comando("log").Argumento(string.IsNullOrWhiteSpace(escopo) ? "--all" : escopo.Trim()).Opcao("--date-order");
+        var todas = string.IsNullOrWhiteSpace(escopo);
+        var args = Git.Em(repo).Comando("log").Opcao(todas ? "--date-order" : "--topo-order");
         if (!merges) args = args.Opcao("--no-merges");
-        var saida = await git.ExecutarAsync(args.Opcao("--format=%H%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%P%x1f%s").ComTimeout(ConsultasGit.TempoLongo), cancelar);
+        args = args.Opcao("--format=%H%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%P%x1f%s");
+        args = todas ? args.Opcao("--all") : args.Opcao("--end-of-options").Argumento(escopo.Trim()).Opcao("--");
+        var saida = await git.ExecutarAsync(args.ComTimeout(ConsultasGit.TempoLongo), cancelar);
         return saida.Mapear<IReadOnlyList<CommitLinha>>(s => [.. s.Linhas().Select(Interpretar).OfType<CommitLinha>()]);
     }
 

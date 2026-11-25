@@ -1,8 +1,12 @@
 using System.Windows;
 using Menage.App.Modulos.OperacoesLote;
 using System.Windows.Controls;
+using DataGrid = System.Windows.Controls.DataGrid;
 using System.Windows.Input;
 using Menage.App.Controles;
+using Menage.App.Modulos.Diff;
+using Menage.Core.CherryPick;
+using Menage.Core.Diff;
 using Wpf.Ui.Controls;
 
 namespace Menage.App.Modulos.CherryPick;
@@ -12,11 +16,13 @@ public partial class JanelaCherryPick : JanelaBase
 {
     readonly JanelaCherryPickViewModel _modelo;
     readonly AcoesDeReset _reset;
+    readonly JanelaDiff.Fabrica _diff;
 
-    public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset) : base(contexto)
+    public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff) : base(contexto)
     {
         _modelo = modelo;
         _reset = reset;
+        _diff = diff;
         DataContext = modelo;
         InitializeComponent();
         _modelo.Aviso += (titulo, texto, grave) => Dispatcher.InvokeAsync(() => Avisar(titulo, texto, grave ? ControlAppearance.Danger : ControlAppearance.Success));
@@ -49,6 +55,47 @@ public partial class JanelaCherryPick : JanelaBase
     async void AoCherryPick(object sender, RoutedEventArgs e) => await AoCherryPickComando();
 
     Task AoCherryPickComando() => _modelo.PodeAgir ? _modelo.AplicarAgoraAsync() : Task.CompletedTask;
+
+    void AoDiffDoCommit(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: PainelDeHistorico { Selecionada: { } linha } painel } botao) return;
+        var arquivo = (botao.Tag as DataGrid)?.SelectedItem as ArquivoDoCommit;
+        AbrirDiff(_diff.CriarRevisoes(painel.Projeto.Caminho, new(linha.Commit.Hash), arquivo?.Caminho));
+    }
+
+    void AoDuploCliqueArquivo(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not DataGrid { DataContext: PainelDeHistorico { Selecionada: { } linha } painel }
+            || e.OriginalSource is not DependencyObject origem
+            || ProcurarAcima<DataGridRow>(origem)?.Item is not ArquivoDoCommit arquivo
+            || !painel.ArquivosDoCommit.Contains(arquivo)) return;
+        AbrirDiff(_diff.CriarRevisoes(painel.Projeto.Caminho, new(linha.Commit.Hash), arquivo.Caminho));
+        e.Handled = true;
+    }
+
+    void AoCompararCommits(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: PainelDeHistorico painel, Tag: DataGrid grade }) return;
+        var commits = grade.SelectedItems.OfType<LinhaDeCommit>().OrderBy(l => l.Indice).ToArray();
+        if (commits.Length != 2)
+        {
+            Avisar("Comparar commits", "Selecione dois commits deste projeto (Ctrl+clique).", ControlAppearance.Caution);
+            return;
+        }
+        AbrirDiff(_diff.CriarRevisoes(painel.Projeto.Caminho, new(commits[0].Commit.Hash, commits[1].Commit.Hash)));
+    }
+
+    void AoAlteracoesLocais(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is PainelDeHistorico painel)
+            AbrirDiff(_diff.Criar(painel.Projeto.Caminho));
+    }
+
+    void AbrirDiff(JanelaDiff janela)
+    {
+        janela.Owner = this;
+        janela.Show();
+    }
 
     async void AoReset(object sender, RoutedEventArgs e)
     {

@@ -30,13 +30,13 @@
             </Grid>
             <ListBox x:Name="Lista" Grid.Row="1" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
-                     VirtualizingPanel.VirtualizationMode="Recycling" SelectionChanged="AoSelecionar">
+                     VirtualizingPanel.VirtualizationMode="Recycling" SelectionChanged="AoSelecionar" ContextMenuOpening="AoAbrirMenu">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
                         <Setter Property="ContextMenu">
                             <Setter.Value>
                                 <ContextMenu>
-                                    <MenuItem Header="Descartar alterações deste arquivo..." Click="AoDescartar"/>
+                                    <MenuItem Header="{Binding PlacementTarget.DataContext.AcaoLocal, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Click="AoDescartar"/>
                                 </ContextMenu>
                             </Setter.Value>
                         </Setter>

@@ -72,8 +72,7 @@ public static class ComposicaoDoApp
         servicos.AddSingleton(modo);
         EscolherProjetos(servicos, modo);
         servicos.TryAddSingleton<IConfiguracaoDeProjetos>(_ => new ConfiguracaoDeProjetos(pasta, () => new CatalogoDeProjetos()));
-        servicos.AddSingleton<IAmbienteSsh>(sp => new AmbienteSsh(sp.GetRequiredService<IProcessoRunner>(),
-            new OpcoesSsh(UsarFallbackDoMenage: false)));
+        servicos.AddSingleton<IAmbienteSsh, AmbienteSshConfigurado>();
         servicos.AddMenageCore(pasta);
         AdicionarAparencia(servicos, pasta);
         AdicionarTelas(servicos);

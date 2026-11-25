@@ -20,7 +20,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Margin="0,0,0,8">
+        <Grid x:Name="FerramentasDeTexto" Margin="0,0,0,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
@@ -62,13 +62,13 @@
 
                     <Border Grid.ColumnSpan="2" Style="{StaticResource CabecalhoDiff}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="HEAD" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+                            <TextBlock x:Name="RotuloEsq" Text="HEAD" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
                             <TextBlock x:Name="DetalheEsq" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="2" Grid.ColumnSpan="2" Style="{StaticResource CabecalhoDiff}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Alterado (pasta)" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
+                            <TextBlock x:Name="RotuloDir" Text="Alterado (pasta)" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
                             <TextBlock x:Name="DetalheDir" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
                     </Border>
@@ -93,6 +93,31 @@
                     <r:Regua x:Name="ReguaArquivo" Grid.Row="1" Grid.Column="3"/>
                     <ScrollBar x:Name="BarraHEsq" Grid.Row="2" Orientation="Horizontal"/>
                     <ScrollBar x:Name="BarraHDir" Grid.Row="2" Grid.Column="2" Orientation="Horizontal"/>
+                </Grid>
+                <Grid x:Name="PreviaDeImagens" Visibility="Collapsed" Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding Text, ElementName=RotuloEsq}" FontWeight="SemiBold" Margin="4,0,0,8"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Text, ElementName=RotuloDir}" FontWeight="SemiBold" Margin="4,0,0,8"/>
+                    <Border Grid.Row="1" Style="{StaticResource CartaoDiff}" Padding="8">
+                        <Grid>
+                            <Image x:Name="ImagemEsq" Stretch="Uniform" StretchDirection="DownOnly"/>
+                            <TextBlock x:Name="SemImagemEsq" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CartaoDiff}" Padding="8">
+                        <Grid>
+                            <Image x:Name="ImagemDir" Stretch="Uniform" StretchDirection="DownOnly"/>
+                            <TextBlock x:Name="SemImagemDir" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
                 </Grid>
                 <TextBlock x:Name="Vazio" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
                            Margin="24" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>

@@ -1,16 +1,94 @@
 namespace Menage.Core.Diff;
 
 /// <summary>Lê as alterações de um repositório e monta o diff HEAD x pasta de um arquivo. Também restaura arquivos explicitamente selecionados.</summary>
+public sealed record RevisoesDoDiff(string Depois, string? Antes = null);
+
 public sealed class ServicoDiff(IGit git)
 {
     const long LimiteDeBytes = 32L * 1024 * 1024;
 
     readonly ConstrutorDiff _construtor = new();
 
+    public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarRevisoesAsync(
+        string repo, RevisoesDoDiff revisoes, CancellationToken cancelar = default)
+    {
+        var args = Git.Em(repo);
+        args = revisoes.Antes is null
+            ? args.Comando("show").Opcao("--format=").Opcao("--first-parent").Opcao("-m")
+            : args.Comando("diff");
+        args = args.Opcao("--name-status").Opcao("--no-renames").Opcao("-z").Opcao("--end-of-options");
+        if (revisoes.Antes is { } antes) args = args.Argumento(antes);
+        var resultado = await git.ExecutarAsync(args.Argumento(revisoes.Depois).Opcao("--"), cancelar);
+        return resultado.Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(LerArquivosDasRevisoes(s.Texto)));
+    }
+
+    static IEnumerable<ArquivoAlterado> LerArquivosDasRevisoes(string texto)
+    {
+        var campos = texto.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 1; i < campos.Length; i += 2)
+        {
+            var tipo = campos[i - 1].Trim() switch
+            {
+                "A" => TipoAlteracao.Adicionado,
+                "D" => TipoAlteracao.Excluido,
+                _ => TipoAlteracao.Modificado,
+            };
+            yield return new ArquivoAlterado(campos[i], tipo);
+        }
+    }
+
+    public async Task<Resultado<ModeloDiff>> MontarRevisoesAsync(
+        string repo, ArquivoAlterado arquivo, RevisoesDoDiff revisoes, CancellationToken cancelar = default)
+    {
+        var antes = arquivo.Tipo == TipoAlteracao.Adicionado ? null
+            : await LerObjetoAsync(repo, revisoes.Antes ?? revisoes.Depois + "^1", arquivo.Caminho, cancelar);
+        var depois = arquivo.Tipo == TipoAlteracao.Excluido ? null
+            : await LerObjetoAsync(repo, revisoes.Depois, arquivo.Caminho, cancelar);
+        if (antes is { EhOk: false }) return Resultado.Falha<ModeloDiff>(antes.Erro);
+        if (depois is { EhOk: false }) return Resultado.Falha<ModeloDiff>(depois.Erro);
+        return await MontarConteudoAsync(antes?.Valor, depois?.Valor, cancelar);
+    }
+
+    Task<Resultado<byte[]>> LerObjetoAsync(string repo, string revisao, string arquivo, CancellationToken cancelar) =>
+        LerBlobAsync(Git.Em(repo).Comando("cat-file").Argumento("blob").Argumento($"{revisao}:{arquivo}"), cancelar);
+
+    async Task<Resultado<byte[]>> LerBlobAsync(GitArgs args, CancellationToken cancelar) =>
+        (await git.ExecutarAsync(args, cancelar)).Mapear(s => s.Saida);
+
     public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarAsync(string repo, CancellationToken cancelar = default)
     {
         var saida = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain").Opcao("-z").Opcao("-uall"), cancelar);
         return saida.Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(ArquivoAlterado.LerStatus(s.Texto)));
+    }
+
+    public async Task<Resultado<string>> LocalizarArquivoNovoAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
+    {
+        var lista = await ListarAsync(repo, cancelar);
+        if (!lista.EhOk) return Resultado.Falha<string>(lista.Erro);
+        if (arquivo.Tipo != TipoAlteracao.Novo || !lista.Valor.Contains(arquivo))
+            return Resultado.Falha<string>("O arquivo já não está na lista de arquivos novos. Atualize o diff.");
+
+        try
+        {
+            var raiz = Path.TrimEndingDirectorySeparator(Path.GetFullPath(repo));
+            var caminho = Path.GetFullPath(arquivo.Caminho, raiz);
+            var relativo = Path.GetRelativePath(raiz, caminho);
+            if (Path.IsPathRooted(relativo) || relativo == ".." || relativo.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                return Resultado.Falha<string>("O arquivo está fora do repositório.");
+
+            var atributos = File.GetAttributes(caminho);
+            if ((atributos & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+                return Resultado.Falha<string>("Selecione um arquivo comum, sem links ou junções.");
+            for (var pasta = Path.GetDirectoryName(caminho); pasta is not null && !pasta.Equals(raiz, StringComparison.OrdinalIgnoreCase); pasta = Path.GetDirectoryName(pasta))
+                if (File.GetAttributes(pasta).HasFlag(FileAttributes.ReparsePoint))
+                    return Resultado.Falha<string>("O caminho do arquivo atravessa uma junção ou link.");
+
+            return Resultado.Ok(caminho);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return Resultado.Falha<string>("Não foi possível localizar o arquivo novo.", ex.Message);
+        }
     }
 
     public async Task<Resultado<Nada>> DescartarAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
@@ -52,13 +130,33 @@ public sealed class ServicoDiff(IGit git)
 
         var atual = LerSeExistir(caminho, out var erro);
         if (erro is not null) return Resultado.Falha<ModeloDiff>($"Não foi possível ler {arquivo.Nome}.", erro);
+        return await MontarConteudoAsync(antes, atual, cancelar);
+    }
+
+    async Task<Resultado<ModeloDiff>> MontarConteudoAsync(byte[]? antes, byte[]? atual, CancellationToken cancelar)
+    {
+        if (antes?.LongLength > LimiteDeBytes || atual?.LongLength > LimiteDeBytes)
+            return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
         var (novo, excluido) = (antes is null && atual is not null, atual is null && antes is not null);
+        if (ImagemRaster(antes) || ImagemRaster(atual))
+            return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.Imagem, novo, excluido) with
+            {
+                ImagemEsquerda = antes,
+                ImagemDireita = atual,
+            });
+
         if ((atual is not null && Codificacoes.Binario(atual)) || (antes is not null && Codificacoes.Binario(antes)))
             return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.Binario, novo, excluido));
 
         return Resultado.Ok(await Task.Run(
             () => _construtor.Construir(antes is null ? null : ArquivoTexto.De(antes), atual is null ? null : ArquivoTexto.De(atual)), cancelar));
     }
+
+    static bool ImagemRaster(ReadOnlySpan<byte> bytes) =>
+        bytes.StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })
+        || bytes.StartsWith(new byte[] { 255, 216, 255 })
+        || (bytes.Length >= 26 && bytes.StartsWith("BM"u8)
+            && bytes[6..10].SequenceEqual(stackalloc byte[4]));
 
     static List<ArquivoAlterado> OrdenarPorPasta(IEnumerable<ArquivoAlterado> arquivos) =>
         arquivos.OrderBy(a => a.Pasta, StringComparer.OrdinalIgnoreCase).ThenBy(a => a.Nome, StringComparer.OrdinalIgnoreCase).ToList();

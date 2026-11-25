@@ -97,6 +97,37 @@
         </StackPanel>
       </ScrollViewer>
 
+      <ScrollViewer x:Name="PainelAtualizacoes" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="Atualizações" Style="{StaticResource Texto.Subtitulo}"/>
+          <Button Content="Verificar atualizações" Click="AoVerificarAtualizacoes" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="PainelSsh" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="SSH" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="{Binding ModoSsh}" Style="{StaticResource Ajuda}"/>
+          <TextBlock Text="Cliente SSH" Style="{StaticResource Rotulo}"/>
+          <ComboBox ItemsSource="{Binding ClientesSsh}" SelectedItem="{Binding SshSelecionado}" DisplayMemberPath="Nome"
+                    MinWidth="280" HorizontalAlignment="Left" AutomationProperties.Name="Cliente SSH"/>
+          <StackPanel IsEnabled="{Binding UsaPlink}">
+            <TextBlock Text="Executável do PuTTY (opcional)" Style="{StaticResource Rotulo}"/>
+            <DockPanel>
+              <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPlink"/>
+              <TextBox Text="{Binding ExecutavelPlink, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho do Plink"/>
+            </DockPanel>
+            <TextBlock Text="Chave .ppk (opcional)" Style="{StaticResource Rotulo}"/>
+            <DockPanel>
+              <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPpk"/>
+              <TextBox Text="{Binding ChavePpk, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da chave PPK"/>
+            </DockPanel>
+            <TextBlock Text="Para uma chave protegida por senha, carregue-a no Pageant antes de usar." Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>
+          </StackPanel>
+          <TextBlock Text="URL SSH do repositório" Style="{StaticResource Rotulo}"/>
+          <TextBox Text="{Binding RemotoSsh, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="URL SSH para teste"/>
+          <Button Content="Testar acesso SSH" Command="{Binding TestarRemotoSshCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+        </StackPanel>
+      </ScrollViewer>
     </Grid>
 
     <Grid Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,0">

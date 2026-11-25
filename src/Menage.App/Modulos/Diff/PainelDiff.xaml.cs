@@ -1,4 +1,6 @@
+using System.IO;
 using System.Windows;
+using System.Windows.Media.Imaging;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -18,6 +20,7 @@ public partial class PainelDiff : UserControl
     readonly HashSet<int> _abertos = [];
     ServicoDiff? _servico;
     string _repo = "";
+    RevisoesDoDiff? _revisoes;
     int _carga;
     ModeloDiff? _modelo;
     VistaDiff? _vista;
@@ -66,6 +69,15 @@ public partial class PainelDiff : UserControl
 
     public void Configurar(ServicoDiff servico, string repo) => (_servico, _repo) = (servico, repo);
 
+    public void ConfigurarRevisoes(RevisoesDoDiff revisoes)
+    {
+        _revisoes = revisoes;
+        RotuloEsq.Text = revisoes.Antes is null ? "Primeiro pai" : Encurtar(revisoes.Antes);
+        RotuloDir.Text = Encurtar(revisoes.Depois);
+    }
+
+    static string Encurtar(string hash) => hash[..Math.Min(9, hash.Length)];
+
     public async Task MostrarAsync(ArquivoAlterado arquivo)
     {
         var carga = ++_carga;
@@ -74,7 +86,9 @@ public partial class PainelDiff : UserControl
             SemDiff("Arquivo em conflito: resolva pela tela de conflito (--conflito).");
             return;
         }
-        var resultado = await _servico!.MontarAsync(_repo, arquivo);
+        var resultado = _revisoes is null
+            ? await _servico!.MontarAsync(_repo, arquivo)
+            : await _servico!.MontarRevisoesAsync(_repo, arquivo, _revisoes);
         if (carga != _carga) return; // outro arquivo foi escolhido enquanto este carregava
         if (!resultado.EhOk)
         {
@@ -87,6 +101,9 @@ public partial class PainelDiff : UserControl
     /// <summary>No lugar do editor: arquivo binário, erro ao ler, lista vazia.</summary>
     public void SemDiff(string? texto)
     {
+        PreviaDeImagens.Visibility = Visibility.Collapsed;
+        ImagemEsq.Source = ImagemDir.Source = null;
+        FerramentasDeTexto.Visibility = texto is null ? Visibility.Visible : Visibility.Collapsed;
         Vazio.Text = texto ?? "";
         Vazio.Visibility = texto is null ? Visibility.Collapsed : Visibility.Visible;
         Grade.Visibility = texto is null ? Visibility.Visible : Visibility.Hidden;
@@ -138,8 +155,18 @@ public partial class PainelDiff : UserControl
         _modelo = modelo;
         _abertos.Clear();
         var (esq, dir) = (modelo.Esquerda, modelo.Direita);
-        DetalheEsq.Text = arquivo.Caminho + (modelo.Novo ? "   •   não existia no HEAD" : esq is null ? "" : $"   •   {esq.NomeCodificacao} {esq.FimDominante}");
-        DetalheDir.Text = modelo.Excluido ? "   •   excluído da pasta" : dir is null ? "" : $"{dir.NomeCodificacao} {dir.FimDominante}" + (modelo.Novo ? "   •   arquivo novo" : "");
+        DetalheEsq.Text = arquivo.Caminho + (modelo.Novo ? "   •   não existia na base" : esq is null ? "" : $"   •   {esq.NomeCodificacao} {esq.FimDominante}");
+        DetalheDir.Text = modelo.Excluido ? "   •   excluído na comparação" : dir is null ? "" : $"{dir.NomeCodificacao} {dir.FimDominante}" + (modelo.Novo ? "   •   arquivo novo" : "");
+        if (modelo.Motivo == SemTexto.Imagem)
+        {
+            SemDiff("");
+            Vazio.Visibility = Visibility.Collapsed;
+            PreviaDeImagens.Visibility = Visibility.Visible;
+            PreencherImagem(ImagemEsq, SemImagemEsq, modelo.ImagemEsquerda);
+            PreencherImagem(ImagemDir, SemImagemDir, modelo.ImagemDireita);
+            return;
+        }
+
         if (modelo.Motivo != SemTexto.Nao)
         {
             SemDiff(modelo.Motivo switch
@@ -163,6 +190,39 @@ public partial class PainelDiff : UserControl
             Desenhar(manterPosicao: false);
             Navegar(1);
         });
+    }
+
+    static void PreencherImagem(Image imagem, TextBlock mensagem, byte[]? bytes)
+    {
+        mensagem.Visibility = Visibility.Visible;
+        if (bytes is null)
+        {
+            mensagem.Text = "Sem imagem nesta versão";
+            return;
+        }
+
+        try
+        {
+            using var stream = new MemoryStream(bytes, writable: false);
+            var quadro = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
+            var largura = quadro.PixelWidth;
+            var altura = quadro.PixelHeight;
+            stream.Position = 0;
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.StreamSource = stream;
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            if (largura >= altura) bitmap.DecodePixelWidth = Math.Min(largura, 1600);
+            else bitmap.DecodePixelHeight = Math.Min(altura, 1600);
+            bitmap.EndInit();
+            bitmap.Freeze();
+            imagem.Source = bitmap;
+            mensagem.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex) when (ex is NotSupportedException or FileFormatException or IOException or ArgumentException)
+        {
+            mensagem.Text = "Prévia indisponível para este arquivo";
+        }
     }
 
     void Desenhar(bool manterPosicao)

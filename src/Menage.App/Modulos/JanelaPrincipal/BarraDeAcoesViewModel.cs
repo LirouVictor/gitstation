@@ -45,7 +45,7 @@ public sealed class BarraDeAcoesViewModel : IDisposable
     public static readonly IReadOnlyList<DefinicaoDePilula> Definicoes =
     [
         new("Fetch", "ArrowSync", TomDeCor.Azul, "git.fetch"),
-        new("Pull", "ArrowDownload", TomDeCor.Verde, "git.pull"),
+        new("Pull", "ArrowDownload", TomDeCor.Verde, "git.pull", ["git.pull", "git.pull-rebase"]),
         new("Sync", "ArrowSyncCircle", TomDeCor.Azul, "git.sync"),
         new("Checkout", "BranchFork", TomDeCor.Laranja, "git.checkout"),
         new("Commit", "Checkmark", TomDeCor.Verde, "git.commit"),
@@ -53,7 +53,7 @@ public sealed class BarraDeAcoesViewModel : IDisposable
         new("Cherry-pick", "ArrowSplit", TomDeCor.Laranja, "git.cherry-pick"),
         new("Stash", "Box", TomDeCor.Amarelo, null, ["git.stash", "git.stash-pop"]),
         new("Branch", "BranchFork", TomDeCor.Neutro, null, ["git.branch-criar", "git.branch-renomear", "git.branch-excluir", "git.limpeza", "git.rebase", "git.merge", "git.revert", "git.com-develop"]),
-        new("Mais", "MoreHorizontal", TomDeCor.Neutro, null, ["git.status", "git.cherry-fila", "janela.marcar-todos", "janela.limpar-selecao", "git.desfazer-commit", "git.buscar-commit", "mais.diagnostico", "mais.ferramentas", "configuracoes.abrir", "projetos.gerenciar", "app.sobre"]),
+        new("Mais", "MoreHorizontal", TomDeCor.Neutro, null, ["git.status", "git.cherry-fila", "janela.marcar-todos", "janela.limpar-selecao", "git.desfazer-commit", "git.buscar-commit", "mais.diagnostico", "mais.ferramentas", "config.abrir", "projetos.gerenciar", "app.sobre"]),
     ];
 
 

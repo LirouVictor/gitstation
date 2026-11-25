@@ -159,6 +159,15 @@ public sealed partial class SobreViewModel : ObservableObject
         if (_alvo is not null) await InstalarAsync(_alvo);
     }
 
+    public Task InstalarVersaoAsync(string versao)
+    {
+        if (Ocupado) return Task.CompletedTask;
+        _alvo = versao;
+        Status = $"Versão nova disponível: {versao}.";
+        AtualizarBotoes();
+        return InstalarAsync(versao);
+    }
+
     /// <summary>Voltar pede confirmação na própria tela (um clique a mais), porque reinicia o app.</summary>
     [RelayCommand]
     void PedirVoltar()

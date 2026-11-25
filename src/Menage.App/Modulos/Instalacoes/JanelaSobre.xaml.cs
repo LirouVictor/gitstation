@@ -2,7 +2,9 @@ using Menage.App.Controles;
 
 namespace Menage.App.Modulos.Instalacoes;
 
-public partial class JanelaSobre : JanelaBase
+public sealed record PedidoDeAtualizacao(string? Versao = null);
+
+public partial class JanelaSobre : JanelaBase, IJanelaComParametro
 {
     public const string Id = "app.sobre";
 
@@ -15,4 +17,12 @@ public partial class JanelaSobre : JanelaBase
     }
 
     public SobreViewModel Modelo { get; }
+
+    public void Receber(object? parametro)
+    {
+        if (parametro is not PedidoDeAtualizacao pedido) return;
+        _ = pedido.Versao is { } versao ? Modelo.InstalarVersaoAsync(versao) : Modelo.VerificarAsync();
+    }
+
+    protected override bool PodeFechar() => Modelo.IndicePainel != 1;
 }

@@ -34,7 +34,7 @@ public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDe
         Git("git.buscar-commit", "Buscar commit nos projetos", manutencao.BuscarAsync, "Search", "Mais");
         Git("mais.diagnostico", "Diagnóstico: divergência e arquivos alterados", ferramentas.DiagnosticoAsync, "Stethoscope", "Mais");
         Git("mais.ferramentas", "Ferramentas (tag em massa, Git Doctor, remotos...)", ferramentas.FerramentasAsync, "Wrench", "Mais");
-        catalogo.Adicionar(new Comando("configuracoes.abrir", "Configurações (proteção de branches, convenção de commit, fetch, tema)", _ => configuracoes.AbrirAsync(), "Configurações", "Settings"));
+        catalogo.Adicionar(new Comando("configuracoes.abrir", "Configurações rápidas de Git e tema", _ => configuracoes.AbrirAsync(), "Configurações", "Settings"));
         Git("ferramentas.tag-em-massa", "Criar tag em massa", ferramentas.TagAsync, "Tag", "Ferramentas");
         Git("ferramentas.branch-de-todos", "Mudar a branch de TODOS os projetos", ferramentas.MudarBranchDeTodosAsync, "BranchFork", "Ferramentas");
         Git("ferramentas.nao-enviados", "Commits não enviados", ferramentas.NaoEnviadosAsync, "ArrowUpload", "Ferramentas");

@@ -132,4 +132,23 @@ public sealed class BuscaEEstadoTests : NucleoGitBase
         branches.Should().Contain(["main", "develop"]).And.NotContain("HEAD");
         bases.Should().Contain(["origin/develop", "v1"]);
     }
+    [Fact]
+    public async Task Historico_de_head_nao_intercala_commits_de_outras_branches()
+    {
+        var branch = Repo.Rodar("branch", "--show-current");
+        var head = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Rodar("checkout", "-b", "outra-branch");
+        Repo.Commitar("outra.txt", "outra\n", "commit de outra branch");
+        var outro = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Rodar("checkout", branch);
+        var leitor = new LeitorDeHistorico(GitExec);
+
+        var atual = await leitor.LerAsync(Repo.Caminho, "HEAD");
+        var todas = await leitor.LerAsync(Repo.Caminho);
+
+        atual.Valor[0].Hash.Should().Be(head);
+        atual.Valor.Should().NotContain(c => c.Hash == outro);
+        todas.Valor.Should().Contain(c => c.Hash == outro);
+    }
+
 }

@@ -4,6 +4,8 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Menage.App.Controles;
 using Menage.App.Tema;
+using Menage.App.Modulos.Instalacoes;
+using Menage.Core.Interacao;
 using Microsoft.Win32;
 
 namespace Menage.App.Modulos.Configuracoes;
@@ -16,12 +18,14 @@ public partial class JanelaDeConfiguracoes : JanelaBase
 
     readonly ScrollViewer[] _paineis;
     int _atual = -1;
+    readonly IServicoDeJanelas _janelas;
 
-    public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm) : base(contexto)
+    public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm, IServicoDeJanelas janelas) : base(contexto)
     {
+        _janelas = janelas;
         DataContext = vm;
         InitializeComponent();
-        _paineis = [Painel1, Painel2, Painel4, Painel5];
+        _paineis = [Painel1, Painel2, Painel4, Painel5, PainelAtualizacoes, PainelSsh];
         foreach (var painel in _paineis) painel.RenderTransform = new TranslateTransform();
         Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes;
         Navegacao.SelectedIndex = 0;
@@ -42,6 +46,21 @@ public partial class JanelaDeConfiguracoes : JanelaBase
         painel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Animacao.Media) { EasingFunction = Animacao.Entrada });
         ((TranslateTransform)painel.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
             new DoubleAnimation(10, 0, Animacao.Media) { EasingFunction = Animacao.Entrada });
+    }
+
+    void AoVerificarAtualizacoes(object sender, RoutedEventArgs e) =>
+        _janelas.Abrir(JanelaSobre.Id, new PedidoDeAtualizacao());
+
+    void AoEscolherPlink(object sender, RoutedEventArgs e)
+    {
+        var caixa = new OpenFileDialog { Title = "Escolha o Plink do PuTTY", Filter = "Plink (plink.exe)|plink.exe" };
+        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).ExecutavelPlink = caixa.FileName;
+    }
+
+    void AoEscolherPpk(object sender, RoutedEventArgs e)
+    {
+        var caixa = new OpenFileDialog { Title = "Escolha a chave do PuTTY", Filter = "Chave do PuTTY (*.ppk)|*.ppk" };
+        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).ChavePpk = caixa.FileName;
     }
 
     void AoEscolherWinMerge(object sender, RoutedEventArgs e)

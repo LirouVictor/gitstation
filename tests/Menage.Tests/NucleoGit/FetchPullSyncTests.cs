@@ -125,4 +125,39 @@ public sealed class FetchPullSyncTests : NucleoGitBase
 
         (await new FetchSilencioso(GitExec).ExecutarAsync([Projeto, vazia])).Should().Be(1);
     }
+    PullComRebaseEmLote PullComRebase() => new(Projetos, Dialogos, Progresso, GitExec, Consultas,
+        new Menage.Core.Operacoes.Rebase.ConflitoDeRebase(GitExec, Consultas, Resolvedor));
+
+    [Fact]
+    public async Task Pull_com_rebase_reaplica_o_commit_local_sobre_o_upstream_configurado()
+    {
+        Repo.Rodar("remote", "rename", "origin", "equipe");
+        Repo.Commitar("local.txt", "local\n", "Commit local");
+        var antes = Repo.Rodar("rev-parse", "HEAD");
+        Repo.AvancarOrigin();
+
+        var item = Unico(await PullComRebase().ExecutarAsync(new OpcoesDePullComRebase()));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Repo.Rodar("rev-parse", "HEAD").Should().NotBe(antes);
+        Repo.Rodar("rev-parse", "HEAD^").Should().Be(Repo.Rodar("rev-parse", "equipe/main"));
+        Assunto().Should().Be("Commit local");
+        Assunto("HEAD^").Should().Be("Commit remoto");
+    }
+
+    [Fact]
+    public async Task Pull_com_rebase_em_conflito_pode_abortar_sem_perder_commit_local()
+    {
+        Repo.Commitar("README.md", "local\n", "Commit local");
+        var antes = Repo.Rodar("rev-parse", "HEAD");
+        Repo.AvancarOrigin("README.md");
+
+        var item = Unico(await PullComRebase().ExecutarAsync(new OpcoesDePullComRebase()));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        Resolvedor.Perguntas.Should().Be(1);
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(antes);
+        Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+    }
+
 }

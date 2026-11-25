@@ -14,6 +14,8 @@ public sealed class InformacoesDoAmbiente(IGit git, IAmbienteSsh ssh)
     {
         var variaveis = await ssh.ObterAsync(cancelar);
         if (variaveis.TryGetValue("GIT_SSH", out var plink) && !string.IsNullOrEmpty(plink)) return "SSH: Pageant (TortoiseGitPlink)";
+        if (variaveis.TryGetValue("GIT_SSH_VARIANT", out var variante))
+            return variante == "plink" ? "SSH: Plink (PuTTY, chave .ppk ou Pageant)" : "SSH: OpenSSH";
         return variaveis.TryGetValue("GIT_SSH_COMMAND", out var comando) && !string.IsNullOrEmpty(comando)
             ? "SSH: OpenSSH com chave id_ed25519"
             : "SSH: configuração do usuário";

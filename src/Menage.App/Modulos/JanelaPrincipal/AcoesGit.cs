@@ -25,7 +25,7 @@ public sealed record PedidoDeStashPop(IReadOnlyList<EntradaDeStash> Entradas);
 public sealed class AcoesGit(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, SaidaDeOperacoes saida, IServicoDeJanelas janelas,
     FetchEmLote fetch, PullEmLote pull, SyncEmLote sync, CheckoutEmLote checkout, StashEmLote stash, StashPopEmLote stashPop,
-    SugestoesDeBranches sugestoes)
+    SugestoesDeBranches sugestoes, PullComRebaseEmLote pullComRebase)
 {
     public const string JanelaDeCheckout = "git.dialogo-checkout";
     public const string JanelaDeStash = "git.dialogo-stash";
@@ -38,6 +38,8 @@ public sealed class AcoesGit(
     public void Avisar(string titulo, string texto, bool grave) => Aviso?.Invoke(titulo, texto, grave);
 
     public Task FetchAsync() => Proteger(() => Rodar(fetch, new OpcoesDeFetch()));
+
+    public Task PullComRebaseAsync() => Proteger(() => Rodar(pullComRebase, new OpcoesDePullComRebase()));
 
     public Task PullAsync() => Proteger(() => Rodar(pull, new OpcoesDePull()));
 

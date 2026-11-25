@@ -44,10 +44,10 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     DateTime? _ate;
 
     [ObservableProperty]
-    string _escopo = "";
+    string _escopo = "HEAD";
 
     [ObservableProperty]
-    bool _mostrarMerges;
+    bool _mostrarMerges = true;
 
     [ObservableProperty]
     bool _ladoALado = true;

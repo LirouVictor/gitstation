@@ -148,4 +148,73 @@ public sealed class ServicoDiffTests : IDisposable
         File.ReadAllText(Path.Combine(_repo.Caminho, "local.txt")).Should().Be("rascunho\n");
     }
 
+    [Fact]
+    public async Task Diff_do_commit_e_entre_revisoes_ignora_alteracao_local()
+    {
+        _repo.Commitar("historico.txt", "primeira\n", "primeira versão");
+        var antes = _repo.Rodar("rev-parse", "HEAD");
+        _repo.Commitar("historico.txt", "segunda\n", "segunda versão");
+        var depois = _repo.Rodar("rev-parse", "HEAD");
+        Gravar("historico.txt", "rascunho local\n");
+
+        foreach (var revisoes in new[] { new RevisoesDoDiff(depois), new RevisoesDoDiff(depois, antes) })
+        {
+            var arquivos = await _servico.ListarRevisoesAsync(_repo.Caminho, revisoes);
+            arquivos.EhOk.Should().BeTrue(arquivos.ToString());
+            var arquivo = arquivos.Valor.Should().ContainSingle().Subject;
+            var diff = await _servico.MontarRevisoesAsync(_repo.Caminho, arquivo, revisoes);
+            diff.EhOk.Should().BeTrue(diff.ToString());
+            diff.Valor.Novo.Should().BeFalse();
+            diff.Valor.Esquerda!.Linhas.Should().ContainSingle().Which.Should().Be("primeira");
+            diff.Valor.Direita!.Linhas.Should().ContainSingle().Which.Should().Be("segunda");
+        }
+
+        File.ReadAllText(Path.Combine(_repo.Caminho, "historico.txt")).Should().Be("rascunho local\n");
+    }
+
+    [Fact]
+    public async Task Previa_de_imagem_mostra_as_revisoes_e_aceita_um_lado_ausente()
+    {
+        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZocAAAAASUVORK5CYII=");
+        Gravar("amostra.png", png);
+
+        var nova = await Diff("amostra.png");
+        nova.Motivo.Should().Be(SemTexto.Imagem);
+        nova.ImagemEsquerda.Should().BeNull();
+        nova.ImagemDireita.Should().Equal(png);
+
+        _repo.Rodar("add", "amostra.png");
+        _repo.Rodar("commit", "-m", "adiciona imagem");
+        var comImagem = _repo.Rodar("rev-parse", "HEAD");
+        File.Delete(Path.Combine(_repo.Caminho, "amostra.png"));
+
+        var excluida = await Diff("amostra.png");
+        excluida.ImagemEsquerda.Should().Equal(png);
+        excluida.ImagemDireita.Should().BeNull();
+
+        var revisoes = new RevisoesDoDiff(comImagem);
+        var arquivos = await _servico.ListarRevisoesAsync(_repo.Caminho, revisoes);
+        var historico = await _servico.MontarRevisoesAsync(_repo.Caminho, arquivos.Valor.Single(), revisoes);
+        historico.Valor.ImagemDireita.Should().Equal(png);
+    }
+
+    [Fact]
+    public async Task Exclusao_localiza_apenas_o_arquivo_novo_e_recusa_se_for_adicionado()
+    {
+        const string arquivo = "imagem nova.png";
+        Gravar(arquivo, "conteúdo\n");
+        Gravar("outro.txt", "outro\n");
+        var novo = await Status(arquivo);
+
+        var local = await _servico.LocalizarArquivoNovoAsync(_repo.Caminho, novo);
+
+        local.EhOk.Should().BeTrue();
+        local.Valor.Should().Be(Path.Combine(_repo.Caminho, arquivo));
+        _repo.Rodar("add", "--", arquivo);
+
+        (await _servico.LocalizarArquivoNovoAsync(_repo.Caminho, novo)).EhOk.Should().BeFalse();
+        File.Exists(Path.Combine(_repo.Caminho, arquivo)).Should().BeTrue();
+        File.Exists(Path.Combine(_repo.Caminho, "outro.txt")).Should().BeTrue();
+    }
+
 }

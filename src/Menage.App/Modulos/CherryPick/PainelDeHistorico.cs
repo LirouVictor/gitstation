@@ -154,11 +154,8 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         _detalheEmCurso?.Cancel();
         BranchesTexto = "";
         ArquivosDoCommit = [];
-        if (linha is null)
-        {
-            DetalheTexto = "";
-            return;
-        }
+        DetalheTexto = "";
+        if (linha is null) return;
 
         var cancelar = _detalheEmCurso = new CancellationTokenSource();
         try

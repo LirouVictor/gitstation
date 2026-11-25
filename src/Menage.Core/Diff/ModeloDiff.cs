@@ -16,7 +16,7 @@ public sealed record Segmento(bool Igual, int EIni, int ELen, int DIni, int DLen
 }
 
 /// <summary>Por que o diff não pode ser mostrado como texto.</summary>
-public enum SemTexto { Nao, Binario, MuitoGrande, Vazio }
+public enum SemTexto { Nao, Binario, MuitoGrande, Vazio, Imagem }
 
 /// <summary>Resultado da comparação de um arquivo inteiro (sem linhas de preenchimento).</summary>
 public sealed record ModeloDiff(ArquivoTexto? Esquerda, ArquivoTexto? Direita, IReadOnlyList<Segmento> Segmentos)
@@ -24,6 +24,10 @@ public sealed record ModeloDiff(ArquivoTexto? Esquerda, ArquivoTexto? Direita, I
     static readonly IReadOnlyList<string> _semLinhas = [];
 
     public SemTexto Motivo { get; init; }
+
+    public byte[]? ImagemEsquerda { get; init; }
+
+    public byte[]? ImagemDireita { get; init; }
 
     public bool Novo { get; init; }
 

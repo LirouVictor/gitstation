@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.Input;
 using Menage.App.Controles;
+using Menage.App.Modulos.Instalacoes;
 using Menage.Core.Comandos;
 using Menage.Core.Interacao;
 using Menage.Core.Operacoes;
@@ -31,6 +32,7 @@ public partial class JanelaPrincipal : JanelaBase
     readonly Menage.Core.CherryPick.ServicoDaFila _fila;
     readonly AcoesDoProjeto _doProjeto;
     readonly PreferenciasDaJanelaServico _preferencias;
+    string? _versaoDisponivel;
 
     public JanelaPrincipal(
         ContextoDeJanela contexto, JanelaPrincipalViewModel modelo, AcoesGit acoes, PedidosDaJanela pedidos,
@@ -106,8 +108,20 @@ public partial class JanelaPrincipal : JanelaBase
         Avisar(titulo, texto, grave ? ControlAppearance.Danger : aviso ? ControlAppearance.Caution : ControlAppearance.Success);
     }
 
-    internal void InformarVersaoDisponivel(string versao) =>
-        Notificar("Atualização disponível", $"A versão {versao} está pronta para baixar em Mais > Sobre / Atualizações.", false);
+    internal void InformarVersaoDisponivel(string versao)
+    {
+        _versaoDisponivel = versao;
+        TextoDoAvisoDeAtualizacao.Text = $"GitStation {versao} disponível.";
+        AvisoDeAtualizacao.Visibility = Visibility.Visible;
+    }
+
+    void AoAtualizarApp(object sender, RoutedEventArgs e)
+    {
+        if (_versaoDisponivel is { } versao)
+            _janelas.Abrir(JanelaSobre.Id, new PedidoDeAtualizacao(versao));
+    }
+
+    void AoDispensarAtualizacao(object sender, RoutedEventArgs e) => AvisoDeAtualizacao.Visibility = Visibility.Collapsed;
 
 
 

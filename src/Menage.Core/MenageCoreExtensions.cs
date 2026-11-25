@@ -74,6 +74,7 @@ public static class MenageCoreExtensions
             .AddSingleton<FetchSilencioso>()
             .AddSingleton<FetchEmLote>()
             .AddSingleton<PullEmLote>()
+            .AddSingleton<PullComRebaseEmLote>()
             .AddSingleton<SyncEmLote>()
             .AddSingleton<StatusEmLote>()
             .AddSingleton<CheckoutEmLote>()

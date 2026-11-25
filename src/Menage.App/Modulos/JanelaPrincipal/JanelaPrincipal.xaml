@@ -268,12 +268,21 @@
         <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <Grid Margin="12,4,12,0">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*" MaxWidth="640"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-        <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" AutomationProperties.Name="Recolher ou expandir a barra lateral" Click="AoAlternarBarra" ToolTip="Recolher ou expandir a barra lateral (Ctrl+B)" Margin="0,0,8,0"/>
-        <c:CampoDeBusca x:Name="CampoDeComandos" Grid.Column="1" IsReadOnly="True" Cursor="Hand" Focusable="False"
-                        PlaceholderText="Buscar comando ou ação…  Ctrl+K" PreviewMouseLeftButtonDown="AoClicarBuscaDeComandos"/>
-      </Grid>
+      <StackPanel>
+        <Grid Margin="12,4,12,0">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*" MaxWidth="640"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" AutomationProperties.Name="Recolher ou expandir a barra lateral" Click="AoAlternarBarra" ToolTip="Recolher ou expandir a barra lateral (Ctrl+B)" Margin="0,0,8,0"/>
+          <c:CampoDeBusca x:Name="CampoDeComandos" Grid.Column="1" IsReadOnly="True" Cursor="Hand" Focusable="False"
+                          PlaceholderText="Buscar comando ou ação…  Ctrl+K" PreviewMouseLeftButtonDown="AoClicarBuscaDeComandos"/>
+        </Grid>
+        <Border x:Name="AvisoDeAtualizacao" Visibility="Collapsed" Style="{StaticResource Cartao.Padrao}" Margin="16,8,16,0" Padding="10">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Agora não" Click="AoDispensarAtualizacao" Margin="8,0,0,0"/>
+            <ui:Button DockPanel.Dock="Right" Content="Atualizar" Appearance="Primary" Click="AoAtualizarApp" Margin="12,0,0,0"/>
+            <TextBlock x:Name="TextoDoAvisoDeAtualizacao" Style="{StaticResource Texto.Corpo}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          </DockPanel>
+        </Border>
+      </StackPanel>
 
       <StackPanel Grid.Row="1" Margin="20,12,20,6" Orientation="Horizontal">
         <TextBlock Text="Projetos" Style="{StaticResource Texto.Titulo}"/>

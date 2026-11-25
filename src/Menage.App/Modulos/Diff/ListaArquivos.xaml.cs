@@ -19,6 +19,10 @@ public sealed record ItemArquivo(ArquivoAlterado Arquivo, Brush CorLetra, Brush 
 
     public string Descricao => char.ToUpperInvariant(Arquivo.Descricao[0]) + Arquivo.Descricao[1..];
 
+    public string AcaoLocal => Arquivo.Tipo == TipoAlteracao.Novo
+        ? "Excluir arquivo novo..."
+        : "Descartar alterações deste arquivo...";
+
     public string Dica => $"{Arquivo.Caminho}   ({Arquivo.Descricao})";
 }
 
@@ -43,6 +47,13 @@ public partial class ListaArquivos : UserControl
     public ArquivoAlterado? Selecionado => (Lista.SelectedItem as ItemArquivo)?.Arquivo;
 
     public int Total => Lista.Items.Count;
+
+    public bool PermiteDescartar { get; set; } = true;
+
+    void AoAbrirMenu(object sender, ContextMenuEventArgs e)
+    {
+        if (!PermiteDescartar) e.Handled = true;
+    }
 
     /// <summary>Mostra os arquivos e mantém o escolhido, se ele ainda estiver na lista.</summary>
     public void Definir(IReadOnlyList<ArquivoAlterado> arquivos, string? manter = null)

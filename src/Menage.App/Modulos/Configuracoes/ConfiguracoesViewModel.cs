@@ -18,18 +18,20 @@ public sealed record OpcaoDeLista(string Id, string Nome);
 public sealed partial class ConfiguracoesViewModel : ObservableObject
 {
     public static readonly IReadOnlyList<string> Secoes =
-        ["Git", "Caminhos", "Proteção de branches", "Comportamento"];
+        ["Git", "Caminhos", "Proteção de branches", "Comportamento", "Atualizações", "SSH"];
 
     readonly ServicoDeConfiguracoes _configuracoes;
     readonly ProtecaoDeBranches _protecao;
     readonly PreferenciasDaJanelaServico _preferencias;
     readonly IServicoDeTema _temaServico;
     readonly InformacoesDoAmbiente _ambiente;
+    readonly IGit _git;
 
     public ConfiguracoesViewModel(ServicoDeConfiguracoes configuracoes, ProtecaoDeBranches protecao,
-        PreferenciasDaJanelaServico preferencias, IServicoDeTema tema, ICatalogoDeTemas temas, InformacoesDoAmbiente ambiente)
+        PreferenciasDaJanelaServico preferencias, IServicoDeTema tema, ICatalogoDeTemas temas, InformacoesDoAmbiente ambiente, IGit git)
     {
         (_configuracoes, _protecao, _preferencias, _temaServico, _ambiente) = (configuracoes, protecao, preferencias, tema, ambiente);
+        _git = git;
         Temas = temas.Todos.Select(t => new OpcaoDeLista(t.Id, t.Nome)).ToList();
         Diffs = FerramentasDeDiff.Todas.Select(d => new OpcaoDeLista(d, FerramentasDeDiff.Nome(d))).ToList();
         Carregar();
@@ -39,6 +41,61 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     public IReadOnlyList<OpcaoDeLista> Temas { get; }
 
     public IReadOnlyList<OpcaoDeLista> Diffs { get; }
+
+    public IReadOnlyList<OpcaoDeLista> ClientesSsh { get; } =
+    [
+        new(nameof(ClienteSsh.DoGit), "Configuração do Git"),
+        new(nameof(ClienteSsh.OpenSsh), "OpenSSH"),
+        new(nameof(ClienteSsh.Plink), "Plink (PuTTY / Pageant)"),
+    ];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UsaPlink))]
+    OpcaoDeLista? _sshSelecionado;
+
+    public bool UsaPlink => SshSelecionado?.Id == nameof(ClienteSsh.Plink);
+
+    [ObservableProperty]
+    string _executavelPlink = "";
+
+    [ObservableProperty]
+    string _chavePpk = "";
+
+    [ObservableProperty]
+    string _remotoSsh = "";
+
+    [RelayCommand]
+    async Task TestarRemotoSshAsync()
+    {
+        var url = RemotoSsh.Trim();
+        var temFormatoSsh = url.StartsWith("ssh://", StringComparison.OrdinalIgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(url, @"^[\w.-]+@[\w.-]+:.+$");
+        if (!temFormatoSsh)
+        {
+            Avisar("Informe uma URL SSH, por exemplo git@github.com:conta/repositorio.git.", true);
+            return;
+        }
+
+        if (MontarSsh() != _configuracoes.Atual.Ssh)
+        {
+            Avisar("Salve a configuração SSH para testá-la.", true);
+            return;
+        }
+
+        Avisar("Consultando as referências do remoto...");
+        var resultado = await _git.ExecutarAsync(Git.Em(System.IO.Path.GetTempPath())
+            .Config("protocol.allow", "never").Config("protocol.ssh.allow", "always")
+            .Comando("ls-remote").Caminhos([url]).ComTimeout(TimeSpan.FromSeconds(20)));
+        if (resultado.EhOk) Avisar("Acesso SSH confirmado.");
+        else Avisar(resultado.Erro.ToString(), true);
+    }
+
+    ConfigDeSsh MontarSsh() => new()
+    {
+        Cliente = Enum.TryParse<ClienteSsh>(SshSelecionado?.Id, out var cliente) ? cliente : ClienteSsh.DoGit,
+        ExecutavelPlink = ExecutavelPlink.Trim(),
+        ChavePpk = ChavePpk.Trim(),
+    };
 
     // ---- Git
     [ObservableProperty]
@@ -134,12 +191,17 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         Aplicar("Proteção de branches", _protecao.Salvar(protecao));
         _preferencias.Alterar(p => p with { FetchAutomatico = FetchAutomatico, SaidaRecolhida = SaidaRecolhida });
 
-        if (falhas.Count == 0) Avisar("Configurações salvas.");
+        if (falhas.Count == 0)
+        {
+            Avisar("Configurações salvas.");
+            _ = CarregarAmbienteAsync();
+        }
         else Avisar(string.Join(" | ", falhas), true);
     }
 
     ConfiguracoesGerais MontarGerais(int minutos) => _configuracoes.Atual with
     {
+        Ssh = MontarSsh(),
         Git = new ConfigDeGit { FerramentaDeDiff = Diff?.Id ?? FerramentasDeDiff.Interno, FetchMinutos = minutos, FetchComTags = FetchComTags },
     };
 
@@ -163,6 +225,9 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         FetchAutomatico = _preferencias.Valor.FetchAutomatico;
         FetchMinutos = c.Git.FetchMinutos.ToString(System.Globalization.CultureInfo.InvariantCulture);
         FetchComTags = c.Git.FetchComTags;
+        SshSelecionado = ClientesSsh.FirstOrDefault(o => o.Id == c.Ssh.Cliente.ToString()) ?? ClientesSsh[0];
+        ExecutavelPlink = c.Ssh.ExecutavelPlink;
+        ChavePpk = c.Ssh.ChavePpk;
         WinMerge = c.Caminhos.WinMerge;
         TortoiseGit = c.Caminhos.TortoiseGit;
         var p = _protecao.Atual;

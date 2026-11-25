@@ -25,6 +25,15 @@ public static class FerramentasDeDiff
     }
 }
 
+public enum ClienteSsh { DoGit, OpenSsh, Plink }
+
+public sealed record ConfigDeSsh
+{
+    public ClienteSsh Cliente { get; init; }
+    public string ExecutavelPlink { get; init; } = "";
+    public string ChavePpk { get; init; } = "";
+}
+
 public sealed record ConfigDeGit
 {
     public string FerramentaDeDiff { get; init; } = FerramentasDeDiff.Interno;
@@ -53,12 +62,24 @@ public sealed record ConfiguracoesGerais
 
     public ConfigDeCaminhos Caminhos { get; init; } = new();
 
+    public ConfigDeSsh Ssh { get; init; } = new();
+
 
     /// <summary>Nulo se pode gravar; senão, o motivo.</summary>
     public Erro? Validar()
     {
         if (Git.FetchMinutos is < 1 or > 240) return new Erro("Intervalo do fetch inválido", $"{Git.FetchMinutos} minutos.", "Use de 1 a 240 minutos.");
         if (!FerramentasDeDiff.Todas.Contains(Git.FerramentaDeDiff)) return new Erro("Ferramenta de diff desconhecida", Git.FerramentaDeDiff);
+        if (Ssh.Cliente == ClienteSsh.Plink)
+        {
+            if (Ssh.ExecutavelPlink.Length > 0 && (!Path.IsPathFullyQualified(Ssh.ExecutavelPlink)
+                || !string.Equals(Path.GetFileName(Ssh.ExecutavelPlink), "plink.exe", StringComparison.OrdinalIgnoreCase)
+                || !File.Exists(Ssh.ExecutavelPlink)))
+                return new Erro("Plink não encontrado", "Selecione o plink.exe do PuTTY ou deixe o campo vazio para usar o padrão.");
+            if (Ssh.ChavePpk.Length > 0 && (!Path.IsPathFullyQualified(Ssh.ChavePpk)
+                || !string.Equals(Path.GetExtension(Ssh.ChavePpk), ".ppk", StringComparison.OrdinalIgnoreCase) || !File.Exists(Ssh.ChavePpk)))
+                return new Erro("Chave .ppk não encontrada", "Escolha uma chave existente ou deixe o campo vazio para usar o Pageant.");
+        }
         return null;
     }
 }
