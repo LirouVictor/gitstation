@@ -15,7 +15,7 @@ namespace Menage.App.Modulos.OperacoesLote;
 /// <summary>Nova branch, Renomear, Excluir, Rebase e Com develop: pergunta o que falta e entrega ao coordenador.</summary>
 public sealed class AcoesDeBranch(
     AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, IServicoDeDialogos dialogos,
-    SugestoesDeBranches sugestoes, CriarBranchEmLote criar, RenomearBranchEmLote renomear, ExcluirEmLote excluir, RebaseEmLote rebase, ComDevelopEmLote comDevelop)
+    SugestoesDeBranches sugestoes, CriarBranchEmLote criar, RenomearBranchEmLote renomear, ExcluirEmLote excluir, RebaseEmLote rebase, ComDevelopEmLote comDevelop, Menage.Core.Operacoes.Revert.RevertEmProjeto revert)
 {
     bool Livre => projetos.Marcados.Count > 0 && !coordenador.EmAndamento;
 
@@ -77,6 +77,37 @@ public sealed class AcoesDeBranch(
             new CampoEscolha("base", "Rebase sobre", bases, "develop"),
         ], "Rebase", Altura: 330)) is not RespostaDeFormulario r || r.Texto("base").Length == 0) return;
         await acoes.Rodar(rebase, new OpcoesDeRebase(r.Texto("base")));
+    });
+
+    public Task RevertAsync() => acoes.Proteger(async () =>
+    {
+        if (!Livre) return;
+        if (projetos.Marcados.Count != 1)
+        {
+            await dialogos.InformarAsync("Reverter commit", "Selecione um único projeto.");
+            return;
+        }
+
+        if (await Perguntar(new("Reverter commit", "Informe o commit a reverter na branch atual.",
+            [new CampoTexto("commit", "Hash do commit", Obrigatorio: true)], "Ver prévia")) is not RespostaDeFormulario r) return;
+        await acoes.Rodar(revert, r.Texto("commit").Trim());
+    });
+
+    public Task MergeAsync() => acoes.Proteger(async () =>
+    {
+        if (!Livre) return;
+        if (projetos.Marcados.Count != 1)
+        {
+            await dialogos.InformarAsync("Merge", "Selecione um único projeto.");
+            return;
+        }
+
+        if (await Perguntar(new("Mesclar branch", "Mescla uma branch local na branch atual.",
+        [
+            new CampoTexto("base", "Nome da branch local", Obrigatorio: true),
+            new CampoCaixa("stash", "Guardar alterações locais em stash e devolver no fim"),
+        ], "Mesclar", Altura: 360)) is not RespostaDeFormulario r) return;
+        await acoes.Rodar(comDevelop, new OpcoesDeComDevelop(r.Texto("base").Trim(), r.Caixa("stash"), AtualizarDoOrigin: false));
     });
 
     public Task ComDevelopAsync() => acoes.Proteger(async () =>

@@ -65,6 +65,7 @@ public sealed class ConsultasGit(IGit git)
     {
         if (await RebaseEmAndamentoAsync(repo, cancelar)) return "rebase em andamento";
         if (await RefVerificaAsync(repo, "CHERRY_PICK_HEAD", cancelar)) return "cherry-pick em andamento";
+        if (await RefVerificaAsync(repo, "REVERT_HEAD", cancelar)) return "revert em andamento";
         return await RefVerificaAsync(repo, "MERGE_HEAD", cancelar) ? "merge em andamento" : "";
     }
 

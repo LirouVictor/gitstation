@@ -81,7 +81,8 @@ public partial class JanelaPrincipal
         menu.Items.Add(Entrada("Copiar caminho", "Copy", () => _doProjeto.CopiarCaminho(projeto)));
         menu.Items.Add(Entrada("Abrir terminal nesta pasta", "WindowConsole", () => _ = _doProjeto.AbrirTerminalAsync(projeto)));
         menu.Items.Add(Entrada("Definir o origin desta branch...", "Link", () => _ = _doProjeto.DefinirOriginAsync(projeto), _doProjeto.MotivoDoComando("ferramentas.definir-origin")));
-        if (_doProjeto.TortoiseDisponivel) menu.Items.Add(Entrada("Abrir log no TortoiseGit", "History", () => _ = _doProjeto.AbrirLogNoTortoiseAsync(projeto)));
+        menu.Items.Add(Entrada("Reset para um commit...", "ArrowUndo", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
+        menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _ = _doProjeto.AbrirHistoricoAsync(projeto), _doProjeto.MotivoDoComando("git.cherry-pick")));
         menu.Items.Add(new Separator());
         menu.Items.Add(Entrada("Copiar nome da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Branches)));
         menu.Items.Add(Entrada("Copiar hash do commit atual", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Hashes)));

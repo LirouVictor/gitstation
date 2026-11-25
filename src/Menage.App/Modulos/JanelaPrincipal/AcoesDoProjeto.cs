@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Menage.App.Modulos.OperacoesLote;
 using System.IO;
 using System.Windows;
 using Menage.App.Modulos.Diff;
@@ -24,17 +25,15 @@ namespace Menage.App.Modulos.JanelaPrincipal;
 public sealed class AcoesDoProjeto(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, ICatalogoDeComandos catalogo, IPerfilAtual perfil, AcoesGit acoes, SaidaDeOperacoes saida,
     IServicoDeDialogos dialogos, ServicoDeConfiguracoes configuracoes, JanelaDiff.Fabrica diff, CopiaDosMarcados copia, IGit git,
-    DefinirOriginEmLote definirOrigin)
+    DefinirOriginEmLote definirOrigin, AcoesDeReset reset)
 {
     /// <summary>Ações do dia a dia oferecidas "só neste projeto", na ordem do Git Manager: (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
     [
-        ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.sync", "Sync"), ("git.commit", "Commit"), ("git.push", "Push"), ("git.cherry-pick", "Cherry-pick"),
+        ("git.merge", "Merge"), ("git.revert", "Reverter commit"), ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.sync", "Sync"), ("git.commit", "Commit"), ("git.push", "Push"),
     ];
 
     public string? MotivoParaMarcar => coordenador.EmAndamento ? "Aguarde a operação terminar" : null;
-
-    public bool TortoiseDisponivel => FerramentasExternasDeDiff.TortoiseProc(configuracoes.Atual.Caminhos.TortoiseGit) is not null;
 
     public string NomeDaFerramentaDeDiff => FerramentasDeDiff.Nome(FerramentasDeDiff.Normalizar(configuracoes.Atual.Git.FerramentaDeDiff));
 
@@ -70,7 +69,10 @@ public sealed class AcoesDoProjeto(
         else await AbrirWinMergeAsync(projeto);
     });
 
-    public Task AbrirLogNoTortoiseAsync(Projeto projeto) => acoes.Proteger(() => AbrirTortoiseAsync(projeto, "log"));
+    public Task ResetAsync(Projeto projeto) => reset.AbrirAsync(projeto);
+
+    public Task AbrirHistoricoAsync(Projeto projeto) =>
+        RodarSoNesteAsync(projeto, "git.cherry-pick");
 
     public Task AbrirPastaAsync(Projeto projeto) => acoes.Proteger(() =>
     {

@@ -1,4 +1,5 @@
 using System.Windows;
+using Menage.App.Modulos.OperacoesLote;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Menage.App.Controles;
@@ -10,10 +11,12 @@ namespace Menage.App.Modulos.CherryPick;
 public partial class JanelaCherryPick : JanelaBase
 {
     readonly JanelaCherryPickViewModel _modelo;
+    readonly AcoesDeReset _reset;
 
-    public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo) : base(contexto)
+    public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset) : base(contexto)
     {
         _modelo = modelo;
+        _reset = reset;
         DataContext = modelo;
         InitializeComponent();
         _modelo.Aviso += (titulo, texto, grave) => Dispatcher.InvokeAsync(() => Avisar(titulo, texto, grave ? ControlAppearance.Danger : ControlAppearance.Success));
@@ -46,6 +49,12 @@ public partial class JanelaCherryPick : JanelaBase
     async void AoCherryPick(object sender, RoutedEventArgs e) => await AoCherryPickComando();
 
     Task AoCherryPickComando() => _modelo.PodeAgir ? _modelo.AplicarAgoraAsync() : Task.CompletedTask;
+
+    async void AoReset(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not PainelDeHistorico { Selecionada: { } linha } painel) return;
+        await _reset.AbrirAsync(painel.Projeto, linha.Commit.Hash);
+    }
 
     async void AoVerBranches(object sender, RoutedEventArgs e)
     {

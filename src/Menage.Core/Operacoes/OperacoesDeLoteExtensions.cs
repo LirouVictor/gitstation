@@ -24,6 +24,8 @@ public static class OperacoesDeLoteExtensions
             .AddSingleton<ExcluirEmLote>()
             .AddSingleton<RenomearBranchEmLote>()
             .AddSingleton<ComDevelopEmLote>()
+            .AddSingleton<Revert.RevertEmProjeto>()
+            .AddSingleton<Reset.ResetEmProjeto>()
             .AddSingleton<LimpezaEmLote>()
             .AddSingleton<DesfazerCommitEmLote>()
             .AddSingleton<DivergenciaEmLote>()

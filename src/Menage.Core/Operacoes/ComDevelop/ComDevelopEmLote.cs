@@ -2,7 +2,7 @@ namespace Menage.Core.Operacoes.ComDevelop;
 
 /// <param name="Base">Branch a trazer para a atual (padrão develop).</param>
 /// <param name="GuardarAlteracoes">Alterações locais vão para o stash antes e voltam no fim.</param>
-public sealed record OpcoesDeComDevelop(string Base = "develop", bool GuardarAlteracoes = true);
+public sealed record OpcoesDeComDevelop(string Base = "develop", bool GuardarAlteracoes = true, bool AtualizarDoOrigin = true);
 
 public sealed record ResultadoDeComDevelop(string Base, bool SolucaoManual = false);
 
@@ -30,8 +30,8 @@ public sealed class ComDevelopEmLote(
         if (await consultas.OperacaoEmAndamentoAsync(repo, cancelar) is { Length: > 0 } andamento) return ResultadoDoProjeto<ResultadoDeComDevelop>.Falha($"{andamento} - conclua ou aborte antes");
         if (atual == opcoes.Base) return ResultadoDoProjeto<ResultadoDeComDevelop>.Aviso($"já está em {opcoes.Base}: use o Pull");
 
-        await consultas.AtualizarRefsAsync(repo, cancelar);
-        var origem = await EscolherOrigemAsync(repo, opcoes.Base, cancelar);
+        if (opcoes.AtualizarDoOrigin) await consultas.AtualizarRefsAsync(repo, cancelar);
+        var origem = await EscolherOrigemAsync(repo, opcoes.Base, opcoes.AtualizarDoOrigin, cancelar);
         if (origem is null) return ResultadoDoProjeto<ResultadoDeComDevelop>.Falha($"a branch {opcoes.Base} não existe");
 
         if (!opcoes.GuardarAlteracoes && (await consultas.PendenciasAsync(repo, cancelar)).Count > 0)
@@ -47,8 +47,11 @@ public sealed class ComDevelopEmLote(
     }
 
     // Atualiza a base local pelo origin sem trocar de branch; se divergiu, mescla origin/base.
-    async Task<(string Ref, string Nome)?> EscolherOrigemAsync(string repo, string baseBr, CancellationToken cancelar)
+    async Task<(string Ref, string Nome)?> EscolherOrigemAsync(string repo, string baseBr, bool atualizarDoOrigin, CancellationToken cancelar)
     {
+        if (!atualizarDoOrigin)
+            return await consultas.RefExisteAsync(repo, "refs/heads/" + baseBr, cancelar) ? ("refs/heads/" + baseBr, baseBr) : null;
+
         var temOrigin = await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + baseBr, cancelar);
         var temLocal = await consultas.RefExisteAsync(repo, "refs/heads/" + baseBr, cancelar);
         if (!temOrigin) return temLocal ? ("refs/heads/" + baseBr, baseBr) : null;

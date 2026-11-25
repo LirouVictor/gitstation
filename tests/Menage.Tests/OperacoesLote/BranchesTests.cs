@@ -141,4 +141,50 @@ public sealed class BranchesTests : NucleoGitBase
         Repo.Rodar("status", "--porcelain").Should().BeEmpty();
         File.ReadAllText(Arquivo("c.txt")).Should().Be("da feature\n");
     }
+    [Fact]
+    public async Task Merge_local_usa_a_branch_local_sem_atualiza_la_pelo_origin()
+    {
+        Repo.Rodar("checkout", "develop");
+        Repo.Commitar("apenas-local.txt", "texto\n", "commit local");
+        var origem = Repo.Rodar("rev-parse", "develop");
+        Repo.Rodar("checkout", "feature/exemplo");
+
+        var item = Unico(await ComDevelop().ExecutarAsync(new OpcoesDeComDevelop(AtualizarDoOrigin: false)));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Repo.Rodar("merge-base", "HEAD", "develop").Should().Be(origem);
+        Repo.Rodar("branch", "--show-current").Should().Be("feature/exemplo");
+        File.Exists(Arquivo("apenas-local.txt")).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Revert_cria_um_novo_commit_e_preserva_o_historico()
+    {
+        Repo.Commitar("reverter.txt", "texto\n", "commit a reverter");
+        var origem = Repo.Rodar("rev-parse", "HEAD");
+        var revert = new Menage.Core.Operacoes.Revert.RevertEmProjeto(Projetos, Dialogos, Progresso, GitExec, Consultas);
+
+        var item = Unico(await revert.ExecutarAsync(origem));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Repo.Rodar("rev-parse", "HEAD~1").Should().Be(origem);
+        File.Exists(Arquivo("reverter.txt")).Should().BeFalse();
+        Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Revert_com_conflito_preserva_o_estado_anterior()
+    {
+        Repo.Commitar("conflito-revert.txt", "primeira linha\n", "commit a reverter");
+        var origem = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("conflito-revert.txt", "outra linha\n", "alteração posterior");
+        var anterior = Repo.Rodar("rev-parse", "HEAD");
+        var revert = new Menage.Core.Operacoes.Revert.RevertEmProjeto(Projetos, Dialogos, Progresso, GitExec, Consultas);
+
+        var item = Unico(await revert.ExecutarAsync(origem));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(anterior);
+        Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+    }
 }

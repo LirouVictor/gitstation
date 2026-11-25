@@ -26,6 +26,8 @@ public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDe
         Git("git.branch-renomear", "Renomear branch", branch.RenomearAsync, "Rename", "Branch");
         Git("git.branch-excluir", "Excluir branches ou tags", branch.ExcluirAsync, "Delete", "Branch");
         Git("git.rebase", "Rebase sobre uma branch", branch.RebaseAsync, "ArrowSplit", "Branch");
+        Git("git.revert", "Reverter commit", branch.RevertAsync, "ArrowUndo", "Branch");
+        Git("git.merge", "Mesclar branch local", branch.MergeAsync, "BranchFork", "Branch");
         Git("git.com-develop", "Trazer a develop para a branch atual", branch.ComDevelopAsync, "ArrowDownload", "Branch");
         Git("git.limpeza", "Limpeza de branches (mescladas e inativas)", manutencao.LimpezaAsync, "Broom", "Branch");
         Git("git.desfazer-commit", "Desfazer o último commit", manutencao.DesfazerAsync, "ArrowUndo", "Mais");
@@ -51,6 +53,7 @@ public static class ModuloOperacoesLoteExtensions
     {
         servicos.AddSingleton<AcoesDeCommitEPush>();
         servicos.AddSingleton<AcoesDeBranch>();
+        servicos.AddSingleton<AcoesDeReset>();
         servicos.AddSingleton<AcoesDeManutencao>();
         servicos.AddSingleton<AcoesDeFerramentas>();
         servicos.AddSingleton<AcoesDeConfiguracoes>();

@@ -60,6 +60,17 @@
               </c:GradePadrao>
               <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,6">
                 <Button Content="Ver branches que contêm" Click="AoVerBranches"/>
+                <Button Content="Reset para este commit..." Margin="8,0,0,0" Click="AoReset">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}">
+                          <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                </Button>
                 <Button Content="Ver diff do commit" IsEnabled="False" Margin="8,0,0,0" ToolTip="Em breve"/>
               </StackPanel>
               <TextBox Grid.Row="3" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12">
