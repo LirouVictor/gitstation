@@ -43,13 +43,14 @@ public sealed partial class LinhaDeCommit(CommitLinha commit, int indice, bool m
 /// O histórico de um projeto: lê o git log uma vez, monta o índice em memória e filtra sem tocar no git. A grade só vê as linhas
 /// do filtro (virtualizadas pelo DataGrid).
 /// </summary>
-public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico leitor, LeitorDeDetalhes detalhes) : ObservableObject, IDisposable
+public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico leitor, LeitorDeDetalhes detalhes, bool somenteConsulta = false) : ObservableObject, IDisposable
 {
     readonly HashSet<string> _marcados = [];
     List<CommitLinha> _commits = [];
     IndiceCommits _indice = new([]);
     FiltroHistorico _filtro = new();
     CancellationTokenSource? _detalheEmCurso;
+    int _leitura;
 
     [ObservableProperty]
     ICollectionView? _visao;
@@ -64,12 +65,20 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     string _detalheTexto = "";
 
     [ObservableProperty]
-    string _branchesTexto = "";
+    string _estadoDasBranches = "";
+
+    [ObservableProperty]
+    IReadOnlyList<string> _branches = [];
+
+    [ObservableProperty]
+    bool _mostraBranches;
 
     [ObservableProperty]
     bool _visivel = true;
 
     public Projeto Projeto { get; } = projeto;
+
+    public bool SomenteConsulta { get; } = somenteConsulta;
 
     public int QuantidadeMarcados => _marcados.Count;
 
@@ -80,8 +89,10 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
 
     public async Task CarregarAsync(string escopo, bool merges)
     {
+        var leitura = ++_leitura;
         Status = "Carregando...";
         var lido = await leitor.LerAsync(Projeto.Caminho, escopo, merges);
+        if (leitura != _leitura) return;
         if (!lido.EhOk)
         {
             (_commits, Status) = ([], lido.Erro.Causa);
@@ -89,19 +100,28 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
             return;
         }
 
-        _commits = [.. lido.Valor];
-        _indice = await Task.Run(() => new IndiceCommits(_commits));
+        var commits = lido.Valor.ToList();
+        var indice = await Task.Run(() => new IndiceCommits(commits));
+        if (leitura != _leitura) return;
+        (_commits, _indice) = (commits, indice);
         _marcados.IntersectWith(_commits.Select(c => c.Hash));
         Aplicar(_filtro);
+    }
+
+    public void Filtrar(FiltroHistorico filtro)
+    {
+        if (filtro != _filtro) Aplicar(filtro);
     }
 
     public void Aplicar(FiltroHistorico filtro)
     {
         _filtro = filtro;
         var linhas = _indice.Buscar(filtro).Select(Linha).ToList();
+        var hash = Selecionada?.Commit.Hash;
         var visao = new ListCollectionView(linhas);
         if (Visao is ListCollectionView antiga) foreach (var s in antiga.SortDescriptions) visao.SortDescriptions.Add(s);
         Visao = visao;
+        if (hash is not null) Selecionada = linhas.Find(l => l.Commit.Hash == hash);
         Status = linhas.Count == _commits.Count ? $"{_commits.Count} commits" : $"{linhas.Count} de {_commits.Count} commits";
     }
 
@@ -121,14 +141,24 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         MarcacaoMudou?.Invoke();
     }
 
-    public void Dispose() => _detalheEmCurso?.Cancel();
+    public void Dispose()
+    {
+        _leitura++;
+        _detalheEmCurso?.Cancel();
+    }
 
     public async Task VerBranchesAsync()
     {
         if (Selecionada is not { } linha) return;
-        BranchesTexto = "Procurando...";
-        var limpas = LeitorDeHistorico.BranchesLimpas(await leitor.BranchesDoCommitAsync(Projeto.Caminho, linha.Commit.Hash));
-        BranchesTexto = limpas.Count == 0 ? "Nenhuma branch contém este commit (só tags ou stash)." : $"Branches que contêm ({limpas.Count}):\n" + string.Join("\n", limpas);
+        MostraBranches = !MostraBranches;
+        if (!MostraBranches) return;
+        Branches = [];
+        EstadoDasBranches = "Procurando branches…";
+        var resultado = await leitor.ConsultarBranchesDoCommitAsync(Projeto.Caminho, linha.Commit.Hash);
+        if (Selecionada != linha || !MostraBranches) return;
+        Branches = resultado.ValorOu([]);
+        EstadoDasBranches = !resultado.EhOk ? resultado.Erro.ToString()
+            : Branches.Count == 0 ? "Nenhuma branch contém este commit." : $"Branches que contêm o commit ({Branches.Count})";
     }
 
     [ObservableProperty]
@@ -152,7 +182,9 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     async Task CarregarDetalheAsync(LinhaDeCommit? linha)
     {
         _detalheEmCurso?.Cancel();
-        BranchesTexto = "";
+        MostraBranches = false;
+        Branches = [];
+        EstadoDasBranches = "";
         ArquivosDoCommit = [];
         DetalheTexto = "";
         if (linha is null) return;

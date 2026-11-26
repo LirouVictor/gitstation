@@ -1,4 +1,6 @@
 using Menage.App.Modulos.JanelaPrincipal;
+using Menage.App.Modulos.Diff;
+using Menage.App.Controles;
 using Menage.App.Modulos.OperacoesLote.Formulario;
 using Menage.Core.Interacao;
 using Menage.Core.Operacoes;
@@ -12,7 +14,7 @@ namespace Menage.App.Modulos.OperacoesLote;
 /// <summary>Commit e Push: pergunta o que falta (mensagem, opções) mostrando a prévia por projeto e entrega ao coordenador.</summary>
 public sealed class AcoesDeCommitEPush(
     AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, SaidaDeOperacoes saida,
-    CommitEmLote commit, PushEmLote push)
+    CommitEmLote commit, PushEmLote push, JanelaDiff.Fabrica diff)
 {
     public Task CommitAsync() => acoes.Proteger(async () =>
     {
@@ -26,16 +28,35 @@ public sealed class AcoesDeCommitEPush(
         }
 
         var ticket = SugestaoDeTicket.DasBranches(previa.Where(p => !p.Ignorado).Select(p => p.Branch));
-        var pedido = new PedidoDeFormulario("Commit", "A mesma mensagem será usada em cada projeto marcado.",
-        [
+        var arquivos = previa.SelectMany(p => p.Arquivos.Select(a => (p.Projeto, Arquivo: a))).ToArray();
+        var campos = new List<CampoDeFormulario>
+        {
             new CampoInformacao("previa", "Projetos", [.. previa.Select(LinhaDoCommit)]),
             new CampoTexto("mensagem", "Mensagem do commit", ticket ?? "", VariasLinhas: true, Obrigatorio: true,
                 Dica: "A primeira linha é o resumo; deixe uma linha em branco antes do corpo."),
+        };
+        if (previa.Any(p => p.PrecisaDeBranch))
+            campos.Add(new CampoTexto("branch", "Criar branch nos projetos sem branch", "",
+                Dica: "Informe o nome da nova branch. Se ficar vazio, os projetos em detached HEAD serão ignorados."));
+        campos.AddRange(
+        [
             new CampoCaixa("novos", "Incluir arquivos novos (não versionados)"),
             new CampoCaixa("push", "Fazer push em seguida"),
-        ], "Commit", Altura: 620);
+            new CampoInformacao("arquivos", "Arquivos alterados",
+                [.. arquivos.Select(a => $"{a.Projeto.Nome} · {a.Arquivo.Caminho} · {a.Arquivo.Descricao}")],
+                (dona, indice) =>
+                {
+                    if (indice < 0 || indice >= arquivos.Length) return;
+                    var (projeto, arquivo) = arquivos[indice];
+                    var janela = diff.CriarPrevia(projeto.Caminho, arquivo.Caminho);
+                    ServicoDeJanelas.CentralizarNaDona(janela, dona);
+                    janela.ShowDialog();
+                }),
+        ]);
+        var pedido = new PedidoDeFormulario("Commit", "A mesma mensagem será usada em cada projeto marcado.",
+            campos, "Commit", Altura: 740);
         if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario r) return;
-        await acoes.Rodar(commit, new OpcoesDeCommit(r.Texto("mensagem"), r.Caixa("novos"), r.Caixa("push")));
+        await acoes.Rodar(commit, new OpcoesDeCommit(r.Texto("mensagem"), r.Caixa("novos"), r.Caixa("push"), r.Texto("branch")));
     });
 
     public Task PushAsync() => acoes.Proteger(async () =>
@@ -59,6 +80,7 @@ public sealed class AcoesDeCommitEPush(
     static string LinhaDoCommit(PreviaDeCommit p) =>
         p.Ignorado ? $"{p.Projeto.Nome}: ignorado - {p.Situacao}"
         : p.SemAlteracoes ? $"{p.Projeto.Nome} ({p.Branch}): sem alterações"
+        : p.PrecisaDeBranch ? $"{p.Projeto.Nome}: sem branch atual · {p.Arquivos.Count} arquivo(s)"
         : $"{p.Projeto.Nome} ({p.Branch}): {p.Versionados} versionado(s), {p.NaoVersionados} novo(s)";
 
     static string LinhaDoPush(PreviaDePush p) =>

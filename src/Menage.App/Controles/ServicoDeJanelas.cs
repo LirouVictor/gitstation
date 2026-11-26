@@ -45,7 +45,7 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
         }
 
         var janela = Criar(janelaId, parametro);
-        CentralizarNaDona(janela, Application.Current.MainWindow);
+        CentralizarNaDona(janela, JanelaAtiva());
         janela.Show();
     });
 
@@ -53,19 +53,39 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
         await await Tela.InvokeAsync(async () =>
         {
             var janela = Criar(janelaId, parametro);
-            CentralizarNaDona(janela, Application.Current.Windows.OfType<Window>().FirstOrDefault(j => j.IsActive) ?? Application.Current.MainWindow);
+            CentralizarNaDona(janela, JanelaAtiva());
             if (janela is JanelaBase baseDaJanela) baseDaJanela.FechaComEsc = true;
             // Pela fila do Dispatcher para não prender quem chamou dentro do laço modal do ShowDialog.
             await Tela.InvokeAsync(() => janela.ShowDialog());
             return (janela as IJanelaComResultado)?.Resultado;
         });
 
+    static Window? JanelaAtiva() =>
+        Application.Current.Windows.OfType<Window>().FirstOrDefault(j => j.IsActive) ?? Application.Current.MainWindow;
+
     internal static void CentralizarNaDona(Window janela, Window? dona)
     {
         if (dona is null || dona == janela || new System.Windows.Interop.WindowInteropHelper(dona).Handle == IntPtr.Zero) return;
         janela.Owner = dona;
+        janela.ShowInTaskbar = false;
         janela.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        var fechouEmPrimeiroPlano = false;
+        janela.Closing += (_, _) => fechouEmPrimeiroPlano = janela.IsActive;
+        janela.Closed += (_, _) =>
+        {
+            if (!fechouEmPrimeiroPlano || dona.Dispatcher.HasShutdownStarted) return;
+            _ = dona.Dispatcher.InvokeAsync(() =>
+            {
+                var ativa = Application.Current?.Windows.OfType<Window>().FirstOrDefault(j => j.IsActive);
+                if (PodeReativarDona(dona.IsVisible, dona.IsEnabled, dona.WindowState, ativa is not null))
+                    dona.Activate();
+            }, DispatcherPriority.Background);
+        };
     }
+
+    internal static bool PodeReativarDona(bool visivel, bool habilitada, WindowState estado, bool existeJanelaAtiva) =>
+        visivel && habilitada && estado != WindowState.Minimized && !existeJanelaAtiva;
 
     public void Fechar(string janelaId) => Tela.Invoke(() =>
     {
@@ -80,7 +100,10 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
         var janela = (Window)servicos.GetRequiredService(tipo);
         (janela as IJanelaComParametro)?.Receber(parametro);
         _abertas[janelaId] = janela;
-        janela.Closed += (_, _) => _abertas.Remove(janelaId);
+        janela.Closed += (_, _) =>
+        {
+            if (_abertas.TryGetValue(janelaId, out var registrada) && registrada == janela) _abertas.Remove(janelaId);
+        };
         return janela;
     }
 }

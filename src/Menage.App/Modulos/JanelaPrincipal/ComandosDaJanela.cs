@@ -38,6 +38,7 @@ public sealed class ComandosDaJanelaModulo(AcoesGit acoes, PedidosDaJanela pedid
         Git("git.checkout", "Checkout de branch ou tag", acoes.CheckoutAsync, "BranchFork");
         Git("git.stash", "Stash com nome por projeto", acoes.StashAsync, "Box");
         Git("git.stash-pop", "Stash pop", acoes.StashPopAsync, "BoxArrowUp");
+        Git("git.stash-apply", "Ver stashes / aplicar e manter", acoes.StashApplyAsync, "BoxArrowUp");
 
         Janela(catalogo, "janela.atualizar", "Atualizar situação dos projetos", "ArrowClockwise", "F5");
         Janela(catalogo, "janela.buscar-projetos", "Buscar projetos", "Search", "Ctrl+F");

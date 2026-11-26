@@ -16,7 +16,8 @@ public sealed record CampoEscolha(string Chave, string Rotulo, IReadOnlyList<str
 public sealed record CampoOpcoes(string Chave, string Rotulo, IReadOnlyList<string> Opcoes, string Valor = "") : CampoDeFormulario(Chave, Rotulo);
 
 /// <summary>Só leitura: linhas de informação (prévia por projeto, avisos).</summary>
-public sealed record CampoInformacao(string Chave, string Rotulo, IReadOnlyList<string> Linhas) : CampoDeFormulario(Chave, Rotulo);
+public sealed record CampoInformacao(string Chave, string Rotulo, IReadOnlyList<string> Linhas,
+    Action<System.Windows.Window, int>? AbrirLinha = null) : CampoDeFormulario(Chave, Rotulo);
 
 /// <summary>Lista com uma caixa por item; a resposta devolve os ids dos marcados.</summary>
 public sealed record CampoLista(string Chave, string Rotulo, IReadOnlyList<ItemMarcavel> Itens) : CampoDeFormulario(Chave, Rotulo);

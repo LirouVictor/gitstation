@@ -214,26 +214,31 @@ public partial class PainelDiff : UserControl
 
         try
         {
-            using var stream = new MemoryStream(bytes, writable: false);
-            var quadro = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
-            var largura = quadro.PixelWidth;
-            var altura = quadro.PixelHeight;
-            stream.Position = 0;
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.StreamSource = stream;
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            if (largura >= altura) bitmap.DecodePixelWidth = Math.Min(largura, 1600);
-            else bitmap.DecodePixelHeight = Math.Min(altura, 1600);
-            bitmap.EndInit();
-            bitmap.Freeze();
-            imagem.Source = bitmap;
+            imagem.Source = DecodificarPrevia(bytes);
             mensagem.Visibility = Visibility.Collapsed;
         }
         catch (Exception ex) when (ex is NotSupportedException or FileFormatException or IOException or ArgumentException)
         {
             mensagem.Text = "Prévia indisponível para este arquivo";
         }
+    }
+
+    internal static BitmapImage DecodificarPrevia(byte[] bytes)
+    {
+        using var stream = new MemoryStream(bytes, writable: false);
+        var quadro = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
+        var largura = quadro.PixelWidth;
+        var altura = quadro.PixelHeight;
+        stream.Position = 0;
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.StreamSource = stream;
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        if (largura >= altura) bitmap.DecodePixelWidth = Math.Min(largura, 1600);
+        else bitmap.DecodePixelHeight = Math.Min(altura, 1600);
+        bitmap.EndInit();
+        bitmap.Freeze();
+        return bitmap;
     }
 
     void Desenhar(bool manterPosicao)

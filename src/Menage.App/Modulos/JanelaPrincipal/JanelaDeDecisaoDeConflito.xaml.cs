@@ -35,6 +35,7 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
         BotaoContinuar.Content = conflito.TextoContinuar;
         BotaoPular.Content = conflito.TextoPular;
         BotaoAbortar.Content = conflito.TextoAbortar;
+        BotaoPausar.Visibility = conflito.PermitePausar ? Visibility.Visible : Visibility.Collapsed;
     }
 
     void AoResolver(object sender, RoutedEventArgs e)
@@ -49,6 +50,8 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
     void AoPular(object sender, RoutedEventArgs e) => Decidir(DecisaoDeConflito.Pular);
 
     void AoAbortar(object sender, RoutedEventArgs e) => Decidir(DecisaoDeConflito.Abortar);
+
+    void AoPausar(object sender, RoutedEventArgs e) => Decidir(DecisaoDeConflito.Pausar);
 
     void Decidir(DecisaoDeConflito decisao)
     {

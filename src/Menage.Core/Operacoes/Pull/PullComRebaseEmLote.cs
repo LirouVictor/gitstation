@@ -38,6 +38,6 @@ public sealed class PullComRebaseEmLote(
         if (!await consultas.RebaseEmAndamentoAsync(repo, cancelar))
             return ResultadoDoProjeto<ResultadoDeRebase>.Falha(pull.Erro);
 
-        return await conflito.ConduzirAsync(projeto, new AlvoDoRebase(branch, "@{upstream}", baseRemota), cancelar);
+        return await conflito.ConduzirAsync(projeto, new AlvoDoRebase(branch, "@{upstream}", baseRemota, PermitePausar: true), cancelar);
     }
 }

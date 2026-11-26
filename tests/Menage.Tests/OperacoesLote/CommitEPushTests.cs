@@ -62,6 +62,45 @@ public sealed class CommitEPushTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Commit_em_detached_lista_arquivos_e_cria_branch_antes_de_publicar()
+    {
+        Repo.Rodar("checkout", "--detach");
+        var baseDoCommit = Repo.Rodar("rev-parse", "HEAD");
+        var pasta = Path.Combine(Repo.Caminho, "imagens");
+        Directory.CreateDirectory(pasta);
+        File.WriteAllText(Path.Combine(pasta, "ação.txt"), "nova\n");
+        Escrever("README.md", "editado\n");
+        var operacao = Commit();
+
+        var previa = (await operacao.ListarAsync([Projeto])).Should().ContainSingle().Which;
+        previa.PrecisaDeBranch.Should().BeTrue();
+        previa.Arquivos.Select(a => a.Caminho).Should().BeEquivalentTo(["imagens/ação.txt", "README.md"]);
+
+        var item = Unico(await operacao.ExecutarAsync(new("fix: alterações", IncluirNovos: true, Push: true, NovaBranch: "feat/do-commit")));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Repo.BranchAtual.Should().Be("feat/do-commit");
+        Repo.Rodar("rev-parse", "HEAD^").Should().Be(baseDoCommit);
+        Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+        Repo.Rodar("ls-remote", "--heads", "origin", "feat/do-commit").Should().NotBeEmpty();
+    }
+
+    [Fact]
+    public async Task Commit_em_detached_com_branch_existente_preserva_head_e_alteracoes()
+    {
+        Repo.Rodar("checkout", "--detach");
+        Escrever("README.md", "alterado\n");
+        var antes = Repo.Rodar("rev-parse", "HEAD");
+
+        var item = Unico(await Commit().ExecutarAsync(new("fix: x", NovaBranch: "develop")));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(antes);
+        Repo.BranchAtual.Should().Be("HEAD");
+        Repo.Rodar("status", "--porcelain").Should().Be(" M README.md");
+    }
+
+    [Fact]
     public async Task Hook_que_recusa_vira_erro_do_projeto()
     {
         Repo.Rodar("checkout", "-b", "feat");

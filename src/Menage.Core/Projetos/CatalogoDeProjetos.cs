@@ -76,6 +76,22 @@ public sealed record CatalogoDeProjetos
 
     public string NomeDoGrupo(string id) => id == GruposEspeciais.SemGrupo ? "Sem grupo" : Obter(id)?.Nome ?? id;
 
+    public CatalogoDeProjetos AdicionarAoGrupo(string nome, IReadOnlyList<string> caminhos)
+    {
+        nome = nome.Trim();
+        if (nome.Length == 0 || caminhos.Count == 0) return this;
+        var grupos = Grupos.ToList();
+        var indice = grupos.FindIndex(g => g.Nome.Equals(nome, StringComparison.OrdinalIgnoreCase));
+        if (indice < 0)
+            grupos.Add(new GrupoDeProjetos(Guid.NewGuid().ToString("N"), nome) { Projetos = caminhos.Distinct(StringComparer.OrdinalIgnoreCase).ToArray() });
+        else
+        {
+            var grupo = grupos[indice];
+            grupos[indice] = grupo with { Projetos = grupo.Projetos.Concat(caminhos).Distinct(StringComparer.OrdinalIgnoreCase).ToArray() };
+        }
+        return this with { Grupos = grupos };
+    }
+
     /// <summary>Nulo se o catálogo pode ser gravado.</summary>
     public Erro? Validar()
     {

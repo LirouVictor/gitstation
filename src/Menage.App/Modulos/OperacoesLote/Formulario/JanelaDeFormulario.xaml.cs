@@ -76,14 +76,27 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         Corpo.Children.Add(combo);
     }
 
-    void AdicionarInformacao(CampoInformacao campo) =>
-        Corpo.Children.Add(new ListBox
+    void AdicionarInformacao(CampoInformacao campo)
+    {
+        var lista = new ListBox
         {
             ItemsSource = campo.Linhas,
             MaxHeight = 200,
             Style = (Style)FindResource("Lista.Virtualizada"),
             ItemTemplate = Modelo("<TextBlock xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Text='{Binding}' TextWrapping='Wrap' Margin='2'/>"),
-        });
+        };
+        Corpo.Children.Add(lista);
+        if (campo.AbrirLinha is not { } abrir) return;
+        var botao = new Button { Content = "Ver diff do arquivo", IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+        lista.SelectionChanged += (_, _) => botao.IsEnabled = lista.SelectedIndex >= 0;
+        botao.Click += (_, _) => abrir(this, lista.SelectedIndex);
+        lista.MouseDoubleClick += (_, e) =>
+        {
+            if (e.OriginalSource is DependencyObject origem && ItemsControl.ContainerFromElement(lista, origem) is ListBoxItem)
+                abrir(this, lista.SelectedIndex);
+        };
+        Corpo.Children.Add(botao);
+    }
 
     void AdicionarLista(CampoLista campo)
     {

@@ -28,7 +28,15 @@ public sealed class LeitorDeHistorico(IGit git)
     }
 
     public async Task<IReadOnlyList<string>> BranchesDoCommitAsync(string repo, string hash, CancellationToken cancelar = default) =>
-        (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("branch").Opcao("-a").Opcao("--contains").Argumento(hash).Opcao("--format=%(refname:short)"), cancelar)).Linhas();
+        (await ConsultarBranchesDoCommitAsync(repo, hash, cancelar)).ValorOu([]);
+
+    public async Task<Resultado<IReadOnlyList<string>>> ConsultarBranchesDoCommitAsync(string repo, string hash, CancellationToken cancelar = default)
+    {
+        var args = Git.Em(repo).Comando("branch").Opcao("-a").Opcao("--contains").Argumento(hash).Opcao("--format=%(refname:short)");
+        return (await git.ExecutarAsync(args, cancelar)).Mapear<IReadOnlyList<string>>(s => s.Linhas()
+            .Where(n => n.Length > 0 && n is not "HEAD" and not "origin"
+                && !n.EndsWith("/HEAD", StringComparison.Ordinal) && !n.StartsWith('(')).ToArray());
+    }
 
     /// <summary>Texto curto das branches que contêm o commit, para uma célula ou rótulo.</summary>
     public async Task<string> OndeEstaAsync(string repo, string hash, CancellationToken cancelar = default) =>

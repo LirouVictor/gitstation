@@ -5,6 +5,14 @@
               xmlns:c="clr-namespace:Menage.App.Controles"
               Title="Cherry-pick - histórico" Width="1280" Height="780" MinWidth="820" MinHeight="520" WindowStartupLocation="CenterOwner">
   <Grid Margin="16,4,16,12">
+    <Grid.Resources>
+      <Style x:Key="AcaoSoNoHistorico" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding SomenteConsulta}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Grid.Resources>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
@@ -25,12 +33,15 @@
     </WrapPanel>
 
     <ListBox x:Name="Abas" Grid.Row="1" Margin="0,0,0,6" ItemsSource="{Binding Paineis}" SelectedItem="{Binding PainelAtual, Mode=TwoWay}"
-             Visibility="Collapsed" Style="{StaticResource Lista.Virtualizada}">
+             Visibility="Collapsed" Style="{StaticResource Lista.Virtualizada}" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+             ToolTip="Selecione o projeto para editar seus filtros">
       <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
       <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Projeto.Nome}" Margin="8,2" FontWeight="SemiBold"/></DataTemplate></ListBox.ItemTemplate>
     </ListBox>
 
-    <ItemsControl x:Name="Paineis" Grid.Row="2" ItemsSource="{Binding Paineis}">
+    <ScrollViewer x:Name="AreaDosPaineis" Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Disabled" SizeChanged="AoRedimensionarPaineis">
+    <ItemsControl x:Name="Paineis" ItemsSource="{Binding Paineis}">
       <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.ItemContainerStyle>
         <Style TargetType="ContentPresenter">
@@ -42,7 +53,7 @@
         <DataTemplate>
           <Border Style="{StaticResource Cartao.Padrao}" Margin="0,0,8,0" Padding="8">
             <Grid>
-              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="3*"/><RowDefinition Height="Auto"/><RowDefinition Height="90"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="3*"/><RowDefinition Height="Auto"/><RowDefinition Height="90"/><RowDefinition Height="Auto"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
               <StackPanel Margin="0,0,0,6">
                 <DockPanel Margin="0,0,0,6">
                   <TextBlock Text="{Binding Status}" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
@@ -72,10 +83,20 @@
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
               <WrapPanel Grid.Row="2" Margin="0,6">
-                <Button Content="Ver branches que contêm" Click="AoVerBranches"/>
-                <Button Content="Reset para este commit..." Margin="8,0,0,0" Click="AoReset">
+                <Button Click="AoVerBranches">
                   <Button.Style>
                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                      <Setter Property="Content" Value="Ver branches que contêm"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Content" Value="Ocultar branches"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                </Button>
+                <Button Content="Reset para este commit..." Margin="8,0,0,0" Click="AoReset">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource AcaoSoNoHistorico}">
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}">
                           <Setter Property="IsEnabled" Value="False"/>
@@ -85,17 +106,35 @@
                   </Button.Style>
                 </Button>
                 <Button Content="Ver diff do commit" Margin="8,0,0,0" Click="AoDiffDoCommit" Tag="{Binding ElementName=GradeArquivos}"/>
-                <Button Content="Comparar dois commits" Margin="8,0,0,0" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"/>
+                <Button Content="Comparar dois commits" Style="{StaticResource AcaoSoNoHistorico}" Margin="8,0,0,0" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"/>
+                <Button Content="Explorar commit" Style="{StaticResource AcaoSoNoHistorico}" Margin="8,0,0,0" Click="AoExplorarCommit"/>
               </WrapPanel>
-              <TextBox Grid.Row="3" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12">
-                <TextBox.Text>
-                  <MultiBinding StringFormat="{}{0}{1}">
-                    <Binding Path="DetalheTexto" Mode="OneWay"/>
-                    <Binding Path="BranchesTexto" Mode="OneWay" StringFormat="{}&#10;&#10;{0}"/>
-                  </MultiBinding>
-                </TextBox.Text>
-              </TextBox>
-              <c:GradePadrao x:Name="GradeArquivos" Grid.Row="4" ItemsSource="{Binding ArquivosDoCommit}" MouseDoubleClick="AoDuploCliqueArquivo" Margin="0,6,0,0"
+              <TextBox Grid.Row="3" IsReadOnly="True" Text="{Binding DetalheTexto, Mode=OneWay}" TextWrapping="Wrap"
+                       VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"/>
+              <Border Grid.Row="4" Margin="0,6,0,0" Padding="8" BorderThickness="1" CornerRadius="6" BorderBrush="{DynamicResource Tema.Borda}">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="{Binding EstadoDasBranches}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <ScrollViewer MaxHeight="84" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Branches}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Border Margin="0,5,6,0" Padding="8,3" CornerRadius="8" Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                            <TextBlock Text="{Binding}" ToolTip="{Binding}" MaxWidth="280" TextTrimming="CharacterEllipsis"/>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </DockPanel>
+              </Border>
+              <c:GradePadrao x:Name="GradeArquivos" Grid.Row="5" ItemsSource="{Binding ArquivosDoCommit}" MouseDoubleClick="AoDuploCliqueArquivo" Margin="0,6,0,0"
                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                              TituloVazio="Nenhum arquivo" DescricaoVazia="Selecione um commit para ver os arquivos alterados.">
                 <c:GradePadrao.Columns>
@@ -111,6 +150,7 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    </ScrollViewer>
 
     <DockPanel x:Name="AcoesCherryPick" Grid.Row="3" Margin="0,10,0,0" LastChildFill="False">
       <TextBlock Text="Destino:" VerticalAlignment="Center" Margin="0,0,6,0" DockPanel.Dock="Left"/>

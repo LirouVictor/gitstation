@@ -1,5 +1,6 @@
 using System.Text;
 using Menage.Core.Estado;
+using Menage.Core.Diff;
 using Menage.Core.Operacoes.Decoradores;
 using Menage.Core.Operacoes.Push;
 
@@ -7,17 +8,18 @@ namespace Menage.Core.Operacoes.Commit;
 
 /// <param name="IncluirNovos">Sem a opção só entram arquivos versionados (<c>add -u</c>); com ela, também os novos (<c>add -A</c>).</param>
 /// <param name="Push">Envia ao origin logo após cada commit (publica a branch se for nova).</param>
-public sealed record OpcoesDeCommit(string Mensagem, bool IncluirNovos = false, bool Push = false) : IComMensagemDeCommit
+public sealed record OpcoesDeCommit(string Mensagem, bool IncluirNovos = false, bool Push = false, string? NovaBranch = null) : IComMensagemDeCommit
 {
     public string MensagemDeCommit => Mensagem;
 }
 
 public sealed record ResultadoDeCommit(string Hash, int Arquivos, bool Enviado);
 
-/// <summary>Projeto na prévia do commit. <see cref="Ignorado"/> = detached, operação em andamento ou erro de leitura.</summary>
-public sealed record PreviaDeCommit(Projeto Projeto, string Branch, int Versionados, int NaoVersionados, bool Ignorado, string Situacao, IReadOnlyList<string> Arquivos)
+/// <summary>Projeto na prévia, com as alterações preparadas, locais e não versionadas.</summary>
+public sealed record PreviaDeCommit(Projeto Projeto, string Branch, int Versionados, int NaoVersionados, bool Ignorado, string Situacao, IReadOnlyList<ArquivoAlterado> Arquivos)
 {
     public bool SemAlteracoes => Versionados == 0 && NaoVersionados == 0;
+    public bool PrecisaDeBranch => !Ignorado && !SemAlteracoes && Branch.Length == 0;
 }
 
 /// <summary>Mesma mensagem em vários projetos. A convenção de commit é conferida pelo decorador antes de chegar aqui.</summary>
@@ -37,7 +39,7 @@ public sealed class CommitEmLote(
             var e = await estados.LerAsync(projeto, cancelar);
             var motivo = MotivoParaIgnorar(e);
             var arquivos = motivo is null && e.Alteracoes + e.NaoVersionados > 0
-                ? (await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("status").Opcao("--porcelain"), cancelar)).Linhas()
+                ? ArquivoAlterado.LerStatus((await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("status").Opcao("--porcelain").Opcao("-z").Opcao("-uall"), cancelar)).Texto).ToArray()
                 : [];
             lista.Add(new(projeto, e.Detached ? "" : e.Branch, e.Alteracoes, e.NaoVersionados, motivo is not null, motivo ?? "", arquivos));
         }
@@ -52,11 +54,22 @@ public sealed class CommitEmLote(
     {
         var e = await estados.LerAsync(projeto, cancelar);
         if (MotivoParaIgnorar(e) is { } motivo) return ResultadoDoProjeto<ResultadoDeCommit>.Aviso($"ignorado - {motivo}");
+        var novaBranch = opcoes.NovaBranch?.Trim();
+        if (e.Detached && string.IsNullOrEmpty(novaBranch))
+            return ResultadoDoProjeto<ResultadoDeCommit>.Aviso("ignorado - detached HEAD: informe uma branch nova");
 
         var arquivos = e.Alteracoes + (opcoes.IncluirNovos ? e.NaoVersionados : 0);
         if (arquivos == 0)
             return ResultadoDoProjeto<ResultadoDeCommit>.Aviso("sem alterações para commitar" +
                 (e.NaoVersionados > 0 ? $" (há {e.NaoVersionados} arquivo(s) não versionado(s): marque a opção para incluí-los)" : ""));
+
+        var branch = e.Branch;
+        if (e.Detached)
+        {
+            var criar = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("switch").Opcao("-c", novaBranch!), cancelar);
+            if (!criar.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(new Erro($"Não foi possível criar a branch {novaBranch}", criar.Erro.ToString()));
+            branch = novaBranch!;
+        }
 
         var preparo = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("add").Opcao(opcoes.IncluirNovos ? "-A" : "-u"), cancelar);
         if (!preparo.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(new Erro("Não foi possível preparar os arquivos (git add)", preparo.Erro.ToString()));
@@ -65,9 +78,9 @@ public sealed class CommitEmLote(
         if (falha is not null) return ResultadoDoProjeto<ResultadoDeCommit>.Falha($"commit falhou - {falha}", null, "Hook ou configuração do git? Veja a Saída.");
 
         var hash = (await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("rev-parse").Opcao("--short").Argumento("HEAD"), cancelar)).PrimeiraLinha().Trim();
-        var texto = $"commit {hash} em {e.Branch} ({arquivos} arquivo(s))";
+        var texto = $"commit {hash} em {branch} ({arquivos} arquivo(s))";
         return opcoes.Push
-            ? await EnviarAsync(projeto, e.Branch, hash, arquivos, texto, cancelar)
+            ? await EnviarAsync(projeto, branch, hash, arquivos, texto, cancelar)
             : ResultadoDoProjeto<ResultadoDeCommit>.Ok(new(hash, arquivos, false), texto);
     }
 
@@ -107,6 +120,5 @@ public sealed class CommitEmLote(
     static string? MotivoParaIgnorar(EstadoDoProjeto e) =>
         e.Falha.Length > 0 ? e.Falha
         : e.Operacao.Length > 0 ? $"{e.Operacao} - conclua ou aborte antes de commitar"
-        : e.Detached ? "detached HEAD - faça checkout de uma branch"
         : null;
 }

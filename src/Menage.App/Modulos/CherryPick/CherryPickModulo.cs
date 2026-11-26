@@ -9,6 +9,7 @@ using Menage.App.Controles;
 using Menage.App.Modulos.Diff;
 using Menage.App.Modulos.Diff.Conflito;
 using Menage.Core.CherryPick;
+using Menage.Core.Historico;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -34,6 +35,12 @@ public sealed class CherryPickModulo(IServicoDeJanelas janelas, IProjetos projet
             return Task.CompletedTask;
         }, "Git", "ArrowSplit", Perfis: _perfis, Habilitado: () => projetos.Marcados.Count > 0));
 
+        catalogo.Adicionar(new Comando("git.historico-marcados", "Histórico dos projetos marcados", _ =>
+        {
+            janelas.Abrir(JanelaDeConsulta, projetos.Marcados.ToArray());
+            return Task.CompletedTask;
+        }, "Mais", "History", Perfis: _perfis, Habilitado: () => projetos.Marcados.Count > 0));
+
         catalogo.Adicionar(new Comando(IdDaFila, "Fila de cherry-pick", _ =>
         {
             janelas.Abrir(JanelaCherryPickViewModel.IdDaFila);
@@ -55,6 +62,9 @@ public static class CherryPickExtensoes
         servicos.AddJanela<JanelaCherryPick>(CherryPickModulo.JanelaDoHistorico);
         servicos.AddSingleton(new RegistroDeJanela(CherryPickModulo.JanelaDeConsulta, typeof(JanelaCherryPick)));
         servicos.AddJanela<JanelaFila>(JanelaCherryPickViewModel.IdDaFila);
+        servicos.AddSingleton<ExploradorGit>();
+        servicos.AddJanela<JanelaExploradorGit>(JanelaExploradorGit.Id);
+        servicos.AddSingleton(new RegistroDeJanela(JanelaExploradorGit.IdReflog, typeof(JanelaExploradorGit)));
         return servicos.AddModulo<CherryPickModulo>();
     }
 }

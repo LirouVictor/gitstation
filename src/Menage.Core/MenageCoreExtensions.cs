@@ -83,6 +83,7 @@ public static class MenageCoreExtensions
             .AddSingleton<StashPopEmLote>()
             .AddSingleton<CherryPickEmLote>()
             .AddSingleton<RebaseEmLote>()
+            .AddSingleton<ControlarRebase>()
             .AddSingleton<BuscarCommitEmLote>();
 
     // Ordem de fora para dentro: log, perfil, proteção, convenção de commit, execução.

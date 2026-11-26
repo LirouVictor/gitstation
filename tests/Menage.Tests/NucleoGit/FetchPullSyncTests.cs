@@ -160,4 +160,28 @@ public sealed class FetchPullSyncTests : NucleoGitBase
         Repo.Rodar("status", "--porcelain").Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Pull_com_rebase_pausado_preserva_o_conflito_e_permita_retomar_pelo_controle()
+    {
+        Repo.Commitar("README.md", "local\n", "Commit local");
+        Repo.AvancarOrigin("README.md");
+        Resolvedor.Decisao = conflito =>
+        {
+            conflito.PermitePausar.Should().BeTrue();
+            return DecisaoDeConflito.Pausar;
+        };
+
+        var lote = await PullComRebase().ExecutarAsync(new OpcoesDePullComRebase());
+        lote.Valor.Interrompido.Should().BeTrue();
+        Unico(lote).Situacao.Should().Be(Situacao.Aviso);
+        (await Consultas.RebaseEmAndamentoAsync(Repo.Caminho)).Should().BeTrue();
+
+        Escrever("README.md", "resolvido\n");
+        Repo.Rodar("add", "README.md");
+        var controle = new Menage.Core.Operacoes.Rebase.ControlarRebase(Projetos, Dialogos, Progresso, GitExec, Consultas);
+        Unico(await controle.ExecutarAsync(new(Projeto, Menage.Core.Operacoes.Rebase.PassoDeRebase.Continuar))).Situacao.Should().Be(Situacao.Ok);
+        (await Consultas.RebaseEmAndamentoAsync(Repo.Caminho)).Should().BeFalse();
+        Repo.BranchAtual.Should().Be("main");
+    }
+
 }

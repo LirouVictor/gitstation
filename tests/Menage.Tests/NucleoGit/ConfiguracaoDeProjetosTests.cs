@@ -74,6 +74,24 @@ public sealed class ConfiguracaoDeProjetosTests : IDisposable
     }
 
     [Fact]
+    public void Agrupar_repositorios_ja_cadastrados_cria_grupo_e_preserva_vinculos_anteriores()
+    {
+        var core = Repo("web", "core");
+        var util = Repo("avulso", "util");
+        var config = Abrir(c => c with { Repositorios = [core, util] });
+        var atualizado = config.Catalogo.AdicionarAoGrupo(" Equipe ", [core, util, core]);
+        var grupo = atualizado.Grupos.Single(g => g.Nome == "Equipe");
+        atualizado = atualizado.AdicionarAoGrupo("equipe", [util]);
+
+        config.Salvar(atualizado).EhOk.Should().BeTrue();
+        var reaberto = new ConfiguracaoDeProjetos(Pasta);
+        reaberto.Catalogo.Grupos.Should().ContainSingle(g => g.Id == grupo.Id).Which.Projetos.Should().Equal(core, util);
+        reaberto.Catalogo.Repositorios.Should().Equal(core, util);
+        reaberto.Projetos.Single(p => p.Caminho == core).Grupos.Should().Contain(["WEB", grupo.Id]);
+        reaberto.Projetos.Single(p => p.Caminho == util).Grupos.Should().Equal(grupo.Id);
+    }
+
+    [Fact]
     public void Renomear_grupo_preserva_a_familia_tecnica()
     {
         Repo("framework", "framework-core");

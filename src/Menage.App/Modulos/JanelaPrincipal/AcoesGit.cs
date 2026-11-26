@@ -17,7 +17,7 @@ public sealed record PedidoDeCheckout(IReadOnlyList<string> Sugestoes, IReadOnly
 
 public sealed record PedidoDeStash(IReadOnlyList<PendenciaDeStash> Pendencias);
 
-public sealed record PedidoDeStashPop(IReadOnlyList<EntradaDeStash> Entradas);
+public sealed record PedidoDeStashPop(IReadOnlyList<EntradaDeStash> Entradas, bool Manter);
 
 /// <summary>
 /// As ações Git da janela: pergunta o que falta (branch, nomes de stash...) por diálogo e entrega a operação ao coordenador.
@@ -72,18 +72,22 @@ public sealed class AcoesGit(
         if (await janelas.AbrirDialogoAsync(JanelaDeStash, new PedidoDeStash(pendencias)) is OpcoesDeStash opcoes) await Rodar(stash, opcoes);
     });
 
-    public Task StashPopAsync() => Proteger(async () =>
+    public Task StashApplyAsync() => AbrirStashesAsync(manter: true);
+
+    public Task StashPopAsync() => AbrirStashesAsync(manter: false);
+
+    Task AbrirStashesAsync(bool manter) => Proteger(async () =>
     {
         if (projetos.Marcados.Count == 0 || coordenador.EmAndamento) return;
         var entradas = await stashPop.ListarAsync(projetos.Marcados);
         if (entradas.Count == 0)
         {
-            saida.Escrever("Stash pop: os projetos marcados não têm stash guardado.", TipoDeLinha.Aviso);
-            Aviso?.Invoke("Stash pop", "Os projetos marcados não têm stash guardado.", false);
+            saida.Escrever("Stash: os projetos marcados não têm stash guardado.", TipoDeLinha.Aviso);
+            Aviso?.Invoke("Stash", "Os projetos marcados não têm stash guardado.", false);
             return;
         }
 
-        if (await janelas.AbrirDialogoAsync(JanelaDeStashPop, new PedidoDeStashPop(entradas)) is OpcoesDeStashPop opcoes) await Rodar(stashPop, opcoes);
+        if (await janelas.AbrirDialogoAsync(JanelaDeStashPop, new PedidoDeStashPop(entradas, manter)) is OpcoesDeStashPop opcoes) await Rodar(stashPop, opcoes);
     });
 
     public async Task Rodar<TOpcoes, TResultado>(OperacaoEmLote<TOpcoes, TResultado> operacao, TOpcoes opcoes)

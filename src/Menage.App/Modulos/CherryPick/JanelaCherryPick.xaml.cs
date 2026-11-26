@@ -20,17 +20,21 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     readonly JanelaDiff.Fabrica _diff;
     bool _soConsulta;
 
-    public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff) : base(contexto)
+    public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff,
+        Menage.Core.Interacao.IServicoDeJanelas janelas) : base(contexto)
     {
         _modelo = modelo;
         _reset = reset;
         _diff = diff;
+        _janelas = janelas;
         DataContext = modelo;
         InitializeComponent();
         _modelo.Aviso += (titulo, texto, grave) => Dispatcher.InvokeAsync(() => Avisar(titulo, texto, grave ? ControlAppearance.Danger : ControlAppearance.Success));
         _modelo.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(JanelaCherryPickViewModel.AbasVisiveis)) Abas.Visibility = _modelo.AbasVisiveis ? Visibility.Visible : Visibility.Collapsed;
+            if (e.PropertyName is nameof(JanelaCherryPickViewModel.LadoALado) or nameof(JanelaCherryPickViewModel.Paineis))
+                AjustarLarguraDosPaineis();
         };
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => CampoBusca.Focus()), Key.F, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(AoAlternarLayoutComando), Key.L, ModifierKeys.Control));
@@ -42,13 +46,39 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
 
     public JanelaCherryPickViewModel Modelo => _modelo;
 
+    void AoRedimensionarPaineis(object sender, SizeChangedEventArgs e) => AjustarLarguraDosPaineis();
+
+    void AjustarLarguraDosPaineis()
+    {
+        var ladoALado = _modelo.LadoALado && _modelo.Paineis.Count > 1;
+        AreaDosPaineis.HorizontalScrollBarVisibility = ladoALado ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        Paineis.Width = ladoALado ? Math.Max(AreaDosPaineis.ActualWidth, _modelo.Paineis.Count * 560) : double.NaN;
+    }
+
+    readonly Menage.Core.Interacao.IServicoDeJanelas _janelas;
+
+    void AoExplorarCommit(object sender, RoutedEventArgs e)
+    {
+        if (!_soConsulta) return;
+        if (sender is FrameworkElement { DataContext: PainelDeHistorico { Selecionada: { } linha } painel })
+            _janelas.Abrir(JanelaExploradorGit.Id, new PedidoExploradorGit(painel.Projeto, linha.Commit.Hash));
+    }
+
     public void Receber(object? parametro)
     {
-        if (parametro is not Projeto projeto) return;
+        var projetos = parametro switch
+        {
+            Projeto projeto => new[] { projeto },
+            IReadOnlyList<Projeto> marcados => marcados,
+            _ => Array.Empty<Projeto>(),
+        };
+        if (projetos.Count == 0) return;
+
         _soConsulta = true;
-        Title = $"Histórico de commits · {projeto.Nome}";
-        AcoesCherryPick.Visibility = BotaoLayout.Visibility = Visibility.Collapsed;
-        _modelo.ConsultarProjeto(projeto);
+        Title = projetos.Count == 1 ? $"Histórico de commits · {projetos[0].Nome}" : "Histórico dos projetos marcados";
+        AcoesCherryPick.Visibility = Visibility.Collapsed;
+        BotaoLayout.Visibility = projetos.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        _modelo.ConsultarProjetos(projetos);
         if (IsLoaded) _ = _modelo.CarregarAsync();
     }
 
@@ -96,6 +126,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
 
     void AoCompararCommits(object sender, RoutedEventArgs e)
     {
+        if (!_soConsulta) return;
         if (sender is not FrameworkElement { DataContext: PainelDeHistorico painel, Tag: DataGrid grade }) return;
         var commits = grade.SelectedItems.OfType<LinhaDeCommit>().OrderBy(l => l.Indice).ToArray();
         if (commits.Length != 2)
@@ -120,6 +151,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
 
     async void AoReset(object sender, RoutedEventArgs e)
     {
+        if (!_soConsulta) return;
         if ((sender as FrameworkElement)?.DataContext is not PainelDeHistorico { Selecionada: { } linha } painel) return;
         await _reset.AbrirAsync(painel.Projeto, linha.Commit.Hash);
     }

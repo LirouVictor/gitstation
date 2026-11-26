@@ -2,7 +2,7 @@ namespace Menage.Core.Operacoes.Rebase;
 
 /// <param name="Onto">Ref completa da base.</param>
 /// <param name="OntoNome">Como mostrar a base.</param>
-public sealed record AlvoDoRebase(string Atual, string Onto, string OntoNome);
+public sealed record AlvoDoRebase(string Atual, string Onto, string OntoNome, bool PermitePausar = false);
 
 /// <summary>Conversa com o usuário enquanto o rebase está parado num conflito.</summary>
 public sealed class ConflitoDeRebase(IGit git, ConsultasGit consultas, IResolvedorDeConflitos resolvedor)
@@ -14,6 +14,8 @@ public sealed class ConflitoDeRebase(IGit git, ConsultasGit consultas, IResolved
         {
             cancelar.ThrowIfCancellationRequested();
             var decisao = await resolvedor.DecidirAsync(await ConflitoAsync(projeto, alvo, aviso, cancelar), cancelar);
+            if (decisao == DecisaoDeConflito.Pausar && alvo.PermitePausar)
+                return ResultadoDoProjeto<ResultadoDeRebase>.Aviso("Rebase pausado. Retome pelo menu do projeto.", new(alvo.OntoNome)) with { InterromperLote = true };
             if (decisao != DecisaoDeConflito.Continuar) return await AbortarAsync(projeto, decisao, cancelar);
 
             var (terminou, motivo) = await ContinuarAsync(projeto.Caminho, cancelar);
@@ -63,5 +65,6 @@ public sealed class ConflitoDeRebase(IGit git, ConsultasGit consultas, IResolved
         aviso,
         "Continuar o rebase deste projeto e seguir para os próximos",
         "Abortar o rebase deste projeto e seguir para os próximos",
-        "Abortar este rebase e não fazer os projetos restantes");
+        "Abortar este rebase e não fazer os projetos restantes",
+        alvo.PermitePausar);
 }

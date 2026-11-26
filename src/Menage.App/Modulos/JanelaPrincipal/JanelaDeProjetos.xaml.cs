@@ -144,29 +144,44 @@ public partial class JanelaDeProjetos : JanelaBase
 
     async Task CadastrarAsync(IReadOnlyList<string> caminhos)
     {
+        var (catalogo, nome) = ComGrupo(caminhos);
+        var repositorios = catalogo.Repositorios.Concat(caminhos).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (await Salvar(catalogo with { Repositorios = repositorios })) AtualizarGrupos(nome);
+    }
+
+    void AoSelecionar(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (AdicionarAoGrupo is null || Remover is null) return;
+        AdicionarAoGrupo.IsEnabled = Lista.SelectedItems.Count > 0;
+        Remover.IsEnabled = Lista.SelectedItems.Count == 1;
+    }
+
+    async void AoAgrupar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
+    {
+        var caminhos = Lista.SelectedItems.OfType<LinhaDeProjeto>().Select(l => l.Caminho).ToArray();
+        if (caminhos.Length == 0) return;
+        var (catalogo, nome) = ComGrupo(caminhos);
+        if (nome == SemGrupo)
+        {
+            await _dialogos.InformarAsync("Escolha um grupo", "Digite o nome de um novo grupo ou selecione um grupo existente.");
+            return;
+        }
+
+        if (await Salvar(catalogo)) AtualizarGrupos(nome);
+    });
+
+    (CatalogoDeProjetos Catalogo, string Nome) ComGrupo(IReadOnlyList<string> caminhos)
+    {
         var catalogo = _configuracao.Catalogo;
         var nome = Grupos.Text.Trim();
-        var grupos = catalogo.Grupos.ToList();
-        if (nome.Length == 0 || nome.Equals(SemGrupo, StringComparison.OrdinalIgnoreCase)) nome = SemGrupo;
-        else
-        {
-            var indice = grupos.FindIndex(g => g.Nome.Equals(nome, StringComparison.OrdinalIgnoreCase));
-            if (indice < 0)
-                grupos.Add(new GrupoDeProjetos(Guid.NewGuid().ToString("N"), nome) { Projetos = caminhos });
-            else
-            {
-                var grupo = grupos[indice];
-                grupos[indice] = grupo with { Projetos = [.. grupo.Projetos.Concat(caminhos).Distinct(StringComparer.OrdinalIgnoreCase)] };
-                nome = grupo.Nome;
-            }
-        }
-        var repositorios = catalogo.Repositorios.Concat(caminhos).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        if (await Salvar(catalogo with { Grupos = grupos, Repositorios = repositorios })) AtualizarGrupos(nome);
+        if (nome.Length == 0 || nome.Equals(SemGrupo, StringComparison.OrdinalIgnoreCase)) return (catalogo, SemGrupo);
+        var nomeExistente = catalogo.Grupos.FirstOrDefault(g => g.Nome.Equals(nome, StringComparison.OrdinalIgnoreCase))?.Nome;
+        return (catalogo.AdicionarAoGrupo(nome, caminhos), nomeExistente ?? nome);
     }
 
     async void AoRemover(object sender, RoutedEventArgs e)
     {
-        if (Lista.SelectedItem is not LinhaDeProjeto linha) return;
+        if (Lista.SelectedItems.Count != 1 || Lista.SelectedItem is not LinhaDeProjeto linha) return;
         bool Diferente(string caminho) => !caminho.Equals(linha.Caminho, StringComparison.OrdinalIgnoreCase);
         var catalogo = _configuracao.Catalogo;
         await Salvar(catalogo with

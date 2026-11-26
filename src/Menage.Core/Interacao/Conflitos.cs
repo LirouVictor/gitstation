@@ -1,6 +1,6 @@
 namespace Menage.Core.Interacao;
 
-public enum DecisaoDeConflito { Continuar, Pular, Abortar }
+public enum DecisaoDeConflito { Continuar, Pular, Abortar, Pausar }
 
 /// <summary>O que perguntar ao usuário quando uma operação para num conflito.</summary>
 public sealed record ConflitoDoGit(
@@ -11,7 +11,8 @@ public sealed record ConflitoDoGit(
     string? Aviso,
     string TextoContinuar,
     string TextoPular,
-    string TextoAbortar);
+    string TextoAbortar,
+    bool PermitePausar = false);
 
 /// <summary>O Core para no conflito e pergunta; o App mostra a tela de decisão.</summary>
 public interface IResolvedorDeConflitos

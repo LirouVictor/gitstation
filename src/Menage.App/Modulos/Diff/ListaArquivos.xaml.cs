@@ -36,6 +36,7 @@ public partial class ListaArquivos : UserControl
     {
         _cores = new(this);
         InitializeComponent();
+        AoMudarEstado(true);
     }
 
     public event Action<ArquivoAlterado>? Escolheu;
@@ -93,7 +94,8 @@ public partial class ListaArquivos : UserControl
 
     public void AoMudarEstado(bool expandida)
     {
-        Lista.Visibility = Titulo.Visibility = BotaoAtualizar.Visibility = expandida ? Visibility.Visible : Visibility.Collapsed;
+        var detalhes = expandida ? Visibility.Visible : Visibility.Collapsed;
+        Lista.Tag = Titulo.Visibility = BotaoAtualizar.Visibility = detalhes;
         BotaoRecolher.Icon = new SymbolIcon { Symbol = expandida ? SymbolRegular.PanelLeftContract24 : SymbolRegular.PanelLeftExpand24 };
     }
 

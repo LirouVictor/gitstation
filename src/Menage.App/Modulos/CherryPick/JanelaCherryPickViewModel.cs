@@ -30,6 +30,13 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     readonly IServicoDeJanelas _janelas;
     readonly SugestoesDeBranches _sugestoes;
     readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(220) };
+    readonly Dictionary<PainelDeHistorico, FiltrosDaAba> _filtros = [];
+    readonly Dictionary<PainelDeHistorico, (string Escopo, bool Merges)> _leituras = [];
+    bool _consulta;
+    bool _carregou;
+    bool _restaurando;
+
+    sealed record FiltrosDaAba(FiltroHistorico Filtro, string Escopo = "HEAD", bool Merges = true);
 
     [ObservableProperty]
     string _texto = "";
@@ -90,12 +97,24 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     public IReadOnlyList<PainelDeHistorico> Paineis { get; private set; }
 
-    public void ConsultarProjeto(Projeto projeto)
+    public void ConsultarProjeto(Projeto projeto) => ConsultarProjetos([projeto]);
+
+    public void ConsultarProjetos(IReadOnlyList<Projeto> projetos)
     {
+        _restaurando = true;
+        _consulta = true;
+        _carregou = false;
         foreach (var anterior in Paineis) anterior.Dispose();
-        Paineis = [Criar(projeto, _detalhes)];
-        PainelAtual = Paineis[0];
+        _filtros.Clear();
+        _leituras.Clear();
+        Paineis = [.. projetos.Select(projeto => Criar(projeto, _detalhes))];
         OnPropertyChanged(nameof(Paineis));
+        PainelAtual = Paineis.Count > 0 ? Paineis[0] : null;
+        LadoALado = false;
+        LimparFiltros();
+        Escopo = "HEAD";
+        MostrarMerges = true;
+        _restaurando = false;
         OnPropertyChanged(nameof(AbasVisiveis));
     }
 
@@ -110,10 +129,16 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     public string TextoFila => $"Adicionar à fila ({TotalMarcados})";
 
-    public bool AbasVisiveis => !LadoALado && Paineis.Count > 1;
+    public bool AbasVisiveis => (_consulta || !LadoALado) && Paineis.Count > 1;
 
     public async Task CarregarAsync()
     {
+        _carregou = true;
+        if (_consulta)
+        {
+            await CarregarConsultaAsync(atualizar: true);
+            return;
+        }
         _ = CarregarSugestoesAsync();
         await Task.WhenAll(Paineis.Select(p => p.CarregarAsync(Escopo, MostrarMerges)));
         Filtrar();
@@ -174,17 +199,57 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     partial void OnAteChanged(DateTime? value) => Reagendar();
 
-    partial void OnEscopoChanged(string value) => _ = RecarregarAsync();
+    partial void OnEscopoChanged(string value) => AoMudarEscopo();
 
-    partial void OnMostrarMergesChanged(bool value) => _ = RecarregarAsync();
+    partial void OnMostrarMergesChanged(bool value) => AoMudarEscopo();
+
+    void AoMudarEscopo()
+    {
+        if (_restaurando) return;
+        if (!_consulta) _ = RecarregarAsync();
+        else if (_carregou) _ = CarregarConsultaAsync();
+    }
 
     partial void OnLadoALadoChanged(bool value)
     {
         OnPropertyChanged(nameof(AbasVisiveis));
         AtualizarVisibilidade();
+        if (_consulta && _carregou) _ = CarregarConsultaAsync();
     }
 
-    partial void OnPainelAtualChanged(PainelDeHistorico? value) => AtualizarVisibilidade();
+    partial void OnPainelAtualChanging(PainelDeHistorico? oldValue, PainelDeHistorico? newValue)
+    {
+        if (_consulta && !_restaurando && oldValue is not null) _filtros[oldValue] = CapturarFiltros();
+    }
+
+    partial void OnPainelAtualChanged(PainelDeHistorico? value)
+    {
+        AtualizarVisibilidade();
+        if (!_consulta || _restaurando || value is null) return;
+        var estado = _filtros.GetValueOrDefault(value) ?? new(new());
+        _restaurando = true;
+        (Texto, Autor, De, Ate) = (estado.Filtro.Texto, estado.Filtro.Autor, estado.Filtro.De, estado.Filtro.Ate);
+        (Escopo, MostrarMerges) = (estado.Escopo, estado.Merges);
+        _restaurando = false;
+        if (_carregou) _ = CarregarConsultaAsync();
+    }
+
+    FiltrosDaAba CapturarFiltros() => new(new(Texto, Autor, De, Ate), Escopo, MostrarMerges);
+
+    Task CarregarConsultaAsync(bool atualizar = false)
+    {
+        if (PainelAtual is null) return Task.CompletedTask;
+        _filtros[PainelAtual] = CapturarFiltros();
+        return Task.WhenAll(Paineis.Where(Visivel).Select(async painel =>
+        {
+            var estado = _filtros.GetValueOrDefault(painel) ?? new(new());
+            var chave = (estado.Escopo, estado.Merges);
+            painel.Filtrar(estado.Filtro);
+            if (!atualizar && _leituras.TryGetValue(painel, out var anterior) && anterior == chave) return;
+            _leituras[painel] = chave;
+            await painel.CarregarAsync(chave.Escopo, chave.Merges);
+        }));
+    }
 
     void AtualizarVisibilidade()
     {
@@ -193,7 +258,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     PainelDeHistorico Criar(Projeto projeto, LeitorDeDetalhes detalhes)
     {
-        var painel = new PainelDeHistorico(projeto, _leitor, detalhes);
+        var painel = new PainelDeHistorico(projeto, _leitor, detalhes, _consulta);
         painel.MarcacaoMudou += () => TotalMarcados = Paineis.Sum(p => p.QuantidadeMarcados);
         return painel;
     }
@@ -206,6 +271,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     void Reagendar()
     {
+        if (_restaurando) return;
         _debounce.Stop();
         _debounce.Start();
     }
@@ -213,6 +279,11 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     void Filtrar()
     {
         var filtro = new FiltroHistorico(Texto, Autor, De, Ate);
+        if (_consulta)
+        {
+            if (PainelAtual is not null) PainelAtual.Filtrar(filtro);
+            return;
+        }
         foreach (var painel in Paineis) painel.Aplicar(filtro);
     }
 

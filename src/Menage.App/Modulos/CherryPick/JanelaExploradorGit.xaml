@@ -1,0 +1,38 @@
+<c:JanelaBase x:Class="Menage.App.Modulos.CherryPick.JanelaExploradorGit"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:c="clr-namespace:Menage.App.Controles"
+              Width="1080" Height="680" MinWidth="680" MinHeight="420">
+  <DockPanel Margin="16">
+    <WrapPanel x:Name="BarraArvore" DockPanel.Dock="Top" Margin="0,0,0,8">
+      <TextBox x:Name="Revisao" Text="HEAD" Width="180" Margin="0,0,6,0" ToolTip="Branch, tag ou commit"/>
+      <Button Content="Abrir revisão" Click="AoAbrirRevisao" Margin="0,0,6,0"/>
+      <Button Content="Subir pasta" Click="AoSubir" Margin="0,0,6,0"/>
+      <Button Content="Histórico do arquivo" Click="AoHistorico" Margin="0,0,6,0"/>
+      <Button Content="Blame" Click="AoBlame" Margin="0,0,6,0"/>
+      <TextBox x:Name="RevisaoComparada" Width="155" Text="HEAD" Margin="0,0,6,0" ToolTip="Revisão para comparar com o arquivo selecionado"/>
+      <Button Content="Comparar arquivo" Click="AoComparar"/>
+    </WrapPanel>
+    <WrapPanel x:Name="BarraReflog" DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="Collapsed">
+      <Button Content="Atualizar" Click="AoAtualizarReflog" Margin="0,0,6,0"/>
+      <Button Content="Explorar commit" Click="AoExplorarCommit" Margin="0,0,6,0"/>
+      <TextBox x:Name="NovaBranch" Width="200" ToolTip="Nome da branch de recuperação" Margin="0,0,6,0"/>
+      <Button Content="Criar branch neste commit" Click="AoRecuperar"/>
+    </WrapPanel>
+    <TextBlock x:Name="Status" DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"/>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <ListBox x:Name="Entradas" Margin="0,0,8,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               SelectionChanged="AoSelecionar" MouseDoubleClick="AoAbrirEntrada" KeyDown="AoTeclaNaLista">
+        <ListBox.ItemTemplate>
+          <DataTemplate><TextBlock Text="{Binding Rotulo}" ToolTip="{Binding Rotulo}" TextTrimming="CharacterEllipsis"/></DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Grid Grid.Column="1">
+        <TextBox x:Name="Conteudo" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas"
+                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+        <ScrollViewer x:Name="AreaImagem" Visibility="Collapsed"><Image x:Name="Imagem" Stretch="Uniform" MaxHeight="1100"/></ScrollViewer>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</c:JanelaBase>

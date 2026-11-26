@@ -4,6 +4,8 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using Menage.App.Controles;
 using Menage.Core.Operacoes.Ferramentas;
+using Menage.Core.Operacoes.Rebase;
+using Menage.Core.Estado;
 using Wpf.Ui.Controls;
 
 namespace Menage.App.Modulos.JanelaPrincipal;
@@ -77,6 +79,17 @@ public partial class JanelaPrincipal
 
         menu.Items.Add(Entrada($"Ver diff das alterações ({_doProjeto.NomeDaFerramentaDeDiff})", "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
         menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _doProjeto.AbrirHistorico(projeto)));
+        menu.Items.Add(Entrada("Explorar repositório", "FolderOpen", () => _doProjeto.Explorar(projeto)));
+        menu.Items.Add(Entrada("Reflog", "History", () => _doProjeto.Explorar(projeto, reflog: true)));
+        if (OperacaoEmAndamento.Detectar(projeto.Caminho) == "rebase em andamento")
+        {
+            var rebase = Entrada("Rebase em andamento", "ArrowRight", () => { }, _doProjeto.MotivoParaMarcar);
+            rebase.Items.Add(Entrada("Resolver conflitos", "DocumentSplitHint", () => _doProjeto.ResolverConflitos(projeto)));
+            rebase.Items.Add(Entrada("Continuar rebase", "ArrowRight", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Continuar)));
+            rebase.Items.Add(Entrada("Pular commit", "ArrowRight", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Pular)));
+            rebase.Items.Add(Entrada("Abortar rebase", "ArrowUndo", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Abortar)));
+            menu.Items.Add(rebase);
+        }
         menu.Items.Add(new Separator());
         foreach (var (id, nome) in AcoesDoProjeto.SoNeste)
             AdicionarComando(id, nome, "ArrowRight");

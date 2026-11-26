@@ -3,6 +3,8 @@ using Menage.App.Modulos.OperacoesLote;
 using System.IO;
 using System.Windows;
 using Menage.App.Modulos.Diff;
+using Menage.App.Modulos.Diff.Conflito;
+using Menage.App.Modulos.CherryPick;
 using Menage.Core;
 using Menage.Core.Comandos;
 using Menage.Core.Configuracoes;
@@ -11,6 +13,7 @@ using Menage.Core.Interacao;
 using Menage.Core.Operacoes;
 using Menage.Core.Operacoes.DefinirOrigin;
 using Menage.Core.Operacoes.Ferramentas;
+using Menage.Core.Operacoes.Rebase;
 using Menage.Core.Perfis;
 using Menage.Core.Projetos;
 using Menage.Core.Repos;
@@ -25,7 +28,8 @@ namespace Menage.App.Modulos.JanelaPrincipal;
 public sealed class AcoesDoProjeto(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, ICatalogoDeComandos catalogo, IPerfilAtual perfil, AcoesGit acoes, SaidaDeOperacoes saida,
     IServicoDeDialogos dialogos, ServicoDeConfiguracoes configuracoes, JanelaDiff.Fabrica diff, CopiaDosMarcados copia, IGit git,
-    DefinirOriginEmLote definirOrigin, AcoesDeReset reset, IServicoDeJanelas janelas)
+    DefinirOriginEmLote definirOrigin, AcoesDeReset reset, IServicoDeJanelas janelas, ControlarRebase controlarRebase,
+    JanelaConflito.Fabrica conflitos)
 {
     /// <summary>Ações do dia a dia oferecidas "só neste projeto", na ordem do Git Manager: (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
@@ -74,6 +78,19 @@ public sealed class AcoesDoProjeto(
 
     public void AbrirHistorico(Projeto projeto) =>
         janelas.Abrir(Menage.App.Modulos.CherryPick.CherryPickModulo.JanelaDeConsulta, projeto);
+
+    public void Explorar(Projeto projeto, bool reflog = false) =>
+        janelas.Abrir(reflog ? JanelaExploradorGit.IdReflog : JanelaExploradorGit.Id, new PedidoExploradorGit(projeto, Reflog: reflog));
+
+    public Task ControlarRebaseAsync(Projeto projeto, PassoDeRebase passo) =>
+        acoes.Proteger(() => acoes.Rodar(controlarRebase, new PedidoDeControleDeRebase(projeto, passo)));
+
+    public void ResolverConflitos(Projeto projeto)
+    {
+        var janela = conflitos.Criar(projeto.Caminho);
+        Menage.App.Controles.ServicoDeJanelas.CentralizarNaDona(janela, Application.Current.MainWindow);
+        janela.ShowDialog();
+    }
 
     public Task AbrirPastaAsync(Projeto projeto) => acoes.Proteger(() =>
     {

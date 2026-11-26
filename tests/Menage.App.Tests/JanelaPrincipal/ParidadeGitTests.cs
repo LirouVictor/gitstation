@@ -20,6 +20,7 @@ public sealed class ParidadeGitTests
     {
         BarraDeAcoesViewModel.Definicoes.Select(d => d.Texto).Take(4).Should().Equal("Fetch", "Pull", "Sync", "Checkout");
         BarraDeAcoesViewModel.Definicoes.Single(d => d.Texto == "Stash").IdsDoMenu.Should().NotContain("git.sync");
+        BarraDeAcoesViewModel.Definicoes.Single(d => d.Texto == "Stash").IdsDoMenu.Should().Contain("git.stash-apply");
         BarraDeAcoesViewModel.Definicoes.Single(d => d.Texto == "Mais").IdsDoMenu.Should().Contain("git.status");
     }
 
@@ -34,6 +35,7 @@ public sealed class ParidadeGitTests
             var projetos = servicos.GetRequiredService<IConfiguracaoDeProjetos>();
 
             catalogo.Todos.Select(c => c.Id).Should().Contain(["git.checkout", "git.cherry-fila", "git.commit", "git.push", "projetos.gerenciar", "app.sobre"]);
+            catalogo.Obter("git.historico-marcados").Should().NotBeNull();
             catalogo.Todos.Select(c => c.Id).Should().NotContain(["beta.gerar", "beta-auto.painel", "git.commit-pom", "mais.historico", "config.importar"]);
             projetos.Catalogo.Raiz.Should().BeEmpty();
             projetos.Projetos.Should().BeEmpty();
@@ -85,6 +87,37 @@ public sealed class ParidadeGitTests
                 modelo.Paineis.Should().ContainSingle().Which.Projeto.Should().Be(projeto);
                 modelo.Escopo.Should().Be("HEAD");
                 projetos.Marcados.Should().BeEmpty();
+            }
+            finally
+            {
+                dados.Delete(recursive: true);
+            }
+        });
+    }
+
+    [Fact]
+    public void Historico_dos_marcados_abre_em_abas_e_preserva_filtros_por_projeto()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var dados = Directory.CreateTempSubdirectory("gitstation-abas-");
+            try
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                using var modelo = servicos.GetRequiredService<Menage.App.Modulos.CherryPick.JanelaCherryPickViewModel>();
+                modelo.ConsultarProjetos([new("core", dados.FullName, []), new("web", Path.Combine(dados.FullName, "web"), [])]);
+                modelo.AbasVisiveis.Should().BeTrue();
+                modelo.Paineis.Select(p => p.Visivel).Should().Equal(true, false);
+                modelo.Paineis.Should().OnlyContain(p => p.SomenteConsulta);
+
+                (modelo.Texto, modelo.Escopo, modelo.MostrarMerges) = ("erro", "develop", false);
+                modelo.PainelAtual = modelo.Paineis[1];
+                (modelo.Texto, modelo.Escopo, modelo.MostrarMerges).Should().Be(("", "HEAD", true));
+                modelo.PainelAtual = modelo.Paineis[0];
+                (modelo.Texto, modelo.Escopo, modelo.MostrarMerges).Should().Be(("erro", "develop", false));
+
+                modelo.AlternarLayout();
+                modelo.Paineis.Should().OnlyContain(p => p.Visivel);
             }
             finally
             {

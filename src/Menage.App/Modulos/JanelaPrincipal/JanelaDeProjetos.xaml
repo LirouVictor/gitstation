@@ -5,8 +5,8 @@
               Title="Gerenciar projetos" Width="760" Height="460" WindowStartupLocation="CenterOwner" MostrarMinimizar="False" FechaComEsc="True">
   <Grid Margin="20,8,20,16">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <TextBlock Text="Adicione um repositório ou uma pasta com vários projetos. Para agrupá-los, digite ou escolha o grupo antes de adicionar." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
-    <ListBox x:Name="Lista" Grid.Row="1" Margin="0,8" Style="{StaticResource Lista.Virtualizada}">
+    <TextBlock Text="Selecione os projetos, digite ou escolha um grupo e clique em Adicionar ao grupo. Para agrupar durante a importação, escolha o grupo antes de adicionar a pasta." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
+    <ListBox x:Name="Lista" Grid.Row="1" Margin="0,8" Style="{StaticResource Lista.Virtualizada}" SelectionMode="Extended" SelectionChanged="AoSelecionar">
       <ListBox.ItemTemplate>
         <DataTemplate>
           <Grid Height="36">
@@ -22,14 +22,20 @@
     </ListBox>
     <StackPanel Grid.Row="2">
       <ProgressBar x:Name="Andamento" Height="4" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,0,8" AutomationProperties.Name="Operação Git em andamento"/>
-      <DockPanel x:Name="Acoes" LastChildFill="False">
-        <ComboBox x:Name="Grupos" Width="170" IsEditable="True" AutomationProperties.Name="Grupo do repositório" DockPanel.Dock="Left" Margin="0,0,8,0"/>
+      <StackPanel x:Name="Acoes">
+        <WrapPanel Margin="0,0,0,8">
+          <TextBlock Text="Grupo" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Grupos" Width="205" IsEditable="True" AutomationProperties.Name="Nome do grupo" Margin="0,0,8,0"/>
+          <Button x:Name="AdicionarAoGrupo" Content="Adicionar ao grupo" Click="AoAgrupar" IsEnabled="False"/>
+        </WrapPanel>
+      <DockPanel LastChildFill="False">
         <Button Content="Adicionar pasta..." DockPanel.Dock="Left" Click="AoAdicionar"/>
         <Button Content="Clonar..." DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoClonar"/>
         <Button Content="Inicializar..." DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoInicializar"/>
-        <Button Content="Remover" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoRemover"/>
+        <Button x:Name="Remover" Content="Remover projeto" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoRemover" IsEnabled="False"/>
         <Button Content="Fechar" Command="{Binding FecharCommand, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" DockPanel.Dock="Right" MinWidth="90"/>
       </DockPanel>
+      </StackPanel>
     </StackPanel>
   </Grid>
 </c:JanelaBase>

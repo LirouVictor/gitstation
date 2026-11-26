@@ -69,6 +69,24 @@ public sealed class StashTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Previa_do_stash_inclui_arquivo_novo_e_apply_preserva_o_hash()
+    {
+        Escrever("README.md", "mod\n");
+        Escrever("ação.txt", "novo\n");
+        await Operacao().ExecutarAsync(Opcoes("previa", naoVersionados: true));
+        var operacao = new StashPopEmLote(Projetos, Dialogos, Progresso, GitExec);
+        var entrada = (await operacao.ListarAsync([Projeto])).Should().ContainSingle().Which;
+
+        var previa = (await operacao.VerArquivosAsync(entrada)).Valor;
+        previa.Select(a => a.Caminho).Should().BeEquivalentTo(["README.md", "ação.txt"]);
+        Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+
+        Unico(await operacao.ExecutarAsync(new([entrada], Manter: true))).Situacao.Should().Be(Situacao.Ok);
+        File.ReadAllText(Arquivo("ação.txt")).Should().Be("novo\n");
+        Repo.Rodar("rev-parse", "refs/stash").Should().Be(entrada.Hash);
+    }
+
+    [Fact]
     public async Task Stash_pop_devolve_e_remove_da_lista_e_apply_mantem()
     {
         Escrever("README.md", "mod\n");

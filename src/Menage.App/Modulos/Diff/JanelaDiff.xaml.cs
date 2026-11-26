@@ -17,14 +17,16 @@ public partial class JanelaDiff : FluentWindow
     readonly string? _arquivoInicial;
     readonly RevisoesDoDiff? _revisoes;
     readonly DialogosDiff _dialogos;
+    readonly bool _somenteLeitura;
     bool _descartando;
     int _carregamento;
     EscopoDoDiff _escopo;
 
-    public JanelaDiff(ServicoDiff servico, string repo, string? arquivoInicial = null, RevisoesDoDiff? revisoes = null)
+    public JanelaDiff(ServicoDiff servico, string repo, string? arquivoInicial = null, RevisoesDoDiff? revisoes = null, bool somenteLeitura = false)
     {
         (_servico, _repo, _arquivoInicial) = (servico, repo, arquivoInicial?.Replace('\\', '/'));
         _revisoes = revisoes;
+        _somenteLeitura = somenteLeitura;
         _dialogos = new DialogosDiff(this);
         InitializeComponent();
         Title = Barra.Title = $"Alterações locais - {Path.GetFileName(repo.TrimEnd('\\', '/'))}";
@@ -56,6 +58,7 @@ public partial class JanelaDiff : FluentWindow
     public sealed class Fabrica(ServicoDiff servico)
     {
         public JanelaDiff Criar(string repo, string? arquivo = null) => new(servico, repo, arquivo);
+        public JanelaDiff CriarPrevia(string repo, string arquivo) => new(servico, repo, arquivo, somenteLeitura: true);
         public JanelaDiff CriarRevisoes(string repo, RevisoesDoDiff revisoes, string? arquivo = null) => new(servico, repo, arquivo, revisoes);
     }
 
@@ -83,8 +86,8 @@ public partial class JanelaDiff : FluentWindow
     {
         if (!IsLoaded || _revisoes is not null) return;
         _escopo = (EscopoDoDiff)EscolhaDeEscopo.SelectedIndex;
-        Lista.PermiteDescartar = _escopo == EscopoDoDiff.Todas;
-        AjudaDoEscopo.Visibility = Lista.PermiteDescartar ? Visibility.Collapsed : Visibility.Visible;
+        Lista.PermiteDescartar = !_somenteLeitura && _escopo == EscopoDoDiff.Todas;
+        AjudaDoEscopo.Visibility = !_somenteLeitura && !Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         Painel.ConfigurarEscopoLocal(_escopo);
         Painel.SemDiff("Carregando alterações...");
         await RecarregarAsync();

@@ -24,7 +24,7 @@ public sealed class ServicoDiff(IGit git)
         return resultado.Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(LerArquivosDasRevisoes(s.Texto)));
     }
 
-    static IEnumerable<ArquivoAlterado> LerArquivosDasRevisoes(string texto)
+    internal static IEnumerable<ArquivoAlterado> LerArquivosDasRevisoes(string texto)
     {
         var campos = texto.Split('\0', StringSplitOptions.RemoveEmptyEntries);
         for (var i = 1; i < campos.Length; i += 2)
