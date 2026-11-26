@@ -45,7 +45,7 @@ public sealed class PalavrasAlteradas(LinhasDoPainel linhas, CoresDiff cores, bo
             ChangeLinePart(line.Offset, line.EndOffset, e => e.TextRunProperties.SetForegroundBrush(pincel));
             return;
         }
-        var fundo = ladoNovo ? cores.PalavraNova : cores.PalavraVelha;
+        var fundo = item.Tipo == TipoLinha.Removida || !ladoNovo ? cores.PalavraVelha : cores.PalavraNova;
         foreach (var t in item.Palavras)
         {
             var (inicio, fim) = (line.Offset + t.Inicio, line.Offset + Math.Min(t.Inicio + t.Tamanho, line.Length));

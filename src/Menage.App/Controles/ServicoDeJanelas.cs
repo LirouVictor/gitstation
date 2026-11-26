@@ -44,19 +44,28 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
             return;
         }
 
-        Criar(janelaId, parametro).Show();
+        var janela = Criar(janelaId, parametro);
+        CentralizarNaDona(janela, Application.Current.MainWindow);
+        janela.Show();
     });
 
     public async Task<object?> AbrirDialogoAsync(string janelaId, object? parametro = null) =>
         await await Tela.InvokeAsync(async () =>
         {
             var janela = Criar(janelaId, parametro);
-            janela.Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(j => j.IsActive) ?? Application.Current.MainWindow;
+            CentralizarNaDona(janela, Application.Current.Windows.OfType<Window>().FirstOrDefault(j => j.IsActive) ?? Application.Current.MainWindow);
             if (janela is JanelaBase baseDaJanela) baseDaJanela.FechaComEsc = true;
             // Pela fila do Dispatcher para não prender quem chamou dentro do laço modal do ShowDialog.
             await Tela.InvokeAsync(() => janela.ShowDialog());
             return (janela as IJanelaComResultado)?.Resultado;
         });
+
+    internal static void CentralizarNaDona(Window janela, Window? dona)
+    {
+        if (dona is null || dona == janela || new System.Windows.Interop.WindowInteropHelper(dona).Handle == IntPtr.Zero) return;
+        janela.Owner = dona;
+        janela.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+    }
 
     public void Fechar(string janelaId) => Tela.Invoke(() =>
     {

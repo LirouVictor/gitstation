@@ -70,22 +70,34 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     [ObservableProperty]
     int _naFila;
 
+    readonly LeitorDeDetalhes _detalhes;
+
     public JanelaCherryPickViewModel(
         IProjetos projetos, LeitorDeHistorico leitor, LeitorDeDetalhes detalhes, PreparadorDeCherryPick preparador, CherryPickEmLote cherry,
         StashDeCommitsEmLote stash, ServicoDaFila fila, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, SugestoesDeBranches sugestoes)
     {
         (_leitor, _preparador, _cherry, _stash, _fila, _coordenador, _janelas, _sugestoes) = (leitor, preparador, cherry, stash, fila, coordenador, janelas, sugestoes);
+        _detalhes = detalhes;
         Paineis = [.. projetos.Marcados.Select(p => Criar(p, detalhes))];
         PainelAtual = Paineis.Count > 0 ? Paineis[0] : null;
         _debounce.Tick += (_, _) => { _debounce.Stop(); Filtrar(); };
         _coordenador.Alterado += AoMudarOperacao;
         _fila.Mudou += AoMudarFila;
-        AoMudarFila();
+        NaFila = _fila.Fila.Pendentes;
     }
 
     public ObservableCollection<string> Sugestoes { get; } = [];
 
-    public IReadOnlyList<PainelDeHistorico> Paineis { get; }
+    public IReadOnlyList<PainelDeHistorico> Paineis { get; private set; }
+
+    public void ConsultarProjeto(Projeto projeto)
+    {
+        foreach (var anterior in Paineis) anterior.Dispose();
+        Paineis = [Criar(projeto, _detalhes)];
+        PainelAtual = Paineis[0];
+        OnPropertyChanged(nameof(Paineis));
+        OnPropertyChanged(nameof(AbasVisiveis));
+    }
 
     /// <summary>Aviso curto para o canto da janela (título, texto, grave).</summary>
     public event Action<string, string, bool>? Aviso;

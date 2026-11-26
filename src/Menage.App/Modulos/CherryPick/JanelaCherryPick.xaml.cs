@@ -7,16 +7,18 @@ using Menage.App.Controles;
 using Menage.App.Modulos.Diff;
 using Menage.Core.CherryPick;
 using Menage.Core.Diff;
+using Menage.Core.Projetos;
 using Wpf.Ui.Controls;
 
 namespace Menage.App.Modulos.CherryPick;
 
 /// <summary>Histórico dos projetos marcados. Só liga controles ao ViewModel: nenhuma regra de negócio mora aqui.</summary>
-public partial class JanelaCherryPick : JanelaBase
+public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
 {
     readonly JanelaCherryPickViewModel _modelo;
     readonly AcoesDeReset _reset;
     readonly JanelaDiff.Fabrica _diff;
+    bool _soConsulta;
 
     public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff) : base(contexto)
     {
@@ -40,6 +42,25 @@ public partial class JanelaCherryPick : JanelaBase
 
     public JanelaCherryPickViewModel Modelo => _modelo;
 
+    public void Receber(object? parametro)
+    {
+        if (parametro is not Projeto projeto) return;
+        _soConsulta = true;
+        Title = $"Histórico de commits · {projeto.Nome}";
+        AcoesCherryPick.Visibility = BotaoLayout.Visibility = Visibility.Collapsed;
+        _modelo.ConsultarProjeto(projeto);
+        if (IsLoaded) _ = _modelo.CarregarAsync();
+    }
+
+    void AoCarregarGradeDeCommits(object sender, RoutedEventArgs e)
+    {
+        if (_soConsulta && sender is DataGrid grade) grade.Columns[0].Visibility = Visibility.Collapsed;
+    }
+
+    void AoEscopoAtual(object sender, RoutedEventArgs e) => _modelo.Escopo = "HEAD";
+
+    void AoEscopoTodas(object sender, RoutedEventArgs e) => _modelo.Escopo = "";
+
     void AoLimparFiltros(object sender, RoutedEventArgs e) => _modelo.LimparFiltros();
 
     void AoAlternarLayout(object sender, RoutedEventArgs e) => AoAlternarLayoutComando();
@@ -54,7 +75,7 @@ public partial class JanelaCherryPick : JanelaBase
 
     async void AoCherryPick(object sender, RoutedEventArgs e) => await AoCherryPickComando();
 
-    Task AoCherryPickComando() => _modelo.PodeAgir ? _modelo.AplicarAgoraAsync() : Task.CompletedTask;
+    Task AoCherryPickComando() => !_soConsulta && _modelo.PodeAgir ? _modelo.AplicarAgoraAsync() : Task.CompletedTask;
 
     void AoDiffDoCommit(object sender, RoutedEventArgs e)
     {
@@ -93,7 +114,7 @@ public partial class JanelaCherryPick : JanelaBase
 
     void AbrirDiff(JanelaDiff janela)
     {
-        janela.Owner = this;
+        ServicoDeJanelas.CentralizarNaDona(janela, this);
         janela.Show();
     }
 
@@ -111,14 +132,14 @@ public partial class JanelaCherryPick : JanelaBase
     // Espaço marca ou desmarca todas as linhas selecionadas (Shift e Ctrl selecionam várias).
     void AoTeclaNaGrade(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Space || sender is not System.Windows.Controls.DataGrid { DataContext: PainelDeHistorico painel } grade) return;
+        if (_soConsulta || e.Key != Key.Space || sender is not System.Windows.Controls.DataGrid { DataContext: PainelDeHistorico painel } grade) return;
         PainelDeHistorico.Alternar(grade.SelectedItems.OfType<LinhaDeCommit>());
         e.Handled = true;
     }
 
     void AoDuploClique(object sender, MouseButtonEventArgs e)
     {
-        if (sender is not System.Windows.Controls.DataGrid { DataContext: PainelDeHistorico painel }) return;
+        if (_soConsulta || sender is not System.Windows.Controls.DataGrid { DataContext: PainelDeHistorico painel }) return;
         if (e.OriginalSource is DependencyObject origem && ProcurarAcima<DataGridRow>(origem)?.Item is LinhaDeCommit linha) PainelDeHistorico.Alternar([linha]);
     }
 

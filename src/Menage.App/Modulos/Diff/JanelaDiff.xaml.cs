@@ -18,6 +18,8 @@ public partial class JanelaDiff : FluentWindow
     readonly RevisoesDoDiff? _revisoes;
     readonly DialogosDiff _dialogos;
     bool _descartando;
+    int _carregamento;
+    EscopoDoDiff _escopo;
 
     public JanelaDiff(ServicoDiff servico, string repo, string? arquivoInicial = null, RevisoesDoDiff? revisoes = null)
     {
@@ -25,12 +27,14 @@ public partial class JanelaDiff : FluentWindow
         _revisoes = revisoes;
         _dialogos = new DialogosDiff(this);
         InitializeComponent();
-        Title = Barra.Title = $"Alterações - {Path.GetFileName(repo.TrimEnd('\\', '/'))}   •   HEAD  ↔  pasta (o que ainda não foi commitado)";
-        Animador = new AnimadorLista(HospedeiroLista, Lista, Conteudo, ColunaLista, LarguraRecolhida, LarguraAberta);
+        Title = Barra.Title = $"Alterações locais - {Path.GetFileName(repo.TrimEnd('\\', '/'))}";
+        Animador = new AnimadorLista(ColunaLista, LarguraRecolhida, LarguraAberta);
         Animador.Terminou += Lista.AoMudarEstado;
         Painel.Configurar(servico, repo);
+        EscolhaDeEscopo.SelectedIndex = 0;
         if (revisoes is not null)
         {
+            EscopoLocal.Visibility = Visibility.Collapsed;
             Title = Barra.Title = $"Diff de revisões - {Path.GetFileName(repo)}";
             Lista.PermiteDescartar = false;
             Painel.ConfigurarRevisoes(revisoes);
@@ -62,20 +66,33 @@ public partial class JanelaDiff : FluentWindow
     /// <summary>Lê o git status de novo e mantém o arquivo escolhido, se ele ainda estiver alterado.</summary>
     public async Task RecarregarAsync(string? escolher = null)
     {
-        var lista = _revisoes is null ? await _servico.ListarAsync(_repo) : await _servico.ListarRevisoesAsync(_repo, _revisoes);
+        var carga = ++_carregamento;
+        var lista = _revisoes is null ? await _servico.ListarLocaisAsync(_repo, _escopo) : await _servico.ListarRevisoesAsync(_repo, _revisoes);
+        if (carga != _carregamento) return;
         if (!lista.EhOk)
         {
             Lista.Definir([]);
             Painel.SemDiff($"Não foi possível ler as alterações: {lista.Erro}");
             return;
         }
-        if (lista.Valor.Count == 0) Painel.SemDiff("Nenhum arquivo alterado neste projeto.");
+        if (lista.Valor.Count == 0) Painel.SemDiff("Nenhum arquivo alterado neste escopo.");
         Lista.Definir(lista.Valor, escolher);
+    }
+
+    async void AoTrocarEscopo(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || _revisoes is not null) return;
+        _escopo = (EscopoDoDiff)EscolhaDeEscopo.SelectedIndex;
+        Lista.PermiteDescartar = _escopo == EscopoDoDiff.Todas;
+        AjudaDoEscopo.Visibility = Lista.PermiteDescartar ? Visibility.Collapsed : Visibility.Visible;
+        Painel.ConfigurarEscopoLocal(_escopo);
+        Painel.SemDiff("Carregando alterações...");
+        await RecarregarAsync();
     }
 
     async Task DescartarAsync(ArquivoAlterado arquivo)
     {
-        if (_descartando || _revisoes is not null) return;
+        if (_descartando || _revisoes is not null || _escopo != EscopoDoDiff.Todas) return;
         _descartando = true;
         try
         {

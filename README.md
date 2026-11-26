@@ -9,11 +9,11 @@ Cliente Git para Windows x64 com dashboard de repositórios, checkout em lote, f
 
 Em **Configurações → Projetos → Gerenciar projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. Use **Clonar** para baixar um repositório em uma pasta vazia ou **Inicializar** para criar um repositório Git em uma pasta local. O repositório aparece no dashboard após a operação.
 
-No menu de cada projeto no dashboard, **Ver histórico de commits** abre o histórico da branch atual com merges visíveis. Apague o escopo HEAD para mostrar todas as referências. Dê dois cliques em um arquivo para abrir seu diff ou selecione dois commits para compará-los. **Merge** mescla uma branch local na atual e **Reverter commit** cria um novo commit com as alterações inversas.
+No menu de cada projeto no dashboard, **Ver histórico de commits** abre uma vista de consulta sem os controles da fila de cherry-pick. Ela começa no histórico da branch atual com merges visíveis. Apague o escopo HEAD para mostrar todas as referências. Dê dois cliques em um arquivo para abrir seu diff ou selecione dois commits para compará-los. **Merge** mescla uma branch local na atual e **Reverter commit** cria um novo commit com as alterações inversas.
 
 No menu do projeto e no histórico, o reset para um commit oferece os modos soft, mixed e hard. O hard pede confirmação e guarda o commit anterior em uma branch de backup.
 
-O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
+O diff local permite alternar entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
 
 Na barra **Pull** ou no menu do projeto, **Pull com rebase** atualiza a branch pelo upstream e reaplica os commits locais. Guarde alterações locais antes de usar essa opção.
 
@@ -21,7 +21,7 @@ Para remotos GitHub por HTTPS, configure o Git Credential Manager do Git for Win
 
 ## Regras de checkout
 
-Em **Configurações → Regras de checkout**, habilite **Alinhar dependências após checkout** e selecione as origens e o grupo de destino. A regra lê a propriedade do XML registrado no commit de cada origem participante. Por exemplo, em um POM cujo elemento raiz é `project`, use `pom.xml` e `properties/framework.version`. O valor deve corresponder a uma tag disponível localmente nos destinos.
+Em **Configurações → Regras de checkout**, habilite **Alinhar dependências após checkout** e selecione as origens e o grupo de destino. A regra lê a propriedade do XML registrado no commit de cada origem participante. Por exemplo, em um POM cujo elemento raiz é `project`, use `pom.xml` e `properties/framework.version`. O valor deve corresponder a uma tag disponível localmente nos destinos. Use **Regra de checkout** na barra lateral para ligar ou desligar a regra sem apagar seus parâmetros.
 
 Versões divergentes, tag ausente ou alterações locais em um destino impedem o alinhamento. A prévia confirma o checkout em detached HEAD antes de trocar os destinos.
 

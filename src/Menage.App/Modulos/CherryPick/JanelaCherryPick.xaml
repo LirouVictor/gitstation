@@ -15,6 +15,8 @@
       <ui:TextBox Width="150" Margin="0,0,8,4" PlaceholderText="Autor" Text="{Binding Autor, UpdateSourceTrigger=PropertyChanged}"/>
       <DatePicker Width="130" Margin="0,0,8,4" SelectedDate="{Binding De, Mode=TwoWay}" ToolTip="Data inicial"/>
       <DatePicker Width="130" Margin="0,0,8,4" SelectedDate="{Binding Ate, Mode=TwoWay}" ToolTip="Data final"/>
+      <Button Content="Branch atual" Margin="0,0,8,4" Click="AoEscopoAtual"/>
+      <Button Content="Todas as referências" Margin="0,0,8,4" Click="AoEscopoTodas"/>
       <ui:TextBox Width="180" Margin="0,0,8,4" PlaceholderText="HEAD, branch ou tag (vazio: todas)" ToolTip="Escopo do histórico; Enter aplica"
                Text="{Binding Escopo, UpdateSourceTrigger=LostFocus}"/>
       <CheckBox Content="Mostrar merges" Margin="0,0,12,4" IsChecked="{Binding MostrarMerges}"/>
@@ -51,14 +53,22 @@
               <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
                              SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="True"
                              TituloVazio="Nenhum commit" DescricaoVazia="Ajuste os filtros ou espere a leitura do histórico."
-                             PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
+                             Loaded="AoCarregarGradeDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
                 <c:GradePadrao.Columns>
                   <DataGridCheckBoxColumn Binding="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Width="34" CanUserSort="False"/>
-                  <DataGridTextColumn Header="Commit" Binding="{Binding Curto}" Width="78" IsReadOnly="True" SortMemberPath="Indice"/>
-                  <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="112" IsReadOnly="True" SortMemberPath="Data"/>
-                  <DataGridTextColumn Header="Autor" Binding="{Binding Autor}" Width="96" IsReadOnly="True"/>
+                  <DataGridTextColumn Header="Commit" Binding="{Binding Curto}" Width="102" IsReadOnly="True" SortMemberPath="Indice"/>
+                  <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="146" IsReadOnly="True" SortMemberPath="Data"/>
+                  <DataGridTextColumn Header="Autor" Binding="{Binding Autor}" Width="138" IsReadOnly="True"/>
+                  <DataGridTextColumn Header="Branches e tags" Binding="{Binding Refs}" Width="178" IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                        <Setter Property="ToolTip" Value="{Binding Refs}"/>
+                      </Style>
+                    </DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
                   <DataGridTextColumn Header="Mensagem" Binding="{Binding Assunto}" Width="*" IsReadOnly="True"/>
-                  <DataGridTextColumn Header="Refs" Binding="{Binding Refs}" Width="100" IsReadOnly="True"/>
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
               <WrapPanel Grid.Row="2" Margin="0,6">
@@ -90,10 +100,10 @@
                              TituloVazio="Nenhum arquivo" DescricaoVazia="Selecione um commit para ver os arquivos alterados.">
                 <c:GradePadrao.Columns>
                   <DataGridTextColumn Header="Arquivo" Binding="{Binding Caminho}" Width="*"/>
-                  <DataGridTextColumn Header="Extensão" Binding="{Binding Extensao}" Width="70"/>
+                  <DataGridTextColumn Header="Extensão" Binding="{Binding Extensao}" Width="84"/>
                   <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="96"/>
-                  <DataGridTextColumn Header="Adições" Binding="{Binding Adicoes}" Width="66"/>
-                  <DataGridTextColumn Header="Remoções" Binding="{Binding Remocoes}" Width="76"/>
+                  <DataGridTextColumn Header="Adições" Binding="{Binding Adicoes}" Width="85"/>
+                  <DataGridTextColumn Header="Remoções" Binding="{Binding Remocoes}" Width="94"/>
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
             </Grid>
@@ -102,7 +112,7 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <DockPanel Grid.Row="3" Margin="0,10,0,0" LastChildFill="False">
+    <DockPanel x:Name="AcoesCherryPick" Grid.Row="3" Margin="0,10,0,0" LastChildFill="False">
       <TextBlock Text="Destino:" VerticalAlignment="Center" Margin="0,0,6,0" DockPanel.Dock="Left"/>
       <c:CampoComSugestoes Width="190" DockPanel.Dock="Left" ItemsSource="{Binding Sugestoes}" Text="{Binding Destino, UpdateSourceTrigger=PropertyChanged}"
                 ToolTip="Vazio: a branch atual de cada projeto"/>

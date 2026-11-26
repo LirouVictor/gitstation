@@ -1,5 +1,6 @@
 using Menage.Core;
 using Menage.Core.Interacao;
+using Menage.Core.Configuracoes;
 using Menage.Core.Operacoes;
 using Menage.Core.Operacoes.Checkout;
 using Menage.Core.Operacoes.Fetch;
@@ -12,7 +13,7 @@ using Menage.Core.Saida;
 
 namespace Menage.App.Modulos.JanelaPrincipal;
 
-public sealed record PedidoDeCheckout(IReadOnlyList<string> Sugestoes, IReadOnlyList<string> Projetos);
+public sealed record PedidoDeCheckout(IReadOnlyList<string> Sugestoes, IReadOnlyList<string> Projetos, bool AlinhamentoAtivo = false);
 
 public sealed record PedidoDeStash(IReadOnlyList<PendenciaDeStash> Pendencias);
 
@@ -25,7 +26,7 @@ public sealed record PedidoDeStashPop(IReadOnlyList<EntradaDeStash> Entradas);
 public sealed class AcoesGit(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, SaidaDeOperacoes saida, IServicoDeJanelas janelas,
     FetchEmLote fetch, PullEmLote pull, SyncEmLote sync, CheckoutEmLote checkout, StashEmLote stash, StashPopEmLote stashPop,
-    SugestoesDeBranches sugestoes, PullComRebaseEmLote pullComRebase)
+    SugestoesDeBranches sugestoes, PullComRebaseEmLote pullComRebase, ServicoDeConfiguracoes configuracoes)
 {
     public const string JanelaDeCheckout = "git.dialogo-checkout";
     public const string JanelaDeStash = "git.dialogo-stash";
@@ -50,7 +51,10 @@ public sealed class AcoesGit(
         var marcados = projetos.Marcados;
         if (marcados.Count == 0 || coordenador.EmAndamento) return;
         var nomes = await sugestoes.BasesAsync(marcados);
-        if (await janelas.AbrirDialogoAsync(JanelaDeCheckout, new PedidoDeCheckout(nomes, [.. marcados.Select(p => p.Nome)])) is OpcoesDeCheckout opcoes)
+        var regra = configuracoes.Atual.RegraDeCheckout;
+        var alinhamentoAtivo = regra.Ligada && marcados.Any(p => regra.Origens.Contains(p.Nome, StringComparer.OrdinalIgnoreCase));
+        var pedido = new PedidoDeCheckout(nomes, [.. marcados.Select(p => p.Nome)], alinhamentoAtivo);
+        if (await janelas.AbrirDialogoAsync(JanelaDeCheckout, pedido) is OpcoesDeCheckout opcoes)
             await Rodar(checkout, opcoes);
     });
 

@@ -31,15 +31,20 @@ public partial class JanelaPrincipal : JanelaBase
     readonly Menage.Core.CherryPick.ServicoDaFila _fila;
     readonly AcoesDoProjeto _doProjeto;
     readonly PreferenciasDaJanelaServico _preferencias;
+    readonly Menage.Core.Configuracoes.ServicoDeConfiguracoes _configuracoes;
     string? _versaoDisponivel;
 
     public JanelaPrincipal(
         ContextoDeJanela contexto, JanelaPrincipalViewModel modelo, AcoesGit acoes, PedidosDaJanela pedidos,
         DialogosComResumoNaSaida dialogos, IServicoDeJanelas janelas, Menage.Core.CherryPick.ServicoDaFila fila,
-        AcoesDoProjeto doProjeto, PreferenciasDaJanelaServico preferencias) : base(contexto)
+        AcoesDoProjeto doProjeto, PreferenciasDaJanelaServico preferencias, Menage.Core.Configuracoes.ServicoDeConfiguracoes configuracoes) : base(contexto)
     {
         (_modelo, _pedidos, _janelas, _fila, _doProjeto, _preferencias) = (modelo, pedidos, janelas, fila, doProjeto, preferencias);
+        _configuracoes = configuracoes;
         InitializeComponent();
+        AtualizarRegraDeCheckout();
+        _configuracoes.Alterado += AoMudarConfiguracoes;
+        Closed += (_, _) => _configuracoes.Alterado -= AoMudarConfiguracoes;
         DataContext = modelo;
         Animador = new AnimadorBarraLateral(Hospedeiro, BarraLateralVisual, Centro, ColunaLateral, LarguraDoTrilho, LarguraDaBarra);
         if (modelo.BarraLateral.Recolhida) Animador.DefinirSemAnimar(false);
@@ -203,6 +208,31 @@ public partial class JanelaPrincipal : JanelaBase
     {
         if (((FrameworkElement)sender).DataContext is ItemDeGrupo grupo)
             _modelo.BarraLateral.AlternarGrupo(grupo, Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+    }
+
+    void AoMudarConfiguracoes(object? sender, EventArgs e) => Dispatcher.Invoke(AtualizarRegraDeCheckout);
+
+    void AtualizarRegraDeCheckout()
+    {
+        var estado = _configuracoes.Atual.RegraDeCheckout.Ligada ? "Ligada" : "Desligada";
+        EstadoDaRegra.Text = estado;
+        AtalhoRegraCompacto.ToolTip = $"Regra de checkout · {estado}";
+        System.Windows.Automation.AutomationProperties.SetName(AtalhoRegraCompacto, $"Regra de checkout, {estado}");
+        System.Windows.Automation.AutomationProperties.SetName(AtalhoRegra, $"Regra de checkout, {estado}");
+    }
+
+    void AoAlternarRegraDeCheckout(object sender, MouseButtonEventArgs e)
+    {
+        var atual = _configuracoes.Atual;
+        var regra = atual.RegraDeCheckout with { Ligada = !atual.RegraDeCheckout.Ligada };
+        if (regra.Validar() is not null)
+        {
+            _janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id, Configuracoes.JanelaDeConfiguracoes.SecaoRegrasDeCheckout);
+            return;
+        }
+
+        var resultado = _configuracoes.Salvar(atual with { RegraDeCheckout = regra });
+        if (!resultado.EhOk) Notificar("Regra de checkout", resultado.Erro.ToString(), true);
     }
 
     void AoClicarConfiguracoes(object sender, MouseButtonEventArgs e) =>

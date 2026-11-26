@@ -1,6 +1,6 @@
 namespace Menage.Core.Diff;
 
-public enum TipoLinha { Igual, Removida, Adicionada, Invisivel, Dobra, Conflito, Veio, AlteradaAtual, AlteradaEntrando }
+public enum TipoLinha { Igual, Removida, Adicionada, Invisivel, Dobra, Conflito, Veio, AlteradaAtual, AlteradaEntrando, EspacoDaMudanca }
 
 /// <summary>Uma linha mostrada num painel. <c>Numero</c> é a linha real no arquivo (0 quando não há).</summary>
 public sealed record LinhaVista(string Texto, int Numero, TipoLinha Tipo)

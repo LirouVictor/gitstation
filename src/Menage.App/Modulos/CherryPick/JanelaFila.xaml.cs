@@ -58,7 +58,7 @@ public partial class JanelaFila : JanelaBase
     void AoPedirResolver(string repo)
     {
         var janela = _conflitos.Criar(repo);
-        janela.Owner = this;
+        Menage.App.Controles.ServicoDeJanelas.CentralizarNaDona(janela, this);
         janela.ShowDialog();
     }
 

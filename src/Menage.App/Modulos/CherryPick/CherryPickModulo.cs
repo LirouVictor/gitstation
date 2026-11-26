@@ -19,6 +19,7 @@ public sealed class CherryPickModulo(IServicoDeJanelas janelas, IProjetos projet
 {
     public const string IdDoHistorico = "git.cherry-pick";
     public const string IdDaFila = "git.cherry-fila";
+    public const string JanelaDeConsulta = "git.historico";
     public const string JanelaDoHistorico = "cherry.historico";
 
     static readonly IReadOnlyCollection<PerfilDeUso> _perfis = ConjuntosDePerfis.Somente(PerfilDeUso.Geral, PerfilDeUso.Desenvolvedor);
@@ -52,6 +53,7 @@ public static class CherryPickExtensoes
         servicos.AddTransient<JanelaCherryPickViewModel>();
         servicos.AddTransient<FilaViewModel>();
         servicos.AddJanela<JanelaCherryPick>(CherryPickModulo.JanelaDoHistorico);
+        servicos.AddSingleton(new RegistroDeJanela(CherryPickModulo.JanelaDeConsulta, typeof(JanelaCherryPick)));
         servicos.AddJanela<JanelaFila>(JanelaCherryPickViewModel.IdDaFila);
         return servicos.AddModulo<CherryPickModulo>();
     }

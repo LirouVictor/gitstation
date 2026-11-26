@@ -19,6 +19,16 @@ public sealed record ArquivoAlterado(string Caminho, TipoAlteracao Tipo, string?
         _ => 'M',
     };
 
+    public string LocalDaAlteracao => CodigoStatus switch
+    {
+        "??" => "Fora do Git",
+        { Length: 2 } when Tipo == TipoAlteracao.EmConflito => "Conflito",
+        { Length: 2 } when CodigoStatus[0] != ' ' && CodigoStatus[1] != ' ' => "Staging e área de trabalho",
+        { Length: 2 } when CodigoStatus[0] != ' ' => "Staging",
+        { Length: 2 } when CodigoStatus[1] != ' ' => "Área de trabalho",
+        _ => "",
+    };
+
     public string Descricao => Tipo switch
     {
         TipoAlteracao.Novo => "novo (fora do git)",

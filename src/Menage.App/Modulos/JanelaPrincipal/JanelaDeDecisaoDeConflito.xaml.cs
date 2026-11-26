@@ -40,7 +40,7 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
     void AoResolver(object sender, RoutedEventArgs e)
     {
         var janela = _editor.Criar(_repo);
-        janela.Owner = this;
+        Menage.App.Controles.ServicoDeJanelas.CentralizarNaDona(janela, this);
         janela.ShowDialog();
     }
 

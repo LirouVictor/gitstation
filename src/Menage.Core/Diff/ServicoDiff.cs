@@ -3,6 +3,8 @@ namespace Menage.Core.Diff;
 /// <summary>Lê as alterações de um repositório e monta o diff HEAD x pasta de um arquivo. Também restaura arquivos explicitamente selecionados.</summary>
 public sealed record RevisoesDoDiff(string Depois, string? Antes = null);
 
+public enum EscopoDoDiff { Todas, Staging, AreaDeTrabalho }
+
 public sealed class ServicoDiff(IGit git)
 {
     const long LimiteDeBytes = 32L * 1024 * 1024;
@@ -59,6 +61,18 @@ public sealed class ServicoDiff(IGit git)
     {
         var saida = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain").Opcao("-z").Opcao("-uall"), cancelar);
         return saida.Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(ArquivoAlterado.LerStatus(s.Texto)));
+    }
+
+    public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarLocaisAsync(
+        string repo, EscopoDoDiff escopo, CancellationToken cancelar = default)
+    {
+        var resultado = await ListarAsync(repo, cancelar);
+        return resultado.Mapear<IReadOnlyList<ArquivoAlterado>>(arquivos => escopo switch
+        {
+            EscopoDoDiff.Staging => [.. arquivos.Where(a => a.CodigoStatus is not "??" && a.CodigoStatus[0] != ' ')],
+            EscopoDoDiff.AreaDeTrabalho => [.. arquivos.Where(a => a.CodigoStatus[1] != ' ')],
+            _ => arquivos,
+        });
     }
 
     public async Task<Resultado<string>> LocalizarArquivoNovoAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
@@ -121,9 +135,21 @@ public sealed class ServicoDiff(IGit git)
     }
 
     /// <summary>Diff do arquivo inteiro. Novo ou excluído: um dos lados vazio. Renomeado: o lado esquerdo é o caminho antigo no HEAD.</summary>
-    public async Task<Resultado<ModeloDiff>> MontarAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
+    public async Task<Resultado<ModeloDiff>> MontarAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default) =>
+        await MontarLocalAsync(repo, arquivo, EscopoDoDiff.Todas, cancelar);
+
+    public async Task<Resultado<ModeloDiff>> MontarLocalAsync(string repo, ArquivoAlterado arquivo, EscopoDoDiff escopo, CancellationToken cancelar = default)
     {
-        var antes = await VersaoNoHeadAsync(repo, arquivo.Antigo ?? arquivo.Caminho, cancelar);
+        var nomeNoHead = arquivo.Antigo ?? arquivo.Caminho;
+        var nomeNoIndice = arquivo.CodigoStatus.EndsWith('R') ? nomeNoHead : arquivo.Caminho;
+        var antes = escopo == EscopoDoDiff.AreaDeTrabalho
+            ? await LerVersaoFiltradaAsync(repo, ":" + nomeNoIndice, cancelar)
+            : await LerVersaoFiltradaAsync(repo, "HEAD:" + nomeNoHead, cancelar);
+        if (escopo == EscopoDoDiff.Staging)
+        {
+            var indice = await LerVersaoFiltradaAsync(repo, ":" + nomeNoIndice, cancelar);
+            return await MontarConteudoAsync(antes, indice, cancelar);
+        }
         var caminho = Path.Combine(repo, arquivo.Caminho.Replace('/', Path.DirectorySeparatorChar));
         if (TamanhoDe(caminho) > LimiteDeBytes || antes?.LongLength > LimiteDeBytes)
             return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
@@ -165,9 +191,9 @@ public sealed class ServicoDiff(IGit git)
     /// Conteúdo como um checkout gravaria (aplica core.autocrlf e .gitattributes). Com o conteúdo cru do HEAD,
     /// todo arquivo de um repositório com autocrlf apareceria com todas as linhas mudando o fim de linha.
     /// </summary>
-    async Task<byte[]?> VersaoNoHeadAsync(string repo, string arquivo, CancellationToken cancelar)
+    async Task<byte[]?> LerVersaoFiltradaAsync(string repo, string objeto, CancellationToken cancelar)
     {
-        var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("cat-file").Opcao("--filters").Argumento($"HEAD:{arquivo}"), cancelar);
+        var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("cat-file").Opcao("--filters").Argumento(objeto), cancelar);
         return saida.Sucesso ? saida.Saida : null;
     }
 

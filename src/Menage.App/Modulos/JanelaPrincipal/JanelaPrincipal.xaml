@@ -224,6 +224,14 @@
             </StackPanel>
           </Border>
 
+          <Border x:Name="AtalhoRegra" Style="{StaticResource CartaoLateral}" Cursor="Hand"
+                  MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
+            <DockPanel>
+              <ui:SymbolIcon DockPanel.Dock="Left" Symbol="BranchFork24" FontSize="18" Foreground="{DynamicResource Tema.TextoFraco}"/>
+              <TextBlock x:Name="EstadoDaRegra" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
+              <TextBlock Text="Regra de checkout" Margin="8,0" Style="{StaticResource Esmaece}" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
           <Border x:Name="CartaoConfiguracoes" Style="{StaticResource CartaoLateral}" Cursor="Hand" MouseLeftButtonUp="AoClicarConfiguracoes" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Configurações">
             <StackPanel Orientation="Horizontal" Margin="2,0">
               <ui:SymbolIcon Symbol="Settings24" FontSize="18" Foreground="{DynamicResource Tema.TextoFraco}"/>
@@ -253,6 +261,10 @@
           <Border Style="{StaticResource ItemDoTrilho}" Tag="{Binding FetchAutomatico}" ToolTip="Fetch automático" MouseLeftButtonUp="AoClicarFetch" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Fetch automático">
 
             <ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Foreground="{DynamicResource Tema.Azul}"/>
+          </Border>
+          <Border x:Name="AtalhoRegraCompacto" Style="{StaticResource ItemDoTrilho}"
+                  MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
+            <ui:SymbolIcon Symbol="BranchFork24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
           </Border>
           <Border Style="{StaticResource ItemDoTrilho}" ToolTip="Configurações" MouseLeftButtonUp="AoClicarConfiguracoes" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Configurações">
             <ui:SymbolIcon Symbol="Settings24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
@@ -290,19 +302,19 @@
       </StackPanel>
 
       <Border Grid.Row="2" Style="{StaticResource Cartao.Padrao}" Margin="16,0,16,8" Padding="8">
-        <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Margin="2,0,2,6" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap">
+            <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}"/> projetos marcados<Run Text="{Binding Grade.TextoForaDaBusca, Mode=OneWay}"/>
+          </TextBlock>
           <c:BarraDePilulas x:Name="BarraDePilulas" Espaco="6"/>
-        </Grid>
+        </StackPanel>
       </Border>
 
       <Grid Grid.Row="3" Margin="16,0,16,8">
         <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <c:CampoDeBusca x:Name="CampoDeBusca" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" PlaceholderText="Buscar projeto  Ctrl+F" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
         <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar status" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}" ToolTip="Ler a situação de novo (F5)"/>
-        <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Texto.Legenda}">
-          <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}"/> marcados<Run Text="{Binding Grade.TextoForaDaBusca, Mode=OneWay}"/>
-        </TextBlock>
+
       </Grid>
 
       <Grid x:Name="AreaDeGrade" Grid.Row="4" Margin="16,0,16,0">

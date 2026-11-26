@@ -8,17 +8,26 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <ui:TitleBar x:Name="Barra"/>
-        <Grid Grid.Row="1" Margin="10,0,10,10">
+        <DockPanel x:Name="EscopoLocal" Grid.Row="1" Margin="10,0,10,8" LastChildFill="False">
+            <ComboBox x:Name="EscolhaDeEscopo" MinWidth="210" AutomationProperties.Name="Escopo da comparação"
+                      SelectionChanged="AoTrocarEscopo">
+                <ComboBoxItem Content="Todas as alterações"/>
+                <ComboBoxItem Content="Somente staging"/>
+                <ComboBoxItem Content="Somente área de trabalho"/>
+            </ComboBox>
+            <TextBlock x:Name="AjudaDoEscopo" Visibility="Collapsed" Margin="10,0,0,0" VerticalAlignment="Center"
+                       Text="Para descartar ou excluir um arquivo, selecione Todas as alterações."/>
+        </DockPanel>
+        <Grid Grid.Row="2" Margin="10,0,10,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColunaLista" Width="330"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Canvas x:Name="HospedeiroLista">
-                <d:ListaArquivos x:Name="Lista"/>
-            </Canvas>
+            <d:ListaArquivos x:Name="Lista"/>
             <Border x:Name="Conteudo" Grid.Column="1" Padding="10,0,0,0" Background="{DynamicResource ApplicationBackgroundBrush}">
                 <d:PainelDiff x:Name="Painel"/>
             </Border>

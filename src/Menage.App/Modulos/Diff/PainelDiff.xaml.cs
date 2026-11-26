@@ -21,6 +21,7 @@ public partial class PainelDiff : UserControl
     ServicoDiff? _servico;
     string _repo = "";
     RevisoesDoDiff? _revisoes;
+    EscopoDoDiff _escopoLocal;
     int _carga;
     ModeloDiff? _modelo;
     VistaDiff? _vista;
@@ -69,6 +70,13 @@ public partial class PainelDiff : UserControl
 
     public void Configurar(ServicoDiff servico, string repo) => (_servico, _repo) = (servico, repo);
 
+    public void ConfigurarEscopoLocal(EscopoDoDiff escopo)
+    {
+        _escopoLocal = escopo;
+        RotuloEsq.Text = escopo == EscopoDoDiff.AreaDeTrabalho ? "Staging" : "Último commit";
+        RotuloDir.Text = escopo == EscopoDoDiff.Staging ? "Staging" : "Área de trabalho";
+    }
+
     public void ConfigurarRevisoes(RevisoesDoDiff revisoes)
     {
         _revisoes = revisoes;
@@ -87,7 +95,7 @@ public partial class PainelDiff : UserControl
             return;
         }
         var resultado = _revisoes is null
-            ? await _servico!.MontarAsync(_repo, arquivo)
+            ? await _servico!.MontarLocalAsync(_repo, arquivo, _escopoLocal)
             : await _servico!.MontarRevisoesAsync(_repo, arquivo, _revisoes);
         if (carga != _carga) return; // outro arquivo foi escolhido enquanto este carregava
         if (!resultado.EhOk)
@@ -101,6 +109,7 @@ public partial class PainelDiff : UserControl
     /// <summary>No lugar do editor: arquivo binário, erro ao ler, lista vazia.</summary>
     public void SemDiff(string? texto)
     {
+        _carga++;
         PreviaDeImagens.Visibility = Visibility.Collapsed;
         ImagemEsq.Source = ImagemDir.Source = null;
         FerramentasDeTexto.Visibility = texto is null ? Visibility.Visible : Visibility.Collapsed;
@@ -142,7 +151,9 @@ public partial class PainelDiff : UserControl
         _atual = Navegacao.Proxima(linhas, _atual, topo, (int)(Rolagem.Viewport / h), passo);
         var b = vista.Blocos[_atual];
         var (painel, linha) = b.DRows > 0 || b.ERows == 0 ? (1, b.DRow) : (0, b.ERow);
-        Rolagem.IrPara(0, mapa.UDaLinha(painel, linha * h));
+        var largura = Math.Min(Esquerdo.Vista.ActualWidth, Direito.Vista.ActualWidth);
+        var x = NavegacaoHorizontal.Revelar(vista, b, Rolagem.X, largura, Direito.Vista.WideSpaceWidth);
+        Rolagem.IrPara(x, mapa.UDaLinha(painel, linha * h));
         Realcar(b);
         ReguaArquivo.DefinirFoco(mapa.Unificado(1, b.DRow * h) / mapa.Altura, Math.Max(1, b.DRows) * h / mapa.Altura);
         Faixas.Atual = _atual;
@@ -269,8 +280,8 @@ public partial class PainelDiff : UserControl
     void Realcar(BlocoVista b)
     {
         // Só inserção (ou só remoção): o lado vazio realça a linha onde o trecho entraria.
-        Esquerdo.Realcar(Math.Max(1, b.ERow + (b.ERows > 0 ? 1 : 0)), b.ERow + Math.Max(1, b.ERows) + (b.ERows > 0 ? 1 : 0));
-        Direito.Realcar(Math.Max(1, b.DRow + (b.DRows > 0 ? 1 : 0)), b.DRow + Math.Max(1, b.DRows) + (b.DRows > 0 ? 1 : 0));
+        Esquerdo.Realcar(b.ERow + 1, b.ERow + Math.Max(1, b.ERows) + 1);
+        Direito.Realcar(b.DRow + 1, b.DRow + Math.Max(1, b.DRows) + 1);
     }
 
     void DefinirFicha(string texto, bool ambar)

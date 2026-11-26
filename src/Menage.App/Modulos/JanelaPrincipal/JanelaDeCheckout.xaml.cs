@@ -15,6 +15,8 @@ public partial class JanelaDeCheckout : JanelaBase, IJanelaComParametro, IJanela
         if (parametro is not PedidoDeCheckout pedido) return;
         Branch.ItemsSource = pedido.Sugestoes;
         Resumo.Text = $"Projetos: {string.Join(", ", pedido.Projetos)}";
+        Resumo.ToolTip = Resumo.Text;
+        AvisoAlinhamento.Visibility = pedido.AlinhamentoAtivo ? Visibility.Visible : Visibility.Collapsed;
         Loaded += (_, _) => Branch.Focus();
     }
 

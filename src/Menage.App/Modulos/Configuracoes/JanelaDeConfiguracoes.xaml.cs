@@ -11,8 +11,9 @@ using Microsoft.Win32;
 namespace Menage.App.Modulos.Configuracoes;
 
 /// <summary>Só liga eventos da tela (troca de seção, caixas de arquivo, PasswordBox) ao <see cref="ConfiguracoesViewModel"/>.</summary>
-public partial class JanelaDeConfiguracoes : JanelaBase
+public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 {
+    public const string SecaoRegrasDeCheckout = "Regras de checkout";
     public const string Id = "config.janela";
 
 
@@ -29,6 +30,11 @@ public partial class JanelaDeConfiguracoes : JanelaBase
         foreach (var painel in _paineis) painel.RenderTransform = new TranslateTransform();
         Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes;
         Navegacao.SelectedIndex = 0;
+    }
+
+    public void Receber(object? parametro)
+    {
+        if (parametro is string secao && Navegacao.Items.Contains(secao)) Navegacao.SelectedItem = secao;
     }
 
     void AoMudarSecao(object sender, SelectionChangedEventArgs e) => Mostrar(Navegacao.SelectedIndex);

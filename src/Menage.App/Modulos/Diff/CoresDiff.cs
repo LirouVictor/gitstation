@@ -49,6 +49,7 @@ public sealed class CoresDiff
     Brush _adicionada = Brushes.Honeydew;
     Brush _removida = Brushes.MistyRose;
     Brush _invisivel = Brushes.LightYellow;
+    Brush _espacoDaMudanca = Brushes.Gainsboro;
     Brush _dobra = Brushes.WhiteSmoke;
     Brush _conflito = Brushes.LightYellow;
     Brush _alteradaAtual = Brushes.AliceBlue;
@@ -59,6 +60,7 @@ public sealed class CoresDiff
         TipoLinha.Removida => _removida,
         TipoLinha.Invisivel => _invisivel,
         TipoLinha.Dobra => _dobra,
+        TipoLinha.EspacoDaMudanca => _espacoDaMudanca,
         TipoLinha.Conflito => _conflito,
         TipoLinha.AlteradaAtual => _alteradaAtual,
         _ => null,
@@ -125,9 +127,10 @@ public sealed class CoresDiff
         _invisivel = Solido(Misturar(fundo, Ambar, forca * 0.7));
         _conflito = Solido(Misturar(fundo, Ambar, forca * 1.5));
         _alteradaAtual = Solido(Misturar(fundo, Destaque, forca));
+        _espacoDaMudanca = Solido(Misturar(fundo, Opaco(texto), 0.10));
         _dobra = Solido(Misturar(fundo, Opaco(texto), 0.05));
-        PalavraNova = Solido(Misturar(fundo, Sucesso, forca * 2.6));
-        PalavraVelha = Solido(Misturar(fundo, Perigo, forca * 2.6));
+        PalavraNova = Solido(Misturar(fundo, Sucesso, forca * 3.1));
+        PalavraVelha = Solido(Misturar(fundo, Perigo, forca * 3.1));
         EtiquetaFundo = Solido(Misturar(fundo, Ambar, forca * 2));
     }
 

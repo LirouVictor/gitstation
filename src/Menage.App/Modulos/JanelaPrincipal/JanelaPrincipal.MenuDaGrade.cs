@@ -76,7 +76,7 @@ public partial class JanelaPrincipal
             menu.Items.Add(Entrada(nome, icone, () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id)));
 
         menu.Items.Add(Entrada($"Ver diff das alterações ({_doProjeto.NomeDaFerramentaDeDiff})", "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
-        menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _ = _doProjeto.AbrirHistoricoAsync(projeto), _doProjeto.MotivoDoComando("git.cherry-pick")));
+        menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _doProjeto.AbrirHistorico(projeto)));
         menu.Items.Add(new Separator());
         foreach (var (id, nome) in AcoesDoProjeto.SoNeste)
             AdicionarComando(id, nome, "ArrowRight");

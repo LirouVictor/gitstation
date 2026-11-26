@@ -89,13 +89,21 @@ public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool
         _blocos.Add(new(_esq.Count, s.ELen, _dir.Count, s.DLen, s.SoInvisivel ? NotasDiff.Motivo(modelo, s) : null));
         for (var k = 0; k < s.ELen; k++) _esq.Add(LinhaDaMudanca(s, k, s.EIni + k, modelo.Esq, TipoLinha.Removida, esquerda: true));
         for (var k = 0; k < s.DLen; k++) _dir.Add(LinhaDaMudanca(s, k, s.DIni + k, modelo.Dir, TipoLinha.Adicionada, esquerda: false));
+        for (var k = s.ELen; k < s.DLen; k++) _esq.Add(new("", 0, TipoLinha.EspacoDaMudanca));
+        for (var k = s.DLen; k < s.ELen; k++) _dir.Add(new("", 0, TipoLinha.EspacoDaMudanca));
         Ancorar();
     }
 
     LinhaVista LinhaDaMudanca(Segmento s, int k, int indice, IReadOnlyList<string> linhas, TipoLinha tipo, bool esquerda)
     {
         var par = k < s.Pares.Count ? s.Pares[k] : null;
-        if (par is null) return new(Limpar(linhas[indice]), indice + 1, tipo);
+        if (par is null)
+        {
+            var texto = Limpar(linhas[indice]);
+            var inicio = texto.Length - texto.TrimStart().Length;
+            var fim = texto.TrimEnd().Length;
+            return new(texto, indice + 1, tipo) { Palavras = fim > inicio ? [new(inicio, fim - inicio)] : [] };
+        }
         if (par.Tipo == Trivial.Nao)
             return new(Limpar(linhas[indice]), indice + 1, tipo) { Palavras = esquerda ? par.PalavrasEsq : par.PalavrasDir };
         return new(Limpar(linhas[indice]), indice + 1, TipoLinha.Invisivel) { Trivial = par.Tipo, Nota = NotasDiff.Nota(modelo, par) };

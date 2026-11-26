@@ -217,4 +217,44 @@ public sealed class ServicoDiffTests : IDisposable
         File.Exists(Path.Combine(_repo.Caminho, "outro.txt")).Should().BeTrue();
     }
 
+
+    [Fact]
+    public async Task Escopos_locais_comparam_head_indice_e_area_de_trabalho()
+    {
+        const string caminho = "escopos.txt";
+        _repo.Commitar(caminho, "commit\n", "base");
+        Gravar(caminho, "staging\n");
+        _repo.Rodar("add", "--", caminho);
+        Gravar(caminho, "local\n");
+        Gravar("novo.txt", "novo\n");
+
+        var naStaging = (await _servico.ListarLocaisAsync(_repo.Caminho, EscopoDoDiff.Staging)).Valor;
+        var naPasta = (await _servico.ListarLocaisAsync(_repo.Caminho, EscopoDoDiff.AreaDeTrabalho)).Valor;
+        var diffStaging = (await _servico.MontarLocalAsync(_repo.Caminho, naStaging.Single(), EscopoDoDiff.Staging)).Valor;
+        var diffPasta = (await _servico.MontarLocalAsync(_repo.Caminho, naPasta.Single(a => a.Caminho == caminho), EscopoDoDiff.AreaDeTrabalho)).Valor;
+
+        naPasta.Select(a => a.Caminho).Should().BeEquivalentTo([caminho, "novo.txt"]);
+        diffStaging.Esq.Should().Equal("commit");
+        diffStaging.Dir.Should().Equal("staging");
+        diffPasta.Esq.Should().Equal("staging");
+        diffPasta.Dir.Should().Equal("local");
+    }
+
+    [Fact]
+    public async Task Area_de_trabalho_mostra_exclusao_de_arquivo_ja_preparado()
+    {
+        const string caminho = "preparado.txt";
+        Gravar(caminho, "conteúdo\n");
+        _repo.Rodar("add", "--", caminho);
+        File.Delete(Path.Combine(_repo.Caminho, caminho));
+        var arquivo = await Status(caminho);
+
+        var diffStaging = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, EscopoDoDiff.Staging)).Valor;
+        var diffPasta = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, EscopoDoDiff.AreaDeTrabalho)).Valor;
+
+        diffStaging.Novo.Should().BeTrue();
+        diffPasta.Excluido.Should().BeTrue();
+        diffPasta.Esq.Should().Equal("conteúdo");
+    }
+
 }

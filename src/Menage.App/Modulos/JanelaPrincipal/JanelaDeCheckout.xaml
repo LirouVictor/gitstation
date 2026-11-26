@@ -2,9 +2,16 @@
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:c="clr-namespace:Menage.App.Controles"
-              Title="Checkout" Width="460" Height="300" WindowStartupLocation="CenterOwner" MostrarMinimizar="False" MostrarMaximizar="False" ResizeMode="NoResize">
+              Title="Checkout" Width="480" SizeToContent="Height" WindowStartupLocation="CenterOwner" MostrarMinimizar="False" MostrarMaximizar="False" ResizeMode="NoResize">
   <StackPanel Margin="20,8,20,16">
-    <TextBlock x:Name="Resumo" Style="{StaticResource Texto.Legenda}"/>
+    <TextBlock x:Name="Resumo" Style="{StaticResource Texto.Legenda}" MaxHeight="52" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+    <Border x:Name="AvisoAlinhamento" Visibility="Collapsed" Style="{StaticResource Cartao.Padrao}" Margin="0,12,0,0" Padding="10">
+      <StackPanel>
+        <TextBlock Text="Alinhamento por tag ativo" FontWeight="SemiBold" Style="{StaticResource Texto.Corpo}"/>
+        <TextBlock Text="Após o checkout, você poderá revisar e confirmar a troca de tag no grupo de destino."
+                   TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource Texto.Legenda}"/>
+      </StackPanel>
+    </Border>
     <TextBlock Text="Branch ou tag" Style="{StaticResource Texto.Corpo}" Margin="0,12,0,4"/>
     <c:CampoComSugestoes x:Name="Branch"/>
     <CheckBox x:Name="AutoStash" Content="Guardar e restaurar alterações automaticamente (auto-stash)" Margin="0,12,0,0" IsChecked="True"/>

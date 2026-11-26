@@ -23,6 +23,8 @@ public sealed record ItemArquivo(ArquivoAlterado Arquivo, Brush CorLetra, Brush 
         ? "Excluir arquivo novo..."
         : "Descartar alterações deste arquivo...";
 
+    public string LocalDaAlteracao => Arquivo.LocalDaAlteracao;
+
     public string Dica => $"{Arquivo.Caminho}   ({Arquivo.Descricao})";
 }
 
@@ -91,7 +93,7 @@ public partial class ListaArquivos : UserControl
 
     public void AoMudarEstado(bool expandida)
     {
-        Titulo.Visibility = BotaoAtualizar.Visibility = expandida ? Visibility.Visible : Visibility.Collapsed;
+        Lista.Visibility = Titulo.Visibility = BotaoAtualizar.Visibility = expandida ? Visibility.Visible : Visibility.Collapsed;
         BotaoRecolher.Icon = new SymbolIcon { Symbol = expandida ? SymbolRegular.PanelLeftContract24 : SymbolRegular.PanelLeftExpand24 };
     }
 

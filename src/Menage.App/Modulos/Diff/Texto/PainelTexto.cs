@@ -58,14 +58,14 @@ public sealed class PainelTexto
     /// <summary>Coluna mais larga de um conjunto de linhas, com as tabulações expandidas.</summary>
     public static int Colunas(IEnumerable<LinhaVista> linhas) => linhas.Select(l => Colunas(l.Texto)).DefaultIfEmpty(0).Max();
 
-    public static int Colunas(string linha)
+    public static int Colunas(string linha) => ColunaVisual(linha);
+
+    internal static int ColunaVisual(ReadOnlySpan<char> texto)
     {
-        var tabs = 0;
-        foreach (var c in linha)
-        {
-            if (c == '\t') tabs++;
-        }
-        return linha.Length + (tabs * (LarguraTabulacao - 1));
+        var coluna = 0;
+        foreach (var c in texto)
+            coluna += c == '\t' ? LarguraTabulacao - coluna % LarguraTabulacao : 1;
+        return coluna;
     }
 
     /// <summary>Troca o texto. O '\n' final dá delimitador à última linha, onde o espaçador se apoia; o mapa de rolagem não a conta.</summary>

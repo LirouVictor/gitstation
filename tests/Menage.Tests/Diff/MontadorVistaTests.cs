@@ -30,11 +30,17 @@ public class MontadorVistaTests
 
         var v = Vista(Modelo(antes, depois), recolher: false);
 
-        v.Esq.Should().HaveCount(30);
+        v.Esq.Should().HaveCount(33);
         v.Dir.Should().HaveCount(33);
-        v.Esq.Select(l => l.Numero).Should().Equal(Enumerable.Range(1, 30));
+        v.Esq.Where(l => l.Numero > 0).Select(l => l.Numero).Should().Equal(Enumerable.Range(1, 30));
+        v.Esq.Skip(14).Take(3).Should().OnlyContain(l => l.Numero == 0 && l.Tipo == TipoLinha.EspacoDaMudanca);
+        v.Esq[17].Numero.Should().Be(15);
+        v.Dir[17].Numero.Should().Be(18);
         v.Dir.Select(l => l.Numero).Should().Equal(Enumerable.Range(1, 33));
         v.Dir[14].Tipo.Should().Be(TipoLinha.Adicionada);
+        v.Dir[14].Palavras.Should().Equal(new Trecho(0, 6));
+        v.Adicionadas.Should().Be(3);
+        v.Removidas.Should().Be(0);
     }
 
     [Fact]

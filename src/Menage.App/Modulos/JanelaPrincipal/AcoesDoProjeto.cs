@@ -25,7 +25,7 @@ namespace Menage.App.Modulos.JanelaPrincipal;
 public sealed class AcoesDoProjeto(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, ICatalogoDeComandos catalogo, IPerfilAtual perfil, AcoesGit acoes, SaidaDeOperacoes saida,
     IServicoDeDialogos dialogos, ServicoDeConfiguracoes configuracoes, JanelaDiff.Fabrica diff, CopiaDosMarcados copia, IGit git,
-    DefinirOriginEmLote definirOrigin, AcoesDeReset reset)
+    DefinirOriginEmLote definirOrigin, AcoesDeReset reset, IServicoDeJanelas janelas)
 {
     /// <summary>Ações do dia a dia oferecidas "só neste projeto", na ordem do Git Manager: (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
@@ -72,8 +72,8 @@ public sealed class AcoesDoProjeto(
 
     public Task ResetAsync(Projeto projeto) => reset.AbrirAsync(projeto);
 
-    public Task AbrirHistoricoAsync(Projeto projeto) =>
-        RodarSoNesteAsync(projeto, "git.cherry-pick");
+    public void AbrirHistorico(Projeto projeto) =>
+        janelas.Abrir(Menage.App.Modulos.CherryPick.CherryPickModulo.JanelaDeConsulta, projeto);
 
     public Task AbrirPastaAsync(Projeto projeto) => acoes.Proteger(() =>
     {
@@ -144,7 +144,12 @@ public sealed class AcoesDoProjeto(
             return;
         }
 
-        Application.Current.Dispatcher.Invoke(() => diff.Criar(projeto.Caminho).Show());
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            var janela = diff.Criar(projeto.Caminho);
+            Menage.App.Controles.ServicoDeJanelas.CentralizarNaDona(janela, Application.Current.MainWindow);
+            janela.Show();
+        });
     }
 
     async Task AbrirTortoiseAsync(Projeto projeto, string comando)

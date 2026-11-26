@@ -66,4 +66,31 @@ public sealed class ParidadeGitTests
 
         resposta.Should().Be(DecisaoDeConflito.Abortar);
     }
+
+    [Fact]
+    public void Consulta_abre_um_projeto_sem_alterar_a_selecao_do_dashboard()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var dados = Directory.CreateTempSubdirectory("gitstation-historico-");
+            try
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                var projetos = servicos.GetRequiredService<IProjetos>();
+                var projeto = new Projeto("consulta", dados.FullName, []);
+                using var modelo = servicos.GetRequiredService<Menage.App.Modulos.CherryPick.JanelaCherryPickViewModel>();
+
+                modelo.ConsultarProjeto(projeto);
+
+                modelo.Paineis.Should().ContainSingle().Which.Projeto.Should().Be(projeto);
+                modelo.Escopo.Should().Be("HEAD");
+                projetos.Marcados.Should().BeEmpty();
+            }
+            finally
+            {
+                dados.Delete(recursive: true);
+            }
+        });
+    }
+
 }
