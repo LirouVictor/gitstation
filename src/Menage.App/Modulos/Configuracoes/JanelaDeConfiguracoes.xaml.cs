@@ -5,6 +5,7 @@ using System.Windows.Media.Animation;
 using Menage.App.Controles;
 using Menage.App.Tema;
 using Menage.App.Modulos.Instalacoes;
+using Menage.App.Modulos.JanelaPrincipal;
 using Menage.Core.Interacao;
 using Microsoft.Win32;
 
@@ -14,18 +15,27 @@ namespace Menage.App.Modulos.Configuracoes;
 public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 {
     public const string SecaoRegrasDeCheckout = "Regras de checkout";
+    public const string SecaoAtualizacoes = "Atualizações";
+    public const string SecaoProjetos = "Projetos";
     public const string Id = "config.janela";
 
 
-    readonly ScrollViewer[] _paineis;
+    readonly FrameworkElement[] _paineis;
     int _atual = -1;
     readonly IServicoDeJanelas _janelas;
+    readonly SobreViewModel _atualizacoes;
+    readonly PainelDeProjetos _projetos;
 
-    public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm, IServicoDeJanelas janelas) : base(contexto)
+    public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm, IServicoDeJanelas janelas,
+        SobreViewModel atualizacoes, PainelDeProjetos projetos) : base(contexto)
     {
         _janelas = janelas;
+        _atualizacoes = atualizacoes;
+        _projetos = projetos;
         DataContext = vm;
         InitializeComponent();
+        PainelAtualizacoes.DataContext = atualizacoes;
+        PainelProjetos.Content = projetos;
         _paineis = [Painel1, Painel2, Painel4, Painel5, PainelProjetos, PainelAtualizacoes, PainelSsh, PainelCheckout];
         foreach (var painel in _paineis) painel.RenderTransform = new TranslateTransform();
         Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes;
@@ -35,6 +45,11 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
     public void Receber(object? parametro)
     {
         if (parametro is string secao && Navegacao.Items.Contains(secao)) Navegacao.SelectedItem = secao;
+        if (parametro is PedidoDeAtualizacao pedido)
+        {
+            Navegacao.SelectedItem = SecaoAtualizacoes;
+            _ = pedido.Versao is { } versao ? _atualizacoes.InstalarVersaoAsync(versao) : _atualizacoes.VerificarAsync();
+        }
     }
 
     void AoMudarSecao(object sender, SelectionChangedEventArgs e) => Mostrar(Navegacao.SelectedIndex);
@@ -48,19 +63,17 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         _atual = indice;
         var painel = _paineis[indice];
         painel.Visibility = Visibility.Visible;
+        SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelAtualizacoes
+            ? Visibility.Collapsed : Visibility.Visible;
         if (!animar) return;
         painel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Animacao.Media) { EasingFunction = Animacao.Entrada });
         ((TranslateTransform)painel.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
             new DoubleAnimation(10, 0, Animacao.Media) { EasingFunction = Animacao.Entrada });
     }
 
-    void AoGerenciarProjetos(object sender, RoutedEventArgs e) =>
-        _janelas.Abrir(Menage.App.Modulos.JanelaPrincipal.JanelaDeProjetos.Id);
+    protected override bool PodeFechar() => _atualizacoes.IndicePainel != 1 && !_projetos.Ocupado;
 
     void AoPersonalizar(object sender, RoutedEventArgs e) => _janelas.Abrir("personalizacao.abrir");
-
-    void AoVerificarAtualizacoes(object sender, RoutedEventArgs e) =>
-        _janelas.Abrir(JanelaSobre.Id, new PedidoDeAtualizacao());
 
     void AoEscolherPlink(object sender, RoutedEventArgs e)
     {

@@ -79,6 +79,13 @@ public sealed class StashTests : NucleoGitBase
 
         var previa = (await operacao.VerArquivosAsync(entrada)).Valor;
         previa.Select(a => a.Caminho).Should().BeEquivalentTo(["README.md", "ação.txt"]);
+        var diff = new Menage.Core.Diff.ServicoDiff(GitExec);
+        var revisoes = new Menage.Core.Diff.RevisoesDoDiff(entrada.Hash, Stash: true);
+        (await diff.ListarRevisoesAsync(Repo.Caminho, revisoes)).Valor.Should().BeEquivalentTo(previa);
+        var novo = previa.Single(a => a.Caminho == "ação.txt");
+        var modelo = (await diff.MontarRevisoesAsync(Repo.Caminho, novo, revisoes)).Valor;
+        modelo.Esquerda.Should().BeNull();
+        modelo.Direita!.Linhas.Should().Contain("novo");
         Repo.Rodar("status", "--porcelain").Should().BeEmpty();
 
         Unico(await operacao.ExecutarAsync(new([entrada], Manter: true))).Situacao.Should().Be(Situacao.Ok);

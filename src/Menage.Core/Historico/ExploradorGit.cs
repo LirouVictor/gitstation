@@ -14,6 +14,8 @@ public sealed record EntradaDoReflog(string Hash, string Seletor, string Descric
     public string Rotulo => $"{Seletor}  {Hash[..Math.Min(10, Hash.Length)]}  {Descricao}";
 }
 
+public sealed record LinhaDeConsultaDeArquivo(string Hash, string Rotulo);
+
 public sealed class ExploradorGit(IGit git)
 {
     public async Task<Resultado<string>> ResolverAsync(string repo, string revisao)
@@ -45,12 +47,23 @@ public sealed class ExploradorGit(IGit git)
         return (await git.ExecutarAsync(comando.Argumento("blob").Argumento(arquivo.Objeto))).Mapear(s => s.Saida);
     }
 
-    public Task<Resultado<SaidaProcesso>> HistoricoAsync(string repo, string commit, string caminho) =>
-        git.ExecutarAsync(Git.Em(repo).Config("core.quotePath", "false").Config("core.literalPathspecs", "true")
-            .Comando("log").Opcao("--follow").Opcao("-100").Opcao("--format=%h  %as  %an  %s").Argumento(commit).Caminhos([caminho]));
+    public Task<Resultado<IReadOnlyList<LinhaDeConsultaDeArquivo>>> HistoricoAsync(string repo, string commit, string caminho) =>
+        LerConsultaAsync(Git.Em(repo).Config("core.literalPathspecs", "true")
+            .Comando("log").Opcao("--follow").Opcao("-100").Opcao("--format=%H %h  %as  %an  %s").Argumento(commit).Caminhos([caminho]), blame: false);
 
-    public Task<Resultado<SaidaProcesso>> BlameAsync(string repo, string commit, string caminho) =>
-        git.ExecutarAsync(Git.Em(repo).Comando("blame").Opcao("--date=short").Argumento(commit).Caminhos([caminho]));
+    public Task<Resultado<IReadOnlyList<LinhaDeConsultaDeArquivo>>> BlameAsync(string repo, string commit, string caminho) =>
+        LerConsultaAsync(Git.Em(repo).Comando("blame").Opcao("--root").Opcao("-l").Opcao("--date=short").Argumento(commit).Caminhos([caminho]), blame: true);
+
+    async Task<Resultado<IReadOnlyList<LinhaDeConsultaDeArquivo>>> LerConsultaAsync(GitArgs args, bool blame)
+    {
+        var resultado = await git.ExecutarAsync(args);
+        return resultado.Mapear<IReadOnlyList<LinhaDeConsultaDeArquivo>>(saida => saida.Linhas().Select(linha =>
+        {
+            var separador = linha.IndexOf(' ');
+            return separador < 10 ? new LinhaDeConsultaDeArquivo("", linha)
+                : new(linha[..separador], blame ? linha[..10] + linha[separador..] : linha[(separador + 1)..]);
+        }).ToArray());
+    }
 
     public async Task<Resultado<IReadOnlyList<EntradaDoReflog>>> ReflogAsync(string repo)
     {

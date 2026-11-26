@@ -151,4 +151,25 @@ public sealed class BuscaEEstadoTests : NucleoGitBase
         todas.Valor.Should().Contain(c => c.Hash == outro);
     }
 
+    [Fact]
+    public async Task Historico_filtra_por_branch_e_identifica_ancestrais_sem_referencia_na_ponta()
+    {
+        var ancestral = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Rodar("checkout", "-b", "feature/relatorio");
+        Repo.Commitar("relatorio.txt", "relatório\n", "Commit da feature");
+        Repo.Rodar("remote", "rename", "origin", "equipe");
+        Repo.Rodar("push", "-u", "equipe", "feature/relatorio");
+        var ponta = Repo.Rodar("rev-parse", "HEAD");
+        var leitor = new LeitorDeHistorico(GitExec);
+
+        var revisoes = await new SugestoesDeBranches(GitExec).RevisoesAsync([Projeto]);
+        revisoes.Should().Contain(["feature/relatorio", "equipe/feature/relatorio"]).And.NotContain("equipe/HEAD");
+        var filtrado = (await leitor.LerAsync(Repo.Caminho, "equipe/feature/relatorio")).Valor;
+        filtrado.Select(c => c.Hash).Should().Equal(ponta, ancestral);
+        filtrado.Single(c => c.Hash == ancestral).Refs.Should().NotContain("feature/relatorio");
+        var mapa = (await leitor.MontarMapaAsync(Repo.Caminho)).Valor;
+        mapa.De(ancestral).Should().Contain(["feature/relatorio", "equipe/feature/relatorio", "main"]);
+        mapa.De(ponta).Should().BeEquivalentTo(["feature/relatorio", "equipe/feature/relatorio"]);
+    }
+
 }

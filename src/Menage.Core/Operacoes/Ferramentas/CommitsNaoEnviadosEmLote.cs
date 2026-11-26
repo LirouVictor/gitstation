@@ -18,7 +18,7 @@ public sealed class CommitsNaoEnviadosEmLote(IProjetos projetos, IServicoDeDialo
         if (opcoes.Fetch) await git.ExecutarBrutoAsync(Git.Em(repo).Comando("fetch").Opcao("--quiet").Opcao("--all").ComTimeout(ConsultasGit.TempoLongo), cancelar);
 
         var lista = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("for-each-ref").Opcao("--format=%(refname:short)%09%(upstream:short)").Argumento("refs/heads"), cancelar);
-        var linhas = new List<string>();
+        var linhas = new List<LinhaDeConsulta>();
         foreach (var partes in lista.Linhas().Select(l => l.Split('\t')))
         {
             var branch = partes[0];
@@ -28,7 +28,7 @@ public sealed class CommitsNaoEnviadosEmLote(IProjetos projetos, IServicoDeDialo
                 ? await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--count").Argumento(faixa!), cancelar)
                 : await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--count").Argumento(branch).Opcao("--not").Opcao("--remotes"), cancelar);
             if (int.TryParse(contagem.PrimeiraLinha().Trim(), out var n) && n > 0)
-                linhas.Add(temUpstream ? $"{branch}: {n} commit(s) à frente de {partes[1]}" : $"{branch}: {n} commit(s) só aqui (branch nunca publicada)");
+                linhas.Add(new(temUpstream ? $"{branch}: {n} commit(s) à frente de {partes[1]}" : $"{branch}: {n} commit(s) só aqui (branch nunca publicada)"));
         }
 
         return linhas.Count == 0

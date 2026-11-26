@@ -16,9 +16,15 @@ namespace Menage.App.Modulos.CherryPick;
 public sealed partial class LinhaDeCommit(CommitLinha commit, int indice, bool marcado) : ObservableObject
 {
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ResumoDasBranches), nameof(DicaDasBranches))]
+    MapaBranches? _mapa;
+
+    [ObservableProperty]
     bool _marcado = marcado;
 
     public CommitLinha Commit { get; } = commit;
+
+    public LinhaDoGrafo? Grafo { get; set; }
 
     public int Indice { get; } = indice;
 
@@ -31,6 +37,19 @@ public sealed partial class LinhaDeCommit(CommitLinha commit, int indice, bool m
     public string Assunto => Commit.Assunto;
 
     public string Refs => Commit.Refs;
+
+    public string ResumoDasBranches
+    {
+        get
+        {
+            if (Mapa is null) return "—";
+            var nomes = Mapa.De(Commit.Hash);
+            return nomes.Count == 0 ? "Sem branch" : LeitorDeHistorico.ResumoBranches(nomes);
+        }
+    }
+
+    public string DicaDasBranches => Mapa is null ? "Branches ainda não disponíveis." :
+        string.Join(Environment.NewLine, Mapa.De(Commit.Hash));
 
     public bool EhMerge => Commit.Merge;
 
@@ -51,6 +70,8 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     FiltroHistorico _filtro = new();
     CancellationTokenSource? _detalheEmCurso;
     int _leitura;
+    Task<Menage.Core.Resultado<MapaBranches>>? _leituraDoMapa;
+    MapaBranches? _mapa;
 
     [ObservableProperty]
     ICollectionView? _visao;
@@ -87,9 +108,12 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     /// <summary>Marcados do mais antigo para o mais novo, que é a ordem de aplicar.</summary>
     public IReadOnlyList<CommitLinha> Marcados => [.. _commits.Where(c => _marcados.Contains(c.Hash)).Reverse()];
 
-    public async Task CarregarAsync(string escopo, bool merges)
+    public async Task CarregarAsync(string escopo, bool merges, bool atualizarBranches = false)
     {
         var leitura = ++_leitura;
+        if (atualizarBranches || _leituraDoMapa is null)
+            _leituraDoMapa = Task.Run(() => leitor.MontarMapaAsync(Projeto.Caminho));
+        var mapa = _leituraDoMapa;
         Status = "Carregando...";
         var lido = await leitor.LerAsync(Projeto.Caminho, escopo, merges);
         if (leitura != _leitura) return;
@@ -106,6 +130,11 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         (_commits, _indice) = (commits, indice);
         _marcados.IntersectWith(_commits.Select(c => c.Hash));
         Aplicar(_filtro);
+        var resultado = await mapa;
+        if (leitura != _leitura) return;
+        _mapa = resultado.EhOk ? resultado.Valor : null;
+        if (Visao is ListCollectionView vista)
+            foreach (LinhaDeCommit linha in vista.SourceCollection) linha.Mapa = _mapa;
     }
 
     public void Filtrar(FiltroHistorico filtro)
@@ -117,6 +146,8 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     {
         _filtro = filtro;
         var linhas = _indice.Buscar(filtro).Select(Linha).ToList();
+        var grafo = GrafoDeCommits.Montar(linhas.Select(l => l.Commit).ToArray());
+        for (var i = 0; i < linhas.Count; i++) linhas[i].Grafo = grafo[i];
         var hash = Selecionada?.Commit.Hash;
         var visao = new ListCollectionView(linhas);
         if (Visao is ListCollectionView antiga) foreach (var s in antiga.SortDescriptions) visao.SortDescriptions.Add(s);
@@ -169,7 +200,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     LinhaDeCommit Linha(int indice)
     {
         var commit = _commits[indice];
-        return new LinhaDeCommit(commit, indice, _marcados.Contains(commit.Hash)) { AoMarcar = AoMarcar };
+        return new LinhaDeCommit(commit, indice, _marcados.Contains(commit.Hash)) { AoMarcar = AoMarcar, Mapa = _mapa };
     }
 
     void AoMarcar(LinhaDeCommit linha)

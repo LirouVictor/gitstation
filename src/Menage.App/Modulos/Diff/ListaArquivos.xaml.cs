@@ -9,6 +9,7 @@ namespace Menage.App.Modulos.Diff;
 /// <summary>Item da lista: etiqueta com a letra do tipo (na cor do tipo), nome e pasta.</summary>
 public sealed record ItemArquivo(ArquivoAlterado Arquivo, Brush CorLetra, Brush FundoLetra)
 {
+    public bool Marcado { get; set; }
     public string Nome => Arquivo.Nome;
 
     public string Pasta => Arquivo.Pasta.Length > 0 ? Arquivo.Pasta : "(raiz do projeto)";
@@ -45,13 +46,37 @@ public partial class ListaArquivos : UserControl
 
     public event Action<ArquivoAlterado>? PediuDescartar;
 
+    public event Action? MarcacaoMudou;
+
     public event Action? PediuRecolher;
 
     public ArquivoAlterado? Selecionado => (Lista.SelectedItem as ItemArquivo)?.Arquivo;
 
     public int Total => Lista.Items.Count;
 
-    public bool PermiteDescartar { get; set; } = true;
+    public static readonly DependencyProperty PermiteDescartarProperty = DependencyProperty.Register(
+        nameof(PermiteDescartar), typeof(bool), typeof(ListaArquivos), new PropertyMetadata(false));
+
+    public bool PermiteDescartar
+    {
+        get => (bool)GetValue(PermiteDescartarProperty);
+        set => SetValue(PermiteDescartarProperty, value);
+    }
+
+    public IReadOnlyList<ArquivoAlterado> Marcados => [.. Lista.Items.OfType<ItemArquivo>().Where(i => i.Marcado).Select(i => i.Arquivo)];
+
+    public bool TemArquivosNovos => Lista.Items.OfType<ItemArquivo>().Any(i => i.Arquivo.Tipo == TipoAlteracao.Novo);
+
+    public void MarcarArquivosNovos()
+    {
+        var atual = Selecionado?.Caminho;
+        var itens = Lista.Items.OfType<ItemArquivo>().Select(i => i with { Marcado = i.Marcado || i.Arquivo.Tipo == TipoAlteracao.Novo }).ToList();
+        Lista.SelectionChanged -= AoSelecionar;
+        Lista.ItemsSource = itens;
+        Lista.SelectedItem = itens.Find(i => i.Arquivo.Caminho == atual);
+        Lista.SelectionChanged += AoSelecionar;
+        MarcacaoMudou?.Invoke();
+    }
 
     void AoAbrirMenu(object sender, ContextMenuEventArgs e)
     {
@@ -71,13 +96,16 @@ public partial class ListaArquivos : UserControl
     public void Definir(IReadOnlyList<ArquivoAlterado> arquivos, string? manter = null)
     {
         var antes = manter ?? Selecionado?.Caminho;
+        var marcados = Marcados.ToHashSet();
         var itens = arquivos.Select(Item).ToList();
+        foreach (var item in itens) item.Marcado = marcados.Contains(item.Arquivo);
         Titulo.Text = $"Arquivos  ({arquivos.Count})";
         Lista.SelectionChanged -= AoSelecionar;
         Lista.ItemsSource = itens;
         Lista.SelectedItem = itens.Find(i => string.Equals(i.Arquivo.Caminho, antes, StringComparison.OrdinalIgnoreCase)) ?? itens.FirstOrDefault();
         Lista.SelectionChanged += AoSelecionar;
         if (Selecionado is { } a) Escolheu?.Invoke(a);
+        MarcacaoMudou?.Invoke();
     }
 
     /// <summary>Escolhe pelo caminho, como um clique na lista.</summary>
@@ -124,6 +152,8 @@ public partial class ListaArquivos : UserControl
     }
 
     void AoAtualizar(object sender, RoutedEventArgs e) => PediuAtualizar?.Invoke();
+
+    void AoMarcar(object sender, RoutedEventArgs e) => MarcacaoMudou?.Invoke();
 
     void AoRecolher(object sender, RoutedEventArgs e) => PediuRecolher?.Invoke();
 }

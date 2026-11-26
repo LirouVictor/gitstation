@@ -19,7 +19,7 @@ public sealed class SobreModulo(IServicoDeJanelas janelas) : IModulo
     public void Registrar(ICatalogoDeComandos catalogo) =>
         catalogo.Adicionar(new Comando(IdDoComando, "Sobre / Atualizações", _ =>
         {
-            janelas.Abrir(JanelaSobre.Id);
+            janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id, Configuracoes.JanelaDeConfiguracoes.SecaoAtualizacoes);
             return Task.CompletedTask;
         }, "Mais", "Info"));
 }

@@ -18,6 +18,7 @@ public sealed class GitExecutor(IProcessoRunner runner, IAmbienteSsh ssh, string
     {
         var ambiente = new Dictionary<string, string?>(await ssh.ObterAsync(cancelar));
         foreach (var (chave, valor) in _ambienteBase) ambiente[chave] = valor;
+        if (args.EditorDeSequencia is { } editor) ambiente["GIT_SEQUENCE_EDITOR"] = editor;
 
         var comando = new ComandoProcesso(
             executavel, ["-c", "color.ui=false", "-c", "core.quotepath=false", .. args.Argumentos], args.Repositorio, ambiente, args.Timeout ?? _timeoutPadrao, args.Entrada);

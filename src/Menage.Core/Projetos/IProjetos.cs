@@ -1,5 +1,7 @@
 namespace Menage.Core.Projetos;
 
+public sealed record FonteDaVersao(string Arquivo, string Propriedade = "");
+
 public sealed record Projeto(string Nome, string Caminho, IReadOnlyList<string> Grupos)
 {
     public Projeto(string nome, string caminho) : this(nome, caminho, []) { }
@@ -11,6 +13,8 @@ public sealed record Projeto(string Nome, string Caminho, IReadOnlyList<string> 
     public string Familia { get; init; } = "";
 
     public bool EhFramework => Nome.StartsWith("framework", StringComparison.OrdinalIgnoreCase);
+
+    public FonteDaVersao? FonteDaVersao { get; init; }
 }
 
 /// <summary>Projetos conhecidos, seus grupos e os que o usuário marcou na grade.</summary>

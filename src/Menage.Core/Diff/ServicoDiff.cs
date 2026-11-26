@@ -1,7 +1,7 @@
 namespace Menage.Core.Diff;
 
 /// <summary>Lê as alterações de um repositório e monta o diff HEAD x pasta de um arquivo. Também restaura arquivos explicitamente selecionados.</summary>
-public sealed record RevisoesDoDiff(string Depois, string? Antes = null);
+public sealed record RevisoesDoDiff(string Depois, string? Antes = null, bool Stash = false);
 
 public enum EscopoDoDiff { Todas, Staging, AreaDeTrabalho }
 
@@ -14,9 +14,10 @@ public sealed class ServicoDiff(IGit git)
     public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarRevisoesAsync(
         string repo, RevisoesDoDiff revisoes, CancellationToken cancelar = default)
     {
+        if (revisoes.Stash) return await ListarStashAsync(git, repo, revisoes.Depois, cancelar);
         var args = Git.Em(repo);
         args = revisoes.Antes is null
-            ? args.Comando("show").Opcao("--format=").Opcao("--first-parent").Opcao("-m")
+            ? CompararCommit(repo)
             : args.Comando("diff");
         args = args.Opcao("--name-status").Opcao("--no-renames").Opcao("-z").Opcao("--end-of-options");
         if (revisoes.Antes is { } antes) args = args.Argumento(antes);
@@ -24,7 +25,19 @@ public sealed class ServicoDiff(IGit git)
         return resultado.Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(LerArquivosDasRevisoes(s.Texto)));
     }
 
-    internal static IEnumerable<ArquivoAlterado> LerArquivosDasRevisoes(string texto)
+    internal static GitArgs CompararCommit(string repo) => Git.Em(repo).Comando("show").Opcao("--format=")
+        .Opcao("--root").Opcao("--diff-merges=first-parent");
+
+    public static async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarStashAsync(
+        IGit git, string repo, string hash, CancellationToken cancelar = default)
+    {
+        var args = Git.Em(repo).Comando("stash").Argumento("show").Opcao("--include-untracked")
+            .Opcao("--name-status").Opcao("--no-renames").Opcao("-z").Argumento(hash);
+        return (await git.ExecutarAsync(args, cancelar))
+            .Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(LerArquivosDasRevisoes(s.Texto)));
+    }
+
+    static IEnumerable<ArquivoAlterado> LerArquivosDasRevisoes(string texto)
     {
         var campos = texto.Split('\0', StringSplitOptions.RemoveEmptyEntries);
         for (var i = 1; i < campos.Length; i += 2)
@@ -46,6 +59,8 @@ public sealed class ServicoDiff(IGit git)
             : await LerObjetoAsync(repo, revisoes.Antes ?? revisoes.Depois + "^1", arquivo.Caminho, cancelar);
         var depois = arquivo.Tipo == TipoAlteracao.Excluido ? null
             : await LerObjetoAsync(repo, revisoes.Depois, arquivo.Caminho, cancelar);
+        if (revisoes.Stash && arquivo.Tipo == TipoAlteracao.Adicionado && depois is { EhOk: false })
+            depois = await LerObjetoAsync(repo, revisoes.Depois + "^3", arquivo.Caminho, cancelar);
         if (antes is { EhOk: false }) return Resultado.Falha<ModeloDiff>(antes.Erro);
         if (depois is { EhOk: false }) return Resultado.Falha<ModeloDiff>(depois.Erro);
         return await MontarConteudoAsync(antes?.Valor, depois?.Valor, cancelar);

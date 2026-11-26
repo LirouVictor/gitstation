@@ -57,6 +57,16 @@ public sealed record CatalogoDeProjetos
 
     public IReadOnlyList<string> Repositorios { get; init; } = [];
 
+    public IReadOnlyDictionary<string, FonteDaVersao> FontesDeVersao { get; init; } = new Dictionary<string, FonteDaVersao>();
+
+    public CatalogoDeProjetos DefinirFonteDaVersao(string projeto, FonteDaVersao? fonte)
+    {
+        var fontes = new Dictionary<string, FonteDaVersao>(FontesDeVersao, StringComparer.OrdinalIgnoreCase);
+        if (fonte is null) fontes.Remove(projeto);
+        else fontes[projeto] = fonte;
+        return this with { FontesDeVersao = fontes };
+    }
+
     /// <summary>Caminho do projeto para o id do grupo principal.</summary>
     public IReadOnlyDictionary<string, string> Principais { get; init; } = new Dictionary<string, string>();
 

@@ -81,6 +81,11 @@ public partial class JanelaPrincipal
         menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _doProjeto.AbrirHistorico(projeto)));
         menu.Items.Add(Entrada("Explorar repositório", "FolderOpen", () => _doProjeto.Explorar(projeto)));
         menu.Items.Add(Entrada("Reflog", "History", () => _doProjeto.Explorar(projeto, reflog: true)));
+        var avancado = Entrada("Git avançado", "BranchFork", () => { }, _doProjeto.MotivoParaMarcar);
+        avancado.Items.Add(Entrada("Rebase interativo…", "ArrowSplit", () => _ = _doProjeto.Avancadas.RebaseAsync(projeto)));
+        avancado.Items.Add(Entrada("Bisect…", "Search", () => _ = _doProjeto.Avancadas.BisectAsync(projeto)));
+        avancado.Items.Add(Entrada("Worktrees…", "FolderOpen", () => _ = _doProjeto.Avancadas.WorktreesAsync(projeto)));
+        menu.Items.Add(avancado);
         if (OperacaoEmAndamento.Detectar(projeto.Caminho) == "rebase em andamento")
         {
             var rebase = Entrada("Rebase em andamento", "ArrowRight", () => { }, _doProjeto.MotivoParaMarcar);

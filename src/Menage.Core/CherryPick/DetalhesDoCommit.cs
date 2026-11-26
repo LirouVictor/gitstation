@@ -1,4 +1,5 @@
 using Menage.Core.Historico;
+using Menage.Core.Diff;
 
 namespace Menage.Core.CherryPick;
 
@@ -15,7 +16,7 @@ public sealed class LeitorDeDetalhes(IGit git)
     public async Task<DetalhesDoCommit> LerAsync(string repo, string hash, CancellationToken cancelar = default)
     {
         var mensagem = (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("log").Opcao("-1").Opcao("--format=%B").Argumento(hash), cancelar)).Texto.Trim();
-        var args = Git.Em(repo).Comando("show").Opcao("--format=").Opcao("--first-parent").Opcao("-m").Opcao("--no-renames").Opcao("-z");
+        var args = ServicoDiff.CompararCommit(repo).Opcao("--no-renames").Opcao("-z");
         var lerEstados = git.ExecutarBrutoAsync(args.Opcao("--name-status").Argumento(hash), cancelar);
         var lerEstatisticas = git.ExecutarBrutoAsync(args.Opcao("--numstat").Argumento(hash), cancelar);
         await Task.WhenAll(lerEstados, lerEstatisticas);

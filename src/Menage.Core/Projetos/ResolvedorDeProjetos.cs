@@ -44,7 +44,8 @@ public static class ResolvedorDeProjetos
         foreach (var raiz in catalogo.PastasDeBusca) Buscar(raiz, c => Adicionar(c, ""), visitadas, avisos);
 
         var principais = new Dictionary<string, string>(catalogo.Principais, StringComparer.OrdinalIgnoreCase);
-        var projetos = achados.ConvertAll(a => Montar(a, catalogo, principais));
+        var fontes = new Dictionary<string, FonteDaVersao>(catalogo.FontesDeVersao, StringComparer.OrdinalIgnoreCase);
+        var projetos = achados.ConvertAll(a => Montar(a, catalogo, principais) with { FonteDaVersao = fontes.GetValueOrDefault(a.Caminho) });
         return new(projetos, principais, avisos);
     }
 

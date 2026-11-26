@@ -3,6 +3,7 @@
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:Menage.App.Controles"
+              xmlns:i="clr-namespace:Menage.App.Modulos.Instalacoes"
               Title="Configurações" Width="1060" Height="760" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner" FechaComEsc="True">
   <c:JanelaBase.Resources>
     <Style x:Key="Painel" TargetType="ScrollViewer">
@@ -95,19 +96,8 @@
         </StackPanel>
       </ScrollViewer>
 
-      <ScrollViewer x:Name="PainelProjetos" Style="{StaticResource Painel}">
-        <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="Projetos" Style="{StaticResource Texto.Subtitulo}"/>
-          <Button Content="Gerenciar projetos" Click="AoGerenciarProjetos" HorizontalAlignment="Left" Margin="0,12,0,0"/>
-        </StackPanel>
-      </ScrollViewer>
-
-      <ScrollViewer x:Name="PainelAtualizacoes" Style="{StaticResource Painel}">
-        <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="Atualizações" Style="{StaticResource Texto.Subtitulo}"/>
-          <Button Content="Verificar atualizações" Click="AoVerificarAtualizacoes" HorizontalAlignment="Left" Margin="0,12,0,0"/>
-        </StackPanel>
-      </ScrollViewer>
+      <ContentControl x:Name="PainelProjetos" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <i:PainelDeAtualizacoes x:Name="PainelAtualizacoes" Visibility="Collapsed"/>
       <ScrollViewer x:Name="PainelSsh" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
           <TextBlock Text="SSH" Style="{StaticResource Texto.Subtitulo}"/>
@@ -159,8 +149,8 @@
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBlock Text="{Binding Mensagem}" Style="{StaticResource MensagemDeConfiguracao}" VerticalAlignment="Center" Margin="0,0,16,0"/>
       <StackPanel Grid.Column="1" Orientation="Horizontal">
-        <Button Content="Descartar alterações" Command="{Binding DescartarCommand}" Margin="0,0,8,0"/>
-        <Button Content="Salvar" Command="{Binding SalvarCommand}" MinWidth="100" Margin="0,0,8,0" IsDefault="True"/>
+        <Button x:Name="DescartarConfig" Content="Descartar alterações" Command="{Binding DescartarCommand}" Margin="0,0,8,0"/>
+        <Button x:Name="SalvarConfig" Content="Salvar" Command="{Binding SalvarCommand}" MinWidth="100" Margin="0,0,8,0" IsDefault="True"/>
         <Button Content="Fechar" Command="{Binding FecharCommand, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" MinWidth="90"/>
       </StackPanel>
     </Grid>

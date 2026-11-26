@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Windows;
+using Menage.App.Controles;
+using Menage.App.Modulos.Diff;
 using Menage.App.Modulos.JanelaPrincipal;
 using Menage.App.Modulos.OperacoesLote.Formulario;
 using Menage.Core.Operacoes;
@@ -15,7 +18,7 @@ namespace Menage.App.Modulos.OperacoesLote;
 /// <summary>Limpeza de branches, Desfazer commit, e Buscar commit.</summary>
 public sealed class AcoesDeManutencao(
     AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, IServicoDeDialogos dialogos, SaidaDeOperacoes saida,
-    SugestoesDeBranches sugestoes, LimpezaEmLote limpeza, DesfazerCommitEmLote desfazer, BuscarCommitEmLote buscar)
+    SugestoesDeBranches sugestoes, LimpezaEmLote limpeza, DesfazerCommitEmLote desfazer, BuscarCommitEmLote buscar, JanelaDiff.Fabrica diff)
 {
     bool Livre => projetos.Marcados.Count > 0 && !coordenador.EmAndamento;
 
@@ -62,7 +65,11 @@ public sealed class AcoesDeManutencao(
             return;
         }
 
-        var campos = new List<CampoDeFormulario> { new CampoInformacao("l", "Último commit de cada projeto", linhas) };
+        var campos = new List<CampoDeFormulario> { new CampoInformacao("l", "Último commit de cada projeto", linhas, (dona, indice) =>
+        {
+            if (indice >= 0 && indice < previa.Count && previa[indice].Sha.Length > 0)
+                AbrirDiff(dona, previa[indice].Projeto.Caminho, previa[indice].Sha);
+        }) };
         if (enviados.Count > 0)
             campos.Add(new CampoLista("enviados", "Commits que JÁ estão no origin (desmarcados não são desfeitos; o próximo push exigirá force)",
                 [.. enviados.Select(p => new ItemMarcavel(p.Projeto.Caminho, $"{p.Projeto.Nome}: {p.Curto}", false))]));
@@ -85,12 +92,26 @@ public sealed class AcoesDeManutencao(
         var resultado = await coordenador.ExecutarAsync(buscar, new OpcoesDeBuscaDeCommit(r.Texto("termo"), r.Caixa("fetch")));
         if (resultado is null || !resultado.EhOk) return;
 
-        var linhas = resultado.Valor.Itens.Where(i => i.Resultado.Dados is not null).SelectMany(i => i.Resultado.Dados!.Achados.Select(a =>
-            $"{i.Projeto.Nome}: {a.Commit.Curto} {a.Commit.Data} {a.Commit.Autor} - {a.Commit.Assunto}  [{string.Join(", ", a.Branches)}]")).ToList();
+        var achados = resultado.Valor.Itens.Where(i => i.Resultado.Dados is not null)
+            .SelectMany(i => i.Resultado.Dados!.Achados.Select(a => (i.Projeto, Achado: a))).ToArray();
+        var linhas = achados.Select(i =>
+            $"{i.Projeto.Nome}: {i.Achado.Commit.Curto} {i.Achado.Commit.Data} {i.Achado.Commit.Autor} - {i.Achado.Commit.Assunto}  [{string.Join(", ", i.Achado.Branches)}]").ToList();
         foreach (var linha in linhas) saida.Escrever(linha, TipoDeLinha.Normal);
         await Perguntar(new("Buscar commit", linhas.Count == 0 ? "Nenhum commit encontrado." : $"{linhas.Count} commit(s) encontrado(s) (também na Saída).",
-            [new CampoInformacao("achados", "Commits", linhas)], "Fechar", Altura: 480));
+            [new CampoInformacao("achados", "Commits", linhas, (dona, indice) =>
+            {
+                if (indice < 0 || indice >= achados.Length) return;
+                var (projeto, achado) = achados[indice];
+                AbrirDiff(dona, projeto.Caminho, achado.Commit.Hash);
+            })], "Fechar", Altura: 480));
     });
+
+    void AbrirDiff(Window dona, string repo, string hash)
+    {
+        var janela = diff.CriarRevisoes(repo, new(hash));
+        ServicoDeJanelas.CentralizarNaDona(janela, dona);
+        janela.ShowDialog();
+    }
 
     async Task ExecutarLimpezaAsync(OpcoesDeLimpeza opcoes, PreviaDeLimpeza previa)
     {

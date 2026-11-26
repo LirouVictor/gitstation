@@ -87,7 +87,7 @@ public sealed class AlinhamentoDeCheckout(
             : status.Erro.ToString();
     }
 
-    static string? LerPropriedade(byte[] xml, string caminho)
+    internal static string? LerPropriedade(byte[] xml, string caminho)
     {
         try
         {

@@ -139,8 +139,10 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<PedidosDaJanela>();
         servicos.AddSingleton<AcoesGit>();
         servicos.AddSingleton<AcoesDoProjeto>();
+        servicos.AddSingleton<AcoesGitAvancadas>();
         servicos.TryAddSingleton<Menage.Core.Diff.ServicoDiff>();
         servicos.TryAddSingleton<Modulos.Diff.JanelaDiff.Fabrica>();
+        servicos.TryAddSingleton<Modulos.Diff.AcoesEmArquivosLocais>();
         servicos.TryAddSingleton<Menage.Core.Diff.ServicoConflito>();
         servicos.TryAddSingleton<Modulos.Diff.IPerguntaDeLado, Modulos.Diff.DialogosDiff>();
         servicos.TryAddSingleton<Modulos.Diff.Conflito.JanelaConflito.Fabrica>();
@@ -174,7 +176,7 @@ public static class ComposicaoDoApp
         servicos.AddJanela<JanelaDeStash>(AcoesGit.JanelaDeStash);
         servicos.AddJanela<JanelaDeStashPop>(AcoesGit.JanelaDeStashPop);
         servicos.AddJanela<JanelaDeDecisaoDeConflito>(ResolvedorDeConflitosWpf.JanelaId);
-        servicos.AddJanela<JanelaDeProjetos>(JanelaDeProjetos.Id);
+        servicos.AddTransient<PainelDeProjetos>();
         servicos.AddModuloOperacoesLote();
     }
 

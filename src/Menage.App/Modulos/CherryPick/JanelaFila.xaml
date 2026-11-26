@@ -85,10 +85,13 @@
               </TextBlock>
               <TextBlock x:Name="Situacao" Text="{Binding Situacao}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
             </StackPanel>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Visibility="{Binding Pendente, Converter={x:Static c:Conversores.VisivelSe}}">
-              <Button Content="▲" Padding="6,2" ToolTip="Subir (Alt+↑)" Click="AoSubir"/>
-              <Button Content="▼" Padding="6,2" Margin="4,0" ToolTip="Descer (Alt+↓)" Click="AoDescer"/>
-              <Button Content="✕" Padding="6,2" ToolTip="Remover (Delete)" Click="AoRemover"/>
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+              <Button Content="Ver diff" Padding="8,2" Margin="4,0" ToolTip="Ver diff do commit" Click="AoVerDiff"/>
+              <StackPanel Orientation="Horizontal" Visibility="{Binding Pendente, Converter={x:Static c:Conversores.VisivelSe}}">
+                <Button Content="▲" Padding="6,2" ToolTip="Subir (Alt+↑)" Click="AoSubir"/>
+                <Button Content="▼" Padding="6,2" Margin="4,0" ToolTip="Descer (Alt+↓)" Click="AoDescer"/>
+                <Button Content="✕" Padding="6,2" ToolTip="Remover (Delete)" Click="AoRemover"/>
+              </StackPanel>
             </StackPanel>
           </Grid>
           <DataTemplate.Resources>

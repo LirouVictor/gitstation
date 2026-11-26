@@ -29,8 +29,9 @@ public sealed class AcoesDoProjeto(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, ICatalogoDeComandos catalogo, IPerfilAtual perfil, AcoesGit acoes, SaidaDeOperacoes saida,
     IServicoDeDialogos dialogos, ServicoDeConfiguracoes configuracoes, JanelaDiff.Fabrica diff, CopiaDosMarcados copia, IGit git,
     DefinirOriginEmLote definirOrigin, AcoesDeReset reset, IServicoDeJanelas janelas, ControlarRebase controlarRebase,
-    JanelaConflito.Fabrica conflitos)
+    JanelaConflito.Fabrica conflitos, AcoesGitAvancadas avancadas)
 {
+    public AcoesGitAvancadas Avancadas { get; } = avancadas;
     /// <summary>Ações do dia a dia oferecidas "só neste projeto", na ordem do Git Manager: (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
     [

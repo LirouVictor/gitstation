@@ -95,6 +95,9 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     public ObservableCollection<string> Sugestoes { get; } = [];
 
+    [ObservableProperty]
+    IReadOnlyList<string> _revisoes = [];
+
     public IReadOnlyList<PainelDeHistorico> Paineis { get; private set; }
 
     public void ConsultarProjeto(Projeto projeto) => ConsultarProjetos([projeto]);
@@ -134,13 +137,14 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     public async Task CarregarAsync()
     {
         _carregou = true;
+        _ = CarregarRevisoesAsync();
         if (_consulta)
         {
             await CarregarConsultaAsync(atualizar: true);
             return;
         }
         _ = CarregarSugestoesAsync();
-        await Task.WhenAll(Paineis.Select(p => p.CarregarAsync(Escopo, MostrarMerges)));
+        await Task.WhenAll(Paineis.Select(p => p.CarregarAsync(Escopo, MostrarMerges, atualizarBranches: true)));
         Filtrar();
     }
 
@@ -247,7 +251,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
             painel.Filtrar(estado.Filtro);
             if (!atualizar && _leituras.TryGetValue(painel, out var anterior) && anterior == chave) return;
             _leituras[painel] = chave;
-            await painel.CarregarAsync(chave.Escopo, chave.Merges);
+            await painel.CarregarAsync(chave.Escopo, chave.Merges, atualizarBranches: atualizar);
         }));
     }
 
@@ -302,6 +306,13 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         {
             foreach (var n in nomes) Sugestoes.Add(n);
         });
+    }
+
+    async Task CarregarRevisoesAsync()
+    {
+        var paineis = Paineis;
+        var nomes = await _sugestoes.RevisoesAsync(paineis.Select(p => p.Projeto));
+        if (ReferenceEquals(Paineis, paineis)) Revisoes = nomes;
     }
 
     void AoMudarOperacao() => System.Windows.Application.Current.Dispatcher.InvokeAsync(() => Ocupado = _coordenador.EmAndamento);

@@ -84,6 +84,7 @@ public static class MenageCoreExtensions
             .AddSingleton<CherryPickEmLote>()
             .AddSingleton<RebaseEmLote>()
             .AddSingleton<ControlarRebase>()
+            .AddSingleton<GitAvancado>()
             .AddSingleton<BuscarCommitEmLote>();
 
     // Ordem de fora para dentro: log, perfil, proteção, convenção de commit, execução.

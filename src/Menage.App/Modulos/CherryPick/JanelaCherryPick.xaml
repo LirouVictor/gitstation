@@ -3,6 +3,7 @@
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:Menage.App.Controles"
+              xmlns:h="clr-namespace:Menage.App.Modulos.CherryPick"
               Title="Cherry-pick - histórico" Width="1280" Height="780" MinWidth="820" MinHeight="520" WindowStartupLocation="CenterOwner">
   <Grid Margin="16,4,16,12">
     <Grid.Resources>
@@ -18,15 +19,16 @@
     </Grid.RowDefinitions>
 
     <WrapPanel Grid.Row="0" Margin="0,0,0,8">
-      <c:CampoDeBusca x:Name="CampoBusca" Width="260" Margin="0,0,8,4" PlaceholderText="Buscar: mensagem, hash, autor, branch (Ctrl+F)"
+      <c:CampoDeBusca x:Name="CampoBusca" Width="260" Margin="0,0,8,4" PlaceholderText="Mensagem, hash ou autor (Ctrl+F)"
                       Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"/>
       <ui:TextBox Width="150" Margin="0,0,8,4" PlaceholderText="Autor" Text="{Binding Autor, UpdateSourceTrigger=PropertyChanged}"/>
       <DatePicker Width="130" Margin="0,0,8,4" SelectedDate="{Binding De, Mode=TwoWay}" ToolTip="Data inicial"/>
       <DatePicker Width="130" Margin="0,0,8,4" SelectedDate="{Binding Ate, Mode=TwoWay}" ToolTip="Data final"/>
       <Button Content="Branch atual" Margin="0,0,8,4" Click="AoEscopoAtual"/>
       <Button Content="Todas as referências" Margin="0,0,8,4" Click="AoEscopoTodas"/>
-      <ui:TextBox Width="180" Margin="0,0,8,4" PlaceholderText="HEAD, branch ou tag (vazio: todas)" ToolTip="Escopo do histórico; Enter aplica"
-               Text="{Binding Escopo, UpdateSourceTrigger=LostFocus}"/>
+      <c:CampoComSugestoes x:Name="FiltroDeBranch" Width="220" Margin="0,0,6,4" Placeholder="Buscar branch ou tag"
+               ItemsSource="{Binding Revisoes}" Text="{Binding Escopo, UpdateSourceTrigger=Explicit}" AutomationProperties.Name="Branch ou tag do histórico"/>
+      <Button Content="Filtrar por branch" Margin="0,0,8,4" Click="AoFiltrarBranch" ToolTip="Mostra todos os commits alcançáveis pela branch ou tag indicada"/>
       <CheckBox Content="Mostrar merges" Margin="0,0,12,4" IsChecked="{Binding MostrarMerges}"/>
       <Button Content="Limpar filtros" Margin="0,0,8,4" Click="AoLimparFiltros"/>
       <Button x:Name="BotaoLayout" Content="Lado a lado / abas (Ctrl+L)" Margin="0,0,8,4" Click="AoAlternarLayout"/>
@@ -59,18 +61,32 @@
                   <TextBlock Text="{Binding Status}" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
                   <TextBlock Text="{Binding Projeto.Nome}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Tema.TextoForte}"/>
                 </DockPanel>
-                <Button Content="Alterações locais" HorizontalAlignment="Left" Click="AoAlteracoesLocais"/>
+                <Button Content="Alterações locais" HorizontalAlignment="Left" Click="AoAlteracoesLocais"
+                        ToolTip="Revise, descarte ou exclua arquivos locais deste projeto"/>
               </StackPanel>
               <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
-                             SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="True"
+                             SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="False"
                              TituloVazio="Nenhum commit" DescricaoVazia="Ajuste os filtros ou espere a leitura do histórico."
                              Loaded="AoCarregarGradeDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
                 <c:GradePadrao.Columns>
                   <DataGridCheckBoxColumn Binding="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Width="34" CanUserSort="False"/>
+                  <DataGridTemplateColumn Header="Grafo" Width="88" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate><h:DesenhoDoGrafo Linha="{Binding Grafo}" Height="28"/></DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
                   <DataGridTextColumn Header="Commit" Binding="{Binding Curto}" Width="102" IsReadOnly="True" SortMemberPath="Indice"/>
                   <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="146" IsReadOnly="True" SortMemberPath="Data"/>
                   <DataGridTextColumn Header="Autor" Binding="{Binding Autor}" Width="138" IsReadOnly="True"/>
-                  <DataGridTextColumn Header="Branches e tags" Binding="{Binding Refs}" Width="178" IsReadOnly="True">
+                  <DataGridTextColumn Header="Branches que contêm" Binding="{Binding ResumoDasBranches}" Width="202" IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                        <Setter Property="ToolTip" Value="{Binding DicaDasBranches}"/>
+                      </Style>
+                    </DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
+                  <DataGridTextColumn Header="Referências na ponta" Binding="{Binding Refs}" Width="156" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                       <Style TargetType="TextBlock">
                         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -105,7 +121,7 @@
                     </Style>
                   </Button.Style>
                 </Button>
-                <Button Content="Ver diff do commit" Margin="8,0,0,0" Click="AoDiffDoCommit" Tag="{Binding ElementName=GradeArquivos}"/>
+                <Button Content="Ver diff do commit" Margin="8,0,0,0" Click="AoDiffDoCommit"/>
                 <Button Content="Comparar dois commits" Style="{StaticResource AcaoSoNoHistorico}" Margin="8,0,0,0" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"/>
                 <Button Content="Explorar commit" Style="{StaticResource AcaoSoNoHistorico}" Margin="8,0,0,0" Click="AoExplorarCommit"/>
               </WrapPanel>
@@ -134,7 +150,7 @@
                   </ScrollViewer>
                 </DockPanel>
               </Border>
-              <c:GradePadrao x:Name="GradeArquivos" Grid.Row="5" ItemsSource="{Binding ArquivosDoCommit}" MouseDoubleClick="AoDuploCliqueArquivo" Margin="0,6,0,0"
+              <c:GradePadrao x:Name="GradeArquivos" Grid.Row="5" ItemsSource="{Binding ArquivosDoCommit}" MouseDoubleClick="AoDuploCliqueArquivo" KeyDown="AoTeclaNoArquivo" Margin="0,6,0,0"
                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                              TituloVazio="Nenhum arquivo" DescricaoVazia="Selecione um commit para ver os arquivos alterados.">
                 <c:GradePadrao.Columns>
@@ -143,6 +159,15 @@
                   <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="96"/>
                   <DataGridTextColumn Header="Adições" Binding="{Binding Adicoes}" Width="85"/>
                   <DataGridTextColumn Header="Remoções" Binding="{Binding Remocoes}" Width="94"/>
+                  <DataGridTemplateColumn Header="Diff" Width="76">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <Button Content="Ver diff" Click="AoDiffDoArquivo" Padding="8,3" Margin="2"
+                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                AutomationProperties.Name="{Binding Caminho, StringFormat=Ver diff de {0}}"/>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
             </Grid>

@@ -1,0 +1,31 @@
+using System.Text;
+using System.Text.Json;
+using Menage.Core.Operacoes.Checkout;
+
+namespace Menage.Core.Estado;
+
+public static class ArquivoDeVersao
+{
+    public static bool Valido(string caminho) => !string.IsNullOrWhiteSpace(caminho) && !Path.IsPathRooted(caminho)
+        && !caminho.Contains(':') && !caminho.Replace('\\', '/').Split('/').Any(p => p is "" or "." or "..");
+
+    public static string Ler(FonteDaVersao fonte, byte[] bytes)
+    {
+        if (fonte.Propriedade.Length == 0)
+            return Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF').Split('\n', 2)[0].Trim();
+        if (!fonte.Arquivo.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            return AlinhamentoDeCheckout.LerPropriedade(bytes, fonte.Propriedade) ?? "";
+        try
+        {
+            using var documento = JsonDocument.Parse(bytes);
+            var valor = documento.RootElement;
+            foreach (var parte in fonte.Propriedade.Split('/'))
+                if (valor.ValueKind != JsonValueKind.Object || !valor.TryGetProperty(parte, out valor)) return "";
+            return valor.ValueKind is JsonValueKind.String or JsonValueKind.Number ? valor.ToString().Trim() : "";
+        }
+        catch (JsonException)
+        {
+            return "";
+        }
+    }
+}

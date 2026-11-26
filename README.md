@@ -7,15 +7,21 @@ Cliente Git para Windows x64 com dashboard de repositórios, checkout em lote, f
 1. Baixe `GitStationApp-win-Setup.exe` na [primeira release](https://github.com/LirouVictor/gitstation-releases/releases) e instale.
 2. Nas próximas versões, clique em **Atualizar** no aviso do dashboard para baixar a release e reiniciar. Para consultar manualmente, use **Configurações → Atualizações → Verificar atualizações**.
 
-Em **Configurações → Projetos → Gerenciar projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. Use **Clonar** para baixar um repositório em uma pasta vazia ou **Inicializar** para criar um repositório Git em uma pasta local. O repositório aparece no dashboard após a operação.
+Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. Use **Clonar** para baixar um repositório em uma pasta vazia ou **Inicializar** para criar um repositório Git em uma pasta local. O repositório aparece no dashboard após a operação.
 
 Na mesma tela, selecione um ou mais repositórios com Ctrl ou Shift. No campo **Grupo**, digite um nome novo ou escolha um grupo existente e clique em **Adicionar ao grupo**. O grupo aparece na barra lateral, e os projetos mantêm seus outros grupos. Para agrupar durante a importação, escolha o grupo antes de clicar em **Adicionar pasta**.
+
+Para mostrar a coluna **Versão**, selecione um projeto em **Configurações → Projetos → Fonte da versão**. Informe o arquivo relativo ao repositório e a propriedade. Exemplos: `pom.xml` com `version` ou `properties/framework.version`, `package.json` com `version`, e `VERSION` com a propriedade em branco para usar a primeira linha. A leitura usa o conteúdo registrado em HEAD e funciona ao navegar entre branches, tags e commits pelo checkout. Deixe o arquivo vazio para limpar a configuração do projeto.
 
 No menu de cada projeto no dashboard, **Ver histórico de commits** abre uma vista de consulta sem os controles da fila de cherry-pick. Ela começa no histórico da branch atual com merges visíveis. Apague o escopo HEAD para mostrar todas as referências. Dê dois cliques em um arquivo para abrir seu diff ou selecione dois commits para compará-los. **Merge** mescla uma branch local na atual e **Reverter commit** cria um novo commit com as alterações inversas.
 
 Em **Mais → Histórico dos projetos marcados**, cada projeto abre em uma aba com filtros próprios. Use **Lado a lado / abas** para exibir vários históricos. A aba ativa indica de qual projeto são os filtros no topo.
 
-Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico para navegar pelos arquivos de uma branch, tag ou commit sem mudar de checkout. Abra uma pasta com duplo clique ou Enter. Selecione um arquivo para ver sua prévia, o **Histórico do arquivo** ou o **Blame**. Para comparar, digite a outra revisão no campo ao lado de **Comparar arquivo**. O **Reflog** do projeto mostra as entradas recentes de HEAD e permite criar uma branch no commit escolhido.
+No histórico e no cherry-pick, **Branches que contêm** lista branches locais e remotas que alcançam o commit. **Referências na ponta** mostra branches e tags que apontam diretamente para ele. Digite ou selecione uma referência e use **Filtrar por branch** para ver seu histórico. Use **Ver diff** na linha do arquivo ou **Ver diff do commit** para revisar todos os arquivos do commit.
+
+A coluna **Grafo** desenha as ligações de cada commit com seus pais. O ponto maior marca um merge, e uma linha pontilhada indica que o pai ficou fora da visualização.
+
+Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar** e clique em **Navegar nesta revisão** para mudar os arquivos exibidos sem fazer checkout. Abra uma pasta com duplo clique ou Enter. Selecione um arquivo para ver sua prévia, o **Histórico do arquivo** ou o **Blame**. Para comparar apenas o arquivo selecionado, escolha outra revisão no campo ao lado de **Ver diff do arquivo**. O **Reflog** mostra as entradas recentes de HEAD e permite abrir o diff ou criar uma branch no commit escolhido.
 
 No menu do projeto e no histórico, o reset para um commit oferece os modos soft, mixed e hard. O hard pede confirmação e guarda o commit anterior em uma branch de backup.
 
@@ -23,11 +29,19 @@ O diff local permite alternar entre **Todas as alterações**, **Somente staging
 
 Em **Commit**, confira os arquivos alterados e abra o diff de qualquer item antes de confirmar. Se um projeto estiver sem branch atual, informe uma nova branch para criar antes do commit. Arquivos novos entram no commit quando **Incluir arquivos novos** está marcado.
 
-Em **Stash → Ver stashes / aplicar e manter**, selecione um stash para consultar os arquivos que ele guarda. Para reaplicar as alterações e preservar o stash, marque a entrada e use **Aplicar e manter**. **Stash pop** remove a entrada após uma aplicação bem-sucedida.
+Na lista de arquivos do **Commit** e no diff de **Todas as alterações**, marque arquivos individualmente ou use **Marcar novos**. **Excluir novos** envia os não rastreados à Lixeira. **Descartar alterações** restaura os rastreados a partir de HEAD, incluindo a staging. Pelo histórico, use **Alterações locais** para acessar a mesma lista.
+
+Em **Stash → Ver stashes / aplicar e manter**, selecione um stash para consultar os arquivos que ele guarda e abra o diff direto da lista. Para reaplicar as alterações e preservar o stash, marque a entrada e use **Aplicar e manter**. **Stash pop** remove a entrada após uma aplicação bem-sucedida.
 
 Na barra **Pull** ou no menu do projeto, **Pull com rebase** atualiza a branch pelo upstream e reaplica os commits locais. Guarde alterações locais antes de usar essa opção.
 
 Quando um pull com rebase parar em conflito, use **Resolver depois** para deixar o rebase pausado. No menu do projeto, abra **Rebase em andamento** para resolver os conflitos e continuar. **Pular commit** e **Abortar rebase** pedem confirmação.
+
+No menu de contexto do projeto, **Git avançado** reúne:
+
+- **Rebase interativo** para editar o plano de um intervalo linear. Use `pick`, `edit`, `squash`, `fixup` ou `drop` e reordene as linhas antes de confirmar. A opção `edit` pausa a operação, que pode ser retomada em **Rebase em andamento**.
+- **Bisect** para escolher uma revisão boa e uma ruim, testar as revisões intermediárias, marcar o resultado e encerrar voltando ao checkout inicial.
+- **Worktrees** para listar, criar, bloquear, desbloquear ou remover pastas de trabalho vinculadas. A remoção exige uma worktree limpa, inclusive de arquivos ignorados.
 
 Para remotos GitHub por HTTPS, configure o Git Credential Manager do Git for Windows. Para SSH, use **Configurações → SSH**. Selecione **OpenSSH** ou **Plink (PuTTY / Pageant)** para usar uma chave .ppk sem o TortoiseGit. Se a chave tiver senha, carregue-a no Pageant primeiro. Salve e use **Testar acesso SSH** com a URL do repositório. O token de publicação das releases é exclusivo do GitHub Actions.
 

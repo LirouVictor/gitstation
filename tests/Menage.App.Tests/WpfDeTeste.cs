@@ -1,4 +1,5 @@
 using System.Windows.Threading;
+using System.Windows;
 
 namespace Menage.App.Tests;
 
@@ -11,6 +12,16 @@ public static class WpfDeTeste
     public static void Executar(Action corpo)
     {
         lock (_trava) _tela.Value.Invoke(corpo);
+    }
+
+    public static void CarregarRecursosDoApp()
+    {
+        if (Application.Current is not null) return;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var recursos = app.Resources.MergedDictionaries;
+        recursos.Add(new Wpf.Ui.Markup.ThemesDictionary());
+        recursos.Add(new Wpf.Ui.Markup.ControlsDictionary());
+        recursos.Add(new ResourceDictionary { Source = new Uri("/Menage;component/Tema/DesignSystem.xaml", UriKind.Relative) });
     }
 
     static Dispatcher IniciarDispatcher()

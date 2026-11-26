@@ -17,23 +17,29 @@ public partial class JanelaDiff : FluentWindow
     readonly string? _arquivoInicial;
     readonly RevisoesDoDiff? _revisoes;
     readonly DialogosDiff _dialogos;
+    readonly AcoesEmArquivosLocais _acoesLocais;
     readonly bool _somenteLeitura;
+    readonly bool _somenteArquivo;
     bool _descartando;
     int _carregamento;
     EscopoDoDiff _escopo;
 
-    public JanelaDiff(ServicoDiff servico, string repo, string? arquivoInicial = null, RevisoesDoDiff? revisoes = null, bool somenteLeitura = false)
+    public JanelaDiff(ServicoDiff servico, string repo, string? arquivoInicial = null, RevisoesDoDiff? revisoes = null,
+        bool somenteLeitura = false, bool somenteArquivo = false)
     {
         (_servico, _repo, _arquivoInicial) = (servico, repo, arquivoInicial?.Replace('\\', '/'));
         _revisoes = revisoes;
         _somenteLeitura = somenteLeitura;
+        _somenteArquivo = somenteArquivo;
         _dialogos = new DialogosDiff(this);
+        _acoesLocais = new(servico);
         InitializeComponent();
         Title = Barra.Title = $"Alterações locais - {Path.GetFileName(repo.TrimEnd('\\', '/'))}";
         Animador = new AnimadorLista(ColunaLista, LarguraRecolhida, LarguraAberta);
         Animador.Terminou += Lista.AoMudarEstado;
         Painel.Configurar(servico, repo);
         EscolhaDeEscopo.SelectedIndex = 0;
+        Lista.PermiteDescartar = !somenteLeitura && revisoes is null;
         if (revisoes is not null)
         {
             EscopoLocal.Visibility = Visibility.Collapsed;
@@ -42,7 +48,9 @@ public partial class JanelaDiff : FluentWindow
             Painel.ConfigurarRevisoes(revisoes);
         }
         Lista.Escolheu += a => _ = Painel.MostrarAsync(a);
-        Lista.PediuDescartar += a => _ = DescartarAsync(a);
+        Lista.PediuDescartar += a => _ = AlterarArquivosAsync([a], a.Tipo == TipoAlteracao.Novo);
+        Lista.MarcacaoMudou += AtualizarAcoesMarcadas;
+        AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         Lista.PediuAtualizar += () => _ = RecarregarAsync();
         Lista.PediuRecolher += Animador.Alternar;
         Loaded += async (_, _) =>
@@ -58,8 +66,10 @@ public partial class JanelaDiff : FluentWindow
     public sealed class Fabrica(ServicoDiff servico)
     {
         public JanelaDiff Criar(string repo, string? arquivo = null) => new(servico, repo, arquivo);
-        public JanelaDiff CriarPrevia(string repo, string arquivo) => new(servico, repo, arquivo, somenteLeitura: true);
+        public JanelaDiff CriarPrevia(string repo, string arquivo) => new(servico, repo, arquivo, somenteLeitura: true, somenteArquivo: true);
         public JanelaDiff CriarRevisoes(string repo, RevisoesDoDiff revisoes, string? arquivo = null) => new(servico, repo, arquivo, revisoes);
+        public JanelaDiff CriarDiffDeArquivo(string repo, RevisoesDoDiff revisoes, string arquivo) =>
+            new(servico, repo, arquivo, revisoes, somenteArquivo: true);
     }
 
     public PainelDiff PainelDoDiff => Painel;
@@ -78,8 +88,11 @@ public partial class JanelaDiff : FluentWindow
             Painel.SemDiff($"Não foi possível ler as alterações: {lista.Erro}");
             return;
         }
-        if (lista.Valor.Count == 0) Painel.SemDiff("Nenhum arquivo alterado neste escopo.");
-        Lista.Definir(lista.Valor, escolher);
+        var arquivos = _somenteArquivo ? lista.Valor.Where(a => a.Caminho == _arquivoInicial).ToArray() : lista.Valor;
+        if (arquivos.Count == 0) Painel.SemDiff(_somenteArquivo && _revisoes is not null
+            ? "Nenhuma diferença neste arquivo entre as revisões selecionadas."
+            : "Nenhum arquivo alterado neste escopo.");
+        Lista.Definir(arquivos, escolher);
     }
 
     async void AoTrocarEscopo(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -88,73 +101,42 @@ public partial class JanelaDiff : FluentWindow
         _escopo = (EscopoDoDiff)EscolhaDeEscopo.SelectedIndex;
         Lista.PermiteDescartar = !_somenteLeitura && _escopo == EscopoDoDiff.Todas;
         AjudaDoEscopo.Visibility = !_somenteLeitura && !Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
+        AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         Painel.ConfigurarEscopoLocal(_escopo);
         Painel.SemDiff("Carregando alterações...");
         await RecarregarAsync();
     }
 
-    async Task DescartarAsync(ArquivoAlterado arquivo)
+    void AtualizarAcoesMarcadas()
     {
-        if (_descartando || _revisoes is not null || _escopo != EscopoDoDiff.Todas) return;
+        var marcados = Lista.Marcados;
+        MarcarNovos.IsEnabled = !_descartando && Lista.TemArquivosNovos;
+        ExcluirMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, true));
+        DescartarMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, false));
+        TotalMarcados.Text = marcados.Count == 1 ? "1 marcado" : $"{marcados.Count} marcados";
+    }
+
+    void AoMarcarNovos(object sender, RoutedEventArgs e) => Lista.MarcarArquivosNovos();
+
+    async void AoExcluirMarcados(object sender, RoutedEventArgs e) => await AlterarArquivosAsync(Lista.Marcados, excluir: true);
+
+    async void AoDescartarMarcados(object sender, RoutedEventArgs e) => await AlterarArquivosAsync(Lista.Marcados, excluir: false);
+
+    async Task AlterarArquivosAsync(IReadOnlyList<ArquivoAlterado> arquivos, bool excluir)
+    {
+        if (!Lista.PermiteDescartar || _descartando) return;
         _descartando = true;
+        AtualizarAcoesMarcadas();
         try
         {
-            if (arquivo.Tipo == TipoAlteracao.Novo)
-            {
-                await ExcluirNovoAsync(arquivo);
-                return;
-            }
-
-            if (arquivo.Tipo == TipoAlteracao.EmConflito)
-            {
-                await _dialogos.InformarAsync("Descartar alterações", "Escolha um arquivo rastreado e sem conflito.");
-                return;
-            }
-
-            var efeito = arquivo.Tipo == TipoAlteracao.Adicionado
-                ? "O arquivo foi adicionado na staging e será removido do disco."
-                : "As alterações locais e na staging serão substituídas pela versão do último commit.";
-            var titulo = "Descartar alterações deste arquivo?";
-            if (!await _dialogos.ConfirmarAsync(new Menage.Core.Interacao.Previa(titulo,
-                $"{arquivo.Caminho}\n\n{efeito}", []))) return;
-
-            var resultado = await _servico.DescartarAsync(_repo, arquivo);
-            if (!resultado.EhOk) await _dialogos.MostrarErroAsync(resultado.Erro);
-            await RecarregarAsync();
+            if (await _acoesLocais.ExecutarAsync([.. arquivos.Select(a => new AlvoDeArquivoLocal(_repo, a))], excluir, _dialogos))
+                await RecarregarAsync();
         }
         finally
         {
             _descartando = false;
+            AtualizarAcoesMarcadas();
         }
-    }
-
-    async Task ExcluirNovoAsync(ArquivoAlterado arquivo)
-    {
-        if (!await _dialogos.ConfirmarAsync(new Menage.Core.Interacao.Previa("Excluir arquivo novo?",
-            $"{arquivo.Caminho}\n\nO Windows tentará mover apenas este arquivo para a Lixeira. Se ela não estiver disponível, cancele a exclusão permanente.", []))) return;
-
-        var local = await _servico.LocalizarArquivoNovoAsync(_repo, arquivo);
-        if (!local.EhOk)
-        {
-            await _dialogos.MostrarErroAsync(local.Erro);
-            await RecarregarAsync();
-            return;
-        }
-
-        try
-        {
-            Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(local.Valor, Microsoft.VisualBasic.FileIO.UIOption.AllDialogs,
-                Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin, Microsoft.VisualBasic.FileIO.UICancelOption.ThrowException);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or System.ComponentModel.Win32Exception)
-        {
-            await _dialogos.InformarAsync("Não foi possível excluir o arquivo", ex.Message);
-        }
-        await RecarregarAsync();
     }
 
     void AoTecla(object sender, KeyEventArgs e)

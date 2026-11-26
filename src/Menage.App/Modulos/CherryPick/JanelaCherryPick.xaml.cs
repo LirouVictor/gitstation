@@ -87,9 +87,18 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         if (_soConsulta && sender is DataGrid grade) grade.Columns[0].Visibility = Visibility.Collapsed;
     }
 
-    void AoEscopoAtual(object sender, RoutedEventArgs e) => _modelo.Escopo = "HEAD";
+    void AoEscopoAtual(object sender, RoutedEventArgs e) => DefinirEscopo("HEAD");
 
-    void AoEscopoTodas(object sender, RoutedEventArgs e) => _modelo.Escopo = "";
+    void AoEscopoTodas(object sender, RoutedEventArgs e) => DefinirEscopo("");
+
+    void DefinirEscopo(string valor)
+    {
+        _modelo.Escopo = valor;
+        FiltroDeBranch.GetBindingExpression(CampoComSugestoes.TextProperty)?.UpdateTarget();
+    }
+
+    void AoFiltrarBranch(object sender, RoutedEventArgs e) =>
+        FiltroDeBranch.GetBindingExpression(CampoComSugestoes.TextProperty)?.UpdateSource();
 
     void AoLimparFiltros(object sender, RoutedEventArgs e) => _modelo.LimparFiltros();
 
@@ -109,19 +118,36 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
 
     void AoDiffDoCommit(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { DataContext: PainelDeHistorico { Selecionada: { } linha } painel } botao) return;
-        var arquivo = (botao.Tag as DataGrid)?.SelectedItem as ArquivoDoCommit;
-        AbrirDiff(_diff.CriarRevisoes(painel.Projeto.Caminho, new(linha.Commit.Hash), arquivo?.Caminho));
+        if (sender is not FrameworkElement { DataContext: PainelDeHistorico { Selecionada: { } linha } painel }) return;
+        AbrirDiff(_diff.CriarRevisoes(painel.Projeto.Caminho, new(linha.Commit.Hash)));
+    }
+
+    void AoDiffDoArquivo(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { DataContext: ArquivoDoCommit arquivo, Tag: PainelDeHistorico painel })
+            AbrirArquivoDoCommit(painel, arquivo);
+    }
+
+    void AoTeclaNoArquivo(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || sender is not DataGrid { DataContext: PainelDeHistorico painel, SelectedItem: ArquivoDoCommit arquivo }) return;
+        AbrirArquivoDoCommit(painel, arquivo);
+        e.Handled = true;
     }
 
     void AoDuploCliqueArquivo(object sender, MouseButtonEventArgs e)
     {
-        if (sender is not DataGrid { DataContext: PainelDeHistorico { Selecionada: { } linha } painel }
+        if (sender is not DataGrid { DataContext: PainelDeHistorico painel } grade
             || e.OriginalSource is not DependencyObject origem
-            || ProcurarAcima<DataGridRow>(origem)?.Item is not ArquivoDoCommit arquivo
-            || !painel.ArquivosDoCommit.Contains(arquivo)) return;
-        AbrirDiff(_diff.CriarRevisoes(painel.Projeto.Caminho, new(linha.Commit.Hash), arquivo.Caminho));
+            || System.Windows.Controls.ItemsControl.ContainerFromElement(grade, origem) is not DataGridRow { Item: ArquivoDoCommit arquivo }) return;
+        AbrirArquivoDoCommit(painel, arquivo);
         e.Handled = true;
+    }
+
+    void AbrirArquivoDoCommit(PainelDeHistorico painel, ArquivoDoCommit arquivo)
+    {
+        if (painel.Selecionada is { } linha && painel.ArquivosDoCommit.Contains(arquivo))
+            AbrirDiff(_diff.CriarDiffDeArquivo(painel.Projeto.Caminho, new(linha.Commit.Hash), arquivo.Caminho));
     }
 
     void AoCompararCommits(object sender, RoutedEventArgs e)

@@ -21,13 +21,8 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeStashPop opcoes) =>
         [.. opcoes.Itens.Select(i => i.Projeto).DistinctBy(p => p.Caminho)];
 
-    public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> VerArquivosAsync(EntradaDeStash entrada, CancellationToken cancelar = default)
-    {
-        var args = Git.Em(entrada.Projeto.Caminho).Comando("stash").Argumento("show")
-            .Opcao("--include-untracked").Opcao("--name-status").Opcao("--no-renames").Opcao("-z").Argumento(entrada.Hash);
-        return (await git.ExecutarAsync(args, cancelar)).Mapear<IReadOnlyList<ArquivoAlterado>>(s =>
-            ServicoDiff.LerArquivosDasRevisoes(s.Texto).ToArray());
-    }
+    public Task<Resultado<IReadOnlyList<ArquivoAlterado>>> VerArquivosAsync(EntradaDeStash entrada, CancellationToken cancelar = default) =>
+        ServicoDiff.ListarStashAsync(git, entrada.Projeto.Caminho, entrada.Hash, cancelar);
 
     /// <summary>Do mais antigo para o mais novo em cada projeto.</summary>
     public async Task<IReadOnlyList<EntradaDeStash>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default)

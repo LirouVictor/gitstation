@@ -21,6 +21,12 @@
             </ComboBox>
             <TextBlock x:Name="AjudaDoEscopo" Visibility="Collapsed" Margin="10,0,0,0" VerticalAlignment="Center"
                        Text="Para descartar ou excluir um arquivo, selecione Todas as alterações."/>
+            <StackPanel x:Name="AcoesMarcadas" Orientation="Horizontal" Margin="10,0,0,0">
+                <TextBlock x:Name="TotalMarcados" Text="0 marcados" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <Button x:Name="MarcarNovos" Content="Marcar novos" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
+                <Button x:Name="ExcluirMarcados" Content="Excluir novos…" Margin="0,0,6,0" IsEnabled="False" Click="AoExcluirMarcados"/>
+                <Button x:Name="DescartarMarcados" Content="Descartar alterações…" IsEnabled="False" Click="AoDescartarMarcados"/>
+            </StackPanel>
         </DockPanel>
         <Grid Grid.Row="2" Margin="10,0,10,10">
             <Grid.ColumnDefinitions>

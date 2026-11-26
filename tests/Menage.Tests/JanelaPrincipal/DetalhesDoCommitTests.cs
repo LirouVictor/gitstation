@@ -1,11 +1,32 @@
 using Menage.Core.CherryPick;
 using Menage.Core.Historico;
+using Menage.Core.Diff;
 using Menage.Tests.NucleoGit;
 
 namespace Menage.Tests.JanelaPrincipal;
 
 public sealed class DetalhesDoCommitTests : NucleoGitBase
 {
+    [Fact]
+    public async Task Arquivo_de_merge_abre_diff_em_relacao_ao_primeiro_pai()
+    {
+        Repo.Rodar("checkout", "-b", "feature/diff");
+        Repo.Commitar("README.md", "mudou na feature\n", "Mudança");
+        Repo.Rodar("checkout", "main");
+        Repo.Commitar("main.txt", "outro arquivo\n", "Avanço na main");
+        Repo.Rodar("merge", "--no-ff", "feature/diff", "-m", "Merge de teste");
+        var hash = Repo.Rodar("rev-parse", "HEAD");
+        var detalhes = await new LeitorDeDetalhes(GitExec).LerAsync(Repo.Caminho, hash);
+        var revisoes = new RevisoesDoDiff(hash);
+        var diff = new ServicoDiff(GitExec);
+
+        var arquivo = (await diff.ListarRevisoesAsync(Repo.Caminho, revisoes)).Valor.Should().ContainSingle().Which;
+        arquivo.Caminho.Should().Be(detalhes.Arquivos.Should().ContainSingle().Which.Caminho).And.Be("README.md");
+        var conteudo = (await diff.MontarRevisoesAsync(Repo.Caminho, arquivo, revisoes)).Valor;
+        conteudo.Esquerda!.Linhas.Should().Contain("exemplo");
+        conteudo.Direita!.Linhas.Should().Contain("mudou na feature");
+    }
+
     [Fact]
     public async Task Branches_do_commit_incluem_locais_e_remotas_sem_o_atalho_de_head()
     {

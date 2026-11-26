@@ -23,6 +23,10 @@ public sealed record GitArgs
 
     public TimeSpan? Timeout { get; private init; }
 
+    internal string? EditorDeSequencia { get; private init; }
+
+    internal GitArgs ComEditorDeSequencia(string editor) => this with { EditorDeSequencia = editor };
+
     /// <summary>Linha de comando completa, na ordem: <c>-c k=v</c> ..., comando, opções e argumentos.</summary>
     public IReadOnlyList<string> Argumentos => [.. _config, .. _args];
 

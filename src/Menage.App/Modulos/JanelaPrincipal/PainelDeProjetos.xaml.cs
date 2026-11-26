@@ -1,6 +1,7 @@
 using System.IO;
 using Menage.App.Modulos.OperacoesLote.Formulario;
 using System.Windows;
+using System.Windows.Controls;
 using Menage.App.Controles;
 using Menage.Core.Interacao;
 using Menage.Core.Projetos;
@@ -12,7 +13,7 @@ namespace Menage.App.Modulos.JanelaPrincipal;
 public sealed record LinhaDeProjeto(string Nome, string Caminho, string Grupo);
 
 /// <summary>Adiciona e remove repositórios no catálogo do Menage (nada de arquivos do Git Manager antigo).</summary>
-public partial class JanelaDeProjetos : JanelaBase
+public partial class PainelDeProjetos : UserControl
 {
     public const string Id = "projetos.gerenciar";
     const string SemGrupo = "Sem grupo";
@@ -24,8 +25,8 @@ public partial class JanelaDeProjetos : JanelaBase
     readonly AcoesGit _acoes;
     bool _ocupada;
 
-    public JanelaDeProjetos(ContextoDeJanela contexto, IConfiguracaoDeProjetos configuracao,
-        IServicoDeDialogos dialogos, IServicoDeJanelas janelas, IGit git, AcoesGit acoes) : base(contexto)
+    public PainelDeProjetos(IConfiguracaoDeProjetos configuracao,
+        IServicoDeDialogos dialogos, IServicoDeJanelas janelas, IGit git, AcoesGit acoes)
     {
         (_configuracao, _dialogos, _janelas, _git, _acoes) = (configuracao, dialogos, janelas, git, acoes);
         InitializeComponent();
@@ -46,7 +47,7 @@ public partial class JanelaDeProjetos : JanelaBase
     async void AoAdicionar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
     {
         var dialogo = new OpenFolderDialog { Title = "Escolha um repositório ou uma pasta com repositórios" };
-        if (dialogo.ShowDialog(this) != true) return;
+        if (dialogo.ShowDialog(Window.GetWindow(this)) != true) return;
         var pasta = dialogo.FolderName;
         if (ConsultasGit.EhRepositorio(pasta))
         {
@@ -87,7 +88,7 @@ public partial class JanelaDeProjetos : JanelaBase
         }
 
         var pasta = new OpenFolderDialog { Title = "Escolha a pasta vazia de destino" };
-        if (pasta.ShowDialog(this) != true) return;
+        if (pasta.ShowDialog(Window.GetWindow(this)) != true) return;
         var destino = pasta.FolderName;
         await CriarAsync(destino, Git.Em(destino).Comando("clone").Caminhos([origem, destino]), exigePastaVazia: true);
     });
@@ -95,7 +96,7 @@ public partial class JanelaDeProjetos : JanelaBase
     async void AoInicializar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
     {
         var pasta = new OpenFolderDialog { Title = "Escolha a pasta para inicializar com Git" };
-        if (pasta.ShowDialog(this) != true) return;
+        if (pasta.ShowDialog(Window.GetWindow(this)) != true) return;
         var destino = pasta.FolderName;
         if (!await _dialogos.ConfirmarAsync(new Previa("Inicializar repositório", "Criar um repositório Git local nesta pasta?", [destino]))) return;
         await CriarAsync(destino, Git.Em(destino).Comando("init"), exigePastaVazia: false);
@@ -140,7 +141,7 @@ public partial class JanelaDeProjetos : JanelaBase
         }
     }
 
-    protected override bool PodeFechar() => !_ocupada;
+    public bool Ocupado => _ocupada;
 
     async Task CadastrarAsync(IReadOnlyList<string> caminhos)
     {
@@ -151,11 +152,32 @@ public partial class JanelaDeProjetos : JanelaBase
 
     void AoSelecionar(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (AdicionarAoGrupo is null || Remover is null) return;
+        if (AdicionarAoGrupo is null || Remover is null || ConfigurarVersao is null) return;
         AdicionarAoGrupo.IsEnabled = Lista.SelectedItems.Count > 0;
         Remover.IsEnabled = Lista.SelectedItems.Count == 1;
+        ConfigurarVersao.IsEnabled = Lista.SelectedItems.Count == 1;
     }
 
+    async void AoConfigurarVersao(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
+    {
+        if (Lista.SelectedItems.Count != 1 || Lista.SelectedItem is not LinhaDeProjeto linha) return;
+        var atual = _configuracao.Projetos.FirstOrDefault(p => p.Caminho == linha.Caminho)?.FonteDaVersao;
+        var pedido = new PedidoDeFormulario("Fonte da versão", $"A versão de {linha.Nome} vem do arquivo na revisão atual. Deixe o arquivo vazio para remover a fonte.",
+        [
+            new CampoTexto("arquivo", "Arquivo relativo ao repositório", atual?.Arquivo ?? "", Dica: "Exemplos: pom.xml, package.json, VERSION"),
+            new CampoTexto("propriedade", "Caminho da propriedade", atual?.Propriedade ?? "",
+                Dica: "Exemplos: version ou properties/framework.version. Para texto simples, deixe vazio."),
+        ], "Salvar");
+        if (await _janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario resposta) return;
+        var arquivo = resposta.Texto("arquivo");
+        if (arquivo.Length > 0 && !Menage.Core.Estado.ArquivoDeVersao.Valido(arquivo))
+        {
+            await _dialogos.InformarAsync("Arquivo inválido", "Informe um caminho relativo dentro do repositório.");
+            return;
+        }
+        await Salvar(_configuracao.Catalogo.DefinirFonteDaVersao(linha.Caminho,
+            arquivo.Length == 0 ? null : new(arquivo, resposta.Texto("propriedade"))));
+    });
     async void AoAgrupar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
     {
         var caminhos = Lista.SelectedItems.OfType<LinhaDeProjeto>().Select(l => l.Caminho).ToArray();
@@ -189,6 +211,7 @@ public partial class JanelaDeProjetos : JanelaBase
             Repositorios = [.. catalogo.Repositorios.Where(Diferente)],
             Grupos = [.. catalogo.Grupos.Select(g => g with { Projetos = [.. g.Projetos.Where(Diferente)] })],
             PastasDeBusca = [.. catalogo.PastasDeBusca.Where(Diferente)],
+            FontesDeVersao = catalogo.DefinirFonteDaVersao(linha.Caminho, null).FontesDeVersao,
         });
     }
 

@@ -357,6 +357,7 @@
             <DataGridTemplateColumn Header="Branch atual" Width="1.3*">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource TextoDaBranch}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
+            <DataGridTextColumn x:Name="ColunaVersao" Header="Versão" Binding="{Binding Versao}" Width="0.75*" IsReadOnly="True"/>
             <DataGridTemplateColumn Header="Situação" Width="1.6*">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate><ItemsControl ItemsSource="{Binding EtiquetasDeSituacao}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center">

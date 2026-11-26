@@ -80,8 +80,8 @@ public partial class PainelDiff : UserControl
     public void ConfigurarRevisoes(RevisoesDoDiff revisoes)
     {
         _revisoes = revisoes;
-        RotuloEsq.Text = revisoes.Antes is null ? "Primeiro pai" : Encurtar(revisoes.Antes);
-        RotuloDir.Text = Encurtar(revisoes.Depois);
+        RotuloEsq.Text = revisoes.Stash ? "Base do stash" : revisoes.Antes is null ? "Primeiro pai" : Encurtar(revisoes.Antes);
+        RotuloDir.Text = revisoes.Stash ? $"Stash {Encurtar(revisoes.Depois)}" : Encurtar(revisoes.Depois);
     }
 
     static string Encurtar(string hash) => hash[..Math.Min(9, hash.Length)];

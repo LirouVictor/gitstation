@@ -25,6 +25,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     List<ItemDeProjeto> _todos = [];
     DateTimeOffset _ultimaLeitura = DateTimeOffset.MinValue;
     bool _sincronizando;
+    bool _reler;
 
     [ObservableProperty]
     string _busca = "";
@@ -44,6 +45,8 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     public ObservableCollection<ItemDeProjeto> Visiveis { get; } = [];
 
     public int Total => _todos.Count;
+
+    public bool TemFonteDeVersao => _todos.Any(i => i.Projeto.FonteDaVersao is not null);
 
     public int QuantidadeMarcada => _todos.Count(i => i.Marcado);
 
@@ -113,13 +116,19 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             foreach (var situacao in await _leitor.LerTodosAsync([.. _todos.Select(i => i.Projeto)]))
                 _lidas[situacao.Projeto.Caminho] = situacao;
             foreach (var item in _todos)
-                if (_lidas.TryGetValue(item.Caminho, out var lida)) item.Situacao = lida;
+                if (_lidas.TryGetValue(item.Caminho, out var lida) && lida.Projeto.FonteDaVersao == item.Projeto.FonteDaVersao)
+                    item.Situacao = lida;
             _ultimaLeitura = _relogio.GetUtcNow();
             Lida?.Invoke();
         }
         finally
         {
             Lendo = false;
+            if (_reler)
+            {
+                _reler = false;
+                _ = LerAsync();
+            }
         }
     }
 
@@ -128,11 +137,12 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     void AoAlterarProjetos(object? origem, EventArgs e)
     {
         if (_sincronizando) return;
-        if (_todos.Select(i => i.Caminho).SequenceEqual(_projetos.Todos.Select(p => p.Caminho), StringComparer.OrdinalIgnoreCase)) SincronizarMarcas();
+        if (_todos.Select(i => i.Projeto).SequenceEqual(_projetos.Todos)) SincronizarMarcas();
         else
         {
             Reconstruir();
-            _ = LerAsync();
+            if (Lendo) _reler = true;
+            else _ = LerAsync();
         }
     }
 
@@ -144,12 +154,13 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             .. _projetos.Todos.Select(p =>
             {
                 var item = new ItemDeProjeto(p, TomDoGrupo(p, grupos), AoMarcarItem);
-                if (_lidas.TryGetValue(p.Caminho, out var lida)) item.Situacao = lida;
+                if (_lidas.TryGetValue(p.Caminho, out var lida) && lida.Projeto.FonteDaVersao == p.FonteDaVersao) item.Situacao = lida;
                 return item;
             }),
         ];
         SincronizarMarcas();
         Filtrar();
+        OnPropertyChanged(nameof(TemFonteDeVersao));
     }
 
     void AoMarcarItem(ItemDeProjeto item, bool marcado)

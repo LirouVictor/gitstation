@@ -22,6 +22,12 @@ public sealed record CampoInformacao(string Chave, string Rotulo, IReadOnlyList<
 /// <summary>Lista com uma caixa por item; a resposta devolve os ids dos marcados.</summary>
 public sealed record CampoLista(string Chave, string Rotulo, IReadOnlyList<ItemMarcavel> Itens) : CampoDeFormulario(Chave, Rotulo);
 
+public sealed record CampoArquivosLocais(
+    IReadOnlyList<Menage.App.Modulos.Diff.AlvoDeArquivoLocal> Arquivos,
+    Func<Task<IReadOnlyList<Menage.App.Modulos.Diff.AlvoDeArquivoLocal>>> Recarregar,
+    Action<System.Windows.Window, Menage.App.Modulos.Diff.AlvoDeArquivoLocal> VerDiff,
+    Menage.App.Modulos.Diff.AcoesEmArquivosLocais Acoes) : CampoDeFormulario("arquivos-locais", "Arquivos alterados");
+
 public sealed class ItemMarcavel(string id, string texto, bool marcado)
 {
     public string Id { get; } = id;

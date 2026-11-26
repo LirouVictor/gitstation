@@ -1,4 +1,6 @@
 using System.Windows;
+using Menage.App.Controles;
+using Menage.App.Modulos.Diff;
 using Menage.App.Modulos.JanelaPrincipal;
 using Menage.App.Modulos.OperacoesLote.Formulario;
 using Menage.Core.Interacao;
@@ -18,7 +20,8 @@ namespace Menage.App.Modulos.OperacoesLote;
 public sealed class AcoesDeFerramentas(
     AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, SaidaDeOperacoes saida, SugestoesDeBranches sugestoes,
     DivergenciaEmLote divergencia, ArquivosAlteradosEmLote arquivos, CommitsNaoEnviadosEmLote naoEnviados, TagEmMassaEmLote tag, CheckoutEmLote checkout,
-    GitDoctorEmLote doctor, PushMultiRemotoEmLote pushMulti, CopiaDosMarcados copia, DefinirOriginEmLote definirOrigin, StatusEmLote status)
+    GitDoctorEmLote doctor, PushMultiRemotoEmLote pushMulti, CopiaDosMarcados copia, DefinirOriginEmLote definirOrigin, StatusEmLote status,
+    JanelaDiff.Fabrica diff)
 {
     static readonly string[] NomesDasFerramentas =
     [
@@ -41,11 +44,28 @@ public sealed class AcoesDeFerramentas(
             new CampoTexto("filtro", "Filtrar arquivos por trecho do caminho (opcional)"),
         ], "Diagnosticar", Altura: 440)) is not RespostaDeFormulario r) return;
 
-        var linhas = new List<string>();
+        var linhas = new List<LinhaDeRelatorio>();
         if (r.Caixa("diverg")) linhas.AddRange(await ConsultarAsync(divergencia, new OpcoesDeDivergencia(r.Caixa("fetch"))));
         if (r.Caixa("arqs")) linhas.AddRange(await ConsultarAsync(arquivos, new OpcoesDeArquivosAlterados(r.Texto("filtro"))));
-        await MostrarAsync("Diagnóstico", linhas);
+        await MostrarComDiffAsync("Diagnóstico", linhas);
     });
+
+    async Task MostrarComDiffAsync(string titulo, IReadOnlyList<LinhaDeRelatorio> linhas)
+    {
+        var clicaveis = linhas.Where(l => l.Detalhe?.Arquivo is not null || l.Detalhe?.Hash is not null).ToArray();
+        foreach (var linha in linhas) saida.Escrever(linha.Texto, TipoDeLinha.Normal);
+        var campos = new List<CampoDeFormulario> { new CampoInformacao("resumo", "Resultado", [.. linhas.Except(clicaveis).Select(l => l.Texto)]) };
+        if (clicaveis.Length > 0)
+            campos.Add(new CampoInformacao("diff", "Arquivos e commits", [.. clicaveis.Select(l => $"{l.Projeto?.Nome} · {l.Texto.Trim()}")],
+                (dona, indice) =>
+                {
+                    if (indice < 0 || indice >= clicaveis.Length || clicaveis[indice] is not { Projeto: { } projeto, Detalhe: { } item }) return;
+                    var janela = item.Hash is { } hash ? diff.CriarRevisoes(projeto.Caminho, new(hash)) : diff.CriarPrevia(projeto.Caminho, item.Arquivo!);
+                    ServicoDeJanelas.CentralizarNaDona(janela, dona);
+                    janela.ShowDialog();
+                }));
+        await Perguntar(new(titulo, "Também disponível na Saída.", campos, "Fechar", Largura: 800, Altura: 640));
+    }
 
     public Task FerramentasAsync() => acoes.Proteger(async () =>
     {
@@ -71,7 +91,7 @@ public sealed class AcoesDeFerramentas(
     public Task StatusAsync() => acoes.Proteger(async () =>
     {
         if (!Livre) return;
-        await acoes.Rodar(status, new OpcoesDeStatus());
+        await MostrarComDiffAsync("Status dos projetos", await ConsultarAsync(status, new OpcoesDeStatus()));
     });
 
     public Task DefinirOriginAsync() => acoes.Proteger(async () =>
@@ -110,7 +130,7 @@ public sealed class AcoesDeFerramentas(
     public Task NaoEnviadosAsync() => acoes.Proteger(async () =>
     {
         if (!Livre) return;
-        await MostrarAsync("Commits não enviados", await ConsultarAsync(naoEnviados, new OpcoesDeNaoEnviados()));
+        await MostrarAsync("Commits não enviados", [.. (await ConsultarAsync(naoEnviados, new OpcoesDeNaoEnviados())).Select(l => l.Texto)]);
     });
 
     public Task GitDoctorAsync() => acoes.Proteger(async () =>
@@ -165,16 +185,18 @@ public sealed class AcoesDeFerramentas(
     }
 
     // Roda uma operação só de leitura pelo coordenador e devolve as linhas "projeto: mensagem" com o detalhe de cada uma.
-    async Task<IReadOnlyList<string>> ConsultarAsync<TOpcoes>(OperacaoEmLote<TOpcoes, ResultadoDeConsulta> operacao, TOpcoes opcoes)
+    sealed record LinhaDeRelatorio(string Texto, Projeto? Projeto = null, LinhaDeConsulta? Detalhe = null);
+
+    async Task<IReadOnlyList<LinhaDeRelatorio>> ConsultarAsync<TOpcoes>(OperacaoEmLote<TOpcoes, ResultadoDeConsulta> operacao, TOpcoes opcoes)
     {
         var resultado = await coordenador.ExecutarAsync(operacao, opcoes);
         if (resultado is null || !resultado.EhOk) return [];
 
-        var linhas = new List<string> { $"== {operacao.Nome} ==" };
+        var linhas = new List<LinhaDeRelatorio> { new($"== {operacao.Nome} ==") };
         foreach (var item in resultado.Valor.Itens)
         {
-            linhas.Add($"{item.Projeto.Nome}: {item.Resultado.Mensagem}");
-            linhas.AddRange((item.Resultado.Dados?.Linhas ?? []).Select(l => "    " + l));
+            linhas.Add(new($"{item.Projeto.Nome}: {item.Resultado.Mensagem}"));
+            linhas.AddRange((item.Resultado.Dados?.Detalhes ?? []).Select(l => new LinhaDeRelatorio("    " + l.Texto, item.Projeto, l)));
         }
 
         return linhas;

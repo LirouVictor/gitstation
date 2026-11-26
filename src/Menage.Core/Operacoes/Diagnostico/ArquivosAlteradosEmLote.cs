@@ -1,3 +1,5 @@
+using Menage.Core.Diff;
+
 namespace Menage.Core.Operacoes.Diagnostico;
 
 /// <param name="Filtro">Trecho do caminho (sem diferenciar maiúsculas); vazio = todos.</param>
@@ -14,14 +16,15 @@ public sealed class ArquivosAlteradosEmLote(IProjetos projetos, IServicoDeDialog
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeConsulta>> ExecutarEmProjeto(Projeto projeto, OpcoesDeArquivosAlterados opcoes, CancellationToken cancelar)
     {
-        var status = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("status").Opcao("--porcelain").Opcao("-uall"), cancelar);
+        var status = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("status").Opcao("--porcelain").Opcao("-uall").Opcao("-z"), cancelar);
         if (!status.EhOk) return ResultadoDoProjeto<ResultadoDeConsulta>.Falha(status.Erro);
 
         var filtro = opcoes.Filtro.Trim();
-        var linhas = status.Valor.Linhas()
-            .Where(l => l.Length > 3 && (opcoes.Situacoes.Length == 0 || l[..2].Trim().IndexOfAny(opcoes.Situacoes.ToCharArray()) >= 0))
-            .Where(l => filtro.Length == 0 || l[3..].Contains(filtro, StringComparison.OrdinalIgnoreCase))
-            .Select(l => $"{l[..2].Trim(),-2} {l[3..]}")
+        var situacoes = opcoes.Situacoes.ToCharArray();
+        var linhas = ArquivoAlterado.LerStatus(status.Valor.Texto)
+            .Where(a => situacoes.Length == 0 || a.CodigoStatus.Trim().IndexOfAny(situacoes) >= 0)
+            .Where(a => a.Caminho.Contains(filtro, StringComparison.OrdinalIgnoreCase) || a.Antigo?.Contains(filtro, StringComparison.OrdinalIgnoreCase) == true)
+            .Select(a => new LinhaDeConsulta($"{a.CodigoStatus.Trim(),-2} {a.Caminho}", Arquivo: a.Caminho))
             .ToList();
         return linhas.Count == 0
             ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new([]), "sem alterações")

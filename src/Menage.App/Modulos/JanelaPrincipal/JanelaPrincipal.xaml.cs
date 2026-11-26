@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.Input;
 using Menage.App.Controles;
+using Menage.App.Modulos.Configuracoes;
 using Menage.App.Modulos.Instalacoes;
 using Menage.Core.Comandos;
 using Menage.Core.Interacao;
@@ -46,6 +47,9 @@ public partial class JanelaPrincipal : JanelaBase
         _configuracoes.Alterado += AoMudarConfiguracoes;
         Closed += (_, _) => _configuracoes.Alterado -= AoMudarConfiguracoes;
         DataContext = modelo;
+        AtualizarColunaVersao();
+        modelo.Grade.PropertyChanged += AoMudarGrade;
+        Closed += (_, _) => modelo.Grade.PropertyChanged -= AoMudarGrade;
         Animador = new AnimadorBarraLateral(Hospedeiro, BarraLateralVisual, Centro, ColunaLateral, LarguraDoTrilho, LarguraDaBarra);
         if (modelo.BarraLateral.Recolhida) Animador.DefinirSemAnimar(false);
 
@@ -64,6 +68,14 @@ public partial class JanelaPrincipal : JanelaBase
     public double ColunaDaBarra => ColunaLateral.ActualWidth;
 
     public GradePadrao GradeDeProjetos => Grade;
+
+    void AoMudarGrade(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(GradeDeProjetosViewModel.TemFonteDeVersao)) AtualizarColunaVersao();
+    }
+
+    void AtualizarColunaVersao() =>
+        ColunaVersao.Visibility = _modelo.Grade.TemFonteDeVersao ? Visibility.Visible : Visibility.Collapsed;
 
     public void AlternarBarra()
     {
@@ -122,7 +134,7 @@ public partial class JanelaPrincipal : JanelaBase
     void AoAtualizarApp(object sender, RoutedEventArgs e)
     {
         if (_versaoDisponivel is { } versao)
-            _janelas.Abrir(JanelaSobre.Id, new PedidoDeAtualizacao(versao));
+            _janelas.Abrir(JanelaDeConfiguracoes.Id, new PedidoDeAtualizacao(versao));
     }
 
     void AoDispensarAtualizacao(object sender, RoutedEventArgs e) => AvisoDeAtualizacao.Visibility = Visibility.Collapsed;
@@ -145,7 +157,7 @@ public partial class JanelaPrincipal : JanelaBase
             case "janela.saida": _modelo.Saida.Alternar(); break;
             case "janela.marcar-todos": _modelo.Grade.MarcarVisiveis(true); break;
             case "janela.limpar-selecao": _modelo.BarraLateral.LimparSelecaoCommand.Execute(null); break;
-            case "projetos.gerenciar": _janelas.Abrir(JanelaDeProjetos.Id); break;
+            case "projetos.gerenciar": _janelas.Abrir(JanelaDeConfiguracoes.Id, JanelaDeConfiguracoes.SecaoProjetos); break;
         }
     }
 

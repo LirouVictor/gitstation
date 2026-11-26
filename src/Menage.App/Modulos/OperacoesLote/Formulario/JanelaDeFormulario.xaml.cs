@@ -17,6 +17,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
     readonly List<(CampoOpcoes Campo, ComboBox Combo)> _opcoes = [];
     readonly List<(CampoCaixa Campo, CheckBox Caixa)> _caixas = [];
     readonly List<CampoLista> _listas = [];
+    bool _executandoAcaoDeArquivo;
 
     public JanelaDeFormulario(ContextoDeJanela contexto) : base(contexto) => InitializeComponent();
 
@@ -40,8 +41,11 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             case CampoOpcoes opcoes: AdicionarOpcoes(opcoes); break;
             case CampoInformacao info: AdicionarInformacao(info); break;
             case CampoLista lista: AdicionarLista(lista); break;
+            case CampoArquivosLocais arquivos: AdicionarArquivosLocais(arquivos); break;
         }
     }
+
+    protected override bool PodeFechar() => !_executandoAcaoDeArquivo;
 
     TextBlock Rotulo(string texto) =>
         new() { Text = texto, Style = (Style)FindResource("Texto.Legenda"), Margin = new Thickness(0, 10, 0, 4), TextWrapping = TextWrapping.Wrap };
@@ -87,7 +91,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         };
         Corpo.Children.Add(lista);
         if (campo.AbrirLinha is not { } abrir) return;
-        var botao = new Button { Content = "Ver diff do arquivo", IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+        var botao = new Button { Content = "Ver diff", IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
         lista.SelectionChanged += (_, _) => botao.IsEnabled = lista.SelectedIndex >= 0;
         botao.Click += (_, _) => abrir(this, lista.SelectedIndex);
         lista.MouseDoubleClick += (_, e) =>

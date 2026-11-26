@@ -29,6 +29,21 @@ public sealed class SugestoesDeBranches(IGit git)
         return [.. Ordenar(nomes), .. Ordenar(remotas), .. Ordenar(tags.Where(t => !nomes.Contains(t)))];
     }
 
+    /// <summary>Nomes resolvíveis pelo Git, incluindo branches de todos os remotos.</summary>
+    public async Task<IReadOnlyList<string>> RevisoesAsync(IEnumerable<Projeto> projetos, CancellationToken cancelar = default)
+    {
+        var nomes = NovoConjunto();
+        foreach (var projeto in projetos)
+            foreach (var referencia in await RefsAsync(projeto, ["refs/heads", "refs/remotes", "refs/tags"], cancelar))
+            {
+                if (referencia.StartsWith(Heads, StringComparison.Ordinal)) nomes.Add(referencia[Heads.Length..]);
+                else if (referencia.StartsWith(Tags, StringComparison.Ordinal)) nomes.Add(referencia);
+                else if (referencia.StartsWith("refs/remotes/", StringComparison.Ordinal) && !referencia.EndsWith("/HEAD", StringComparison.Ordinal))
+                    nomes.Add(referencia["refs/remotes/".Length..]);
+            }
+        return Ordenar(nomes);
+    }
+
     static void Classificar(string referencia, HashSet<string> nomes, HashSet<string> remotas, HashSet<string> tags)
     {
         if (referencia.StartsWith(Heads, StringComparison.Ordinal))

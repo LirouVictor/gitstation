@@ -24,12 +24,30 @@ public sealed class ColunaDeArquivosTests
     }
 
     [Fact]
+    public void Marcar_novos_preserva_a_previa_e_remove_marcacoes_inexistentes()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var lista = new ListaArquivos();
+            var editado = new Menage.Core.Diff.ArquivoAlterado("app.txt", Menage.Core.Diff.TipoAlteracao.Modificado);
+            var novos = new[] { new Menage.Core.Diff.ArquivoAlterado("um.png", Menage.Core.Diff.TipoAlteracao.Novo), new("dois.png", Menage.Core.Diff.TipoAlteracao.Novo) };
+            lista.Definir([editado, .. novos]);
+
+            lista.MarcarArquivosNovos();
+            lista.Marcados.Should().Equal(novos);
+            lista.Selecionado.Should().Be(editado);
+            lista.Definir([editado, novos[1]]);
+            lista.Marcados.Should().Equal(novos[1]);
+        });
+    }
+
+    [Fact]
     public void Lista_recolhida_mostra_iniciais_e_permite_trocar_de_arquivo()
     {
         WpfDeTeste.Executar(() =>
         {
-            var app = new System.Windows.Application();
-            app.Resources.MergedDictionaries.Add(new Wpf.Ui.Markup.ControlsDictionary());
+            WpfDeTeste.CarregarRecursosDoApp();
             var painel = new ListaArquivos();
             var primeiro = new Menage.Core.Diff.ArquivoAlterado("PedidoManager.java", Menage.Core.Diff.TipoAlteracao.Modificado);
             var segundo = primeiro with { Caminho = "PedidoService.java" };

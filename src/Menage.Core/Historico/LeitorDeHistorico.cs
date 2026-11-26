@@ -89,6 +89,7 @@ public sealed class LeitorDeHistorico(IGit git)
         if (p.Length < 7 || p[0].Length < 7) return null;
         _ = long.TryParse(p[3], out var segundos);
         var data = DateTimeOffset.FromUnixTimeSeconds(segundos).LocalDateTime;
-        return new CommitLinha(p[0], p[1], p[2], p[6], p[4], data, merge: p[5].Contains(' '));
+        return new CommitLinha(p[0], p[1], p[2], p[6], p[4], data, merge: p[5].Contains(' '),
+            pais: p[5].Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 }

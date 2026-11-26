@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using Menage.App.Controles;
+using Menage.App.Modulos.Diff;
 using Menage.App.Modulos.Diff.Conflito;
 
 namespace Menage.App.Modulos.CherryPick;
@@ -10,10 +11,12 @@ public partial class JanelaFila : JanelaBase
 {
     readonly FilaViewModel _modelo;
     readonly JanelaConflito.Fabrica _conflitos;
+    readonly JanelaDiff.Fabrica _diff;
 
-    public JanelaFila(ContextoDeJanela contexto, FilaViewModel modelo, JanelaConflito.Fabrica conflitos) : base(contexto)
+    public JanelaFila(ContextoDeJanela contexto, FilaViewModel modelo, JanelaConflito.Fabrica conflitos, JanelaDiff.Fabrica diff) : base(contexto)
     {
         (_modelo, _conflitos) = (modelo, conflitos);
+        _diff = diff;
         DataContext = modelo;
         InitializeComponent();
         _modelo.PediuResolverAqui += AoPedirResolver;
@@ -43,6 +46,14 @@ public partial class JanelaFila : JanelaBase
     void AoDescer(object sender, RoutedEventArgs e) => _modelo.Mover(Passo(sender), 1);
 
     void AoRemover(object sender, RoutedEventArgs e) => _modelo.Remover(Passo(sender));
+
+    void AoVerDiff(object sender, RoutedEventArgs e)
+    {
+        if (Passo(sender)?.Item is not { } item) return;
+        var janela = _diff.CriarRevisoes(item.Caminho, new(item.Hash));
+        ServicoDeJanelas.CentralizarNaDona(janela, this);
+        janela.Show();
+    }
 
     void AoTeclaNaLista(object sender, KeyEventArgs e)
     {

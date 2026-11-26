@@ -92,6 +92,21 @@ public sealed class ConfiguracaoDeProjetosTests : IDisposable
     }
 
     [Fact]
+    public void Fonte_da_versao_e_salva_por_projeto_e_pode_ser_removida()
+    {
+        var core = Repo("avulso", "core");
+        var web = Repo("avulso", "web");
+        var config = Abrir(c => c with { Repositorios = [core, web] });
+        var fonte = new FonteDaVersao("pom.xml", "version");
+        config.Salvar(config.Catalogo.DefinirFonteDaVersao(core, fonte)).EhOk.Should().BeTrue();
+        var reaberto = new ConfiguracaoDeProjetos(Pasta);
+        reaberto.Projetos.Single(p => p.Caminho == core).FonteDaVersao.Should().Be(fonte);
+        reaberto.Projetos.Single(p => p.Caminho == web).FonteDaVersao.Should().BeNull();
+        reaberto.Salvar(reaberto.Catalogo.DefinirFonteDaVersao(core, null)).EhOk.Should().BeTrue();
+        new ConfiguracaoDeProjetos(Pasta).Projetos.Should().OnlyContain(p => p.FonteDaVersao == null);
+    }
+
+    [Fact]
     public void Renomear_grupo_preserva_a_familia_tecnica()
     {
         Repo("framework", "framework-core");

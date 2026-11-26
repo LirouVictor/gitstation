@@ -10,6 +10,7 @@ using Menage.Core.Historico;
 using Menage.Core.Interacao;
 using Menage.Core.Operacoes;
 using Menage.Core.Projetos;
+using Menage.Core.Repos;
 
 namespace Menage.App.Modulos.CherryPick;
 
@@ -25,16 +26,19 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     readonly IServicoDeDialogos _dialogos;
     readonly IServicoDeJanelas _janelas;
     readonly CoordenadorDeOperacoes _coordenador;
+    readonly SugestoesDeBranches _sugestoes;
     readonly Stack<(string Objeto, string Pasta)> _pastas = new();
     PedidoExploradorGit? _pedido;
     string _commit = "";
+    string _revisaoAberta = "";
     int _leitura;
 
     public JanelaExploradorGit(ContextoDeJanela contexto, ExploradorGit git, JanelaDiff.Fabrica diff,
-        IServicoDeDialogos dialogos, IServicoDeJanelas janelas, CoordenadorDeOperacoes coordenador) : base(contexto)
+        IServicoDeDialogos dialogos, IServicoDeJanelas janelas, CoordenadorDeOperacoes coordenador, SugestoesDeBranches sugestoes) : base(contexto)
     {
         (_git, _diff, _dialogos, _coordenador) = (git, diff, dialogos, coordenador);
         _janelas = janelas;
+        _sugestoes = sugestoes;
         InitializeComponent();
         Loaded += async (_, _) => await RecarregarAsync();
         Closed += (_, _) => _leitura++;
@@ -45,10 +49,19 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         if (parametro is not PedidoExploradorGit pedido) return;
         _pedido = pedido;
         Revisao.Text = pedido.Revisao;
+        RevisaoComparada.Text = "";
+        Revisao.ItemsSource = RevisaoComparada.ItemsSource = null;
         Title = $"{(pedido.Reflog ? "Reflog" : "Explorador do repositório")} · {pedido.Projeto.Nome}";
         BarraArvore.Visibility = pedido.Reflog ? Visibility.Collapsed : Visibility.Visible;
         BarraReflog.Visibility = pedido.Reflog ? Visibility.Visible : Visibility.Collapsed;
+        if (!pedido.Reflog) _ = CarregarSugestoesAsync(pedido);
         if (IsLoaded) _ = RecarregarAsync();
+    }
+
+    async Task CarregarSugestoesAsync(PedidoExploradorGit pedido)
+    {
+        var revisoes = await _sugestoes.RevisoesAsync([pedido.Projeto]);
+        if (ReferenceEquals(_pedido, pedido)) Revisao.ItemsSource = RevisaoComparada.ItemsSource = revisoes;
     }
 
     async Task RecarregarAsync()
@@ -70,6 +83,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         }
 
         var revisao = Revisao.Text.Trim();
+        if (string.IsNullOrWhiteSpace(revisao)) revisao = "HEAD";
         var commit = await _git.ResolverAsync(repo, revisao);
         if (leitura != _leitura) return;
         if (!commit.EhOk)
@@ -78,6 +92,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
             return;
         }
         _commit = commit.Valor;
+        _revisaoAberta = revisao;
         _pastas.Push((_commit, ""));
         await ListarAsync();
     }
@@ -87,15 +102,16 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         if (_pedido is not { } pedido || !_pastas.TryPeek(out var pasta)) return;
         Entradas.ItemsSource = null;
         var leitura = ++_leitura;
-        MostrarTexto("");
+        MostrarTexto("Selecione um arquivo para abrir a prévia.");
         var lista = await _git.ListarAsync(pedido.Projeto.Caminho, pasta.Objeto, pasta.Pasta);
         if (leitura != _leitura) return;
         if (lista.EhOk) Entradas.ItemsSource = lista.Valor;
-        Status.Text = lista.EhOk ? $"{_commit[..10]}  /{pasta.Pasta}" : lista.Erro.ToString();
+        Status.Text = lista.EhOk ? $"Visualizando {_revisaoAberta} ({_commit[..10]}) · /{pasta.Pasta}" : lista.Erro.ToString();
     }
 
     async void AoSelecionar(object sender, SelectionChangedEventArgs e)
     {
+        AcoesDoArquivo.IsEnabled = Entradas.SelectedItem is EntradaDaArvore { Arquivo: true };
         if (_pedido is not { } pedido || Entradas.SelectedItem is null) return;
         var leitura = ++_leitura;
         if (Entradas.SelectedItem is EntradaDoReflog evento)
@@ -133,6 +149,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     void MostrarTexto(string texto)
     {
         AreaImagem.Visibility = Visibility.Collapsed;
+        AreaConsulta.Visibility = Visibility.Collapsed;
         Imagem.Source = null;
         Conteudo.Visibility = Visibility.Visible;
         Conteudo.Text = texto;
@@ -158,6 +175,12 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     }
 
     async void AoAbrirRevisao(object sender, RoutedEventArgs e) => await RecarregarAsync();
+    async void AoTeclaNaRevisao(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        await RecarregarAsync();
+    }
     async void AoAtualizarReflog(object sender, RoutedEventArgs e) => await RecarregarAsync();
     async void AoHistorico(object sender, RoutedEventArgs e) => await MostrarConsultaAsync(false);
     async void AoBlame(object sender, RoutedEventArgs e) => await MostrarConsultaAsync(true);
@@ -169,13 +192,52 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         MostrarTexto("Carregando…");
         var repo = pedido.Projeto.Caminho;
         var resultado = await (blame ? _git.BlameAsync(repo, _commit, arquivo.Caminho) : _git.HistoricoAsync(repo, _commit, arquivo.Caminho));
-        if (leitura == _leitura) MostrarTexto(resultado.EhOk ? resultado.Valor.Texto : resultado.Erro.ToString());
+        if (leitura != _leitura) return;
+        if (!resultado.EhOk || resultado.Valor.Count == 0)
+        {
+            MostrarTexto(resultado.EhOk ? "Nenhum resultado para o arquivo nesta revisão." : resultado.Erro.ToString());
+            return;
+        }
+        Conteudo.Visibility = Visibility.Collapsed;
+        Consulta.ItemsSource = resultado.Valor;
+        Consulta.SelectedIndex = 0;
+        AreaConsulta.Visibility = Visibility.Visible;
+    }
+
+    void AoSelecionarConsulta(object sender, SelectionChangedEventArgs e) =>
+        DiffDaConsulta.IsEnabled = Consulta.SelectedItem is LinhaDeConsultaDeArquivo { Hash.Length: > 0 };
+
+    void AoDiffDaConsulta(object sender, RoutedEventArgs e) => AbrirDiffDaConsulta();
+
+    void AoDuploCliqueConsulta(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject origem && ItemsControl.ContainerFromElement(Consulta, origem) is ListBoxItem)
+            AbrirDiffDaConsulta();
+    }
+
+    void AoTeclaNaConsulta(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        AbrirDiffDaConsulta();
+    }
+
+    void AbrirDiffDaConsulta()
+    {
+        if (_pedido is { } pedido && Consulta.SelectedItem is LinhaDeConsultaDeArquivo { Hash.Length: > 0 } linha)
+            AbrirDiff(_diff.CriarRevisoes(pedido.Projeto.Caminho, new(linha.Hash)));
     }
 
     async void AoComparar(object sender, RoutedEventArgs e)
     {
         if (_pedido is not { } pedido || Entradas.SelectedItem is not EntradaDaArvore { Arquivo: true } arquivo) return;
         var alvo = RevisaoComparada.Text.Trim();
+        if (alvo.Length == 0)
+        {
+            Status.Text = "Escolha uma branch, tag ou commit no campo de comparação.";
+            RevisaoComparada.Focus();
+            return;
+        }
         var leitura = _leitura;
         var commit = await _git.ResolverAsync(pedido.Projeto.Caminho, alvo);
         if (leitura != _leitura) return;
@@ -189,9 +251,19 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
             Status.Text = "A revisão de comparação aponta para o commit que já está aberto. Escolha outra revisão.";
             return;
         }
-        var janela = _diff.CriarRevisoes(pedido.Projeto.Caminho, new(commit.Valor, _commit), arquivo.Caminho);
+        AbrirDiff(_diff.CriarDiffDeArquivo(pedido.Projeto.Caminho, new(commit.Valor, _commit), arquivo.Caminho));
+    }
+
+    void AbrirDiff(JanelaDiff janela)
+    {
         ServicoDeJanelas.CentralizarNaDona(janela, this);
         janela.Show();
+    }
+
+    void AoDiffDoReflog(object sender, RoutedEventArgs e)
+    {
+        if (_pedido is { } pedido && Entradas.SelectedItem is EntradaDoReflog evento)
+            AbrirDiff(_diff.CriarRevisoes(pedido.Projeto.Caminho, new(evento.Hash)));
     }
 
     void AoExplorarCommit(object sender, RoutedEventArgs e)
