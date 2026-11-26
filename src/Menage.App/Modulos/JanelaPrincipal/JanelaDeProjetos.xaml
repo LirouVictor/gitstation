@@ -28,7 +28,7 @@
         <Button Content="Clonar..." DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoClonar"/>
         <Button Content="Inicializar..." DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoInicializar"/>
         <Button Content="Remover" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoRemover"/>
-        <Button Content="Fechar" Click="AoFechar" DockPanel.Dock="Right" MinWidth="90"/>
+        <Button Content="Fechar" Command="{Binding FecharCommand, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" DockPanel.Dock="Right" MinWidth="90"/>
       </DockPanel>
     </StackPanel>
   </Grid>

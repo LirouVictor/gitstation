@@ -2,9 +2,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Menage.App.Modulos.JanelaPrincipal;
 using Menage.Core;
-using Menage.App.Tema;
 using Menage.Core.Configuracoes;
 using Menage.Core.Protecao;
+using Menage.Core.Projetos;
 using Menage.Core.Repos;
 
 namespace Menage.App.Modulos.Configuracoes;
@@ -18,29 +18,44 @@ public sealed record OpcaoDeLista(string Id, string Nome);
 public sealed partial class ConfiguracoesViewModel : ObservableObject
 {
     public static readonly IReadOnlyList<string> Secoes =
-        ["Git", "Caminhos", "Proteção de branches", "Comportamento", "Atualizações", "SSH"];
+        ["Git", "Caminhos", "Proteção de branches", "Aparência e interface", "Projetos", "Atualizações", "SSH", "Regras de checkout"];
 
     readonly ServicoDeConfiguracoes _configuracoes;
     readonly ProtecaoDeBranches _protecao;
     readonly PreferenciasDaJanelaServico _preferencias;
-    readonly IServicoDeTema _temaServico;
     readonly InformacoesDoAmbiente _ambiente;
     readonly IGit _git;
 
     public ConfiguracoesViewModel(ServicoDeConfiguracoes configuracoes, ProtecaoDeBranches protecao,
-        PreferenciasDaJanelaServico preferencias, IServicoDeTema tema, ICatalogoDeTemas temas, InformacoesDoAmbiente ambiente, IGit git)
+        PreferenciasDaJanelaServico preferencias, InformacoesDoAmbiente ambiente, IGit git, IConfiguracaoDeProjetos projetos)
     {
-        (_configuracoes, _protecao, _preferencias, _temaServico, _ambiente) = (configuracoes, protecao, preferencias, tema, ambiente);
+        (_configuracoes, _protecao, _preferencias, _ambiente) = (configuracoes, protecao, preferencias, ambiente);
         _git = git;
-        Temas = temas.Todos.Select(t => new OpcaoDeLista(t.Id, t.Nome)).ToList();
+        GruposDeCheckout = projetos.Catalogo.Grupos.Select(g => new OpcaoDeLista(g.Id, g.Nome)).ToArray();
         Diffs = FerramentasDeDiff.Todas.Select(d => new OpcaoDeLista(d, FerramentasDeDiff.Nome(d))).ToList();
         Carregar();
         _ = CarregarAmbienteAsync();
     }
 
-    public IReadOnlyList<OpcaoDeLista> Temas { get; }
 
     public IReadOnlyList<OpcaoDeLista> Diffs { get; }
+
+    public IReadOnlyList<OpcaoDeLista> GruposDeCheckout { get; }
+
+    [ObservableProperty]
+    bool _alinharCheckout;
+
+    [ObservableProperty]
+    string _origensDoCheckout = "";
+
+    [ObservableProperty]
+    string _xmlDoCheckout = "";
+
+    [ObservableProperty]
+    string _propriedadeDoCheckout = "";
+
+    [ObservableProperty]
+    OpcaoDeLista? _destinoDoCheckout;
 
     public IReadOnlyList<OpcaoDeLista> ClientesSsh { get; } =
     [
@@ -144,20 +159,12 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     [ObservableProperty]
     bool _saidaRecolhida;
 
-    [ObservableProperty]
-    OpcaoDeLista? _tema;
-
     // ---- Estado da tela
     [ObservableProperty]
     string _mensagem = "";
 
     [ObservableProperty]
     bool _mensagemEhErro;
-
-    partial void OnTemaChanged(OpcaoDeLista? value)
-    {
-        if (value is not null && value.Id != _temaServico.Atual.Id) _temaServico.Trocar(value.Id);
-    }
 
     [RelayCommand]
     void RestaurarProtecao()
@@ -202,6 +209,15 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     ConfiguracoesGerais MontarGerais(int minutos) => _configuracoes.Atual with
     {
         Ssh = MontarSsh(),
+        RegraDeCheckout = new RegraDeCheckout
+        {
+            Ligada = AlinharCheckout,
+            Origens = Separar(OrigensDoCheckout, '\n', ',').Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+            ArquivoXml = XmlDoCheckout.Trim(),
+            Propriedade = PropriedadeDoCheckout.Trim(),
+            GrupoDestino = DestinoDoCheckout?.Id ?? "",
+        },
+        Caminhos = _configuracoes.Atual.Caminhos with { WinMerge = WinMerge.Trim(), TortoiseGit = TortoiseGit.Trim() },
         Git = new ConfigDeGit { FerramentaDeDiff = Diff?.Id ?? FerramentasDeDiff.Interno, FetchMinutos = minutos, FetchComTags = FetchComTags },
     };
 
@@ -221,6 +237,12 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     void Carregar()
     {
         var c = _configuracoes.Atual;
+        var regra = c.RegraDeCheckout;
+        AlinharCheckout = regra.Ligada;
+        OrigensDoCheckout = string.Join(Environment.NewLine, regra.Origens);
+        XmlDoCheckout = regra.ArquivoXml;
+        PropriedadeDoCheckout = regra.Propriedade;
+        DestinoDoCheckout = GruposDeCheckout.FirstOrDefault(g => g.Id == regra.GrupoDestino);
         Diff = Diffs.FirstOrDefault(d => d.Id == c.Git.FerramentaDeDiff) ?? Diffs[0];
         FetchAutomatico = _preferencias.Valor.FetchAutomatico;
         FetchMinutos = c.Git.FetchMinutos.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -235,7 +257,6 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         BranchesProtegidas = string.Join(Environment.NewLine, p.Branches);
         TiposDeCommit = string.Join(", ", p.Tipos);
         SaidaRecolhida = _preferencias.Valor.SaidaRecolhida;
-        Tema = Temas.FirstOrDefault(t => t.Id == _temaServico.Atual.Id);
     }
 
     async Task CarregarAmbienteAsync()

@@ -7,7 +7,7 @@ Cliente Git para Windows x64 com dashboard de repositórios, checkout em lote, f
 1. Baixe `GitStationApp-win-Setup.exe` na [primeira release](https://github.com/LirouVictor/gitstation-releases/releases) e instale.
 2. Nas próximas versões, clique em **Atualizar** no aviso do dashboard para baixar a release e reiniciar. Para consultar manualmente, use **Configurações → Atualizações → Verificar atualizações**.
 
-Em **Gerenciar projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. Use **Clonar** para baixar um repositório em uma pasta vazia ou **Inicializar** para criar um repositório Git em uma pasta local. O repositório aparece no dashboard após a operação.
+Em **Configurações → Projetos → Gerenciar projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. Use **Clonar** para baixar um repositório em uma pasta vazia ou **Inicializar** para criar um repositório Git em uma pasta local. O repositório aparece no dashboard após a operação.
 
 No menu de cada projeto no dashboard, **Ver histórico de commits** abre o histórico da branch atual com merges visíveis. Apague o escopo HEAD para mostrar todas as referências. Dê dois cliques em um arquivo para abrir seu diff ou selecione dois commits para compará-los. **Merge** mescla uma branch local na atual e **Reverter commit** cria um novo commit com as alterações inversas.
 
@@ -18,6 +18,12 @@ O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado,
 Na barra **Pull** ou no menu do projeto, **Pull com rebase** atualiza a branch pelo upstream e reaplica os commits locais. Guarde alterações locais antes de usar essa opção.
 
 Para remotos GitHub por HTTPS, configure o Git Credential Manager do Git for Windows. Para SSH, use **Configurações → SSH**. Selecione **OpenSSH** ou **Plink (PuTTY / Pageant)** para usar uma chave .ppk sem o TortoiseGit. Se a chave tiver senha, carregue-a no Pageant primeiro. Salve e use **Testar acesso SSH** com a URL do repositório. O token de publicação das releases é exclusivo do GitHub Actions.
+
+## Regras de checkout
+
+Em **Configurações → Regras de checkout**, habilite **Alinhar dependências após checkout** e selecione as origens e o grupo de destino. A regra lê a propriedade do XML registrado no commit de cada origem participante. Por exemplo, em um POM cujo elemento raiz é `project`, use `pom.xml` e `properties/framework.version`. O valor deve corresponder a uma tag disponível localmente nos destinos.
+
+Versões divergentes, tag ausente ou alterações locais em um destino impedem o alinhamento. A prévia confirma o checkout em detached HEAD antes de trocar os destinos.
 
 ## Desenvolvimento e releases
 

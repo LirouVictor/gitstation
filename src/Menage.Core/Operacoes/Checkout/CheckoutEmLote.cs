@@ -15,7 +15,7 @@ public sealed record ResultadoDeCheckout(bool Trocou, TipoDeRef? Tipo = null);
 
 /// <summary>Branch local, depois origin, depois tag; se não acha ou falha, faz fetch e tenta de novo uma vez.</summary>
 public sealed class CheckoutEmLote(
-    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, IGit git, ConsultasGit consultas, AutoStash autoStash)
+    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, IGit git, ConsultasGit consultas, AutoStash autoStash, AlinhamentoDeCheckout? alinhamento = null)
     : OperacaoEmLote<OpcoesDeCheckout, ResultadoDeCheckout>(projetos, dialogos, progresso)
 {
     public override string Id => "git.checkout";
@@ -38,6 +38,10 @@ public sealed class CheckoutEmLote(
         var restaurado = opcoes.AutoStash && voltar is not null ? await autoStash.RestaurarAsync(repo, voltar, cancelar) : new PassoDeAutoStash(null, null);
         return ComNotas(resultado, guardado, restaurado);
     }
+
+    protected override Task<ConclusaoDoLote<ResultadoDeCheckout>> ConcluirAsync(
+        OpcoesDeCheckout opcoes, IReadOnlyList<ItemDoLote<ResultadoDeCheckout>> itens, bool interrompido, CancellationToken cancelar) =>
+        alinhamento?.AplicarAsync(itens, interrompido, cancelar) ?? base.ConcluirAsync(opcoes, itens, interrompido, cancelar);
 
     async Task<ResultadoDoProjeto<ResultadoDeCheckout>> TrocarAsync(string repo, OpcoesDeCheckout opcoes, CancellationToken cancelar)
     {

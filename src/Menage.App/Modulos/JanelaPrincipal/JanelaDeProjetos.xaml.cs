@@ -140,8 +140,6 @@ public partial class JanelaDeProjetos : JanelaBase
         }
     }
 
-    void AoFechar(object sender, RoutedEventArgs e) => Close();
-
     protected override bool PodeFechar() => !_ocupada;
 
     async Task CadastrarAsync(IReadOnlyList<string> caminhos)

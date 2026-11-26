@@ -34,6 +34,28 @@ public sealed record ConfigDeSsh
     public string ChavePpk { get; init; } = "";
 }
 
+public sealed record RegraDeCheckout
+{
+    public bool Ligada { get; init; }
+    public IReadOnlyList<string> Origens { get; init; } = [];
+    public string ArquivoXml { get; init; } = "pom.xml";
+    public string Propriedade { get; init; } = "properties/version";
+    public string GrupoDestino { get; init; } = "";
+
+    public Erro? Validar()
+    {
+        if (!Ligada) return null;
+        if (Origens.Count == 0 || string.IsNullOrWhiteSpace(GrupoDestino))
+            return new Erro("Informe os projetos de origem e o grupo de destino da regra de checkout.");
+        if (string.IsNullOrWhiteSpace(ArquivoXml) || Path.IsPathRooted(ArquivoXml)
+            || ArquivoXml.Split('/', '\\').Any(p => p is ".." or "." or ""))
+            return new Erro("Informe o caminho do XML relativo à raiz do repositório.");
+        if (Propriedade.Split('/').Any(string.IsNullOrWhiteSpace))
+            return new Erro("Informe o caminho da propriedade no XML, separado por barras.");
+        return null;
+    }
+}
+
 public sealed record ConfigDeGit
 {
     public string FerramentaDeDiff { get; init; } = FerramentasDeDiff.Interno;
@@ -64,6 +86,8 @@ public sealed record ConfiguracoesGerais
 
     public ConfigDeSsh Ssh { get; init; } = new();
 
+    public RegraDeCheckout RegraDeCheckout { get; init; } = new();
+
 
     /// <summary>Nulo se pode gravar; senão, o motivo.</summary>
     public Erro? Validar()
@@ -80,7 +104,7 @@ public sealed record ConfiguracoesGerais
                 || !string.Equals(Path.GetExtension(Ssh.ChavePpk), ".ppk", StringComparison.OrdinalIgnoreCase) || !File.Exists(Ssh.ChavePpk)))
                 return new Erro("Chave .ppk não encontrada", "Escolha uma chave existente ou deixe o campo vazio para usar o Pageant.");
         }
-        return null;
+        return RegraDeCheckout.Validar();
     }
 }
 

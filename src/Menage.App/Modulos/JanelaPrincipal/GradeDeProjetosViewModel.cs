@@ -58,7 +58,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     public string DescricaoVazia => Busca.Trim().Length > 0
         ? "Limpe a busca para ver todos os projetos."
-        : "Use Gerenciar projetos (barra lateral) para adicionar repositórios.";
+        : "Use Configurações → Projetos para adicionar repositórios.";
 
     /// <summary>Verdadeiro se todos os visíveis estão marcados; nulo se só alguns; falso se nenhum.</summary>
     public bool? TodosMarcados

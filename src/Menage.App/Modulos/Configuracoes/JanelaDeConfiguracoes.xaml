@@ -3,7 +3,7 @@
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:Menage.App.Controles"
-              Title="Configurações" Width="1060" Height="760" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner">
+              Title="Configurações" Width="1060" Height="760" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner" FechaComEsc="True">
   <c:JanelaBase.Resources>
     <Style x:Key="Painel" TargetType="ScrollViewer">
       <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
@@ -37,7 +37,6 @@
         <StackPanel Style="{StaticResource Secao}">
           <TextBlock Text="Git" Style="{StaticResource Texto.Subtitulo}"/>
           <TextBlock Text="{Binding VersaoDoGit}" Style="{StaticResource Ajuda}"/>
-          <TextBlock Text="{Binding ModoSsh}" Style="{StaticResource Ajuda}" Margin="0,2,0,0"/>
           <TextBlock Text="Ferramenta de diff (botão direito no projeto > Ver diff)" Style="{StaticResource Rotulo}"/>
           <ComboBox ItemsSource="{Binding Diffs}" SelectedItem="{Binding Diff}" DisplayMemberPath="Nome" MinWidth="280" HorizontalAlignment="Left"/>
           <TextBlock Text="Fetch automático" Style="{StaticResource Rotulo}"/>
@@ -89,11 +88,17 @@
       <!-- 5: Comportamento -->
       <ScrollViewer x:Name="Painel5" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="Comportamento" Style="{StaticResource Texto.Subtitulo}"/>
-          <TextBlock Text="Tema (vale na hora; Ctrl+T alterna entre claro e escuro)" Style="{StaticResource Rotulo}"/>
-          <ComboBox ItemsSource="{Binding Temas}" SelectedItem="{Binding Tema}" DisplayMemberPath="Nome" MinWidth="280" HorizontalAlignment="Left"/>
+          <TextBlock Text="Aparência e interface" Style="{StaticResource Texto.Subtitulo}"/>
+          <Button Content="Personalizar tema, fontes e atalhos" Click="AoPersonalizar" HorizontalAlignment="Left" Margin="0,12,0,0"/>
           <CheckBox Content="Começar com a Saída da janela principal recolhida" IsChecked="{Binding SaidaRecolhida}" Margin="0,10,0,0"/>
 
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer x:Name="PainelProjetos" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="Projetos" Style="{StaticResource Texto.Subtitulo}"/>
+          <Button Content="Gerenciar projetos" Click="AoGerenciarProjetos" HorizontalAlignment="Left" Margin="0,12,0,0"/>
         </StackPanel>
       </ScrollViewer>
 
@@ -128,6 +133,26 @@
           <Button Content="Testar acesso SSH" Command="{Binding TestarRemotoSshCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
         </StackPanel>
       </ScrollViewer>
+      <ScrollViewer x:Name="PainelCheckout" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="Regras de checkout" Style="{StaticResource Texto.Subtitulo}"/>
+          <CheckBox Content="Alinhar dependências após checkout" IsChecked="{Binding AlinharCheckout}" Margin="0,12,0,0"/>
+          <StackPanel IsEnabled="{Binding AlinharCheckout}">
+            <TextBlock Text="Projetos de origem (um nome por linha)" Style="{StaticResource Rotulo}"/>
+            <TextBox Text="{Binding OrigensDoCheckout, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinLines="4" MaxLines="7"
+                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Projetos de origem"/>
+            <TextBlock Text="Arquivo XML relativo à raiz do projeto" Style="{StaticResource Rotulo}"/>
+            <TextBox Text="{Binding XmlDoCheckout, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho do XML"/>
+            <TextBlock Text="Caminho da propriedade abaixo do elemento raiz" Style="{StaticResource Rotulo}"/>
+            <TextBox Text="{Binding PropriedadeDoCheckout, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da propriedade XML"/>
+            <TextBlock Text="Grupo de destino" Style="{StaticResource Rotulo}"/>
+            <ComboBox ItemsSource="{Binding GruposDeCheckout}" SelectedItem="{Binding DestinoDoCheckout}" DisplayMemberPath="Nome"
+                      AutomationProperties.Name="Grupo de destino" HorizontalAlignment="Left" MinWidth="260"/>
+            <TextBlock Text="A versão vira o nome da tag. O checkout do grupo pede confirmação e deixa os projetos em detached HEAD."
+                       Style="{StaticResource Ajuda}"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
     </Grid>
 
     <Grid Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,0">
@@ -136,7 +161,7 @@
       <StackPanel Grid.Column="1" Orientation="Horizontal">
         <Button Content="Descartar alterações" Command="{Binding DescartarCommand}" Margin="0,0,8,0"/>
         <Button Content="Salvar" Command="{Binding SalvarCommand}" MinWidth="100" Margin="0,0,8,0" IsDefault="True"/>
-        <Button Content="Fechar" IsCancel="True" MinWidth="90"/>
+        <Button Content="Fechar" Command="{Binding FecharCommand, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" MinWidth="90"/>
       </StackPanel>
     </Grid>
   </Grid>

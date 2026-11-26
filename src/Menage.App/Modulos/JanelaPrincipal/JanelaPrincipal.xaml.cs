@@ -28,7 +28,6 @@ public partial class JanelaPrincipal : JanelaBase
     readonly JanelaPrincipalViewModel _modelo;
     readonly PedidosDaJanela _pedidos;
     readonly IServicoDeJanelas _janelas;
-    readonly Tema.IServicoDeTema _tema;
     readonly Menage.Core.CherryPick.ServicoDaFila _fila;
     readonly AcoesDoProjeto _doProjeto;
     readonly PreferenciasDaJanelaServico _preferencias;
@@ -39,7 +38,7 @@ public partial class JanelaPrincipal : JanelaBase
         DialogosComResumoNaSaida dialogos, IServicoDeJanelas janelas, Menage.Core.CherryPick.ServicoDaFila fila,
         AcoesDoProjeto doProjeto, PreferenciasDaJanelaServico preferencias) : base(contexto)
     {
-        (_modelo, _pedidos, _janelas, _tema, _fila, _doProjeto, _preferencias) = (modelo, pedidos, janelas, contexto.Tema, fila, doProjeto, preferencias);
+        (_modelo, _pedidos, _janelas, _fila, _doProjeto, _preferencias) = (modelo, pedidos, janelas, fila, doProjeto, preferencias);
         InitializeComponent();
         DataContext = modelo;
         Animador = new AnimadorBarraLateral(Hospedeiro, BarraLateralVisual, Centro, ColunaLateral, LarguraDoTrilho, LarguraDaBarra);
@@ -206,22 +205,8 @@ public partial class JanelaPrincipal : JanelaBase
             _modelo.BarraLateral.AlternarGrupo(grupo, Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
     }
 
-    void AoClicarConfiguracoes(object sender, MouseButtonEventArgs e)
-    {
-        var menu = new System.Windows.Controls.ContextMenu { PlacementTarget = CartaoConfiguracoes, Placement = PlacementMode.Top };
-        menu.Items.Add(Entrada("Configurações...", "Settings", () => _janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id)));
-        menu.Items.Add(Entrada("Gerenciar projetos...", "FolderAdd", () => _janelas.Abrir(JanelaDeProjetos.Id)));
-        menu.Items.Add(Entrada("Personalização (tema, fonte, atalhos)...", "Color", () => _janelas.Abrir("personalizacao.abrir")));
-        menu.Items.Add(Entrada("Alternar tema claro/escuro (Ctrl+T)", "WeatherMoon", () => _tema.AlternarPar()));
-        menu.IsOpen = true;
-    }
-
-    static Wpf.Ui.Controls.MenuItem Entrada(string texto, string icone, Action acao) => new()
-    {
-        Header = texto,
-        Icon = new SymbolIcon(FabricaDeComandos.Icone(icone)),
-        Command = new RelayCommand(acao),
-    };
+    void AoClicarConfiguracoes(object sender, MouseButtonEventArgs e) =>
+        _janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id);
 
     // ---- centro ----
 

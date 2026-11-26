@@ -11,6 +11,14 @@
                 <ResourceDictionary Source="EstilosDiff.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolVisivel"/>
+            <DrawingBrush x:Key="FundoDeTransparencia" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,20,20">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#909090" Geometry="M0,0 H20 V20 H0 Z"/>
+                        <GeometryDrawing Brush="#BCBCBC" Geometry="M0,0 H10 V10 H0 Z M10,10 H20 V20 H10 Z"/>
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid>
@@ -107,15 +115,15 @@
                     <TextBlock Text="{Binding Text, ElementName=RotuloEsq}" FontWeight="SemiBold" Margin="4,0,0,8"/>
                     <TextBlock Grid.Column="2" Text="{Binding Text, ElementName=RotuloDir}" FontWeight="SemiBold" Margin="4,0,0,8"/>
                     <Border Grid.Row="1" Style="{StaticResource CartaoDiff}" Padding="8">
-                        <Grid>
+                        <Grid Background="{StaticResource FundoDeTransparencia}">
                             <Image x:Name="ImagemEsq" Stretch="Uniform" StretchDirection="DownOnly"/>
-                            <TextBlock x:Name="SemImagemEsq" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SemImagemEsq" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Background="{DynamicResource ApplicationBackgroundBrush}"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CartaoDiff}" Padding="8">
-                        <Grid>
+                        <Grid Background="{StaticResource FundoDeTransparencia}">
                             <Image x:Name="ImagemDir" Stretch="Uniform" StretchDirection="DownOnly"/>
-                            <TextBlock x:Name="SemImagemDir" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SemImagemDir" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Background="{DynamicResource ApplicationBackgroundBrush}"/>
                         </Grid>
                     </Border>
                 </Grid>

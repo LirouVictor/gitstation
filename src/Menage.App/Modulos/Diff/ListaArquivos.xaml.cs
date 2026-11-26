@@ -52,7 +52,16 @@ public partial class ListaArquivos : UserControl
 
     void AoAbrirMenu(object sender, ContextMenuEventArgs e)
     {
-        if (!PermiteDescartar) e.Handled = true;
+        if (!PermiteDescartar || e.OriginalSource is not DependencyObject origem) return;
+        var linha = ItemsControl.ContainerFromElement(Lista, origem) as ListBoxItem;
+        if (linha is null && e.CursorLeft < 0)
+            linha = Lista.ItemContainerGenerator.ContainerFromItem(Lista.SelectedItem) as ListBoxItem;
+        if (linha?.DataContext is not ItemArquivo item) return;
+
+        e.Handled = true;
+        var menu = new ContextMenu { PlacementTarget = linha, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+        menu.Items.Add(CriarAcaoLocal(item, arquivo => PediuDescartar?.Invoke(arquivo)));
+        menu.IsOpen = true;
     }
 
     /// <summary>Mostra os arquivos e mantém o escolhido, se ele ainda estiver na lista.</summary>
@@ -103,10 +112,11 @@ public partial class ListaArquivos : UserControl
         if (Selecionado is { } a) Escolheu?.Invoke(a);
     }
 
-    void AoDescartar(object sender, RoutedEventArgs e)
+    internal static System.Windows.Controls.MenuItem CriarAcaoLocal(ItemArquivo item, Action<ArquivoAlterado> executar)
     {
-        if (sender is System.Windows.Controls.MenuItem { Parent: ContextMenu { PlacementTarget: ListBoxItem { DataContext: ItemArquivo item } } })
-            PediuDescartar?.Invoke(item.Arquivo);
+        var acao = new System.Windows.Controls.MenuItem { Header = item.AcaoLocal };
+        acao.Click += (_, _) => executar(item.Arquivo);
+        return acao;
     }
 
     void AoAtualizar(object sender, RoutedEventArgs e) => PediuAtualizar?.Invoke();

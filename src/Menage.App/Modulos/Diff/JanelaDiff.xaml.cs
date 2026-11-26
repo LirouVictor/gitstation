@@ -16,13 +16,14 @@ public partial class JanelaDiff : FluentWindow
     readonly string _repo;
     readonly string? _arquivoInicial;
     readonly RevisoesDoDiff? _revisoes;
-    readonly DialogosDiff _dialogos = new();
+    readonly DialogosDiff _dialogos;
     bool _descartando;
 
     public JanelaDiff(ServicoDiff servico, string repo, string? arquivoInicial = null, RevisoesDoDiff? revisoes = null)
     {
         (_servico, _repo, _arquivoInicial) = (servico, repo, arquivoInicial?.Replace('\\', '/'));
         _revisoes = revisoes;
+        _dialogos = new DialogosDiff(this);
         InitializeComponent();
         Title = Barra.Title = $"Alterações - {Path.GetFileName(repo.TrimEnd('\\', '/'))}   •   HEAD  ↔  pasta (o que ainda não foi commitado)";
         Animador = new AnimadorLista(HospedeiroLista, Lista, Conteudo, ColunaLista, LarguraRecolhida, LarguraAberta);

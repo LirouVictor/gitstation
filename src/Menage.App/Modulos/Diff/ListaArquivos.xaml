@@ -33,13 +33,6 @@
                      VirtualizingPanel.VirtualizationMode="Recycling" SelectionChanged="AoSelecionar" ContextMenuOpening="AoAbrirMenu">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
-                        <Setter Property="ContextMenu">
-                            <Setter.Value>
-                                <ContextMenu>
-                                    <MenuItem Header="{Binding PlacementTarget.DataContext.AcaoLocal, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Click="AoDescartar"/>
-                                </ContextMenu>
-                            </Setter.Value>
-                        </Setter>
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">

@@ -14,12 +14,13 @@ public interface IPerguntaDeLado
 }
 
 /// <summary>Diálogos do módulo com o MessageBox do WPF UI, até a janela principal registrar a implementação geral.</summary>
-public sealed class DialogosDiff : IServicoDeDialogos, IPerguntaDeLado
+public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoDeDialogos, IPerguntaDeLado
 {
     public async Task<bool> ConfirmarAsync(Previa previa)
     {
         var caixa = new MessageBox
         {
+            Owner = dona,
             Title = previa.Titulo,
             Content = previa.Mensagem,
             PrimaryButtonText = "Sim",
@@ -29,7 +30,7 @@ public sealed class DialogosDiff : IServicoDeDialogos, IPerguntaDeLado
     }
 
     public Task InformarAsync(string titulo, string mensagem) =>
-        new MessageBox { Title = titulo, Content = mensagem, CloseButtonText = "OK" }.ShowDialogAsync();
+        new MessageBox { Owner = dona, Title = titulo, Content = mensagem, CloseButtonText = "OK" }.ShowDialogAsync();
 
     public Task MostrarErroAsync(Erro erro) => InformarAsync(erro.Causa, erro.ToString());
 
@@ -39,6 +40,7 @@ public sealed class DialogosDiff : IServicoDeDialogos, IPerguntaDeLado
     {
         var caixa = new MessageBox
         {
+            Owner = dona,
             Title = titulo,
             Content = mensagem,
             PrimaryButtonText = primeira.Texto,

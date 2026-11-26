@@ -33,6 +33,7 @@ public partial class JanelaDePerfis : JanelaBase
     public JanelaDePerfis(ContextoDeJanela contexto, PerfisViewModel vm) : base(contexto)
     {
         _vm = vm;
+        FechaComEsc = true;
         DataContext = vm;
         InitializeComponent();
         var visao = CollectionViewSource.GetDefaultView(vm.Opcoes);

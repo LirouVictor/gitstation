@@ -43,6 +43,7 @@ public class JanelaBase : FluentWindow
     public JanelaBase(ContextoDeJanela contexto)
     {
         _contexto = contexto;
+        FecharCommand = new RelayCommand(Close);
         HospedeDeTransicao.SetServico(this, contexto.Transicao);
         SetResourceReference(StyleProperty, "Janela.Base");
         Loaded += (_, _) => { LigarIconeDoApp(); _ = AnimarEntradaAsync(); };
@@ -79,6 +80,8 @@ public class JanelaBase : FluentWindow
 
     /// <summary>Janelas de diálogo: Esc fecha a própria janela quando não há paleta nem diálogo abertos.</summary>
     public bool FechaComEsc { get; set; }
+
+    public ICommand FecharCommand { get; }
 
     public PaletaDeComandos? Paleta { get; private set; }
 

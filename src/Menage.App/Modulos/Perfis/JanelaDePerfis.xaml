@@ -106,7 +106,7 @@
         <Button Content="Restaurar padrão" Command="{Binding RestaurarCommand}" IsEnabled="{Binding PodeRestaurar}" Margin="0,0,8,0"
                 ToolTip="Volta a lista de Desenvolvedor ou Tester para a original do Menage"/>
         <Button Content="Salvar" Command="{Binding SalvarCommand}" IsEnabled="{Binding Alterado}" MinWidth="100" Margin="0,0,8,0"/>
-        <Button Content="Fechar" IsCancel="True" MinWidth="90"/>
+        <Button Content="Fechar" Command="{Binding FecharCommand, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" MinWidth="90"/>
       </StackPanel>
     </Grid>
   </Grid>

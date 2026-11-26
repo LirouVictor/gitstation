@@ -74,6 +74,7 @@ public static class ComposicaoDoApp
         servicos.TryAddSingleton<IConfiguracaoDeProjetos>(_ => new ConfiguracaoDeProjetos(pasta, () => new CatalogoDeProjetos()));
         servicos.AddSingleton<IAmbienteSsh, AmbienteSshConfigurado>();
         servicos.AddMenageCore(pasta);
+        servicos.AddSingleton<Menage.Core.Operacoes.Checkout.AlinhamentoDeCheckout>();
         AdicionarAparencia(servicos, pasta);
         AdicionarTelas(servicos);
         AdicionarJanelaPrincipal(servicos, pasta, modo);

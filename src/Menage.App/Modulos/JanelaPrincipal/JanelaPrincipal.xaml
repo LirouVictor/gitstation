@@ -178,7 +178,7 @@
           <Border Style="{StaticResource CartaoLateral}">
             <StackPanel Orientation="Horizontal">
               <ic:IconeOuPadrao Uso="App" Width="30" Height="30"><Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Tema.Destaque}">
-                <TextBlock Text="M" FontWeight="Bold" FontSize="17" Foreground="{DynamicResource Tema.TextoSobreCor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Text="G" FontWeight="Bold" FontSize="17" Foreground="{DynamicResource Tema.TextoSobreCor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border></ic:IconeOuPadrao>
               <StackPanel Margin="10,0,0,0" VerticalAlignment="Center" Style="{StaticResource Esmaece}">
                 <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Texto.Subtitulo}"/>
@@ -218,7 +218,7 @@
               <Grid Margin="2,2">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <ui:SymbolIcon Symbol="ArrowSync24" FontSize="18" Foreground="{DynamicResource Tema.Azul}" HorizontalAlignment="Left"/>
-                <TextBlock Grid.Column="1" Text="Fetch automático" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" Style="{StaticResource Esmaece}" ToolTip="Fetch silencioso de todos os projetos a cada 5 minutos"/>
+                <TextBlock Grid.Column="1" Text="Fetch automático" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" Style="{StaticResource Esmaece}" ToolTip="Fetch dos projetos no intervalo configurado"/>
                 <ui:ToggleSwitch Grid.Column="2" IsChecked="{Binding FetchAutomatico, Mode=TwoWay}" Style="{StaticResource Esmaece.Interruptor}"/>
               </Grid>
             </StackPanel>
@@ -237,7 +237,7 @@
       <Border x:Name="Trilho" Canvas.Left="0" Canvas.Top="0" Width="56" Height="{Binding ActualHeight, ElementName=Hospedeiro}" Background="{DynamicResource Tema.Fundo}" Style="{StaticResource TrilhoLateral}">
         <StackPanel Margin="0,10,0,8" HorizontalAlignment="Center">
           <ic:IconeOuPadrao Uso="App" Width="36" Height="36" Cursor="Hand" MouseLeftButtonUp="AoClicarLogo" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Expandir a barra lateral" ToolTip="GitStation (Ctrl+B expande a barra)"><Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource Tema.Destaque}">
-            <TextBlock Text="M" FontWeight="Bold" FontSize="19" Foreground="{DynamicResource Tema.TextoSobreCor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <TextBlock Text="G" FontWeight="Bold" FontSize="19" Foreground="{DynamicResource Tema.TextoSobreCor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border></ic:IconeOuPadrao>
           <Rectangle Height="1" Fill="{DynamicResource Tema.Borda}" Margin="6,12"/>
           <ItemsControl ItemsSource="{Binding BarraLateral.Grupos}">
@@ -250,7 +250,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <Rectangle Height="1" Fill="{DynamicResource Tema.Borda}" Margin="6,12"/>
-          <Border Style="{StaticResource ItemDoTrilho}" Tag="{Binding FetchAutomatico}" ToolTip="Fetch automático (a cada 5 minutos)" MouseLeftButtonUp="AoClicarFetch" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Fetch automático">
+          <Border Style="{StaticResource ItemDoTrilho}" Tag="{Binding FetchAutomatico}" ToolTip="Fetch automático" MouseLeftButtonUp="AoClicarFetch" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Fetch automático">
 
             <ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Foreground="{DynamicResource Tema.Azul}"/>
           </Border>
@@ -299,7 +299,7 @@
       <Grid Grid.Row="3" Margin="16,0,16,8">
         <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <c:CampoDeBusca x:Name="CampoDeBusca" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" PlaceholderText="Buscar projeto  Ctrl+F" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
-        <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}" ToolTip="Ler a situação de novo (F5)"/>
+        <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar status" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}" ToolTip="Ler a situação de novo (F5)"/>
         <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Texto.Legenda}">
           <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}"/> marcados<Run Text="{Binding Grade.TextoForaDaBusca, Mode=OneWay}"/>
         </TextBlock>

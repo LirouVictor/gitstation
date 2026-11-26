@@ -25,7 +25,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase
         _janelas = janelas;
         DataContext = vm;
         InitializeComponent();
-        _paineis = [Painel1, Painel2, Painel4, Painel5, PainelAtualizacoes, PainelSsh];
+        _paineis = [Painel1, Painel2, Painel4, Painel5, PainelProjetos, PainelAtualizacoes, PainelSsh, PainelCheckout];
         foreach (var painel in _paineis) painel.RenderTransform = new TranslateTransform();
         Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes;
         Navegacao.SelectedIndex = 0;
@@ -47,6 +47,11 @@ public partial class JanelaDeConfiguracoes : JanelaBase
         ((TranslateTransform)painel.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
             new DoubleAnimation(10, 0, Animacao.Media) { EasingFunction = Animacao.Entrada });
     }
+
+    void AoGerenciarProjetos(object sender, RoutedEventArgs e) =>
+        _janelas.Abrir(Menage.App.Modulos.JanelaPrincipal.JanelaDeProjetos.Id);
+
+    void AoPersonalizar(object sender, RoutedEventArgs e) => _janelas.Abrir("personalizacao.abrir");
 
     void AoVerificarAtualizacoes(object sender, RoutedEventArgs e) =>
         _janelas.Abrir(JanelaSobre.Id, new PedidoDeAtualizacao());

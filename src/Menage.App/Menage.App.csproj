@@ -35,4 +35,7 @@
     <Content Include="..\..\distribuicao.json" Link="distribuicao.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Menage.App.Tests"/>
+  </ItemGroup>
 </Project>

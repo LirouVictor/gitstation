@@ -72,26 +72,37 @@ public partial class JanelaPrincipal
     {
         var projeto = item.Projeto;
         var menu = new System.Windows.Controls.ContextMenu();
-        foreach (var (id, nome) in AcoesDoProjeto.SoNeste)
-            menu.Items.Add(Entrada($"{nome} só neste projeto", "ArrowRight", () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id)));
-        menu.Items.Add(Entrada("Marcar só este projeto", "CheckboxChecked", () => _doProjeto.MarcarSo(projeto), _doProjeto.MotivoParaMarcar));
-        menu.Items.Add(new Separator());
+        void AdicionarComando(string id, string nome, string icone) =>
+            menu.Items.Add(Entrada(nome, icone, () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id)));
+
         menu.Items.Add(Entrada($"Ver diff das alterações ({_doProjeto.NomeDaFerramentaDeDiff})", "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
-        menu.Items.Add(Entrada("Abrir pasta no Explorer", "FolderOpen", () => _ = _doProjeto.AbrirPastaAsync(projeto)));
-        menu.Items.Add(Entrada("Copiar caminho", "Copy", () => _doProjeto.CopiarCaminho(projeto)));
-        menu.Items.Add(Entrada("Abrir terminal nesta pasta", "WindowConsole", () => _ = _doProjeto.AbrirTerminalAsync(projeto)));
-        menu.Items.Add(Entrada("Definir o origin desta branch...", "Link", () => _ = _doProjeto.DefinirOriginAsync(projeto), _doProjeto.MotivoDoComando("ferramentas.definir-origin")));
-        menu.Items.Add(Entrada("Reset para um commit...", "ArrowUndo", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
         menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _ = _doProjeto.AbrirHistoricoAsync(projeto), _doProjeto.MotivoDoComando("git.cherry-pick")));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Entrada("Copiar nome da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Branches)));
-        menu.Items.Add(Entrada("Copiar hash do commit atual", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Hashes)));
-        menu.Items.Add(Entrada("Copiar link para abrir o PR da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.LinksDePr)));
-        menu.Items.Add(Entrada("Copiar URL do repositório", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.UrlsDosRepositorios)));
+        foreach (var (id, nome) in AcoesDoProjeto.SoNeste)
+            AdicionarComando(id, nome, "ArrowRight");
+
+        menu.Items.Add(new Separator());
+        AdicionarComando("git.revert", "Reverter commit...", "ArrowUndo");
+        menu.Items.Add(Entrada("Reset para um commit...", "ArrowUndo", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
+        AdicionarComando("ferramentas.git-doctor", "Descartar alterações locais...", "Wrench");
+
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Entrada("Marcar só este projeto", "CheckboxChecked", () => _doProjeto.MarcarSo(projeto), _doProjeto.MotivoParaMarcar));
+        menu.Items.Add(Entrada("Abrir pasta", "FolderOpen", () => _ = _doProjeto.AbrirPastaAsync(projeto)));
+        menu.Items.Add(Entrada("Abrir terminal", "WindowConsole", () => _ = _doProjeto.AbrirTerminalAsync(projeto)));
+        menu.Items.Add(Entrada("Definir o origin desta branch...", "Link", () => _ = _doProjeto.DefinirOriginAsync(projeto), _doProjeto.MotivoDoComando("ferramentas.definir-origin")));
+
+        var copiar = new Wpf.Ui.Controls.MenuItem { Header = "Copiar", Icon = new SymbolIcon(FabricaDeComandos.Icone("Copy")) };
+        copiar.Items.Add(Entrada("Caminho", "Copy", () => _doProjeto.CopiarCaminho(projeto)));
+        copiar.Items.Add(Entrada("Nome da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Branches)));
+        copiar.Items.Add(Entrada("Hash do commit atual", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Hashes)));
+        copiar.Items.Add(Entrada("Link para abrir o PR da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.LinksDePr)));
+        copiar.Items.Add(Entrada("URL do repositório", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.UrlsDosRepositorios)));
+        menu.Items.Add(copiar);
         return menu;
     }
 
-    static Wpf.Ui.Controls.MenuItem Entrada(string texto, string icone, Action acao, string? motivoSeApagado)
+    static Wpf.Ui.Controls.MenuItem Entrada(string texto, string icone, Action acao, string? motivoSeApagado = null)
     {
         var entrada = new Wpf.Ui.Controls.MenuItem
         {
