@@ -1,7 +1,9 @@
+using Menage.Core.Saida;
+
 namespace Menage.Core.Repos;
 
 /// <summary>Roda o git.exe com o ambiente que impede qualquer pergunta interativa.</summary>
-public sealed class GitExecutor(IProcessoRunner runner, IAmbienteSsh ssh, string executavel = "git") : IGit
+public sealed class GitExecutor(IProcessoRunner runner, IAmbienteSsh ssh, string executavel = "git", SaidaDeOperacoes? console = null) : IGit
 {
     static readonly TimeSpan _timeoutPadrao = TimeSpan.FromMinutes(5);
 
@@ -22,7 +24,11 @@ public sealed class GitExecutor(IProcessoRunner runner, IAmbienteSsh ssh, string
 
         var comando = new ComandoProcesso(
             executavel, ["-c", "color.ui=false", "-c", "core.quotepath=false", .. args.Argumentos], args.Repositorio, ambiente, args.Timeout ?? _timeoutPadrao, args.Entrada);
-        return await runner.ExecutarAsync(comando, cancelar);
+        var detalhes = console is { RegistrarComandoGit: true } ? console : null;
+        detalhes?.Escrever($"[{DetalhesDoGit.Contexto(args)}] > {DetalhesDoGit.Comando(args)}", TipoDeLinha.Comando);
+        var resultado = await runner.ExecutarAsync(comando, cancelar);
+        if (detalhes is not null) DetalhesDoGit.RegistrarResultado(detalhes, args, resultado);
+        return resultado;
     }
 
     public async Task<Resultado<SaidaProcesso>> ExecutarAsync(GitArgs args, CancellationToken cancelar = default)

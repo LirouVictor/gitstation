@@ -34,6 +34,9 @@ public static class ComposicaoDeConfiguracoes
         servicos.AddConfiguracoes();
         servicos.AddModulo<ConfiguracoesModulo>();
         servicos.AddTransient<ConfiguracoesViewModel>();
+        servicos.AddTransient<PainelDeGrupos>();
+        servicos.AddSingleton<TransferenciaDeConfiguracoes>();
+        servicos.AddTransient<PainelTransferencia>();
         servicos.AddJanela<JanelaDeConfiguracoes>(JanelaDeConfiguracoes.Id);
         return servicos;
     }

@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Menage.App.Modulos.Diff.Rolagem;
 using Menage.App.Modulos.Diff.Texto;
+using Menage.App.Modulos.JanelaPrincipal;
 using Menage.Core;
 using Menage.Core.Diff;
 
@@ -26,6 +27,8 @@ public partial class PainelDiff : UserControl
     ModeloDiff? _modelo;
     VistaDiff? _vista;
     int _atual = -1;
+    string? _caminhoDoArquivo;
+    PreferenciasDaJanelaServico? _preferenciasDeSintaxe;
 
     public PainelDiff()
     {
@@ -33,6 +36,10 @@ public partial class PainelDiff : UserControl
         InitializeComponent();
         Esquerdo = new PainelTexto(EditorEsq, _cores);
         Direito = new PainelTexto(EditorDir, _cores);
+        Linguagem.ItemsSource = SintaxeDoDiff.Linguagens;
+        Linguagem.SelectedIndex = 0;
+        TemaDaSintaxe.SelectedIndex = 0;
+        Loaded += (_, _) => AtualizarSintaxe();
         Rolagem = new ControladorRolagem([Esquerdo, Direito], [BarraVEsq, BarraVDir], [BarraHEsq, BarraHDir]);
         Rolagem.Moveu += AoMover;
         Rolagem.LigarRoda(Faixas);
@@ -69,6 +76,13 @@ public partial class PainelDiff : UserControl
     public string TextoDaFicha => TextoFicha.Text;
 
     public void Configurar(ServicoDiff servico, string repo) => (_servico, _repo) = (servico, repo);
+
+    internal void LigarPreferenciasDeSintaxe(PreferenciasDaJanelaServico? preferencias)
+    {
+        _preferenciasDeSintaxe = preferencias;
+        if (preferencias is not null && Enum.TryParse<TemaDeSintaxe>(preferencias.Valor.PaletaDaSintaxe, out var tema) && Enum.IsDefined(tema))
+            TemaDaSintaxe.SelectedIndex = (int)tema;
+    }
 
     public void ConfigurarEscopoLocal(EscopoDoDiff escopo)
     {
@@ -117,6 +131,9 @@ public partial class PainelDiff : UserControl
         Vazio.Visibility = texto is null ? Visibility.Collapsed : Visibility.Visible;
         Grade.Visibility = texto is null ? Visibility.Visible : Visibility.Hidden;
         if (texto is null) return;
+        _caminhoDoArquivo = null;
+        Esquerdo.ConfigurarSintaxe(null, TemaDeSintaxe.Automatico);
+        Direito.ConfigurarSintaxe(null, TemaDeSintaxe.Automatico);
         Aviso.Visibility = Visibility.Collapsed;
         Ficha.Visibility = Visibility.Collapsed;
         Info.Text = "";
@@ -191,6 +208,8 @@ public partial class PainelDiff : UserControl
         SemDiff(null);
         Esquerdo.Fonte = modelo.Esq;
         Direito.Fonte = modelo.Dir;
+        _caminhoDoArquivo = arquivo.Caminho;
+        AtualizarSintaxe();
         var aviso = NotasDiff.Aviso(modelo);
         Aviso.Text = aviso;
         Aviso.Visibility = aviso.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -201,6 +220,26 @@ public partial class PainelDiff : UserControl
             Desenhar(manterPosicao: false);
             Navegar(1);
         });
+    }
+
+    void AoMudarSintaxe(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender == TemaDaSintaxe && TemaDaSintaxe.SelectedIndex >= 0 && _preferenciasDeSintaxe is { } preferencias)
+        {
+            var paleta = ((TemaDeSintaxe)TemaDaSintaxe.SelectedIndex).ToString();
+            if (preferencias.Valor.PaletaDaSintaxe != paleta) preferencias.Alterar(p => p with { PaletaDaSintaxe = paleta });
+        }
+        AtualizarSintaxe();
+    }
+
+    void AtualizarSintaxe()
+    {
+        if (_caminhoDoArquivo is null || Linguagem.SelectedItem is not string linguagem || TemaDaSintaxe.SelectedIndex < 0) return;
+        var definicao = SintaxeDoDiff.Resolver(_caminhoDoArquivo, linguagem);
+        var tema = (TemaDeSintaxe)TemaDaSintaxe.SelectedIndex;
+        LinguagemDetectada.Text = linguagem == "Automática" ? definicao?.Name ?? "Texto simples" : "";
+        Esquerdo.ConfigurarSintaxe(definicao, tema);
+        Direito.ConfigurarSintaxe(definicao, tema);
     }
 
     static void PreencherImagem(Image imagem, TextBlock mensagem, byte[]? bytes)

@@ -1,0 +1,254 @@
+using System.IO;
+using System.Text.Json;
+using Menage.App.Modulos.JanelaPrincipal;
+using Menage.App.Tema;
+using Menage.Core;
+using Menage.Core.Armazenamento;
+using Menage.Core.Configuracoes;
+using Menage.Core.Perfis;
+using Menage.Core.Personalizacao;
+using Menage.Core.Projetos;
+using Menage.Core.Protecao;
+
+namespace Menage.App.Modulos.Configuracoes;
+
+public sealed record PacoteDeConfiguracoes(string Formato, int Versao, Dictionary<string, JsonElement> Configuracoes);
+
+public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
+{
+    public const string Projetos = "Projetos e grupos";
+    public const string Git = "Git e regras de checkout";
+    public const string Protecao = "Proteção e convenção de commits";
+    public const string Aparencia = "Aparência, atalhos e temas";
+    public const string Janela = "Painéis e barra de ações";
+    public const string Perfis = "Perfis";
+    const string Formato = "gitstation-configuracoes";
+    const int Versao = 1;
+    const int LimiteDeBytes = 5 * 1024 * 1024;
+    static readonly JsonSerializerOptions _json = new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
+    };
+
+    sealed record Arquivo(string Nome, string Secao, Func<JsonElement, JsonElement?, JsonElement> Normalizar);
+
+    sealed record Alteracao(string Destino, JsonElement Dados, byte[]? Anterior);
+
+    static readonly Arquivo[] _arquivos =
+    [
+        Definir<CatalogoDeProjetos>("projetos", Projetos, (valor, _) =>
+        {
+            if (valor.Validar() is { } erro) throw new JsonException(erro.ToString());
+            return valor;
+        }),
+        Definir<ConfiguracoesGerais>("configuracoes", Git, (valor, local) =>
+        {
+            if (!Enum.IsDefined(valor.Ssh.Cliente)) throw new JsonException("Cliente SSH desconhecido.");
+            var portavel = valor with
+            {
+                Caminhos = new(),
+                Ssh = new() { Cliente = valor.Ssh.Cliente },
+            };
+            if (portavel.Validar() is { } erro) throw new JsonException(erro.ToString());
+            return portavel with
+            {
+                Caminhos = local?.Caminhos ?? new(),
+                Ssh = portavel.Ssh with { ExecutavelPlink = local?.Ssh.ExecutavelPlink ?? "", ChavePpk = local?.Ssh.ChavePpk ?? "" },
+            };
+        }),
+        Definir<ConfigDeProtecao>("protecao", Protecao, (valor, _) =>
+        {
+            if (valor.Branches is null || valor.Tipos is null) throw new JsonException("Proteção inválida.");
+            return valor;
+        }),
+        Definir<PreferenciasDeAparencia>("aparencia", Aparencia, (valor, local) =>
+        {
+            if (valor.Atalhos is null) throw new JsonException("Atalhos inválidos.");
+            return valor with { Icones = local?.Icones ?? new() };
+        }),
+        Definir<PreferenciasDeTema>("tema", Aparencia),
+        Definir<ArquivoDeTemasPrivados>("temas-privados", Aparencia, (valor, _) =>
+        {
+            if (valor.Temas is null || valor.Temas.Any(t => t?.Montar() is null)) throw new JsonException("Tema privado inválido.");
+            return valor with { Temas = [.. valor.Temas.Select(t => t with { Emblema = null })] };
+        }),
+        Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela),
+        Definir<ConfigDePerfis>("perfis", Perfis, (valor, _) =>
+        {
+            if (valor.Perfis is null || valor.Perfis.Any(p => p is null)) throw new JsonException("Perfis inválidos.");
+            return valor;
+        }),
+    ];
+
+    public static IReadOnlyList<string> Secoes { get; } = [Projetos, Git, Protecao, Aparencia, Janela, Perfis];
+    string Pendente => Path.Combine(pasta.Caminho, "importacao-pendente.json");
+    public bool TemPendente => File.Exists(Pendente);
+
+    public Resultado<Nada> CancelarPendente() => Proteger(() =>
+    {
+        File.Delete(Pendente);
+        return new Nada();
+    });
+
+    public Resultado<Nada> Exportar(string destino, IReadOnlyList<string> secoes) => Proteger(() =>
+    {
+        var pastaInterna = Path.TrimEndingDirectorySeparator(Path.GetFullPath(pasta.Caminho)) + Path.DirectorySeparatorChar;
+        if (Path.GetFullPath(destino).StartsWith(pastaInterna, StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Escolha um destino fora da pasta interna do GitStation.");
+        var pacote = Novo();
+        foreach (var item in _arquivos.Where(a => secoes.Contains(a.Secao) && File.Exists(Caminho(a))))
+            pacote.Configuracoes.Add(item.Nome, item.Normalizar(LerDados(File.ReadAllBytes(Caminho(item))), null));
+        if (pacote.Configuracoes.Count == 0) throw new JsonException("Nenhuma configuração salva nas seções selecionadas.");
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(pacote, _json);
+        if (bytes.Length > LimiteDeBytes) throw new JsonException("O arquivo de configurações excede 5 MB.");
+        Gravar(destino, bytes);
+        return new Nada();
+    });
+
+    public static Resultado<PacoteDeConfiguracoes> Ler(string origem) => Proteger(() =>
+    {
+        using var arquivo = File.OpenRead(origem);
+        if (arquivo.Length > LimiteDeBytes) throw new JsonException("O arquivo de configurações excede 5 MB.");
+        return Normalizar(JsonSerializer.Deserialize<PacoteDeConfiguracoes>(arquivo, _json));
+    });
+
+    public static IReadOnlyList<string> Disponiveis(PacoteDeConfiguracoes pacote) =>
+        [.. _arquivos.Where(a => pacote.Configuracoes.ContainsKey(a.Nome)).Select(a => a.Secao).Distinct()];
+
+    public Resultado<Nada> Agendar(PacoteDeConfiguracoes pacote, IReadOnlyList<string> secoes) => Proteger(() =>
+    {
+        pacote = Normalizar(pacote);
+        var escolhido = Novo();
+        foreach (var item in _arquivos.Where(a => secoes.Contains(a.Secao)))
+            if (pacote.Configuracoes.TryGetValue(item.Nome, out var dados))
+                escolhido.Configuracoes.Add(item.Nome, dados);
+        escolhido = Normalizar(escolhido);
+        PrepararAlteracoes(escolhido);
+        Directory.CreateDirectory(pasta.Caminho);
+        Gravar(Pendente, JsonSerializer.SerializeToUtf8Bytes(escolhido, _json));
+        return new Nada();
+    });
+
+    public Resultado<string?> AplicarPendente()
+    {
+        if (!TemPendente) return Resultado.Ok<string?>(null);
+        var pacote = Ler(Pendente);
+        return pacote.Encadear(dados => Proteger<string?>(() =>
+        {
+            var alteracoes = PrepararAlteracoes(dados);
+            var backup = Path.Combine(pasta.Caminho, "backups", "config-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(backup);
+            foreach (var item in alteracoes.Where(a => a.Anterior is not null))
+                File.WriteAllBytes(Path.Combine(backup, Path.GetFileName(item.Destino)), item.Anterior!);
+
+            var gravadas = new List<Alteracao>();
+            try
+            {
+                foreach (var item in alteracoes)
+                {
+                    Gravar(item.Destino, JsonSerializer.SerializeToUtf8Bytes(new { versao = Versao, dados = item.Dados }, _json));
+                    gravadas.Add(item);
+                }
+                File.Delete(Pendente);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                foreach (var item in Enumerable.Reverse(gravadas))
+                {
+                    if (item.Anterior is { } anterior) Gravar(item.Destino, anterior);
+                    else File.Delete(item.Destino);
+                }
+                throw new IOException($"Falha ao aplicar a importação. Cópia anterior em {backup}.", ex);
+            }
+            return backup;
+        }));
+    }
+
+    static PacoteDeConfiguracoes Novo() => new(Formato, Versao, new(StringComparer.Ordinal));
+
+    static PacoteDeConfiguracoes Normalizar(PacoteDeConfiguracoes? pacote)
+    {
+        if (pacote is not { Formato: Formato, Versao: Versao } || pacote.Configuracoes is null || pacote.Configuracoes.Count == 0)
+            throw new JsonException("Formato, versão ou conteúdo de backup inválido.");
+        if (pacote.Configuracoes.Keys.Any(nome => !_arquivos.Any(a => a.Nome == nome)))
+            throw new JsonException("O arquivo tem uma configuração desconhecida.");
+        var seguro = Novo();
+        foreach (var item in _arquivos)
+            if (pacote.Configuracoes.TryGetValue(item.Nome, out var dados))
+                seguro.Configuracoes.Add(item.Nome, item.Normalizar(dados, null));
+        return seguro;
+    }
+
+    List<Alteracao> PrepararAlteracoes(PacoteDeConfiguracoes pacote)
+    {
+        var alteracoes = new List<Alteracao>();
+        foreach (var item in _arquivos)
+        {
+            if (!pacote.Configuracoes.TryGetValue(item.Nome, out var dados)) continue;
+            var caminho = Caminho(item);
+            var anterior = File.Exists(caminho) ? File.ReadAllBytes(caminho) : null;
+            var local = anterior is null ? (JsonElement?)null : LerDados(anterior);
+            alteracoes.Add(new(caminho, item.Normalizar(dados, local), anterior));
+        }
+
+        if (pacote.Configuracoes.ContainsKey("projetos") || pacote.Configuracoes.ContainsKey("configuracoes"))
+        {
+            var regra = LerComPacote<ConfiguracoesGerais>(pacote, "configuracoes")?.RegraDeCheckout;
+            var catalogo = LerComPacote<CatalogoDeProjetos>(pacote, "projetos");
+            if (regra is { Ligada: true } && catalogo?.Obter(regra.GrupoDestino) is null)
+                throw new JsonException("A regra de checkout ativa depende de um grupo ausente. Importe as duas seções juntas ou ajuste a regra no destino.");
+        }
+        return alteracoes;
+    }
+
+    T? LerComPacote<T>(PacoteDeConfiguracoes pacote, string nome) where T : class
+    {
+        if (pacote.Configuracoes.TryGetValue(nome, out var dados)) return dados.Deserialize<T>(_json);
+        var caminho = Path.Combine(pasta.Caminho, nome + ".json");
+        return File.Exists(caminho) ? LerDados(File.ReadAllBytes(caminho)).Deserialize<T>(_json) : null;
+    }
+
+    string Caminho(Arquivo arquivo) => Path.GetFullPath(Path.Combine(pasta.Caminho, arquivo.Nome + ".json"));
+
+    static Arquivo Definir<T>(string nome, string secao, Func<T, T?, T>? normalizar = null) where T : class =>
+        new(nome, secao, (dados, local) =>
+        {
+            var valor = dados.Deserialize<T>(_json) ?? throw new JsonException($"{nome}: dados inválidos.");
+            return JsonSerializer.SerializeToElement(normalizar is null ? valor : normalizar(valor, local?.Deserialize<T>(_json)), _json);
+        });
+
+    static JsonElement LerDados(byte[] bytes)
+    {
+        using var documento = JsonDocument.Parse(bytes);
+        var raiz = documento.RootElement;
+        if (!raiz.TryGetProperty("versao", out var versao) || versao.GetInt32() != Versao || !raiz.TryGetProperty("dados", out var dados))
+            throw new JsonException("Versão de configuração local incompatível.");
+        return dados.Clone();
+    }
+
+    static void Gravar(string destino, byte[] dados)
+    {
+        var temporario = destino + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllBytes(temporario, dados);
+            File.Move(temporario, destino, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporario)) File.Delete(temporario);
+        }
+    }
+
+    static Resultado<T> Proteger<T>(Func<T> operacao)
+    {
+        try { return Resultado.Ok(operacao()); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException
+            or InvalidOperationException or NullReferenceException or FormatException)
+        {
+            return Resultado.Falha<T>("Transferência de configurações", ex.Message);
+        }
+    }
+}

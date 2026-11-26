@@ -56,7 +56,7 @@ public sealed class CampoComSugestoes : Grid
 
         _caixa.TextChanged += (_, _) => AoDigitar();
         _caixa.PreviewKeyDown += AoTeclar;
-        _caixa.GotKeyboardFocus += (_, _) => { if (_caixa.Text.Length == 0) Mostrar(); };
+        _caixa.GotKeyboardFocus += (_, _) => { if (SugerirAoFocar && _caixa.Text.Length == 0) Mostrar(); };
         _caixa.LostKeyboardFocus += (_, _) => _popup.IsOpen = false;
         _caixa.PreviewMouseLeftButtonDown += (_, _) => { if (!_popup.IsOpen && _caixa.IsKeyboardFocusWithin) Mostrar(); };
         _lista.PreviewMouseLeftButtonUp += AoClicarNaLista;
@@ -66,6 +66,8 @@ public sealed class CampoComSugestoes : Grid
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
     public IEnumerable? ItemsSource { get => (IEnumerable?)GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
     public string Placeholder { get => (string)GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
+
+    public bool SugerirAoFocar { get; set; } = true;
 
     /// <summary>Foco no campo de texto (a janela chama ao abrir).</summary>
     public new bool Focus() => _caixa.Focus();

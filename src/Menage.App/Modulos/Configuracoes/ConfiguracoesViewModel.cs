@@ -18,19 +18,21 @@ public sealed record OpcaoDeLista(string Id, string Nome);
 public sealed partial class ConfiguracoesViewModel : ObservableObject
 {
     public static readonly IReadOnlyList<string> Secoes =
-        ["Git", "Caminhos", "Proteção de branches", "Aparência e interface", "Projetos", "Atualizações", "SSH", "Regras de checkout"];
+        ["Git", "Caminhos", "Proteção de branches", "Aparência e interface", "Projetos", "Grupos", "Atualizações", "SSH", "Regras de checkout", "Importar e exportar"];
 
     readonly ServicoDeConfiguracoes _configuracoes;
     readonly ProtecaoDeBranches _protecao;
     readonly PreferenciasDaJanelaServico _preferencias;
     readonly InformacoesDoAmbiente _ambiente;
     readonly IGit _git;
+    readonly IConfiguracaoDeProjetos _projetos;
 
     public ConfiguracoesViewModel(ServicoDeConfiguracoes configuracoes, ProtecaoDeBranches protecao,
         PreferenciasDaJanelaServico preferencias, InformacoesDoAmbiente ambiente, IGit git, IConfiguracaoDeProjetos projetos)
     {
         (_configuracoes, _protecao, _preferencias, _ambiente) = (configuracoes, protecao, preferencias, ambiente);
         _git = git;
+        _projetos = projetos;
         GruposDeCheckout = projetos.Catalogo.Grupos.Select(g => new OpcaoDeLista(g.Id, g.Nome)).ToArray();
         Diffs = FerramentasDeDiff.Todas.Select(d => new OpcaoDeLista(d, FerramentasDeDiff.Nome(d))).ToList();
         Carregar();
@@ -40,7 +42,15 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     public IReadOnlyList<OpcaoDeLista> Diffs { get; }
 
-    public IReadOnlyList<OpcaoDeLista> GruposDeCheckout { get; }
+    public IReadOnlyList<OpcaoDeLista> GruposDeCheckout { get; private set; }
+
+    public void AtualizarGruposDeCheckout()
+    {
+        var id = DestinoDoCheckout?.Id;
+        GruposDeCheckout = [.. _projetos.Catalogo.Grupos.Select(g => new OpcaoDeLista(g.Id, g.Nome))];
+        OnPropertyChanged(nameof(GruposDeCheckout));
+        DestinoDoCheckout = GruposDeCheckout.FirstOrDefault(g => g.Id == id);
+    }
 
     [ObservableProperty]
     bool _alinharCheckout;

@@ -24,19 +24,46 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
     public Task<Resultado<IReadOnlyList<ArquivoAlterado>>> VerArquivosAsync(EntradaDeStash entrada, CancellationToken cancelar = default) =>
         ServicoDiff.ListarStashAsync(git, entrada.Projeto.Caminho, entrada.Hash, cancelar);
 
+    public async Task<Resultado<Nada>> ExcluirAsync(EntradaDeStash entrada, CancellationToken cancelar = default)
+    {
+        var repo = entrada.Projeto.Caminho;
+        var lista = await git.ExecutarAsync(Git.Em(repo).Comando("stash").Argumento("list").Opcao("--format=%H"), cancelar);
+        if (!lista.EhOk) return Resultado.Falha<Nada>(lista.Erro);
+        var posicoes = lista.Valor.Linhas().Select((hash, i) => (hash, i)).Where(p => p.hash == entrada.Hash).ToArray();
+        if (posicoes.Length != 1) return Resultado.Falha<Nada>("O stash sumiu ou aparece mais de uma vez. Atualize a lista antes de excluir.");
+
+        var seletor = $"stash@{{{posicoes[0].i}}}";
+        var atual = await git.ExecutarAsync(Git.Em(repo).Comando("rev-parse").Opcao("--verify").Argumento(seletor), cancelar);
+        if (!atual.EhOk || atual.Valor.Texto.Trim() != entrada.Hash)
+            return Resultado.Falha<Nada>("A posição do stash mudou. Atualize a lista antes de excluir.");
+        return (await git.ExecutarAsync(Git.Em(repo).Comando("stash").Argumento("drop").Argumento(seletor), cancelar)).Mapear(_ => new Nada());
+    }
+
     /// <summary>Do mais antigo para o mais novo em cada projeto.</summary>
     public async Task<IReadOnlyList<EntradaDeStash>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default)
+        => (await LerListaAsync(alvo.Where(p => ConsultasGit.EhRepositorio(p.Caminho)), exigirSucesso: false, cancelar)).Valor;
+
+    public Task<Resultado<IReadOnlyList<EntradaDeStash>>> AtualizarListaAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default) =>
+        LerListaAsync(alvo, exigirSucesso: true, cancelar);
+
+    async Task<Resultado<IReadOnlyList<EntradaDeStash>>> LerListaAsync(IEnumerable<Projeto> alvo, bool exigirSucesso, CancellationToken cancelar)
     {
         var entradas = new List<EntradaDeStash>();
-        foreach (var projeto in alvo.Where(p => ConsultasGit.EhRepositorio(p.Caminho)))
+        foreach (var projeto in alvo)
         {
             var args = Git.Em(projeto.Caminho).Comando("stash").Argumento("list").Opcao("--date=format:%d/%m/%y %H:%M").Opcao("--format=%gd%x1f%H%x1f%cd%x1f%gs");
-            foreach (var linha in (await git.ExecutarBrutoAsync(args, cancelar)).Linhas())
+            var lista = await git.ExecutarAsync(args, cancelar);
+            if (!lista.EhOk)
+            {
+                if (exigirSucesso) return Resultado.Falha<IReadOnlyList<EntradaDeStash>>($"Não foi possível consultar {projeto.Nome}", lista.Erro.ToString());
+                continue;
+            }
+            foreach (var linha in lista.Valor.Linhas())
                 if (linha.Split('\x1f') is { Length: >= 4 } p) entradas.Add(new(projeto, p[0], p[1], p[2], p[3]));
         }
 
         entradas.Reverse();
-        return entradas;
+        return Resultado.Ok<IReadOnlyList<EntradaDeStash>>(entradas);
     }
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeStashPop>> ExecutarEmProjeto(Projeto projeto, OpcoesDeStashPop opcoes, CancellationToken cancelar)

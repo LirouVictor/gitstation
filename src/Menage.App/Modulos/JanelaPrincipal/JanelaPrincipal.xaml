@@ -397,6 +397,8 @@
                   <Style.Triggers><DataTrigger Binding="{Binding Recolhida}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
               </TextBlock>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <CheckBox Content="Log detalhado" Foreground="{DynamicResource Tema.ConsoleTexto}" Margin="0,0,10,0" VerticalAlignment="Center"
+                          IsChecked="{Binding Saida.Detalhada}" ToolTip="Mostra comandos Git, mensagens e tempo das operações em lote. Vale para os próximos comandos."/>
                 <Button Content="Copiar" Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.CopiarTudoCommand}"/>
                 <Button Content="Limpar" Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.LimparCommand}"/>
                 <Button x:Name="BotaoSaida" Style="{StaticResource BotaoDaSaida}" Click="AoAlternarSaida" ToolTip="Recolher ou abrir a Saída" AutomationProperties.Name="Recolher ou abrir a Saída"/>

@@ -29,6 +29,7 @@
         </Grid.RowDefinitions>
 
         <Grid x:Name="FerramentasDeTexto" Margin="0,0,0,8">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
@@ -48,6 +49,17 @@
                 <ui:ToggleSwitch x:Name="ChaveRecolher" Content="Recolher trechos iguais" IsChecked="True" Margin="0,0,16,0" Click="AoChave"/>
                 <ui:ToggleSwitch x:Name="ChaveIgnorar" Content="Ignorar fim de linha e espaços" IsChecked="True" Click="AoChave"/>
             </StackPanel>
+            <WrapPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="0,6,0,0">
+                <TextBlock Text="Sintaxe" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="Linguagem" MinWidth="140" Margin="0,0,10,0" SelectionChanged="AoMudarSintaxe" AutomationProperties.Name="Linguagem da sintaxe"/>
+                <TextBlock x:Name="LinguagemDetectada" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                <TextBlock Text="Paleta" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="TemaDaSintaxe" MinWidth="132" SelectionChanged="AoMudarSintaxe" AutomationProperties.Name="Paleta da sintaxe">
+                    <ComboBoxItem Content="Automática"/>
+                    <ComboBoxItem Content="Darcula"/>
+                    <ComboBoxItem Content="Catppuccin"/>
+                </ComboBox>
+            </WrapPanel>
         </Grid>
 
         <TextBlock x:Name="Aviso" Grid.Row="1" Margin="4,0,0,8" Visibility="Collapsed" TextTrimming="CharacterEllipsis"

@@ -2,6 +2,8 @@ using System.IO;
 using Menage.App.Modulos.OperacoesLote.Formulario;
 using System.Windows;
 using System.Windows.Controls;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Menage.Core.Estado;
 using Menage.App.Controles;
 using Menage.Core.Interacao;
 using Menage.Core.Projetos;
@@ -10,7 +12,20 @@ using Microsoft.Win32;
 
 namespace Menage.App.Modulos.JanelaPrincipal;
 
-public sealed record LinhaDeProjeto(string Nome, string Caminho, string Grupo);
+public sealed partial class LinhaDeProjeto(Projeto projeto, string grupo) : ObservableObject
+{
+    public Projeto Projeto { get; } = projeto;
+    public string Nome => Projeto.Nome;
+    public string Caminho => Projeto.Caminho;
+    public string Grupo { get; } = grupo;
+
+    public string FonteDaVersao => Projeto.FonteDaVersao is { } fonte
+        ? fonte.Propriedade.Length == 0 ? fonte.Arquivo : $"{fonte.Arquivo} · {fonte.Propriedade}"
+        : "Sem fonte configurada";
+
+    [ObservableProperty]
+    string _versao = projeto.FonteDaVersao is null ? "—" : "Lendo…";
+}
 
 /// <summary>Adiciona e remove repositórios no catálogo do Menage (nada de arquivos do Git Manager antigo).</summary>
 public partial class PainelDeProjetos : UserControl
@@ -24,6 +39,7 @@ public partial class PainelDeProjetos : UserControl
     readonly IGit _git;
     readonly AcoesGit _acoes;
     bool _ocupada;
+    int _leituraDeVersoes;
 
     public PainelDeProjetos(IConfiguracaoDeProjetos configuracao,
         IServicoDeDialogos dialogos, IServicoDeJanelas janelas, IGit git, AcoesGit acoes)
@@ -32,16 +48,47 @@ public partial class PainelDeProjetos : UserControl
         InitializeComponent();
         AtualizarGrupos(SemGrupo);
         Atualizar();
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) _ = LerVersoesAsync();
+            else _leituraDeVersoes++;
+        };
     }
 
-    void Atualizar() => Lista.ItemsSource = _configuracao.Projetos
-        .Select(p => new LinhaDeProjeto(p.Nome, p.Caminho, p.Grupos.Count == 0 ? SemGrupo : string.Join(", ", p.Grupos.Select(_configuracao.Catalogo.NomeDoGrupo))))
-        .ToList();
+    void Atualizar()
+    {
+        var selecionadas = Lista.SelectedItems.OfType<LinhaDeProjeto>().Select(l => l.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var linhas = _configuracao.Projetos
+            .Select(p => new LinhaDeProjeto(p, p.Grupos.Count == 0 ? SemGrupo : string.Join(", ", p.Grupos.Select(_configuracao.Catalogo.NomeDoGrupo))))
+            .ToList();
+        Lista.ItemsSource = linhas;
+        foreach (var linha in linhas.Where(l => selecionadas.Contains(l.Caminho))) Lista.SelectedItems.Add(linha);
+        if (IsVisible) _ = LerVersoesAsync();
+    }
+
+    Task LerVersoesAsync() => _acoes.Proteger(async () =>
+    {
+        var leitura = ++_leituraDeVersoes;
+        var linhas = Lista.Items.OfType<LinhaDeProjeto>().Where(l => l.Projeto.FonteDaVersao is not null).ToArray();
+        var valores = new string[linhas.Length];
+        await Parallel.ForEachAsync(Enumerable.Range(0, linhas.Length),
+            new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (i, ct) =>
+                valores[i] = await ArquivoDeVersao.LerDoHeadAsync(_git, linhas[i].Projeto, ct));
+        if (leitura != _leituraDeVersoes) return;
+        for (var i = 0; i < linhas.Length; i++)
+            linhas[i].Versao = valores[i].Length == 0 ? "Indisponível" : valores[i];
+    });
 
     void AtualizarGrupos(string grupo)
     {
         Grupos.ItemsSource = new[] { SemGrupo }.Concat(_configuracao.Catalogo.Grupos.Select(g => g.Nome)).ToList();
         Grupos.SelectedItem = grupo;
+    }
+
+    public void Recarregar()
+    {
+        AtualizarGrupos(Grupos.Text);
+        Atualizar();
     }
 
     async void AoAdicionar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
@@ -155,19 +202,23 @@ public partial class PainelDeProjetos : UserControl
         if (AdicionarAoGrupo is null || Remover is null || ConfigurarVersao is null) return;
         AdicionarAoGrupo.IsEnabled = Lista.SelectedItems.Count > 0;
         Remover.IsEnabled = Lista.SelectedItems.Count == 1;
-        ConfigurarVersao.IsEnabled = Lista.SelectedItems.Count == 1;
+        ConfigurarVersao.IsEnabled = Lista.SelectedItems.Count > 0;
     }
 
     async void AoConfigurarVersao(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
     {
-        if (Lista.SelectedItems.Count != 1 || Lista.SelectedItem is not LinhaDeProjeto linha) return;
-        var atual = _configuracao.Projetos.FirstOrDefault(p => p.Caminho == linha.Caminho)?.FonteDaVersao;
-        var pedido = new PedidoDeFormulario("Fonte da versão", $"A versão de {linha.Nome} vem do arquivo na revisão atual. Deixe o arquivo vazio para remover a fonte.",
+        var linhas = Lista.SelectedItems.OfType<LinhaDeProjeto>().ToArray();
+        if (linhas.Length == 0) return;
+        var caminhos = linhas.Select(l => l.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var fontes = _configuracao.Projetos.Where(p => caminhos.Contains(p.Caminho)).Select(p => p.FonteDaVersao).Distinct().ToArray();
+        var atual = fontes.Length == 1 ? fontes[0] : null;
+        var pedido = new PedidoDeFormulario("Fonte da versão", "A configuração vale para todos os projetos abaixo. A leitura usa a revisão atual. Deixe o arquivo vazio para remover a fonte.",
         [
+            new CampoInformacao("projetos", "Projetos selecionados", [.. linhas.Select(l => l.Nome)]),
             new CampoTexto("arquivo", "Arquivo relativo ao repositório", atual?.Arquivo ?? "", Dica: "Exemplos: pom.xml, package.json, VERSION"),
             new CampoTexto("propriedade", "Caminho da propriedade", atual?.Propriedade ?? "",
                 Dica: "Exemplos: version ou properties/framework.version. Para texto simples, deixe vazio."),
-        ], "Salvar");
+        ], "Salvar", Altura: 580);
         if (await _janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario resposta) return;
         var arquivo = resposta.Texto("arquivo");
         if (arquivo.Length > 0 && !Menage.Core.Estado.ArquivoDeVersao.Valido(arquivo))
@@ -175,7 +226,7 @@ public partial class PainelDeProjetos : UserControl
             await _dialogos.InformarAsync("Arquivo inválido", "Informe um caminho relativo dentro do repositório.");
             return;
         }
-        await Salvar(_configuracao.Catalogo.DefinirFonteDaVersao(linha.Caminho,
+        await Salvar(_configuracao.Catalogo.DefinirFontesDaVersao(caminhos,
             arquivo.Length == 0 ? null : new(arquivo, resposta.Texto("propriedade"))));
     });
     async void AoAgrupar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>

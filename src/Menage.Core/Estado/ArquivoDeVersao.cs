@@ -6,6 +6,17 @@ namespace Menage.Core.Estado;
 
 public static class ArquivoDeVersao
 {
+    public static async Task<string> LerDoHeadAsync(IGit git, Projeto projeto, CancellationToken cancelar = default)
+    {
+        if (projeto.FonteDaVersao is not { } fonte || !Valido(fonte.Arquivo)) return "";
+        var objeto = "HEAD:" + fonte.Arquivo.Replace('\\', '/');
+        var comando = Git.Em(projeto.Caminho).Comando("cat-file");
+        var tamanho = await git.ExecutarBrutoAsync(comando.Opcao("-s").Argumento(objeto), cancelar);
+        if (!tamanho.Sucesso || !long.TryParse(tamanho.Texto, out var bytes) || bytes > 1024 * 1024) return "";
+        var arquivo = await git.ExecutarBrutoAsync(comando.Argumento("blob").Argumento(objeto), cancelar);
+        return arquivo.Sucesso ? Ler(fonte, arquivo.Saida) : "";
+    }
+
     public static bool Valido(string caminho) => !string.IsNullOrWhiteSpace(caminho) && !Path.IsPathRooted(caminho)
         && !caminho.Contains(':') && !caminho.Replace('\\', '/').Split('/').Any(p => p is "" or "." or "..");
 

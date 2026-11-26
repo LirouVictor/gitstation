@@ -259,6 +259,22 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     }
 
     [Fact]
+    public void Saida_detalhada_salva_preferencia_e_ativa_captura()
+    {
+        using var saida = new SaidaViewModel(_saida, _preferencias);
+        saida.Detalhada.Should().BeFalse();
+        saida.Detalhada = true;
+
+        _saida.DetalharGit.Should().BeTrue();
+        _preferencias.Valor.SaidaDetalhada.Should().BeTrue();
+        using var reaberta = new SaidaViewModel(_saida, _preferencias);
+        reaberta.Detalhada.Should().BeTrue();
+
+        reaberta.Detalhada = false;
+        _saida.DetalharGit.Should().BeFalse();
+    }
+
+    [Fact]
     public void Saida_abre_sozinha_em_erro_e_Limpar_esvazia()
     {
         var saida = new SaidaViewModel(_saida, _preferencias);

@@ -7,6 +7,7 @@ using Menage.App.Modulos.Instalacoes;
 using Menage.App.Modulos.JanelaPrincipal;
 using Menage.Core.Armazenamento;
 using Menage.Core.Atualizacao;
+using Menage.Core.Projetos;
 using Menage.TestKit;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,42 @@ namespace Menage.App.Tests;
 
 public sealed class PaineisDeConfiguracaoTests
 {
+    [Fact]
+    public void Checkout_comeca_centralizado_sem_auto_stash_nem_sugestoes_no_foco_inicial()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var dados = Directory.CreateTempSubdirectory("gitstation-checkout-");
+            try
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                var janela = new JanelaDeCheckout(servicos.GetRequiredService<ContextoDeJanela>());
+                janela.Receber(new PedidoDeCheckout(["develop"], ["projeto"]));
+                ((CheckBox)janela.FindName("AutoStash")).IsChecked.Should().BeFalse();
+                ((CampoComSugestoes)janela.FindName("Branch")).SugerirAoFocar.Should().BeFalse();
+                janela.WindowStartupLocation.Should().Be(WindowStartupLocation.CenterOwner);
+                janela.Close();
+            }
+            finally
+            {
+                dados.Delete(recursive: true);
+            }
+        });
+    }
+
+    [Fact]
+    public void Linha_de_projeto_distingue_fonte_configurada_de_projeto_sem_fonte()
+    {
+        var projeto = new Projeto("core", @"C:\core");
+        new LinhaDeProjeto(projeto, "Framework").FonteDaVersao.Should().Be("Sem fonte configurada");
+        var linha = new LinhaDeProjeto(projeto with { FonteDaVersao = new("pom.xml", "version") }, "Framework");
+        linha.FonteDaVersao.Should().Be("pom.xml · version");
+        linha.Versao.Should().Be("Lendo…");
+        linha.Versao = "5.055-1";
+        linha.Versao.Should().Be("5.055-1");
+    }
+
     [Fact]
     public void Atualizacoes_e_projetos_abrem_dentro_das_configuracoes()
     {
@@ -28,7 +65,7 @@ public sealed class PaineisDeConfiguracaoTests
                 var janela = new JanelaDeConfiguracoes(servicos.GetRequiredService<ContextoDeJanela>(),
                     servicos.GetRequiredService<ConfiguracoesViewModel>(), new JanelasFalsas(),
                     new SobreViewModel(atualizador, new DetectorDoAppAntigo(), ModoDeInicio.Ler([])),
-                    servicos.GetRequiredService<PainelDeProjetos>());
+                    servicos.GetRequiredService<PainelDeProjetos>(), servicos.GetRequiredService<PainelDeGrupos>(), servicos.GetRequiredService<PainelTransferencia>());
                 try
                 {
                     var atualizacoes = (PainelDeAtualizacoes)janela.FindName("PainelAtualizacoes");
@@ -44,6 +81,16 @@ public sealed class PaineisDeConfiguracaoTests
                     projetos.Visibility.Should().Be(Visibility.Visible);
                     projetos.Content.Should().BeOfType<PainelDeProjetos>();
                     atualizacoes.Visibility.Should().Be(Visibility.Collapsed);
+                    janela.Receber(JanelaDeConfiguracoes.SecaoGrupos);
+                    var grupos = (ContentControl)janela.FindName("PainelGrupos");
+                    grupos.Visibility.Should().Be(Visibility.Visible);
+                    grupos.Content.Should().BeOfType<PainelDeGrupos>();
+                    projetos.Visibility.Should().Be(Visibility.Collapsed);
+                    janela.Receber("Importar e exportar");
+                    var transferencia = (ContentControl)janela.FindName("PainelTransferenciaConteudo");
+                    transferencia.Visibility.Should().Be(Visibility.Visible);
+                    transferencia.Content.Should().BeOfType<PainelTransferencia>();
+                    salvar.Visibility.Should().Be(Visibility.Collapsed);
                 }
                 finally
                 {

@@ -6,11 +6,13 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Rendering;
+using ICSharpCode.AvalonEdit.Highlighting;
 using Menage.Core.Diff;
 
 namespace Menage.App.Modulos.Diff.Texto;
 
 /// <summary>Um editor preparado para o diff: margem própria, linhas longas, realces, dicas e pulso. Não rola sozinho: quem manda é o <see cref="Rolagem.ControladorRolagem"/>.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "O realce é liberado quando o editor WPF sai da árvore visual.")]
 public sealed class PainelTexto
 {
     public const int LimiteLinhaLonga = 1200;
@@ -21,6 +23,7 @@ public sealed class PainelTexto
     readonly FundoLinhas _fundo;
     readonly EtiquetasDeLinha _etiquetas;
     readonly bool _editavel;
+    readonly SintaxeDoDiff _sintaxe;
     readonly ToolTip _dica = new() { Placement = System.Windows.Controls.Primitives.PlacementMode.Mouse };
     readonly SolidColorBrush _pulso = new() { Opacity = 0 };
     string? _notaDaDica;
@@ -29,6 +32,8 @@ public sealed class PainelTexto
     {
         (Editor, _cores, _editavel) = (editor, cores, editavel);
         Linhas = new() { NumerarPelaPosicao = editavel };
+        _sintaxe = new(Linhas, cores);
+        editor.Unloaded += (_, _) => _sintaxe.Dispose();
         Janela = new();
         _margem = new MargemNumeros(Linhas, cores);
         _fundo = new FundoLinhas(Linhas, cores) { PincelRealce = _pulso };
@@ -54,6 +59,12 @@ public sealed class PainelTexto
     public double AlturaLinha => Vista.DefaultLineHeight;
 
     public bool Editavel => _editavel;
+
+    internal void ConfigurarSintaxe(IHighlightingDefinition? definicao, TemaDeSintaxe tema)
+    {
+        _sintaxe.Configurar(Fonte, definicao, tema);
+        Vista.Redraw();
+    }
 
     /// <summary>Coluna mais larga de um conjunto de linhas, com as tabulações expandidas.</summary>
     public static int Colunas(IEnumerable<LinhaVista> linhas) => linhas.Select(l => Colunas(l.Texto)).DefaultIfEmpty(0).Max();
@@ -168,6 +179,7 @@ public sealed class PainelTexto
         Vista.ElementGenerators.Insert(0, new EspacadorLargura(Janela));
         Vista.BackgroundRenderers.Add(_fundo);
         Vista.BackgroundRenderers.Add(_etiquetas);
+        if (!_editavel) Vista.LineTransformers.Add(_sintaxe);
         Vista.LineTransformers.Add(new PalavrasAlteradas(Linhas, _cores, ladoNovo: !_editavel));
         Editor.TextArea.PreviewMouseLeftButtonDown += AoApertarMouse;
         Vista.QueryCursor += AoPedirCursor;

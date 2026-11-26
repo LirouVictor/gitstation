@@ -58,6 +58,9 @@
     </Grid>
     <DockPanel Grid.Row="2" Margin="0,8,0,0">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button x:Name="Atualizar" Content="Atualizar lista" Click="AoAtualizar" Margin="0,0,8,0"/>
+        <Button x:Name="Excluir" Content="Excluir stash…" Click="AoExcluir" IsEnabled="False" Margin="0,0,8,0"
+                ToolTip="Remove o stash selecionado sem aplicar as alterações"/>
         <Button Content="Fechar" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>
         <Button x:Name="Confirmar" IsEnabled="False" MinWidth="90" Click="AoConfirmar"/>
       </StackPanel>

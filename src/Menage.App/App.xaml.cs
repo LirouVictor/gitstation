@@ -45,7 +45,12 @@ public partial class App : Application
 
         var pasta = PastaEscolhida ?? ComposicaoDoApp.PastaDoGitStation();
         if (modo.Normal && !IniciarComoInstanciaUnica(pasta)) return;
+        var importacao = modo.Normal && _argumentos.ArquivoDeMedicao is null
+            ? new Modulos.Configuracoes.TransferenciaDeConfiguracoes(pasta).AplicarPendente() : null;
         _servicos = ComposicaoDoApp.Montar(modo, pasta, FabricaDeLog);
+        if (importacao is { EhOk: true, Valor: { } backup })
+            _servicos.GetRequiredService<Menage.Core.Saida.SaidaDeOperacoes>()
+                .Escrever($"Configurações importadas. Cópia anterior em {backup}.", Menage.Core.Saida.TipoDeLinha.Ok);
         _medidor.Marcar("servicos");
         _servicos.GetRequiredService<CarregadorDeTemasPrivados>().Carregar();
         _servicos.GetRequiredService<IServicoDeTema>().Iniciar();
@@ -58,6 +63,8 @@ public partial class App : Application
         if (modo.GaleriaPrincipal) IniciarGaleriaPrincipal(_servicos, modo);
         else if (modo.Galeria) IniciarGaleria(_servicos, modo);
         else IniciarNormal(_servicos);
+        if (importacao is { EhOk: false })
+            MessageBox.Show(MainWindow, importacao.Erro.ToString(), "Importar configurações", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     /// <summary>

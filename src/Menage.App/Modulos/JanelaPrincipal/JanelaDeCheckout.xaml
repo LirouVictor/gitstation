@@ -13,8 +13,8 @@
       </StackPanel>
     </Border>
     <TextBlock Text="Branch ou tag" Style="{StaticResource Texto.Corpo}" Margin="0,12,0,4"/>
-    <c:CampoComSugestoes x:Name="Branch"/>
-    <CheckBox x:Name="AutoStash" Content="Guardar e restaurar alterações automaticamente (auto-stash)" Margin="0,12,0,0" IsChecked="True"/>
+    <c:CampoComSugestoes x:Name="Branch" SugerirAoFocar="False"/>
+    <CheckBox x:Name="AutoStash" Content="Guardar e restaurar alterações automaticamente (auto-stash)" Margin="0,12,0,0" IsChecked="False"/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
       <Button Content="Cancelar" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>
       <Button x:Name="Confirmar" Content="Checkout" IsDefault="True" MinWidth="90" Click="AoConfirmar"/>

@@ -92,6 +92,19 @@ public sealed class ConfiguracaoDeProjetosTests : IDisposable
     }
 
     [Fact]
+    public void Fonte_da_versao_pode_ser_aplicada_a_varios_projetos_no_mesmo_salvamento()
+    {
+        var projetos = new[] { Repo("avulso", "a"), Repo("avulso", "b"), Repo("avulso", "c") };
+        var config = Abrir(c => c with { Repositorios = projetos });
+        var fonte = new FonteDaVersao("pom.xml", "version");
+        config.Salvar(config.Catalogo.DefinirFontesDaVersao(projetos.Take(2), fonte)).EhOk.Should().BeTrue();
+
+        var reaberto = new ConfiguracaoDeProjetos(Pasta);
+        reaberto.Projetos.Where(p => p.FonteDaVersao == fonte).Select(p => p.Caminho).Should().BeEquivalentTo(projetos.Take(2));
+        reaberto.Projetos.Single(p => p.Caminho == projetos[2]).FonteDaVersao.Should().BeNull();
+    }
+
+    [Fact]
     public void Fonte_da_versao_e_salva_por_projeto_e_pode_ser_removida()
     {
         var core = Repo("avulso", "core");
@@ -104,6 +117,39 @@ public sealed class ConfiguracaoDeProjetosTests : IDisposable
         reaberto.Projetos.Single(p => p.Caminho == web).FonteDaVersao.Should().BeNull();
         reaberto.Salvar(reaberto.Catalogo.DefinirFonteDaVersao(core, null)).EhOk.Should().BeTrue();
         new ConfiguracaoDeProjetos(Pasta).Projetos.Should().OnlyContain(p => p.FonteDaVersao == null);
+    }
+
+    [Fact]
+    public void Editar_grupo_preserva_id_e_excluir_preserva_repositorio_que_so_estava_no_grupo()
+    {
+        var a = Repo("manual", "a");
+        var b = Repo("manual", "b");
+        var grupo = new GrupoDeProjetos("equipe", "Equipe") { Projetos = [a] };
+        var config = Abrir(c => c with { Grupos = [grupo], Repositorios = [b] });
+
+        config.Salvar(config.Catalogo.EditarGrupo(grupo.Id, " Renomeado ", config.Projetos, [b])).EhOk.Should().BeTrue();
+        config.Catalogo.Obter(grupo.Id)!.Nome.Should().Be("Renomeado");
+        config.Projetos.Single(p => p.Caminho == a).Grupos.Should().BeEmpty();
+        config.Projetos.Single(p => p.Caminho == b).Grupos.Should().Equal(grupo.Id);
+
+        config.Salvar(config.Catalogo.ExcluirGrupo(grupo.Id)).EhOk.Should().BeTrue();
+        new ConfiguracaoDeProjetos(Pasta).Projetos.Select(p => p.Caminho).Should().BeEquivalentTo([a, b]);
+    }
+
+    [Fact]
+    public void Desmarcar_membro_automatico_preserva_regra_e_permite_adicionar_de_novo()
+    {
+        var core = Repo("framework", "framework-core");
+        var config = Abrir();
+        var grupo = config.Catalogo.Obter(Familias.Framework)!;
+        config.Projetos.Single(p => p.Caminho == core).Grupos.Should().Contain(grupo.Id);
+
+        config.Salvar(config.Catalogo.EditarGrupo(grupo.Id, grupo.Nome, config.Projetos, [])).EhOk.Should().BeTrue();
+        config.Projetos.Single(p => p.Caminho == core).Grupos.Should().BeEmpty();
+        config.Catalogo.Obter(grupo.Id)!.DescobertaAutomatica.Should().BeTrue();
+
+        config.Salvar(config.Catalogo.AdicionarAoGrupo(grupo.Nome, [core])).EhOk.Should().BeTrue();
+        config.Projetos.Single(p => p.Caminho == core).Grupos.Should().Contain(grupo.Id);
     }
 
     [Fact]

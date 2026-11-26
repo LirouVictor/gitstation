@@ -90,7 +90,9 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
         OnPropertyChanged(nameof(TotalMarcados));
     }
 
-    bool NomesDiferentes() => !Grupos.Select(g => g.Id).SequenceEqual(IdsVisiveis());
+    bool NomesDiferentes() => !Grupos.Select(g => (g.Id, g.Nome)).SequenceEqual(IdsVisiveis().Select(id => (id, NomeDoGrupo(id))));
+
+    string NomeDoGrupo(string id) => id == GruposEspeciais.Todos ? "Todos os projetos" : _configuracao.Catalogo.NomeDoGrupo(id);
 
     IEnumerable<string> IdsVisiveis()
     {
@@ -107,7 +109,7 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
         {
             var familia = _configuracao.Catalogo.Obter(id)?.Familia ?? "";
             var tom = id == GruposEspeciais.Todos ? TomDeCor.Destaque : id == GruposEspeciais.SemGrupo ? TomDeCor.Neutro : GradeDeProjetosViewModel.TomDaFamilia(familia);
-            Grupos.Add(new ItemDeGrupo(id, id == GruposEspeciais.Todos ? "Todos os projetos" : _configuracao.Catalogo.NomeDoGrupo(id), tom));
+            Grupos.Add(new ItemDeGrupo(id, NomeDoGrupo(id), tom));
         }
 
         Atualizar();

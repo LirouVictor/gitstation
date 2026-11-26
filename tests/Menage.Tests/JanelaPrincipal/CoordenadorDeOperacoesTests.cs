@@ -1,4 +1,5 @@
 using Menage.Core.Operacoes.Checkout;
+using Menage.Core.Operacoes.Ferramentas;
 using Menage.Core.Operacoes.Pull;
 using Menage.Core.Operacoes.Stash;
 using Menage.Core.Operacoes.Sync;
@@ -50,6 +51,25 @@ public sealed class CoordenadorDeOperacoesTests : IDisposable
         texto.Should().Contain("> Fetch").And.Contain("[1/1] p1...").And.Contain("== Fetch: 1 ok").And.Contain("✓ p1: Atualizado");
         _saida.Linhas.Should().Contain(l => l.Tipo == TipoDeLinha.Comando).And.Contain(l => l.Tipo == TipoDeLinha.Ok);
         _coordenador.EmAndamento.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Log_detalhado_mostra_criacao_e_push_da_tag_sem_capturar_checagens_fora_do_lote()
+    {
+        _saida.DetalharGit = true;
+        var git = GitDeTeste.Criar(_saida);
+        await git.ExecutarAsync(Git.Em(_repo.Caminho).Comando("status"));
+        _saida.Texto().Should().BeEmpty();
+        var tags = new TagEmMassaEmLote(_projetos, _dialogos, _coordenador, git, new ConsultasGit(git));
+
+        (await _coordenador.ExecutarAsync(tags, new OpcoesDeTag("teste-log")))!.Valor.Oks.Should().Be(1);
+
+        _saida.Texto().Should().Contain("git tag teste-log HEAD").And.Contain("git push origin refs/tags/teste-log")
+            .And.Contain("código 0").And.Contain("[new tag]").And.Contain("tag teste-log criada e enviada");
+        _saida.DetalharGit = false;
+        _saida.Limpar();
+        (await _coordenador.ExecutarAsync(tags, new OpcoesDeTag("teste-resumido", Enviar: false)))!.Valor.Oks.Should().Be(1);
+        _saida.Texto().Should().Contain("tag teste-resumido criada").And.NotContain("git tag teste-resumido HEAD");
     }
 
     [Fact]

@@ -35,6 +35,7 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
         saida.Escrever($"> {operacao.Nome}", TipoDeLinha.Comando);
         try
         {
+            using var escopo = saida.IniciarEscopoGit();
             var resultado = await executor.ExecutarAsync(operacao, opcoes, new SinaisDoLote(_abortar.Token, _pararApos.Token));
             if (resultado.EhOk) return resultado;
             if (resultado.Erro == Erro.Cancelado) saida.Escrever("Cancelado.", TipoDeLinha.Fraco);

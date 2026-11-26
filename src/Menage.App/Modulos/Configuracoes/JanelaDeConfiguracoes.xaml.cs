@@ -17,6 +17,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
     public const string SecaoRegrasDeCheckout = "Regras de checkout";
     public const string SecaoAtualizacoes = "Atualizações";
     public const string SecaoProjetos = "Projetos";
+    public const string SecaoGrupos = "Grupos";
     public const string Id = "config.janela";
 
 
@@ -25,18 +26,24 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
     readonly IServicoDeJanelas _janelas;
     readonly SobreViewModel _atualizacoes;
     readonly PainelDeProjetos _projetos;
+    readonly PainelDeGrupos _grupos;
+    readonly ConfiguracoesViewModel _modelo;
 
     public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm, IServicoDeJanelas janelas,
-        SobreViewModel atualizacoes, PainelDeProjetos projetos) : base(contexto)
+        SobreViewModel atualizacoes, PainelDeProjetos projetos, PainelDeGrupos grupos, PainelTransferencia transferencia) : base(contexto)
     {
         _janelas = janelas;
         _atualizacoes = atualizacoes;
         _projetos = projetos;
+        _grupos = grupos;
+        _modelo = vm;
         DataContext = vm;
         InitializeComponent();
         PainelAtualizacoes.DataContext = atualizacoes;
         PainelProjetos.Content = projetos;
-        _paineis = [Painel1, Painel2, Painel4, Painel5, PainelProjetos, PainelAtualizacoes, PainelSsh, PainelCheckout];
+        PainelGrupos.Content = grupos;
+        PainelTransferenciaConteudo.Content = transferencia;
+        _paineis = [Painel1, Painel2, Painel4, Painel5, PainelProjetos, PainelGrupos, PainelAtualizacoes, PainelSsh, PainelCheckout, PainelTransferenciaConteudo];
         foreach (var painel in _paineis) painel.RenderTransform = new TranslateTransform();
         Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes;
         Navegacao.SelectedIndex = 0;
@@ -62,8 +69,11 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         if (_atual >= 0) _paineis[_atual].Visibility = Visibility.Collapsed;
         _atual = indice;
         var painel = _paineis[indice];
+        if (painel == PainelGrupos) _grupos.Atualizar();
+        if (painel == PainelCheckout) _modelo.AtualizarGruposDeCheckout();
+        if (painel == PainelProjetos) _projetos.Recarregar();
         painel.Visibility = Visibility.Visible;
-        SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelAtualizacoes
+        SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelGrupos || painel == PainelAtualizacoes || painel == PainelTransferenciaConteudo
             ? Visibility.Collapsed : Visibility.Visible;
         if (!animar) return;
         painel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Animacao.Media) { EasingFunction = Animacao.Entrada });
@@ -71,7 +81,14 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
             new DoubleAnimation(10, 0, Animacao.Media) { EasingFunction = Animacao.Entrada });
     }
 
-    protected override bool PodeFechar() => _atualizacoes.IndicePainel != 1 && !_projetos.Ocupado;
+    protected override bool PodeFechar()
+    {
+        if (_atualizacoes.IndicePainel == 1 || _projetos.Ocupado || _grupos.Ocupado) return false;
+        if (!_grupos.TemEdicaoPendente) return true;
+        Receber(SecaoGrupos);
+        _grupos.AvisarEdicaoPendente();
+        return false;
+    }
 
     void AoPersonalizar(object sender, RoutedEventArgs e) => _janelas.Abrir("personalizacao.abrir");
 

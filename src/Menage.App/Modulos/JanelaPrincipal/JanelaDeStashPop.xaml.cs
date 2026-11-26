@@ -5,6 +5,7 @@ using Menage.App.Controles;
 using Menage.App.Modulos.Diff;
 using Menage.Core.Diff;
 using Menage.Core.Operacoes.Stash;
+using Menage.Core.Projetos;
 
 namespace Menage.App.Modulos.JanelaPrincipal;
 
@@ -22,6 +23,9 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
     readonly StashPopEmLote _stash;
     readonly JanelaDiff.Fabrica _diff;
     bool _manter;
+    bool _excluindo;
+    bool _atualizando;
+    IReadOnlyList<Projeto> _projetos = [];
     int _leitura;
 
     public JanelaDeStashPop(ContextoDeJanela contexto, StashPopEmLote stash, JanelaDiff.Fabrica diff) : base(contexto)
@@ -64,21 +68,57 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
     {
         if (parametro is not PedidoDeStashPop pedido) return;
         _manter = pedido.Manter;
+        _projetos = pedido.Projetos;
         Title = _manter ? "Stashes · aplicar e manter" : "Stashes · aplicar e remover";
         Instrucao.Text = _manter
             ? "Selecione um stash para ver os arquivos. Marque os que deseja aplicar mantendo uma cópia no stash."
             : "Selecione um stash para ver os arquivos. As entradas aplicadas com sucesso serão removidas.";
         Confirmar.Content = _manter ? "Aplicar e manter" : "Aplicar e remover";
-        _linhas = [.. pedido.Entradas.Select(e => new LinhaDeStashPop(e))];
+        Exibir(pedido.Entradas);
+    }
+
+    void Exibir(IReadOnlyList<EntradaDeStash> entradas)
+    {
+        var selecionada = (Lista.SelectedItem as LinhaDeStashPop)?.Entrada;
+        var indice = Math.Max(0, Lista.SelectedIndex);
+        _linhas = AtualizarLinhas(_linhas, entradas);
+        var atual = _linhas.FindIndex(l => selecionada is not null && Chave(l.Entrada) == Chave(selecionada));
+        Lista.ItemsSource = _linhas;
+        Lista.SelectedIndex = atual >= 0 ? atual : Math.Min(indice, _linhas.Count - 1);
         TituloDosStashes.Text = $"Stashes ({_linhas.Count})";
         AtualizarMarcacao();
-        Lista.ItemsSource = _linhas;
-        Lista.SelectedIndex = _linhas.Count > 0 ? 0 : -1;
+    }
+
+    internal static List<LinhaDeStashPop> AtualizarLinhas(IEnumerable<LinhaDeStashPop> atuais, IEnumerable<EntradaDeStash> novas)
+    {
+        var marcadas = atuais.Where(l => l.Marcado).Select(l => Chave(l.Entrada)).ToHashSet();
+        return novas.Select(e => new LinhaDeStashPop(e) { Marcado = marcadas.Contains(Chave(e)) }).ToList();
+    }
+
+    static (string Caminho, string Hash) Chave(EntradaDeStash entrada) => (entrada.Projeto.Caminho, entrada.Hash);
+
+    async void AoAtualizar(object sender, RoutedEventArgs e)
+    {
+        if (_atualizando || _excluindo) return;
+        _atualizando = true;
+        AtualizarMarcacao();
+        try
+        {
+            var resultado = await _stash.AtualizarListaAsync(_projetos);
+            if (resultado.EhOk) Exibir(resultado.Valor);
+            else await new DialogosDiff(this).MostrarErroAsync(resultado.Erro);
+        }
+        finally
+        {
+            _atualizando = false;
+            AtualizarMarcacao();
+        }
     }
 
     async void AoSelecionar(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         var leitura = ++_leitura;
+        AtualizarMarcacao();
         Arquivos.ItemsSource = null;
         if (Lista.SelectedItem is not LinhaDeStashPop linha)
         {
@@ -103,8 +143,37 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
     void AtualizarMarcacao()
     {
         var total = _linhas.Count(l => l.Marcado);
-        Confirmar.IsEnabled = total > 0;
+        Confirmar.IsEnabled = PodeFechar() && total > 0;
+        Excluir.IsEnabled = PodeFechar() && Lista.SelectedItem is LinhaDeStashPop;
+        Atualizar.IsEnabled = PodeFechar();
         Marcacao.Text = total == 1 ? "1 stash marcado" : $"{total} stashes marcados";
+    }
+
+    protected override bool PodeFechar() => !_excluindo && !_atualizando;
+
+    async void AoExcluir(object sender, RoutedEventArgs e)
+    {
+        if (!PodeFechar() || Lista.SelectedItem is not LinhaDeStashPop linha) return;
+        _excluindo = true;
+        AtualizarMarcacao();
+        try
+        {
+            var dialogos = new DialogosDiff(this);
+            var entrada = linha.Entrada;
+            if (!await dialogos.ConfirmarAsync(new("Excluir stash?", $"Remover do projeto {entrada.Projeto.Nome} sem aplicar?\n\n{entrada.Mensagem}", []))) return;
+            var resultado = await _stash.ExcluirAsync(entrada);
+            if (!resultado.EhOk)
+            {
+                await dialogos.MostrarErroAsync(resultado.Erro);
+                return;
+            }
+            Exibir([.. _linhas.Where(l => l != linha).Select(l => l.Entrada)]);
+        }
+        finally
+        {
+            _excluindo = false;
+            AtualizarMarcacao();
+        }
     }
 
     void AoConfirmar(object sender, RoutedEventArgs e)

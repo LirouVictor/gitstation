@@ -94,6 +94,22 @@ public sealed class StashTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Excluir_stash_reencontra_hash_depois_de_mudar_a_lista_sem_aplicar()
+    {
+        Escrever("README.md", "primeiro\n");
+        await Operacao().ExecutarAsync(Opcoes("primeiro"));
+        var operacao = new StashPopEmLote(Projetos, Dialogos, Progresso, GitExec);
+        var primeiro = (await operacao.ListarAsync([Projeto])).Should().ContainSingle().Which;
+        Escrever("README.md", "segundo\n");
+        await Operacao().ExecutarAsync(Opcoes("segundo"));
+
+        (await operacao.ExcluirAsync(primeiro)).EhOk.Should().BeTrue();
+        (await operacao.ListarAsync([Projeto])).Should().ContainSingle().Which.Mensagem.Should().Contain("segundo");
+        Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+        (await operacao.ExcluirAsync(primeiro)).EhOk.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Stash_pop_devolve_e_remove_da_lista_e_apply_mantem()
     {
         Escrever("README.md", "mod\n");

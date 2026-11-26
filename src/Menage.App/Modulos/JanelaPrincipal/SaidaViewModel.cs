@@ -36,11 +36,15 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     LinhaDeSaida? _ultimaLinha;
 
+    [ObservableProperty]
+    bool _detalhada;
+
     public SaidaViewModel(SaidaDeOperacoes saida, PreferenciasDaJanelaServico preferencias)
     {
         (_saida, _preferencias) = (saida, preferencias);
         _recolhida = preferencias.Valor.SaidaRecolhida;
         _alturaPreferida = preferencias.Valor.AlturaDaSaida;
+        _detalhada = _saida.DetalharGit = preferencias.Valor.SaidaDetalhada;
         foreach (var linha in saida.Linhas) Linhas.Add(linha);
         UltimaLinha = Linhas.LastOrDefault();
         saida.Adicionada += AoAdicionar;
@@ -78,6 +82,12 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     void Limpar() => _saida.Limpar();
+
+    partial void OnDetalhadaChanged(bool value)
+    {
+        _saida.DetalharGit = value;
+        _preferencias.Alterar(p => p with { SaidaDetalhada = value });
+    }
 
     /// <summary>A divisória foi arrastada: positivo = para baixo (Saída menor). Arrastar com a Saída recolhida a abre.</summary>
     public void Arrastar(double deslocamento)

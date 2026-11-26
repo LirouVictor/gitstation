@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using Menage.Core.Diff;
 using Wpf.Ui.Controls;
+using Menage.App.Modulos.JanelaPrincipal;
 
 namespace Menage.App.Modulos.Diff;
 
@@ -63,13 +64,19 @@ public partial class JanelaDiff : FluentWindow
 
     public AnimadorLista Animador { get; }
 
-    public sealed class Fabrica(ServicoDiff servico)
+    public sealed class Fabrica(ServicoDiff servico, PreferenciasDaJanelaServico? preferencias = null)
     {
-        public JanelaDiff Criar(string repo, string? arquivo = null) => new(servico, repo, arquivo);
-        public JanelaDiff CriarPrevia(string repo, string arquivo) => new(servico, repo, arquivo, somenteLeitura: true, somenteArquivo: true);
-        public JanelaDiff CriarRevisoes(string repo, RevisoesDoDiff revisoes, string? arquivo = null) => new(servico, repo, arquivo, revisoes);
+        public JanelaDiff Criar(string repo, string? arquivo = null) => Ligar(new(servico, repo, arquivo));
+        public JanelaDiff CriarPrevia(string repo, string arquivo) => Ligar(new(servico, repo, arquivo, somenteLeitura: true, somenteArquivo: true));
+        public JanelaDiff CriarRevisoes(string repo, RevisoesDoDiff revisoes, string? arquivo = null) => Ligar(new(servico, repo, arquivo, revisoes));
         public JanelaDiff CriarDiffDeArquivo(string repo, RevisoesDoDiff revisoes, string arquivo) =>
-            new(servico, repo, arquivo, revisoes, somenteArquivo: true);
+            Ligar(new(servico, repo, arquivo, revisoes, somenteArquivo: true));
+
+        JanelaDiff Ligar(JanelaDiff janela)
+        {
+            janela.PainelDoDiff.LigarPreferenciasDeSintaxe(preferencias);
+            return janela;
+        }
     }
 
     public PainelDiff PainelDoDiff => Painel;

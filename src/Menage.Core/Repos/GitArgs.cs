@@ -30,6 +30,8 @@ public sealed record GitArgs
     /// <summary>Linha de comando completa, na ordem: <c>-c k=v</c> ..., comando, opções e argumentos.</summary>
     public IReadOnlyList<string> Argumentos => [.. _config, .. _args];
 
+    internal IReadOnlyList<string> ArgumentosSemConfig => _args;
+
     public GitArgs Comando(string comando) => Com(_args.Add(comando));
 
     public GitArgs Opcao(string opcao) => Com(_args.Add(opcao));

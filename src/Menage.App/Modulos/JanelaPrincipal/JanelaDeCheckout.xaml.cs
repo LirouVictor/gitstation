@@ -6,7 +6,11 @@ namespace Menage.App.Modulos.JanelaPrincipal;
 
 public partial class JanelaDeCheckout : JanelaBase, IJanelaComParametro, IJanelaComResultado
 {
-    public JanelaDeCheckout(ContextoDeJanela contexto) : base(contexto) => InitializeComponent();
+    public JanelaDeCheckout(ContextoDeJanela contexto) : base(contexto)
+    {
+        InitializeComponent();
+        ContentRendered += (_, _) => Branch.Focus();
+    }
 
     public object? Resultado { get; private set; }
 
@@ -17,7 +21,6 @@ public partial class JanelaDeCheckout : JanelaBase, IJanelaComParametro, IJanela
         Resumo.Text = $"Projetos: {string.Join(", ", pedido.Projetos)}";
         Resumo.ToolTip = Resumo.Text;
         AvisoAlinhamento.Visibility = pedido.AlinhamentoAtivo ? Visibility.Visible : Visibility.Collapsed;
-        Loaded += (_, _) => Branch.Focus();
     }
 
     void AoConfirmar(object sender, RoutedEventArgs e)

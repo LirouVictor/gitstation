@@ -1,4 +1,5 @@
 using Menage.Core.Repos;
+using Menage.Core.Saida;
 
 namespace Menage.TestKit;
 
@@ -25,5 +26,5 @@ public static class GitDeTeste
             Task.FromResult(_variaveis);
     }
 
-    public static GitExecutor Criar() => new(new ProcessoRunner(), new AmbienteIsolado());
+    public static GitExecutor Criar(SaidaDeOperacoes? console = null) => new(new ProcessoRunner(), new AmbienteIsolado(), console: console);
 }

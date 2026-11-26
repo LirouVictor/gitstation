@@ -26,6 +26,20 @@ public class GitExecutorTests
     }
 
     [Fact]
+    public async Task Log_detalhado_remove_credenciais_dos_argumentos_e_da_saida()
+    {
+        var console = new Menage.Core.Saida.SaidaDeOperacoes { DetalharGit = true };
+        var runner = new RunnerFalso(_ => RunnerFalso.Saida(128, erro: "Authorization: Bearer tokenSecreto\nFalha em https://user:senha@example.com/r?token=segredo"));
+        var git = new GitExecutor(runner, new SshFixo([]), console: console);
+        using var escopo = console.IniciarEscopoGit();
+        await git.ExecutarBrutoAsync(Git.Em("repo").Config("http.extraHeader", "Authorization: segredoConfig")
+            .Comando("push").Argumento("https://user:senha@example.com/r?token=segredo"));
+
+        console.Texto().Should().Contain("git push https://example.com/r").And.Contain("código 128")
+            .And.NotContain("tokenSecreto").And.NotContain("segredoConfig").And.NotContain("senha").And.NotContain("token=segredo");
+    }
+
+    [Fact]
     public async Task Junta_as_variaveis_de_ssh_e_as_do_git_valem_mais()
     {
         var runner = new RunnerFalso();

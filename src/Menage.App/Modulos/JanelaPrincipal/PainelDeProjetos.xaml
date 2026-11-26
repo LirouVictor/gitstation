@@ -4,16 +4,22 @@
   <Grid Margin="0,4,8,0">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <TextBlock Text="Selecione os projetos, digite ou escolha um grupo e clique em Adicionar ao grupo. Para agrupar durante a importação, escolha o grupo antes de adicionar a pasta." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
-    <ListBox x:Name="Lista" Grid.Row="1" Margin="0,8" Style="{StaticResource Lista.Virtualizada}" SelectionMode="Extended" SelectionChanged="AoSelecionar">
+    <ListBox x:Name="Lista" Grid.Row="1" Margin="0,8" Style="{StaticResource Lista.Virtualizada}" SelectionMode="Extended"
+             HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar">
       <ListBox.ItemTemplate>
         <DataTemplate>
-          <Grid Height="36">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
+          <Grid MinHeight="44">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.45*"/></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/>
               <TextBlock Text="{Binding Caminho}" Style="{StaticResource Texto.Legenda}" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
-            <TextBlock Grid.Column="1" Text="{Binding Grupo}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="{Binding Grupo}" ToolTip="{Binding Grupo}" Style="{StaticResource Texto.Legenda}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0"/>
+            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,0,0,0" ToolTip="{Binding FonteDaVersao}">
+              <TextBlock Text="{Binding Versao}" Style="{StaticResource Texto.Corpo}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding FonteDaVersao}" Style="{StaticResource Texto.Legenda}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>

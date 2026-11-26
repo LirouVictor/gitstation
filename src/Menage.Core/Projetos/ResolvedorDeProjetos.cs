@@ -65,6 +65,7 @@ public static class ResolvedorDeProjetos
 
         string[] grupos = [.. catalogo.Grupos
             .Where(g => porRegra.Contains(g) || (g.DescobertaAutomatica && g.Familia.Length > 0 && g.Familia == achado.Familia))
+            .Where(g => !g.ProjetosExcluidos.Contains(achado.Caminho, StringComparer.OrdinalIgnoreCase))
             .Select(g => g.Id)];
         var principal = principais.TryGetValue(achado.Caminho, out var salvo) && grupos.Contains(salvo)
             ? salvo

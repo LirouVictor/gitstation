@@ -22,19 +22,9 @@ public sealed class LeitorDeSituacao(LeitorDeEstado estados, IGit git) : ILeitor
             new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = cancelar }, async (i, ct) =>
             {
                 var estado = lidos[i];
-                resultado[i] = new(estado, await LerVersaoAsync(estado.Projeto, ct));
+                resultado[i] = new(estado, await ArquivoDeVersao.LerDoHeadAsync(git, estado.Projeto, ct));
             });
         return resultado;
     }
 
-    internal async Task<string> LerVersaoAsync(Projeto projeto, CancellationToken cancelar = default)
-    {
-        if (projeto.FonteDaVersao is not { } fonte || !ArquivoDeVersao.Valido(fonte.Arquivo)) return "";
-        var objeto = "HEAD:" + fonte.Arquivo.Replace('\\', '/');
-        var comando = Git.Em(projeto.Caminho).Comando("cat-file");
-        var tamanho = await git.ExecutarBrutoAsync(comando.Opcao("-s").Argumento(objeto), cancelar);
-        if (!tamanho.Sucesso || !long.TryParse(tamanho.Texto, out var bytes) || bytes > 1024 * 1024) return "";
-        var arquivo = await git.ExecutarBrutoAsync(comando.Argumento("blob").Argumento(objeto), cancelar);
-        return arquivo.Sucesso ? ArquivoDeVersao.Ler(fonte, arquivo.Saida) : "";
-    }
 }

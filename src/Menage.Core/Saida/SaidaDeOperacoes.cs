@@ -13,6 +13,28 @@ public sealed class SaidaDeOperacoes(TimeProvider? relogio = null)
     readonly object _trava = new();
     readonly List<LinhaDeSaida> _linhas = [];
     readonly TimeProvider _relogio = relogio ?? TimeProvider.System;
+    readonly AsyncLocal<bool> _escopoGit = new();
+    volatile bool _detalharGit;
+
+    public bool DetalharGit
+    {
+        get => _detalharGit;
+        set => _detalharGit = value;
+    }
+
+    internal bool RegistrarComandoGit => DetalharGit && _escopoGit.Value;
+
+    internal IDisposable IniciarEscopoGit()
+    {
+        var anterior = _escopoGit.Value;
+        _escopoGit.Value = true;
+        return new EscopoGit(_escopoGit, anterior);
+    }
+
+    sealed class EscopoGit(AsyncLocal<bool> escopo, bool anterior) : IDisposable
+    {
+        public void Dispose() => escopo.Value = anterior;
+    }
 
     public event Action<LinhaDeSaida>? Adicionada;
 

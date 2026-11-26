@@ -11,7 +11,9 @@ Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um r
 
 Na mesma tela, selecione um ou mais repositórios com Ctrl ou Shift. No campo **Grupo**, digite um nome novo ou escolha um grupo existente e clique em **Adicionar ao grupo**. O grupo aparece na barra lateral, e os projetos mantêm seus outros grupos. Para agrupar durante a importação, escolha o grupo antes de clicar em **Adicionar pasta**.
 
-Para mostrar a coluna **Versão**, selecione um projeto em **Configurações → Projetos → Fonte da versão**. Informe o arquivo relativo ao repositório e a propriedade. Exemplos: `pom.xml` com `version` ou `properties/framework.version`, `package.json` com `version`, e `VERSION` com a propriedade em branco para usar a primeira linha. A leitura usa o conteúdo registrado em HEAD e funciona ao navegar entre branches, tags e commits pelo checkout. Deixe o arquivo vazio para limpar a configuração do projeto.
+Em **Configurações → Grupos**, você pode criar ou renomear um grupo, filtrar a lista de projetos e marcar ou desmarcar seus membros. Salve a edição no próprio painel. Excluir um grupo mantém os repositórios cadastrados. Para excluir o destino de uma regra de checkout ativa, troque o destino ou desative a regra primeiro.
+
+Para mostrar a coluna **Versão**, selecione um ou mais projetos com Ctrl ou Shift em **Configurações → Projetos** e abra **Fonte da versão**. Informe o arquivo relativo ao repositório e a propriedade. Exemplos: `pom.xml` com `version` ou `properties/framework.version`, `package.json` com `version`, e `VERSION` com a propriedade em branco para usar a primeira linha. A lista de projetos mostra o arquivo, a propriedade e o valor registrado em HEAD. Deixe o arquivo vazio para limpar a configuração dos projetos selecionados.
 
 No menu de cada projeto no dashboard, **Ver histórico de commits** abre uma vista de consulta sem os controles da fila de cherry-pick. Ela começa no histórico da branch atual com merges visíveis. Apague o escopo HEAD para mostrar todas as referências. Dê dois cliques em um arquivo para abrir seu diff ou selecione dois commits para compará-los. **Merge** mescla uma branch local na atual e **Reverter commit** cria um novo commit com as alterações inversas.
 
@@ -27,11 +29,13 @@ No menu do projeto e no histórico, o reset para um commit oferece os modos soft
 
 O diff local permite alternar entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
 
+Em **Sintaxe**, use a detecção pela extensão, selecione outra linguagem ou escolha **Texto simples**. As paletas **Darcula** e **Catppuccin** mudam as cores da sintaxe e preservam os fundos que identificam adições e remoções. A seleção de paleta é salva para os próximos diffs.
+
 Em **Commit**, confira os arquivos alterados e abra o diff de qualquer item antes de confirmar. Se um projeto estiver sem branch atual, informe uma nova branch para criar antes do commit. Arquivos novos entram no commit quando **Incluir arquivos novos** está marcado.
 
 Na lista de arquivos do **Commit** e no diff de **Todas as alterações**, marque arquivos individualmente ou use **Marcar novos**. **Excluir novos** envia os não rastreados à Lixeira. **Descartar alterações** restaura os rastreados a partir de HEAD, incluindo a staging. Pelo histórico, use **Alterações locais** para acessar a mesma lista.
 
-Em **Stash → Ver stashes / aplicar e manter**, selecione um stash para consultar os arquivos que ele guarda e abra o diff direto da lista. Para reaplicar as alterações e preservar o stash, marque a entrada e use **Aplicar e manter**. **Stash pop** remove a entrada após uma aplicação bem-sucedida.
+Em **Stash → Ver stashes / aplicar e manter**, selecione um stash para consultar os arquivos que ele guarda e abra o diff direto da lista. Para reaplicar as alterações e preservar o stash, marque a entrada e use **Aplicar e manter**. **Stash pop** remove a entrada após uma aplicação bem-sucedida. **Excluir stash** remove a entrada selecionada sem aplicar seus arquivos.
 
 Na barra **Pull** ou no menu do projeto, **Pull com rebase** atualiza a branch pelo upstream e reaplica os commits locais. Guarde alterações locais antes de usar essa opção.
 
@@ -50,6 +54,16 @@ Para remotos GitHub por HTTPS, configure o Git Credential Manager do Git for Win
 Em **Configurações → Regras de checkout**, habilite **Alinhar dependências após checkout** e selecione as origens e o grupo de destino. A regra lê a propriedade do XML registrado no commit de cada origem participante. Por exemplo, em um POM cujo elemento raiz é `project`, use `pom.xml` e `properties/framework.version`. O valor deve corresponder a uma tag disponível localmente nos destinos. Use **Regra de checkout** na barra lateral para ligar ou desligar a regra sem apagar seus parâmetros.
 
 Versões divergentes, tag ausente ou alterações locais em um destino impedem o alinhamento. A prévia confirma o checkout em detached HEAD antes de trocar os destinos.
+
+Para ver o que o Git executa em operações como **Criar tag em massa**, marque **Log detalhado** no painel **Saída**. O painel mostra os próximos comandos, o código de saída, a duração e as mensagens operacionais de cada repositório. A opção fica salva entre sessões.
+
+## Importar e exportar configurações
+
+Abra **Configurações → Importar e exportar**, marque as seções que deseja incluir e clique em **Exportar…** para salvar um arquivo JSON. É possível levar a lista de projetos, grupos e fontes de versão, preferências Git, regras de checkout, proteções, aparência, atalhos, temas, preferências dos painéis e perfis.
+
+No destino, marque as seções, clique em **Importar…** e escolha o arquivo. O GitStation mostra quais seções serão substituídas. Feche e reabra o app para aplicar a importação. A cópia das configurações anteriores fica em `%LOCALAPPDATA%\GitStation\backups`, e o caminho exato aparece no painel **Saída**.
+
+O arquivo inclui os caminhos cadastrados dos projetos. Confira esses caminhos se o outro computador usar pastas diferentes. Credenciais, chaves SSH, caminhos das ferramentas externas, ícones locais, arquivos dos repositórios e a fila de cherry-pick ficam no computador de origem.
 
 ## Desenvolvimento e releases
 

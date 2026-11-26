@@ -97,6 +97,8 @@
       </ScrollViewer>
 
       <ContentControl x:Name="PainelProjetos" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <ContentControl x:Name="PainelTransferenciaConteudo" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <ContentControl x:Name="PainelGrupos" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
       <i:PainelDeAtualizacoes x:Name="PainelAtualizacoes" Visibility="Collapsed"/>
       <ScrollViewer x:Name="PainelSsh" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
