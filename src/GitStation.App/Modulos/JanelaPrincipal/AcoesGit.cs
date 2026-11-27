@@ -46,6 +46,9 @@ public sealed class AcoesGit(
 
     public Task SyncAsync() => Proteger(() => Rodar(sync, new OpcoesDeSync()));
 
+    /// <summary>Checkout direto de uma branch já escolhida (botão direito na tela de branches), sem o diálogo.</summary>
+    public Task CheckoutParaAsync(string branch) => Proteger(() => Rodar(checkout, new OpcoesDeCheckout(branch)));
+
     public Task CheckoutAsync() => Proteger(async () =>
     {
         var marcados = projetos.Marcados;

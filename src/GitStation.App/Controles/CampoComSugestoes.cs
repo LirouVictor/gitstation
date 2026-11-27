@@ -69,6 +69,21 @@ public sealed class CampoComSugestoes : Grid
 
     public bool SugerirAoFocar { get; set; } = true;
 
+    /// <summary>
+    /// Escolheu uma sugestão (clique, Enter ou Tab) ou deu Enter com o texto digitado. Com alguém ouvindo, o Enter fica no
+    /// campo (para listas de vários valores); sem ninguém, segue para o botão padrão do diálogo, como antes.
+    /// </summary>
+    public event Action<string>? Confirmou;
+
+    public void Limpar()
+    {
+        _atualizando = true;
+        _caixa.Text = "";
+        _atualizando = false;
+        SetCurrentValue(TextProperty, "");
+        _popup.IsOpen = false;
+    }
+
     /// <summary>Foco no campo de texto (a janela chama ao abrir).</summary>
     public new bool Focus() => _caixa.Focus();
 
@@ -122,6 +137,10 @@ public sealed class CampoComSugestoes : Grid
                 Escolher(s);
                 e.Handled = e.Key == Key.Enter;
                 break;
+            case Key.Enter when Confirmou is not null && _caixa.Text.Trim().Length > 0:
+                Confirmou(_caixa.Text.Trim());
+                e.Handled = true;
+                break;
         }
     }
 
@@ -142,6 +161,7 @@ public sealed class CampoComSugestoes : Grid
         _caixa.CaretIndex = s.Texto.Length;
         _atualizando = false;
         SetCurrentValue(TextProperty, s.Texto);
+        Confirmou?.Invoke(s.Texto);
     }
 
     static DataTemplate Modelo()

@@ -15,9 +15,9 @@ public sealed class ComDevelopEmLote(
     GuardaDePendencias guarda, IResolvedorDeConflitos resolvedor)
     : OperacaoEmLote<OpcoesDeComDevelop, ResultadoDeComDevelop>(projetos, dialogos, progresso)
 {
-    public override string Id => "git.com-develop";
+    public override string Id => "git.merge-local";
 
-    public override string Nome => "Com develop";
+    public override string Nome => "Mesclar branch";
 
     protected override async Task<Erro?> ValidarAsync(OpcoesDeComDevelop opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         await consultas.NomeDeBranchValidoAsync(opcoes.Base, cancelar) ? Validar(opcoes, alvo) : new Erro($"Nome de branch inválido: \"{opcoes.Base}\"");

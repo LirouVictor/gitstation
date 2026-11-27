@@ -12,6 +12,10 @@ public sealed record CampoCaixa(string Chave, string Rotulo, bool Valor = false)
 /// <summary>Lista editável de texto livre (combo): sugestões e valor digitado.</summary>
 public sealed record CampoEscolha(string Chave, string Rotulo, IReadOnlyList<string> Opcoes, string Valor = "") : CampoDeFormulario(Chave, Rotulo);
 
+/// <summary>Vários valores: digita com sugestões (como no checkout), Enter ou clique adiciona como chip; a resposta é a lista.</summary>
+public sealed record CampoVarios(string Chave, string Rotulo, IReadOnlyList<string> Opcoes, IReadOnlyList<string> Valores, string Dica = "")
+    : CampoDeFormulario(Chave, Rotulo);
+
 /// <summary>Escolha fixa entre as opções (combo sem digitação).</summary>
 public sealed record CampoOpcoes(string Chave, string Rotulo, IReadOnlyList<string> Opcoes, string Valor = "") : CampoDeFormulario(Chave, Rotulo);
 

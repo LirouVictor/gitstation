@@ -18,6 +18,16 @@ public sealed class SugestoesDeBranches(IGit git)
         return Ordenar(nomes);
     }
 
+    /// <summary>Só as branches locais (para excluir, renomear, mesclar), sem as do origin.</summary>
+    public async Task<IReadOnlyList<string>> LocaisAsync(IEnumerable<Projeto> projetos, CancellationToken cancelar = default)
+    {
+        var nomes = NovoConjunto();
+        foreach (var projeto in projetos)
+            foreach (var referencia in await RefsAsync(projeto, ["refs/heads"], cancelar))
+                if (referencia.StartsWith(Heads, StringComparison.Ordinal)) nomes.Add(referencia[Heads.Length..]);
+        return Ordenar(nomes);
+    }
+
     /// <summary>Para base e destino: nomes, depois "origin/nome" (explicitamente o remoto), depois as tags.</summary>
     public async Task<IReadOnlyList<string>> BasesAsync(IEnumerable<Projeto> projetos, CancellationToken cancelar = default)
     {

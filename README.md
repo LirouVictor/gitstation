@@ -25,7 +25,11 @@ A coluna **Grafo** desenha as ligações de cada commit com seus pais. O ponto m
 
 Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar** e clique em **Navegar nesta revisão** para mudar os arquivos exibidos sem fazer checkout. Abra uma pasta com duplo clique ou Enter. Selecione um arquivo para ver sua prévia, o **Histórico do arquivo** ou o **Blame**. Para comparar apenas o arquivo selecionado, escolha outra revisão no campo ao lado de **Ver diff do arquivo**. O **Reflog** mostra as entradas recentes de HEAD e permite abrir o diff ou criar uma branch no commit escolhido.
 
-No menu do projeto e no histórico, o reset para um commit oferece os modos soft, mixed e hard. O hard pede confirmação e guarda o commit anterior em uma branch de backup.
+No menu do projeto e no histórico, o reset para um commit oferece os modos soft, mixed e hard. O hard pede confirmação e guarda o commit anterior em uma branch de backup. Se houver um merge, rebase, cherry-pick ou revert pela metade, o reset oferece abortá-lo antes.
+
+Quando um merge, rebase, cherry-pick ou revert fica pela metade (normalmente por conflito), o menu do projeto mostra no topo o submenu da operação em andamento: **Resolver conflitos**, **Continuar** (no merge, **Concluir o merge**), **Pular este commit** (exceto no merge) e **Abortar**. A paleta Ctrl+K tem os mesmos comandos para o projeto marcado.
+
+**Branches locais…**, no menu do projeto ou no menu **Branch**, lista todas as branches locais com upstream, situação (à frente/atrás) e último commit. Clique com o botão direito numa branch para fazer checkout, mesclar na atual, renomear, excluir, ver o histórico ou copiar o nome; duplo clique faz checkout. **Excluir branches ou tags** tem um campo em que as sugestões de branch, `origin/branch` e tag aparecem enquanto você digita; Enter ou clique adiciona o nome como um chip, e dá para juntar vários.
 
 O diff local permite alternar entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
 
@@ -33,7 +37,7 @@ Em **Sintaxe**, use a detecção pela extensão, selecione outra linguagem ou es
 
 Em **Commit**, confira os arquivos alterados e abra o diff de qualquer item antes de confirmar. Se um projeto estiver sem branch atual, informe uma nova branch para criar antes do commit. Arquivos novos entram no commit quando **Incluir arquivos novos** está marcado.
 
-Na lista de arquivos do **Commit** e no diff de **Todas as alterações**, marque arquivos individualmente ou use **Marcar novos**. **Excluir novos** envia os não rastreados à Lixeira. **Descartar alterações** restaura os rastreados a partir de HEAD, incluindo a staging. Pelo histórico, use **Alterações locais** para acessar a mesma lista.
+Na lista de arquivos do **Commit** e no diff de **Todas as alterações**, marque arquivos individualmente ou use **Marcar todos** e **Marcar novos**. **Excluir novos** envia os não rastreados à Lixeira. **Descartar alterações** restaura os rastreados a partir de HEAD, incluindo a staging. Pelo histórico, use **Alterações locais** para acessar a mesma lista.
 
 Em **Stash → Ver stashes / aplicar e manter**, selecione um stash para consultar os arquivos que ele guarda e abra o diff direto da lista. Para reaplicar as alterações e preservar o stash, marque a entrada e use **Aplicar e manter**. **Stash pop** remove a entrada após uma aplicação bem-sucedida. **Excluir stash** remove a entrada selecionada sem aplicar seus arquivos.
 

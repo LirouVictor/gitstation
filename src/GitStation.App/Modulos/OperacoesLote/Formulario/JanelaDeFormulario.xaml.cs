@@ -17,6 +17,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
     readonly List<(CampoOpcoes Campo, ComboBox Combo)> _opcoes = [];
     readonly List<(CampoCaixa Campo, CheckBox Caixa)> _caixas = [];
     readonly List<CampoLista> _listas = [];
+    readonly List<(CampoVarios Campo, System.Collections.ObjectModel.ObservableCollection<string> Valores, CampoComSugestoes Caixa)> _varios = [];
     bool _executandoAcaoDeArquivo;
 
     public JanelaDeFormulario(ContextoDeJanela contexto) : base(contexto) => InitializeComponent();
@@ -38,6 +39,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             case CampoTexto texto: AdicionarTexto(texto); break;
             case CampoCaixa caixa: AdicionarCaixa(caixa); break;
             case CampoEscolha escolha: AdicionarEscolha(escolha); break;
+            case CampoVarios varios: AdicionarVarios(varios); break;
             case CampoOpcoes opcoes: AdicionarOpcoes(opcoes); break;
             case CampoInformacao info: AdicionarInformacao(info); break;
             case CampoLista lista: AdicionarLista(lista); break;
@@ -71,6 +73,34 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         var combo = new CampoComSugestoes { ItemsSource = campo.Opcoes, Text = campo.Valor };
         _escolhas.Add((campo, combo));
         Corpo.Children.Add(combo);
+    }
+
+    void AdicionarVarios(CampoVarios campo)
+    {
+        var valores = new System.Collections.ObjectModel.ObservableCollection<string>(campo.Valores);
+        var caixa = new CampoComSugestoes { ItemsSource = campo.Opcoes, Placeholder = campo.Dica, ToolTip = "Enter ou clique na sugestão adiciona" };
+        var chips = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+        void Desenhar()
+        {
+            chips.Children.Clear();
+            foreach (var valor in valores)
+            {
+                var chip = new Chip { Texto = valor, Removivel = true, IsChecked = true, Margin = new Thickness(0, 0, 6, 4), Focusable = false };
+                chip.Removido += (_, _) => valores.Remove(valor);
+                chips.Children.Add(chip);
+            }
+        }
+
+        caixa.Confirmou += texto =>
+        {
+            if (!valores.Contains(texto, StringComparer.OrdinalIgnoreCase)) valores.Add(texto);
+            Dispatcher.BeginInvoke(caixa.Limpar);
+        };
+        valores.CollectionChanged += (_, _) => Desenhar();
+        Desenhar();
+        _varios.Add((campo, valores, caixa));
+        Corpo.Children.Add(caixa);
+        Corpo.Children.Add(chips);
     }
 
     void AdicionarOpcoes(CampoOpcoes campo)
@@ -132,6 +162,9 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         foreach (var (campo, combo) in _opcoes) resposta.Textos[campo.Chave] = combo.SelectedItem as string ?? "";
         foreach (var (campo, caixa) in _caixas) resposta.Caixas[campo.Chave] = caixa.IsChecked == true;
         foreach (var lista in _listas) resposta.Marcados[lista.Chave] = [.. lista.Itens.Where(i => i.Marcado).Select(i => i.Id)];
+        // O que ficou digitado sem Enter também conta: confirmar o diálogo não pode perder o último nome.
+        foreach (var (campo, valores, caixa) in _varios)
+            resposta.Marcados[campo.Chave] = [.. valores.Concat(caixa.Text.Trim() is { Length: > 0 } t ? [t] : []).Distinct(StringComparer.OrdinalIgnoreCase)];
         Resultado = resposta;
         Close();
     }

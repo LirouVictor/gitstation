@@ -25,8 +25,10 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Commit (inclusive criar branch em detached HEAD), Push, Push multirremoto | `Operacoes/Commit`, `Operacoes/Push`, `Operacoes/Ferramentas/PushMultiRemotoEmLote` |
 | Checkout e alinhamento de dependências por tag | `Operacoes/Checkout` (`CheckoutEmLote`, `AlinhamentoDeCheckout`) |
 | Criar, renomear, excluir branch/tag; limpeza de branches | `Operacoes/CriarBranch`, `Renomear`, `Excluir`, `Limpeza` |
-| Merge local e "trazer a develop" | `Operacoes/ComDevelop` |
-| Rebase, rebase em andamento | `Operacoes/Rebase` (`RebaseEmLote`, `ConflitoDeRebase`, `ControlarRebase`) |
+| Tela de branches locais de um projeto (botão direito: checkout, mesclar, renomear, excluir) | App: `Modulos/Branches/JanelaDeBranches`; Core: `Repos/LeitorDeBranches` |
+| Merge, rebase, cherry-pick ou revert pela metade (continuar, pular, abortar) | `Operacoes/EmAndamento` (menu: `JanelaPrincipal.MenuDaGrade`) |
+| Merge de branch local (`ComDevelopEmLote`, id `git.merge-local`) | `Operacoes/ComDevelop` |
+| Rebase | `Operacoes/Rebase` (`RebaseEmLote`, `ConflitoDeRebase`) |
 | Rebase interativo, bisect, worktrees | `Operacoes/GitAvancado.cs` (tela: `JanelaPrincipal/AcoesGitAvancadas`) |
 | Reset soft/mixed/hard, revert, desfazer último commit | `Operacoes/Reset`, `Operacoes/Revert`, `Operacoes/DesfazerCommit` |
 | Stash e stash pop/apply | `Operacoes/Stash` (telas: `JanelaPrincipal/JanelaDeStash*`) |
