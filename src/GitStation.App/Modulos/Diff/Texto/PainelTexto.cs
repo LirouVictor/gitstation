@@ -32,7 +32,7 @@ public sealed class PainelTexto
     {
         (Editor, _cores, _editavel) = (editor, cores, editavel);
         Linhas = new() { NumerarPelaPosicao = editavel };
-        _sintaxe = new(Linhas, cores);
+        _sintaxe = new(Linhas, cores, () => Vista.Redraw());
         editor.Unloaded += (_, _) => _sintaxe.Dispose();
         Janela = new();
         _margem = new MargemNumeros(Linhas, cores);
@@ -94,11 +94,30 @@ public sealed class PainelTexto
     /// <summary>Troca o texto. O '\n' final dá delimitador à última linha, onde o espaçador se apoia; o mapa de rolagem não a conta.</summary>
     public void Mostrar(IReadOnlyList<LinhaVista> linhas, int colunas)
     {
+        var anteriores = Linhas.Itens;
         Linhas.Itens = linhas;
         DefinirColunas(colunas);
-        Editor.Document.Text = string.Concat(linhas.Select(l => l.Texto + "\n"));
+        if (_editavel) Editor.Document.Text = string.Concat(linhas.Select(l => l.Texto + "\n"));
+        else AtualizarTexto(anteriores, linhas);
         Editor.Document.UndoStack.ClearAll();
         _margem.Configurar(Editor.FontFamily, Editor.FontSize, linhas.Select(l => l.Numero).DefaultIfEmpty(0).Max());
+    }
+
+    void AtualizarTexto(IReadOnlyList<LinhaVista> anteriores, IReadOnlyList<LinhaVista> novas)
+    {
+        var inicio = 0;
+        var limite = Math.Min(anteriores.Count, novas.Count);
+        while (inicio < limite && anteriores[inicio].Texto == novas[inicio].Texto) inicio++;
+        var finais = 0;
+        while (finais < limite - inicio && anteriores[^(finais + 1)].Texto == novas[^(finais + 1)].Texto) finais++;
+        if (inicio + finais < Math.Max(anteriores.Count, novas.Count))
+        {
+            var doc = Editor.Document;
+            var offset = doc.GetLineByNumber(inicio + 1).Offset;
+            var fim = doc.GetLineByNumber(anteriores.Count - finais + 1).Offset;
+            doc.Replace(offset, fim - offset, string.Concat(novas.Skip(inicio).Take(novas.Count - inicio - finais).Select(l => l.Texto + "\n")));
+        }
+        Vista.Redraw();
     }
 
     /// <summary>Só troca a decoração (o texto já está no documento).</summary>

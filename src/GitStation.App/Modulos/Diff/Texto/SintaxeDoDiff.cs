@@ -10,13 +10,15 @@ namespace GitStation.App.Modulos.Diff.Texto;
 /// Realce do diff: o texto do painel tem linhas de preenchimento, então o realce roda sobre o arquivo original e cada
 /// linha do painel pega a linha original correspondente. Cores e negrito vêm da <see cref="PaletaDeSintaxe"/>.
 /// </summary>
-internal sealed class SintaxeDoDiff(LinhasDoPainel linhas, CoresDiff cores) : DocumentColorizingTransformer, IDisposable
+internal sealed class SintaxeDoDiff(LinhasDoPainel linhas, CoresDiff cores, Action? pronto = null) : DocumentColorizingTransformer, IDisposable
 {
     const int LimiteDeCaracteres = 2 * 1024 * 1024;
     readonly AplicadorDeRealce _aplicador = new();
     IReadOnlyList<string>? _fonte;
     IHighlightingDefinition? _definicao;
     DocumentHighlighter? _realce;
+    HighlightedLine[]? _linhasProntas;
+    int _geracao;
     TemaDeSintaxe _tema;
 
     public static IReadOnlyList<string> Linguagens => PaletaDeSintaxe.Linguagens;
@@ -28,16 +30,48 @@ internal sealed class SintaxeDoDiff(LinhasDoPainel linhas, CoresDiff cores) : Do
         _tema = tema;
         if (ReferenceEquals(_fonte, fonte) && ReferenceEquals(_definicao, definicao)) return;
         (_fonte, _definicao) = (fonte, definicao);
+        _geracao++;
+        _linhasProntas = null;
         _realce?.Dispose();
         _realce = null;
         if (definicao is null || fonte.Count == 0 || fonte.Sum(l => (long)l.Length + 1) > LimiteDeCaracteres) return;
+        if (fonte.Count >= 512)
+        {
+            _ = PrepararAsync(fonte, definicao, _geracao);
+            return;
+        }
         _realce = new DocumentHighlighter(new TextDocument(string.Join('\n', fonte)), definicao);
+    }
+
+    async Task PrepararAsync(IReadOnlyList<string> fonte, IHighlightingDefinition definicao, int geracao)
+    {
+        var proprietaria = Thread.CurrentThread;
+        var resultado = await Task.Run(() =>
+        {
+            var documento = new TextDocument(string.Join('\n', fonte));
+            var linhas = new HighlightedLine[documento.LineCount];
+            using (var realce = new DocumentHighlighter(documento, definicao))
+            {
+                for (var i = 0; i < linhas.Length; i++)
+                {
+                    if (Volatile.Read(ref _geracao) != geracao) return null;
+                    linhas[i] = realce.HighlightLine(i + 1);
+                }
+            }
+            documento.SetOwnerThread(proprietaria);
+            return linhas;
+        });
+        if (geracao != _geracao) return;
+        _linhasProntas = resultado;
+        pronto?.Invoke();
     }
 
     public void LimparCores() => _aplicador.Limpar();
 
     public void Dispose()
     {
+        _geracao++;
+        _linhasProntas = null;
         _realce?.Dispose();
         _realce = null;
         _fonte = null;
@@ -47,6 +81,7 @@ internal sealed class SintaxeDoDiff(LinhasDoPainel linhas, CoresDiff cores) : Do
     internal HighlightedLine? RealcarLinhaOriginal(int linhaDoPainel)
     {
         var numero = linhas.NumeroDe(linhaDoPainel);
+        if (_linhasProntas is { } prontas && numero > 0 && numero <= prontas.Length) return prontas[numero - 1];
         return _realce is { } realce && numero > 0 && numero <= realce.Document.LineCount ? realce.HighlightLine(numero) : null;
     }
 

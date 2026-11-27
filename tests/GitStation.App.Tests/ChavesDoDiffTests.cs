@@ -100,6 +100,18 @@ public sealed class ChavesDoDiffTests
         janela.Close();
     });
 
+    [Fact]
+    public void Ignorar_com_recolhimento_desligado_preserva_o_documento() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var (painel, janela) = Abrir();
+        painel.ChaveRecolher.IsChecked = false;
+        var versao = painel.Direito.Editor.Document.Version;
+        painel.ChaveIgnorar.IsChecked = false;
+        painel.Direito.Editor.Document.Version.Should().BeSameAs(versao);
+        janela.Close();
+    });
+
     // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
     static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
         ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();
