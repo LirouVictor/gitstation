@@ -51,6 +51,11 @@ public partial class PainelDiff
             else DefinirFicha($"Informe uma linha entre 1 e {lado.Fonte.Count}.", true);
             return;
         }
+        if (EditorUnificado.IsVisible)
+        {
+            BuscarNaColunaUnica(termo);
+            return;
+        }
         var editor = lado.Editor;
         var linha = editor.Document.GetLineByOffset(editor.SelectionStart + editor.SelectionLength);
         var inicial = Math.Max(0, (lado.Linhas.Em(linha.LineNumber)?.Numero ?? 1) - 1);
@@ -63,6 +68,32 @@ public partial class PainelDiff
             if (posicao < 0) continue;
             Revelar(lado, indice + 1, posicao, termo.Length);
             return;
+        }
+        DefinirFicha("Texto não encontrado.", true);
+    }
+
+    void BuscarNaColunaUnica(string termo)
+    {
+        var fim = EditorUnificado.SelectionStart + EditorUnificado.SelectionLength;
+        var linha = EditorUnificado.Document.GetLineByOffset(fim);
+        var inicial = linha.LineNumber - 1;
+        for (var passo = 0; passo <= _unificadas.Count && _unificadas.Count > 0; passo++)
+        {
+            var atual = _unificadas[(inicial + passo) % _unificadas.Count];
+            var origem = atual.Origem;
+            var dobra = origem.Tipo == TipoLinha.Dobra;
+            var lado = dobra || atual.Direita > 0 ? Direito : Esquerdo;
+            var primeira = dobra ? origem.PrimeiraEscondida + 1 : origem.Numero;
+            var quantidade = dobra ? origem.Escondidas : 1;
+            for (var i = 0; i < quantidade; i++)
+            {
+                var texto = lado.Fonte[primeira + i - 1];
+                int inicio = passo == 0 && !dobra ? Math.Clamp(fim - linha.Offset - 2, 0, texto.Length) : 0;
+                var posicao = texto.IndexOf(termo, inicio, StringComparison.OrdinalIgnoreCase);
+                if (posicao < 0) continue;
+                Revelar(lado, primeira + i, posicao, termo.Length);
+                return;
+            }
         }
         DefinirFicha("Texto não encontrado.", true);
     }

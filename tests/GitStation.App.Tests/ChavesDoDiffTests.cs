@@ -180,6 +180,22 @@ public sealed class ChavesDoDiffTests
         janela.Close();
     });
 
+    [Fact]
+    public void Busca_unificada_percorre_remocao_e_adicao_na_ordem_da_tela() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var (painel, janela) = Abrir();
+        painel.Unificado.IsChecked = true;
+        painel.AbrirBusca(false);
+        painel.CampoBusca.Text = "linha 61";
+        painel.ExecutarBusca();
+        var editor = painel.EditorUnificado;
+        editor.Document.GetText(editor.SelectionStart - 2, 2).Should().Be("- ");
+        painel.ExecutarBusca();
+        editor.Document.GetText(editor.SelectionStart - 2, 2).Should().Be("+ ");
+        janela.Close();
+    });
+
     // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
     static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
         ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();
