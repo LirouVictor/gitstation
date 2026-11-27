@@ -52,6 +52,9 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Diff local (todas, staging, área de trabalho), diff de commit e entre commits | `Modulos/Diff/JanelaDiff`, `PainelDiff`, `ListaArquivos` | `Diff/ServicoDiff`, `ConstrutorDiff`, `MontadorVista` |
 | Descartar alterações e excluir arquivo novo | `Diff/AcoesEmArquivosLocais` | `Diff/ServicoDiff` |
 | Texto, rolagem sincronizada e sintaxe | `Diff/Texto/`, `Diff/Rolagem/`, `Diff/Texto/SintaxeDoDiff` | `Diff/MapaRolagem`, `Codificacoes` |
+| Leitor de mudanças por teclado | `Diff/PainelDiff.Leitor` | `Diff/LeituraDoDiff` |
+| Edição da área de trabalho e aplicação parcial | `Diff/PainelDiff.Edicao`, `Diff/PainelDiff.Trechos` | `Diff/EdicaoDaPasta`, `Diff/ServicoDiff.Trechos` |
+| Comparação em uma coluna e identificação de código movido | `Diff/PainelDiff` | `Diff/VistaUnificada`, `Diff/CodigoMovido` |
 | Editor de conflito | `Diff/Conflito/` | `Diff/ServicoConflito`, `AnaliseConflito`, `ConflitoTexto` |
 | WinMerge e TortoiseGit externos | `JanelaPrincipal/AcoesDoProjeto` | `Diff/FerramentasExternasDeDiff` |
 

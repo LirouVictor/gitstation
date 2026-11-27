@@ -56,6 +56,7 @@
                     <TextBox x:Name="CampoBusca" Width="130" AutomationProperties.LabeledBy="{Binding ElementName=RotuloBusca}" KeyDown="AoTeclarBusca"/>
                     <Button Content="Ir" Click="AoBuscar"/>
                 </StackPanel>
+                <Button Content="Leitor de mudanças" Click="AoAbrirLeitor" Margin="0,0,6,0"/>
                 <Button Content="Copiar patch" Click="AoCopiarPatch" Margin="0,0,6,0"/>
                 <TextBlock Text="Contexto" VerticalAlignment="Center" Margin="0,0,4,0"/>
                 <ComboBox x:Name="Contexto" AutomationProperties.Name="Linhas de contexto" SelectedIndex="1" SelectionChanged="AoContexto" Margin="0,0,8,0">

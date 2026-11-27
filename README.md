@@ -33,6 +33,8 @@ Quando um merge, rebase, cherry-pick ou revert fica pela metade (normalmente por
 
 Em uma dobra, **Shift+clique** mostra as primeiras 20 linhas ocultas e **Ctrl+clique** mostra as últimas 20. **Contexto** ajusta a quantidade de linhas visíveis ao redor das mudanças.
 
+O **Leitor de mudanças** apresenta um trecho por vez como texto navegável, com o número original e a indicação de linha removida ou adicionada. Use **F7**, **Shift+F7** e **Escape** para navegar e fechar.
+
 O diff identifica pares consecutivos de linhas removidas e adicionadas com o mesmo texto e ocorrência única entre as mudanças. As etiquetas indicam a linha de origem ou destino.
 
 **Quebrar linhas** ajusta o texto à largura disponível. Lado a lado, as duas versões compartilham a altura de cada linha e a rolagem vertical.

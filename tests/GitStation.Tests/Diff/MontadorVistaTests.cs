@@ -43,6 +43,14 @@ public class MontadorVistaTests
     }
 
     [Fact]
+    public void Leitor_identifica_operacao_numero_original_e_texto()
+    {
+        var vista = Vista(Modelo("a\nb\nc", "a\nB\nc"));
+        var texto = LeituraDoDiff.Descrever(vista, 0);
+        texto.Should().Contain("Mudança 1 de 1").And.Contain("Removida, linha 2. b").And.Contain("Adicionada, linha 2. B");
+    }
+
+    [Fact]
     public void Numeros_sao_as_linhas_reais_de_cada_lado()
     {
         var antes = Linhas(30);
