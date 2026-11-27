@@ -4,7 +4,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Controles;
 using GitStation.Core.Operacoes.Ferramentas;
-using GitStation.Core.Operacoes.Rebase;
+using GitStation.Core.Operacoes.EmAndamento;
 using GitStation.Core.Estado;
 using Wpf.Ui.Controls;
 
@@ -83,10 +83,17 @@ public partial class JanelaPrincipal
         Wpf.Ui.Controls.MenuItem Comando(string id, string nome) =>
             Entrada(nome, _doProjeto.IconeDoComando(id), () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id));
 
+        if (MenuEmAndamento(projeto) is { } emAndamento)
+        {
+            menu.Items.Add(emAndamento);
+            menu.Items.Add(new Separator());
+        }
+
         menu.Items.Add(Entrada($"Ver diff das alterações ({_doProjeto.NomeDaFerramentaDeDiff})", "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
         menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _doProjeto.AbrirHistorico(projeto)));
         menu.Items.Add(Entrada("Explorar repositório", "FolderSearch", () => _doProjeto.Explorar(projeto)));
         menu.Items.Add(Entrada("Reflog", "Timeline", () => _doProjeto.Explorar(projeto, reflog: true)));
+        menu.Items.Add(Entrada("Branches locais…", "BranchFork", () => _doProjeto.AbrirBranches(projeto)));
         menu.Items.Add(new Separator());
 
         // Submenus: o menu inteiro passava da altura de uma tela de notebook e cortava o "Copiar" no fim.
@@ -105,15 +112,6 @@ public partial class JanelaPrincipal
         avancado.Items.Add(Entrada("Bisect…", "Search", () => _ = _doProjeto.Avancadas.BisectAsync(projeto)));
         avancado.Items.Add(Entrada("Worktrees…", "FolderLink", () => _ = _doProjeto.Avancadas.WorktreesAsync(projeto)));
         menu.Items.Add(avancado);
-        if (OperacaoEmAndamento.Detectar(projeto.Caminho) == "rebase em andamento")
-        {
-            var rebase = Entrada("Rebase em andamento", "ArrowRepeatAll", () => { }, _doProjeto.MotivoParaMarcar);
-            rebase.Items.Add(Entrada("Resolver conflitos", "DocumentSplitHint", () => _doProjeto.ResolverConflitos(projeto)));
-            rebase.Items.Add(Entrada("Continuar rebase", "Play", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Continuar)));
-            rebase.Items.Add(Entrada("Pular commit", "Next", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Pular)));
-            rebase.Items.Add(Entrada("Abortar rebase", "ArrowUndo", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Abortar)));
-            menu.Items.Add(rebase);
-        }
 
         menu.Items.Add(new Separator());
         menu.Items.Add(Entrada("Marcar só este projeto", "CheckboxChecked", () => _doProjeto.MarcarSo(projeto), _doProjeto.MotivoParaMarcar));
@@ -128,6 +126,26 @@ public partial class JanelaPrincipal
         copiar.Items.Add(Entrada("Link para abrir o PR da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.LinksDePr)));
         copiar.Items.Add(Entrada("URL do repositório", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.UrlsDosRepositorios)));
         menu.Items.Add(copiar);
+        return menu;
+    }
+
+    /// <summary>
+    /// Rebase, cherry-pick, revert ou merge pela metade: fica no topo do menu, porque trava as outras operações do projeto.
+    /// Antes só o rebase tinha saída aqui; um merge em conflito não tinha como ser abortado pelo app.
+    /// </summary>
+    Wpf.Ui.Controls.MenuItem? MenuEmAndamento(GitStation.Core.Projetos.Projeto projeto)
+    {
+        var tipo = OperacoesEmAndamento.Tipo(OperacaoEmAndamento.Detectar(projeto.Caminho));
+        if (tipo == TipoEmAndamento.Nenhuma) return null;
+        var nome = OperacoesEmAndamento.Nome(tipo);
+        var menu = Submenu($"{nome} em andamento", "Warning");
+        menu.Items.Add(Entrada("Resolver conflitos", "DocumentSplitHint", () => _doProjeto.ResolverConflitos(projeto)));
+        menu.Items.Add(Entrada(OperacoesEmAndamento.TextoDeContinuar(tipo), "Play",
+            () => _ = _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Continuar), _doProjeto.MotivoParaMarcar));
+        if (OperacoesEmAndamento.PodePular(tipo))
+            menu.Items.Add(Entrada("Pular este commit", "Next", () => _ = _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Pular), _doProjeto.MotivoParaMarcar));
+        menu.Items.Add(Entrada($"Abortar o {nome.ToLowerInvariant()}", "DismissCircle",
+            () => _ = _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Abortar), _doProjeto.MotivoParaMarcar));
         return menu;
     }
 

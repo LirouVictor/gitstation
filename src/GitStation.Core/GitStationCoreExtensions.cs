@@ -10,6 +10,7 @@ using GitStation.Core.Operacoes.CriarBranch;
 using GitStation.Core.Operacoes.Decoradores;
 using GitStation.Core.Operacoes.Fetch;
 using GitStation.Core.Operacoes.Pull;
+using GitStation.Core.Operacoes.EmAndamento;
 using GitStation.Core.Operacoes.Rebase;
 using GitStation.Core.Operacoes.Stash;
 using GitStation.Core.Operacoes.Status;
@@ -56,6 +57,7 @@ public static class GitStationCoreExtensions
         servicos
             .AddSingleton<ConsultasGit>()
             .AddSingleton<SugestoesDeBranches>()
+            .AddSingleton<LeitorDeBranches>()
             .AddSingleton<GuardaDePendencias>()
             .AddSingleton<LeitorDeEstado>()
             .AddSingleton<ILeitorDeSituacao, LeitorDeSituacao>()
@@ -79,7 +81,7 @@ public static class GitStationCoreExtensions
             .AddSingleton<StashPopEmLote>()
             .AddSingleton<CherryPickEmLote>()
             .AddSingleton<RebaseEmLote>()
-            .AddSingleton<ControlarRebase>()
+            .AddSingleton<ControlarOperacaoEmAndamento>()
             .AddSingleton<GitAvancado>()
             .AddSingleton<BuscarCommitEmLote>();
 

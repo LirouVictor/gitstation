@@ -179,8 +179,8 @@ public sealed class FetchPullSyncTests : NucleoGitBase
 
         Escrever("README.md", "resolvido\n");
         Repo.Rodar("add", "README.md");
-        var controle = new GitStation.Core.Operacoes.Rebase.ControlarRebase(Projetos, Dialogos, Progresso, GitExec, Consultas);
-        Unico(await controle.ExecutarAsync(new(Projeto, GitStation.Core.Operacoes.Rebase.PassoDeRebase.Continuar))).Situacao.Should().Be(Situacao.Ok);
+        var controle = new GitStation.Core.Operacoes.EmAndamento.ControlarOperacaoEmAndamento(Projetos, Dialogos, Progresso, GitExec, Consultas);
+        Unico(await controle.ExecutarAsync(new(Projeto, GitStation.Core.Operacoes.EmAndamento.PassoDaOperacao.Continuar))).Situacao.Should().Be(Situacao.Ok);
         (await Consultas.RebaseEmAndamentoAsync(Repo.Caminho)).Should().BeFalse();
         Repo.BranchAtual.Should().Be("main");
     }

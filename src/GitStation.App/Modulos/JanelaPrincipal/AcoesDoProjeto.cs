@@ -13,7 +13,7 @@ using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.DefinirOrigin;
 using GitStation.Core.Operacoes.Ferramentas;
-using GitStation.Core.Operacoes.Rebase;
+using GitStation.Core.Operacoes.EmAndamento;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using GitStation.Core.Saida;
@@ -27,7 +27,7 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 public sealed class AcoesDoProjeto(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, ICatalogoDeComandos catalogo, AcoesGit acoes, SaidaDeOperacoes saida,
     IServicoDeDialogos dialogos, ServicoDeConfiguracoes configuracoes, JanelaDiff.Fabrica diff, CopiaDosMarcados copia, IGit git,
-    DefinirOriginEmLote definirOrigin, AcoesDeReset reset, IServicoDeJanelas janelas, ControlarRebase controlarRebase,
+    DefinirOriginEmLote definirOrigin, AcoesDeReset reset, IServicoDeJanelas janelas, ControlarOperacaoEmAndamento emAndamento,
     JanelaConflito.Fabrica conflitos, AcoesGitAvancadas avancadas)
 {
     public AcoesGitAvancadas Avancadas { get; } = avancadas;
@@ -84,8 +84,9 @@ public sealed class AcoesDoProjeto(
     public void Explorar(Projeto projeto, bool reflog = false) =>
         janelas.Abrir(reflog ? JanelaExploradorGit.IdReflog : JanelaExploradorGit.Id, new PedidoExploradorGit(projeto, Reflog: reflog));
 
-    public Task ControlarRebaseAsync(Projeto projeto, PassoDeRebase passo) =>
-        acoes.Proteger(() => acoes.Rodar(controlarRebase, new PedidoDeControleDeRebase(projeto, passo)));
+    /// <summary>Continua, pula ou aborta o rebase/cherry-pick/revert/merge que ficou pela metade neste projeto.</summary>
+    public Task ControlarEmAndamentoAsync(Projeto projeto, PassoDaOperacao passo) =>
+        acoes.Proteger(() => acoes.Rodar(emAndamento, new PedidoDeControle(projeto, passo)));
 
     public void ResolverConflitos(Projeto projeto)
     {
@@ -121,6 +122,13 @@ public sealed class AcoesDoProjeto(
     });
 
     public void CopiarCaminho(Projeto projeto) => Copiar(projeto.Caminho, "Caminho copiado.");
+
+    public void CopiarTexto(string texto, string aviso) => Copiar(texto, aviso);
+
+    /// <summary>Roda uma ação de lote só neste projeto e devolve as marcações como estavam (telas que agem num projeto só).</summary>
+    public Task SoNesteAsync(Projeto projeto, Func<Task> acao) => ComSomenteAsync(projeto, acao);
+
+    public void AbrirBranches(Projeto projeto) => janelas.Abrir(GitStation.App.Modulos.Branches.JanelaDeBranches.Id, projeto);
 
     public Task CopiarAsync(Projeto projeto, TipoDeCopia tipo) => acoes.Proteger(async () =>
     {
