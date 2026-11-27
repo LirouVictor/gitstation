@@ -1,0 +1,118 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using GitStation.App.Controles;
+using GitStation.App.Tema;
+using GitStation.App.Modulos.Instalacoes;
+using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core.Interacao;
+using Microsoft.Win32;
+
+namespace GitStation.App.Modulos.Configuracoes;
+
+/// <summary>Só liga eventos da tela (troca de seção, caixas de arquivo, PasswordBox) ao <see cref="ConfiguracoesViewModel"/>.</summary>
+public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
+{
+    public const string SecaoRegrasDeCheckout = "Regras de checkout";
+    public const string SecaoAtualizacoes = "Atualizações";
+    public const string SecaoProjetos = "Projetos";
+    public const string SecaoGrupos = "Grupos";
+    public const string Id = "config.janela";
+
+
+    readonly FrameworkElement[] _paineis;
+    int _atual = -1;
+    readonly IServicoDeJanelas _janelas;
+    readonly SobreViewModel _atualizacoes;
+    readonly PainelDeProjetos _projetos;
+    readonly PainelDeGrupos _grupos;
+    readonly ConfiguracoesViewModel _modelo;
+
+    public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm, IServicoDeJanelas janelas,
+        SobreViewModel atualizacoes, PainelDeProjetos projetos, PainelDeGrupos grupos, PainelTransferencia transferencia) : base(contexto)
+    {
+        _janelas = janelas;
+        _atualizacoes = atualizacoes;
+        _projetos = projetos;
+        _grupos = grupos;
+        _modelo = vm;
+        DataContext = vm;
+        InitializeComponent();
+        PainelAtualizacoes.DataContext = atualizacoes;
+        PainelProjetos.Content = projetos;
+        PainelGrupos.Content = grupos;
+        PainelTransferenciaConteudo.Content = transferencia;
+        _paineis = [Painel1, Painel2, Painel4, Painel5, PainelProjetos, PainelGrupos, PainelAtualizacoes, PainelSsh, PainelCheckout, PainelTransferenciaConteudo];
+        foreach (var painel in _paineis) painel.RenderTransform = new TranslateTransform();
+        Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes;
+        Navegacao.SelectedIndex = 0;
+    }
+
+    public void Receber(object? parametro)
+    {
+        if (parametro is string secao && Navegacao.Items.Contains(secao)) Navegacao.SelectedItem = secao;
+        if (parametro is PedidoDeAtualizacao pedido)
+        {
+            Navegacao.SelectedItem = SecaoAtualizacoes;
+            _ = pedido.Versao is { } versao ? _atualizacoes.InstalarVersaoAsync(versao) : _atualizacoes.VerificarAsync();
+        }
+    }
+
+    void AoMudarSecao(object sender, SelectionChangedEventArgs e) => Mostrar(Navegacao.SelectedIndex);
+
+    // Troca por tempo (ease-out) só em opacidade e deslocamento: nada de layout por quadro.
+    void Mostrar(int indice)
+    {
+        if (indice < 0 || indice == _atual) return;
+        var animar = _atual >= 0 && IsLoaded;
+        if (_atual >= 0) _paineis[_atual].Visibility = Visibility.Collapsed;
+        _atual = indice;
+        var painel = _paineis[indice];
+        if (painel == PainelGrupos) _grupos.Atualizar();
+        if (painel == PainelCheckout) _modelo.AtualizarGruposDeCheckout();
+        if (painel == PainelProjetos) _projetos.Recarregar();
+        painel.Visibility = Visibility.Visible;
+        SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelGrupos || painel == PainelAtualizacoes || painel == PainelTransferenciaConteudo
+            ? Visibility.Collapsed : Visibility.Visible;
+        if (!animar) return;
+        painel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Animacao.Media) { EasingFunction = Animacao.Entrada });
+        ((TranslateTransform)painel.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
+            new DoubleAnimation(10, 0, Animacao.Media) { EasingFunction = Animacao.Entrada });
+    }
+
+    protected override bool PodeFechar()
+    {
+        if (_atualizacoes.IndicePainel == 1 || _projetos.Ocupado || _grupos.Ocupado) return false;
+        if (!_grupos.TemEdicaoPendente) return true;
+        Receber(SecaoGrupos);
+        _grupos.AvisarEdicaoPendente();
+        return false;
+    }
+
+    void AoPersonalizar(object sender, RoutedEventArgs e) => _janelas.Abrir("personalizacao.abrir");
+
+    void AoEscolherPlink(object sender, RoutedEventArgs e)
+    {
+        var caixa = new OpenFileDialog { Title = "Escolha o Plink do PuTTY", Filter = "Plink (plink.exe)|plink.exe" };
+        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).ExecutavelPlink = caixa.FileName;
+    }
+
+    void AoEscolherPpk(object sender, RoutedEventArgs e)
+    {
+        var caixa = new OpenFileDialog { Title = "Escolha a chave do PuTTY", Filter = "Chave do PuTTY (*.ppk)|*.ppk" };
+        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).ChavePpk = caixa.FileName;
+    }
+
+    void AoEscolherWinMerge(object sender, RoutedEventArgs e)
+    {
+        var caixa = new OpenFileDialog { Title = "WinMergeU.exe", Filter = "WinMerge (WinMergeU.exe)|WinMergeU.exe|Executáveis (*.exe)|*.exe" };
+        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).WinMerge = caixa.FileName;
+    }
+
+    void AoEscolherTortoise(object sender, RoutedEventArgs e)
+    {
+        var caixa = new OpenFolderDialog { Title = "Pasta bin do TortoiseGit" };
+        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).TortoiseGit = caixa.FolderName;
+    }
+}

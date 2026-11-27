@@ -1,0 +1,51 @@
+<UserControl x:Class="GitStation.App.Modulos.Configuracoes.PainelDeGrupos"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid Margin="0,4,8,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <TextBlock Grid.ColumnSpan="3" Text="Grupos de projetos" Style="{StaticResource Texto.Subtitulo}" Margin="0,0,0,10"/>
+    <DockPanel Grid.Row="1">
+      <Button x:Name="Novo" DockPanel.Dock="Top" Content="Novo grupo" Click="AoNovo" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+      <ListBox x:Name="Grupos" DisplayMemberPath="Nome" SelectionChanged="AoSelecionar" Style="{StaticResource Lista.Virtualizada}"
+               AutomationProperties.Name="Grupos cadastrados"/>
+    </DockPanel>
+    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Cartao.Padrao}" Padding="12">
+      <Grid>
+        <TextBlock x:Name="Vazio" Text="Selecione um grupo ou clique em Novo grupo." TextWrapping="Wrap" Style="{StaticResource Texto.Legenda}"/>
+        <DockPanel x:Name="Editor" Visibility="Collapsed">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="Nome do grupo" Style="{StaticResource Texto.Legenda}" Margin="0,0,0,4"/>
+            <TextBox x:Name="Nome" TextChanged="AoEditar" AutomationProperties.Name="Nome do grupo"/>
+            <TextBlock Text="Projetos do grupo" FontWeight="SemiBold" Margin="0,10,0,4"/>
+            <TextBox x:Name="Busca" TextChanged="AoBuscar" ToolTip="Filtre por projeto ou caminho"
+                     AutomationProperties.Name="Filtrar projetos"/>
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <TextBlock x:Name="Total" Style="{StaticResource Texto.Legenda}"/>
+            <TextBlock x:Name="Mensagem" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <WrapPanel Margin="0,8,0,0">
+              <Button x:Name="Salvar" Content="Salvar grupo" Click="AoSalvar" Margin="0,0,6,4"/>
+              <Button x:Name="Cancelar" Content="Cancelar edição" Click="AoCancelar" Margin="0,0,6,4"/>
+              <Button x:Name="Excluir" Content="Excluir grupo…" Click="AoExcluir" Margin="0,0,0,4"/>
+            </WrapPanel>
+          </StackPanel>
+          <ListBox x:Name="Membros" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Projetos disponíveis">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <CheckBox IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Click="AoEditar" Margin="2,3"
+                          AutomationProperties.Name="{Binding Projeto.Nome}" ToolTip="{Binding Projeto.Caminho}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Projeto.Nome}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Projeto.Caminho}" Style="{StaticResource Texto.Legenda}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </CheckBox>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

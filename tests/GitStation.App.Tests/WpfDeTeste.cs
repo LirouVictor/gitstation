@@ -1,0 +1,39 @@
+using System.Windows.Threading;
+using System.Windows;
+
+namespace GitStation.App.Tests;
+
+/// <summary>Executa os testes WPF no mesmo dispatcher, inclusive quando compartilham recursos da aplicação.</summary>
+public static class WpfDeTeste
+{
+    static readonly Lazy<Dispatcher> _tela = new(IniciarDispatcher);
+    static readonly object _trava = new();
+
+    public static void Executar(Action corpo)
+    {
+        lock (_trava) _tela.Value.Invoke(corpo);
+    }
+
+    public static void CarregarRecursosDoApp()
+    {
+        if (Application.Current is not null) return;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var recursos = app.Resources.MergedDictionaries;
+        recursos.Add(new Wpf.Ui.Markup.ThemesDictionary());
+        recursos.Add(new Wpf.Ui.Markup.ControlsDictionary());
+        recursos.Add(new ResourceDictionary { Source = new Uri("/GitStation;component/Tema/DesignSystem.xaml", UriKind.Relative) });
+    }
+
+    static Dispatcher IniciarDispatcher()
+    {
+        var pronta = new TaskCompletionSource<Dispatcher>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            pronta.SetResult(Dispatcher.CurrentDispatcher);
+            Dispatcher.Run();
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return pronta.Task.GetAwaiter().GetResult();
+    }
+}

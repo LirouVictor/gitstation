@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="GitStation.Core" />
+    <Using Include="GitStation.Core.Armazenamento" />
+    <Using Include="GitStation.Core.Comandos" />
+    <Using Include="GitStation.Core.Diff" />
+    <Using Include="GitStation.Core.Interacao" />
+    <Using Include="GitStation.Core.Operacoes" />
+    <Using Include="GitStation.Core.Operacoes.Decoradores" />
+    <Using Include="GitStation.Core.Operacoes.Fetch" />
+    <Using Include="GitStation.Core.Perfis" />
+    <Using Include="GitStation.Core.Processos" />
+    <Using Include="GitStation.Core.Projetos" />
+    <Using Include="GitStation.Core.Estado" />
+    <Using Include="GitStation.Core.Repos" />
+    <Using Include="GitStation.TestKit" />
+    <Using Include="GitStation.Core.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GitStation.Core\GitStation.Core.csproj" />
+    <ProjectReference Include="..\..\src\GitStation.TestKit\GitStation.TestKit.csproj" />
+  </ItemGroup>
+
+</Project>

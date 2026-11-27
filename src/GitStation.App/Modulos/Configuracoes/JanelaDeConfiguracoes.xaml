@@ -1,0 +1,160 @@
+<c:JanelaBase x:Class="GitStation.App.Modulos.Configuracoes.JanelaDeConfiguracoes"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+              xmlns:c="clr-namespace:GitStation.App.Controles"
+              xmlns:i="clr-namespace:GitStation.App.Modulos.Instalacoes"
+              Title="Configurações" Width="1060" Height="760" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner" FechaComEsc="True">
+  <c:JanelaBase.Resources>
+    <Style x:Key="Painel" TargetType="ScrollViewer">
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+    </Style>
+    <Style x:Key="Secao" TargetType="StackPanel"><Setter Property="Margin" Value="0,0,16,16"/></Style>
+    <Style x:Key="Rotulo" TargetType="TextBlock" BasedOn="{StaticResource Texto.Legenda}"><Setter Property="Margin" Value="0,14,0,4"/></Style>
+    <Style x:Key="Ajuda" TargetType="TextBlock" BasedOn="{StaticResource Texto.Legenda}">
+      <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,6,0,0"/>
+    </Style>
+    <Style x:Key="MensagemDeConfiguracao" TargetType="TextBlock" BasedOn="{StaticResource Texto.Legenda}">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding MensagemEhErro}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tema.Vermelho}"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </c:JanelaBase.Resources>
+
+  <Grid Margin="20,4,20,16">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+    <ListBox x:Name="Navegacao" Grid.Row="0" Grid.Column="0" Style="{StaticResource Lista.Virtualizada}" SelectionChanged="AoMudarSecao">
+      <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="8,5"/></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+
+    <Grid Grid.Row="0" Grid.Column="2">
+
+      <!-- 1: Git -->
+      <ScrollViewer x:Name="Painel1" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="Git" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="{Binding VersaoDoGit}" Style="{StaticResource Ajuda}"/>
+          <TextBlock Text="Ferramenta de diff (botão direito no projeto > Ver diff)" Style="{StaticResource Rotulo}"/>
+          <ComboBox ItemsSource="{Binding Diffs}" SelectedItem="{Binding Diff}" DisplayMemberPath="Nome" MinWidth="280" HorizontalAlignment="Left"/>
+          <TextBlock Text="Fetch automático" Style="{StaticResource Rotulo}"/>
+          <ui:ToggleSwitch IsChecked="{Binding FetchAutomatico}" Content="Rodar git fetch --all em segundo plano" HorizontalAlignment="Left"/>
+          <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+            <TextBlock Text="A cada" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox Text="{Binding FetchMinutos, UpdateSourceTrigger=PropertyChanged}" Width="70"/>
+            <TextBlock Text="minutos (1 a 240)" VerticalAlignment="Center" Margin="8,0,0,0" Style="{StaticResource Texto.Legenda}"/>
+          </StackPanel>
+          <CheckBox Content="Incluir tags no Fetch manual (lembra a última escolha)" IsChecked="{Binding FetchComTags}" Margin="0,12,0,0"/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- 2: Caminhos -->
+      <ScrollViewer x:Name="Painel2" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="Caminhos" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="WinMerge (WinMergeU.exe; vazio = procurar nos lugares de costume)" Style="{StaticResource Rotulo}"/>
+          <DockPanel>
+            <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherWinMerge"/>
+            <TextBox Text="{Binding WinMerge, UpdateSourceTrigger=PropertyChanged}"/>
+          </DockPanel>
+          <TextBlock Text="Pasta bin do TortoiseGit (vazio = procurar nos lugares de costume)" Style="{StaticResource Rotulo}"/>
+          <DockPanel>
+            <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherTortoise"/>
+            <TextBox Text="{Binding TortoiseGit, UpdateSourceTrigger=PropertyChanged}"/>
+          </DockPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+
+      <!-- 4: Proteção -->
+      <ScrollViewer x:Name="Painel4" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="Proteção de branches e convenção de commit" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Style="{StaticResource Ajuda}" Text="Vale só dentro do GitStation. Nenhum hook é instalado nos repositórios."/>
+          <CheckBox Content="Bloquear push nas branches protegidas" IsChecked="{Binding BloquearPush}" Margin="0,14,0,0"/>
+          <CheckBox Content="Bloquear exclusão das branches protegidas" IsChecked="{Binding BloquearExclusao}" Margin="0,8,0,0"/>
+          <TextBlock Text="Branches protegidas (uma por linha; * vale como curinga, ex.: release*)" Style="{StaticResource Rotulo}"/>
+          <TextBox Text="{Binding BranchesProtegidas, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinLines="5" MaxLines="8" VerticalScrollBarVisibility="Auto"/>
+          <CheckBox Content="Validar a mensagem do commit (desligado por padrão)" IsChecked="{Binding ValidarCommit}" Margin="0,16,0,0"/>
+          <TextBlock Text="Tipos aceitos (separados por vírgula): feat:, fix(escopo): ..." Style="{StaticResource Rotulo}"/>
+          <TextBox Text="{Binding TiposDeCommit, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ValidarCommit}"/>
+          <CheckBox Content="Aceitar também chave de ticket (VENDAS-123: mensagem)" IsChecked="{Binding AceitarTicket}" IsEnabled="{Binding ValidarCommit}" Margin="0,10,0,0"/>
+          <Button Content="Restaurar padrão" Command="{Binding RestaurarProtecaoCommand}" Margin="0,16,0,0" HorizontalAlignment="Left"/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- 5: Comportamento -->
+      <ScrollViewer x:Name="Painel5" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="Aparência e interface" Style="{StaticResource Texto.Subtitulo}"/>
+          <Button Content="Personalizar tema, fontes e atalhos" Click="AoPersonalizar" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+          <CheckBox Content="Começar com a Saída da janela principal recolhida" IsChecked="{Binding SaidaRecolhida}" Margin="0,10,0,0"/>
+
+        </StackPanel>
+      </ScrollViewer>
+
+      <ContentControl x:Name="PainelProjetos" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <ContentControl x:Name="PainelTransferenciaConteudo" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <ContentControl x:Name="PainelGrupos" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <i:PainelDeAtualizacoes x:Name="PainelAtualizacoes" Visibility="Collapsed"/>
+      <ScrollViewer x:Name="PainelSsh" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="SSH" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="{Binding ModoSsh}" Style="{StaticResource Ajuda}"/>
+          <TextBlock Text="Cliente SSH" Style="{StaticResource Rotulo}"/>
+          <ComboBox ItemsSource="{Binding ClientesSsh}" SelectedItem="{Binding SshSelecionado}" DisplayMemberPath="Nome"
+                    MinWidth="280" HorizontalAlignment="Left" AutomationProperties.Name="Cliente SSH"/>
+          <StackPanel IsEnabled="{Binding UsaPlink}">
+            <TextBlock Text="Executável do PuTTY (opcional)" Style="{StaticResource Rotulo}"/>
+            <DockPanel>
+              <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPlink"/>
+              <TextBox Text="{Binding ExecutavelPlink, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho do Plink"/>
+            </DockPanel>
+            <TextBlock Text="Chave .ppk (opcional)" Style="{StaticResource Rotulo}"/>
+            <DockPanel>
+              <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPpk"/>
+              <TextBox Text="{Binding ChavePpk, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da chave PPK"/>
+            </DockPanel>
+            <TextBlock Text="Para uma chave protegida por senha, carregue-a no Pageant antes de usar." Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>
+          </StackPanel>
+          <TextBlock Text="URL SSH do repositório" Style="{StaticResource Rotulo}"/>
+          <TextBox Text="{Binding RemotoSsh, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="URL SSH para teste"/>
+          <Button Content="Testar acesso SSH" Command="{Binding TestarRemotoSshCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="PainelCheckout" Style="{StaticResource Painel}">
+        <StackPanel Style="{StaticResource Secao}">
+          <TextBlock Text="Regras de checkout" Style="{StaticResource Texto.Subtitulo}"/>
+          <CheckBox Content="Alinhar dependências após checkout" IsChecked="{Binding AlinharCheckout}" Margin="0,12,0,0"/>
+          <StackPanel IsEnabled="{Binding AlinharCheckout}">
+            <TextBlock Text="Projetos de origem (um nome por linha)" Style="{StaticResource Rotulo}"/>
+            <TextBox Text="{Binding OrigensDoCheckout, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinLines="4" MaxLines="7"
+                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Projetos de origem"/>
+            <TextBlock Text="Arquivo XML relativo à raiz do projeto" Style="{StaticResource Rotulo}"/>
+            <TextBox Text="{Binding XmlDoCheckout, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho do XML"/>
+            <TextBlock Text="Caminho da propriedade abaixo do elemento raiz" Style="{StaticResource Rotulo}"/>
+            <TextBox Text="{Binding PropriedadeDoCheckout, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da propriedade XML"/>
+            <TextBlock Text="Grupo de destino" Style="{StaticResource Rotulo}"/>
+            <ComboBox ItemsSource="{Binding GruposDeCheckout}" SelectedItem="{Binding DestinoDoCheckout}" DisplayMemberPath="Nome"
+                      AutomationProperties.Name="Grupo de destino" HorizontalAlignment="Left" MinWidth="260"/>
+            <TextBlock Text="A versão vira o nome da tag. O checkout do grupo pede confirmação e deixa os projetos em detached HEAD."
+                       Style="{StaticResource Ajuda}"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <Grid Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="{Binding Mensagem}" Style="{StaticResource MensagemDeConfiguracao}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <Button x:Name="DescartarConfig" Content="Descartar alterações" Command="{Binding DescartarCommand}" Margin="0,0,8,0"/>
+        <Button x:Name="SalvarConfig" Content="Salvar" Command="{Binding SalvarCommand}" MinWidth="100" Margin="0,0,8,0" IsDefault="True"/>
+        <Button Content="Fechar" Command="{Binding FecharCommand, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" MinWidth="90"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</c:JanelaBase>

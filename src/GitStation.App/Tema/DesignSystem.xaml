@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/GitStation;component/Tema/Tokens.xaml"/>
+    <ResourceDictionary Source="/GitStation;component/Tema/Animacoes.xaml"/>
+    <ResourceDictionary Source="/GitStation;component/Controles/Pilulas.xaml"/>
+    <ResourceDictionary Source="/GitStation;component/Controles/Rotulos.xaml"/>
+    <ResourceDictionary Source="/GitStation;component/Controles/Superficies.xaml"/>
+    <ResourceDictionary Source="/GitStation;component/Controles/JanelaBase.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

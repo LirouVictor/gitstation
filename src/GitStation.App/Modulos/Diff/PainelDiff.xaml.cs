@@ -1,0 +1,363 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Media.Imaging;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using GitStation.App.Modulos.Diff.Rolagem;
+using GitStation.App.Modulos.Diff.Texto;
+using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core;
+using GitStation.Core.Diff;
+
+namespace GitStation.App.Modulos.Diff;
+
+/// <summary>Diff de um arquivo, HEAD x pasta, com a navegação e as chaves. A janela troca o arquivo mostrado com <see cref="MostrarAsync"/>.</summary>
+public partial class PainelDiff : UserControl
+{
+    readonly CoresDiff _cores;
+    readonly HashSet<int> _abertos = [];
+    ServicoDiff? _servico;
+    string _repo = "";
+    RevisoesDoDiff? _revisoes;
+    EscopoDoDiff _escopoLocal;
+    int _carga;
+    ModeloDiff? _modelo;
+    VistaDiff? _vista;
+    int _atual = -1;
+    string? _caminhoDoArquivo;
+    PreferenciasDaJanelaServico? _preferenciasDeSintaxe;
+
+    public PainelDiff()
+    {
+        _cores = new(this);
+        InitializeComponent();
+        Esquerdo = new PainelTexto(EditorEsq, _cores);
+        Direito = new PainelTexto(EditorDir, _cores);
+        Linguagem.ItemsSource = SintaxeDoDiff.Linguagens;
+        Linguagem.SelectedIndex = 0;
+        TemaDaSintaxe.SelectedIndex = 0;
+        Loaded += (_, _) => AtualizarSintaxe();
+        Rolagem = new ControladorRolagem([Esquerdo, Direito], [BarraVEsq, BarraVDir], [BarraHEsq, BarraHDir]);
+        Rolagem.Moveu += AoMover;
+        Rolagem.LigarRoda(Faixas);
+        Rolagem.LigarRoda(ReguaArquivo);
+        Esquerdo.DobraClicada += AbrirDobra;
+        Direito.DobraClicada += AbrirDobra;
+        ReguaArquivo.Rolou += AoRegua;
+        Aviso.ToolTip = NotasDiff.ExplicacaoDoAviso;
+        _cores.Mudou += () => Desenhar(manterPosicao: true);
+    }
+
+    public ScrollBar BarraVerticalEsquerda => BarraVEsq;
+
+    public ScrollBar BarraVerticalDireita => BarraVDir;
+
+    public ScrollBar BarraHorizontalEsquerda => BarraHEsq;
+
+    public ScrollBar BarraHorizontalDireita => BarraHDir;
+
+    public Regua ReguaDoArquivo => ReguaArquivo;
+
+    public PainelTexto Esquerdo { get; }
+
+    public PainelTexto Direito { get; }
+
+    public ControladorRolagem Rolagem { get; }
+
+    public ModeloDiff? Modelo => _modelo;
+
+    public VistaDiff? Vista => _vista;
+
+    public int MudancaAtual => _atual;
+
+    public string TextoDaFicha => TextoFicha.Text;
+
+    public void Configurar(ServicoDiff servico, string repo) => (_servico, _repo) = (servico, repo);
+
+    internal void LigarPreferenciasDeSintaxe(PreferenciasDaJanelaServico? preferencias)
+    {
+        _preferenciasDeSintaxe = preferencias;
+        if (preferencias is not null && Enum.TryParse<TemaDeSintaxe>(preferencias.Valor.PaletaDaSintaxe, out var tema) && Enum.IsDefined(tema))
+            TemaDaSintaxe.SelectedIndex = (int)tema;
+    }
+
+    public void ConfigurarEscopoLocal(EscopoDoDiff escopo)
+    {
+        _escopoLocal = escopo;
+        RotuloEsq.Text = escopo == EscopoDoDiff.AreaDeTrabalho ? "Staging" : "Último commit";
+        RotuloDir.Text = escopo == EscopoDoDiff.Staging ? "Staging" : "Área de trabalho";
+    }
+
+    public void ConfigurarRevisoes(RevisoesDoDiff revisoes)
+    {
+        _revisoes = revisoes;
+        RotuloEsq.Text = revisoes.Stash ? "Base do stash" : revisoes.Antes is null ? "Primeiro pai" : Encurtar(revisoes.Antes);
+        RotuloDir.Text = revisoes.Stash ? $"Stash {Encurtar(revisoes.Depois)}" : Encurtar(revisoes.Depois);
+    }
+
+    static string Encurtar(string hash) => hash[..Math.Min(9, hash.Length)];
+
+    public async Task MostrarAsync(ArquivoAlterado arquivo)
+    {
+        var carga = ++_carga;
+        if (arquivo.Tipo == TipoAlteracao.EmConflito)
+        {
+            SemDiff("Arquivo em conflito: resolva pela tela de conflito (--conflito).");
+            return;
+        }
+        var resultado = _revisoes is null
+            ? await _servico!.MontarLocalAsync(_repo, arquivo, _escopoLocal)
+            : await _servico!.MontarRevisoesAsync(_repo, arquivo, _revisoes);
+        if (carga != _carga) return; // outro arquivo foi escolhido enquanto este carregava
+        if (!resultado.EhOk)
+        {
+            SemDiff($"Não foi possível abrir o diff de {arquivo.Nome}: {resultado.Erro}");
+            return;
+        }
+        Mostrar(arquivo, resultado.Valor);
+    }
+
+    /// <summary>No lugar do editor: arquivo binário, erro ao ler, lista vazia.</summary>
+    public void SemDiff(string? texto)
+    {
+        _carga++;
+        PreviaDeImagens.Visibility = Visibility.Collapsed;
+        ImagemEsq.Source = ImagemDir.Source = null;
+        FerramentasDeTexto.Visibility = texto is null ? Visibility.Visible : Visibility.Collapsed;
+        Vazio.Text = texto ?? "";
+        Vazio.Visibility = texto is null ? Visibility.Collapsed : Visibility.Visible;
+        Grade.Visibility = texto is null ? Visibility.Visible : Visibility.Hidden;
+        if (texto is null) return;
+        _caminhoDoArquivo = null;
+        Esquerdo.ConfigurarSintaxe(null, TemaDeSintaxe.Automatico);
+        Direito.ConfigurarSintaxe(null, TemaDeSintaxe.Automatico);
+        Aviso.Visibility = Visibility.Collapsed;
+        Ficha.Visibility = Visibility.Collapsed;
+        Info.Text = "";
+    }
+
+    /// <summary>Atalhos do diff; a janela repassa as teclas.</summary>
+    public bool Tecla(KeyEventArgs e)
+    {
+        var tecla = e.Key == Key.System ? e.SystemKey : e.Key;
+        var alt = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt);
+        if (tecla == Key.F7) Navegar(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1);
+        else if (alt && tecla == Key.Down) Navegar(1);
+        else if (alt && tecla == Key.Up) Navegar(-1);
+        else return false;
+        return true;
+    }
+
+    /// <summary>Liga e desliga as chaves por código (roteiro de teste); redesenha mantendo a posição.</summary>
+    public void DefinirChaves(bool recolher, bool ignorar)
+    {
+        ChaveRecolher.IsChecked = recolher;
+        ChaveIgnorar.IsChecked = ignorar;
+        Desenhar(manterPosicao: true);
+    }
+
+    public void Navegar(int passo)
+    {
+        if (_vista is not { Blocos.Count: > 0 } vista || Rolagem.Mapa is not { } mapa) return;
+        var h = Direito.AlturaLinha;
+        var linhas = vista.Blocos.Select(b => b.DRow).ToList();
+        var topo = (int)(Rolagem.Y(1) / h);
+        _atual = Navegacao.Proxima(linhas, _atual, topo, (int)(Rolagem.Viewport / h), passo);
+        var b = vista.Blocos[_atual];
+        var (painel, linha) = b.DRows > 0 || b.ERows == 0 ? (1, b.DRow) : (0, b.ERow);
+        var largura = Math.Min(Esquerdo.Vista.ActualWidth, Direito.Vista.ActualWidth);
+        var x = NavegacaoHorizontal.Revelar(vista, b, Rolagem.X, largura, Direito.Vista.WideSpaceWidth);
+        Rolagem.IrPara(x, mapa.UDaLinha(painel, linha * h));
+        Realcar(b);
+        ReguaArquivo.DefinirFoco(mapa.Unificado(1, b.DRow * h) / mapa.Altura, Math.Max(1, b.DRows) * h / mapa.Altura);
+        Faixas.Atual = _atual;
+        AoMover();
+        DefinirFicha($"Mudança {_atual + 1} de {vista.Blocos.Count}" + (b.Motivo is null ? "" : $"   •   {b.Motivo}"), b.Motivo is not null);
+    }
+
+    void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo)
+    {
+        _modelo = modelo;
+        _abertos.Clear();
+        var (esq, dir) = (modelo.Esquerda, modelo.Direita);
+        DetalheEsq.Text = arquivo.Caminho + (modelo.Novo ? "   •   não existia na base" : esq is null ? "" : $"   •   {esq.NomeCodificacao} {esq.FimDominante}");
+        DetalheDir.Text = modelo.Excluido ? "   •   excluído na comparação" : dir is null ? "" : $"{dir.NomeCodificacao} {dir.FimDominante}" + (modelo.Novo ? "   •   arquivo novo" : "");
+        if (modelo.Motivo == SemTexto.Imagem)
+        {
+            SemDiff("");
+            Vazio.Visibility = Visibility.Collapsed;
+            PreviaDeImagens.Visibility = Visibility.Visible;
+            PreencherImagem(ImagemEsq, SemImagemEsq, modelo.ImagemEsquerda);
+            PreencherImagem(ImagemDir, SemImagemDir, modelo.ImagemDireita);
+            return;
+        }
+
+        if (modelo.Motivo != SemTexto.Nao)
+        {
+            SemDiff(modelo.Motivo switch
+            {
+                SemTexto.Binario => "Arquivo binário: o conteúdo não dá para comparar como texto.",
+                SemTexto.MuitoGrande => "Arquivo grande demais para comparar aqui (mais de 32 MB).",
+                _ => "Sem conteúdo para comparar (submódulo ou caminho que não é um arquivo).",
+            });
+            return;
+        }
+        SemDiff(null);
+        Esquerdo.Fonte = modelo.Esq;
+        Direito.Fonte = modelo.Dir;
+        _caminhoDoArquivo = arquivo.Caminho;
+        AtualizarSintaxe();
+        var aviso = NotasDiff.Aviso(modelo);
+        Aviso.Text = aviso;
+        Aviso.Visibility = aviso.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Desenhar(manterPosicao: false);
+        // Depois do layout: só então a altura da tela vale para posicionar a primeira mudança.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            Desenhar(manterPosicao: false);
+            Navegar(1);
+        });
+    }
+
+    void AoMudarSintaxe(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender == TemaDaSintaxe && TemaDaSintaxe.SelectedIndex >= 0 && _preferenciasDeSintaxe is { } preferencias)
+        {
+            var paleta = ((TemaDeSintaxe)TemaDaSintaxe.SelectedIndex).ToString();
+            if (preferencias.Valor.PaletaDaSintaxe != paleta) preferencias.Alterar(p => p with { PaletaDaSintaxe = paleta });
+        }
+        AtualizarSintaxe();
+    }
+
+    void AtualizarSintaxe()
+    {
+        if (_caminhoDoArquivo is null || Linguagem.SelectedItem is not string linguagem || TemaDaSintaxe.SelectedIndex < 0) return;
+        var definicao = SintaxeDoDiff.Resolver(_caminhoDoArquivo, linguagem);
+        var tema = (TemaDeSintaxe)TemaDaSintaxe.SelectedIndex;
+        LinguagemDetectada.Text = linguagem == "Automática" ? definicao?.Name ?? "Texto simples" : "";
+        Esquerdo.ConfigurarSintaxe(definicao, tema);
+        Direito.ConfigurarSintaxe(definicao, tema);
+    }
+
+    static void PreencherImagem(Image imagem, TextBlock mensagem, byte[]? bytes)
+    {
+        mensagem.Visibility = Visibility.Visible;
+        if (bytes is null)
+        {
+            mensagem.Text = "Sem imagem nesta versão";
+            return;
+        }
+
+        try
+        {
+            imagem.Source = DecodificarPrevia(bytes);
+            mensagem.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex) when (ex is NotSupportedException or FileFormatException or IOException or ArgumentException)
+        {
+            mensagem.Text = "Prévia indisponível para este arquivo";
+        }
+    }
+
+    internal static BitmapImage DecodificarPrevia(byte[] bytes)
+    {
+        using var stream = new MemoryStream(bytes, writable: false);
+        var quadro = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
+        var largura = quadro.PixelWidth;
+        var altura = quadro.PixelHeight;
+        stream.Position = 0;
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.StreamSource = stream;
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        if (largura >= altura) bitmap.DecodePixelWidth = Math.Min(largura, 1600);
+        else bitmap.DecodePixelHeight = Math.Min(altura, 1600);
+        bitmap.EndInit();
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    void Desenhar(bool manterPosicao)
+    {
+        if (_modelo is not { Motivo: SemTexto.Nao } modelo) return;
+        var linhaArquivo = manterPosicao && _vista is { } antiga ? antiga.LinhaDoArquivo((int)(Rolagem.Y(1) / Direito.AlturaLinha)) : 0;
+        var x = manterPosicao ? Rolagem.X : 0;
+        var vista = new MontadorVista(modelo, ChaveIgnorar.IsChecked == true, ChaveRecolher.IsChecked == true, _abertos).Montar();
+        _vista = vista;
+        var colunas = Math.Max(PainelTexto.Colunas(vista.Esq), PainelTexto.Colunas(vista.Dir));
+        Esquerdo.Mostrar(vista.Esq, colunas);
+        Direito.Mostrar(vista.Dir, colunas);
+        Esquerdo.LimparRealce();
+        Direito.LimparRealce();
+        _atual = -1;
+        Faixas.Configurar(_cores, vista.Blocos);
+        var h = Direito.AlturaLinha;
+        var largura = (colunas + 2) * Esquerdo.Janela.LarguraCaractere;
+        MapaRolagem Criar(double tela) => new(vista.Ancoras, [vista.Esq.Count, vista.Dir.Count], h, tela);
+        double Posicao(MapaRolagem m) => manterPosicao ? m.UDeY(1, vista.LinhaDoPainelDireito(linhaArquivo) * h) : 0;
+        Rolagem.DefinirMapa(Criar, largura, Posicao, x);
+        ReguaArquivo.Configurar(_cores, Marcas(vista, Rolagem.Mapa!, h));
+        Info.Text = $"{modelo.Dir.Count:N0} linhas   •   {vista.Blocos.Count} mudança(s)   •   +{vista.Adicionadas}  −{vista.Removidas}";
+        var n = vista.Blocos.Count;
+        DefinirFicha(n == 0 ? "Sem mudanças" : n == 1 ? "1 mudança" : $"{n} mudanças", false);
+        AoMover();
+    }
+
+    List<MarcaRegua> Marcas(VistaDiff vista, MapaRolagem mapa, double h)
+    {
+        var marcas = new List<MarcaRegua>(vista.Blocos.Count);
+        if (mapa.Altura <= 0) return marcas;
+        foreach (var b in vista.Blocos)
+        {
+            var (painel, linha) = b.DRows > 0 ? (1, b.DRow) : (0, b.ERow);
+            var inicio = mapa.Unificado(painel, linha * h) / mapa.Altura;
+            var tamanho = Math.Max(b.ERows, b.DRows) * h / mapa.Altura;
+            var (e, d) = b.Motivo is not null ? (_cores.Ambar, _cores.Ambar) : (_cores.Perigo, _cores.Sucesso);
+            marcas.Add(new(inicio, tamanho, b.ERows > 0 ? e : null, b.DRows > 0 ? d : null));
+        }
+        return marcas;
+    }
+
+    void Realcar(BlocoVista b)
+    {
+        // Só inserção (ou só remoção): o lado vazio realça a linha onde o trecho entraria.
+        Esquerdo.Realcar(b.ERow + 1, b.ERow + Math.Max(1, b.ERows) + 1);
+        Direito.Realcar(b.DRow + 1, b.DRow + Math.Max(1, b.DRows) + 1);
+    }
+
+    void DefinirFicha(string texto, bool ambar)
+    {
+        Ficha.Visibility = Visibility.Visible;
+        TextoFicha.Text = texto;
+        TextoFicha.Foreground = ambar ? _cores.Pincel(_cores.Ambar) : (Brush)FindResource("TextFillColorPrimaryBrush");
+    }
+
+    void AoMover()
+    {
+        if (Rolagem.Mapa is not { Altura: > 0 } mapa) return;
+        Faixas.Redesenhar(Rolagem.Y(0), Rolagem.Y(1), Direito.AlturaLinha);
+        var tela = Math.Min(1, Rolagem.Viewport / mapa.Altura);
+        ReguaArquivo.Posicionar(mapa.Maximo > 0 ? Rolagem.U / mapa.Maximo * (1 - tela) : 0, tela);
+    }
+
+    void AoRegua(double fracao, bool arrastando)
+    {
+        if (Rolagem.Mapa is not { } mapa) return;
+        Rolagem.IrPara(Rolagem.X, (fracao * mapa.Altura) - (Rolagem.Viewport / 2), arrastando);
+    }
+
+    void AbrirDobra(LinhaVista dobra)
+    {
+        _abertos.Add(dobra.Dobra);
+        Desenhar(manterPosicao: true);
+    }
+
+    void AoChave(object sender, RoutedEventArgs e) => Desenhar(manterPosicao: true);
+
+    void AoAnterior(object sender, RoutedEventArgs e) => Navegar(-1);
+
+    void AoProxima(object sender, RoutedEventArgs e) => Navegar(1);
+}

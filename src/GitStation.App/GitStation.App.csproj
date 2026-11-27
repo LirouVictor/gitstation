@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>GitStation</AssemblyName>
+    <RootNamespace>GitStation.App</RootNamespace>
+    <!-- Main próprio: o Velopack precisa rodar antes de qualquer janela (hooks de instalar/atualizar). -->
+    <StartupObject>GitStation.App.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Recursos\gitstation.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="XamlFlair.WPF" />
+    <PackageReference Include="AvalonEdit" />
+    <PackageReference Include="WpfAnimatedGif" />
+    <ProjectReference Include="..\GitStation.Core\GitStation.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Origem padrão das atualizações (ver docs/DISTRIBUICAO.md). Sem segredo: só o endereço do feed. -->
+  <ItemGroup>
+    <Resource Include="Recursos\gitstation.ico" />
+    <Content Include="..\..\distribuicao.json" Link="distribuicao.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GitStation.App.Tests"/>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,324 @@
+using GitStation.Core.Comandos;
+using GitStation.Core.Interacao;
+using GitStation.Core.Operacoes;
+using GitStation.Core.Perfis;
+using GitStation.Core.Projetos;
+using GitStation.Core.Repos;
+using System.Collections.ObjectModel;
+using System.Windows.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using GitStation.Core.CherryPick;
+using GitStation.Core.Historico;
+using GitStation.Core.Operacoes.CherryPick;
+
+namespace GitStation.App.Modulos.CherryPick;
+
+/// <summary>
+/// Janela Cherry-pick: os projetos marcados, cada um com seu histórico, sob os mesmos filtros. As ações trabalham sobre os commits
+/// marcados em todos os painéis: aplicar na hora, guardar em stash ou entrar na fila.
+/// </summary>
+public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDisposable
+{
+    public const string IdDaFila = "cherry.fila";
+
+    readonly LeitorDeHistorico _leitor;
+    readonly PreparadorDeCherryPick _preparador;
+    readonly CherryPickEmLote _cherry;
+    readonly StashDeCommitsEmLote _stash;
+    readonly ServicoDaFila _fila;
+    readonly CoordenadorDeOperacoes _coordenador;
+    readonly IServicoDeJanelas _janelas;
+    readonly SugestoesDeBranches _sugestoes;
+    readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(220) };
+    readonly Dictionary<PainelDeHistorico, FiltrosDaAba> _filtros = [];
+    readonly Dictionary<PainelDeHistorico, (string Escopo, bool Merges)> _leituras = [];
+    bool _consulta;
+    bool _carregou;
+    bool _restaurando;
+
+    sealed record FiltrosDaAba(FiltroHistorico Filtro, string Escopo = "HEAD", bool Merges = true);
+
+    [ObservableProperty]
+    string _texto = "";
+
+    [ObservableProperty]
+    string _autor = "";
+
+    [ObservableProperty]
+    DateTime? _de;
+
+    [ObservableProperty]
+    DateTime? _ate;
+
+    // Cherry-pick procura commits em todas as branches e sem merges; a consulta troca para HEAD com merges em ConsultarProjetos.
+    [ObservableProperty]
+    string _escopo = "";
+
+    [ObservableProperty]
+    bool _mostrarMerges;
+
+    [ObservableProperty]
+    bool _ladoALado = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AbasVisiveis))]
+    PainelDeHistorico? _painelAtual;
+
+    [ObservableProperty]
+    string _destino = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PodeAgir), nameof(TextoCherry), nameof(TextoStash), nameof(TextoFila))]
+    int _totalMarcados;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PodeAgir))]
+    bool _ocupado;
+
+    [ObservableProperty]
+    int _naFila;
+
+    readonly LeitorDeDetalhes _detalhes;
+
+    public JanelaCherryPickViewModel(
+        IProjetos projetos, LeitorDeHistorico leitor, LeitorDeDetalhes detalhes, PreparadorDeCherryPick preparador, CherryPickEmLote cherry,
+        StashDeCommitsEmLote stash, ServicoDaFila fila, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, SugestoesDeBranches sugestoes)
+    {
+        (_leitor, _preparador, _cherry, _stash, _fila, _coordenador, _janelas, _sugestoes) = (leitor, preparador, cherry, stash, fila, coordenador, janelas, sugestoes);
+        _detalhes = detalhes;
+        Paineis = [.. projetos.Marcados.Select(p => Criar(p, detalhes))];
+        PainelAtual = Paineis.Count > 0 ? Paineis[0] : null;
+        _debounce.Tick += (_, _) => { _debounce.Stop(); Filtrar(); };
+        _coordenador.Alterado += AoMudarOperacao;
+        _fila.Mudou += AoMudarFila;
+        NaFila = _fila.Fila.Pendentes;
+    }
+
+    public ObservableCollection<string> Sugestoes { get; } = [];
+
+    [ObservableProperty]
+    IReadOnlyList<string> _revisoes = [];
+
+    public IReadOnlyList<PainelDeHistorico> Paineis { get; private set; }
+
+    public void ConsultarProjeto(Projeto projeto) => ConsultarProjetos([projeto]);
+
+    public void ConsultarProjetos(IReadOnlyList<Projeto> projetos)
+    {
+        _restaurando = true;
+        _consulta = true;
+        _carregou = false;
+        foreach (var anterior in Paineis) anterior.Dispose();
+        _filtros.Clear();
+        _leituras.Clear();
+        Paineis = [.. projetos.Select(projeto => Criar(projeto, _detalhes))];
+        OnPropertyChanged(nameof(Paineis));
+        PainelAtual = Paineis.Count > 0 ? Paineis[0] : null;
+        LadoALado = false;
+        LimparFiltros();
+        Escopo = "HEAD";
+        MostrarMerges = true;
+        _restaurando = false;
+        OnPropertyChanged(nameof(AbasVisiveis));
+    }
+
+    /// <summary>Aviso curto para o canto da janela (título, texto, grave).</summary>
+    public event Action<string, string, bool>? Aviso;
+
+    public bool PodeAgir => TotalMarcados > 0 && !Ocupado;
+
+    public string TextoCherry => $"Cherry-pick ({TotalMarcados})";
+
+    public string TextoStash => $"Stash ({TotalMarcados})";
+
+    public string TextoFila => $"Adicionar à fila ({TotalMarcados})";
+
+    public bool AbasVisiveis => (_consulta || !LadoALado) && Paineis.Count > 1;
+
+    public async Task CarregarAsync()
+    {
+        _carregou = true;
+        _ = CarregarRevisoesAsync();
+        if (_consulta)
+        {
+            await CarregarConsultaAsync(atualizar: true);
+            return;
+        }
+        _ = CarregarSugestoesAsync();
+        await Task.WhenAll(Paineis.Select(p => p.CarregarAsync(Escopo, MostrarMerges, atualizarBranches: true)));
+        Filtrar();
+    }
+
+    public bool Visivel(PainelDeHistorico painel) => LadoALado || painel == PainelAtual;
+
+    public void AlternarLayout() => LadoALado = !LadoALado;
+
+    public void LimparFiltros() => (Texto, Autor, De, Ate) = ("", "", null, null);
+
+    public async Task AplicarAgoraAsync()
+    {
+        var planos = await MontarPlanosAsync();
+        if (planos.Count == 0) return;
+        if (await _coordenador.ExecutarAsync(_cherry, new OpcoesDeCherryPick(planos, Destino.Trim())) is null) Avisar("Cherry-pick", "Há outra operação em andamento.", true);
+    }
+
+    public async Task GuardarEmStashAsync()
+    {
+        var planos = await MontarPlanosAsync();
+        if (planos.Count == 0) return;
+        if (await _coordenador.ExecutarAsync(_stash, new OpcoesDeStashDeCommits(planos)) is null) Avisar("Stash", "Há outra operação em andamento.", true);
+    }
+
+    public async Task AdicionarAFilaAsync()
+    {
+        var novos = new List<ItemDaFila>();
+        foreach (var painel in Paineis)
+            foreach (var commit in painel.Marcados)
+                novos.Add(LeitorDeDetalhes.ParaItem(painel.Projeto, commit, await _leitor.OndeEstaAsync(painel.Projeto.Caminho, commit.Hash)));
+
+        if (novos.Count == 0) return;
+        var entrou = _fila.Adicionar(novos);
+        if (entrou < 0) Avisar("Fila de cherry-pick", "A fila está rodando: espere terminar ou pare a fila.", true);
+        else
+        {
+            foreach (var painel in Paineis) painel.DesmarcarTudo();
+            Avisar("Fila de cherry-pick", entrou == novos.Count ? $"{entrou} commit(s) na fila." : $"{entrou} commit(s) na fila; {novos.Count - entrou} já estavam nela.", false);
+        }
+    }
+
+    public void AbrirFila() => _janelas.Abrir(IdDaFila);
+
+    public void Dispose()
+    {
+        _coordenador.Alterado -= AoMudarOperacao;
+        _fila.Mudou -= AoMudarFila;
+        foreach (var painel in Paineis) painel.Dispose();
+        _debounce.Stop();
+    }
+
+    partial void OnTextoChanged(string value) => Reagendar();
+
+    partial void OnAutorChanged(string value) => Reagendar();
+
+    partial void OnDeChanged(DateTime? value) => Reagendar();
+
+    partial void OnAteChanged(DateTime? value) => Reagendar();
+
+    partial void OnEscopoChanged(string value) => AoMudarEscopo();
+
+    partial void OnMostrarMergesChanged(bool value) => AoMudarEscopo();
+
+    void AoMudarEscopo()
+    {
+        if (_restaurando) return;
+        if (!_consulta) _ = RecarregarAsync();
+        else if (_carregou) _ = CarregarConsultaAsync();
+    }
+
+    partial void OnLadoALadoChanged(bool value)
+    {
+        OnPropertyChanged(nameof(AbasVisiveis));
+        AtualizarVisibilidade();
+        if (_consulta && _carregou) _ = CarregarConsultaAsync();
+    }
+
+    partial void OnPainelAtualChanging(PainelDeHistorico? oldValue, PainelDeHistorico? newValue)
+    {
+        if (_consulta && !_restaurando && oldValue is not null) _filtros[oldValue] = CapturarFiltros();
+    }
+
+    partial void OnPainelAtualChanged(PainelDeHistorico? value)
+    {
+        AtualizarVisibilidade();
+        if (!_consulta || _restaurando || value is null) return;
+        var estado = _filtros.GetValueOrDefault(value) ?? new(new());
+        _restaurando = true;
+        (Texto, Autor, De, Ate) = (estado.Filtro.Texto, estado.Filtro.Autor, estado.Filtro.De, estado.Filtro.Ate);
+        (Escopo, MostrarMerges) = (estado.Escopo, estado.Merges);
+        _restaurando = false;
+        if (_carregou) _ = CarregarConsultaAsync();
+    }
+
+    FiltrosDaAba CapturarFiltros() => new(new(Texto, Autor, De, Ate), Escopo, MostrarMerges);
+
+    Task CarregarConsultaAsync(bool atualizar = false)
+    {
+        if (PainelAtual is null) return Task.CompletedTask;
+        _filtros[PainelAtual] = CapturarFiltros();
+        return Task.WhenAll(Paineis.Where(Visivel).Select(async painel =>
+        {
+            var estado = _filtros.GetValueOrDefault(painel) ?? new(new());
+            var chave = (estado.Escopo, estado.Merges);
+            painel.Filtrar(estado.Filtro);
+            if (!atualizar && _leituras.TryGetValue(painel, out var anterior) && anterior == chave) return;
+            _leituras[painel] = chave;
+            await painel.CarregarAsync(chave.Escopo, chave.Merges, atualizarBranches: atualizar);
+        }));
+    }
+
+    void AtualizarVisibilidade()
+    {
+        foreach (var p in Paineis) p.Visivel = LadoALado || p == PainelAtual;
+    }
+
+    PainelDeHistorico Criar(Projeto projeto, LeitorDeDetalhes detalhes)
+    {
+        var painel = new PainelDeHistorico(projeto, _leitor, detalhes, _consulta);
+        painel.MarcacaoMudou += () => TotalMarcados = Paineis.Sum(p => p.QuantidadeMarcados);
+        return painel;
+    }
+
+    async Task RecarregarAsync()
+    {
+        await Task.WhenAll(Paineis.Select(p => p.CarregarAsync(Escopo, MostrarMerges)));
+        TotalMarcados = Paineis.Sum(p => p.QuantidadeMarcados);
+    }
+
+    void Reagendar()
+    {
+        if (_restaurando) return;
+        _debounce.Stop();
+        _debounce.Start();
+    }
+
+    void Filtrar()
+    {
+        var filtro = new FiltroHistorico(Texto, Autor, De, Ate);
+        if (_consulta)
+        {
+            if (PainelAtual is not null) PainelAtual.Filtrar(filtro);
+            return;
+        }
+        foreach (var painel in Paineis) painel.Aplicar(filtro);
+    }
+
+    async Task<IReadOnlyList<PlanoDeCherryPick>> MontarPlanosAsync()
+    {
+        var planos = new List<PlanoDeCherryPick>();
+        foreach (var painel in Paineis.Where(p => p.QuantidadeMarcados > 0))
+            planos.Add(await _preparador.DeCommitsAsync(painel.Projeto, painel.Marcados, Destino));
+        return planos;
+    }
+
+    async Task CarregarSugestoesAsync()
+    {
+        var nomes = await _sugestoes.BasesAsync(Paineis.Select(p => p.Projeto));
+        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+        {
+            foreach (var n in nomes) Sugestoes.Add(n);
+        });
+    }
+
+    async Task CarregarRevisoesAsync()
+    {
+        var paineis = Paineis;
+        var nomes = await _sugestoes.RevisoesAsync(paineis.Select(p => p.Projeto));
+        if (ReferenceEquals(Paineis, paineis)) Revisoes = nomes;
+    }
+
+    void AoMudarOperacao() => System.Windows.Application.Current.Dispatcher.InvokeAsync(() => Ocupado = _coordenador.EmAndamento);
+
+    void AoMudarFila() => System.Windows.Application.Current.Dispatcher.InvokeAsync(() => NaFila = _fila.Fila.Pendentes);
+
+    void Avisar(string titulo, string texto, bool grave) => Aviso?.Invoke(titulo, texto, grave);
+}

@@ -1,0 +1,108 @@
+using GitStation.Core.Estado;
+using GitStation.Core.Historico;
+
+namespace GitStation.Tests.NucleoGit;
+
+public sealed class GitAvancadoTests : NucleoGitBase
+{
+    GitAvancado Operacoes => new(GitExec, Consultas, new ExploradorGit(GitExec));
+
+    [Fact]
+    public async Task Rebase_interativo_aplica_ordem_e_drop_do_plano()
+    {
+        Repo.Rodar("checkout", "-b", "feature/editar");
+        var baseDoRebase = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("a.txt", "a\n", "Primeiro");
+        Repo.Commitar("b.txt", "b\n", "Segundo");
+        Repo.Commitar("c.txt", "c\n", "Terceiro");
+        var operacoes = Operacoes;
+        var plano = (await operacoes.PlanejarRebaseAsync(Repo.Caminho, baseDoRebase)).Valor;
+        var (a, b, c) = (plano.Commits[0], plano.Commits[1], plano.Commits[2]);
+        GitAvancado.InterpretarPlano($"exec {a.Hash}", plano).EhOk.Should().BeFalse();
+        GitAvancado.InterpretarPlano($"fixup {a.Hash}\npick {b.Hash}\npick {c.Hash}", plano).EhOk.Should().BeFalse();
+
+        var resultado = await operacoes.RebaseInterativoAsync(Repo.Caminho, plano, $"pick {c.Hash}\ndrop {b.Hash}\npick {a.Hash}", default);
+        resultado.EhOk.Should().BeTrue(resultado.ToString());
+        Repo.Rodar("log", "-2", "--format=%s").Should().Be("Primeiro\nTerceiro");
+        File.Exists(Arquivo("b.txt")).Should().BeFalse();
+        Repo.BranchAtual.Should().Be("feature/editar");
+    }
+
+    [Fact]
+    public async Task Bisect_marca_revisao_e_fecha_voltando_para_a_branch()
+    {
+        var bom = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("a.txt", "a\n", "Ainda bom");
+        Repo.Commitar("b.txt", "b\n", "Primeiro ruim");
+        Repo.Commitar("c.txt", "c\n", "Ruim");
+        var ruim = Repo.Rodar("rev-parse", "HEAD");
+        var operacoes = Operacoes;
+
+        (await operacoes.BisectAsync(Repo.Caminho, PassoDoBisect.Iniciar, bom, ruim, default)).EhOk.Should().BeTrue();
+        (await operacoes.BisectAtivoAsync(Repo.Caminho)).Should().BeTrue();
+        Repo.BranchAtual.Should().Be("HEAD");
+        for (var i = 0; i < 2 && Repo.Rodar("rev-parse", "--verify", "refs/bisect/bad") != Repo.Rodar("rev-parse", "HEAD"); i++)
+        {
+            var passo = File.Exists(Arquivo("b.txt")) ? PassoDoBisect.Ruim : PassoDoBisect.Bom;
+            (await operacoes.BisectAsync(Repo.Caminho, passo, "", "", default)).EhOk.Should().BeTrue();
+        }
+        Repo.Rodar("show", "-s", "--format=%s", "refs/bisect/bad").Should().Be("Primeiro ruim");
+        (await operacoes.BisectAsync(Repo.Caminho, PassoDoBisect.Encerrar, "", "", default)).EhOk.Should().BeTrue();
+        Repo.BranchAtual.Should().Be("main");
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(ruim);
+    }
+
+    [Fact]
+    public async Task Worktrees_lista_e_remove_apenas_worktree_limpa()
+    {
+        var pasta = Path.Combine(Repo.Raiz, "outra revisão");
+        var operacoes = Operacoes;
+        var criar = await operacoes.AdicionarWorktreeAsync(Repo.Caminho, pasta, "HEAD", "feature/worktree", default);
+        criar.EhOk.Should().BeTrue(criar.ToString());
+        var lista = (await operacoes.WorktreesAsync(Repo.Caminho)).Valor;
+        lista.Should().ContainSingle(w => w.Principal);
+        lista.Should().Contain(w => w.Branch == "feature/worktree" && !w.Principal);
+        Repo.BranchAtual.Should().Be("main");
+        var caminhoGit = lista.Single(w => !w.Principal).Caminho;
+        (await operacoes.BloquearWorktreeAsync(Repo.Caminho, caminhoGit, true, default)).EhOk.Should().BeTrue();
+        (await operacoes.RemoverWorktreeAsync(Repo.Caminho, pasta, default)).EhOk.Should().BeFalse();
+        (await operacoes.BloquearWorktreeAsync(Repo.Caminho, caminhoGit, false, default)).EhOk.Should().BeTrue();
+        var arquivo = Path.Combine(pasta, "pendente.txt");
+        File.WriteAllText(arquivo, "não perca");
+        (await operacoes.RemoverWorktreeAsync(Repo.Caminho, pasta, default)).EhOk.Should().BeFalse();
+        (await operacoes.RemoverWorktreeAsync(Repo.Caminho, Repo.Caminho, default)).EhOk.Should().BeFalse();
+        File.ReadAllText(arquivo).Should().Be("não perca");
+        File.Delete(arquivo);
+        (await operacoes.RemoverWorktreeAsync(Repo.Caminho, pasta, default)).EhOk.Should().BeTrue();
+        (await operacoes.WorktreesAsync(Repo.Caminho)).Valor.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Versao_le_a_revisao_atual_e_aceita_xml_json_e_texto()
+    {
+        Repo.Commitar("pom.xml", "<project xmlns=\"http://maven.apache.org/POM/4.0.0\"><properties><framework.version>5.055-1</framework.version></properties></project>", "POM");
+        Repo.Commitar("package.json", "{\"version\":\"2.4.0\"}", "JSON");
+        Repo.Commitar("VERSION", "1.2.3\n", "Texto");
+        Escrever("VERSION", "mudança local\n");
+        var leitor = new LeitorDeSituacao(new LeitorDeEstado(GitExec), GitExec);
+        var casos = new[] { new FonteDaVersao("pom.xml", "properties/framework.version"), new("package.json", "version"), new("VERSION"), new("../VERSION") };
+        var lidos = await leitor.LerTodosAsync(casos.Select(f => Projeto with { FonteDaVersao = f }).ToArray());
+        lidos.Select(l => l.Versao).Should().Equal("5.055-1", "2.4.0", "1.2.3", "");
+    }
+
+    [Fact]
+    public async Task Grafo_liga_merge_aos_dois_pais_e_indica_pais_filtrados()
+    {
+        Repo.Rodar("checkout", "-b", "feature/ramos");
+        Repo.Commitar("feature.txt", "feature\n", "Feature");
+        Repo.Rodar("checkout", "main");
+        Repo.Commitar("main.txt", "main\n", "Main");
+        Repo.Rodar("merge", "--no-ff", "feature/ramos", "-m", "Merge");
+        var linhas = (await new LeitorDeHistorico(GitExec).LerAsync(Repo.Caminho, "HEAD")).Valor;
+        var grafo = GrafoDeCommits.Montar(linhas);
+        grafo[0].Merge.Should().BeTrue();
+        grafo[0].Pais.Should().Equal(0, 1);
+        grafo.Skip(1).Should().Contain(l => l.TemEntrada && l.Continuacoes.Count > 0);
+        GrafoDeCommits.Montar([linhas[0]])[0].PaisOcultos.Should().BeTrue();
+    }
+}
