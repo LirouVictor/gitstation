@@ -17,6 +17,10 @@ public sealed partial class ServicoDiff
         if (escopo == EscopoDoDiff.Todas) args = args.Argumento("HEAD");
         var saida = await git.ExecutarAsync(args.Caminhos(arquivo.Antigo is { } antigo ? [antigo, arquivo.Caminho] : [arquivo.Caminho]));
         if (!saida.EhOk) return Resultado.Falha<string>(saida.Erro);
+        var atual = await MontarLocalAsync(repo, arquivo, escopo);
+        if (!atual.EhOk) return Resultado.Falha<string>(atual.Erro);
+        if (!Igual(modelo.Esquerda, atual.Valor.Esquerda) || !Igual(modelo.Direita, atual.Valor.Direita))
+            return Resultado.Falha<string>("O conteúdo mudou desde a abertura. Atualize o diff antes de copiar.");
         var bytes = saida.Valor.Saida;
         return bytes.Length == 0 ? Resultado.Falha<string>("O Git não encontrou alterações neste escopo. Atualize o diff.")
             : Resultado.Ok(Codificacoes.Detectar(bytes).GetString(bytes));

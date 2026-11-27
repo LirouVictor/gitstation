@@ -37,7 +37,7 @@ public sealed partial class ServicoDiff
         return resultado.EhOk ? Resultado.Ok() : Resultado.Falha<Nada>(resultado.Erro);
     }
 
-    static bool Igual(ArquivoTexto? a, ArquivoTexto? b) => a is not null && b is not null &&
+    static bool Igual(ArquivoTexto? a, ArquivoTexto? b) => a is null || b is null ? a == b :
         a.Codificacao.CodePage == b.Codificacao.CodePage && a.TemBom == b.TemBom && a.Fins.SequenceEqual(b.Fins) && a.Linhas.SequenceEqual(b.Linhas);
 
     // Latin1 conserva cada byte do patch, inclusive nomes citados pelo Git e arquivos Windows-1252.

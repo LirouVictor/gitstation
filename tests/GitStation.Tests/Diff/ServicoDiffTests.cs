@@ -119,6 +119,17 @@ public sealed class ServicoDiffTests : IDisposable
         File.ReadAllText(Path.Combine(_repo.Caminho, "a.txt")).Should().Be("depois\n");
     }
 
+    [Fact]
+    public async Task Copiar_patch_recusa_conteudo_diferente_da_previa()
+    {
+        _repo.Commitar("a.txt", "antes", "base");
+        Gravar("a.txt", "primeira edição");
+        var arquivo = await Status("a.txt");
+        var modelo = await Diff("a.txt");
+        Gravar("a.txt", "outra edição");
+        (await _servico.ObterPatchAsync(_repo.Caminho, arquivo, modelo, EscopoDoDiff.Todas)).EhOk.Should().BeFalse();
+    }
+
     async Task<ArquivoAlterado> Status(string caminho) =>
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Single(a => a.Caminho == caminho);
 
