@@ -80,13 +80,26 @@ public partial class JanelaPrincipal
     {
         var projeto = item.Projeto;
         var menu = new System.Windows.Controls.ContextMenu();
-        void AdicionarComando(string id, string nome) =>
-            menu.Items.Add(Entrada(nome, _doProjeto.IconeDoComando(id), () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id)));
+        Wpf.Ui.Controls.MenuItem Comando(string id, string nome) =>
+            Entrada(nome, _doProjeto.IconeDoComando(id), () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id));
 
         menu.Items.Add(Entrada($"Ver diff das alterações ({_doProjeto.NomeDaFerramentaDeDiff})", "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
         menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _doProjeto.AbrirHistorico(projeto)));
         menu.Items.Add(Entrada("Explorar repositório", "FolderSearch", () => _doProjeto.Explorar(projeto)));
         menu.Items.Add(Entrada("Reflog", "Timeline", () => _doProjeto.Explorar(projeto, reflog: true)));
+        menu.Items.Add(new Separator());
+
+        // Submenus: o menu inteiro passava da altura de uma tela de notebook e cortava o "Copiar" no fim.
+        var git = Submenu("Fetch, pull, commit, push…", "ArrowSync");
+        foreach (var (id, nome) in AcoesDoProjeto.SoNeste) git.Items.Add(Comando(id, nome));
+        menu.Items.Add(git);
+
+        var desfazer = Submenu("Desfazer e descartar", "ArrowUndo");
+        desfazer.Items.Add(Comando("git.revert", "Reverter commit…"));
+        desfazer.Items.Add(Entrada("Reset para um commit…", "ArrowReset", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
+        desfazer.Items.Add(Comando("ferramentas.git-doctor", "Git Doctor: descartar alterações locais"));
+        menu.Items.Add(desfazer);
+
         var avancado = Entrada("Git avançado", "WindowDevTools", () => { }, _doProjeto.MotivoParaMarcar);
         avancado.Items.Add(Entrada("Rebase interativo…", "ArrowRepeatAll", () => _ = _doProjeto.Avancadas.RebaseAsync(projeto)));
         avancado.Items.Add(Entrada("Bisect…", "Search", () => _ = _doProjeto.Avancadas.BisectAsync(projeto)));
@@ -101,14 +114,6 @@ public partial class JanelaPrincipal
             rebase.Items.Add(Entrada("Abortar rebase", "ArrowUndo", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Abortar)));
             menu.Items.Add(rebase);
         }
-        menu.Items.Add(new Separator());
-        foreach (var (id, nome) in AcoesDoProjeto.SoNeste)
-            AdicionarComando(id, nome);
-
-        menu.Items.Add(new Separator());
-        AdicionarComando("git.revert", "Reverter commit…");
-        menu.Items.Add(Entrada("Reset para um commit…", "ArrowReset", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
-        AdicionarComando("ferramentas.git-doctor", "Git Doctor: descartar alterações locais");
 
         menu.Items.Add(new Separator());
         menu.Items.Add(Entrada("Marcar só este projeto", "CheckboxChecked", () => _doProjeto.MarcarSo(projeto), _doProjeto.MotivoParaMarcar));
@@ -116,7 +121,7 @@ public partial class JanelaPrincipal
         menu.Items.Add(Entrada("Abrir terminal", "WindowConsole", () => _ = _doProjeto.AbrirTerminalAsync(projeto)));
         menu.Items.Add(Entrada("Definir o origin desta branch…", "Link", () => _ = _doProjeto.DefinirOriginAsync(projeto), _doProjeto.MotivoDoComando("ferramentas.definir-origin")));
 
-        var copiar = new Wpf.Ui.Controls.MenuItem { Header = "Copiar", Icon = new SymbolIcon(FabricaDeComandos.Icone("Copy")) };
+        var copiar = Submenu("Copiar", "Copy");
         copiar.Items.Add(Entrada("Caminho", "Copy", () => _doProjeto.CopiarCaminho(projeto)));
         copiar.Items.Add(Entrada("Nome da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Branches)));
         copiar.Items.Add(Entrada("Hash do commit atual", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Hashes)));
@@ -125,6 +130,9 @@ public partial class JanelaPrincipal
         menu.Items.Add(copiar);
         return menu;
     }
+
+    static Wpf.Ui.Controls.MenuItem Submenu(string texto, string icone) =>
+        new() { Header = texto, Icon = new SymbolIcon(FabricaDeComandos.Icone(icone)) };
 
     static Wpf.Ui.Controls.MenuItem Entrada(string texto, string icone, Action acao, string? motivoSeApagado = null)
     {

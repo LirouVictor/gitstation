@@ -28,7 +28,7 @@ public sealed class RoteiroDeParidadeGit(IServiceProvider servicos, IServicoDeTe
             tema.Trocar(id, animar: false);
             var item = dono.GradeDeProjetos.Items.OfType<ItemDeProjeto>().First();
             var menu = dono.MenuDeExemplo(item);
-            resultado.Add($"{(menu.Items.Count >= 14 ? "ok" : "FALHOU")}: menu de contexto ({id}) tem {menu.Items.Count} itens");
+            resultado.Add($"{(menu.Items.Count is >= 10 and <= 16 ? "ok" : "FALHOU")}: menu de contexto ({id}) tem {menu.Items.Count} itens no primeiro nível (cabe numa tela de 768 px)");
             await CapturarMenuAsync(menu, dono, Path.Combine(destino, $"menu-de-contexto-{id}.png"));
 
             var janela = servicos.GetRequiredService<JanelaDeDecisaoDeConflito>();
