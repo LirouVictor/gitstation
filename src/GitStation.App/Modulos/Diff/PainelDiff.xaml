@@ -51,6 +51,11 @@
                 <ui:ToggleSwitch x:Name="ChaveFim" Content="Ignorar fim de linha" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
             </StackPanel>
             <WrapPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="0,6,0,0">
+                <StackPanel x:Name="BarraBusca" Visibility="Collapsed" Orientation="Horizontal" Margin="0,0,8,0">
+                    <TextBlock x:Name="RotuloBusca" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox x:Name="CampoBusca" Width="130" AutomationProperties.LabeledBy="{Binding ElementName=RotuloBusca}" KeyDown="AoTeclarBusca"/>
+                    <Button Content="Ir" Click="AoBuscar"/>
+                </StackPanel>
                 <TextBlock Text="Sintaxe" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <ComboBox x:Name="Linguagem" MinWidth="140" Margin="0,0,10,0" SelectionChanged="AoMudarSintaxe" AutomationProperties.Name="Linguagem da sintaxe"/>
                 <TextBlock x:Name="LinguagemDetectada" VerticalAlignment="Center" Margin="0,0,14,0"/>
