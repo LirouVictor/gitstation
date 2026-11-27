@@ -39,7 +39,7 @@ public sealed class RoteiroDeIconesELayouts(IPreferenciasDeAparencia preferencia
         await esperar(600);
 
         Conferir("ícone do app vale na janela (Window.Icon)", janela.Icon is not null);
-        Conferir("o logo do cabeçalho troca o 'M' pela imagem", Imagens(janela).Count(i => i.Source is not null || WpfAnimatedGif.ImageBehavior.GetAnimatedSource(i) is not null) >= 4);
+        Conferir("o logo do cabeçalho troca o 'G' pela imagem", Imagens(janela).Count(i => i.Source is not null || WpfAnimatedGif.ImageBehavior.GetAnimatedSource(i) is not null) >= 4);
         Conferir("GIF do grupo WEB tem animação carregada", Imagens(janela).Any(i => WpfAnimatedGif.ImageBehavior.GetAnimatedSource(i) is not null));
         Conferir("arquivo inválido não vira imagem (fica o ícone padrão)", icones.Imagem(ruim) is null);
         Conferir("cada arquivo é decodificado uma vez (mesma instância)", ReferenceEquals(icones.Imagem(png), icones.Imagem(png)));

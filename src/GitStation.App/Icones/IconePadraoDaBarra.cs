@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 namespace GitStation.App.Icones;
 
 /// <summary>
-/// O "M" padrão desenhado na cor de destaque do tema, para a barra de tarefas acompanhar o tema e a cor escolhida.
+/// O "G" padrão desenhado na cor de destaque do tema, para a barra de tarefas acompanhar o tema e a cor escolhida.
 /// Uma imagem por cor, guardada para não redesenhar a cada janela.
 /// </summary>
 public static class IconePadraoDaBarra
@@ -20,7 +20,7 @@ public static class IconePadraoDaBarra
 
         var luminancia = (0.299 * destaque.R + 0.587 * destaque.G + 0.114 * destaque.B) / 255;
         var texto = luminancia > 0.6 ? Brushes.Black : Brushes.White;
-        var letra = new FormattedText("M", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+        var letra = new FormattedText("G", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal),
             Tamanho * 0.58, texto, 1.0);
 

@@ -4,7 +4,7 @@ using System.Windows.Media;
 
 namespace GitStation.App.Modulos.Personalizacao;
 
-/// <summary>O ícone do tema escolhido (ou o "M" padrão) com o zoom aplicado e cortado nas bordas; usado no quadro e nas maquetes.</summary>
+/// <summary>O ícone do tema escolhido (ou o "G" padrão) com o zoom aplicado e cortado nas bordas; usado no quadro e nas maquetes.</summary>
 public partial class IconePrevia : UserControl
 {
     public static readonly DependencyProperty EsticaProperty = DependencyProperty.Register(

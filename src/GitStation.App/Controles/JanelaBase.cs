@@ -51,7 +51,7 @@ public class JanelaBase : FluentWindow
         CabeNaTela.Ligar(this);
     }
 
-    // Ícone do app personalizado (por tema) na janela e na barra de tarefas; sem ele, o "M" padrão na cor de destaque do tema.
+    // Ícone do app personalizado (por tema) na janela e na barra de tarefas; sem ele, o "G" padrão na cor de destaque do tema.
     // Precisa ser um ícone explícito: voltar a Icon = null deixaria a barra de tarefas com o ícone personalizado anterior.
     void LigarIconeDoApp()
     {
@@ -152,7 +152,7 @@ public class JanelaBase : FluentWindow
         camada.BeginAnimation(OpacityProperty, dissolver);
     }
 
-    // Atalhos configuráveis (Ctrl+K, Ctrl+T...): depois dos controles, para Ctrl+A num campo de texto continuar selecionando o texto.
+    // Atalhos configuráveis (Ctrl+K, Ctrl+T…): depois dos controles, para Ctrl+A num campo de texto continuar selecionando o texto.
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
