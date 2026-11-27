@@ -45,6 +45,8 @@ No diff, **Ctrl+F** busca no lado em foco, inclusive em trechos recolhidos. **En
 
 O diff lembra as escolhas de recolhimento e dos filtros independentes de espaços e fim de linha entre aberturas.
 
+No menu de contexto de uma linha do diff lado a lado, **Autoria da linha** identifica o commit e **Histórico da linha** lista as revisões que a alteraram.
+
 **Copiar patch** copia a comparação completa. **Abrir na linha…** abre a linha selecionada da área de trabalho no VS Code ou Notepad++.
 
 No cabeçalho da área de trabalho, **Editar…** abre o texto completo. Ao salvar, o diff confere o conteúdo em disco e mantém a codificação original.

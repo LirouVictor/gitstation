@@ -55,6 +55,17 @@ public sealed class ServicoDiffTests : IDisposable
         (await GitDeTeste.Criar().ExecutarAsync(args)).EhOk.Should().BeTrue();
     }
 
+    [Fact]
+    public async Task Historico_da_linha_segue_a_origem_apos_insercao_local()
+    {
+        _repo.Commitar("a.txt", "primeira\n", "origem da linha");
+        Gravar("a.txt", "nova\nprimeira\n");
+        var fonte = (await Diff("a.txt")).Direita!;
+        var resposta = await _servico.ConsultarLinhaAsync(_repo.Caminho, "a.txt", 2, null, fonte, true);
+        resposta.EhOk.Should().BeTrue(resposta.EhOk ? "" : resposta.Erro.ToString());
+        resposta.Valor.Should().Contain("origem da linha");
+    }
+
     async Task<ArquivoAlterado> Status(string caminho) =>
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Single(a => a.Caminho == caminho);
 

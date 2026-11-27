@@ -78,6 +78,8 @@ public partial class PainelDiff : UserControl
         InitializeComponent();
         Esquerdo = new PainelTexto(EditorEsq, _cores);
         Direito = new PainelTexto(EditorDir, _cores);
+        LigarHistorico(Esquerdo);
+        LigarHistorico(Direito);
         Linguagem.ItemsSource = SintaxeDoDiff.Linguagens;
         Linguagem.SelectedIndex = 0;
         TemaDaSintaxe.SelectedIndex = 0;
