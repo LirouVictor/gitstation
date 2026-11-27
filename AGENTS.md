@@ -51,6 +51,7 @@ dotnet test GitStation.sln -c Release
 - Fontes em **UTF-8**, a maioria com quebra **LF**. `.md` novo nasce em LF. Confira com `git diff --stat` que só as linhas alteradas aparecem.
 - Não refatore fora do escopo. Limpeza pequena no arquivo que você já toca, sim.
 - Descobriu uma restrição ou armadilha? Registre em `docs/RESTRICOES.md` antes de terminar.
+- Criou, removeu ou mudou de lugar uma tela, operação ou módulo? Atualize a linha dele em `docs/MAPA.md` no mesmo commit. Ajuste de layout, texto ou correção não entra no mapa.
 - Arquivo não rastreado pelo git é local de quem está na máquina: não entra em documento nem em commit.
 
 ## Commits e releases
