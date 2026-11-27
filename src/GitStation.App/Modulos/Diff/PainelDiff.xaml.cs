@@ -18,6 +18,25 @@ namespace GitStation.App.Modulos.Diff;
 public partial class PainelDiff : UserControl
 {
     readonly CoresDiff _cores;
+    List<LinhaUnificada> _unificadas = [];
+
+    void AoTrocarColunas(object sender, RoutedEventArgs e) => Desenhar(true);
+
+    void AtualizarColunas(VistaDiff vista)
+    {
+        var unica = Unificado.IsChecked == true;
+        EditorUnificado.Visibility = unica ? Visibility.Visible : Visibility.Collapsed;
+        Grade.Visibility = unica ? Visibility.Hidden : Visibility.Visible;
+        if (!unica) return;
+        _unificadas = VistaUnificada.Montar(vista);
+        EditorUnificado.Text = string.Join('\n', _unificadas.Select(l => l.Texto));
+    }
+
+    void AoAbrirDobraUnificada(object sender, MouseButtonEventArgs e)
+    {
+        var i = EditorUnificado.TextArea.Caret.Line - 1;
+        if (i < _unificadas.Count && _unificadas[i].Origem.Tipo == TipoLinha.Dobra) AbrirDobra(_unificadas[i].Origem);
+    }
     readonly HashSet<int> _abertos = [];
     ServicoDiff? _servico;
     internal bool PermiteEditar { get; set; }
@@ -133,6 +152,7 @@ public partial class PainelDiff : UserControl
     {
         _carga++;
         BarraBusca.Visibility = Visibility.Collapsed;
+        EditorUnificado.Visibility = Visibility.Collapsed;
         AcoesTrecho.Visibility = Visibility.Collapsed;
         PreviaDeImagens.Visibility = Visibility.Collapsed;
         ImagemEsq.Source = ImagemDir.Source = null;
@@ -190,6 +210,11 @@ public partial class PainelDiff : UserControl
         var x = NavegacaoHorizontal.Revelar(vista, b, Rolagem.X, largura, Direito.Vista.WideSpaceWidth);
         Rolagem.IrPara(x, mapa.UDaLinha(painel, linha * h));
         Realcar(b);
+        if (Unificado.IsChecked == true)
+        {
+            var linhaUnificada = _unificadas.FindIndex(l => ReferenceEquals(l.Origem, b.ERows > 0 ? vista.Esq[b.ERow] : vista.Dir[b.DRow]));
+            if (linhaUnificada >= 0) EditorUnificado.ScrollToLine(linhaUnificada + 1);
+        }
         ReguaArquivo.DefinirFoco(mapa.Unificado(1, b.DRow * h) / mapa.Altura, Math.Max(1, b.DRows) * h / mapa.Altura);
         Faixas.Atual = _atual;
         AoMover();
@@ -308,6 +333,7 @@ public partial class PainelDiff : UserControl
         var x = manterPosicao ? Rolagem.X : 0;
         var vista = new MontadorVista(modelo, ChaveIgnorar.IsChecked == true, ChaveRecolher.IsChecked == true, _abertos, ignorarFim: ChaveFim.IsChecked == true).Montar();
         _vista = vista;
+        AtualizarColunas(vista);
         var aviso = NotasDiff.Aviso(modelo);
         if (ChaveRecolher.IsChecked == true && _abertos.Count == 0 && vista.Blocos.Count > 0 && !vista.Dir.Any(l => l.Tipo == TipoLinha.Dobra))
             aviso = ("Recolher não tem efeito: não há trecho igual longo o suficiente.  " + aviso).TrimEnd();

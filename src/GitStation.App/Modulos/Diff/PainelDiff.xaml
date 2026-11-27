@@ -56,6 +56,7 @@
                     <TextBox x:Name="CampoBusca" Width="130" AutomationProperties.LabeledBy="{Binding ElementName=RotuloBusca}" KeyDown="AoTeclarBusca"/>
                     <Button Content="Ir" Click="AoBuscar"/>
                 </StackPanel>
+                <CheckBox x:Name="Unificado" Content="Uma coluna" Checked="AoTrocarColunas" Unchecked="AoTrocarColunas" Margin="0,0,8,0"/>
                 <TextBlock Text="Sintaxe" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <ComboBox x:Name="Linguagem" MinWidth="140" Margin="0,0,10,0" SelectionChanged="AoMudarSintaxe" AutomationProperties.Name="Linguagem da sintaxe"/>
                 <TextBlock x:Name="LinguagemDetectada" VerticalAlignment="Center" Margin="0,0,14,0"/>
@@ -124,6 +125,8 @@
                     <ScrollBar x:Name="BarraHEsq" Grid.Row="2" Orientation="Horizontal"/>
                     <ScrollBar x:Name="BarraHDir" Grid.Row="2" Grid.Column="2" Orientation="Horizontal"/>
                 </Grid>
+                <ae:TextEditor x:Name="EditorUnificado" Visibility="Collapsed" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
+                    AutomationProperties.Name="Diff em uma coluna" MouseDoubleClick="AoAbrirDobraUnificada"/>
                 <Grid x:Name="PreviaDeImagens" Visibility="Collapsed" Margin="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
