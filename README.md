@@ -41,6 +41,8 @@ No diff, **Ctrl+F** busca no lado em foco, inclusive em trechos recolhidos. **En
 
 O diff lembra as escolhas de recolhimento e dos filtros independentes de espaços e fim de linha entre aberturas.
 
+**Copiar patch** copia a comparação completa. **Abrir na linha…** abre a linha selecionada da área de trabalho no VS Code ou Notepad++.
+
 No cabeçalho da área de trabalho, **Editar…** abre o texto completo. Ao salvar, o diff confere o conteúdo em disco e mantém a codificação original.
 
 Em **Somente staging** ou **Somente área de trabalho**, use os botões entre os painéis para aplicar o trecho atual ou as linhas selecionadas de um arquivo modificado.

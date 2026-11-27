@@ -44,6 +44,17 @@ public sealed class ServicoDiffTests : IDisposable
         File.ReadAllBytes(Path.Combine(_repo.Caminho, "a.txt")).Should().Equal(0xef, 0xbb, 0xbf, 98, 13, 10);
     }
 
+    [Fact]
+    public async Task Patch_copiado_e_aceito_pelo_git_com_acento_e_sem_quebra_final()
+    {
+        _repo.Commitar("ação.txt", "a\nb\n", "base");
+        Gravar("ação.txt", "a\nB");
+        var arquivo = await Status("ação.txt");
+        var patch = PatchDoArquivo.Criar(arquivo, await Diff("ação.txt"));
+        var args = Git.Em(_repo.Caminho).Comando("apply").Opcao("--cached").ComEntrada(Encoding.UTF8.GetBytes(patch));
+        (await GitDeTeste.Criar().ExecutarAsync(args)).EhOk.Should().BeTrue();
+    }
+
     async Task<ArquivoAlterado> Status(string caminho) =>
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Single(a => a.Caminho == caminho);
 

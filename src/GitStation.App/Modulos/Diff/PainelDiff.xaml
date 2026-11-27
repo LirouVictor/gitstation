@@ -56,6 +56,7 @@
                     <TextBox x:Name="CampoBusca" Width="130" AutomationProperties.LabeledBy="{Binding ElementName=RotuloBusca}" KeyDown="AoTeclarBusca"/>
                     <Button Content="Ir" Click="AoBuscar"/>
                 </StackPanel>
+                <Button Content="Copiar patch" Click="AoCopiarPatch" Margin="0,0,6,0"/>
                 <TextBlock Text="Contexto" VerticalAlignment="Center" Margin="0,0,4,0"/>
                 <ComboBox x:Name="Contexto" AutomationProperties.Name="Linhas de contexto" SelectedIndex="1" SelectionChanged="AoContexto" Margin="0,0,8,0">
                     <ComboBoxItem Content="0"/><ComboBoxItem Content="3"/><ComboBoxItem Content="10"/><ComboBoxItem Content="20"/>
@@ -99,6 +100,7 @@
                     </Border>
                     <Border Grid.Column="2" Grid.ColumnSpan="2" Style="{StaticResource CabecalhoDiff}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="AbrirExterno" Content="Abrir na linha…" ToolTip="Abrir o arquivo da pasta no VS Code ou Notepad++" Click="AoAbrirExterno" Margin="0,0,6,0"/>
                             <Button x:Name="EditarPasta" Content="Editar…" Visibility="Collapsed" Click="AoEditarPasta" Margin="0,0,8,0"/>
                             <TextBlock x:Name="RotuloDir" Text="Área de trabalho" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
                             <TextBlock x:Name="DetalheDir" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
