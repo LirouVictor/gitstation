@@ -3,6 +3,8 @@ using System.Windows;
 using System.Windows.Media;
 using GitStation.App.Modulos.Diff.Conflito;
 using GitStation.Core;
+using GitStation.Core.Armazenamento;
+using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.Core.Diff;
 using GitStation.Core.Interacao;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,7 +29,7 @@ public static class DemoDiff
         var servicos = Servicos();
         if (args[indice] == "--conflito") return servicos.GetRequiredService<JanelaConflito.Fabrica>().Criar(repo);
         var arquivo = indice + 2 < args.Count && !args[indice + 2].StartsWith("--", StringComparison.Ordinal) ? args[indice + 2] : null;
-        return new JanelaDiff(servicos.GetRequiredService<ServicoDiff>(), repo, arquivo);
+        return servicos.GetRequiredService<JanelaDiff.Fabrica>().Criar(repo, arquivo);
     }
 
     /// <summary>Serviços do módulo sobre o Core.</summary>
@@ -59,6 +61,10 @@ public static class DemoDiff
     static ServiceProvider Servicos() => new ServiceCollection()
         .AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
         .AddGitStationCore()
+        .AddSingleton<IArmazenamento<PreferenciasDaJanela>>(sp => new Armazenamento<PreferenciasDaJanela>(
+            sp.GetRequiredService<PastaDeDados>(), PreferenciasDaJanela.Nome, padrao: () => new PreferenciasDaJanela()))
+        .AddSingleton<PreferenciasDaJanelaServico>()
+        .AddSingleton<JanelaDiff.Fabrica>()
         .AddDiff()
         .BuildServiceProvider();
 }
