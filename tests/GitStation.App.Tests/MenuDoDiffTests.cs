@@ -26,4 +26,23 @@ public sealed class MenuDoDiffTests
             clicado.Should().Be(alvo);
         });
     }
+
+    [Fact]
+    public void Marcar_todos_marca_a_lista_inteira_e_o_segundo_clique_desmarca() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var lista = new ListaArquivos();
+        lista.Definir([new ArquivoAlterado("a.txt", TipoAlteracao.Modificado), new ArquivoAlterado("b.txt", TipoAlteracao.Novo),
+            new ArquivoAlterado("c/d.txt", TipoAlteracao.Excluido)]);
+        var avisos = 0;
+        lista.MarcacaoMudou += () => avisos++;
+
+        lista.AlternarTodos();
+        lista.Marcados.Should().HaveCount(3);
+        lista.TodosMarcados.Should().BeTrue();
+
+        lista.AlternarTodos();
+        lista.Marcados.Should().BeEmpty();
+        avisos.Should().Be(2);
+    });
 }

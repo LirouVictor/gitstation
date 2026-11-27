@@ -119,12 +119,16 @@ public partial class JanelaDiff : FluentWindow
     {
         var marcados = Lista.Marcados;
         MarcarNovos.IsEnabled = !_descartando && Lista.TemArquivosNovos;
+        MarcarTodos.IsEnabled = !_descartando && Lista.Total > 0;
+        MarcarTodos.Content = Lista.TodosMarcados ? "Desmarcar todos" : "Marcar todos";
         ExcluirMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, true));
         DescartarMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, false));
         TotalMarcados.Text = marcados.Count == 1 ? "1 marcado" : $"{marcados.Count} marcados";
     }
 
     void AoMarcarNovos(object sender, RoutedEventArgs e) => Lista.MarcarArquivosNovos();
+
+    void AoMarcarTodos(object sender, RoutedEventArgs e) => Lista.AlternarTodos();
 
     async void AoExcluirMarcados(object sender, RoutedEventArgs e) => await AlterarArquivosAsync(Lista.Marcados, excluir: true);
 

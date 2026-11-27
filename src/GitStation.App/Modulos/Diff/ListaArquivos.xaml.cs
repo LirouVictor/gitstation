@@ -67,10 +67,21 @@ public partial class ListaArquivos : UserControl
 
     public bool TemArquivosNovos => Lista.Items.OfType<ItemArquivo>().Any(i => i.Arquivo.Tipo == TipoAlteracao.Novo);
 
-    public void MarcarArquivosNovos()
+    public bool TodosMarcados => Lista.Items.OfType<ItemArquivo>().Any() && Lista.Items.OfType<ItemArquivo>().All(i => i.Marcado);
+
+    public void MarcarArquivosNovos() => Marcar(i => i.Marcado || i.Arquivo.Tipo == TipoAlteracao.Novo);
+
+    /// <summary>Marca todos os arquivos da lista, ou desmarca todos se já estavam todos marcados.</summary>
+    public void AlternarTodos()
+    {
+        var marcar = !TodosMarcados;
+        Marcar(_ => marcar);
+    }
+
+    void Marcar(Func<ItemArquivo, bool> marcado)
     {
         var atual = Selecionado?.Caminho;
-        var itens = Lista.Items.OfType<ItemArquivo>().Select(i => i with { Marcado = i.Marcado || i.Arquivo.Tipo == TipoAlteracao.Novo }).ToList();
+        var itens = Lista.Items.OfType<ItemArquivo>().Select(i => i with { Marcado = marcado(i) }).ToList();
         Lista.SelectionChanged -= AoSelecionar;
         Lista.ItemsSource = itens;
         Lista.SelectedItem = itens.Find(i => i.Arquivo.Caminho == atual);

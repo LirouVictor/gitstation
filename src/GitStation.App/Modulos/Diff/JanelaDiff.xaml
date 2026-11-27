@@ -23,6 +23,7 @@
                        Text="Para descartar ou excluir um arquivo, selecione Todas as alterações."/>
             <StackPanel x:Name="AcoesMarcadas" Orientation="Horizontal" Margin="10,0,0,0">
                 <TextBlock x:Name="TotalMarcados" Text="0 marcados" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <Button x:Name="MarcarTodos" Content="Marcar todos" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarTodos" ToolTip="Marca todos os arquivos da lista (clique de novo para desmarcar)"/>
                 <Button x:Name="MarcarNovos" Content="Marcar novos" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
                 <Button x:Name="ExcluirMarcados" Content="Excluir novos…" Margin="0,0,6,0" IsEnabled="False" Click="AoExcluirMarcados"/>
                 <Button x:Name="DescartarMarcados" Content="Descartar alterações…" IsEnabled="False" Click="AoDescartarMarcados"/>
