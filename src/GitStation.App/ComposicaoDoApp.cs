@@ -148,6 +148,7 @@ public static class ComposicaoDoApp
         servicos.TryAddSingleton<Modulos.Diff.Conflito.JanelaConflito.Fabrica>();
         servicos.AddSingleton<GitStation.Core.Interacao.IResolvedorDeConflitos, ResolvedorDeConflitosWpf>();
         servicos.AddModulo<ComandosDaJanelaModulo>();
+        servicos.AddModulo<ComandosDoProjetoModulo>();
         servicos.AddCherryPickTelas();
         servicos.AddConfiguracoesApp();
         servicos.AddSingleton<IArmazenamento<PreferenciasDeAparencia>>(

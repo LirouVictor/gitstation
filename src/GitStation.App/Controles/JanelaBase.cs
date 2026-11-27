@@ -88,7 +88,37 @@ public class JanelaBase : FluentWindow
 
     public ContentDialog? DialogoAberto => _dialogoAberto;
 
-    public void AbrirPaleta() => Paleta?.Abrir();
+    /// <summary>
+    /// Campo sobre o qual a paleta abre (o "Buscar comando" da janela principal). Sem ele, a paleta fica centralizada no topo,
+    /// o que na janela principal a deixava deslocada do campo que o usuário clicou.
+    /// </summary>
+    public FrameworkElement? AncoraDaPaleta { get; set; }
+
+    public void AbrirPaleta()
+    {
+        if (Paleta is null) return;
+        PosicionarPaleta(Paleta);
+        Paleta.Abrir();
+    }
+
+    // A caixa de busca da paleta cai exatamente sobre a âncora: o recuo é o padding do painel da paleta.
+    void PosicionarPaleta(PaletaDeComandos paleta)
+    {
+        const double Recuo = 8;
+        const double LarguraMinima = 560;
+        if (AncoraDaPaleta is not { IsVisible: true } ancora || paleta.Parent is not Grid grade || grade.RowDefinitions.Count < 2)
+        {
+            (paleta.HorizontalAlignment, paleta.Margin, paleta.Width) = (HorizontalAlignment.Center, new Thickness(0, 8, 0, 0), LarguraMinima + 80);
+            return;
+        }
+
+        var origem = ancora.TranslatePoint(new Point(0, 0), grade);
+        var topoDaLinha = grade.RowDefinitions[0].ActualHeight;
+        var largura = Math.Min(Math.Max(ancora.ActualWidth + (2 * Recuo), LarguraMinima), Math.Max(0, grade.ActualWidth - origem.X));
+        paleta.HorizontalAlignment = HorizontalAlignment.Left;
+        paleta.Width = largura;
+        paleta.Margin = new Thickness(Math.Max(0, origem.X - Recuo), Math.Max(0, origem.Y - topoDaLinha - Recuo), 0, 0);
+    }
 
     public override void OnApplyTemplate()
     {

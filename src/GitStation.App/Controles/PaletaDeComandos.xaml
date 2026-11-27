@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:c="clr-namespace:GitStation.App.Controles"
-             Width="640" MaxWidth="640" RenderTransformOrigin="0.5,0">
+             Width="640" RenderTransformOrigin="0.5,0">
   <Border Background="{DynamicResource Tema.Painel}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
           CornerRadius="{StaticResource Raio.Controle}" Padding="8">
     <Border.Effect>
@@ -12,7 +12,9 @@
     <StackPanel>
       <c:CampoDeBusca x:Name="Campo" PlaceholderText="Buscar comando"
                   Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="AoTeclar"/>
-      <ListBox x:Name="Lista" Style="{StaticResource Lista.Virtualizada}" Margin="0,6,0,0" MaxHeight="288"
+      <!-- Altura fixa: a paleta não encolhe nem cresce a cada letra digitada. -->
+      <Grid Height="292" Margin="0,6,0,0">
+      <ListBox x:Name="Lista" Style="{StaticResource Lista.Virtualizada}"
                ItemsSource="{Binding Itens}" SelectedItem="{Binding Selecionado}"
                ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False"
                MouseLeftButtonUp="AoClicarItem">
@@ -42,7 +44,8 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <c:EstadoVazio x:Name="Vazio" Titulo="Nenhum comando encontrado" Descricao="Tente outras palavras." Margin="0,16" Visibility="Collapsed"/>
+      <c:EstadoVazio x:Name="Vazio" Titulo="Nenhum comando encontrado" Descricao="Tente outras palavras." Margin="0,16" Visibility="Collapsed" VerticalAlignment="Top"/>
+      </Grid>
     </StackPanel>
   </Border>
 </UserControl>

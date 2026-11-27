@@ -42,6 +42,7 @@ public partial class JanelaPrincipal : JanelaBase
         (_modelo, _pedidos, _janelas, _fila, _doProjeto, _preferencias) = (modelo, pedidos, janelas, fila, doProjeto, preferencias);
         _configuracoes = configuracoes;
         InitializeComponent();
+        AncoraDaPaleta = CampoDeComandos;
         AtualizarRegraDeCheckout();
         _configuracoes.Alterado += AoMudarConfiguracoes;
         Closed += (_, _) => _configuracoes.Alterado -= AoMudarConfiguracoes;
@@ -172,6 +173,8 @@ public partial class JanelaPrincipal : JanelaBase
             case "janela.marcar-todos": _modelo.Grade.MarcarVisiveis(true); break;
             case "janela.limpar-selecao": _modelo.BarraLateral.LimparSelecaoCommand.Execute(null); break;
             case "projetos.gerenciar": _janelas.Abrir(JanelaDeConfiguracoes.Id, JanelaDeConfiguracoes.SecaoProjetos); break;
+            case "janela.fetch-automatico": _modelo.FetchAutomatico = !_modelo.FetchAutomatico; break;
+            case "janela.regra-checkout": AlternarRegraDeCheckout(); break;
         }
     }
 

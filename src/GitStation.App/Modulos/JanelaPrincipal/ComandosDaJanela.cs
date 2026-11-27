@@ -46,6 +46,8 @@ public sealed class ComandosDaJanelaModulo(AcoesGit acoes, PedidosDaJanela pedid
         Janela(catalogo, "janela.marcar-todos", "Marcar todos os projetos", "CheckboxChecked", "Ctrl+A");
         Janela(catalogo, "janela.limpar-selecao", "Limpar a seleção de projetos", "Dismiss");
         Janela(catalogo, "projetos.gerenciar", "Gerenciar projetos (adicionar ou remover)", "FolderAdd");
+        Janela(catalogo, "janela.fetch-automatico", "Ligar ou desligar o fetch automático", "ArrowSync");
+        Janela(catalogo, "janela.regra-checkout", "Ligar ou desligar a regra de checkout", "BranchCompare");
     }
 
     void Janela(ICatalogoDeComandos catalogo, string id, string texto, string icone, string? atalho = null) =>

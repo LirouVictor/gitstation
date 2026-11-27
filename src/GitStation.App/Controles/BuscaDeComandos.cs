@@ -27,9 +27,15 @@ public static class BuscaDeComandos
                 .Where(c => palavras.All(c.Alvo.Contains))
                 .Select(c => new ItemDaPaleta(c.Comando, c.Comando.PodeExecutar() ? null : "Indisponível no momento"))
                 .OrderBy(i => i.Bloqueado)
-                .ThenBy(i => palavras.Length > 0 && !Normalizar(i.Comando.Texto).StartsWith(palavras[0], StringComparison.Ordinal)),
+                .ThenBy(i => palavras.Length > 0 && !Normalizar(i.Comando.Texto).StartsWith(palavras[0], StringComparison.Ordinal))
+                .ThenBy(i => Prioridade(i.Comando.Grupo)),
         ];
     }
+
+    // Sem busca, o que se usa no dia a dia vem antes; os temas (uma dúzia de itens) ficavam no topo por ordem de registro.
+    static readonly string[] _ordemDosGrupos = ["Git", "Projeto", "Branch", "Mais", "Ferramentas", "Janela", "Configurações", "Geral", "Aparência", "Tema"];
+
+    static int Prioridade(string grupo) => Array.IndexOf(_ordemDosGrupos, grupo) is var i and >= 0 ? i : _ordemDosGrupos.Length - 2;
 
     public static string Normalizar(string texto)
     {

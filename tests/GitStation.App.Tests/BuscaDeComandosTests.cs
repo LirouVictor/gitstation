@@ -49,6 +49,14 @@ public class BuscaDeComandosTests
     }
 
     [Fact]
+    public void Sem_busca_os_temas_ficam_depois_das_acoes_de_git()
+    {
+        IComando[] comandos = [Novo("tema.escuro", "Tema: Escuro", "Tema"), Novo("git.fetch", "Fetch", "Git"), Novo("projeto.diff", "Ver diff", "Projeto")];
+
+        BuscaDeComandos.Filtrar(comandos, "").Select(i => i.Comando.Id).Should().Equal("git.fetch", "projeto.diff", "tema.escuro");
+    }
+
+    [Fact]
     public void Comando_que_nao_pode_executar_agora_tambem_fica_bloqueado() =>
         Buscar("desfazer")[0].Motivo.Should().Be("Indisponível no momento");
 }
