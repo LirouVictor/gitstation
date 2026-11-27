@@ -13,6 +13,25 @@ public sealed class ServicoDiffTests : IDisposable
 
     void Gravar(string arquivo, string texto) => Gravar(arquivo, Encoding.UTF8.GetBytes(texto));
 
+    [Fact]
+    public async Task Aplica_retira_e_descarta_so_a_linha_selecionada()
+    {
+        _repo.Commitar("a.txt", "um\ndois\ntres\n", "base");
+        Gravar("a.txt", "UM\ndois\nTRES\n");
+        var linhas = new HashSet<int> { 1 };
+        foreach (var acao in new[] { AcaoTrecho.Adicionar, AcaoTrecho.Retirar, AcaoTrecho.Descartar })
+        {
+            var arquivo = await Status("a.txt");
+            var escopo = acao == AcaoTrecho.Retirar ? EscopoDoDiff.Staging : EscopoDoDiff.AreaDeTrabalho;
+            var modelo = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, escopo)).Valor;
+            var resultado = await _servico.AplicarTrechoAsync(_repo.Caminho, arquivo, modelo, acao, linhas, linhas);
+            resultado.EhOk.Should().BeTrue(resultado.EhOk ? "" : resultado.Erro.ToString());
+            var indice = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, EscopoDoDiff.Staging)).Valor.Dir;
+            indice.Should().Equal(acao == AcaoTrecho.Adicionar ? "UM" : "um", "dois", "tres");
+        }
+        File.ReadAllLines(Path.Combine(_repo.Caminho, "a.txt")).Should().Equal("um", "dois", "TRES");
+    }
+
     async Task<ArquivoAlterado> Status(string caminho) =>
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Single(a => a.Caminho == caminho);
 

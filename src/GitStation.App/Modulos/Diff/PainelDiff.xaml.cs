@@ -20,6 +20,9 @@ public partial class PainelDiff : UserControl
     readonly CoresDiff _cores;
     readonly HashSet<int> _abertos = [];
     ServicoDiff? _servico;
+    internal bool PermiteEditar { get; set; }
+    internal event Action? AlterouArquivo;
+    ArquivoAlterado? _arquivo;
     string _repo = "";
     RevisoesDoDiff? _revisoes;
     EscopoDoDiff _escopoLocal;
@@ -105,6 +108,8 @@ public partial class PainelDiff : UserControl
 
     public async Task MostrarAsync(ArquivoAlterado arquivo)
     {
+        _arquivo = null;
+        AcoesTrecho.Visibility = Visibility.Collapsed;
         var carga = ++_carga;
         if (arquivo.Tipo == TipoAlteracao.EmConflito)
         {
@@ -128,6 +133,7 @@ public partial class PainelDiff : UserControl
     {
         _carga++;
         BarraBusca.Visibility = Visibility.Collapsed;
+        AcoesTrecho.Visibility = Visibility.Collapsed;
         PreviaDeImagens.Visibility = Visibility.Collapsed;
         ImagemEsq.Source = ImagemDir.Source = null;
         FerramentasDeTexto.Visibility = texto is null ? Visibility.Visible : Visibility.Collapsed;
@@ -192,6 +198,7 @@ public partial class PainelDiff : UserControl
 
     internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo)
     {
+        _arquivo = arquivo;
         _modelo = modelo;
         _abertos.Clear();
         var (esq, dir) = (modelo.Esquerda, modelo.Direita);
@@ -218,6 +225,11 @@ public partial class PainelDiff : UserControl
             return;
         }
         SemDiff(null);
+        bool trechoLocal = PermiteEditar && arquivo.Tipo == TipoAlteracao.Modificado && _escopoLocal != EscopoDoDiff.Todas;
+        AcoesTrecho.Visibility = trechoLocal ? Visibility.Visible : Visibility.Collapsed;
+        AcaoIndice.Content = _escopoLocal == EscopoDoDiff.Staging ? "−" : "+";
+        AcaoIndice.ToolTip = _escopoLocal == EscopoDoDiff.Staging ? "Retirar seleção ou trecho da staging" : "Adicionar seleção ou trecho à staging";
+        DescartarTrecho.Visibility = _escopoLocal == EscopoDoDiff.AreaDeTrabalho ? Visibility.Visible : Visibility.Collapsed;
         Esquerdo.Fonte = modelo.Esq;
         Direito.Fonte = modelo.Dir;
         _caminhoDoArquivo = arquivo.Caminho;

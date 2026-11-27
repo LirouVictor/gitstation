@@ -40,6 +40,8 @@ public partial class JanelaDiff : FluentWindow
         Animador = new AnimadorLista(ColunaLista, LarguraRecolhida, LarguraAberta);
         Animador.Terminou += Lista.AoMudarEstado;
         Painel.Configurar(servico, repo);
+        Painel.PermiteEditar = !somenteLeitura && revisoes is null;
+        Painel.AlterouArquivo += () => _ = RecarregarAsync();
         EscolhaDeEscopo.SelectedIndex = 0;
         Lista.PermiteDescartar = !somenteLeitura && revisoes is null;
         if (revisoes is not null)

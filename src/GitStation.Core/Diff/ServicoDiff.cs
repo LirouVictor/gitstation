@@ -5,7 +5,7 @@ public sealed record RevisoesDoDiff(string Depois, string? Antes = null, bool St
 
 public enum EscopoDoDiff { Todas, Staging, AreaDeTrabalho }
 
-public sealed class ServicoDiff(IGit git)
+public sealed partial class ServicoDiff(IGit git)
 {
     const long LimiteDeBytes = 32L * 1024 * 1024;
 

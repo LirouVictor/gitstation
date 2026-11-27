@@ -35,6 +35,8 @@ No diff, **Ctrl+F** busca no lado em foco, inclusive em trechos recolhidos. **En
 
 O diff lembra as escolhas de recolhimento e dos filtros independentes de espaços e fim de linha entre aberturas.
 
+Em **Somente staging** ou **Somente área de trabalho**, use os botões entre os painéis para aplicar o trecho atual ou as linhas selecionadas de um arquivo modificado.
+
 O diff local permite alternar entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
 
 Em **Sintaxe**, use a detecção pela extensão, selecione outra linguagem ou escolha **Texto simples**. As paletas **Darcula** e **Catppuccin** mudam as cores da sintaxe e preservam os fundos que identificam adições e remoções. A seleção de paleta é salva para os próximos diffs.
