@@ -1,6 +1,7 @@
 <c:JanelaBase x:Class="GitStation.App.Modulos.JanelaPrincipal.JanelaDeStashPop"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               Title="Stashes" Width="980" Height="580" MinWidth="740" MinHeight="380" WindowStartupLocation="CenterOwner" MostrarMinimizar="False">
   <Grid Margin="20,8,20,16">
@@ -62,7 +63,7 @@
         <Button x:Name="Excluir" Content="Excluir stash…" Click="AoExcluir" IsEnabled="False" Margin="0,0,8,0"
                 ToolTip="Remove o stash selecionado sem aplicar as alterações"/>
         <Button Content="Fechar" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>
-        <Button x:Name="Confirmar" IsEnabled="False" MinWidth="90" Click="AoConfirmar"/>
+        <ui:Button x:Name="Confirmar" Appearance="Primary" IsEnabled="False" MinWidth="90" Click="AoConfirmar"/>
       </StackPanel>
       <TextBlock x:Name="Marcacao" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
     </DockPanel>

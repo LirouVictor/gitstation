@@ -21,7 +21,7 @@
                     ToolTip="Fast-forward da branch destino com a do origin antes de começar (nada é enviado)"/>
         </WrapPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal">
-          <Button Content="Iniciar / continuar" Click="AoIniciar" IsEnabled="{Binding PodeIniciar}" Margin="8,0,0,0"/>
+          <ui:Button Content="Iniciar / continuar" Appearance="Primary" Click="AoIniciar" IsEnabled="{Binding PodeIniciar}" Margin="8,0,0,0"/>
           <Button Content="Parar após o atual" Click="AoParar" Margin="8,0,0,0" Visibility="{Binding Rodando, Converter={x:Static c:Conversores.VisivelSe}}"/>
           <Button Content="Limpar fila" Click="AoLimpar" IsEnabled="{Binding PodeLimpar}" Margin="8,0,0,0"/>
         </StackPanel>
@@ -62,7 +62,7 @@
           <Button Content="Já resolvi: continuar" Click="AoJaResolvi" Margin="0,0,8,4"/>
           <Button Content="Pular commit" Click="AoPular" Margin="0,0,8,4"/>
           <Button Content="Tentar de novo" Click="AoTentarDeNovo" Margin="0,0,8,4"/>
-          <Button Content="Abortar fila" Click="AoAbortar" Margin="0,0,8,4"/>
+          <ui:Button Content="Abortar fila" Appearance="Danger" Click="AoAbortar" Margin="0,0,8,4"/>
           <CheckBox Content="Voltar cada projeto ao HEAD de antes" IsChecked="{Binding VoltarAoAbortar}" VerticalAlignment="Center"/>
         </WrapPanel>
       </StackPanel>

@@ -28,8 +28,8 @@
             </Border>
         </Grid>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
-            <ui:Button x:Name="BotaoSalvar" Appearance="Primary" Content="Salvar e marcar resolvido" Margin="0,0,8,0" Click="AoSalvar"/>
-            <ui:Button Content="Fechar" Click="AoFechar"/>
+            <ui:Button Content="Fechar" Margin="0,0,8,0" Click="AoFechar"/>
+            <ui:Button x:Name="BotaoSalvar" Appearance="Primary" Content="Salvar e marcar resolvido" Click="AoSalvar"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>
