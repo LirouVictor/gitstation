@@ -75,7 +75,7 @@ public partial class JanelaDiff : FluentWindow
 
         JanelaDiff Ligar(JanelaDiff janela)
         {
-            janela.PainelDoDiff.LigarPreferenciasDeSintaxe(preferencias);
+            janela.PainelDoDiff.LigarPreferencias(preferencias);
             return janela;
         }
     }

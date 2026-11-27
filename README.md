@@ -31,6 +31,8 @@ Quando um merge, rebase, cherry-pick ou revert fica pela metade (normalmente por
 
 **Branches locais…**, no menu do projeto ou no menu **Branch**, lista todas as branches locais com upstream, situação (à frente/atrás) e último commit. Clique com o botão direito numa branch para fazer checkout, mesclar na atual, renomear, excluir, ver o histórico ou copiar o nome; duplo clique faz checkout. **Excluir branches ou tags** tem um campo em que as sugestões de branch, `origin/branch` e tag aparecem enquanto você digita; Enter ou clique adiciona o nome como um chip, e dá para juntar vários.
 
+O diff lembra as escolhas de recolhimento e de diferenças invisíveis entre aberturas.
+
 O diff local permite alternar entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
 
 Em **Sintaxe**, use a detecção pela extensão, selecione outra linguagem ou escolha **Texto simples**. As paletas **Darcula** e **Catppuccin** mudam as cores da sintaxe e preservam os fundos que identificam adições e remoções. A seleção de paleta é salva para os próximos diffs.

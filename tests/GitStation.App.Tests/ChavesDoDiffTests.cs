@@ -44,6 +44,31 @@ public sealed class ChavesDoDiffTests
         janela.Close();
     });
 
+    [Fact]
+    public void Reabrir_restaura_as_chaves_do_disco() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var pasta = System.IO.Directory.CreateTempSubdirectory();
+        try
+        {
+            PainelDiff Criar()
+            {
+                var painel = new PainelDiff();
+                painel.LigarPreferencias(new(new GitStation.Core.Armazenamento.Armazenamento<GitStation.App.Modulos.JanelaPrincipal.PreferenciasDaJanela>(
+                    new(pasta.FullName), "janela")));
+                return painel;
+            }
+            var primeiro = Criar();
+            primeiro.ChaveIgnorar.IsChecked.Should().BeTrue();
+            primeiro.ChaveRecolher.IsChecked = false;
+            primeiro.ChaveIgnorar.IsChecked = false;
+            var segundo = Criar();
+            segundo.ChaveRecolher.IsChecked.Should().BeFalse();
+            segundo.ChaveIgnorar.IsChecked.Should().BeFalse();
+        }
+        finally { pasta.Delete(true); }
+    });
+
     // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
     static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
         ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();

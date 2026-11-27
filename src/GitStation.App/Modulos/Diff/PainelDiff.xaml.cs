@@ -28,7 +28,7 @@ public partial class PainelDiff : UserControl
     VistaDiff? _vista;
     int _atual = -1;
     string? _caminhoDoArquivo;
-    PreferenciasDaJanelaServico? _preferenciasDeSintaxe;
+    PreferenciasDaJanelaServico? _preferencias;
     bool _definindoChaves;
 
     public PainelDiff()
@@ -78,9 +78,11 @@ public partial class PainelDiff : UserControl
 
     public void Configurar(ServicoDiff servico, string repo) => (_servico, _repo) = (servico, repo);
 
-    internal void LigarPreferenciasDeSintaxe(PreferenciasDaJanelaServico? preferencias)
+    internal void LigarPreferencias(PreferenciasDaJanelaServico? preferencias)
     {
-        _preferenciasDeSintaxe = preferencias;
+        _preferencias = preferencias;
+        if (preferencias is null) return;
+        DefinirChaves(preferencias.Valor.RecolherDiff, preferencias.Valor.IgnorarEspacosDiff);
         if (preferencias is not null && Enum.TryParse<TemaDeSintaxe>(preferencias.Valor.PaletaDaSintaxe, out var tema) && Enum.IsDefined(tema))
             TemaDaSintaxe.SelectedIndex = (int)tema;
     }
@@ -229,7 +231,7 @@ public partial class PainelDiff : UserControl
 
     void AoMudarSintaxe(object sender, SelectionChangedEventArgs e)
     {
-        if (sender == TemaDaSintaxe && TemaDaSintaxe.SelectedIndex >= 0 && _preferenciasDeSintaxe is { } preferencias)
+        if (sender == TemaDaSintaxe && TemaDaSintaxe.SelectedIndex >= 0 && _preferencias is { } preferencias)
         {
             var paleta = ((TemaDeSintaxe)TemaDaSintaxe.SelectedIndex).ToString();
             if (preferencias.Valor.PaletaDaSintaxe != paleta) preferencias.Alterar(p => p with { PaletaDaSintaxe = paleta });
@@ -364,7 +366,10 @@ public partial class PainelDiff : UserControl
     // tela, UI Automation) e por código, e aí o diff ficava com a vista antiga enquanto a chave mostrava o novo estado.
     void AoChave(object sender, RoutedEventArgs e)
     {
-        if (!_definindoChaves) Desenhar(manterPosicao: true);
+        if (_definindoChaves) return;
+        if (sender == ChaveRecolher) _preferencias?.Alterar(p => p with { RecolherDiff = ChaveRecolher.IsChecked == true });
+        if (sender == ChaveIgnorar) _preferencias?.Alterar(p => p with { IgnorarEspacosDiff = ChaveIgnorar.IsChecked == true });
+        Desenhar(manterPosicao: true);
     }
 
     void AoAnterior(object sender, RoutedEventArgs e) => Navegar(-1);
