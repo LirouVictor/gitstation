@@ -34,6 +34,8 @@ internal sealed class SintaxeDoDiff(LinhasDoPainel linhas, CoresDiff cores) : Do
         _realce = new DocumentHighlighter(new TextDocument(string.Join('\n', fonte)), definicao);
     }
 
+    public void LimparCores() => _aplicador.Limpar();
+
     public void Dispose()
     {
         _realce?.Dispose();
@@ -48,38 +50,71 @@ internal sealed class SintaxeDoDiff(LinhasDoPainel linhas, CoresDiff cores) : Do
         return _realce is { } realce && numero > 0 && numero <= realce.Document.LineCount ? realce.HighlightLine(numero) : null;
     }
 
+    /// <summary>
+    /// Sem cores enquanto a rolagem é rápida demais para ler: as linhas com sintaxe viram vários trechos de texto, e
+    /// formatá-los custava cerca de dois terços de cada quadro quando uma tela inteira de linhas novas entra de uma vez.
+    /// </summary>
+    public bool Adiada { get; set; }
+
     protected override void ColorizeLine(DocumentLine line)
     {
-        if (RealcarLinhaOriginal(line.LineNumber) is not { } real) return;
+        if (Adiada || RealcarLinhaOriginal(line.LineNumber) is not { } real) return;
         _aplicador.Aplicar(ChangeLinePart, line, real, AplicadorDeRealce.Escuro(cores.Fundo), _tema);
     }
 }
 
-/// <summary>Pinta os trechos de uma linha realçada: cor por papel e negrito nas palavras-chave. Os pincéis ficam em cache.</summary>
+/// <summary>
+/// Pinta os trechos de uma linha realçada: cor por papel e negrito nas palavras-chave. O estilo de cada cor da definição
+/// fica em cache, para não refazer o papel nem procurar a cor do tema nos recursos a cada trecho de cada linha nova.
+/// </summary>
 internal sealed class AplicadorDeRealce
 {
     readonly Dictionary<Color, Brush> _pinceis = [];
+    readonly Dictionary<HighlightingColor, (Brush Pincel, bool Negrito)> _estilos = [];
+    readonly Dictionary<Typeface, Typeface> _negritos = [];
+    (bool Escuro, TemaDeSintaxe Tema)? _estiloDe;
 
     public static bool Escuro(Brush? fundo) => fundo is SolidColorBrush f && (f.Color.R + f.Color.G + f.Color.B) < 3 * 128;
 
+    /// <summary>Esquece as cores resolvidas: o tema do app (e com ele o destaque) mudou.</summary>
+    public void Limpar()
+    {
+        _estilos.Clear();
+        _pinceis.Clear();
+    }
+
     public void Aplicar(Action<int, int, Action<VisualLineElement>> mudar, DocumentLine line, HighlightedLine real, bool escuro, TemaDeSintaxe tema)
     {
+        if (_estiloDe != (escuro, tema))
+        {
+            _estilos.Clear();
+            _estiloDe = (escuro, tema);
+        }
         foreach (var trecho in real.Sections)
         {
             var inicio = line.Offset + Math.Clamp(trecho.Offset - real.DocumentLine.Offset, 0, line.Length);
             var fim = Math.Min(line.EndOffset, inicio + trecho.Length);
             if (fim <= inicio || trecho.Color.Foreground is null) continue;
-            var papel = PaletaDeSintaxe.Papel(trecho.Color.Name ?? "", trecho.Color.Foreground.GetColor(null));
-            var pincel = Pincel(PaletaDeSintaxe.Cor(papel, escuro, tema));
-            var negrito = PaletaDeSintaxe.EmNegrito(papel);
+            var (pincel, negrito) = Estilo(trecho.Color, escuro, tema);
             mudar(inicio, fim, parte =>
             {
                 parte.TextRunProperties.SetForegroundBrush(pincel);
-                if (!negrito) return;
-                var atual = parte.TextRunProperties.Typeface;
-                parte.TextRunProperties.SetTypeface(new Typeface(atual.FontFamily, atual.Style, FontWeights.Bold, atual.Stretch));
+                if (negrito) parte.TextRunProperties.SetTypeface(Negrito(parte.TextRunProperties.Typeface));
             });
         }
+    }
+
+    (Brush Pincel, bool Negrito) Estilo(HighlightingColor cor, bool escuro, TemaDeSintaxe tema)
+    {
+        if (_estilos.TryGetValue(cor, out var pronto)) return pronto;
+        var papel = PaletaDeSintaxe.Papel(cor.Name ?? "", cor.Foreground!.GetColor(null));
+        return _estilos[cor] = (Pincel(PaletaDeSintaxe.Cor(papel, escuro, tema)), PaletaDeSintaxe.EmNegrito(papel));
+    }
+
+    Typeface Negrito(Typeface atual)
+    {
+        if (_negritos.TryGetValue(atual, out var pronto)) return pronto;
+        return _negritos[atual] = new Typeface(atual.FontFamily, atual.Style, FontWeights.Bold, atual.Stretch);
     }
 
     Brush Pincel(Color cor)

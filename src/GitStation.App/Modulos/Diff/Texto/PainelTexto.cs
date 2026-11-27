@@ -60,6 +60,18 @@ public sealed class PainelTexto
 
     public bool Editavel => _editavel;
 
+    /// <summary>Linhas novas entram sem sintaxe (rolagem rápida); ao voltar, as linhas da tela são refeitas com cores.</summary>
+    public bool SintaxeAdiada
+    {
+        get => _sintaxe.Adiada;
+        set
+        {
+            if (_sintaxe.Adiada == value) return;
+            _sintaxe.Adiada = value;
+            if (!value) Vista.Redraw(DispatcherPriority.Render);
+        }
+    }
+
     internal void ConfigurarSintaxe(IHighlightingDefinition? definicao, TemaDeSintaxe tema)
     {
         _sintaxe.Configurar(Fonte, definicao, tema);
@@ -207,6 +219,7 @@ public sealed class PainelTexto
         Editor.TextArea.SelectionBrush = _cores.Selecao;
         if (_editavel) Editor.TextArea.Caret.CaretBrush = _cores.Texto;
         _etiquetas.Limpar();
+        _sintaxe.LimparCores();
         _margem.InvalidateVisual();
         Vista.Redraw();
     }

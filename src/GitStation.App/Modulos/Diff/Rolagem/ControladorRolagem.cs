@@ -131,6 +131,7 @@ public sealed class ControladorRolagem : IDisposable
         if (!_animando) return;
         _animando = false;
         CompositionTarget.Rendering -= AoQuadro;
+        AdiarSintaxe(false);
     }
 
     void AoQuadro(object? sender, EventArgs e)
@@ -140,13 +141,28 @@ public sealed class ControladorRolagem : IDisposable
         if (passou < 1) return; // o evento pode vir mais de uma vez no mesmo quadro
         _ultimoQuadroMs = agora;
         var k = 1 - Math.Exp(-passou / _constanteMs);
+        var salto = Math.Abs(_alvoU - U) * k;
         U += (_alvoU - U) * k;
         X += (_alvoX - X) * k;
         var chegou = Math.Abs(_alvoU - U) < 0.5 && Math.Abs(_alvoX - X) < 0.5;
         if (chegou) (U, X) = (_alvoU, _alvoX);
+        AdiarSintaxe(SintaxeAdiadaApos(_paineis[0].SintaxeAdiada, salto, Viewport));
         Aplicar();
         QuadroAplicado?.Invoke(_relogio.Elapsed.TotalMilliseconds - agora);
         if (chegou) Parar();
+    }
+
+    /// <summary>
+    /// Mais de 1/4 de tela por quadro não dá para ler, e cada linha nova com sintaxe custa caro (uma tela de linhas novas
+    /// com cores levava ~3x o tempo sem elas). As cores voltam quando a rolagem desacelera abaixo de 1/12 de tela por
+    /// quadro, para não piscar perto do limite, ou quando ela para.
+    /// </summary>
+    internal static bool SintaxeAdiadaApos(bool adiada, double salto, double tela) =>
+        salto > tela / 4 || (adiada && salto >= tela / 12);
+
+    void AdiarSintaxe(bool adiar)
+    {
+        foreach (var painel in _paineis) painel.SintaxeAdiada = adiar;
     }
 
     void Aplicar()
