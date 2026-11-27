@@ -40,12 +40,14 @@ public static class NotasDiff
 
     public static string Titulo(string nota)
     {
+        if (nota.StartsWith("Movido ", StringComparison.Ordinal)) return "Código movido";
         if (nota.StartsWith("fim de linha", StringComparison.Ordinal)) return "Só mudou o fim de linha";
         return nota.StartsWith("só espaços", StringComparison.Ordinal) ? "Só mudaram espaços" : "BOM";
     }
 
     public static string Explicacao(string nota)
     {
+        if (nota.StartsWith("Movido ", StringComparison.Ordinal)) return nota;
         if (nota.StartsWith("fim de linha", StringComparison.Ordinal))
         {
             return $"O texto da linha é igual: mudou só a quebra de linha invisível no fim dela ({nota["fim de linha ".Length..]}).\n" +

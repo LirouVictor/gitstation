@@ -33,6 +33,8 @@ public sealed record ModeloDiff(ArquivoTexto? Esquerda, ArquivoTexto? Direita, I
 
     public bool Excluido { get; init; }
 
+    public CodigoMovido? Movido { get; init; }
+
     public int SoFimDeLinha { get; init; }
 
     public int SoEspaco { get; init; }

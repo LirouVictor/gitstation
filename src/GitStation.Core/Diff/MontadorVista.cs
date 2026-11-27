@@ -105,6 +105,9 @@ public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool
 
     LinhaVista LinhaDaMudanca(Segmento s, int k, int indice, IReadOnlyList<string> linhas, TipoLinha tipo, bool esquerda)
     {
+        var mapa = esquerda ? modelo.Movido?.Origem : modelo.Movido?.Destino;
+        if (mapa is not null && mapa.TryGetValue(indice, out var outra))
+            return new(Limpar(linhas[indice]), indice + 1, tipo) { Nota = esquerda ? $"Movido para a linha {outra + 1}" : $"Movido da linha {outra + 1}" };
         var par = k < s.Pares.Count ? s.Pares[k] : null;
         if (par is null)
         {

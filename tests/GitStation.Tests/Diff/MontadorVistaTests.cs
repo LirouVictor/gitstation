@@ -35,6 +35,14 @@ public class MontadorVistaTests
     }
 
     [Fact]
+    public void Identifica_as_linhas_do_bloco_que_mudou_de_posicao()
+    {
+        var vista = Vista(Modelo("a\nb\nc\nd\ne\nf", "c\nd\ne\na\nb\nf"), recolher: false);
+        vista.Esq.Should().Contain(l => l.Texto == "a" && l.Nota == "Movido para a linha 4");
+        vista.Dir.Should().Contain(l => l.Texto == "b" && l.Nota == "Movido da linha 2");
+    }
+
+    [Fact]
     public void Numeros_sao_as_linhas_reais_de_cada_lado()
     {
         var antes = Linhas(30);
