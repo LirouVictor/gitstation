@@ -4,6 +4,7 @@
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:i="clr-namespace:GitStation.App.Modulos.Instalacoes"
+              xmlns:m="clr-namespace:GitStation.App.Modulos.Configuracoes"
               Title="Configurações" Width="1060" Height="760" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner" FechaComEsc="True">
   <c:JanelaBase.Resources>
     <Style x:Key="Painel" TargetType="ScrollViewer">
@@ -68,7 +69,6 @@
         </StackPanel>
       </ScrollViewer>
 
-
       <!-- 4: Proteção -->
       <ScrollViewer x:Name="Painel4" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
@@ -128,19 +128,47 @@
       <ScrollViewer x:Name="PainelCheckout" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
           <TextBlock Text="Regras de checkout" Style="{StaticResource Texto.Subtitulo}"/>
-          <CheckBox Content="Alinhar dependências após checkout" IsChecked="{Binding AlinharCheckout}" Margin="0,12,0,0"/>
-          <StackPanel IsEnabled="{Binding AlinharCheckout}">
-            <TextBlock Text="Projetos de origem (um nome por linha)" Style="{StaticResource Rotulo}"/>
-            <TextBox Text="{Binding OrigensDoCheckout, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinLines="4" MaxLines="7"
-                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Projetos de origem"/>
-            <TextBlock Text="Arquivo XML relativo à raiz do projeto" Style="{StaticResource Rotulo}"/>
-            <TextBox Text="{Binding XmlDoCheckout, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho do XML"/>
-            <TextBlock Text="Caminho da propriedade abaixo do elemento raiz" Style="{StaticResource Rotulo}"/>
-            <TextBox Text="{Binding PropriedadeDoCheckout, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da propriedade XML"/>
-            <TextBlock Text="Grupo de destino" Style="{StaticResource Rotulo}"/>
-            <ComboBox ItemsSource="{Binding GruposDeCheckout}" SelectedItem="{Binding DestinoDoCheckout}" DisplayMemberPath="Nome"
-                      AutomationProperties.Name="Grupo de destino" HorizontalAlignment="Left" MinWidth="260"/>
-            <TextBlock Text="A versão vira o nome da tag. O checkout do grupo pede confirmação e deixa os projetos em detached HEAD."
+          <CheckBox Content="Alinhar dependências após checkout" IsChecked="{Binding Checkout.Ligada}" Margin="0,12,0,0"/>
+          <TextBlock Style="{StaticResource Ajuda}"
+                     Text="Cada regra liga projetos de origem a um grupo. Trocar um projeto de origem leva só o grupo daquela regra para a tag da versão lida no XML (ex.: a web alinha os frameworks web; o app, os do app)."/>
+          <StackPanel IsEnabled="{Binding Checkout.Ligada}">
+            <ItemsControl ItemsSource="{Binding Checkout.Regras}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type m:AlinhamentoEditavel}">
+                  <Border Style="{StaticResource Cartao.Padrao}" Padding="14" Margin="0,12,0,0">
+                    <StackPanel>
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Remover regra" VerticalAlignment="Center"
+                                Command="{Binding DataContext.Checkout.RemoverCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" AutomationProperties.Name="Remover esta regra de checkout"/>
+                        <TextBox Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0" FontWeight="SemiBold"
+                                 AutomationProperties.Name="Nome da regra" ToolTip="Nome da regra (aparece na confirmação do checkout)"/>
+                      </DockPanel>
+                      <TextBlock Text="Projetos de origem (um nome por linha)" Style="{StaticResource Rotulo}"/>
+                      <TextBox Text="{Binding Origens, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinLines="3" MaxLines="7"
+                               VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Projetos de origem"/>
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                          <TextBlock Text="Arquivo XML relativo à raiz do projeto" Style="{StaticResource Rotulo}"/>
+                          <TextBox Text="{Binding Xml, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho do XML"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                          <TextBlock Text="Caminho da propriedade abaixo do elemento raiz" Style="{StaticResource Rotulo}"/>
+                          <TextBox Text="{Binding Propriedade, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da propriedade XML"/>
+                        </StackPanel>
+                      </Grid>
+                      <TextBlock Text="Grupo de destino" Style="{StaticResource Rotulo}"/>
+                      <ComboBox ItemsSource="{Binding DataContext.Checkout.Grupos, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                SelectedItem="{Binding Destino}" DisplayMemberPath="Nome"
+                                AutomationProperties.Name="Grupo de destino" HorizontalAlignment="Left" MinWidth="260"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="Adicionar regra" Command="{Binding Checkout.AdicionarCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+            <TextBlock Text="A versão vira o nome da tag. O checkout do grupo pede confirmação e deixa os projetos em detached HEAD. Um projeto só pode ser origem de uma regra."
                        Style="{StaticResource Ajuda}"/>
           </StackPanel>
         </StackPanel>

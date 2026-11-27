@@ -34,25 +34,80 @@ public sealed record ConfigDeSsh
     public string ChavePpk { get; init; } = "";
 }
 
-public sealed record RegraDeCheckout
+/// <summary>
+/// Um alinhamento: ao trocar um dos projetos de origem, o grupo de destino vai para a tag com a versão lida no XML.
+/// Ex.: as origens web alinham o grupo Framework-Web; a origem do app alinha o grupo dos frameworks do app.
+/// </summary>
+public sealed record AlinhamentoDeGrupo
 {
-    public bool Ligada { get; init; }
+    public string Nome { get; init; } = "";
     public IReadOnlyList<string> Origens { get; init; } = [];
     public string ArquivoXml { get; init; } = "pom.xml";
     public string Propriedade { get; init; } = "properties/version";
     public string GrupoDestino { get; init; } = "";
 
+    /// <summary>Nome para mensagens: o informado ou, sem ele, o grupo de destino.</summary>
+    public string Rotulo => Nome.Trim() is { Length: > 0 } nome ? nome : GrupoDestino;
+
+    public bool TemOrigem(string projeto) => Origens.Contains(projeto, StringComparer.OrdinalIgnoreCase);
+
+    public Erro? Validar()
+    {
+        var regra = Rotulo.Length > 0 ? $"Regra \"{Rotulo}\": " : "";
+        if (Origens.Count == 0 || string.IsNullOrWhiteSpace(GrupoDestino))
+            return new Erro($"{regra}informe os projetos de origem e o grupo de destino.");
+        if (string.IsNullOrWhiteSpace(ArquivoXml) || Path.IsPathRooted(ArquivoXml)
+            || ArquivoXml.Split('/', '\\').Any(p => p is ".." or "." or ""))
+            return new Erro($"{regra}informe o caminho do XML relativo à raiz do repositório.");
+        if (Propriedade.Split('/').Any(string.IsNullOrWhiteSpace))
+            return new Erro($"{regra}informe o caminho da propriedade no XML, separado por barras.");
+        return null;
+    }
+}
+
+/// <summary>
+/// Regras de checkout: um interruptor geral e um ou mais alinhamentos. Configurações antigas tinham um alinhamento só
+/// direto aqui (<see cref="Origens"/>, <see cref="GrupoDestino"/>...); elas continuam valendo como o primeiro da lista.
+/// </summary>
+public sealed record RegraDeCheckout
+{
+    public bool Ligada { get; init; }
+
+    public IReadOnlyList<AlinhamentoDeGrupo>? Alinhamentos { get; init; }
+
+    // Formato antigo, de um alinhamento só. Lido de configurações salvas antes da lista; ao salvar de novo, vai vazio.
+    public IReadOnlyList<string> Origens { get; init; } = [];
+    public string ArquivoXml { get; init; } = "pom.xml";
+    public string Propriedade { get; init; } = "properties/version";
+    public string GrupoDestino { get; init; } = "";
+
+    /// <summary>Os alinhamentos em vigor: a lista nova ou, numa configuração antiga, o alinhamento único.</summary>
+    public IReadOnlyList<AlinhamentoDeGrupo> Todos => Alinhamentos is { Count: > 0 } lista ? lista
+        : Origens.Count > 0 || GrupoDestino.Length > 0
+            ? [new AlinhamentoDeGrupo { Origens = Origens, ArquivoXml = ArquivoXml, Propriedade = Propriedade, GrupoDestino = GrupoDestino }]
+            : [];
+
+    /// <summary>O alinhamento que o checkout deste projeto dispara, se houver.</summary>
+    public AlinhamentoDeGrupo? DaOrigem(string projeto) => Todos.FirstOrDefault(a => a.TemOrigem(projeto));
+
+    public bool UsaGrupo(string grupo) => Todos.Any(a => string.Equals(a.GrupoDestino, grupo, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Só a lista nova, sem os campos do formato antigo: é o que se grava.</summary>
+    public static RegraDeCheckout Com(bool ligada, IReadOnlyList<AlinhamentoDeGrupo> alinhamentos) =>
+        new() { Ligada = ligada, Alinhamentos = alinhamentos, Origens = [], GrupoDestino = "" };
+
     public Erro? Validar()
     {
         if (!Ligada) return null;
-        if (Origens.Count == 0 || string.IsNullOrWhiteSpace(GrupoDestino))
-            return new Erro("Informe os projetos de origem e o grupo de destino da regra de checkout.");
-        if (string.IsNullOrWhiteSpace(ArquivoXml) || Path.IsPathRooted(ArquivoXml)
-            || ArquivoXml.Split('/', '\\').Any(p => p is ".." or "." or ""))
-            return new Erro("Informe o caminho do XML relativo à raiz do repositório.");
-        if (Propriedade.Split('/').Any(string.IsNullOrWhiteSpace))
-            return new Erro("Informe o caminho da propriedade no XML, separado por barras.");
-        return null;
+        var todos = Todos;
+        if (todos.Count == 0) return new Erro("Adicione ao menos uma regra de checkout ou desligue o alinhamento.");
+        foreach (var alinhamento in todos)
+            if (alinhamento.Validar() is { } erro) return erro;
+        var repetida = todos.SelectMany(a => a.Origens.Select(o => (Origem: o, Regra: a.Rotulo)))
+            .GroupBy(x => x.Origem, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1);
+        return repetida is null ? null
+            : new Erro($"O projeto {repetida.Key} é origem de mais de uma regra ({string.Join(", ", repetida.Select(x => x.Regra))}).",
+                null, "Cada projeto de origem só pode disparar uma regra.");
     }
 }
 

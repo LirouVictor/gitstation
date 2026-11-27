@@ -130,9 +130,9 @@ public partial class PainelDeGrupos : UserControl
     async void AoExcluir(object sender, RoutedEventArgs e)
     {
         if (_grupo is not { } grupo || TemEdicaoPendente || _ocupado) return;
-        if (_configuracoes.Atual.RegraDeCheckout is { Ligada: true } regra && regra.GrupoDestino == grupo.Id)
+        if (_configuracoes.Atual.RegraDeCheckout is { Ligada: true } regra && regra.UsaGrupo(grupo.Id))
         {
-            Mensagem.Text = "Este grupo é o destino da regra de checkout ativa. Troque o destino ou desative a regra antes de excluir.";
+            Mensagem.Text = "Este grupo é destino de uma regra de checkout ativa. Troque o destino ou remova a regra antes de excluir.";
             return;
         }
         _ocupado = true;

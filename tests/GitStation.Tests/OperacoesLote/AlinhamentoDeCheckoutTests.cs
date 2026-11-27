@@ -84,4 +84,38 @@ public sealed class AlinhamentoDeCheckoutTests : NucleoGitBase
         Dialogos.Previas.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Com_duas_regras_so_o_grupo_da_regra_da_origem_trocada_e_alinhado()
+    {
+        using var web = RepositorioDescartavel.Criar();
+        using var app = RepositorioDescartavel.Criar();
+        var frameworkWeb = web.ComoProjeto("framework-web") with { Grupos = ["framework-web"] };
+        var frameworkApp = app.ComoProjeto("framework-app") with { Grupos = ["framework-app"] };
+        Projetos.Adicionar(frameworkWeb);
+        Projetos.Adicionar(frameworkApp);
+        foreach (var repo in new[] { web, app }) repo.Rodar("tag", "5.060");
+        web.Commitar("depois.txt", "depois da tag\n", "depois da tag");
+        app.Commitar("depois.txt", "depois da tag\n", "depois da tag");
+        var antesDoApp = app.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("pom.xml", "<project><properties><version>5.060</version></properties></project>", "versão");
+
+        var configuracoes = new ServicoDeConfiguracoes(new PastaDeDados(Path.Combine(Repo.Raiz, "configuracao-do-teste")));
+        configuracoes.Salvar(new ConfiguracoesGerais
+        {
+            RegraDeCheckout = RegraDeCheckout.Com(true,
+            [
+                new AlinhamentoDeGrupo { Nome = "Web", Origens = [Projeto.Nome], GrupoDestino = "framework-web" },
+                new AlinhamentoDeGrupo { Nome = "App", Origens = ["loja-app"], GrupoDestino = "framework-app" },
+            ]),
+        }).EhOk.Should().BeTrue();
+
+        var alinhamento = new AlinhamentoDeCheckout(configuracoes, Projetos, GitExec, Consultas, Dialogos);
+        var troca = ResultadoDoProjeto<ResultadoDeCheckout>.Ok(new(true), "checkout");
+        var conclusao = await alinhamento.AplicarAsync([new(Projeto, troca)], false, CancellationToken.None);
+
+        conclusao.Itens.Should().ContainSingle().Which.Projeto.Nome.Should().Be("framework-web");
+        Dialogos.Previas.Should().ContainSingle().Which.Titulo.Should().Contain("Web");
+        web.Rodar("branch", "--show-current").Should().BeEmpty("o framework web foi para a tag em detached HEAD");
+        app.Rodar("rev-parse", "HEAD").Should().Be(antesDoApp, "o grupo do app não é da regra disparada");
+    }
 }

@@ -39,33 +39,19 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         _ = CarregarAmbienteAsync();
     }
 
-
     public IReadOnlyList<OpcaoDeLista> Diffs { get; }
 
     public IReadOnlyList<OpcaoDeLista> GruposDeCheckout { get; private set; }
 
     public void AtualizarGruposDeCheckout()
     {
-        var id = DestinoDoCheckout?.Id;
         GruposDeCheckout = [.. _projetos.Catalogo.Grupos.Select(g => new OpcaoDeLista(g.Id, g.Nome))];
         OnPropertyChanged(nameof(GruposDeCheckout));
-        DestinoDoCheckout = GruposDeCheckout.FirstOrDefault(g => g.Id == id);
+        Checkout.AtualizarGrupos(GruposDeCheckout);
     }
 
-    [ObservableProperty]
-    bool _alinharCheckout;
-
-    [ObservableProperty]
-    string _origensDoCheckout = "";
-
-    [ObservableProperty]
-    string _xmlDoCheckout = "";
-
-    [ObservableProperty]
-    string _propriedadeDoCheckout = "";
-
-    [ObservableProperty]
-    OpcaoDeLista? _destinoDoCheckout;
+    /// <summary>Seção "Regras de checkout": várias regras, cada uma com suas origens e seu grupo de destino.</summary>
+    public RegrasDeCheckoutViewModel Checkout { get; } = new();
 
     public IReadOnlyList<OpcaoDeLista> ClientesSsh { get; } =
     [
@@ -219,14 +205,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     ConfiguracoesGerais MontarGerais(int minutos) => _configuracoes.Atual with
     {
         Ssh = MontarSsh(),
-        RegraDeCheckout = new RegraDeCheckout
-        {
-            Ligada = AlinharCheckout,
-            Origens = Separar(OrigensDoCheckout, '\n', ',').Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
-            ArquivoXml = XmlDoCheckout.Trim(),
-            Propriedade = PropriedadeDoCheckout.Trim(),
-            GrupoDestino = DestinoDoCheckout?.Id ?? "",
-        },
+        RegraDeCheckout = Checkout.Montar(),
         Caminhos = _configuracoes.Atual.Caminhos with { WinMerge = WinMerge.Trim(), TortoiseGit = TortoiseGit.Trim() },
         Git = new ConfigDeGit { FerramentaDeDiff = Diff?.Id ?? FerramentasDeDiff.Interno, FetchMinutos = minutos, FetchComTags = FetchComTags },
     };
@@ -247,12 +226,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     void Carregar()
     {
         var c = _configuracoes.Atual;
-        var regra = c.RegraDeCheckout;
-        AlinharCheckout = regra.Ligada;
-        OrigensDoCheckout = string.Join(Environment.NewLine, regra.Origens);
-        XmlDoCheckout = regra.ArquivoXml;
-        PropriedadeDoCheckout = regra.Propriedade;
-        DestinoDoCheckout = GruposDeCheckout.FirstOrDefault(g => g.Id == regra.GrupoDestino);
+        Checkout.Carregar(c.RegraDeCheckout, GruposDeCheckout);
         Diff = Diffs.FirstOrDefault(d => d.Id == c.Git.FerramentaDeDiff) ?? Diffs[0];
         FetchAutomatico = _preferencias.Valor.FetchAutomatico;
         FetchMinutos = c.Git.FetchMinutos.ToString(System.Globalization.CultureInfo.InvariantCulture);

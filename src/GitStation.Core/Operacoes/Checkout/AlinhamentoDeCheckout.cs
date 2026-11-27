@@ -7,15 +7,41 @@ namespace GitStation.Core.Operacoes.Checkout;
 public sealed class AlinhamentoDeCheckout(
     ServicoDeConfiguracoes configuracoes, IProjetos projetos, IGit git, ConsultasGit consultas, IServicoDeDialogos dialogos)
 {
+    /// <summary>
+    /// Roda cada regra cujas origens estão entre os projetos trocados, uma de cada vez: trocar a web só alinha o grupo
+    /// da web, trocar o app só o do app. Trocar os dois no mesmo lote roda as duas.
+    /// </summary>
     public async Task<ConclusaoDoLote<ResultadoDeCheckout>> AplicarAsync(
         IReadOnlyList<ItemDoLote<ResultadoDeCheckout>> itens, bool interrompido, CancellationToken cancelar)
     {
         var regra = configuracoes.Atual.RegraDeCheckout;
         if (!regra.Ligada || interrompido || cancelar.IsCancellationRequested) return new();
-        var origens = itens.Where(i => regra.Origens.Contains(i.Projeto.Nome, StringComparer.OrdinalIgnoreCase)).ToArray();
-        if (origens.Length == 0) return new();
+        var disparadas = regra.Todos.Where(a => itens.Any(i => a.TemOrigem(i.Projeto.Nome))).ToArray();
+        if (disparadas.Length == 0) return new();
         if (regra.Validar() is { } erro) return Aviso(erro.ToString());
 
+        var (resultados, observacoes) = (new List<ItemDoLote<ResultadoDeCheckout>>(), new List<ObservacaoDoLote>());
+        foreach (var alinhamento in disparadas)
+        {
+            var conclusao = await AlinharAsync(alinhamento, itens, disparadas.Length > 1, cancelar);
+            resultados.AddRange(conclusao.Itens);
+            observacoes.AddRange(conclusao.Observacoes);
+        }
+        return new() { Itens = resultados, Observacoes = observacoes };
+    }
+
+    async Task<ConclusaoDoLote<ResultadoDeCheckout>> AlinharAsync(
+        AlinhamentoDeGrupo regra, IReadOnlyList<ItemDoLote<ResultadoDeCheckout>> itens, bool varias, CancellationToken cancelar)
+    {
+        var prefixo = varias ? $"{regra.Rotulo}: " : "";
+        var conclusao = await AlinharUmaAsync(regra, [.. itens.Where(i => regra.TemOrigem(i.Projeto.Nome))], cancelar);
+        return prefixo.Length == 0 ? conclusao
+            : conclusao with { Observacoes = [.. conclusao.Observacoes.Select(o => o with { Texto = prefixo + o.Texto })] };
+    }
+
+    async Task<ConclusaoDoLote<ResultadoDeCheckout>> AlinharUmaAsync(
+        AlinhamentoDeGrupo regra, IReadOnlyList<ItemDoLote<ResultadoDeCheckout>> origens, CancellationToken cancelar)
+    {
         var versoes = new List<(string Nome, string Versao)>();
         foreach (var item in origens)
         {
@@ -35,7 +61,7 @@ public sealed class AlinhamentoDeCheckout(
 
         var tag = "refs/tags/" + versoes[0].Versao;
         var destinos = projetos.Todos.Where(p => p.Grupos.Contains(regra.GrupoDestino, StringComparer.OrdinalIgnoreCase)
-            && !regra.Origens.Contains(p.Nome, StringComparer.OrdinalIgnoreCase)).ToArray();
+            && !regra.TemOrigem(p.Nome)).ToArray();
         if (destinos.Length == 0) return Aviso("O grupo de destino não tem repositórios elegíveis.");
 
         var plano = new List<(Projeto Projeto, string Commit)>();
@@ -51,7 +77,7 @@ public sealed class AlinhamentoDeCheckout(
 
         if (impedimentos.Count > 0) return new() { Observacoes = [.. impedimentos.Select(m => new ObservacaoDoLote(m, Situacao.Aviso))] };
 
-        var previa = new Previa("Alinhar dependências após checkout",
+        var previa = new Previa(regra.Nome.Trim().Length > 0 ? $"Alinhar dependências: {regra.Nome.Trim()}" : "Alinhar dependências após checkout",
             $"Fazer checkout da tag {versoes[0].Versao} em detached HEAD nos projetos abaixo?",
             [.. versoes.Select(v => $"{v.Nome} indica {v.Versao}"), .. destinos.Select(p => $"Destino: {p.Nome}")]);
         if (!await dialogos.ConfirmarAsync(previa)) return Aviso("Alinhamento cancelado.");

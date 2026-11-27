@@ -52,7 +52,7 @@ public sealed class AcoesGit(
         if (marcados.Count == 0 || coordenador.EmAndamento) return;
         var nomes = await sugestoes.BasesAsync(marcados);
         var regra = configuracoes.Atual.RegraDeCheckout;
-        var alinhamentoAtivo = regra.Ligada && marcados.Any(p => regra.Origens.Contains(p.Nome, StringComparer.OrdinalIgnoreCase));
+        var alinhamentoAtivo = regra.Ligada && marcados.Any(p => regra.DaOrigem(p.Nome) is not null);
         var pedido = new PedidoDeCheckout(nomes, [.. marcados.Select(p => p.Nome)], alinhamentoAtivo);
         if (await janelas.AbrirDialogoAsync(JanelaDeCheckout, pedido) is OpcoesDeCheckout opcoes)
             await Rodar(checkout, opcoes);
