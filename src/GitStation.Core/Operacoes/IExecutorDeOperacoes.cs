@@ -1,7 +1,7 @@
 namespace GitStation.Core.Operacoes;
 
 /// <summary>
-/// Ponto único para rodar operações em lote. Perfil, proteção de branches e log são decoradores
+/// Ponto único para rodar operações em lote. Proteção de branches, convenção de commit e log são decoradores
 /// desta interface (ligados por DI), nunca <c>if</c> dentro das operações.
 /// </summary>
 public interface IExecutorDeOperacoes

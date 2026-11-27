@@ -9,10 +9,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace GitStation.App.Modulos.Configuracoes;
 
-/// <summary>Comandos de Configurações e Perfis: a paleta Ctrl+K e o menu da barra lateral abrem as mesmas janelas.</summary>
+/// <summary>Comando de Configurações: a paleta Ctrl+K e o cartão da barra lateral abrem a mesma janela.</summary>
 public sealed class ConfiguracoesModulo(IServicoDeJanelas janelas) : IModulo
 {
-    public string Nome => "Configurações e perfis";
+    public string Nome => "Configurações";
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {
@@ -28,7 +28,7 @@ public sealed class ConfiguracoesModulo(IServicoDeJanelas janelas) : IModulo
 
 public static class ComposicaoDeConfiguracoes
 {
-    /// <summary>Liga as telas de Configurações e Perfis; o motor (serviços e cofre) vem do Core.</summary>
+    /// <summary>Liga a tela de Configurações; o motor (serviços e cofre) vem do Core.</summary>
     public static IServiceCollection AddConfiguracoesApp(this IServiceCollection servicos)
     {
         servicos.AddConfiguracoes();

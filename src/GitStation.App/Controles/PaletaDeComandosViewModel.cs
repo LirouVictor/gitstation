@@ -2,12 +2,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.Core.Comandos;
 using GitStation.Core.Interacao;
-using GitStation.Core.Perfis;
 
 namespace GitStation.App.Controles;
 
 public sealed partial class PaletaDeComandosViewModel(
-    ICatalogoDeComandos catalogo, IPerfilAtual perfil, IServicoDeDialogos dialogos) : ObservableObject
+    ICatalogoDeComandos catalogo, IServicoDeDialogos dialogos) : ObservableObject
 {
     [ObservableProperty]
     string _busca = string.Empty;
@@ -39,7 +38,7 @@ public sealed partial class PaletaDeComandosViewModel(
 
     void Filtrar()
     {
-        Itens = BuscaDeComandos.Filtrar(catalogo.Todos, Busca, perfil.Atual);
+        Itens = BuscaDeComandos.Filtrar(catalogo.Todos, Busca);
         Selecionado = Itens.Count > 0 ? Itens[0] : null;
     }
 

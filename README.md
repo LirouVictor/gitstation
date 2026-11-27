@@ -59,7 +59,7 @@ Para ver o que o Git executa em operações como **Criar tag em massa**, marque 
 
 ## Importar e exportar configurações
 
-Abra **Configurações → Importar e exportar**, marque as seções que deseja incluir e clique em **Exportar…** para salvar um arquivo JSON. É possível levar a lista de projetos, grupos e fontes de versão, preferências Git, regras de checkout, proteções, aparência, atalhos, temas, preferências dos painéis e perfis.
+Abra **Configurações → Importar e exportar**, marque as seções que deseja incluir e clique em **Exportar…** para salvar um arquivo JSON. É possível levar a lista de projetos, grupos e fontes de versão, preferências Git, regras de checkout, proteções, aparência, atalhos, temas e preferências dos painéis.
 
 No destino, marque as seções, clique em **Importar…** e escolha o arquivo. O GitStation mostra quais seções serão substituídas. Feche e reabra o app para aplicar a importação. A cópia das configurações anteriores fica em `%LOCALAPPDATA%\GitStation\backups`, e o caminho exato aparece no painel **Saída**.
 

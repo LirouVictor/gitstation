@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using GitStation.Core.Comandos;
-using GitStation.Core.Perfis;
 
 namespace GitStation.App.Controles;
 
@@ -18,7 +17,7 @@ public sealed record ItemDaPaleta(IComando Comando, string? Motivo)
 /// </summary>
 public static class BuscaDeComandos
 {
-    public static IReadOnlyList<ItemDaPaleta> Filtrar(IEnumerable<IComando> comandos, string? texto, PerfilDeUso perfil)
+    public static IReadOnlyList<ItemDaPaleta> Filtrar(IEnumerable<IComando> comandos, string? texto)
     {
         var palavras = Normalizar(texto ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return
@@ -26,7 +25,7 @@ public static class BuscaDeComandos
             .. comandos
                 .Select(c => (Comando: c, Alvo: Normalizar($"{c.Texto} {c.Grupo}")))
                 .Where(c => palavras.All(c.Alvo.Contains))
-                .Select(c => new ItemDaPaleta(c.Comando, Motivo(c.Comando, perfil)))
+                .Select(c => new ItemDaPaleta(c.Comando, c.Comando.PodeExecutar() ? null : "Indisponível no momento"))
                 .OrderBy(i => i.Bloqueado)
                 .ThenBy(i => palavras.Length > 0 && !Normalizar(i.Comando.Texto).StartsWith(palavras[0], StringComparison.Ordinal)),
         ];
@@ -44,10 +43,4 @@ public static class BuscaDeComandos
         return saida.ToString();
     }
 
-    static string? Motivo(IComando comando, PerfilDeUso perfil)
-    {
-        if (!comando.PerfisQueLiberam.Contains(perfil))
-            return $"Disponível só no perfil {string.Join(" ou ", comando.PerfisQueLiberam)}";
-        return comando.PodeExecutar() ? null : "Indisponível no momento";
-    }
 }

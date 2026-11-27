@@ -15,9 +15,6 @@ public interface IComando
     /// <summary>Grupo em menus e na paleta (ex.: "Git", "Beta").</summary>
     string Grupo { get; }
 
-    /// <summary>Perfis de uso em que o comando aparece e executa.</summary>
-    IReadOnlyCollection<PerfilDeUso> PerfisQueLiberam { get; }
-
     bool PodeExecutar();
 
     Task ExecutarAsync(CancellationToken cancelar = default);
@@ -32,11 +29,8 @@ public interface ICatalogoDeComandos
 
     IComando? Obter(string id);
 
-    /// <summary>Comandos liberados para o perfil, em ordem de registro.</summary>
-    IReadOnlyList<IComando> Disponiveis(PerfilDeUso perfil);
-
     /// <summary>Busca da paleta: texto ou grupo contém todas as palavras digitadas.</summary>
-    IReadOnlyList<IComando> Buscar(string texto, PerfilDeUso perfil);
+    IReadOnlyList<IComando> Buscar(string texto);
 }
 
 /// <summary>Cada módulo (feature folder) se registra uma vez; o app percorre todos os módulos na partida.</summary>
@@ -55,11 +49,8 @@ public sealed record Comando(
     string Grupo = "Geral",
     string? Icone = null,
     string? Atalho = null,
-    IReadOnlyCollection<PerfilDeUso>? Perfis = null,
     Func<bool>? Habilitado = null) : IComando
 {
-    public IReadOnlyCollection<PerfilDeUso> PerfisQueLiberam => Perfis ?? ConjuntosDePerfis.Todos;
-
     public bool PodeExecutar() => Habilitado?.Invoke() ?? true;
 
     public Task ExecutarAsync(CancellationToken cancelar = default) => Executar(cancelar);

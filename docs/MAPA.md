@@ -32,7 +32,6 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Stash e stash pop/apply | `Operacoes/Stash` (telas: `JanelaPrincipal/JanelaDeStash*`) |
 | Status, diagnóstico, buscar commit, commits não enviados, tag em massa, Git Doctor | `Operacoes/Status`, `Diagnostico`, `BuscarCommit`, `Ferramentas` |
 | Proteção de branches e convenção de commit | `Protecao/`, `Operacoes/Decoradores` |
-| Perfis de uso (o que cada perfil libera) | `Perfis/` (tela: `Modulos/Perfis`) |
 
 ## Histórico e cherry-pick
 

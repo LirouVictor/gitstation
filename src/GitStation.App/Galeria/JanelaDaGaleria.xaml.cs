@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using GitStation.App.Controles;
 using GitStation.App.Tema;
 using GitStation.Core.Comandos;
-using GitStation.Core.Perfis;
 using Wpf.Ui.Controls;
 
 namespace GitStation.App.Galeria;
@@ -23,11 +22,11 @@ public partial class JanelaDaGaleria : JanelaBase, IRecipient<TemaMudou>
     readonly IServicoDeTema _tema;
 
     public JanelaDaGaleria(
-        ContextoDeJanela contexto, ICatalogoDeTemas temas, ICatalogoDeComandos comandos, IPerfilAtual perfil, IMessenger mensageiro) : base(contexto)
+        ContextoDeJanela contexto, ICatalogoDeTemas temas, ICatalogoDeComandos comandos, IMessenger mensageiro) : base(contexto)
     {
         _tema = contexto.Tema;
         InitializeComponent();
-        Menu = FabricaDeComandos.Menu(comandos.Disponiveis(perfil.Atual).Where(c => c.Grupo == "Exemplo"));
+        Menu = FabricaDeComandos.Menu(comandos.Todos.Where(c => c.Grupo == "Exemplo"));
         PilulaComMenu.Menu = Menu;
         foreach (var barra in new[] { BarraLarga, BarraMedia, BarraEstreita }) Preencher(barra);
         foreach (var papel in _papeisDeAmostra) Amostras.Children.Add(Amostra(papel));

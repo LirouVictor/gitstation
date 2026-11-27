@@ -90,7 +90,7 @@ public sealed class RoteiroDaGaleria(
 
         modelo.Busca = "exemplo";
         await Esperar(150);
-        Conferir("item bloqueado por perfil aparece com motivo", modelo.Itens.Any(i => i.Comando.Id == "exemplo.diario" && i.Bloqueado));
+        Conferir("item indisponível aparece com motivo", modelo.Itens.Any(i => i.Comando.Id == "exemplo.desfazer" && i.Bloqueado));
         Salvar(Raiz(), $"estado-paleta-bloqueados-{id}");
 
         modelo.Busca = "zzzz";

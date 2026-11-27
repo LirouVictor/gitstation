@@ -76,18 +76,16 @@ public sealed record ConfigDeCaminhos
     public string TortoiseGit { get; init; } = "";
 }
 
-/// <summary>Conteúdo de <c>configuracoes.json</c>. Raiz dos projetos, proteção de branches e perfis têm arquivo próprio.</summary>
+/// <summary>Conteúdo de <c>configuracoes.json</c>. Raiz dos projetos e proteção de branches têm arquivo próprio.</summary>
 public sealed record ConfiguracoesGerais
 {
     public ConfigDeGit Git { get; init; } = new();
-
 
     public ConfigDeCaminhos Caminhos { get; init; } = new();
 
     public ConfigDeSsh Ssh { get; init; } = new();
 
     public RegraDeCheckout RegraDeCheckout { get; init; } = new();
-
 
     /// <summary>Nulo se pode gravar; senão, o motivo.</summary>
     public Erro? Validar()

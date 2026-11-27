@@ -25,7 +25,6 @@
     <Using Include="GitStation.Core.Operacoes" />
     <Using Include="GitStation.Core.Operacoes.Decoradores" />
     <Using Include="GitStation.Core.Operacoes.Fetch" />
-    <Using Include="GitStation.Core.Perfis" />
     <Using Include="GitStation.Core.Processos" />
     <Using Include="GitStation.Core.Projetos" />
     <Using Include="GitStation.Core.Estado" />

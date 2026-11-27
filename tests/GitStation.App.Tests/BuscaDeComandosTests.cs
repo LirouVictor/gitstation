@@ -1,25 +1,23 @@
 using GitStation.App.Controles;
 using GitStation.Core.Comandos;
-using GitStation.Core.Perfis;
 
 namespace GitStation.App.Tests;
 
 public class BuscaDeComandosTests
 {
-    static Comando Novo(string id, string texto, string grupo = "Git", IReadOnlyCollection<PerfilDeUso>? perfis = null, Func<bool>? habilitado = null) =>
-        new(id, texto, _ => Task.CompletedTask, Grupo: grupo, Perfis: perfis, Habilitado: habilitado);
+    static Comando Novo(string id, string texto, string grupo = "Git", Func<bool>? habilitado = null) =>
+        new(id, texto, _ => Task.CompletedTask, Grupo: grupo, Habilitado: habilitado);
 
     static readonly IComando[] _comandos =
     [
         Novo("config", "Configurações", "Geral"),
         Novo("renomear", "Renomear branch"),
         Novo("nova", "Branch nova"),
-        Novo("diario", "Diário de trabalho", "Dev", ConjuntosDePerfis.Somente(PerfilDeUso.Desenvolvedor)),
+        Novo("diario", "Diário de trabalho", "Dev", () => false),
         Novo("desfazer", "Desfazer commit", habilitado: () => false),
     ];
 
-    static IReadOnlyList<ItemDaPaleta> Buscar(string? texto, PerfilDeUso perfil = PerfilDeUso.Geral) =>
-        BuscaDeComandos.Filtrar(_comandos, texto, perfil);
+    static IReadOnlyList<ItemDaPaleta> Buscar(string? texto) => BuscaDeComandos.Filtrar(_comandos, texto);
 
     [Theory]
     [InlineData("configuracoes")]
@@ -49,18 +47,6 @@ public class BuscaDeComandosTests
         itens.Should().HaveCount(5);
         itens.TakeLast(2).Should().OnlyContain(i => i.Bloqueado);
     }
-
-    [Fact]
-    public void Bloqueado_por_perfil_diz_qual_perfil_libera()
-    {
-        var item = Buscar("diario")[0];
-
-        item.Bloqueado.Should().BeTrue();
-        item.Motivo.Should().Contain("Desenvolvedor");
-    }
-
-    [Fact]
-    public void Perfil_certo_libera() => Buscar("diario", PerfilDeUso.Desenvolvedor)[0].Bloqueado.Should().BeFalse();
 
     [Fact]
     public void Comando_que_nao_pode_executar_agora_tambem_fica_bloqueado() =>

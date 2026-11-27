@@ -5,7 +5,6 @@ using GitStation.App.Tema;
 using GitStation.Core;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Configuracoes;
-using GitStation.Core.Perfis;
 using GitStation.Core.Personalizacao;
 using GitStation.Core.Projetos;
 using GitStation.Core.Protecao;
@@ -21,7 +20,6 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
     public const string Protecao = "Proteção e convenção de commits";
     public const string Aparencia = "Aparência, atalhos e temas";
     public const string Janela = "Painéis e barra de ações";
-    public const string Perfis = "Perfis";
     const string Formato = "gitstation-configuracoes";
     const int Versao = 1;
     const int LimiteDeBytes = 5 * 1024 * 1024;
@@ -75,14 +73,13 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
             return valor with { Temas = [.. valor.Temas.Select(t => t with { Emblema = null })] };
         }),
         Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela),
-        Definir<ConfigDePerfis>("perfis", Perfis, (valor, _) =>
-        {
-            if (valor.Perfis is null || valor.Perfis.Any(p => p is null)) throw new JsonException("Perfis inválidos.");
-            return valor;
-        }),
+
     ];
 
-    public static IReadOnlyList<string> Secoes { get; } = [Projetos, Git, Protecao, Aparencia, Janela, Perfis];
+    public static IReadOnlyList<string> Secoes { get; } = [Projetos, Git, Protecao, Aparencia, Janela];
+
+    // Seções que existiam em versões antigas: um backup que as traz ainda é aceito, e elas são ignoradas.
+    static readonly string[] _descontinuadas = ["perfis"];
     string Pendente => Path.Combine(pasta.Caminho, "importacao-pendente.json");
     public bool TemPendente => File.Exists(Pendente);
 
@@ -172,7 +169,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
     {
         if (pacote is not { Formato: Formato, Versao: Versao } || pacote.Configuracoes is null || pacote.Configuracoes.Count == 0)
             throw new JsonException("Formato, versão ou conteúdo de backup inválido.");
-        if (pacote.Configuracoes.Keys.Any(nome => !_arquivos.Any(a => a.Nome == nome)))
+        if (pacote.Configuracoes.Keys.Any(nome => !_arquivos.Any(a => a.Nome == nome) && !_descontinuadas.Contains(nome)))
             throw new JsonException("O arquivo tem uma configuração desconhecida.");
         var seguro = Novo();
         foreach (var item in _arquivos)

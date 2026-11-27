@@ -23,13 +23,10 @@ public sealed class CatalogoDeComandos : ICatalogoDeComandos
 
     public IComando? Obter(string id) => _comandos.Find(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 
-    public IReadOnlyList<IComando> Disponiveis(PerfilDeUso perfil) =>
-        [.. _comandos.Where(c => c.PerfisQueLiberam.Contains(perfil))];
-
-    public IReadOnlyList<IComando> Buscar(string texto, PerfilDeUso perfil)
+    public IReadOnlyList<IComando> Buscar(string texto)
     {
         var palavras = texto.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return [.. Disponiveis(perfil).Where(c => palavras.All(p => Casa(c, p)))];
+        return [.. _comandos.Where(c => palavras.All(p => Casa(c, p)))];
     }
 
     static bool Casa(IComando comando, string palavra) =>

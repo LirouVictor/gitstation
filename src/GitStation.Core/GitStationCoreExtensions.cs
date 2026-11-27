@@ -14,7 +14,6 @@ using GitStation.Core.Operacoes.Rebase;
 using GitStation.Core.Operacoes.Stash;
 using GitStation.Core.Operacoes.Status;
 using GitStation.Core.Operacoes.Sync;
-using GitStation.Core.Perfis;
 using GitStation.Core.Protecao;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -27,7 +26,7 @@ public static class GitStationCoreExtensions
     /// <summary>
     /// Liga o Core. O app registra antes (ou depois, com Replace) as implementações de tela:
     /// <see cref="IServicoDeDialogos"/>, <see cref="IServicoDeJanelas"/>, <see cref="IProgresso"/>,
-    /// <see cref="IPerfilAtual"/>, <see cref="IResolvedorDeConflitos"/>. Os padrões abaixo só existem para o app subir e para testes.
+    /// <see cref="IResolvedorDeConflitos"/>. Os padrões abaixo só existem para o app subir e para testes.
     /// </summary>
     public static IServiceCollection AddGitStationCore(this IServiceCollection servicos, PastaDeDados? pasta = null)
     {
@@ -39,9 +38,6 @@ public static class GitStationCoreExtensions
         servicos.TryAddSingleton<IModoBeta>(sp => sp.GetRequiredService<IConfiguracaoDeProjetos>());
         servicos.TryAddSingleton<IProjetos, ProjetosConfigurados>();
         servicos.TryAddSingleton<IProgresso>(sp => sp.GetRequiredService<CoordenadorDeOperacoes>());
-        servicos.TryAddSingleton(sp => new ServicoDePerfis(sp.GetRequiredService<PastaDeDados>()));
-        servicos.TryAddSingleton<IPerfilAtual>(sp => sp.GetRequiredService<ServicoDePerfis>());
-        servicos.TryAddSingleton<IRegrasDePerfil>(sp => sp.GetRequiredService<ServicoDePerfis>());
         servicos.TryAddSingleton<IResolvedorDeConflitos, ResolvedorQueAborta>();
         servicos.TryAddSingleton(sp => new ProtecaoDeBranches(sp.GetRequiredService<PastaDeDados>()));
         servicos.TryAddSingleton<IRegrasDeProtecao>(sp => sp.GetRequiredService<ProtecaoDeBranches>());
@@ -87,13 +83,12 @@ public static class GitStationCoreExtensions
             .AddSingleton<GitAvancado>()
             .AddSingleton<BuscarCommitEmLote>();
 
-    // Ordem de fora para dentro: log, perfil, proteção, convenção de commit, execução.
+    // Ordem de fora para dentro: log, proteção, convenção de commit, execução.
     static IExecutorDeOperacoes MontarExecutor(IServiceProvider sp)
     {
         IExecutorDeOperacoes executor = new ExecutorDeOperacoes();
         executor = new ExecutorComConvencaoDeCommit(executor, sp.GetRequiredService<IValidadorDeCommit>());
         executor = new ExecutorComProtecao(executor, sp.GetRequiredService<IGit>(), sp.GetRequiredService<IRegrasDeProtecao>());
-        executor = new ExecutorComPerfil(executor, sp.GetRequiredService<IPerfilAtual>(), sp.GetService<IRegrasDePerfil>());
         return new ExecutorComLog(executor, sp.GetRequiredService<ILoggerFactory>().CreateLogger<ExecutorComLog>());
     }
 }

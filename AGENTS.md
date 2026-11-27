@@ -40,7 +40,7 @@ dotnet test GitStation.sln -c Release
 - C# 12 enxuto: `record`, construtores primários, nullable ligado, namespace por arquivo (`file_scoped`).
 - Arquivo até ~300 linhas, método até ~40. Lógica de negócio no Core, nunca no code-behind nem no ViewModel.
 - `Resultado<T>`/`Erro` (causa, explicação, ação sugerida) em vez de exceção para falha esperada.
-- Operação em lote herda `OperacaoEmLote<TOpcoes, TResultado>`: validar, prévia, confirmar, executar por projeto, resumo. Não escreva `try/catch`, progresso nem checagem de perfil na operação: o fluxo e os decoradores já fazem.
+- Operação em lote herda `OperacaoEmLote<TOpcoes, TResultado>`: validar, prévia, confirmar, executar por projeto, resumo. Não escreva `try/catch` nem progresso na operação: o fluxo e os decoradores já fazem.
 - Comandos entram no catálogo (`ICatalogoDeComandos`): a barra de pílulas, o menu e a paleta Ctrl+K leem a mesma lista.
 - Nomes em português, como o resto do código (`ExecutarEmProjeto`, `ResultadoDoProjeto`).
 - Comentário só para o que o código não diz (por que, restrição, armadilha).

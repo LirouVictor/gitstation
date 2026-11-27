@@ -25,9 +25,9 @@ Raiz: `Directory.Build.props` (C# 12, nullable, avisos como erro, analisadores),
 | `Armazenamento<T>` / `PastaDeDados` | JSON tipado `{versao, dados}` em `%LOCALAPPDATA%\GitStation`. Escrita atômica, migração por versão, nunca sobrescreve arquivo mais novo ou corrompido. |
 | `IProjetos` / `CatalogoDeProjetos` | Projetos, grupos e marcados (`projetos.json`). |
 | `IProgresso`, `IServicoDeDialogos`, `IServicoDeJanelas` | O Core nunca abre janela. O App implementa. Janelas são pedidas por id (string). |
-| `IComando`, `ICatalogoDeComandos`, `IModulo` | Pílulas, menus e paleta Ctrl+K leem **o mesmo catálogo**. Cada comando declara os perfis que o liberam e `PodeExecutar()`. |
+| `IComando`, `ICatalogoDeComandos`, `IModulo` | Pílulas, menus e paleta Ctrl+K leem **o mesmo catálogo**. Cada comando declara `PodeExecutar()`. |
 | `OperacaoEmLote<TOpcoes, TResultado>` | Fluxo único: validar → prévia → confirmar → por projeto (progresso, exceção isolada, "parar após o atual") → resumo ok/aviso/erro. |
-| `IExecutorDeOperacoes` | Ponto único para rodar operações. Decoradores, de fora para dentro: **log → perfil → proteção de branches → convenção de commit → execução**. |
+| `IExecutorDeOperacoes` | Ponto único para rodar operações. Decoradores, de fora para dentro: **log → proteção de branches → convenção de commit → execução**. |
 | `CoordenadorDeOperacoes` | Uma operação por vez na interface; o App consulta `EmAndamento` para travar ações. |
 | `IResolvedorDeConflitos` | Quando merge, rebase ou cherry-pick param em conflito, o Core pergunta (continuar, pular, abortar, pausar) e o App mostra a tela de decisão. |
 
@@ -36,9 +36,9 @@ Raiz: `Directory.Build.props` (C# 12, nullable, avisos como erro, analisadores),
 Moldes: `Operacoes/Fetch/FetchEmLote.cs` (vários projetos) e `Operacoes/Reset/ResetEmProjeto.cs` (um projeto, com plano revalidado).
 
 1. Crie `GitStation.Core/Operacoes/<Assunto>/MinhaOperacao.cs` herdando `OperacaoEmLote<TOpcoes, TResultado>`. Implemente `Id`, `Nome` e `ExecutarEmProjeto` (devolva `ResultadoDoProjeto.Ok/Aviso/Falha`).
-2. Se altera algo: sobrescreva `MontarPreviaAsync` (a confirmação é automática). Se reescreve histórico ou publica: `Destrutiva => true` (a proteção de branches passa a valer). Se nem todo perfil pode: `PerfisQueLiberam`.
+2. Se altera algo: sobrescreva `MontarPreviaAsync` (a confirmação é automática). Se reescreve histórico ou publica: `Destrutiva => true` (a proteção de branches passa a valer).
 3. Revalide no `ExecutarEmProjeto` o que a prévia mostrou (HEAD, branch, operação em andamento) e recuse se mudou.
-4. Não escreva `try/catch`, progresso, resumo nem checagem de perfil: vêm do fluxo e dos decoradores.
+4. Não escreva `try/catch`, progresso nem resumo: vêm do fluxo e dos decoradores.
 5. Registre no DI (`GitStationCoreExtensions` ou `OperacoesDeLoteExtensions`) e ligue o comando no módulo do App (`ModuloOperacoesLote`, `ComandosDaJanela`).
 6. Teste em repositório descartável, no estilo de `tests/GitStation.Tests/OperacoesLote/ResetTests.cs`.
 

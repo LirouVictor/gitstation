@@ -1,6 +1,5 @@
 using GitStation.Core.Comandos;
 using GitStation.Core.Operacoes;
-using GitStation.Core.Perfis;
 using GitStation.Core.Projetos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;

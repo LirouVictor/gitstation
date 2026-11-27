@@ -6,7 +6,6 @@ using GitStation.Core.Comandos;
 using GitStation.Core.Estado;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
-using GitStation.Core.Perfis;
 using GitStation.Core.Projetos;
 using GitStation.Core.Saida;
 using GitStation.TestKit;
@@ -241,15 +240,15 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     }
 
     [Fact]
-    public void Perfil_e_motivos_bloqueiam_pilulas_com_dica()
+    public void Motivos_bloqueiam_pilulas_com_dica()
     {
         var catalogo = new CatalogoDeComandos();
-        catalogo.Adicionar(new Comando("git.fetch", "Fetch", _ => Task.CompletedTask, Perfis: ConjuntosDePerfis.Somente(PerfilDeUso.Tester)));
+
         catalogo.Adicionar(new Comando("git.pull", "Pull", _ => Task.CompletedTask, Habilitado: () => _projetos.Marcados.Count > 0));
         catalogo.Adicionar(new Comando("git.cherry-pick", "Cherry-pick", _ => Task.CompletedTask, Habilitado: () => false));
-        var barra = new BarraDeAcoesViewModel(catalogo, new PerfilFixo(PerfilDeUso.Geral), _coordenador, _projetos);
+        var barra = new BarraDeAcoesViewModel(catalogo, _coordenador, _projetos);
 
-        barra.Acoes[0].Motivo.Should().Be("Disponível só no perfil Tester");
+        barra.Acoes[0].Motivo.Should().Be("Em breve", "comando ausente do catalogo");
         barra.Acoes[1].Motivo.Should().Be("Marque ao menos um projeto na grade");
         barra.Acoes[6].Motivo.Should().Be("Marque ao menos um projeto na grade", "cherry-pick agora é real; só falta selecionar");
         barra.Acoes[3].Motivo.Should().Be("Em breve", "comando ausente do catalogo");

@@ -14,7 +14,6 @@ using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.DefinirOrigin;
 using GitStation.Core.Operacoes.Ferramentas;
 using GitStation.Core.Operacoes.Rebase;
-using GitStation.Core.Perfis;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using GitStation.Core.Saida;
@@ -26,7 +25,7 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 /// pasta, terminal, copiar branch/hash/PR/URL e definir o origin.
 /// </summary>
 public sealed class AcoesDoProjeto(
-    IProjetos projetos, CoordenadorDeOperacoes coordenador, ICatalogoDeComandos catalogo, IPerfilAtual perfil, AcoesGit acoes, SaidaDeOperacoes saida,
+    IProjetos projetos, CoordenadorDeOperacoes coordenador, ICatalogoDeComandos catalogo, AcoesGit acoes, SaidaDeOperacoes saida,
     IServicoDeDialogos dialogos, ServicoDeConfiguracoes configuracoes, JanelaDiff.Fabrica diff, CopiaDosMarcados copia, IGit git,
     DefinirOriginEmLote definirOrigin, AcoesDeReset reset, IServicoDeJanelas janelas, ControlarRebase controlarRebase,
     JanelaConflito.Fabrica conflitos, AcoesGitAvancadas avancadas)
@@ -43,11 +42,10 @@ public sealed class AcoesDoProjeto(
 
     public string NomeDaFerramentaDeDiff => FerramentasDeDiff.Nome(FerramentasDeDiff.Normalizar(configuracoes.Atual.Git.FerramentaDeDiff));
 
-    /// <summary>Por que a ação não pode rodar agora (nulo se pode): perfil, operação em curso ou comando que o catálogo ainda não tem.</summary>
+    /// <summary>Por que a ação não pode rodar agora (nulo se pode): operação em curso ou comando que o catálogo ainda não tem.</summary>
     public string? MotivoDoComando(string id)
     {
         if (catalogo.Obter(id) is not { } comando) return "Em breve";
-        if (!comando.PerfisQueLiberam.Contains(perfil.Atual)) return $"Disponível só no perfil {string.Join(" ou ", comando.PerfisQueLiberam)}";
         return coordenador.EmAndamento ? "Aguarde a operação terminar" : null;
     }
 

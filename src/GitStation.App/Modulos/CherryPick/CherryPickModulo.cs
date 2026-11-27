@@ -2,7 +2,6 @@ using GitStation.Core;
 using GitStation.Core.Comandos;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
-using GitStation.Core.Perfis;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using GitStation.App.Controles;
@@ -23,8 +22,6 @@ public sealed class CherryPickModulo(IServicoDeJanelas janelas, IProjetos projet
     public const string JanelaDeConsulta = "git.historico";
     public const string JanelaDoHistorico = "cherry.historico";
 
-    static readonly IReadOnlyCollection<PerfilDeUso> _perfis = ConjuntosDePerfis.Somente(PerfilDeUso.Geral, PerfilDeUso.Desenvolvedor);
-
     public string Nome => "Cherry-pick";
 
     public void Registrar(ICatalogoDeComandos catalogo)
@@ -33,19 +30,19 @@ public sealed class CherryPickModulo(IServicoDeJanelas janelas, IProjetos projet
         {
             janelas.Abrir(JanelaDoHistorico);
             return Task.CompletedTask;
-        }, "Git", "ArrowSplit", Perfis: _perfis, Habilitado: () => projetos.Marcados.Count > 0));
+        }, "Git", "ArrowSplit", Habilitado: () => projetos.Marcados.Count > 0));
 
         catalogo.Adicionar(new Comando("git.historico-marcados", "Histórico dos projetos marcados", _ =>
         {
             janelas.Abrir(JanelaDeConsulta, projetos.Marcados.ToArray());
             return Task.CompletedTask;
-        }, "Mais", "History", Perfis: _perfis, Habilitado: () => projetos.Marcados.Count > 0));
+        }, "Mais", "History", Habilitado: () => projetos.Marcados.Count > 0));
 
         catalogo.Adicionar(new Comando(IdDaFila, "Fila de cherry-pick", _ =>
         {
             janelas.Abrir(JanelaCherryPickViewModel.IdDaFila);
             return Task.CompletedTask;
-        }, "Mais", "TaskListSquareLtr", Perfis: _perfis));
+        }, "Mais", "TaskListSquareLtr"));
     }
 }
 

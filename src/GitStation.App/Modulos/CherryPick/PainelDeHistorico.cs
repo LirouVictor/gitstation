@@ -1,7 +1,6 @@
 using GitStation.Core.Comandos;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
-using GitStation.Core.Perfis;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using System.ComponentModel;

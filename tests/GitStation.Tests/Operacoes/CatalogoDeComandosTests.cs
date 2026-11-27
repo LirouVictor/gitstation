@@ -9,8 +9,7 @@ public class CatalogoDeComandosTests
         public void Registrar(ICatalogoDeComandos catalogo)
         {
             catalogo.Adicionar(new Comando("a.um", "Buscar commit", _ => Task.CompletedTask, "Git", Atalho: "Ctrl+B"));
-            catalogo.Adicionar(new Comando("a.dois", "Gerar beta", _ => Task.CompletedTask, "Beta",
-                Perfis: ConjuntosDePerfis.Somente(PerfilDeUso.Desenvolvedor)));
+            catalogo.Adicionar(new Comando("a.dois", "Gerar beta", _ => Task.CompletedTask, "Beta"));
         }
     }
 
@@ -41,23 +40,14 @@ public class CatalogoDeComandosTests
     }
 
     [Fact]
-    public void Disponiveis_respeita_o_perfil_que_libera()
+    public void Busca_da_paleta_casa_texto_ou_grupo_com_todas_as_palavras()
     {
         var catalogo = CatalogoDeComandos.Montar([new ModuloA(), new ModuloB()]);
 
-        catalogo.Disponiveis(PerfilDeUso.Desenvolvedor).Should().HaveCount(3);
-        catalogo.Disponiveis(PerfilDeUso.Tester).Select(c => c.Id).Should().Equal("a.um", "b.um");
-    }
-
-    [Fact]
-    public void Busca_da_paleta_casa_texto_ou_grupo_com_todas_as_palavras_e_respeita_perfil()
-    {
-        var catalogo = CatalogoDeComandos.Montar([new ModuloA(), new ModuloB()]);
-
-        catalogo.Buscar("git", PerfilDeUso.Geral).Select(c => c.Id).Should().Equal("a.um", "b.um");
-        catalogo.Buscar("buscar GIT", PerfilDeUso.Geral).Select(c => c.Id).Should().Equal("a.um");
-        catalogo.Buscar("beta", PerfilDeUso.Tester).Should().BeEmpty();
-        catalogo.Buscar("  ", PerfilDeUso.Geral).Should().HaveCount(2, "sem texto lista tudo que o perfil libera");
+        catalogo.Buscar("git").Select(c => c.Id).Should().Equal("a.um", "b.um");
+        catalogo.Buscar("buscar GIT").Select(c => c.Id).Should().Equal("a.um");
+        catalogo.Buscar("beta").Select(c => c.Id).Should().Equal("a.dois");
+        catalogo.Buscar("  ").Should().HaveCount(3, "sem texto lista tudo");
     }
 
     [Fact]
@@ -71,7 +61,7 @@ public class CatalogoDeComandosTests
 
         executou.Should().BeTrue();
         new Comando("y", "Y", _ => Task.CompletedTask, Habilitado: () => false).PodeExecutar().Should().BeFalse();
-        comando.PerfisQueLiberam.Should().BeEquivalentTo(ConjuntosDePerfis.Todos);
+
     }
 
     [Fact]

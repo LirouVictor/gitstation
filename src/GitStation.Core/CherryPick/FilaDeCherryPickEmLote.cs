@@ -17,8 +17,6 @@ public sealed class FilaDeCherryPickEmLote(
 
     public override string Nome => "Fila de cherry-pick";
 
-    public override IReadOnlyCollection<PerfilDeUso> PerfisQueLiberam => ConjuntosDePerfis.Somente(PerfilDeUso.Geral, PerfilDeUso.Desenvolvedor);
-
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDaFila opcoes) =>
         [.. servico.Fila.Itens.Where(i => !i.Resolvido).GroupBy(i => i.Caminho, StringComparer.OrdinalIgnoreCase).Select(g => g.First().ComoProjeto())];
 

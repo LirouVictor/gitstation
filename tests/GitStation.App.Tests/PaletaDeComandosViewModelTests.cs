@@ -1,6 +1,5 @@
 using GitStation.App.Controles;
 using GitStation.Core.Comandos;
-using GitStation.Core.Perfis;
 using GitStation.TestKit;
 
 namespace GitStation.App.Tests;
@@ -16,8 +15,8 @@ public class PaletaDeComandosViewModelTests
         _catalogo.Adicionar(new Comando("a", "Alfa", _ => Registrar("a")));
         _catalogo.Adicionar(new Comando("b", "Beta", _ => Registrar("b")));
         _catalogo.Adicionar(new Comando("d", "Defeituoso", _ => throw new InvalidOperationException("quebrou")));
-        _catalogo.Adicionar(new Comando("c", "Bloqueado", _ => Registrar("c"), Perfis: ConjuntosDePerfis.Somente(PerfilDeUso.Tester)));
-        var modelo = new PaletaDeComandosViewModel(_catalogo, new PerfilFixo(), _dialogos);
+        _catalogo.Adicionar(new Comando("c", "Bloqueado", _ => Registrar("c"), Habilitado: () => false));
+        var modelo = new PaletaDeComandosViewModel(_catalogo, _dialogos);
         modelo.Reiniciar();
         return modelo;
     }

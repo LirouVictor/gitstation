@@ -17,8 +17,6 @@ public sealed class StashDeCommitsEmLote(IProjetos projetos, IServicoDeDialogos 
 
     public override string Nome => "Stash dos commits marcados";
 
-    public override IReadOnlyCollection<PerfilDeUso> PerfisQueLiberam => ConjuntosDePerfis.Somente(PerfilDeUso.Geral, PerfilDeUso.Desenvolvedor);
-
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeStashDeCommits opcoes) => [.. opcoes.Planos.Select(p => p.Projeto)];
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeStashDeCommits>> ExecutarEmProjeto(Projeto projeto, OpcoesDeStashDeCommits opcoes, CancellationToken cancelar)

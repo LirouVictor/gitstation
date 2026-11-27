@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using GitStation.App.Controles;
 using GitStation.Core.Comandos;
 using GitStation.Core.Operacoes;
-using GitStation.Core.Perfis;
 using GitStation.Core.Projetos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
@@ -37,7 +36,7 @@ public sealed partial class AcaoDaBarra(DefinicaoDePilula definicao) : Observabl
 }
 
 /// <summary>
-/// As pílulas da barra de ações, na ordem do Git Manager. Tudo vem do catálogo; o que ainda não existe ou o perfil não libera
+/// As pílulas da barra de ações, na ordem do Git Manager. Tudo vem do catálogo; o que ainda não existe ou não pode rodar agora
 /// fica apagado, com o motivo na dica.
 /// </summary>
 public sealed class BarraDeAcoesViewModel : IDisposable
@@ -56,35 +55,29 @@ public sealed class BarraDeAcoesViewModel : IDisposable
         new("Mais", "MoreHorizontal", TomDeCor.Neutro, null, ["git.status", "git.historico-marcados", "git.cherry-fila", "janela.marcar-todos", "janela.limpar-selecao", "git.desfazer-commit", "git.buscar-commit", "mais.diagnostico", "mais.ferramentas"]),
     ];
 
-
     readonly ICatalogoDeComandos _catalogo;
-    readonly IPerfilAtual _perfil;
     readonly CoordenadorDeOperacoes _coordenador;
     readonly IProjetos _projetos;
-    readonly IRegrasDePerfil? _regras;
 
     public BarraDeAcoesViewModel(
-        ICatalogoDeComandos catalogo, IPerfilAtual perfil, CoordenadorDeOperacoes coordenador, IProjetos projetos, IRegrasDePerfil? regras = null)
+        ICatalogoDeComandos catalogo, CoordenadorDeOperacoes coordenador, IProjetos projetos)
     {
-        (_catalogo, _perfil, _coordenador, _projetos, _regras) = (catalogo, perfil, coordenador, projetos, regras);
+        (_catalogo, _coordenador, _projetos) = (catalogo, coordenador, projetos);
         Acoes = [.. Definicoes.Select(d => new AcaoDaBarra(d))];
         Atualizar();
         _coordenador.Alterado += Atualizar;
         _projetos.Alterado += AoAlterarProjetos;
-        if (_perfil is ServicoDePerfis perfis) perfis.Alterado += AoAlterarProjetos;
     }
 
     public IReadOnlyList<AcaoDaBarra> Acoes { get; }
-
 
     public void Dispose()
     {
         _coordenador.Alterado -= Atualizar;
         _projetos.Alterado -= AoAlterarProjetos;
-        if (_perfil is ServicoDePerfis perfis) perfis.Alterado -= AoAlterarProjetos;
     }
 
-    /// <summary>Releitura dos motivos: muda com a operação em curso, a seleção e o perfil.</summary>
+    /// <summary>Releitura dos motivos: muda com a operação em curso e a seleção.</summary>
     public void Atualizar()
     {
         foreach (var acao in Acoes) Preencher(acao);
@@ -93,8 +86,7 @@ public sealed class BarraDeAcoesViewModel : IDisposable
     /// <summary>Por que o comando não pode rodar agora (nulo se pode).</summary>
     public string? Motivo(IComando comando)
     {
-        if (!comando.PerfisQueLiberam.Contains(_perfil.Atual)) return $"Disponível só no perfil {string.Join(" ou ", comando.PerfisQueLiberam)}";
-        if (_regras is not null && _perfil is ServicoDePerfis perfis && Funcionalidades.DaOperacao(comando.Id) is { } funcao && !_regras.Permite(funcao)) return perfis.Motivo(funcao);
+
         if (comando.PodeExecutar()) return null;
         if (ComandosDaJanelaModulo.EmBreve.Contains(comando.Id)) return "Em breve";
         return _coordenador.EmAndamento ? "Aguarde a operação terminar" : "Marque ao menos um projeto na grade";

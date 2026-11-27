@@ -70,6 +70,34 @@ public sealed class TransferenciaDeConfiguracoesTests
         }
     }
 
+    [Fact]
+    public void Backup_antigo_com_perfis_ainda_e_aceito_e_os_perfis_sao_ignorados()
+    {
+        var pasta = Directory.CreateTempSubdirectory("gitstation-transferencia-");
+        try
+        {
+            var arquivo = Path.Combine(pasta.FullName, "backup.json");
+            File.WriteAllText(arquivo, System.Text.Json.JsonSerializer.Serialize(new
+            {
+                formato = "gitstation-configuracoes",
+                versao = 1,
+                configuracoes = new Dictionary<string, object> { ["perfis"] = new { perfis = Array.Empty<object>() }, [PreferenciasDaJanelaNome] = new { } },
+            }));
+
+            var lido = TransferenciaDeConfiguracoes.Ler(arquivo);
+
+            lido.EhOk.Should().BeTrue();
+            lido.Valor.Configuracoes.Keys.Should().Equal(PreferenciasDaJanelaNome);
+            TransferenciaDeConfiguracoes.Disponiveis(lido.Valor).Should().Equal(TransferenciaDeConfiguracoes.Janela);
+        }
+        finally
+        {
+            pasta.Delete(recursive: true);
+        }
+    }
+
+    const string PreferenciasDaJanelaNome = GitStation.App.Modulos.JanelaPrincipal.PreferenciasDaJanela.Nome;
+
     [Theory]
     [InlineData(2, "configuracoes")]
     [InlineData(1, "credenciais")]

@@ -1,13 +1,11 @@
 namespace GitStation.Core.Operacoes;
 
-/// <summary>Identificação e regras de acesso de uma operação, lidas pelos decoradores (perfil, proteção).</summary>
+/// <summary>Identificação de uma operação e se ela é destrutiva, lidas pelos decoradores (log, proteção).</summary>
 public interface IOperacaoEmLote
 {
     string Id { get; }
 
     string Nome { get; }
-
-    IReadOnlyCollection<PerfilDeUso> PerfisQueLiberam { get; }
 
     /// <summary>Reescreve histórico ou publica: sujeita à proteção de branches.</summary>
     bool Destrutiva { get; }
@@ -26,8 +24,6 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
     public abstract string Id { get; }
 
     public abstract string Nome { get; }
-
-    public virtual IReadOnlyCollection<PerfilDeUso> PerfisQueLiberam => ConjuntosDePerfis.Todos;
 
     public virtual bool Destrutiva => false;
 

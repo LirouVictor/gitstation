@@ -6,7 +6,7 @@ namespace GitStation.Tests.Operacoes;
 public sealed class DecoradoresTests : IDisposable
 {
     sealed class OperacaoSimples(
-        IProjetos projetos, bool destrutiva = false, params PerfilDeUso[] perfis)
+        IProjetos projetos, bool destrutiva = false)
         : OperacaoEmLote<int, int>(projetos, new DialogosFalsos(), new ProgressoNulo())
     {
         public int Execucoes { get; private set; }
@@ -16,8 +16,6 @@ public sealed class DecoradoresTests : IDisposable
         public override string Nome => "Simples";
 
         public override bool Destrutiva => destrutiva;
-
-        public override IReadOnlyCollection<PerfilDeUso> PerfisQueLiberam => perfis.Length == 0 ? base.PerfisQueLiberam : perfis;
 
         protected override Task<ResultadoDoProjeto<int>> ExecutarEmProjeto(Projeto projeto, int opcoes, CancellationToken cancelar)
         {
@@ -50,28 +48,6 @@ public sealed class DecoradoresTests : IDisposable
     public void Dispose() => _repo.Dispose();
 
     static GitExecutor CriarGit() => GitDeTeste.Criar();
-
-    [Fact]
-    public async Task Perfil_nao_liberado_recusa_sem_executar_a_operacao()
-    {
-        var op = new OperacaoSimples(_projetos, false, PerfilDeUso.Desenvolvedor);
-        var executor = new ExecutorComPerfil(new ExecutorDeOperacoes(), new PerfilFixo(PerfilDeUso.Tester));
-
-        var r = await executor.ExecutarAsync(op, 1);
-
-        r.Erro.Causa.Should().Be("'Simples' não está liberada no perfil Tester");
-        op.Execucoes.Should().Be(0);
-    }
-
-    [Fact]
-    public async Task Perfil_liberado_executa()
-    {
-        var op = new OperacaoSimples(_projetos, false, PerfilDeUso.Tester);
-        var executor = new ExecutorComPerfil(new ExecutorDeOperacoes(), new PerfilFixo(PerfilDeUso.Tester));
-
-        (await executor.ExecutarAsync(op, 1)).EhOk.Should().BeTrue();
-        op.Execucoes.Should().Be(1);
-    }
 
     [Fact]
     public async Task Operacao_destrutiva_em_branch_protegida_e_bloqueada()
@@ -114,8 +90,8 @@ public sealed class DecoradoresTests : IDisposable
         var executor = new ExecutorComLog(new ExecutorDeOperacoes(), log);
 
         await executor.ExecutarAsync(op, 1);
-        await new ExecutorComLog(new ExecutorComPerfil(new ExecutorDeOperacoes(), new PerfilFixo(PerfilDeUso.Tester)),
-            log).ExecutarAsync(new OperacaoSimples(_projetos, false, PerfilDeUso.Geral), 1);
+        await new ExecutorComLog(new ExecutorComProtecao(new ExecutorDeOperacoes(), CriarGit(), RegrasDeProtecao.Padrao),
+            log).ExecutarAsync(new OperacaoSimples(_projetos, destrutiva: true), 1); // recusada: o repositório está na main
 
         log.Mensagens.Should().Contain(m => m.Contains("teste.simples iniciada"))
             .And.Contain(m => m.Contains("1 ok, 0 aviso(s), 0 erro(s)"))
@@ -123,20 +99,16 @@ public sealed class DecoradoresTests : IDisposable
     }
 
     [Fact]
-    public async Task Cadeia_montada_por_DI_aplica_perfil_e_protecao_na_ordem()
+    public async Task Cadeia_montada_por_DI_aplica_a_protecao()
     {
         var servicos = new ServiceCollection()
             .AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
             .AddSingleton<IProjetos>(_projetos)
-            .AddSingleton<IPerfilAtual>(new PerfilFixo(PerfilDeUso.Tester))
             .AddGitStationCore(new PastaDeDados(Path.Combine(_repo.Raiz, "dados")));
         using var sp = servicos.BuildServiceProvider();
         var executor = sp.GetRequiredService<IExecutorDeOperacoes>();
 
-        var liberada = new OperacaoSimples(_projetos, destrutiva: true, PerfilDeUso.Desenvolvedor);
-        var destrutiva = new OperacaoSimples(_projetos, destrutiva: true, PerfilDeUso.Tester);
-
-        (await executor.ExecutarAsync(liberada, 1)).Erro.Causa.Should().Contain("perfil Tester");
-        (await executor.ExecutarAsync(destrutiva, 1)).Erro.Causa.Should().Contain("proteção de branches");
+        (await executor.ExecutarAsync(new OperacaoSimples(_projetos, destrutiva: true), 1)).Erro.Causa.Should().Contain("proteção de branches");
+        (await executor.ExecutarAsync(new OperacaoSimples(_projetos), 1)).EhOk.Should().BeTrue();
     }
 }
