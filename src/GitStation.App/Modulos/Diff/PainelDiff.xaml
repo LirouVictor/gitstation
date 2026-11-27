@@ -61,6 +61,7 @@
                 <ComboBox x:Name="Contexto" AutomationProperties.Name="Linhas de contexto" SelectedIndex="1" SelectionChanged="AoContexto" Margin="0,0,8,0">
                     <ComboBoxItem Content="0"/><ComboBoxItem Content="3"/><ComboBoxItem Content="10"/><ComboBoxItem Content="20"/>
                 </ComboBox>
+                <CheckBox x:Name="Quebrar" Content="Quebrar linhas" Checked="AoTrocarColunas" Unchecked="AoTrocarColunas" Margin="0,0,8,0"/>
                 <CheckBox x:Name="Unificado" Content="Uma coluna" Checked="AoTrocarColunas" Unchecked="AoTrocarColunas" Margin="0,0,8,0"/>
                 <TextBlock Text="Sintaxe" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <ComboBox x:Name="Linguagem" MinWidth="140" Margin="0,0,10,0" SelectionChanged="AoMudarSintaxe" AutomationProperties.Name="Linguagem da sintaxe"/>
@@ -132,6 +133,20 @@
                     <ScrollBar x:Name="BarraHEsq" Grid.Row="2" Orientation="Horizontal"/>
                     <ScrollBar x:Name="BarraHDir" Grid.Row="2" Grid.Column="2" Orientation="Horizontal"/>
                 </Grid>
+                <ListBox x:Name="Quebrado" Visibility="Collapsed" AutomationProperties.Name="Comparação com quebra de linha"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                    VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling"
+                    HorizontalContentAlignment="Stretch" MouseDoubleClick="AoAbrirDobraQuebrada">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Antes}" FontFamily="Consolas" TextWrapping="Wrap" Margin="4,0,8,0"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Depois}" FontFamily="Consolas" TextWrapping="Wrap" Margin="4,0"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
                 <ae:TextEditor x:Name="EditorUnificado" Visibility="Collapsed" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
                     AutomationProperties.Name="Diff em uma coluna" MouseDoubleClick="AoAbrirDobraUnificada"/>
                 <Grid x:Name="PreviaDeImagens" Visibility="Collapsed" Margin="10">

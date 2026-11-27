@@ -137,6 +137,19 @@ public sealed class ChavesDoDiffTests
         lista.Selecionado!.Caminho.Should().Be("a");
     });
 
+    [Fact]
+    public void Quebra_alinha_os_dois_lados_na_mesma_linha_rolavel() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var (painel, janela) = Abrir();
+        painel.Quebrar.IsChecked = true;
+        painel.Quebrado.IsVisible.Should().BeTrue();
+        painel.Quebrado.Items.Count.Should().Be(painel.Vista!.Dir.Count);
+        painel.Unificado.IsChecked = true;
+        painel.EditorUnificado.WordWrap.Should().BeTrue();
+        janela.Close();
+    });
+
     // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
     static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
         ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();

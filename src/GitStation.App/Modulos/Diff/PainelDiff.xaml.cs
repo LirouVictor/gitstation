@@ -26,10 +26,27 @@ public partial class PainelDiff : UserControl
     {
         var unica = Unificado.IsChecked == true;
         EditorUnificado.Visibility = unica ? Visibility.Visible : Visibility.Collapsed;
-        Grade.Visibility = unica ? Visibility.Hidden : Visibility.Visible;
+        var quebrado = Quebrar.IsChecked == true;
+        EditorUnificado.WordWrap = quebrado;
+        Quebrado.Visibility = quebrado && !unica ? Visibility.Visible : Visibility.Collapsed;
+        Quebrado.ItemsSource = quebrado && !unica ? vista.Esq.Zip(vista.Dir, (e, d) => new LinhaQuebrada(e, d)).ToArray() : null;
+        Grade.Visibility = unica || quebrado ? Visibility.Hidden : Visibility.Visible;
         if (!unica) return;
         _unificadas = VistaUnificada.Montar(vista);
         EditorUnificado.Text = string.Join('\n', _unificadas.Select(l => l.Texto));
+    }
+
+    sealed record LinhaQuebrada(LinhaVista E, LinhaVista D)
+    {
+        public string Antes => Rotular(E, "-");
+        public string Depois => Rotular(D, "+");
+        static string Rotular(LinhaVista linha, string sinal) => linha.Numero == 0 ? linha.Texto :
+            $"{linha.Numero} {(linha.Tipo == TipoLinha.Igual ? " " : sinal)} {linha.Texto}";
+    }
+
+    void AoAbrirDobraQuebrada(object sender, MouseButtonEventArgs e)
+    {
+        if (Quebrado.SelectedItem is LinhaQuebrada { D.Tipo: TipoLinha.Dobra } linha) ExpandirDobra(linha.D);
     }
 
     void AoAbrirDobraUnificada(object sender, MouseButtonEventArgs e)
@@ -154,6 +171,7 @@ public partial class PainelDiff : UserControl
     {
         _carga++;
         BarraBusca.Visibility = Visibility.Collapsed;
+        Quebrado.Visibility = Visibility.Collapsed;
         EditorUnificado.Visibility = Visibility.Collapsed;
         AcoesTrecho.Visibility = Visibility.Collapsed;
         PreviaDeImagens.Visibility = Visibility.Collapsed;
@@ -212,6 +230,7 @@ public partial class PainelDiff : UserControl
         var x = NavegacaoHorizontal.Revelar(vista, b, Rolagem.X, largura, Direito.Vista.WideSpaceWidth);
         Rolagem.IrPara(x, mapa.UDaLinha(painel, linha * h));
         Realcar(b);
+        if (Quebrado.IsVisible && b.DRow < Quebrado.Items.Count) Quebrado.ScrollIntoView(Quebrado.Items[b.DRow]);
         if (Unificado.IsChecked == true)
         {
             var linhaUnificada = _unificadas.FindIndex(l => ReferenceEquals(l.Origem, b.ERows > 0 ? vista.Esq[b.ERow] : vista.Dir[b.DRow]));

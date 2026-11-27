@@ -35,6 +35,8 @@ Em uma dobra, **Shift+clique** mostra as primeiras 20 linhas ocultas e **Ctrl+cl
 
 O diff identifica pares consecutivos de linhas removidas e adicionadas com o mesmo texto e ocorrência única entre as mudanças. As etiquetas indicam a linha de origem ou destino.
 
+**Quebrar linhas** ajusta o texto à largura disponível. Lado a lado, as duas versões compartilham a altura de cada linha e a rolagem vertical.
+
 Selecione **Uma coluna** para ver cada remoção seguida das adições correspondentes. Um duplo clique abre uma dobra nessa visão.
 
 Use **Ctrl+Page Down** e **Ctrl+Page Up** para passar ao próximo arquivo ou voltar ao anterior.
