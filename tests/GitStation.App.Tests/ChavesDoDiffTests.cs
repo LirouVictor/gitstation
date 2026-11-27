@@ -166,6 +166,20 @@ public sealed class ChavesDoDiffTests
         painel.Grade.Visibility.Should().Be(Visibility.Hidden);
     });
 
+    [Fact]
+    public void Acao_por_linhas_considera_a_ultima_selecao_e_a_limpa_ao_trocar_arquivo() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var (painel, janela) = Abrir();
+        painel.EditorDir.Select(0, 2);
+        painel.EditorEsq.Select(3, 2);
+        painel.EditorDir.SelectionLength.Should().Be(0);
+        painel.EditorEsq.SelectionLength.Should().Be(2);
+        painel.Mostrar(new("outro.txt", TipoAlteracao.Modificado), painel.Modelo!);
+        painel.EditorEsq.SelectionLength.Should().Be(0);
+        janela.Close();
+    });
+
     // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
     static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
         ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();

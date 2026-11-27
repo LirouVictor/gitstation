@@ -78,6 +78,8 @@ public partial class PainelDiff : UserControl
         InitializeComponent();
         Esquerdo = new PainelTexto(EditorEsq, _cores);
         Direito = new PainelTexto(EditorDir, _cores);
+        EditorEsq.TextArea.SelectionChanged += (_, _) => { if (EditorEsq.SelectionLength > 0) EditorDir.TextArea.ClearSelection(); };
+        EditorDir.TextArea.SelectionChanged += (_, _) => { if (EditorDir.SelectionLength > 0) EditorEsq.TextArea.ClearSelection(); };
         LigarHistorico(Esquerdo);
         LigarHistorico(Direito);
         Linguagem.ItemsSource = SintaxeDoDiff.Linguagens;
@@ -248,6 +250,8 @@ public partial class PainelDiff : UserControl
 
     internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo)
     {
+        EditorEsq.TextArea.ClearSelection();
+        EditorDir.TextArea.ClearSelection();
         _arquivo = arquivo;
         _modelo = modelo;
         _abertos.Clear();
