@@ -10,7 +10,8 @@
     <Style x:Key="Secao" TargetType="TextBlock" BasedOn="{StaticResource Texto.Subtitulo}">
       <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
-    <Style x:Key="Opcao" TargetType="RadioButton">
+    <!-- BasedOn: sem ele o rádio perde o estilo do WPF UI e fica nativo, com texto escuro sobre o tema escuro. -->
+    <Style x:Key="Opcao" TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
       <Setter Property="Margin" Value="0,0,18,0"/>
       <Setter Property="MinWidth" Value="0"/>
     </Style>

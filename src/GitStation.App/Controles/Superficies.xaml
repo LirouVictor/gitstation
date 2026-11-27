@@ -77,6 +77,15 @@
     <Setter Property="ItemContainerStyle" Value="{StaticResource Lista.Item}"/>
   </Style>
 
+  <!-- O WPF UI dá 11 px de recuo à esquerda nas caixas e rádios (padding de botão): a caixa ficava fora do alinhamento
+       dos rótulos e campos acima dela. Sem recuo à esquerda, a caixa começa na mesma linha que o resto do formulário. -->
+  <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+    <Setter Property="Padding" Value="0,5,11,6"/>
+  </Style>
+  <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
+    <Setter Property="Padding" Value="0,5,11,6"/>
+  </Style>
+
   <Style TargetType="c:GradePadrao" BasedOn="{StaticResource {x:Type DataGrid}}">
     <Setter Property="AutoGenerateColumns" Value="False"/>
     <Setter Property="IsReadOnly" Value="True"/>
