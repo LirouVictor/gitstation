@@ -52,6 +52,13 @@ public partial class ListaArquivos : UserControl
 
     public ArquivoAlterado? Selecionado => (Lista.SelectedItem as ItemArquivo)?.Arquivo;
 
+    internal void NavegarArquivo(int passo)
+    {
+        if (Lista.Items.Count == 0) return;
+        Lista.SelectedIndex = Math.Clamp(Lista.SelectedIndex + passo, 0, Lista.Items.Count - 1);
+        Lista.ScrollIntoView(Lista.SelectedItem);
+    }
+
     public int Total => Lista.Items.Count;
 
     public static readonly DependencyProperty PermiteDescartarProperty = DependencyProperty.Register(

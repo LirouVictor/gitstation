@@ -124,6 +124,19 @@ public sealed class ChavesDoDiffTests
         janela.Close();
     });
 
+    [Fact]
+    public void Navegar_arquivos_respeita_as_extremidades() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var lista = new ListaArquivos();
+        lista.Definir([new("a", TipoAlteracao.Modificado), new("b", TipoAlteracao.Modificado)]);
+        lista.NavegarArquivo(1);
+        lista.NavegarArquivo(1);
+        lista.Selecionado!.Caminho.Should().Be("b");
+        lista.NavegarArquivo(-1);
+        lista.Selecionado!.Caminho.Should().Be("a");
+    });
+
     // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
     static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
         ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();

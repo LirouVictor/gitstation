@@ -155,7 +155,12 @@ public partial class JanelaDiff : FluentWindow
 
     void AoTecla(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.F5)
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.PageDown or Key.PageUp)
+        {
+            Lista.NavegarArquivo(e.Key == Key.PageDown ? 1 : -1);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F5)
         {
             _ = RecarregarAsync();
             e.Handled = true;

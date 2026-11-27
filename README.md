@@ -35,6 +35,8 @@ Em uma dobra, **Shift+clique** mostra as primeiras 20 linhas ocultas e **Ctrl+cl
 
 Selecione **Uma coluna** para ver cada remoção seguida das adições correspondentes. Um duplo clique abre uma dobra nessa visão.
 
+Use **Ctrl+Page Down** e **Ctrl+Page Up** para passar ao próximo arquivo ou voltar ao anterior.
+
 No diff, **Ctrl+F** busca no lado em foco, inclusive em trechos recolhidos. **Enter** busca a próxima ocorrência e **Ctrl+G** vai à linha original.
 
 O diff lembra as escolhas de recolhimento e dos filtros independentes de espaços e fim de linha entre aberturas.
