@@ -58,6 +58,12 @@ public partial class JanelaPrincipal
 
     void AoAbrirMenuDaGrade(object sender, ContextMenuEventArgs e)
     {
+        if (e.OriginalSource is DependencyObject origem && Ancestral<System.Windows.Controls.Primitives.DataGridColumnHeader>(origem) is not null)
+        {
+            Grade.ContextMenu = CriarMenuDoCabecalho();
+            return;
+        }
+
         if (Grade.SelectedItem is not ItemDeProjeto item)
         {
             e.Handled = true;

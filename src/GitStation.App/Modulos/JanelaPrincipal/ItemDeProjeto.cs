@@ -16,6 +16,10 @@ public sealed record EtiquetaVisual(string Texto, TomDeCor Tom)
         TomDaEtiqueta.Verde => TomDeCor.Verde,
         _ => TomDeCor.Neutro,
     });
+
+    /// <summary>As primeiras <paramref name="maximo"/> etiquetas e, se sobrar, uma "+N" neutra no lugar das outras.</summary>
+    public static IReadOnlyList<EtiquetaVisual> Resumir(IReadOnlyList<EtiquetaVisual> etiquetas, int maximo) =>
+        etiquetas.Count <= maximo ? etiquetas : [.. etiquetas.Take(maximo), new($"+{etiquetas.Count - maximo}", TomDeCor.Neutro)];
 }
 
 /// <summary>Uma linha da grade: o projeto, se está marcado e o que foi lido dele por último.</summary>
@@ -51,6 +55,11 @@ public sealed partial class ItemDeProjeto(Projeto projeto, TomDeCor tomDoGrupo, 
     public string Versao => Situacao?.Versao ?? "";
 
     public IReadOnlyList<EtiquetaVisual> EtiquetasDeSituacao => Situacao is { } s ? [.. ApresentacaoDoEstado.Situacao(s.Estado).Select(EtiquetaVisual.De)] : [];
+
+    /// <summary>O que cabe na célula Situação sem cortar; a dica (<see cref="DicaDaSituacao"/>) mostra todas.</summary>
+    public IReadOnlyList<EtiquetaVisual> EtiquetasResumidas => EtiquetaVisual.Resumir(EtiquetasDeSituacao, 2);
+
+    public string DicaDaSituacao => string.Join(" · ", EtiquetasDeSituacao.Select(e => e.Texto));
 
     public IReadOnlyList<EtiquetaVisual> EtiquetasDeOrigin => Situacao is { } s ? [.. ApresentacaoDoEstado.Origin(s.Estado).Select(EtiquetaVisual.De)] : [];
 

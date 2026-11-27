@@ -17,12 +17,15 @@ public static class CalculoDeAlturas
     public const double GradeMinima = AlturaDoCabecalho + (3 * AlturaDaLinha);
     public const double Divisoria = 8;
 
-    public static AlturasDaTela Calcular(double disponivel, int linhasDaGrade, double preferida, bool recolhida)
+    /// <param name="cabecalho">Altura real do cabeçalho da grade, medida na tela (o tema e a fonte mudam o valor).</param>
+    /// <param name="linha">Altura real de uma linha da grade, medida na tela.</param>
+    public static AlturasDaTela Calcular(double disponivel, int linhasDaGrade, double preferida, bool recolhida,
+        double cabecalho = AlturaDoCabecalho, double linha = AlturaDaLinha)
     {
         var util = Math.Max(0, disponivel - Divisoria);
         if (recolhida) return new(Math.Max(0, util - SaidaRecolhida), Math.Min(SaidaRecolhida, util));
 
-        var necessaria = AlturaDoCabecalho + (Math.Max(linhasDaGrade, 1) * AlturaDaLinha) + 2;
+        var necessaria = cabecalho + (Math.Max(linhasDaGrade, 1) * linha) + 2;
         var saida = Math.Max(Math.Max(preferida, SaidaMinima), util - necessaria);
         saida = Math.Min(saida, Math.Max(SaidaMinima, util - GradeMinima));
         saida = Math.Min(saida, util);

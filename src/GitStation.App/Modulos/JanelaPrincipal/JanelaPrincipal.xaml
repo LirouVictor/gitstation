@@ -142,22 +142,32 @@
       </Style.Triggers>
     </Style>
 
-    <Style x:Key="BotaoDaSaida" TargetType="Button">
+    <!-- Botões da Saída: altura fixa abaixo da faixa de 30 px do cabeçalho, conteúdo centralizado nos dois eixos.
+         Sem altura fixa, o estilo implícito do WPF UI deixava o botão mais alto que a faixa e o texto colado no topo. -->
+    <Style x:Key="BotaoDaSaida" TargetType="ButtonBase">
       <Setter Property="Background" Value="{DynamicResource Tema.ConsoleBotao}"/>
       <Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleTexto}"/>
       <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Padding" Value="8,2"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="MinWidth" Value="26"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Padding" Value="6,0"/>
       <Setter Property="Margin" Value="4,0,0,0"/>
       <Setter Property="FontSize" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
-          <ControlTemplate TargetType="Button">
+          <ControlTemplate TargetType="ButtonBase">
             <Border x:Name="F" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.ConsoleBotaoHover}"/></Trigger>
+              <Trigger Property="ToggleButton.IsChecked" Value="True">
+                <Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.Destaque}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Tema.TextoSobreCor}"/>
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -281,7 +291,7 @@
       </Grid.RowDefinitions>
 
       <StackPanel>
-        <Grid Margin="12,4,12,0">
+        <Grid Margin="16,4,16,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*" MaxWidth="640"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" AutomationProperties.Name="Recolher ou expandir a barra lateral" Click="AoAlternarBarra" ToolTip="Recolher ou expandir a barra lateral (Ctrl+B)" Margin="0,0,8,0"/>
           <c:CampoDeBusca x:Name="CampoDeComandos" Grid.Column="1" IsReadOnly="True" Cursor="Hand" Focusable="False"
@@ -296,10 +306,16 @@
         </Border>
       </StackPanel>
 
-      <StackPanel Grid.Row="1" Margin="20,12,20,6" Orientation="Horizontal">
-        <TextBlock Text="Projetos" Style="{StaticResource Texto.Titulo}"/>
-        <TextBlock Text="Marque os projetos e use a barra de ações. Ctrl+K abre todos os comandos." Style="{StaticResource Texto.Legenda}" Margin="14,0,0,2" VerticalAlignment="Bottom"/>
-      </StackPanel>
+      <!-- Título, busca e Atualizar na mesma faixa: a linha própria da busca deixava o lado direito vazio e tirava altura da grade. -->
+      <Grid Grid.Row="1" Margin="16,12,16,8">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="Projetos" Style="{StaticResource Texto.Titulo}" Margin="4,0,0,0" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="Marque os projetos e use a barra de ações. Ctrl+K abre todos os comandos." Style="{StaticResource Texto.Legenda}"
+                   Margin="14,0,12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="2" Width="280" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" PlaceholderText="Buscar projeto  Ctrl+F" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
+        <ui:Button Grid.Column="3" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar status" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}"
+                   ToolTip="Ler a situação de novo (F5)"/>
+      </Grid>
 
       <Border Grid.Row="2" Style="{StaticResource Cartao.Padrao}" Margin="16,0,16,8" Padding="8">
         <StackPanel>
@@ -310,12 +326,6 @@
         </StackPanel>
       </Border>
 
-      <Grid Grid.Row="3" Margin="16,0,16,8">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-        <c:CampoDeBusca x:Name="CampoDeBusca" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" PlaceholderText="Buscar projeto  Ctrl+F" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
-        <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar status" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}" ToolTip="Ler a situação de novo (F5)"/>
-
-      </Grid>
 
       <Grid x:Name="AreaDeGrade" Grid.Row="4" Margin="16,0,16,0">
         <Grid.RowDefinitions>
@@ -358,9 +368,10 @@
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource TextoDaBranch}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
             <DataGridTextColumn x:Name="ColunaVersao" Header="Versão" Binding="{Binding Versao}" Width="0.75*" IsReadOnly="True"/>
-            <DataGridTemplateColumn Header="Situação" Width="1.6*">
+            <DataGridTemplateColumn Header="Situação" Width="1.9*">
               <DataGridTemplateColumn.CellTemplate>
-                <DataTemplate><ItemsControl ItemsSource="{Binding EtiquetasDeSituacao}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center">
+                <DataTemplate><ItemsControl ItemsSource="{Binding EtiquetasResumidas}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center" ClipToBounds="True"
+                                            ToolTip="{Binding DicaDaSituacao}" Background="Transparent">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -375,7 +386,7 @@
                 </ItemsControl></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn x:Name="ColunaPasta" Header="Pasta" Width="1.8*">
+            <DataGridTemplateColumn x:Name="ColunaPasta" Header="Pasta" Width="1.4*">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Caminho}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Tema.TextoFraco}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
           </c:GradePadrao.Columns>
@@ -397,11 +408,18 @@
                   <Style.Triggers><DataTrigger Binding="{Binding Recolhida}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
               </TextBlock>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox Content="Log detalhado" Foreground="{DynamicResource Tema.ConsoleTexto}" Margin="0,0,10,0" VerticalAlignment="Center"
-                          IsChecked="{Binding Saida.Detalhada}" ToolTip="Mostra comandos Git, mensagens e tempo das operações em lote. Vale para os próximos comandos."/>
-                <Button Content="Copiar" Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.CopiarTudoCommand}"/>
-                <Button Content="Limpar" Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.LimparCommand}"/>
-                <Button x:Name="BotaoSaida" Style="{StaticResource BotaoDaSaida}" Click="AoAlternarSaida" ToolTip="Recolher ou abrir a Saída" AutomationProperties.Name="Recolher ou abrir a Saída"/>
+                <!-- Alternador em vez de CheckBox: a caixa do WPF UI some sobre o fundo preto no tema claro. -->
+                <ToggleButton x:Name="LogDetalhado" Content="Log detalhado" Style="{StaticResource BotaoDaSaida}" Margin="0,0,4,0" IsChecked="{Binding Saida.Detalhada}"
+                              AutomationProperties.Name="Log detalhado" ToolTip="Mostra comandos Git, mensagens e tempo das operações em lote. Vale para os próximos comandos."/>
+                <Button Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.CopiarTudoCommand}" ToolTip="Copiar toda a Saída" AutomationProperties.Name="Copiar toda a Saída">
+                  <ui:SymbolIcon Symbol="Copy24" FontSize="14"/>
+                </Button>
+                <Button Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.LimparCommand}" ToolTip="Limpar a Saída" AutomationProperties.Name="Limpar a Saída">
+                  <ui:SymbolIcon Symbol="Delete24" FontSize="14"/>
+                </Button>
+                <Button x:Name="BotaoSaida" Style="{StaticResource BotaoDaSaida}" Click="AoAlternarSaida" ToolTip="Recolher ou abrir a Saída" AutomationProperties.Name="Recolher ou abrir a Saída">
+                  <ui:SymbolIcon x:Name="IconeDaSaida" Symbol="ChevronDown24" FontSize="14"/>
+                </Button>
               </StackPanel>
             </Grid>
             <ListBox x:Name="ListaDaSaida" Grid.Row="1" ItemsSource="{Binding Saida.Linhas}" Background="Transparent" BorderThickness="0" Focusable="False"

@@ -305,6 +305,15 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     }
 
     [Fact]
+    public void Altura_usa_as_medidas_reais_da_grade_para_nao_cortar_a_ultima_linha()
+    {
+        // 3 projetos, cabeçalho medido de 42 px e linhas de 33 px: a grade precisa de 42 + 3 × 33 + 2.
+        var a = CalculoDeAlturas.Calcular(700, 3, 190, recolhida: false, cabecalho: 42, linha: 33);
+
+        a.Grade.Should().Be(42 + (3 * 33) + 2);
+    }
+
+    [Fact]
     public void Altura_recolhida_deixa_a_grade_com_quase_tudo_e_arrastar_respeita_os_limites()
     {
         var recolhida = CalculoDeAlturas.Calcular(700, 4, 190, recolhida: true);

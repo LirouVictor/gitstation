@@ -24,7 +24,6 @@ public partial class JanelaPrincipal : JanelaBase
 {
     const double LarguraDoTrilho = 56;
     const double LarguraDaBarra = 248;
-    const double LarguraMinimaParaPasta = 1180;
 
     readonly JanelaPrincipalViewModel _modelo;
     readonly PedidosDaJanela _pedidos;
@@ -87,6 +86,7 @@ public partial class JanelaPrincipal : JanelaBase
     void AoCarregar(object sender, RoutedEventArgs e)
     {
         PrepararLinhasDaGrade();
+        Grade.ItemContainerGenerator.StatusChanged += (_, _) => Dispatcher.BeginInvoke(MedirGrade, System.Windows.Threading.DispatcherPriority.Loaded);
         AplicarAlturas();
         _ = _modelo.Grade.LerAsync();
         AvisarFilaPendente();
@@ -108,7 +108,25 @@ public partial class JanelaPrincipal : JanelaBase
         });
         _modelo.Saida.PropertyChanged += AoMudarSaida;
         AreaDeGrade.SizeChanged += (_, e) => _modelo.Saida.AlturaDisponivel = e.NewSize.Height;
-        SizeChanged += (_, _) => ColunaPasta.Visibility = ActualWidth >= LarguraMinimaParaPasta ? Visibility.Visible : Visibility.Collapsed;
+        SizeChanged += (_, _) => AtualizarColunaPasta();
+    }
+
+    void AtualizarColunaPasta() =>
+        ColunaPasta.Visibility = PreferenciasDaJanela.PastaVisivel(_preferencias.Valor.MostrarPasta, ActualWidth) ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Botão direito no cabeçalho da grade: escolher as colunas opcionais.</summary>
+    System.Windows.Controls.ContextMenu CriarMenuDoCabecalho()
+    {
+        var pasta = new Wpf.Ui.Controls.MenuItem { Header = "Mostrar a coluna Pasta", IsCheckable = true, IsChecked = _preferencias.Valor.MostrarPasta };
+        if (ActualWidth < PreferenciasDaJanela.LarguraMinimaParaPasta) pasta.ToolTip = "A coluna só aparece com a janela mais larga.";
+        pasta.Click += (_, _) =>
+        {
+            _preferencias.Alterar(p => p with { MostrarPasta = pasta.IsChecked });
+            AtualizarColunaPasta();
+        };
+        var menu = new System.Windows.Controls.ContextMenu();
+        menu.Items.Add(pasta);
+        return menu;
     }
 
     // Fila de cherry-pick de uma sessão anterior: avisa ao abrir para o usuário retomar pelo menu Mais.
@@ -291,6 +309,16 @@ public partial class JanelaPrincipal : JanelaBase
         Grade.RowStyle = estilo;
     }
 
+    // Passa à Saída a altura real do cabeçalho (mais as bordas da grade) e de uma linha, para a grade não cortar a última.
+    void MedirGrade()
+    {
+        if (Visuais.Descendentes(Grade).OfType<DataGridColumnHeadersPresenter>().FirstOrDefault() is not { ActualHeight: > 0 } cabecalho) return;
+        var bordas = Grade.BorderThickness.Top + Grade.BorderThickness.Bottom;
+        _modelo.Saida.AlturaDoCabecalho = cabecalho.ActualHeight + bordas;
+        if (Grade.ItemContainerGenerator.ContainerFromIndex(0) is DataGridRow { ActualHeight: > 0 } linha)
+            _modelo.Saida.AlturaDaLinha = linha.ActualHeight;
+    }
+
     static DataTrigger Gatilho(string propriedade, string recurso)
     {
         var gatilho = new DataTrigger { Binding = new System.Windows.Data.Binding(propriedade), Value = true };
@@ -302,7 +330,7 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoClicarCabecalhoDaSaida(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is DependencyObject origem && Ancestral<System.Windows.Controls.Button>(origem) is not null) return;
+        if (e.OriginalSource is DependencyObject origem && Ancestral<ButtonBase>(origem) is not null) return;
         _modelo.Saida.Alternar();
     }
 
@@ -324,6 +352,7 @@ public partial class JanelaPrincipal : JanelaBase
         LinhaDaGrade.Height = new GridLength(saida.AlturaDaGrade);
         LinhaDaSaida.Height = new GridLength(saida.AlturaDaSaida);
         ListaDaSaida.Visibility = saida.Recolhida ? Visibility.Collapsed : Visibility.Visible;
-        BotaoSaida.Content = saida.Recolhida ? "Abrir" : "Recolher";
+        IconeDaSaida.Symbol = saida.Recolhida ? SymbolRegular.ChevronUp24 : SymbolRegular.ChevronDown24;
+        BotaoSaida.ToolTip = saida.Recolhida ? "Abrir a Saída" : "Recolher a Saída";
     }
 }

@@ -33,6 +33,16 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(Alturas), nameof(AlturaDaGrade), nameof(AlturaDaSaida))]
     int _linhasDaGrade;
 
+    // Medidas reais da grade (a tela informa depois de desenhar). Com as constantes, o cabeçalho real (~40 px) passava das
+    // 34 px previstas e a última linha ficava cortada, com barra de rolagem, quando havia poucos projetos.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Alturas), nameof(AlturaDaGrade), nameof(AlturaDaSaida))]
+    double _alturaDoCabecalho = CalculoDeAlturas.AlturaDoCabecalho;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Alturas), nameof(AlturaDaGrade), nameof(AlturaDaSaida))]
+    double _alturaDaLinha = CalculoDeAlturas.AlturaDaLinha;
+
     [ObservableProperty]
     LinhaDeSaida? _ultimaLinha;
 
@@ -53,7 +63,7 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<LinhaDeSaida> Linhas { get; } = [];
 
-    public AlturasDaTela Alturas => CalculoDeAlturas.Calcular(AlturaDisponivel, LinhasDaGrade, AlturaPreferida, Recolhida);
+    public AlturasDaTela Alturas => CalculoDeAlturas.Calcular(AlturaDisponivel, LinhasDaGrade, AlturaPreferida, Recolhida, AlturaDoCabecalho, AlturaDaLinha);
 
     public double AlturaDaGrade => Alturas.Grade;
 
