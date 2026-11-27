@@ -34,3 +34,9 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - A pasta do repositório pode ter sido criada por outro usuário do Windows (o sandbox do Codex). O git recusa com "dubious ownership". Para só consultar, use `git -c safe.directory=* ...`. Para trabalhar direto, o dono da pasta deve ser liberado com `git config --global --add safe.directory <pasta>`.
 - O SDK .NET pode estar só na pasta local `..\.dotnet-gitstation` e não no PATH. Nesse caso, defina `DOTNET_ROOT` para essa pasta e chame o `dotnet.exe` de lá.
 - Sem `.gitattributes` e com `core.autocrlf=true`, a maior parte do índice está em LF. Ferramenta que regrava o arquivo inteiro em CRLF faz o diff mostrar todas as linhas: confira com `git diff --stat`.
+
+## Interface
+
+- DataGrid com uma coluna `*` e pouco espaço espreme as colunas de largura fixa até ~20 px em vez de rolar. Ponha `MinWidth` em todas as colunas (ver a grade de commits do histórico).
+- Monitor de notebook (1366×768, área útil ~728 px) é menor que vários tamanhos fixos do XAML. Toda janela passa por `CabeNaTela` (`JanelaBase` já liga; `FluentWindow` avulsa precisa chamar `CabeNaTela.Ligar`).
+- A galeria não simula Ctrl: `Keyboard.Modifiers` lê o teclado físico. Para atalhos, resolva o gesto no `ServicoDeAtalhos.Mapa` e execute o comando do catálogo. O comando `paleta.abrir` age na janela **ativa**, e a galeria abre sem ativar.

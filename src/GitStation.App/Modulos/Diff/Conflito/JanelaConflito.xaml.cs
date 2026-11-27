@@ -22,6 +22,7 @@ public partial class JanelaConflito : FluentWindow
     {
         (_servico, _dialogos, _pergunta, _repo) = (servico, dialogos, pergunta, repo);
         InitializeComponent();
+        Controles.CabeNaTela.Ligar(this);
         Animador = new AnimadorLista(ColunaLista, 54, 280);
         Animador.Terminou += Lista.AoMudarEstado;
         Lista.Escolheu += a => _ = AbrirAsync(a);

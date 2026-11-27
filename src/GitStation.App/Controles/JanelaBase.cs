@@ -48,6 +48,7 @@ public class JanelaBase : FluentWindow
         SetResourceReference(StyleProperty, "Janela.Base");
         Loaded += (_, _) => { LigarIconeDoApp(); _ = AnimarEntradaAsync(); };
         Deactivated += (_, _) => Paleta?.Fechar();
+        CabeNaTela.Ligar(this);
     }
 
     // Ícone do app personalizado (por tema) na janela e na barra de tarefas; sem ele, o "M" padrão na cor de destaque do tema.

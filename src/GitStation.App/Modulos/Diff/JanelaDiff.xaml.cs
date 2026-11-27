@@ -35,6 +35,7 @@ public partial class JanelaDiff : FluentWindow
         _dialogos = new DialogosDiff(this);
         _acoesLocais = new(servico);
         InitializeComponent();
+        Controles.CabeNaTela.Ligar(this);
         Title = Barra.Title = $"Alterações locais - {Path.GetFileName(repo.TrimEnd('\\', '/'))}";
         Animador = new AnimadorLista(ColunaLista, LarguraRecolhida, LarguraAberta);
         Animador.Terminou += Lista.AoMudarEstado;
