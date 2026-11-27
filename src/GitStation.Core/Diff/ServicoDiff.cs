@@ -155,6 +155,15 @@ public sealed partial class ServicoDiff(IGit git)
 
     public async Task<Resultado<ModeloDiff>> MontarLocalAsync(string repo, ArquivoAlterado arquivo, EscopoDoDiff escopo, CancellationToken cancelar = default)
     {
+        string? referencia = null;
+        if (escopo != EscopoDoDiff.Todas && arquivo.Tipo == TipoAlteracao.Modificado)
+        {
+            var estado = await git.ExecutarAsync(Git.Em(repo).Opcao("--literal-pathspecs").Comando("status")
+                .Opcao("--porcelain=v2").Opcao("--branch").Opcao("--no-ahead-behind").Opcao("-uno").Caminhos([arquivo.Caminho]), cancelar);
+            if (!estado.EhOk) return Resultado.Falha<ModeloDiff>(estado.Erro);
+            referencia = string.Join('\n', estado.Valor.Linhas().Where(l =>
+                l.StartsWith("# branch.oid ", StringComparison.Ordinal) || l.StartsWith("# branch.head ", StringComparison.Ordinal)));
+        }
         var nomeNoHead = arquivo.Antigo ?? arquivo.Caminho;
         var nomeNoIndice = arquivo.CodigoStatus.EndsWith('R') ? nomeNoHead : arquivo.Caminho;
         var antes = escopo == EscopoDoDiff.AreaDeTrabalho
@@ -163,7 +172,7 @@ public sealed partial class ServicoDiff(IGit git)
         if (escopo == EscopoDoDiff.Staging)
         {
             var indice = await LerVersaoFiltradaAsync(repo, ":" + nomeNoIndice, cancelar);
-            return await MontarConteudoAsync(antes, indice, cancelar);
+            return (await MontarConteudoAsync(antes, indice, cancelar)).Mapear(m => m with { ReferenciaLocal = referencia });
         }
         var caminho = Path.Combine(repo, arquivo.Caminho.Replace('/', Path.DirectorySeparatorChar));
         if (TamanhoDe(caminho) > LimiteDeBytes || antes?.LongLength > LimiteDeBytes)
@@ -171,7 +180,7 @@ public sealed partial class ServicoDiff(IGit git)
 
         var atual = LerSeExistir(caminho, out var erro);
         if (erro is not null) return Resultado.Falha<ModeloDiff>($"Não foi possível ler {arquivo.Nome}.", erro);
-        return await MontarConteudoAsync(antes, atual, cancelar);
+        return (await MontarConteudoAsync(antes, atual, cancelar)).Mapear(m => m with { ReferenciaLocal = referencia });
     }
 
     async Task<Resultado<ModeloDiff>> MontarConteudoAsync(byte[]? antes, byte[]? atual, CancellationToken cancelar)

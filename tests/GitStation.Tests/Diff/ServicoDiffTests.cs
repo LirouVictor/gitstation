@@ -105,6 +105,20 @@ public sealed class ServicoDiffTests : IDisposable
         indice.Dir.Should().Equal("a", "B");
     }
 
+    [Fact]
+    public async Task Descarte_recusa_mudanca_de_branch_mesmo_com_arquivo_identico()
+    {
+        _repo.Commitar("a.txt", "antes\n", "base");
+        Gravar("a.txt", "depois\n");
+        var arquivo = await Status("a.txt");
+        var modelo = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, EscopoDoDiff.AreaDeTrabalho)).Valor;
+        _repo.Rodar("checkout", "-b", "outra");
+        var linhas = new HashSet<int> { 1 };
+        var resultado = await _servico.AplicarTrechoAsync(_repo.Caminho, arquivo, modelo, AcaoTrecho.Descartar, linhas, linhas);
+        resultado.EhOk.Should().BeFalse();
+        File.ReadAllText(Path.Combine(_repo.Caminho, "a.txt")).Should().Be("depois\n");
+    }
+
     async Task<ArquivoAlterado> Status(string caminho) =>
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Single(a => a.Caminho == caminho);
 

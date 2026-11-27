@@ -25,6 +25,8 @@ public sealed partial class ServicoDiff
         if (!diff.EhOk) return Resultado.Falha<Nada>(diff.Erro);
         var atual = await MontarLocalAsync(repo, arquivo, escopo, cancelar);
         if (!atual.EhOk) return Resultado.Falha<Nada>(atual.Erro);
+        if (string.IsNullOrEmpty(previa.ReferenciaLocal) || previa.ReferenciaLocal != atual.Valor.ReferenciaLocal)
+            return Resultado.Falha<Nada>("A branch ou o HEAD mudou desde a abertura. Atualize o diff.");
         if (!Igual(previa.Esquerda, atual.Valor.Esquerda) || !Igual(previa.Direita, atual.Valor.Direita))
             return Resultado.Falha<Nada>("O conteúdo mudou desde a abertura. Atualize o diff.");
         var patch = FiltrarPatch(diff.Valor.Saida, previa, inverter, inverter ? direita : esquerda, inverter ? esquerda : direita);
