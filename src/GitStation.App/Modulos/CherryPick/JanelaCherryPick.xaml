@@ -13,26 +13,66 @@
           <DataTrigger Binding="{Binding SomenteConsulta}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
         </Style.Triggers>
       </Style>
+      <!-- Segmento do seletor de escopo: transparente quando fora, cor de seleção quando dentro. -->
+      <Style x:Key="Segmento" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Padding" Value="10,4"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ToggleButton">
+              <Border x:Name="F" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeHover}"/></Trigger>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeSel}"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
     </Grid.Resources>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <WrapPanel Grid.Row="0" Margin="0,0,0,8">
-      <c:CampoDeBusca x:Name="CampoBusca" Width="260" Margin="0,0,8,4" PlaceholderText="Mensagem, hash ou autor (Ctrl+F)"
-                      Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"/>
-      <ui:TextBox Width="150" Margin="0,0,8,4" PlaceholderText="Autor" Text="{Binding Autor, UpdateSourceTrigger=PropertyChanged}"/>
-      <DatePicker Width="130" Margin="0,0,8,4" SelectedDate="{Binding De, Mode=TwoWay}" ToolTip="Data inicial"/>
-      <DatePicker Width="130" Margin="0,0,8,4" SelectedDate="{Binding Ate, Mode=TwoWay}" ToolTip="Data final"/>
-      <Button Content="Branch atual" Margin="0,0,8,4" Click="AoEscopoAtual"/>
-      <Button Content="Todas as referências" Margin="0,0,8,4" Click="AoEscopoTodas"/>
-      <c:CampoComSugestoes x:Name="FiltroDeBranch" Width="220" Margin="0,0,6,4" Placeholder="Buscar branch ou tag"
-               ItemsSource="{Binding Revisoes}" Text="{Binding Escopo, UpdateSourceTrigger=Explicit}" AutomationProperties.Name="Branch ou tag do histórico"/>
-      <Button Content="Filtrar por branch" Margin="0,0,8,4" Click="AoFiltrarBranch" ToolTip="Mostra todos os commits alcançáveis pela branch ou tag indicada"/>
-      <CheckBox Content="Mostrar merges" Margin="0,0,12,4" IsChecked="{Binding MostrarMerges}"/>
-      <Button Content="Limpar filtros" Margin="0,0,8,4" Click="AoLimparFiltros"/>
-      <Button x:Name="BotaoLayout" Content="Lado a lado / abas (Ctrl+L)" Margin="0,0,8,4" Click="AoAlternarLayout"/>
-    </WrapPanel>
+    <!-- Filtros: os de todo dia numa linha; autor, datas e merges em "Mais filtros", que começa fechado. -->
+    <StackPanel Grid.Row="0" Margin="0,0,0,8">
+      <DockPanel LastChildFill="False">
+        <c:CampoDeBusca x:Name="CampoBusca" Width="260" Margin="0,0,8,0" PlaceholderText="Mensagem, hash ou autor (Ctrl+F)"
+                        Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"/>
+        <!-- Seletor de dois estados para o escopo: deixa à vista qual está valendo. -->
+        <Border CornerRadius="{StaticResource Raio.Controle}" BorderThickness="1" BorderBrush="{DynamicResource Tema.Borda}" Padding="2" Margin="0,0,8,0">
+          <StackPanel Orientation="Horizontal">
+            <ToggleButton x:Name="EscopoAtual" Content="Branch atual" Style="{StaticResource Segmento}" Click="AoEscopoAtual"
+                          ToolTip="Só o que a branch atual alcança (HEAD)"/>
+            <ToggleButton x:Name="EscopoTodas" Content="Todas as referências" Style="{StaticResource Segmento}" Click="AoEscopoTodas"
+                          ToolTip="Commits de todas as branches e tags"/>
+          </StackPanel>
+        </Border>
+        <c:CampoComSugestoes x:Name="FiltroDeBranch" Width="220" Margin="0,0,6,0" Placeholder="Buscar branch ou tag"
+                 ItemsSource="{Binding Revisoes}" Text="{Binding Escopo, UpdateSourceTrigger=Explicit}" AutomationProperties.Name="Branch ou tag do histórico"/>
+        <Button Content="Filtrar por branch" Margin="0,0,8,0" Click="AoFiltrarBranch" ToolTip="Mostra todos os commits alcançáveis pela branch ou tag indicada"/>
+        <ToggleButton x:Name="MaisFiltros" Margin="0,0,8,0" ToolTip="Autor, período e merges" AutomationProperties.Name="Mais filtros">
+          <StackPanel Orientation="Horizontal">
+            <ui:SymbolIcon Symbol="Filter24" FontSize="16"/>
+            <TextBlock Text="Mais filtros" Margin="6,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </ToggleButton>
+        <Button x:Name="BotaoLayout" DockPanel.Dock="Right" Content="Lado a lado / abas (Ctrl+L)" Click="AoAlternarLayout"/>
+      </DockPanel>
+      <WrapPanel Margin="0,8,0,0" Visibility="{Binding IsChecked, ElementName=MaisFiltros, Converter={x:Static c:Conversores.VisivelSe}}">
+        <ui:TextBox Width="180" Margin="0,0,12,0" PlaceholderText="Autor" Text="{Binding Autor, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="De" VerticalAlignment="Center" Margin="0,0,6,0" Style="{StaticResource Texto.Legenda}"/>
+        <DatePicker Width="130" Margin="0,0,12,0" SelectedDate="{Binding De, Mode=TwoWay}" ToolTip="Data inicial" AutomationProperties.Name="Data inicial"/>
+        <TextBlock Text="Até" VerticalAlignment="Center" Margin="0,0,6,0" Style="{StaticResource Texto.Legenda}"/>
+        <DatePicker Width="130" Margin="0,0,12,0" SelectedDate="{Binding Ate, Mode=TwoWay}" ToolTip="Data final" AutomationProperties.Name="Data final"/>
+        <CheckBox Content="Mostrar merges" Margin="0,0,12,0" VerticalAlignment="Center" IsChecked="{Binding MostrarMerges}"/>
+        <Button Content="Limpar filtros" Click="AoLimparFiltros"/>
+      </WrapPanel>
+    </StackPanel>
 
     <ListBox x:Name="Abas" Grid.Row="1" Margin="0,0,0,6" ItemsSource="{Binding Paineis}" SelectedItem="{Binding PainelAtual, Mode=TwoWay}"
              Visibility="Collapsed" Style="{StaticResource Lista.Virtualizada}" ScrollViewer.HorizontalScrollBarVisibility="Auto"
@@ -67,18 +107,19 @@
               <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
                              SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="False"
                              TituloVazio="Nenhum commit" DescricaoVazia="Ajuste os filtros ou espere a leitura do histórico."
-                             Loaded="AoCarregarGradeDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
+                             Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
+                <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
                 <c:GradePadrao.Columns>
-                  <DataGridCheckBoxColumn Binding="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Width="34" CanUserSort="False"/>
-                  <DataGridTemplateColumn Header="Grafo" Width="88" IsReadOnly="True">
+                  <DataGridCheckBoxColumn Binding="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Width="34" MinWidth="34" CanUserSort="False"/>
+                  <DataGridTemplateColumn Header="Grafo" Width="80" MinWidth="64" IsReadOnly="True">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate><h:DesenhoDoGrafo Linha="{Binding Grafo}" Height="28"/></DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="Commit" Binding="{Binding Curto}" Width="102" IsReadOnly="True" SortMemberPath="Indice"/>
-                  <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="146" IsReadOnly="True" SortMemberPath="Data"/>
-                  <DataGridTextColumn Header="Autor" Binding="{Binding Autor}" Width="138" IsReadOnly="True"/>
-                  <DataGridTextColumn Header="Branches que contêm" Binding="{Binding ResumoDasBranches}" Width="202" IsReadOnly="True">
+                  <DataGridTextColumn Header="Commit" Binding="{Binding Curto}" Width="96" MinWidth="88" IsReadOnly="True" SortMemberPath="Indice"/>
+                  <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="140" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
+                  <DataGridTextColumn Header="Autor" Binding="{Binding Autor}" Width="130" MinWidth="100" IsReadOnly="True"/>
+                  <DataGridTextColumn Header="Branches que contêm" Binding="{Binding ResumoDasBranches}" Width="202" MinWidth="120" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                       <Style TargetType="TextBlock">
                         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -86,7 +127,7 @@
                       </Style>
                     </DataGridTextColumn.ElementStyle>
                   </DataGridTextColumn>
-                  <DataGridTextColumn Header="Referências na ponta" Binding="{Binding Refs}" Width="156" IsReadOnly="True">
+                  <DataGridTextColumn Header="Referências na ponta" Binding="{Binding Refs}" Width="156" MinWidth="110" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                       <Style TargetType="TextBlock">
                         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -95,7 +136,7 @@
                       </Style>
                     </DataGridTextColumn.ElementStyle>
                   </DataGridTextColumn>
-                  <DataGridTextColumn Header="Mensagem" Binding="{Binding Assunto}" Width="*" IsReadOnly="True"/>
+                  <DataGridTextColumn Header="Mensagem" Binding="{Binding Assunto}" Width="*" MinWidth="160" IsReadOnly="True"/>
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
               <WrapPanel Grid.Row="2" Margin="0,6">
@@ -154,12 +195,12 @@
                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                              TituloVazio="Nenhum arquivo" DescricaoVazia="Selecione um commit para ver os arquivos alterados.">
                 <c:GradePadrao.Columns>
-                  <DataGridTextColumn Header="Arquivo" Binding="{Binding Caminho}" Width="*"/>
-                  <DataGridTextColumn Header="Extensão" Binding="{Binding Extensao}" Width="84"/>
-                  <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="96"/>
-                  <DataGridTextColumn Header="Adições" Binding="{Binding Adicoes}" Width="85"/>
-                  <DataGridTextColumn Header="Remoções" Binding="{Binding Remocoes}" Width="94"/>
-                  <DataGridTemplateColumn Header="Diff" Width="76">
+                  <DataGridTextColumn Header="Arquivo" Binding="{Binding Caminho}" Width="*" MinWidth="140"/>
+                  <DataGridTextColumn Header="Extensão" Binding="{Binding Extensao}" Width="84" MinWidth="76"/>
+                  <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="104" MinWidth="96"/>
+                  <DataGridTextColumn Header="Adições" Binding="{Binding Adicoes}" Width="80" MinWidth="72"/>
+                  <DataGridTextColumn Header="Remoções" Binding="{Binding Remocoes}" Width="94" MinWidth="88"/>
+                  <DataGridTemplateColumn Header="Diff" Width="88" MinWidth="88">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>
                         <Button Content="Ver diff" Click="AoDiffDoArquivo" Padding="8,3" Margin="2"

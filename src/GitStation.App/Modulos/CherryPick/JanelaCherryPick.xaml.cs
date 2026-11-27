@@ -35,7 +35,9 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
             if (e.PropertyName == nameof(JanelaCherryPickViewModel.AbasVisiveis)) Abas.Visibility = _modelo.AbasVisiveis ? Visibility.Visible : Visibility.Collapsed;
             if (e.PropertyName is nameof(JanelaCherryPickViewModel.LadoALado) or nameof(JanelaCherryPickViewModel.Paineis))
                 AjustarLarguraDosPaineis();
+            if (e.PropertyName is nameof(JanelaCherryPickViewModel.Escopo) or "") MarcarEscopo();
         };
+        MarcarEscopo();
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => CampoBusca.Focus()), Key.F, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(AoAlternarLayoutComando), Key.L, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => _ = AoCherryPickComando()), Key.Enter, ModifierKeys.Control));
@@ -87,6 +89,18 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         if (_soConsulta && sender is DataGrid grade) grade.Columns[0].Visibility = Visibility.Collapsed;
     }
 
+    // Índices das colunas opcionais na grade de commits (JanelaCherryPick.xaml).
+    const int ColunaDeBranches = 5;
+    const int ColunaDeReferencias = 6;
+
+    void AoRedimensionarGradeDeCommits(object sender, SizeChangedEventArgs e)
+    {
+        if (sender is not DataGrid grade || !e.WidthChanged) return;
+        var (branches, referencias) = ColunasDoHistorico.Visiveis(e.NewSize.Width);
+        grade.Columns[ColunaDeBranches].Visibility = branches ? Visibility.Visible : Visibility.Collapsed;
+        grade.Columns[ColunaDeReferencias].Visibility = referencias ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     void AoEscopoAtual(object sender, RoutedEventArgs e) => DefinirEscopo("HEAD");
 
     void AoEscopoTodas(object sender, RoutedEventArgs e) => DefinirEscopo("");
@@ -95,6 +109,14 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     {
         _modelo.Escopo = valor;
         FiltroDeBranch.GetBindingExpression(CampoComSugestoes.TextProperty)?.UpdateTarget();
+        MarcarEscopo();
+    }
+
+    // Branch atual = "HEAD", Todas = vazio; uma branch digitada desmarca os dois.
+    void MarcarEscopo()
+    {
+        EscopoAtual.IsChecked = _modelo.Escopo == "HEAD";
+        EscopoTodas.IsChecked = string.IsNullOrEmpty(_modelo.Escopo);
     }
 
     void AoFiltrarBranch(object sender, RoutedEventArgs e) =>
