@@ -35,8 +35,10 @@ public partial class PainelDiff : UserControl
     void AoAbrirDobraUnificada(object sender, MouseButtonEventArgs e)
     {
         var i = EditorUnificado.TextArea.Caret.Line - 1;
-        if (i < _unificadas.Count && _unificadas[i].Origem.Tipo == TipoLinha.Dobra) AbrirDobra(_unificadas[i].Origem);
+        if (i < _unificadas.Count && _unificadas[i].Origem.Tipo == TipoLinha.Dobra) ExpandirDobra(_unificadas[i].Origem);
     }
+    readonly Dictionary<int, (int Inicio, int Fim)> _expansoes = [];
+    int _contexto = 3;
     readonly HashSet<int> _abertos = [];
     ServicoDiff? _servico;
     internal bool PermiteEditar { get; set; }
@@ -67,8 +69,8 @@ public partial class PainelDiff : UserControl
         Rolagem.Moveu += AoMover;
         Rolagem.LigarRoda(Faixas);
         Rolagem.LigarRoda(ReguaArquivo);
-        Esquerdo.DobraClicada += AbrirDobra;
-        Direito.DobraClicada += AbrirDobra;
+        Esquerdo.DobraClicada += ExpandirDobra;
+        Direito.DobraClicada += ExpandirDobra;
         ReguaArquivo.Rolou += AoRegua;
         Aviso.ToolTip = NotasDiff.ExplicacaoDoAviso;
         _cores.Mudou += () => Desenhar(manterPosicao: true);
@@ -226,6 +228,7 @@ public partial class PainelDiff : UserControl
         _arquivo = arquivo;
         _modelo = modelo;
         _abertos.Clear();
+        _expansoes.Clear();
         var (esq, dir) = (modelo.Esquerda, modelo.Direita);
         DetalheEsq.Text = arquivo.Caminho + (modelo.Novo ? "   •   não existia na base" : esq is null ? "" : $"   •   {esq.NomeCodificacao} {esq.FimDominante}");
         DetalheDir.Text = modelo.Excluido ? "   •   excluído na comparação" : dir is null ? "" : $"{dir.NomeCodificacao} {dir.FimDominante}" + (modelo.Novo ? "   •   arquivo novo" : "");
@@ -331,7 +334,7 @@ public partial class PainelDiff : UserControl
         if (_modelo is not { Motivo: SemTexto.Nao } modelo) return;
         var linhaArquivo = manterPosicao && _vista is { } antiga ? antiga.LinhaDoArquivo((int)(Rolagem.Y(1) / Direito.AlturaLinha)) : 0;
         var x = manterPosicao ? Rolagem.X : 0;
-        var vista = new MontadorVista(modelo, ChaveIgnorar.IsChecked == true, ChaveRecolher.IsChecked == true, _abertos, ignorarFim: ChaveFim.IsChecked == true).Montar();
+        var vista = new MontadorVista(modelo, ChaveIgnorar.IsChecked == true, ChaveRecolher.IsChecked == true, _abertos, _contexto, ChaveFim.IsChecked == true, _expansoes).Montar();
         _vista = vista;
         AtualizarColunas(vista);
         var aviso = NotasDiff.Aviso(modelo);
@@ -399,6 +402,24 @@ public partial class PainelDiff : UserControl
     {
         if (Rolagem.Mapa is not { } mapa) return;
         Rolagem.IrPara(Rolagem.X, (fracao * mapa.Altura) - (Rolagem.Viewport / 2), arrastando);
+    }
+
+    void AoContexto(object sender, SelectionChangedEventArgs e)
+    {
+        if (Contexto.SelectedItem is not ComboBoxItem item || !int.TryParse(item.Content?.ToString(), out _contexto)) return;
+        _abertos.Clear();
+        _expansoes.Clear();
+        Desenhar(true);
+    }
+
+    void ExpandirDobra(LinhaVista dobra)
+    {
+        var atual = _expansoes.GetValueOrDefault(dobra.Dobra);
+        if (Keyboard.Modifiers == ModifierKeys.Shift) atual.Inicio += 20;
+        else if (Keyboard.Modifiers == ModifierKeys.Control) atual.Fim += 20;
+        else { AbrirDobra(dobra); return; }
+        _expansoes[dobra.Dobra] = atual;
+        Desenhar(true);
     }
 
     void AbrirDobra(LinhaVista dobra)

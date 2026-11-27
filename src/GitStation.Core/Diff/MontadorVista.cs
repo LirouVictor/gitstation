@@ -1,7 +1,8 @@
 namespace GitStation.Core.Diff;
 
 /// <summary>Transforma o modelo no que os painéis mostram: recolhe trechos iguais, ignora o invisível, numera e ancora.</summary>
-public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool recolher, IReadOnlySet<int> abertos, int contexto = 3, bool? ignorarFim = null)
+public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool recolher, IReadOnlySet<int> abertos, int contexto = 3, bool? ignorarFim = null,
+    IReadOnlyDictionary<int, (int Inicio, int Fim)>? expansoes = null)
 {
     readonly List<LinhaVista> _esq = [];
     readonly List<LinhaVista> _dir = [];
@@ -29,7 +30,7 @@ public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool
         return new(_esq, _dir, _blocos, _ancoras, _adicionadas, _removidas);
     }
 
-    public static string TextoDaDobra(int linhas) => $"        ⋯   {linhas:N0} linhas iguais   —   clique para mostrar";
+    public static string TextoDaDobra(int linhas) => $"        ⋯   {linhas:N0} linhas iguais   —   clique para mostrar · Shift: primeiras 20 · Ctrl: últimas 20";
 
     bool ContaComoIgual(Segmento s) => s.Igual || (s.SoInvisivel && s.Pares.All(p =>
         (p.Tipo == Trivial.FimDeLinha || ignorarInvisivel) &&
@@ -46,14 +47,20 @@ public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool
         var inicio = primeiro == 0 ? 0 : contexto;
         var fim = ultimo == segmentos.Count - 1 ? 0 : contexto;
         var (eIni, dIni) = (segmentos[primeiro].EIni, segmentos[primeiro].DIni);
-        var tudo = !recolher || abertos.Contains(dIni + inicio) || total <= inicio + fim + 2;
+        var chave = dIni + inicio;
+        if (expansoes is not null && expansoes.TryGetValue(chave, out var expansao))
+        {
+            inicio += expansao.Inicio;
+            fim += expansao.Fim;
+        }
+        var tudo = !recolher || abertos.Contains(chave) || total <= inicio + fim + 2;
 
         var invisiveis = segmentos.Skip(primeiro).Take(ultimo - primeiro + 1).SelectMany(s => s.Pares).ToDictionary(p => p.Esq);
         for (var k = 0; k < total; k++)
         {
             if (!tudo && k == inicio)
             {
-                Dobra(eIni + k, dIni + k, total - inicio - fim);
+                Dobra(eIni + k, dIni + k, total - inicio - fim, chave);
                 k = total - fim - 1;
                 continue;
             }
@@ -76,11 +83,11 @@ public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool
         _dir.Add(new(Limpar(modelo.Dir[d]), d + 1, TipoLinha.Igual) { Trivial = par.Tipo, Nota = nota, SoDica = true });
     }
 
-    void Dobra(int e, int d, int quantas)
+    void Dobra(int e, int d, int quantas, int chave)
     {
         var texto = TextoDaDobra(quantas);
-        _esq.Add(new(texto, 0, TipoLinha.Dobra) { Dobra = d, Escondidas = quantas, PrimeiraEscondida = e });
-        _dir.Add(new(texto, 0, TipoLinha.Dobra) { Dobra = d, Escondidas = quantas, PrimeiraEscondida = d });
+        _esq.Add(new(texto, 0, TipoLinha.Dobra) { Dobra = chave, Escondidas = quantas, PrimeiraEscondida = e });
+        _dir.Add(new(texto, 0, TipoLinha.Dobra) { Dobra = chave, Escondidas = quantas, PrimeiraEscondida = d });
     }
 
     void Mudanca(Segmento s)

@@ -31,6 +31,8 @@ Quando um merge, rebase, cherry-pick ou revert fica pela metade (normalmente por
 
 **Branches locais…**, no menu do projeto ou no menu **Branch**, lista todas as branches locais com upstream, situação (à frente/atrás) e último commit. Clique com o botão direito numa branch para fazer checkout, mesclar na atual, renomear, excluir, ver o histórico ou copiar o nome; duplo clique faz checkout. **Excluir branches ou tags** tem um campo em que as sugestões de branch, `origin/branch` e tag aparecem enquanto você digita; Enter ou clique adiciona o nome como um chip, e dá para juntar vários.
 
+Em uma dobra, **Shift+clique** mostra as primeiras 20 linhas ocultas e **Ctrl+clique** mostra as últimas 20. **Contexto** ajusta a quantidade de linhas visíveis ao redor das mudanças.
+
 Selecione **Uma coluna** para ver cada remoção seguida das adições correspondentes. Um duplo clique abre uma dobra nessa visão.
 
 No diff, **Ctrl+F** busca no lado em foco, inclusive em trechos recolhidos. **Enter** busca a próxima ocorrência e **Ctrl+G** vai à linha original.

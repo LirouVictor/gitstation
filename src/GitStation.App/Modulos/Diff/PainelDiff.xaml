@@ -56,6 +56,10 @@
                     <TextBox x:Name="CampoBusca" Width="130" AutomationProperties.LabeledBy="{Binding ElementName=RotuloBusca}" KeyDown="AoTeclarBusca"/>
                     <Button Content="Ir" Click="AoBuscar"/>
                 </StackPanel>
+                <TextBlock Text="Contexto" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox x:Name="Contexto" AutomationProperties.Name="Linhas de contexto" SelectedIndex="1" SelectionChanged="AoContexto" Margin="0,0,8,0">
+                    <ComboBoxItem Content="0"/><ComboBoxItem Content="3"/><ComboBoxItem Content="10"/><ComboBoxItem Content="20"/>
+                </ComboBox>
                 <CheckBox x:Name="Unificado" Content="Uma coluna" Checked="AoTrocarColunas" Unchecked="AoTrocarColunas" Margin="0,0,8,0"/>
                 <TextBlock Text="Sintaxe" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <ComboBox x:Name="Linguagem" MinWidth="140" Margin="0,0,10,0" SelectionChanged="AoMudarSintaxe" AutomationProperties.Name="Linguagem da sintaxe"/>

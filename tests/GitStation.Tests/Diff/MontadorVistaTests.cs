@@ -23,6 +23,18 @@ public class MontadorVistaTests
     }
 
     [Fact]
+    public void Dobra_parcial_conserva_a_chave_ao_expandir_ambos_os_lados()
+    {
+        var modelo = Modelo(Linhas(100), Linhas(100));
+        var vista = new MontadorVista(modelo, true, true, new HashSet<int>(), expansoes:
+            new Dictionary<int, (int, int)> { [0] = (20, 20) }).Montar();
+        var dobra = vista.Dir.Single(l => l.Tipo == TipoLinha.Dobra);
+        dobra.Dobra.Should().Be(0);
+        dobra.PrimeiraEscondida.Should().Be(20);
+        dobra.Escondidas.Should().Be(60);
+    }
+
+    [Fact]
     public void Numeros_sao_as_linhas_reais_de_cada_lado()
     {
         var antes = Linhas(30);
