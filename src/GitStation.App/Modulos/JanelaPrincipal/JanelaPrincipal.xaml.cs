@@ -133,7 +133,7 @@ public partial class JanelaPrincipal : JanelaBase
     void AvisarFilaPendente()
     {
         if (!_fila.TemFilaPendente) return;
-        Notificar("Fila de cherry-pick", $"Há uma fila pendente ({_fila.Fila.Pendentes} commit(s)). Abra \"Fila de cherry-pick\" no menu Mais para retomar.", false, aviso: true);
+        Notificar("Fila de cherry-pick", $"Há uma fila pendente ({Core.Plural.De(_fila.Fila.Pendentes, "commit")}). Abra \"Fila de cherry-pick\" no menu Mais para retomar.", false, aviso: true);
     }
 
     void Notificar(string titulo, string texto, bool grave, bool aviso = false)
@@ -157,13 +157,9 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoDispensarAtualizacao(object sender, RoutedEventArgs e) => AvisoDeAtualizacao.Visibility = Visibility.Collapsed;
 
-
-
     void AoClicarLogo(object sender, MouseButtonEventArgs e) => AlternarBarra();
 
-
     void AoClicarFetch(object sender, MouseButtonEventArgs e) => _modelo.FetchAutomatico = !_modelo.FetchAutomatico;
-
 
     void AoPedido(string id)
     {
@@ -244,25 +240,33 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AtualizarRegraDeCheckout()
     {
-        var estado = _configuracoes.Atual.RegraDeCheckout.Ligada ? "Ligada" : "Desligada";
-        EstadoDaRegra.Text = estado;
+        var ligada = _configuracoes.Atual.RegraDeCheckout.Ligada;
+        var estado = ligada ? "Ligada" : "Desligada";
+        InterruptorDaRegra.IsChecked = ligada;
+        AtalhoRegraCompacto.Tag = ligada; // no trilho, o fundo de seleção marca "ligada", como o Fetch automático
         AtalhoRegraCompacto.ToolTip = $"Regra de checkout · {estado}";
         System.Windows.Automation.AutomationProperties.SetName(AtalhoRegraCompacto, $"Regra de checkout, {estado}");
-        System.Windows.Automation.AutomationProperties.SetName(AtalhoRegra, $"Regra de checkout, {estado}");
     }
 
-    void AoAlternarRegraDeCheckout(object sender, MouseButtonEventArgs e)
+    void AoAlternarRegraDeCheckout(object sender, MouseButtonEventArgs e) => AlternarRegraDeCheckout();
+
+    // O interruptor já mudou de lado ao clicar; quem decide é a configuração salva (pode recusar e abrir Configurações).
+    void AoClicarInterruptorDaRegra(object sender, RoutedEventArgs e) => AlternarRegraDeCheckout();
+
+    void AlternarRegraDeCheckout()
     {
         var atual = _configuracoes.Atual;
         var regra = atual.RegraDeCheckout with { Ligada = !atual.RegraDeCheckout.Ligada };
         if (regra.Validar() is not null)
         {
+            AtualizarRegraDeCheckout();
             _janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id, Configuracoes.JanelaDeConfiguracoes.SecaoRegrasDeCheckout);
             return;
         }
 
         var resultado = _configuracoes.Salvar(atual with { RegraDeCheckout = regra });
         if (!resultado.EhOk) Notificar("Regra de checkout", resultado.Erro.ToString(), true);
+        AtualizarRegraDeCheckout();
     }
 
     void AoClicarConfiguracoes(object sender, MouseButtonEventArgs e) =>

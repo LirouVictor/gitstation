@@ -234,13 +234,16 @@
             </StackPanel>
           </Border>
 
-          <Border x:Name="AtalhoRegra" Style="{StaticResource CartaoLateral}" Cursor="Hand"
-                  MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
-            <DockPanel>
-              <ui:SymbolIcon DockPanel.Dock="Left" Symbol="BranchCompare24" FontSize="18" Foreground="{DynamicResource Tema.TextoFraco}"/>
-              <TextBlock x:Name="EstadoDaRegra" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
-              <TextBlock Text="Regra de checkout" Margin="8,0" Style="{StaticResource Esmaece}" VerticalAlignment="Center"/>
-            </DockPanel>
+          <!-- Mesmo molde do Fetch automático: ícone, nome e interruptor (antes era um texto "Ligada/Desligada" clicável). -->
+          <Border x:Name="AtalhoRegra" Style="{StaticResource CartaoLateral}">
+            <Grid Margin="2,2">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:SymbolIcon Symbol="BranchCompare24" FontSize="18" Foreground="{DynamicResource Tema.TextoFraco}" HorizontalAlignment="Left"/>
+              <TextBlock Grid.Column="1" Text="Regra de checkout" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" Style="{StaticResource Esmaece}"
+                         ToolTip="Alinha as dependências por tag ao fazer checkout"/>
+              <ui:ToggleSwitch x:Name="InterruptorDaRegra" Grid.Column="2" Style="{StaticResource Esmaece.Interruptor}" Click="AoClicarInterruptorDaRegra"
+                               AutomationProperties.Name="Regra de checkout"/>
+            </Grid>
           </Border>
           <Border x:Name="CartaoConfiguracoes" Style="{StaticResource CartaoLateral}" Cursor="Hand" MouseLeftButtonUp="AoClicarConfiguracoes" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Configurações">
             <StackPanel Orientation="Horizontal" Margin="2,0">
@@ -357,7 +360,7 @@
                       <ui:SymbolIcon Symbol="CheckmarkCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Verde}" Visibility="{Binding Limpo, Converter={x:Static c:Conversores.VisivelSe}}"/>
                       <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding TemAlteracoes, Converter={x:Static c:Conversores.VisivelSe}}"/>
                     </Grid>
-<ic:IconeOuPadrao Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="6,0,0,0"/>
+                    <ic:IconeOuPadrao Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="6,0,0,0"/>
                     <TextBlock Text="{Binding Nome}" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}"/>
                   </StackPanel>
                 </DataTemplate>
