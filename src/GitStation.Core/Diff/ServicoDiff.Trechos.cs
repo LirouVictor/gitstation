@@ -27,7 +27,7 @@ public sealed partial class ServicoDiff
         if (!atual.EhOk) return Resultado.Falha<Nada>(atual.Erro);
         if (!Igual(previa.Esquerda, atual.Valor.Esquerda) || !Igual(previa.Direita, atual.Valor.Direita))
             return Resultado.Falha<Nada>("O conteúdo mudou desde a abertura. Atualize o diff.");
-        var patch = FiltrarPatch(diff.Valor.Saida, inverter ? direita : esquerda, inverter ? esquerda : direita);
+        var patch = FiltrarPatch(diff.Valor.Saida, previa, inverter, inverter ? direita : esquerda, inverter ? esquerda : direita);
         if (patch is null) return Resultado.Falha<Nada>("O trecho selecionado não contém alterações aplicáveis.");
         var aplicar = Git.Em(repo).Comando("apply").Opcao("--whitespace=nowarn");
         if (acao != AcaoTrecho.Descartar) aplicar = aplicar.Opcao("--cached");
@@ -39,33 +39,42 @@ public sealed partial class ServicoDiff
         a.Codificacao.CodePage == b.Codificacao.CodePage && a.TemBom == b.TemBom && a.Fins.SequenceEqual(b.Fins) && a.Linhas.SequenceEqual(b.Linhas);
 
     // Latin1 conserva cada byte do patch, inclusive nomes citados pelo Git e arquivos Windows-1252.
-    static byte[]? FiltrarPatch(byte[] bytes, IReadOnlySet<int> remover, IReadOnlySet<int> adicionar)
+    static byte[]? FiltrarPatch(byte[] bytes, ModeloDiff previa, bool inverter, IReadOnlySet<int> remover, IReadOnlySet<int> adicionar)
     {
         var linhas = Encoding.Latin1.GetString(bytes).Split('\n');
         var h = Array.FindIndex(linhas, l => l.StartsWith("@@ ", StringComparison.Ordinal));
         if (h < 2 || !linhas[h - 2].StartsWith("--- ", StringComparison.Ordinal) || !linhas[h - 1].StartsWith("+++ ", StringComparison.Ordinal)) return null;
-        var corpo = new StringBuilder();
-        int origem = 0, destino = 0, saldo = 0;
-        bool mudou = false, incluiu = false;
-        foreach (var linha in linhas.Skip(h + 1))
+        List<string> origem = [], destino = [];
+        for (var i = h + 1; i < linhas.Length; i++)
         {
+            var linha = linhas[i];
             if (linha.Length == 0) continue;
-            var sinal = linha[0];
-            if (sinal == '\\')
-            {
-                if (incluiu) corpo.Append(linha).Append('\n');
-                continue;
-            }
-            if (sinal is not (' ' or '-' or '+')) return null;
-            if (sinal != '+') origem++;
-            if (sinal != '-') destino++;
-            incluiu = sinal != '+' || adicionar.Contains(destino);
-            if (!incluiu) continue;
-            if (sinal == '-' && !remover.Contains(origem)) sinal = ' ';
-            if (sinal != ' ') { mudou = true; saldo += sinal == '+' ? 1 : -1; }
-            corpo.Append(sinal).Append(linha.AsSpan(1)).Append('\n');
+            if (linha[0] is not (' ' or '-' or '+')) return null;
+            var texto = linha[1..] + "\n";
+            if (i + 1 < linhas.Length && linhas[i + 1].StartsWith('\\')) texto += linhas[++i] + "\n";
+            if (linha[0] != '+') origem.Add(texto);
+            if (linha[0] != '-') destino.Add(texto);
         }
-        var depois = origem + saldo;
-        return mudou ? Encoding.Latin1.GetBytes($"{linhas[h - 2]}\n{linhas[h - 1]}\n@@ -{(origem == 0 ? 0 : 1)},{origem} +{(depois == 0 ? 0 : 1)},{depois} @@\n{corpo}") : null;
+        if (origem.Count != (inverter ? previa.Dir.Count : previa.Esq.Count) ||
+            destino.Count != (inverter ? previa.Esq.Count : previa.Dir.Count)) return null;
+
+        var corpo = new StringBuilder();
+        var saldo = 0;
+        bool mudou = false;
+        foreach (var s in previa.Segmentos)
+        {
+            var (o, n, d, m) = inverter ? (s.DIni, s.DLen, s.EIni, s.ELen) : (s.EIni, s.ELen, s.DIni, s.DLen);
+            for (var k = 0; k < Math.Max(n, m); k++)
+            {
+                bool tirar = k < n && remover.Contains(o + k + 1);
+                bool incluir = k < m && adicionar.Contains(d + k + 1);
+                if (k < n) corpo.Append(tirar ? '-' : ' ').Append(origem[o + k]);
+                if (incluir) corpo.Append('+').Append(destino[d + k]);
+                saldo += (incluir ? 1 : 0) - (tirar ? 1 : 0);
+                mudou |= tirar || incluir;
+            }
+        }
+        var depois = origem.Count + saldo;
+        return mudou ? Encoding.Latin1.GetBytes($"{linhas[h - 2]}\n{linhas[h - 1]}\n@@ -{(origem.Count == 0 ? 0 : 1)},{origem.Count} +{(depois == 0 ? 0 : 1)},{depois} @@\n{corpo}") : null;
     }
 }

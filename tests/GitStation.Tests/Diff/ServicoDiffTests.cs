@@ -66,6 +66,30 @@ public sealed class ServicoDiffTests : IDisposable
         resposta.Valor.Should().Contain("origem da linha");
     }
 
+    [Theory]
+    [InlineData(AcaoTrecho.Adicionar)]
+    [InlineData(AcaoTrecho.Retirar)]
+    [InlineData(AcaoTrecho.Descartar)]
+    public async Task Selecionar_linha_do_meio_preserva_ordem_do_bloco(AcaoTrecho acao)
+    {
+        _repo.Commitar("a.txt", "a\nb\nc", "base");
+        Gravar("a.txt", "A\nB\nC");
+        var escopo = EscopoDoDiff.AreaDeTrabalho;
+        if (acao == AcaoTrecho.Retirar)
+        {
+            _repo.Rodar("add", "--", "a.txt");
+            escopo = EscopoDoDiff.Staging;
+        }
+        var arquivo = await Status("a.txt");
+        var modelo = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, escopo)).Valor;
+        var linhas = new HashSet<int> { 2 };
+        var resultado = await _servico.AplicarTrechoAsync(_repo.Caminho, arquivo, modelo, acao, linhas, linhas);
+        resultado.EhOk.Should().BeTrue(resultado.EhOk ? "" : resultado.Erro.ToString());
+        var lado = acao == AcaoTrecho.Descartar ? EscopoDoDiff.AreaDeTrabalho : EscopoDoDiff.Staging;
+        var atual = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, lado)).Valor.Direita!;
+        EdicaoDaPasta.Texto(atual).Should().Be(acao == AcaoTrecho.Adicionar ? "a\nB\nc" : "A\nb\nC");
+    }
+
     async Task<ArquivoAlterado> Status(string caminho) =>
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Single(a => a.Caminho == caminho);
 
