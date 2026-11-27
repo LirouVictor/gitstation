@@ -164,7 +164,9 @@ public partial class PainelDiff : UserControl
         if (_vista is not { Blocos.Count: > 0 } vista || Rolagem.Mapa is not { } mapa) return;
         var h = Direito.AlturaLinha;
         var linhas = vista.Blocos.Select(b => b.DRow).ToList();
-        var topo = (int)(Rolagem.Y(1) / h);
+        // Pelo ALVO da rolagem, não pela posição do quadro: com a animação ainda no caminho, o 2º e o 3º clique
+        // achavam a mudança atual fora da tela e voltavam para ela em vez de avançar.
+        var topo = (int)(mapa.Y(1, Rolagem.AlvoU) / h);
         _atual = Navegacao.Proxima(linhas, _atual, topo, (int)(Rolagem.Viewport / h), passo);
         var b = vista.Blocos[_atual];
         var (painel, linha) = b.DRows > 0 || b.ERows == 0 ? (1, b.DRow) : (0, b.ERow);

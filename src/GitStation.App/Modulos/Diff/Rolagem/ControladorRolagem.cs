@@ -254,6 +254,9 @@ public sealed class ControladorRolagem : IDisposable
         var i = IndiceDe((TextView)sender!);
         var vista = _paineis[i].Vista;
         if (Math.Abs(vista.VerticalOffset - _y[i]) < 1 && Math.Abs(vista.HorizontalOffset - Arredondar(X)) < 1) return;
+        // Durante a animação, ou quando o editor só limitou o pedido ao fim do texto dele, a posição continua sendo a nossa.
+        // Antes, com o foco num painel, isso parava a animação a cada quadro: a rolagem "travava" em arquivos grandes.
+        if (_animando || EhLimiteDoEditor(vista, _y[i])) return;
         if (!_paineis[i].Editor.IsKeyboardFocusWithin)
         {
             Aplicar();
@@ -263,6 +266,13 @@ public sealed class ControladorRolagem : IDisposable
         (X, U) = (vista.HorizontalOffset, Mapa.UDeY(i, vista.VerticalOffset));
         (_alvoX, _alvoU) = (X, U);
         Aplicar();
+    }
+
+    static bool EhLimiteDoEditor(TextView vista, double pedido)
+    {
+        var rolagem = (IScrollInfo)vista;
+        var maximo = Math.Max(0, rolagem.ExtentHeight - rolagem.ViewportHeight);
+        return pedido > maximo && Math.Abs(vista.VerticalOffset - maximo) < 1;
     }
 
     int IndiceDe(TextView vista)
