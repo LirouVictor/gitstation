@@ -80,41 +80,41 @@ public partial class JanelaPrincipal
     {
         var projeto = item.Projeto;
         var menu = new System.Windows.Controls.ContextMenu();
-        void AdicionarComando(string id, string nome, string icone) =>
-            menu.Items.Add(Entrada(nome, icone, () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id)));
+        void AdicionarComando(string id, string nome) =>
+            menu.Items.Add(Entrada(nome, _doProjeto.IconeDoComando(id), () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id)));
 
         menu.Items.Add(Entrada($"Ver diff das alterações ({_doProjeto.NomeDaFerramentaDeDiff})", "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
         menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _doProjeto.AbrirHistorico(projeto)));
-        menu.Items.Add(Entrada("Explorar repositório", "FolderOpen", () => _doProjeto.Explorar(projeto)));
-        menu.Items.Add(Entrada("Reflog", "History", () => _doProjeto.Explorar(projeto, reflog: true)));
-        var avancado = Entrada("Git avançado", "BranchFork", () => { }, _doProjeto.MotivoParaMarcar);
-        avancado.Items.Add(Entrada("Rebase interativo…", "ArrowSplit", () => _ = _doProjeto.Avancadas.RebaseAsync(projeto)));
+        menu.Items.Add(Entrada("Explorar repositório", "FolderSearch", () => _doProjeto.Explorar(projeto)));
+        menu.Items.Add(Entrada("Reflog", "Timeline", () => _doProjeto.Explorar(projeto, reflog: true)));
+        var avancado = Entrada("Git avançado", "WindowDevTools", () => { }, _doProjeto.MotivoParaMarcar);
+        avancado.Items.Add(Entrada("Rebase interativo…", "ArrowRepeatAll", () => _ = _doProjeto.Avancadas.RebaseAsync(projeto)));
         avancado.Items.Add(Entrada("Bisect…", "Search", () => _ = _doProjeto.Avancadas.BisectAsync(projeto)));
-        avancado.Items.Add(Entrada("Worktrees…", "FolderOpen", () => _ = _doProjeto.Avancadas.WorktreesAsync(projeto)));
+        avancado.Items.Add(Entrada("Worktrees…", "FolderLink", () => _ = _doProjeto.Avancadas.WorktreesAsync(projeto)));
         menu.Items.Add(avancado);
         if (OperacaoEmAndamento.Detectar(projeto.Caminho) == "rebase em andamento")
         {
-            var rebase = Entrada("Rebase em andamento", "ArrowRight", () => { }, _doProjeto.MotivoParaMarcar);
+            var rebase = Entrada("Rebase em andamento", "ArrowRepeatAll", () => { }, _doProjeto.MotivoParaMarcar);
             rebase.Items.Add(Entrada("Resolver conflitos", "DocumentSplitHint", () => _doProjeto.ResolverConflitos(projeto)));
-            rebase.Items.Add(Entrada("Continuar rebase", "ArrowRight", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Continuar)));
-            rebase.Items.Add(Entrada("Pular commit", "ArrowRight", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Pular)));
+            rebase.Items.Add(Entrada("Continuar rebase", "Play", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Continuar)));
+            rebase.Items.Add(Entrada("Pular commit", "Next", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Pular)));
             rebase.Items.Add(Entrada("Abortar rebase", "ArrowUndo", () => _ = _doProjeto.ControlarRebaseAsync(projeto, PassoDeRebase.Abortar)));
             menu.Items.Add(rebase);
         }
         menu.Items.Add(new Separator());
         foreach (var (id, nome) in AcoesDoProjeto.SoNeste)
-            AdicionarComando(id, nome, "ArrowRight");
+            AdicionarComando(id, nome);
 
         menu.Items.Add(new Separator());
-        AdicionarComando("git.revert", "Reverter commit...", "ArrowUndo");
-        menu.Items.Add(Entrada("Reset para um commit...", "ArrowUndo", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
-        AdicionarComando("ferramentas.git-doctor", "Descartar alterações locais...", "Wrench");
+        AdicionarComando("git.revert", "Reverter commit…");
+        menu.Items.Add(Entrada("Reset para um commit…", "ArrowReset", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
+        AdicionarComando("ferramentas.git-doctor", "Git Doctor: descartar alterações locais…");
 
         menu.Items.Add(new Separator());
         menu.Items.Add(Entrada("Marcar só este projeto", "CheckboxChecked", () => _doProjeto.MarcarSo(projeto), _doProjeto.MotivoParaMarcar));
         menu.Items.Add(Entrada("Abrir pasta", "FolderOpen", () => _ = _doProjeto.AbrirPastaAsync(projeto)));
         menu.Items.Add(Entrada("Abrir terminal", "WindowConsole", () => _ = _doProjeto.AbrirTerminalAsync(projeto)));
-        menu.Items.Add(Entrada("Definir o origin desta branch...", "Link", () => _ = _doProjeto.DefinirOriginAsync(projeto), _doProjeto.MotivoDoComando("ferramentas.definir-origin")));
+        menu.Items.Add(Entrada("Definir o origin desta branch…", "Link", () => _ = _doProjeto.DefinirOriginAsync(projeto), _doProjeto.MotivoDoComando("ferramentas.definir-origin")));
 
         var copiar = new Wpf.Ui.Controls.MenuItem { Header = "Copiar", Icon = new SymbolIcon(FabricaDeComandos.Icone("Copy")) };
         copiar.Items.Add(Entrada("Caminho", "Copy", () => _doProjeto.CopiarCaminho(projeto)));

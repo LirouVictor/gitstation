@@ -237,7 +237,7 @@
           <Border x:Name="AtalhoRegra" Style="{StaticResource CartaoLateral}" Cursor="Hand"
                   MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
             <DockPanel>
-              <ui:SymbolIcon DockPanel.Dock="Left" Symbol="BranchFork24" FontSize="18" Foreground="{DynamicResource Tema.TextoFraco}"/>
+              <ui:SymbolIcon DockPanel.Dock="Left" Symbol="BranchCompare24" FontSize="18" Foreground="{DynamicResource Tema.TextoFraco}"/>
               <TextBlock x:Name="EstadoDaRegra" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
               <TextBlock Text="Regra de checkout" Margin="8,0" Style="{StaticResource Esmaece}" VerticalAlignment="Center"/>
             </DockPanel>
@@ -274,7 +274,7 @@
           </Border>
           <Border x:Name="AtalhoRegraCompacto" Style="{StaticResource ItemDoTrilho}"
                   MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
-            <ui:SymbolIcon Symbol="BranchFork24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
+            <ui:SymbolIcon Symbol="BranchCompare24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
           </Border>
           <Border Style="{StaticResource ItemDoTrilho}" ToolTip="Configurações" MouseLeftButtonUp="AoClicarConfiguracoes" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Configurações">
             <ui:SymbolIcon Symbol="Settings24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
@@ -325,7 +325,6 @@
           <c:BarraDePilulas x:Name="BarraDePilulas" Espaco="6"/>
         </StackPanel>
       </Border>
-
 
       <Grid x:Name="AreaDeGrade" Grid.Row="4" Margin="16,0,16,0">
         <Grid.RowDefinitions>

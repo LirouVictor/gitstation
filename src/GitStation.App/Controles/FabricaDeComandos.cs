@@ -8,11 +8,16 @@ namespace GitStation.App.Controles;
 /// <summary>Monta pílulas e menus a partir do catálogo: a mesma lista que a paleta Ctrl+K lê.</summary>
 public static class FabricaDeComandos
 {
-    /// <summary>Nome do ícone no catálogo ("ArrowSync") para o símbolo do WPF UI, com ou sem o tamanho.</summary>
+    /// <summary>
+    /// Nome do ícone no catálogo ("ArrowSync") para o símbolo do WPF UI, com ou sem o tamanho. Tenta 24 e depois 20:
+    /// alguns símbolos (WindowConsole) só existem em 20 e caíam no ícone genérico.
+    /// </summary>
     public static SymbolRegular Icone(string? nome)
     {
         if (nome is null) return SymbolRegular.Apps24;
-        return Enum.TryParse<SymbolRegular>(nome + "24", out var icone) || Enum.TryParse(nome, out icone) ? icone : SymbolRegular.Apps24;
+        return Enum.TryParse<SymbolRegular>(nome + "24", out var icone) || Enum.TryParse(nome + "20", out icone) || Enum.TryParse(nome, out icone)
+            ? icone
+            : SymbolRegular.Apps24;
     }
 
     static IconElement IconeDoMenu(IComando comando)

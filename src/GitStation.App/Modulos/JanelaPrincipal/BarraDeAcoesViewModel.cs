@@ -46,7 +46,7 @@ public sealed class BarraDeAcoesViewModel : IDisposable
         new("Fetch", "ArrowSync", TomDeCor.Azul, "git.fetch"),
         new("Pull", "ArrowDownload", TomDeCor.Verde, "git.pull", ["git.pull", "git.pull-rebase"]),
         new("Sync", "ArrowSyncCircle", TomDeCor.Azul, "git.sync"),
-        new("Checkout", "BranchFork", TomDeCor.Laranja, "git.checkout"),
+        new("Checkout", "ArrowSwap", TomDeCor.Laranja, "git.checkout"),
         new("Commit", "Checkmark", TomDeCor.Verde, "git.commit"),
         new("Push", "ArrowUpload", TomDeCor.Azul, "git.push"),
         new("Cherry-pick", "ArrowSplit", TomDeCor.Laranja, "git.cherry-pick"),

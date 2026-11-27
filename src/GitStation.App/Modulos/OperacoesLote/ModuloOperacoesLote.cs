@@ -25,10 +25,10 @@ public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDe
         Git("git.branch-criar", "Criar branch", branch.CriarAsync, "BranchFork", "Branch");
         Git("git.branch-renomear", "Renomear branch", branch.RenomearAsync, "Rename", "Branch");
         Git("git.branch-excluir", "Excluir branches ou tags", branch.ExcluirAsync, "Delete", "Branch");
-        Git("git.rebase", "Rebase sobre uma branch", branch.RebaseAsync, "ArrowSplit", "Branch");
+        Git("git.rebase", "Rebase sobre uma branch", branch.RebaseAsync, "ArrowRepeatAll", "Branch");
         Git("git.revert", "Reverter commit", branch.RevertAsync, "ArrowUndo", "Branch");
-        Git("git.merge", "Mesclar branch local", branch.MergeAsync, "BranchFork", "Branch");
-        Git("git.com-develop", "Trazer a develop para a branch atual", branch.ComDevelopAsync, "ArrowDownload", "Branch");
+        Git("git.merge", "Mesclar branch local", branch.MergeAsync, "Merge", "Branch");
+        Git("git.com-develop", "Trazer a develop para a branch atual", branch.ComDevelopAsync, "ArrowBetweenDown", "Branch");
         Git("git.limpeza", "Limpeza de branches (mescladas e inativas)", manutencao.LimpezaAsync, "Broom", "Branch");
         Git("git.desfazer-commit", "Desfazer o último commit", manutencao.DesfazerAsync, "ArrowUndo", "Mais");
         Git("git.buscar-commit", "Buscar commit nos projetos", manutencao.BuscarAsync, "Search", "Mais");

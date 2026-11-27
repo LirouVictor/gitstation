@@ -42,6 +42,9 @@ public sealed class AcoesDoProjeto(
 
     public string NomeDaFerramentaDeDiff => FerramentasDeDiff.Nome(FerramentasDeDiff.Normalizar(configuracoes.Atual.Git.FerramentaDeDiff));
 
+    /// <summary>Ícone do comando no catálogo, o mesmo da pílula e da paleta.</summary>
+    public string IconeDoComando(string id) => catalogo.Obter(id)?.Icone ?? "ArrowRight";
+
     /// <summary>Por que a ação não pode rodar agora (nulo se pode): operação em curso ou comando que o catálogo ainda não tem.</summary>
     public string? MotivoDoComando(string id)
     {
