@@ -147,6 +147,10 @@ public sealed class ChavesDoDiffTests
         painel.Quebrado.Items.Count.Should().Be(painel.Vista!.Dir.Count);
         painel.Unificado.IsChecked = true;
         painel.EditorUnificado.WordWrap.Should().BeTrue();
+        painel.AbrirBusca(false);
+        painel.CampoBusca.Text = "linha 40";
+        painel.ExecutarBusca();
+        painel.EditorUnificado.SelectedText.Should().Be("linha 40");
         janela.Close();
     });
 

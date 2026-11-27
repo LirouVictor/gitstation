@@ -23,7 +23,9 @@ public partial class PainelDiff
     void FecharBusca()
     {
         BarraBusca.Visibility = Visibility.Collapsed;
-        _ladoDaBusca?.Editor.Focus();
+        if (Quebrado.IsVisible) Quebrado.Focus();
+        else if (EditorUnificado.IsVisible) EditorUnificado.Focus();
+        else _ladoDaBusca?.Editor.Focus();
     }
 
     void AoTeclarBusca(object sender, KeyEventArgs e)
@@ -74,6 +76,20 @@ public partial class PainelDiff
         if (linha >= lado.Linhas.Itens.Count || Rolagem.Mapa is not { } mapa) return;
         var documento = lado.Editor.Document.GetLineByNumber(linha + 1);
         lado.Editor.Select(documento.Offset + coluna, tamanho);
+        if (Quebrado.IsVisible && linha < Quebrado.Items.Count)
+        {
+            Quebrado.SelectedIndex = linha;
+            Quebrado.ScrollIntoView(Quebrado.SelectedItem);
+        }
+        if (EditorUnificado.IsVisible)
+        {
+            var i = _unificadas.FindIndex(l => lado == Direito ? l.Direita == numero : l.Esquerda == numero);
+            if (i >= 0)
+            {
+                EditorUnificado.Select(EditorUnificado.Document.GetLineByNumber(i + 1).Offset + 2 + coluna, tamanho);
+                EditorUnificado.ScrollToLine(i + 1);
+            }
+        }
         var x = PainelTexto.ColunaVisual(lado.Fonte[numero - 1].AsSpan(0, coluna)) * lado.Vista.WideSpaceWidth;
         Rolagem.IrPara(Math.Max(0, x - lado.Vista.ActualWidth / 3), mapa.UDaLinha(lado == Direito ? 1 : 0, linha * lado.AlturaLinha));
     }

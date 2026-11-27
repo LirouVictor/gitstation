@@ -198,7 +198,7 @@ public partial class PainelDiff : UserControl
     {
         var tecla = e.Key == Key.System ? e.SystemKey : e.Key;
         var alt = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt);
-        if (Keyboard.Modifiers == ModifierKeys.Control && tecla is Key.F or Key.G && Grade.IsVisible)
+        if (Keyboard.Modifiers == ModifierKeys.Control && tecla is Key.F or Key.G && FerramentasDeTexto.IsVisible)
             AbrirBusca(tecla == Key.G);
         else if (tecla == Key.Escape && BarraBusca.IsVisible) FecharBusca();
         else if (tecla == Key.F7) Navegar(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1);
