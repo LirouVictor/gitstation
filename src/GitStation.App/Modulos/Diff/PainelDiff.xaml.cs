@@ -29,6 +29,7 @@ public partial class PainelDiff : UserControl
     int _atual = -1;
     string? _caminhoDoArquivo;
     PreferenciasDaJanelaServico? _preferenciasDeSintaxe;
+    bool _definindoChaves;
 
     public PainelDiff()
     {
@@ -154,8 +155,10 @@ public partial class PainelDiff : UserControl
     /// <summary>Liga e desliga as chaves por código (roteiro de teste); redesenha mantendo a posição.</summary>
     public void DefinirChaves(bool recolher, bool ignorar)
     {
+        _definindoChaves = true;
         ChaveRecolher.IsChecked = recolher;
         ChaveIgnorar.IsChecked = ignorar;
+        _definindoChaves = false;
         Desenhar(manterPosicao: true);
     }
 
@@ -180,7 +183,7 @@ public partial class PainelDiff : UserControl
         DefinirFicha($"Mudança {_atual + 1} de {vista.Blocos.Count}" + (b.Motivo is null ? "" : $"   •   {b.Motivo}"), b.Motivo is not null);
     }
 
-    void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo)
+    internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo)
     {
         _modelo = modelo;
         _abertos.Clear();
@@ -357,7 +360,12 @@ public partial class PainelDiff : UserControl
         Desenhar(manterPosicao: true);
     }
 
-    void AoChave(object sender, RoutedEventArgs e) => Desenhar(manterPosicao: true);
+    // Checked/Unchecked, não Click: o Click só vem do mouse e do teclado. A chave também muda por automação (leitor de
+    // tela, UI Automation) e por código, e aí o diff ficava com a vista antiga enquanto a chave mostrava o novo estado.
+    void AoChave(object sender, RoutedEventArgs e)
+    {
+        if (!_definindoChaves) Desenhar(manterPosicao: true);
+    }
 
     void AoAnterior(object sender, RoutedEventArgs e) => Navegar(-1);
 

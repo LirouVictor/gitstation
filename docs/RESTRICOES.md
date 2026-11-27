@@ -41,5 +41,6 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 - DataGrid com uma coluna `*` e pouco espaço espreme as colunas de largura fixa até ~20 px em vez de rolar. Ponha `MinWidth` em todas as colunas (ver a grade de commits do histórico).
 - Monitor de notebook (1366×768, área útil ~728 px) é menor que vários tamanhos fixos do XAML. Toda janela passa por `CabeNaTela` (`JanelaBase` já liga; `FluentWindow` avulsa precisa chamar `CabeNaTela.Ligar`).
+- Chave (`ui:ToggleSwitch`, `CheckBox`) que muda a tela: ligue em `Checked`/`Unchecked`, não em `Click`. O `Click` só vem do mouse e do teclado; pela automação (leitor de tela, UI Automation) ou por código a chave troca de estado e a tela fica com a vista antiga.
 - Diff: com sintaxe, cada linha nova custa ~3x mais para formatar (vários trechos de texto por linha). Uma tela inteira de linhas novas num quadro passava de 16 ms; por isso o `ControladorRolagem` adia a sintaxe enquanto a rolagem anda mais de 1/4 de tela por quadro e refaz as linhas com cores quando desacelera ou para.
 - A galeria não simula Ctrl: `Keyboard.Modifiers` lê o teclado físico. Para atalhos, resolva o gesto no `ServicoDeAtalhos.Mapa` e execute o comando do catálogo. O comando `paleta.abrir` age na janela **ativa**, e a galeria abre sem ativar.

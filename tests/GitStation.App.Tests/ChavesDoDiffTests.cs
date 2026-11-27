@@ -1,0 +1,64 @@
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using GitStation.App.Modulos.Diff;
+using GitStation.Core.Diff;
+
+namespace GitStation.App.Tests;
+
+public sealed class ChavesDoDiffTests
+{
+    [Fact]
+    public void Chaves_redesenham_o_diff_em_todas_as_trocas_e_nao_so_na_primeira() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var (painel, janela) = Abrir();
+        var recolhido = painel.Vista!.Dir.Count;
+
+        foreach (var _ in Enumerable.Range(0, 3))
+        {
+            Alternar(painel.ChaveRecolher);
+            painel.Vista!.Dir.Count.Should().Be(80, "desligada, a chave mostra todas as linhas");
+            Alternar(painel.ChaveRecolher);
+            painel.Vista!.Dir.Count.Should().Be(recolhido);
+        }
+
+        painel.Vista!.Blocos.Should().HaveCount(1, "a linha que só mudou espaços conta como igual");
+        Alternar(painel.ChaveIgnorar);
+        painel.Vista!.Blocos.Should().HaveCount(2);
+        Alternar(painel.ChaveIgnorar);
+        painel.Vista!.Blocos.Should().HaveCount(1);
+        janela.Close();
+    });
+
+    [Fact]
+    public void Definir_as_chaves_por_codigo_desenha_uma_vez_com_os_dois_valores() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var (painel, janela) = Abrir();
+
+        painel.DefinirChaves(recolher: false, ignorar: false);
+
+        painel.Vista!.Dir.Count.Should().Be(80);
+        painel.Vista!.Blocos.Should().HaveCount(2);
+        janela.Close();
+    });
+
+    // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
+    static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
+        ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();
+
+    static (PainelDiff Painel, Window Janela) Abrir()
+    {
+        var esquerda = Enumerable.Range(1, 80).Select(i => $"linha {i}").ToList();
+        var direita = esquerda.ToList();
+        direita[20] = "linha 21  ";
+        direita[60] = "linha 61 mudou";
+        var modelo = new ConstrutorDiff().Construir(ArquivoTexto.DeTexto(string.Join('\n', esquerda)), ArquivoTexto.DeTexto(string.Join('\n', direita)));
+        var painel = new PainelDiff();
+        var janela = new Window { Content = painel, Width = 900, Height = 500, ShowActivated = false, WindowStyle = WindowStyle.None, Left = -3000 };
+        janela.Show();
+        painel.Mostrar(new ArquivoAlterado("a.txt", TipoAlteracao.Modificado), modelo);
+        return (painel, janela);
+    }
+}
