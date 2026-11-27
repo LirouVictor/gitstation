@@ -1,37 +1,27 @@
-using System.IO;
+using System.Windows;
 using System.Windows.Media;
-using System.Xml;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
-using ICSharpCode.AvalonEdit.Highlighting.Xshd;
 using ICSharpCode.AvalonEdit.Rendering;
 
 namespace GitStation.App.Modulos.Diff.Texto;
 
-internal enum TemaDeSintaxe { Automatico, Darcula, Catppuccin }
-
+/// <summary>
+/// Realce do diff: o texto do painel tem linhas de preenchimento, então o realce roda sobre o arquivo original e cada
+/// linha do painel pega a linha original correspondente. Cores e negrito vêm da <see cref="PaletaDeSintaxe"/>.
+/// </summary>
 internal sealed class SintaxeDoDiff(LinhasDoPainel linhas, CoresDiff cores) : DocumentColorizingTransformer, IDisposable
 {
     const int LimiteDeCaracteres = 2 * 1024 * 1024;
-    static readonly Lazy<IHighlightingDefinition> _java = new(CriarJava);
-    readonly Dictionary<Color, Brush> _pinceis = [];
+    readonly AplicadorDeRealce _aplicador = new();
     IReadOnlyList<string>? _fonte;
     IHighlightingDefinition? _definicao;
     DocumentHighlighter? _realce;
     TemaDeSintaxe _tema;
 
-    public static IReadOnlyList<string> Linguagens { get; } = ["Automática", "Texto simples",
-        .. HighlightingManager.Instance.HighlightingDefinitions.Select(d => d.Name).Append("Java").Distinct().Order(StringComparer.OrdinalIgnoreCase)];
+    public static IReadOnlyList<string> Linguagens => PaletaDeSintaxe.Linguagens;
 
-    public static IHighlightingDefinition? Resolver(string arquivo, string escolha)
-    {
-        if (escolha == "Texto simples") return null;
-        if (escolha == "Java" || (escolha == "Automática" && Path.GetExtension(arquivo).Equals(".java", StringComparison.OrdinalIgnoreCase)))
-            return _java.Value;
-        return escolha == "Automática"
-            ? HighlightingManager.Instance.GetDefinitionByExtension(Path.GetExtension(arquivo))
-            : HighlightingManager.Instance.GetDefinition(escolha);
-    }
+    public static IHighlightingDefinition? Resolver(string arquivo, string escolha) => PaletaDeSintaxe.Resolver(arquivo, escolha);
 
     public void Configurar(IReadOnlyList<string> fonte, IHighlightingDefinition? definicao, TemaDeSintaxe tema)
     {
@@ -61,82 +51,56 @@ internal sealed class SintaxeDoDiff(LinhasDoPainel linhas, CoresDiff cores) : Do
     protected override void ColorizeLine(DocumentLine line)
     {
         if (RealcarLinhaOriginal(line.LineNumber) is not { } real) return;
-        var escuro = cores.Fundo is SolidColorBrush fundo && (fundo.Color.R + fundo.Color.G + fundo.Color.B) < 3 * 128;
+        _aplicador.Aplicar(ChangeLinePart, line, real, AplicadorDeRealce.Escuro(cores.Fundo), _tema);
+    }
+}
+
+/// <summary>Pinta os trechos de uma linha realçada: cor por papel e negrito nas palavras-chave. Os pincéis ficam em cache.</summary>
+internal sealed class AplicadorDeRealce
+{
+    readonly Dictionary<Color, Brush> _pinceis = [];
+
+    public static bool Escuro(Brush? fundo) => fundo is SolidColorBrush f && (f.Color.R + f.Color.G + f.Color.B) < 3 * 128;
+
+    public void Aplicar(Action<int, int, Action<VisualLineElement>> mudar, DocumentLine line, HighlightedLine real, bool escuro, TemaDeSintaxe tema)
+    {
         foreach (var trecho in real.Sections)
         {
             var inicio = line.Offset + Math.Clamp(trecho.Offset - real.DocumentLine.Offset, 0, line.Length);
             var fim = Math.Min(line.EndOffset, inicio + trecho.Length);
             if (fim <= inicio || trecho.Color.Foreground is null) continue;
-            var cor = Cor(trecho.Color.Name ?? "", trecho.Color.Foreground.GetColor(null), escuro, _tema);
-            if (!_pinceis.TryGetValue(cor, out var pincel))
+            var papel = PaletaDeSintaxe.Papel(trecho.Color.Name ?? "", trecho.Color.Foreground.GetColor(null));
+            var pincel = Pincel(PaletaDeSintaxe.Cor(papel, escuro, tema));
+            var negrito = PaletaDeSintaxe.EmNegrito(papel);
+            mudar(inicio, fim, parte =>
             {
-                var novo = new SolidColorBrush(cor);
-                novo.Freeze();
-                _pinceis[cor] = pincel = novo;
-            }
-            ChangeLinePart(inicio, fim, parte => parte.TextRunProperties.SetForegroundBrush(pincel));
+                parte.TextRunProperties.SetForegroundBrush(pincel);
+                if (!negrito) return;
+                var atual = parte.TextRunProperties.Typeface;
+                parte.TextRunProperties.SetTypeface(new Typeface(atual.FontFamily, atual.Style, FontWeights.Bold, atual.Stretch));
+            });
         }
     }
 
-    static Color Cor(string categoria, Color? original, bool escuro, TemaDeSintaxe tema)
+    Brush Pincel(Color cor)
     {
-        var nome = categoria.ToUpperInvariant();
-        var grupo = nome.Contains("COMMENT", StringComparison.Ordinal) ? 0
-            : nome.Contains("STRING", StringComparison.Ordinal) || nome.Contains("CHAR", StringComparison.Ordinal) ? 1
-            : nome.Contains("NUMBER", StringComparison.Ordinal) || nome.Contains("DIGIT", StringComparison.Ordinal) ? 2
-            : nome.Contains("KEYWORD", StringComparison.Ordinal) || nome.Contains("CONTROL", StringComparison.Ordinal) ? 3
-            : original is { } c && c.G > c.R && c.G > c.B ? 0
-            : original is { } v && v.R > v.G + 20 && v.R > v.B + 20 ? 1 : 4;
-        var cores = (tema, escuro) switch
-        {
-            (TemaDeSintaxe.Catppuccin, true) => _catppuccinMocha,
-            (TemaDeSintaxe.Catppuccin, false) => _catppuccinLatte,
-            (TemaDeSintaxe.Darcula, true) => _darcula,
-            (TemaDeSintaxe.Darcula, false) => _darculaClara,
-            (_, true) => _escura,
-            _ => _clara,
-        };
-        var hex = cores[grupo];
-        return Color.FromRgb((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
+        if (_pinceis.TryGetValue(cor, out var pincel)) return pincel;
+        var novo = new SolidColorBrush(cor);
+        novo.Freeze();
+        return _pinceis[cor] = novo;
     }
+}
 
-    static readonly int[] _clara = [0x596B53, 0x9A331C, 0x245C80, 0x6335A0, 0x005E80];
-    static readonly int[] _escura = [0x9AAE8D, 0xF3B392, 0xA9D4FF, 0xCFACFF, 0x88D9EB];
-    static readonly int[] _darcula = [0xA3A799, 0xA8C784, 0x8FC8E9, 0xF2A665, 0xB5C0DC];
-    static readonly int[] _darculaClara = [0x6E6255, 0x356524, 0x225989, 0x914200, 0x424A80];
-    static readonly int[] _catppuccinMocha = [0xA6ADC8, 0xA6E3A1, 0xFAB387, 0xCBA6F7, 0x89B4FA];
-    static readonly int[] _catppuccinLatte = [0x5C6070, 0x35680D, 0x9E4800, 0x7028BE, 0x1D53A3];
+/// <summary>Realce para um editor comum (a prévia do Explorador): o documento do próprio editor é o arquivo.</summary>
+internal sealed class RealceDeArquivo(IHighlightingDefinition definicao, TextDocument documento) : DocumentColorizingTransformer, IDisposable
+{
+    readonly DocumentHighlighter _realce = new(documento, definicao);
+    readonly AplicadorDeRealce _aplicador = new();
 
-    static IHighlightingDefinition CriarJava()
-    {
-        const string xshd = """
-            <SyntaxDefinition name="Java" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
-              <Color name="Comment" foreground="#707070"/>
-              <Color name="String" foreground="#996030"/>
-              <Color name="Number" foreground="#305080"/>
-              <Color name="Keyword" foreground="#702070"/>
-              <RuleSet>
-                <Span color="Comment"><Begin>//</Begin></Span>
-                <Span color="Comment" multiline="true"><Begin>/\*</Begin><End>\*/</End></Span>
-                <Span color="String" multiline="true"><Begin>&quot;&quot;&quot;</Begin><End>&quot;&quot;&quot;</End></Span>
-                <Span color="String"><Begin>&quot;</Begin><End>&quot;</End><RuleSet><Span begin="\\" end="."/></RuleSet></Span>
-                <Span color="String"><Begin>'</Begin><End>'</End><RuleSet><Span begin="\\" end="."/></RuleSet></Span>
-                <Keywords color="Keyword">
-                  <Word>abstract</Word><Word>assert</Word><Word>boolean</Word><Word>break</Word><Word>byte</Word><Word>case</Word>
-                  <Word>catch</Word><Word>char</Word><Word>class</Word><Word>continue</Word><Word>default</Word><Word>do</Word>
-                  <Word>double</Word><Word>else</Word><Word>enum</Word><Word>extends</Word><Word>false</Word><Word>final</Word>
-                  <Word>finally</Word><Word>float</Word><Word>for</Word><Word>if</Word><Word>implements</Word><Word>import</Word>
-                  <Word>instanceof</Word><Word>int</Word><Word>interface</Word><Word>long</Word><Word>new</Word><Word>null</Word>
-                  <Word>package</Word><Word>private</Word><Word>protected</Word><Word>public</Word><Word>record</Word><Word>return</Word>
-                  <Word>sealed</Word><Word>short</Word><Word>static</Word><Word>super</Word><Word>switch</Word><Word>synchronized</Word>
-                  <Word>this</Word><Word>throw</Word><Word>throws</Word><Word>true</Word><Word>try</Word><Word>var</Word>
-                  <Word>void</Word><Word>volatile</Word><Word>while</Word><Word>yield</Word>
-                </Keywords>
-                <Rule color="Number">\b\d+(?:\.\d+)?\b</Rule>
-              </RuleSet>
-            </SyntaxDefinition>
-            """;
-        using var leitor = XmlReader.Create(new StringReader(xshd), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
-        return HighlightingLoader.Load(leitor, HighlightingManager.Instance);
-    }
+    public bool Escuro { get; set; }
+
+    public void Dispose() => _realce.Dispose();
+
+    protected override void ColorizeLine(DocumentLine line) =>
+        _aplicador.Aplicar(ChangeLinePart, line, _realce.HighlightLine(line.LineNumber), Escuro, TemaDeSintaxe.Automatico);
 }

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
+using GitStation.App.Modulos.Diff.Texto;
 using GitStation.Core;
 using GitStation.Core.Diff;
 using GitStation.Core.Historico;
@@ -143,16 +144,34 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
                 MostrarTexto("Não foi possível exibir esta imagem.");
             }
         }
-        else MostrarTexto(Codificacoes.Binario(bytes) ? "Arquivo binário." : Codificacoes.Texto(bytes, Codificacoes.Detectar(bytes)));
+        else MostrarTexto(Codificacoes.Binario(bytes) ? "Arquivo binário." : Codificacoes.Texto(bytes, Codificacoes.Detectar(bytes)), entrada.Nome);
     }
 
-    void MostrarTexto(string texto)
+    void MostrarTexto(string texto, string? arquivo = null)
     {
         AreaImagem.Visibility = Visibility.Collapsed;
         AreaConsulta.Visibility = Visibility.Collapsed;
         Imagem.Source = null;
         Conteudo.Visibility = Visibility.Visible;
+        TrocarRealce(null);
         Conteudo.Text = texto;
+        Conteudo.ScrollToHome();
+        if (arquivo is not null && texto.Length <= LimiteDoRealce && PaletaDeSintaxe.Resolver(arquivo, "Automática") is { } definicao)
+            TrocarRealce(new RealceDeArquivo(definicao, Conteudo.Document) { Escuro = AplicadorDeRealce.Escuro(TryFindResource("Tema.Painel") as System.Windows.Media.Brush) });
+    }
+
+    const int LimiteDoRealce = 2 * 1024 * 1024;
+    RealceDeArquivo? _realce;
+
+    void TrocarRealce(RealceDeArquivo? novo)
+    {
+        if (_realce is not null)
+        {
+            Conteudo.TextArea.TextView.LineTransformers.Remove(_realce);
+            _realce.Dispose();
+        }
+        _realce = novo;
+        if (novo is not null) Conteudo.TextArea.TextView.LineTransformers.Add(novo);
     }
 
     async Task AbrirPastaAsync()
