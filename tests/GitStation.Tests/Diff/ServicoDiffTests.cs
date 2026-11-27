@@ -90,6 +90,21 @@ public sealed class ServicoDiffTests : IDisposable
         EdicaoDaPasta.Texto(atual).Should().Be(acao == AcaoTrecho.Adicionar ? "a\nB\nc" : "A\nb\nC");
     }
 
+    [Fact]
+    public async Task Patch_local_copiado_aplica_no_indice_quando_checkout_usa_CRLF()
+    {
+        _repo.Rodar("config", "core.autocrlf", "true");
+        _repo.Commitar("arquivo.txt", "a\r\nb\r\n", "base");
+        Gravar("arquivo.txt", "a\r\nB\r\n");
+        var arquivo = await Status("arquivo.txt");
+        var modelo = await Diff("arquivo.txt");
+        var patch = await _servico.ObterPatchAsync(_repo.Caminho, arquivo, modelo, EscopoDoDiff.Todas);
+        var args = Git.Em(_repo.Caminho).Comando("apply").Opcao("--cached").ComEntrada(Encoding.UTF8.GetBytes(patch.Valor));
+        (await GitDeTeste.Criar().ExecutarAsync(args)).EhOk.Should().BeTrue();
+        var indice = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, EscopoDoDiff.Staging)).Valor;
+        indice.Dir.Should().Equal("a", "B");
+    }
+
     async Task<ArquivoAlterado> Status(string caminho) =>
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Single(a => a.Caminho == caminho);
 

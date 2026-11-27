@@ -2,6 +2,27 @@ using System.Text;
 
 namespace GitStation.Core.Diff;
 
+public sealed partial class ServicoDiff
+{
+    public async Task<Resultado<string>> ObterPatchAsync(string repo, ArquivoAlterado arquivo, ModeloDiff modelo,
+        EscopoDoDiff escopo, RevisoesDoDiff? revisoes = null)
+    {
+        // O modelo local usa os filtros de checkout. O patch de um arquivo rastreado precisa dos bytes do índice.
+        if (revisoes is not null || modelo.Novo)
+            return Resultado.Ok(PatchDoArquivo.Criar(arquivo, modelo));
+
+        var args = Git.Em(repo).Opcao("--literal-pathspecs").Comando("diff").Opcao("--no-ext-diff").Opcao("--no-textconv")
+            .Opcao("--no-color").Opcao("--src-prefix=a/").Opcao("--dst-prefix=b/");
+        if (escopo == EscopoDoDiff.Staging) args = args.Opcao("--cached");
+        if (escopo == EscopoDoDiff.Todas) args = args.Argumento("HEAD");
+        var saida = await git.ExecutarAsync(args.Caminhos(arquivo.Antigo is { } antigo ? [antigo, arquivo.Caminho] : [arquivo.Caminho]));
+        if (!saida.EhOk) return Resultado.Falha<string>(saida.Erro);
+        var bytes = saida.Valor.Saida;
+        return bytes.Length == 0 ? Resultado.Falha<string>("O Git não encontrou alterações neste escopo. Atualize o diff.")
+            : Resultado.Ok(Codificacoes.Detectar(bytes).GetString(bytes));
+    }
+}
+
 public static class PatchDoArquivo
 {
     public static string Criar(ArquivoAlterado arquivo, ModeloDiff modelo)
