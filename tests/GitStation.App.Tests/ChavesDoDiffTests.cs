@@ -150,6 +150,18 @@ public sealed class ChavesDoDiffTests
         janela.Close();
     });
 
+    [Fact]
+    public void Painel_sem_layout_aceita_mudanca_e_nao_reexibe_arquivo_anterior() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var painel = new PainelDiff();
+        painel.Mostrar(new("x", TipoAlteracao.Modificado), new ConstrutorDiff().Construir(ArquivoTexto.DeTexto("a"), ArquivoTexto.DeTexto("b")));
+        painel.SemDiff("Lista vazia");
+        painel.ChaveIgnorar.IsChecked = false;
+        painel.Vista.Should().BeNull();
+        painel.Grade.Visibility.Should().Be(Visibility.Hidden);
+    });
+
     // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
     static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
         ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();

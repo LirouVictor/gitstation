@@ -91,7 +91,8 @@ public sealed class Regua : FrameworkElement
         {
             var (w, h) = (ActualWidth, ActualHeight);
             dc.DrawRectangle(_cores.Fundo, null, new Rect(RenderSize));
-            foreach (var marca in _lista) Marca(dc, marca, w, h);
+            if (w >= 2 && h > 0)
+                foreach (var marca in _lista) Marca(dc, marca, w, h);
             if (_foco is { } f) dc.DrawRectangle(_cores.Pincel(_cores.Destaque), null, new Rect(0, f.Inicio * h, w, Math.Max(3, f.Tamanho * h)));
         }
         DesenharJanela();

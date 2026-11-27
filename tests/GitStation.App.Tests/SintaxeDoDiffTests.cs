@@ -25,6 +25,26 @@ public sealed class SintaxeDoDiffTests
     }
 
     [Fact]
+    public async Task Arquivo_de_vinte_mil_linhas_publica_sintaxe_na_thread_da_tela()
+    {
+        var pronto = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        SintaxeDoDiff? sintaxe = null;
+        WpfDeTeste.Executar(() =>
+        {
+            var linhas = new LinhasDoPainel { Itens = [new("class Exemplo {}", 20000, TipoLinha.Igual)] };
+            sintaxe = new(linhas, new CoresDiff(new Border()), () => pronto.TrySetResult());
+            sintaxe.Configurar(Enumerable.Repeat("class Exemplo {}", 20000).ToArray(),
+                SintaxeDoDiff.Resolver("a.java", "Automática"), TemaDeSintaxe.Automatico);
+        });
+        try
+        {
+            await pronto.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            WpfDeTeste.Executar(() => sintaxe!.RealcarLinhaOriginal(1)!.Sections.Should().Contain(s => s.Color.Name == "Keyword"));
+        }
+        finally { WpfDeTeste.Executar(() => sintaxe?.Dispose()); }
+    }
+
+    [Fact]
     public void Detecta_pom_como_xml_e_permite_desligar_o_realce()
     {
         WpfDeTeste.Executar(() =>

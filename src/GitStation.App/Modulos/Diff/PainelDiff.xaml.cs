@@ -183,6 +183,8 @@ public partial class PainelDiff : UserControl
         Vazio.Visibility = texto is null ? Visibility.Collapsed : Visibility.Visible;
         Grade.Visibility = texto is null ? Visibility.Visible : Visibility.Hidden;
         if (texto is null) return;
+        _vista = null;
+        _arquivo = null;
         _caminhoDoArquivo = null;
         Esquerdo.ConfigurarSintaxe(null, TemaDeSintaxe.Automatico);
         Direito.ConfigurarSintaxe(null, TemaDeSintaxe.Automatico);
@@ -286,11 +288,11 @@ public partial class PainelDiff : UserControl
         _caminhoDoArquivo = arquivo.Caminho;
         AtualizarSintaxe();
         Desenhar(manterPosicao: false);
-        // Depois do layout: só então a altura da tela vale para posicionar a primeira mudança.
+        // A rolagem já recompõe o mapa ao receber o tamanho final da janela.
+        var carga = _carga;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            Desenhar(manterPosicao: false);
-            Navegar(1);
+            if (carga == _carga) Navegar(1);
         });
     }
 
@@ -354,7 +356,7 @@ public partial class PainelDiff : UserControl
 
     void Desenhar(bool manterPosicao)
     {
-        if (_modelo is not { Motivo: SemTexto.Nao } modelo) return;
+        if (_arquivo is null || _modelo is not { Motivo: SemTexto.Nao } modelo) return;
         var linhaArquivo = manterPosicao && _vista is { } antiga ? antiga.LinhaDoArquivo((int)(Rolagem.Y(1) / Direito.AlturaLinha)) : 0;
         var x = manterPosicao ? Rolagem.X : 0;
         var vista = new MontadorVista(modelo, ChaveIgnorar.IsChecked == true, ChaveRecolher.IsChecked == true, _abertos, _contexto, ChaveFim.IsChecked == true, _expansoes).Montar();
