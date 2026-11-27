@@ -34,7 +34,7 @@ public sealed class SituacaoEApresentacaoTests : IDisposable
         ApresentacaoDoEstado.TemAlteracoes(Estado()).Should().BeFalse();
 
         var sujo = Estado(e => e with { Alteracoes = 2, NaoVersionados = 1 });
-        ApresentacaoDoEstado.Situacao(sujo).Select(e => e.Texto).Should().Equal("2 alterados", "1 não versionados");
+        ApresentacaoDoEstado.Situacao(sujo).Select(e => e.Texto).Should().Equal("2 alterados", "1 não versionado");
         ApresentacaoDoEstado.TemAlteracoes(sujo).Should().BeTrue();
         ApresentacaoDoEstado.Arquivos(sujo).Should().Be(3);
 
@@ -69,7 +69,6 @@ public sealed class SituacaoEApresentacaoTests : IDisposable
         situacao.Estado.Alteracoes.Should().Be(1);
         situacao.Estado.NaoVersionados.Should().Be(1);
     }
-
 
     [Fact]
     public async Task Catalogo_de_pasta_agrupa_por_subpasta_de_familia()

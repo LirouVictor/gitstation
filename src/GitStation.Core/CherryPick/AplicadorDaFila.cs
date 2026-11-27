@@ -68,7 +68,7 @@ public sealed class AplicadorDaFila(IGit git, ConsultasGit consultas)
             if (arquivos.Count > 0)
             {
                 item.Arquivos = [.. arquivos];
-                Definir(item, EstadoDoItem.Conflito, $"{arquivos.Count} arquivo(s) em conflito");
+                Definir(item, EstadoDoItem.Conflito, $"{Plural.De(arquivos.Count, "arquivo")} em conflito");
                 return;
             }
         }

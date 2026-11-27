@@ -76,7 +76,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     ICollectionView? _visao;
 
     [ObservableProperty]
-    string _status = "Carregando...";
+    string _status = "Carregando…";
 
     [ObservableProperty]
     LinhaDeCommit? _selecionada;
@@ -113,7 +113,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         if (atualizarBranches || _leituraDoMapa is null)
             _leituraDoMapa = Task.Run(() => leitor.MontarMapaAsync(Projeto.Caminho));
         var mapa = _leituraDoMapa;
-        Status = "Carregando...";
+        Status = "Carregando…";
         var lido = await leitor.LerAsync(Projeto.Caminho, escopo, merges);
         if (leitura != _leitura) return;
         if (!lido.EhOk)

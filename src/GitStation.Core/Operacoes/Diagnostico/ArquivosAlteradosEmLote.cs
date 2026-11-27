@@ -28,6 +28,6 @@ public sealed class ArquivosAlteradosEmLote(IProjetos projetos, IServicoDeDialog
             .ToList();
         return linhas.Count == 0
             ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new([]), "sem alterações")
-            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso($"{linhas.Count} arquivo(s) alterado(s)", new(linhas));
+            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(Plural.De(linhas.Count, "arquivo alterado", "arquivos alterados"), new(linhas));
     }
 }

@@ -108,7 +108,7 @@ public partial class JanelaPrincipal
         menu.Items.Add(new Separator());
         AdicionarComando("git.revert", "Reverter commit…");
         menu.Items.Add(Entrada("Reset para um commit…", "ArrowReset", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
-        AdicionarComando("ferramentas.git-doctor", "Git Doctor: descartar alterações locais…");
+        AdicionarComando("ferramentas.git-doctor", "Git Doctor: descartar alterações locais");
 
         menu.Items.Add(new Separator());
         menu.Items.Add(Entrada("Marcar só este projeto", "CheckboxChecked", () => _doProjeto.MarcarSo(projeto), _doProjeto.MotivoParaMarcar));

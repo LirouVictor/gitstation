@@ -151,7 +151,7 @@
                     </Style>
                   </Button.Style>
                 </Button>
-                <Button Content="Reset para este commit..." Margin="8,0,0,0" Click="AoReset">
+                <Button Content="Reset para este commit…" Margin="8,0,0,0" Click="AoReset">
                   <Button.Style>
                     <Style TargetType="Button" BasedOn="{StaticResource AcaoSoNoHistorico}">
                       <Style.Triggers>

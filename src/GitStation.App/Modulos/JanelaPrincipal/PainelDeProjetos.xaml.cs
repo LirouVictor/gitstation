@@ -114,10 +114,10 @@ public partial class PainelDeProjetos : UserControl
                 return;
             }
 
-            var mensagem = $"Adicionar {caminhos.Count} repositório(s) ao dashboard?";
-            if (avisos.Count > 0) mensagem += $" Não foi possível ler {avisos.Count} pasta(s).";
+            var mensagem = $"Adicionar {Core.Plural.De(caminhos.Count, "repositório")} ao dashboard?";
+            if (avisos.Count > 0) mensagem += $" Não foi possível ler {Core.Plural.De(avisos.Count, "pasta")}.";
             if (await _dialogos.ConfirmarAsync(new Previa("Adicionar repositórios da pasta", mensagem,
-                [.. caminhos.Take(12), .. caminhos.Count > 12 ? [$"Mais {caminhos.Count - 12} repositório(s)."] : Array.Empty<string>()])))
+                [.. caminhos.Take(12), .. caminhos.Count > 12 ? [$"Mais {Core.Plural.De(caminhos.Count - 12, "repositório")}."] : Array.Empty<string>()])))
                 await CadastrarAsync(caminhos);
         });
     });

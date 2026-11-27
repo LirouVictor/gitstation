@@ -22,7 +22,19 @@ public sealed class PassoDaFila(ItemDaFila item) : ObservableObject
 
     public string Projeto => Item.Projeto;
 
-    public string Situacao => Rotulo(Item.Estado) + (Item.Detalhe.Length > 0 && Item.Estado != EstadoDoItem.Pendente ? " - " + Item.Detalhe : "");
+    public string Situacao => Juntar(Rotulo(Item.Estado), Item.Estado == EstadoDoItem.Pendente ? "" : Item.Detalhe);
+
+    /// <summary>
+    /// Rótulo e detalhe sem repetir a palavra: "Aplicado" + "aplicado com solução manual" vira "Aplicado com solução manual";
+    /// "Conflito" + "1 arquivo em conflito" vira só "1 arquivo em conflito".
+    /// </summary>
+    public static string Juntar(string rotulo, string detalhe)
+    {
+        if (detalhe.Length == 0) return rotulo;
+        if (detalhe.Contains(rotulo, StringComparison.OrdinalIgnoreCase))
+            return char.ToUpper(detalhe[0], System.Globalization.CultureInfo.CurrentCulture) + detalhe[1..];
+        return $"{rotulo}: {detalhe}";
+    }
 
     public string Origem => Item.Origem.Length > 0 ? $"{Item.Autor} · {Item.Data} · {Item.Origem}" : $"{Item.Autor} · {Item.Data}";
 
@@ -245,7 +257,7 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
     {
         EstadoDaFila.Montando => fila.Itens.Count == 0 ? "Fila vazia" : "Pronta para rodar",
         EstadoDaFila.Rodando => "Rodando",
-        EstadoDaFila.Pausada => "Pausada: conflito ou erro",
+        EstadoDaFila.Pausada => "Pausada: resolva o commit destacado abaixo para continuar",
         EstadoDaFila.Parada => "Parada: continue quando quiser",
         EstadoDaFila.Concluida => "Concluída (nada foi enviado ao origin)",
         _ => "Abortada",

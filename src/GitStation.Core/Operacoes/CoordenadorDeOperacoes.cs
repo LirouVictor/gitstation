@@ -63,14 +63,14 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
     {
         if (!EmAndamento || PararSolicitado) return;
         _pararApos!.Cancel();
-        saida.Escrever("Parando após o projeto atual...", TipoDeLinha.Aviso);
+        saida.Escrever("Parando após o projeto atual…", TipoDeLinha.Aviso);
         Alterado?.Invoke();
     }
 
     public void Relatar(EventoDeProgresso evento)
     {
         Passo = evento;
-        if (evento.Fase == FaseDoProjeto.Iniciou) saida.Escrever($"[{evento.Indice}/{evento.Total}] {evento.Projeto}...", TipoDeLinha.Fraco);
+        if (evento.Fase == FaseDoProjeto.Iniciou) saida.Escrever($"[{evento.Indice}/{evento.Total}] {evento.Projeto}…", TipoDeLinha.Fraco);
         Alterado?.Invoke();
     }
 }

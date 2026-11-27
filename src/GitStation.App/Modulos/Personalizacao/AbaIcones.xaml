@@ -9,7 +9,7 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <TextBlock Text="{Binding Nome}" Foreground="{DynamicResource Tema.Texto}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
         <TextBlock Grid.Column="1" Text="{Binding Resumo}" Style="{StaticResource Texto.Legenda}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="8,0"/>
-        <Button Grid.Column="2" Content="Escolher..." Command="{Binding DataContext.EscolherCommand, RelativeSource={RelativeSource AncestorType=p:AbaIcones}}" CommandParameter="{Binding}"/>
+        <Button Grid.Column="2" Content="Escolher…" Command="{Binding DataContext.EscolherCommand, RelativeSource={RelativeSource AncestorType=p:AbaIcones}}" CommandParameter="{Binding}"/>
         <Button Grid.Column="3" Content="Remover" Margin="6,0,0,0" Command="{Binding DataContext.RemoverItemCommand, RelativeSource={RelativeSource AncestorType=p:AbaIcones}}" CommandParameter="{Binding}"
                 IsEnabled="{Binding TemIcone}"/>
       </Grid>

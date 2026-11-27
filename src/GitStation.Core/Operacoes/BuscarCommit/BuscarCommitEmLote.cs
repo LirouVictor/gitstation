@@ -45,6 +45,6 @@ public sealed class BuscarCommitEmLote(IProjetos projetos, IServicoDeDialogos di
         var achados = new List<CommitAchado>();
         foreach (var hash in hashes)
             achados.Add(new(await historico.LerCommitAsync(repo, hash, "format:%d/%m/%Y %H:%M", cancelar), await historico.BranchesDoCommitAsync(repo, hash, cancelar)));
-        return ResultadoDoProjeto<ResultadoDeBuscaDeCommit>.Ok(new(achados), $"{achados.Count} commit(s)");
+        return ResultadoDoProjeto<ResultadoDeBuscaDeCommit>.Ok(new(achados), Plural.De(achados.Count, "commit"));
     }
 }

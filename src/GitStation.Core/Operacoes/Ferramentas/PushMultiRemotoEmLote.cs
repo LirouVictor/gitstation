@@ -2,7 +2,7 @@ using GitStation.Core.Operacoes.Decoradores;
 
 namespace GitStation.Core.Operacoes.Ferramentas;
 
-/// <param name="Remotes">Nomes dos remotes (origin, upstream, backup...).</param>
+/// <param name="Remotes">Nomes dos remotes (origin, upstream, backup…).</param>
 /// <param name="Tags">Envia também as tags (<c>push --tags</c>).</param>
 /// <param name="Forcar"><c>--force-with-lease</c>, com confirmação.</param>
 public sealed record OpcoesDePushMulti(IReadOnlyList<string> Remotes, bool Tags = false, bool Forcar = false);

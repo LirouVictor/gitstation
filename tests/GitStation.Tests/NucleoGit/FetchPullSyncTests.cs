@@ -54,7 +54,7 @@ public sealed class FetchPullSyncTests : NucleoGitBase
 
         var item = Unico(await status.ExecutarAsync(new OpcoesDeStatus()));
         item.Situacao.Should().Be(Situacao.Aviso);
-        item.Mensagem.Should().Be("1 arquivo(s) alterado(s)");
+        item.Mensagem.Should().Be("1 arquivo alterado");
         item.Dados!.Detalhes.Should().ContainSingle().Which.Arquivo.Should().Be("README.md");
     }
 

@@ -107,7 +107,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
             return;
         }
 
-        Avisar("Consultando as referências do remoto...");
+        Avisar("Consultando as referências do remoto…");
         var resultado = await _git.ExecutarAsync(Git.Em(System.IO.Path.GetTempPath())
             .Config("protocol.allow", "never").Config("protocol.ssh.allow", "always")
             .Comando("ls-remote").Caminhos([url]).ComTimeout(TimeSpan.FromSeconds(20)));
@@ -136,7 +136,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     bool _fetchComTags;
 
     [ObservableProperty]
-    string _versaoDoGit = "git: verificando...";
+    string _versaoDoGit = "git: verificando…";
 
     [ObservableProperty]
     string _modoSsh = "";
@@ -200,7 +200,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         var geral = MontarGerais(minutos);
         var protecao = MontarProtecao();
         if (geral.Validar() is { } invalida) { Avisar(invalida.ToString(), true); return; }
-        if (ValidarCommit && protecao.Tipos.Count == 0) { Avisar("Informe ao menos um tipo de commit (feat, fix...).", true); return; }
+        if (ValidarCommit && protecao.Tipos.Count == 0) { Avisar("Informe ao menos um tipo de commit (feat, fix…).", true); return; }
 
         var falhas = new List<string>();
         void Aplicar(string quem, Resultado<Nada> r) { if (!r.EhOk) falhas.Add($"{quem}: {r.Erro}"); }

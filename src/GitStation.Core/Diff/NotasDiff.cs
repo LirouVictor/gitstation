@@ -25,8 +25,8 @@ public static class NotasDiff
     {
         var partes = new List<string>();
         if (modelo.SoFimDeLinha > 0)
-            partes.Add($"{modelo.SoFimDeLinha} linha(s) mudaram só o fim de linha ({modelo.Esquerda!.FimDominante} → {modelo.Direita!.FimDominante})");
-        if (modelo.SoEspaco > 0) partes.Add($"{modelo.SoEspaco} linha(s) mudaram só espaços/tabulação");
+            partes.Add($"{Plural.De(modelo.SoFimDeLinha, "linha mudou", "linhas mudaram")} só o fim de linha ({modelo.Esquerda!.FimDominante} → {modelo.Direita!.FimDominante})");
+        if (modelo.SoEspaco > 0) partes.Add($"{Plural.De(modelo.SoEspaco, "linha mudou", "linhas mudaram")} só espaços/tabulação");
         if (modelo.GanhouBom) partes.Add("o arquivo ganhou BOM (marca invisível de UTF-8 no início)");
         if (modelo.PerdeuBom) partes.Add("o arquivo perdeu o BOM");
         if (modelo.MudouCodificacao) partes.Add($"a codificação mudou ({modelo.Esquerda!.NomeCodificacao} → {modelo.Direita!.NomeCodificacao})");

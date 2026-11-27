@@ -89,7 +89,7 @@ public sealed class LimpezaEmLote(
         }
 
         var dados = new ResultadoDeLimpeza(feitas, backups);
-        var texto = $"{feitas} branch(es) excluída(s): " + string.Join(", ", partes) + (backups.Count > 0 ? $" | backups: {string.Join(", ", backups)}" : "");
+        var texto = $"{Plural.De(feitas, "branch excluída", "branches excluídas")}: " + string.Join(", ", partes) + (backups.Count > 0 ? $" | backups: {string.Join(", ", backups)}" : "");
         return falhas > 0 ? ResultadoDoProjeto<ResultadoDeLimpeza>.Falha(texto, null, "Veja a Saída.") with { Dados = dados } : ResultadoDoProjeto<ResultadoDeLimpeza>.Ok(dados, texto);
     }
 

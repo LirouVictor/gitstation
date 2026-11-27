@@ -10,7 +10,7 @@ public sealed class LinhaDeStash(PendenciaDeStash pendencia)
 
     public string Nome { get; set; } = "";
 
-    public string Resumo => $"{Pendencia.Branch} · {Pendencia.Arquivos.Count} arquivo(s)";
+    public string Resumo => $"{Pendencia.Branch} · {Core.Plural.De(Pendencia.Arquivos.Count, "arquivo")}";
 }
 
 public partial class JanelaDeStash : JanelaBase, IJanelaComParametro, IJanelaComResultado

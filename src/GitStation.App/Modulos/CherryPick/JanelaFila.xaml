@@ -15,8 +15,8 @@
         <WrapPanel IsEnabled="{Binding PodeEditar}">
           <TextBlock Text="Destino:" VerticalAlignment="Center" Margin="0,0,6,0"/>
           <c:CampoComSugestoes Width="200" Margin="0,0,16,0" ItemsSource="{Binding Sugestoes}" Text="{Binding Destino, UpdateSourceTrigger=PropertyChanged}"/>
-          <CheckBox Content="Branch de backup (backup/cherry-destino-data)" IsChecked="{Binding Backup}" Margin="0,0,16,0"
-                    ToolTip="Cria uma branch com o HEAD do destino antes de aplicar"/>
+          <CheckBox Content="Criar branch de backup antes de aplicar" IsChecked="{Binding Backup}" Margin="0,0,16,0"
+                    ToolTip="Guarda o HEAD do destino em backup/cherry-&lt;destino&gt;-&lt;data e hora&gt; antes do primeiro commit"/>
           <CheckBox Content="Avançar o destino pelo origin" IsChecked="{Binding AtualizarDestino}"
                     ToolTip="Fast-forward da branch destino com a do origin antes de começar (nada é enviado)"/>
         </WrapPanel>

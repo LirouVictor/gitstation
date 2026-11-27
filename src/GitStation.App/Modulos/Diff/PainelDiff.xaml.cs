@@ -300,7 +300,7 @@ public partial class PainelDiff : UserControl
         double Posicao(MapaRolagem m) => manterPosicao ? m.UDeY(1, vista.LinhaDoPainelDireito(linhaArquivo) * h) : 0;
         Rolagem.DefinirMapa(Criar, largura, Posicao, x);
         ReguaArquivo.Configurar(_cores, Marcas(vista, Rolagem.Mapa!, h));
-        Info.Text = $"{modelo.Dir.Count:N0} linhas   •   {vista.Blocos.Count} mudança(s)   •   +{vista.Adicionadas}  −{vista.Removidas}";
+        Info.Text = $"{Core.Plural.De(modelo.Dir.Count, "linha")}   •   {Core.Plural.De(vista.Blocos.Count, "mudança")}   •   +{vista.Adicionadas}  −{vista.Removidas}";
         var n = vista.Blocos.Count;
         DefinirFicha(n == 0 ? "Sem mudanças" : n == 1 ? "1 mudança" : $"{n} mudanças", false);
         AoMover();

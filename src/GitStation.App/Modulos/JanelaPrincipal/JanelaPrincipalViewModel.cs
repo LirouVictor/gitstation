@@ -107,10 +107,10 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     public async Task FetchAutomaticoAgoraAsync()
     {
         if (_coordenador.EmAndamento || _projetos.Todos.Count == 0) return;
-        Mensagem = "Fetch automático...";
+        Mensagem = "Fetch automático…";
         var falhas = await _fetchSilencioso.ExecutarAsync(_projetos.Todos);
         await Grade.LerAsync();
-        Mensagem = falhas == 0 ? $"Fetch automático às {_relogio.GetLocalNow():HH:mm}" : $"Fetch automático às {_relogio.GetLocalNow():HH:mm}: {falhas} projeto(s) falharam";
+        Mensagem = falhas == 0 ? $"Fetch automático às {_relogio.GetLocalNow():HH:mm}" : $"Fetch automático às {_relogio.GetLocalNow():HH:mm}: {Core.Plural.De(falhas, "projeto falhou", "projetos falharam")}";
     }
 
     void AoMudarOperacao() => NaTela(() =>
@@ -120,14 +120,14 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         var passo = _coordenador.Passo;
         FracaoDoProgresso = passo is null || passo.Total == 0 ? 0 : (double)(passo.Fase == FaseDoProjeto.Terminou ? passo.Indice : passo.Indice - 1) / passo.Total;
         TextoDoProgresso = passo is null ? _coordenador.Operacao : $"{_coordenador.Operacao}: {passo.Indice}/{passo.Total} {passo.Projeto}";
-        if (EmOperacao) Mensagem = PararSolicitado ? $"{_coordenador.Operacao}: parando após o projeto atual..." : TextoDoProgresso;
+        if (EmOperacao) Mensagem = PararSolicitado ? $"{_coordenador.Operacao}: parando após o projeto atual…" : TextoDoProgresso;
         else if (_emOperacaoAnterior) _ = TerminouAsync();
         _emOperacaoAnterior = EmOperacao;
     });
 
     async Task TerminouAsync()
     {
-        Mensagem = "Atualizando situação dos projetos...";
+        Mensagem = "Atualizando situação dos projetos…";
         await Grade.LerAsync();
         AtualizarMensagemDeSelecao();
     }

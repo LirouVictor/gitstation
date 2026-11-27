@@ -74,12 +74,12 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
         {
             if (!await AplicarAsync(projeto.Caminho, entrada.Hash, opcoes.Manter, cancelar))
                 return ResultadoDoProjeto<ResultadoDeStashPop>.Falha(
-                    new Erro($"{aplicados} de {entradas.Count} aplicado(s)", $"Conflito ou falha em \"{entrada.Mensagem}\"; ele continua na lista.", "Resolva os conflitos."),
+                    new Erro($"{aplicados} de {Plural.De(entradas.Count, "aplicado")}", $"Conflito ou falha em \"{entrada.Mensagem}\"; ele continua na lista.", "Resolva os conflitos."),
                     new(aplicados, entradas.Count));
             aplicados++;
         }
 
-        return ResultadoDoProjeto<ResultadoDeStashPop>.Ok(new(aplicados, entradas.Count), $"{aplicados} stash(es) aplicado(s)" + (opcoes.Manter ? " (mantidos na lista)" : ""));
+        return ResultadoDoProjeto<ResultadoDeStashPop>.Ok(new(aplicados, entradas.Count), Plural.De(aplicados, "stash aplicado", "stashes aplicados") + (opcoes.Manter ? " (mantidos na lista)" : ""));
     }
 
     async Task<bool> AplicarAsync(string repo, string hash, bool manter, CancellationToken cancelar)

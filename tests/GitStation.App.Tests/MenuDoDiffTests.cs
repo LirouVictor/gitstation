@@ -9,8 +9,8 @@ namespace GitStation.App.Tests;
 public sealed class MenuDoDiffTests
 {
     [Theory]
-    [InlineData(TipoAlteracao.Modificado, "Descartar alterações deste arquivo...")]
-    [InlineData(TipoAlteracao.Novo, "Excluir arquivo novo...")]
+    [InlineData(TipoAlteracao.Modificado, "Descartar alterações deste arquivo…")]
+    [InlineData(TipoAlteracao.Novo, "Excluir arquivo novo…")]
     public void Menu_dispara_a_acao_para_o_arquivo_clicado(TipoAlteracao tipo, string titulo)
     {
         WpfDeTeste.Executar(() =>

@@ -57,12 +57,12 @@
           <TextBlock Text="Caminhos" Style="{StaticResource Texto.Subtitulo}"/>
           <TextBlock Text="WinMerge (WinMergeU.exe; vazio = procurar nos lugares de costume)" Style="{StaticResource Rotulo}"/>
           <DockPanel>
-            <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherWinMerge"/>
+            <Button Content="Escolher…" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherWinMerge"/>
             <TextBox Text="{Binding WinMerge, UpdateSourceTrigger=PropertyChanged}"/>
           </DockPanel>
           <TextBlock Text="Pasta bin do TortoiseGit (vazio = procurar nos lugares de costume)" Style="{StaticResource Rotulo}"/>
           <DockPanel>
-            <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherTortoise"/>
+            <Button Content="Escolher…" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherTortoise"/>
             <TextBox Text="{Binding TortoiseGit, UpdateSourceTrigger=PropertyChanged}"/>
           </DockPanel>
         </StackPanel>
@@ -110,12 +110,12 @@
           <StackPanel IsEnabled="{Binding UsaPlink}">
             <TextBlock Text="Executável do PuTTY (opcional)" Style="{StaticResource Rotulo}"/>
             <DockPanel>
-              <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPlink"/>
+              <Button Content="Escolher…" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPlink"/>
               <TextBox Text="{Binding ExecutavelPlink, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho do Plink"/>
             </DockPanel>
             <TextBlock Text="Chave .ppk (opcional)" Style="{StaticResource Rotulo}"/>
             <DockPanel>
-              <Button Content="Escolher..." DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPpk"/>
+              <Button Content="Escolher…" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPpk"/>
               <TextBox Text="{Binding ChavePpk, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da chave PPK"/>
             </DockPanel>
             <TextBlock Text="Para uma chave protegida por senha, carregue-a no Pageant antes de usar." Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>

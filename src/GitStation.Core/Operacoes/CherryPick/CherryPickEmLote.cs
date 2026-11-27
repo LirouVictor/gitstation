@@ -19,9 +19,9 @@ public sealed class CherryPickEmLote(
 
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDeCherryPick opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
-        var detalhes = opcoes.Planos.Select(p => p.Falha is null ? $"{p.Projeto.Nome}: {p.Commits.Count} commit(s) em {p.Destino}" : $"{p.Projeto.Nome}: {p.Falha}");
+        var detalhes = opcoes.Planos.Select(p => p.Falha is null ? $"{p.Projeto.Nome}: {Plural.De(p.Commits.Count, "commit")} em {p.Destino}" : $"{p.Projeto.Nome}: {p.Falha}");
         var total = opcoes.Planos.Sum(p => p.Commits.Count);
-        return Task.FromResult<Previa?>(new Previa("Cherry-pick", $"Aplicar {total} commit(s)?", [.. detalhes]));
+        return Task.FromResult<Previa?>(new Previa("Cherry-pick", $"Aplicar {Plural.De(total, "commit")}?", [.. detalhes]));
     }
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeCherryPick>> ExecutarEmProjeto(Projeto projeto, OpcoesDeCherryPick opcoes, CancellationToken cancelar)
@@ -59,7 +59,7 @@ public sealed class CherryPickEmLote(
             else (abortou, naoExecutados) = (true, naoExecutados + 1);
         }
 
-        var texto = $"{aplicados} aplicado(s), {pulados} pulado(s), {naoExecutados} não executado(s)";
+        var texto = $"{Plural.De(aplicados, "aplicado")}, {Plural.De(pulados, "pulado")}, {Plural.De(naoExecutados, "não executado")}";
         var dados = new ResultadoDeCherryPick(aplicados, pulados, naoExecutados);
         if (naoExecutados > 0) return ResultadoDoProjeto<ResultadoDeCherryPick>.Falha(new Erro(texto), dados) with { InterromperLote = abortou };
         return pulados > 0 ? ResultadoDoProjeto<ResultadoDeCherryPick>.Aviso(texto, dados) : ResultadoDoProjeto<ResultadoDeCherryPick>.Ok(dados, texto);

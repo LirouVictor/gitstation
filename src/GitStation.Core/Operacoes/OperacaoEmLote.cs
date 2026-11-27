@@ -30,7 +30,7 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
     /// <summary>Projetos que a operação vai percorrer; por padrão, os marcados na grade.</summary>
     public virtual IReadOnlyList<Projeto> ProjetosAlvo(TOpcoes opcoes) => projetos.Marcados;
 
-    /// <summary>Erro que impede a execução (nenhum projeto, opção inválida...) ou nulo.</summary>
+    /// <summary>Erro que impede a execução (nenhum projeto, opção inválida…) ou nulo.</summary>
     protected virtual Erro? Validar(TOpcoes opcoes, IReadOnlyList<Projeto> alvo) =>
         alvo.Count == 0 ? new Erro("Nenhum projeto marcado", null, "Marque ao menos um projeto na grade.") : null;
 

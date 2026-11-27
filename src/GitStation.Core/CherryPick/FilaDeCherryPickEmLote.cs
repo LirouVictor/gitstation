@@ -62,7 +62,7 @@ public sealed class FilaDeCherryPickEmLote(
             servico.Salvar();
         }
 
-        return ResultadoDoProjeto<ResultadoDaFila>.Ok(new(aplicados, pulados, false), $"{aplicados} aplicado(s), {pulados} pulado(s)");
+        return ResultadoDoProjeto<ResultadoDaFila>.Ok(new(aplicados, pulados, false), $"{Plural.De(aplicados, "aplicado")}, {Plural.De(pulados, "pulado")}");
     }
 
     protected override Task<ConclusaoDoLote<ResultadoDaFila>> ConcluirAsync(

@@ -33,12 +33,12 @@
           <Button x:Name="AdicionarAoGrupo" Content="Adicionar ao grupo" Click="AoAgrupar" IsEnabled="False"/>
           <Button x:Name="ConfigurarVersao" Content="Fonte da versão…" Click="AoConfigurarVersao" IsEnabled="False" Margin="8,0,0,0"/>
         </WrapPanel>
-      <DockPanel LastChildFill="False">
-        <Button Content="Adicionar pasta..." DockPanel.Dock="Left" Click="AoAdicionar"/>
-        <Button Content="Clonar..." DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoClonar"/>
-        <Button Content="Inicializar..." DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoInicializar"/>
-        <Button x:Name="Remover" Content="Remover projeto" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoRemover" IsEnabled="False"/>
-      </DockPanel>
+        <DockPanel LastChildFill="False">
+          <Button Content="Adicionar pasta…" DockPanel.Dock="Left" Click="AoAdicionar"/>
+          <Button Content="Clonar…" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoClonar"/>
+          <Button Content="Inicializar…" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoInicializar"/>
+          <Button x:Name="Remover" Content="Remover projeto" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoRemover" IsEnabled="False"/>
+        </DockPanel>
       </StackPanel>
     </StackPanel>
   </Grid>

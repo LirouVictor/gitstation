@@ -28,11 +28,11 @@ public sealed class CommitsNaoEnviadosEmLote(IProjetos projetos, IServicoDeDialo
                 ? await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--count").Argumento(faixa!), cancelar)
                 : await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--count").Argumento(branch).Opcao("--not").Opcao("--remotes"), cancelar);
             if (int.TryParse(contagem.PrimeiraLinha().Trim(), out var n) && n > 0)
-                linhas.Add(new(temUpstream ? $"{branch}: {n} commit(s) à frente de {partes[1]}" : $"{branch}: {n} commit(s) só aqui (branch nunca publicada)"));
+                linhas.Add(new(temUpstream ? $"{branch}: {Plural.De(n, "commit")} à frente de {partes[1]}" : $"{branch}: {Plural.De(n, "commit")} só aqui (branch nunca publicada)"));
         }
 
         return linhas.Count == 0
             ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new([]), "tudo enviado")
-            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso($"{linhas.Count} branch(es) com commits não enviados", new(linhas));
+            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso($"{Plural.De(linhas.Count, "branch", "branches")} com commits não enviados", new(linhas));
     }
 }

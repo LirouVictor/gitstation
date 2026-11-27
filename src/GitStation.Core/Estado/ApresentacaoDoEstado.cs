@@ -35,8 +35,8 @@ public static class ApresentacaoDoEstado
 
         List<EtiquetaDoEstado> etiquetas = [];
         if (estado.Operacao.Length > 0) etiquetas.Add(new(estado.Operacao, TomDaEtiqueta.Vermelho));
-        if (estado.Alteracoes > 0) etiquetas.Add(new($"{estado.Alteracoes} alterados", TomDaEtiqueta.Amarelo));
-        if (estado.NaoVersionados > 0) etiquetas.Add(new($"{estado.NaoVersionados} não versionados", TomDaEtiqueta.Discreto));
+        if (estado.Alteracoes > 0) etiquetas.Add(new(Plural.De(estado.Alteracoes, "alterado"), TomDaEtiqueta.Amarelo));
+        if (estado.NaoVersionados > 0) etiquetas.Add(new(Plural.De(estado.NaoVersionados, "não versionado"), TomDaEtiqueta.Discreto));
         if (etiquetas.Count == 0) etiquetas.Add(new("limpo", TomDaEtiqueta.Discreto));
         return etiquetas;
     }

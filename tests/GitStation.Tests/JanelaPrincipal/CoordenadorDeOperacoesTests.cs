@@ -48,7 +48,7 @@ public sealed class CoordenadorDeOperacoesTests : IDisposable
         recebido.Should().NotBeNull();
         _interno.Resumos.Should().BeEmpty("o resumo vai para a Saída e para o aviso do canto, não para um diálogo");
         var texto = _saida.Texto();
-        texto.Should().Contain("> Fetch").And.Contain("[1/1] p1...").And.Contain("== Fetch: 1 ok").And.Contain("✓ p1: Atualizado");
+        texto.Should().Contain("> Fetch").And.Contain("[1/1] p1…").And.Contain("== Fetch: 1 ok").And.Contain("✓ p1: Atualizado");
         _saida.Linhas.Should().Contain(l => l.Tipo == TipoDeLinha.Comando).And.Contain(l => l.Tipo == TipoDeLinha.Ok);
         _coordenador.EmAndamento.Should().BeFalse();
     }

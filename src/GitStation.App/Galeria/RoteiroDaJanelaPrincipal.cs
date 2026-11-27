@@ -96,7 +96,7 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
     {
         saida.Limpar();
         saida.Escrever("> Fetch", TipoDeLinha.Comando);
-        saida.Escrever("[1/3] loja-core...", TipoDeLinha.Fraco);
+        saida.Escrever("[1/3] loja-core…", TipoDeLinha.Fraco);
         saida.Escrever("== Fetch: 2 ok, 1 com aviso, 0 com erro ==", TipoDeLinha.Titulo);
         saida.Escrever("  ✓ loja-core: Atualizado", TipoDeLinha.Ok);
         saida.Escrever("  ✓ loja-web: Já estava atualizado", TipoDeLinha.Ok);

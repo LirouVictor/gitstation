@@ -20,7 +20,7 @@ public sealed record PedidoDeStash(IReadOnlyList<PendenciaDeStash> Pendencias);
 public sealed record PedidoDeStashPop(IReadOnlyList<EntradaDeStash> Entradas, bool Manter, IReadOnlyList<Projeto> Projetos);
 
 /// <summary>
-/// As ações Git da janela: pergunta o que falta (branch, nomes de stash...) por diálogo e entrega a operação ao coordenador.
+/// As ações Git da janela: pergunta o que falta (branch, nomes de stash…) por diálogo e entrega a operação ao coordenador.
 /// A lógica de cada operação continua no Core; aqui só há o encadeamento tela, operação e aviso.
 /// </summary>
 public sealed class AcoesGit(

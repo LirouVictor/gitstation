@@ -21,8 +21,8 @@ public sealed record ItemArquivo(ArquivoAlterado Arquivo, Brush CorLetra, Brush 
     public string Descricao => char.ToUpperInvariant(Arquivo.Descricao[0]) + Arquivo.Descricao[1..];
 
     public string AcaoLocal => Arquivo.Tipo == TipoAlteracao.Novo
-        ? "Excluir arquivo novo..."
-        : "Descartar alterações deste arquivo...";
+        ? "Excluir arquivo novo…"
+        : "Descartar alterações deste arquivo…";
 
     public string LocalDaAlteracao => Arquivo.LocalDaAlteracao;
 

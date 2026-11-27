@@ -197,11 +197,11 @@ public sealed class AcoesDoProjeto(
         var novos = status.Count(l => l.StartsWith("??", StringComparison.Ordinal));
         if (status.Count - novos == 0)
         {
-            acoes.Avisar("Ver diff", $"{projeto.Nome}: nenhum arquivo versionado alterado.{(novos > 0 ? $" {novos} arquivo(s) novo(s) fora do git não aparecem no WinMerge." : "")}", false);
+            acoes.Avisar("Ver diff", $"{projeto.Nome}: nenhum arquivo versionado alterado.{(novos > 0 ? $" {Core.Plural.De(novos, "arquivo novo", "arquivos novos")} fora do git não aparecem no WinMerge." : "")}", false);
             return;
         }
 
-        saida.Escrever($"{projeto.Nome}: abrindo o diff no WinMerge...", TipoDeLinha.Fraco);
+        saida.Escrever($"{projeto.Nome}: abrindo o diff no WinMerge…", TipoDeLinha.Fraco);
         // o git difftool só termina quando o WinMerge fecha: roda sem segurar a tela
         _ = Task.Run(async () =>
         {

@@ -181,7 +181,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         else
         {
             foreach (var painel in Paineis) painel.DesmarcarTudo();
-            Avisar("Fila de cherry-pick", entrou == novos.Count ? $"{entrou} commit(s) na fila." : $"{entrou} commit(s) na fila; {novos.Count - entrou} já estavam nela.", false);
+            Avisar("Fila de cherry-pick", entrou == novos.Count ? $"{Core.Plural.De(entrou, "commit")} na fila." : $"{Core.Plural.De(entrou, "commit")} na fila; {novos.Count - entrou} já estavam nela.", false);
         }
     }
 

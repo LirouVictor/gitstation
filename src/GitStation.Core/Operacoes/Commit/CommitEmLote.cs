@@ -61,7 +61,7 @@ public sealed class CommitEmLote(
         var arquivos = e.Alteracoes + (opcoes.IncluirNovos ? e.NaoVersionados : 0);
         if (arquivos == 0)
             return ResultadoDoProjeto<ResultadoDeCommit>.Aviso("sem alterações para commitar" +
-                (e.NaoVersionados > 0 ? $" (há {e.NaoVersionados} arquivo(s) não versionado(s): marque a opção para incluí-los)" : ""));
+                (e.NaoVersionados > 0 ? $" (há {Plural.De(e.NaoVersionados, "arquivo não versionado", "arquivos não versionados")}: marque a opção para incluí-los)" : ""));
 
         var branch = e.Branch;
         if (e.Detached)
@@ -78,7 +78,7 @@ public sealed class CommitEmLote(
         if (falha is not null) return ResultadoDoProjeto<ResultadoDeCommit>.Falha($"commit falhou - {falha}", null, "Hook ou configuração do git? Veja a Saída.");
 
         var hash = (await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("rev-parse").Opcao("--short").Argumento("HEAD"), cancelar)).PrimeiraLinha().Trim();
-        var texto = $"commit {hash} em {branch} ({arquivos} arquivo(s))";
+        var texto = $"commit {hash} em {branch} ({Plural.De(arquivos, "arquivo")})";
         return opcoes.Push
             ? await EnviarAsync(projeto, branch, hash, arquivos, texto, cancelar)
             : ResultadoDoProjeto<ResultadoDeCommit>.Ok(new(hash, arquivos, false), texto);

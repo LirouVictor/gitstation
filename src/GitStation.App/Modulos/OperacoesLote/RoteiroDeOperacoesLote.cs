@@ -46,8 +46,8 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
         [
             new CampoInformacao("previa", "Projetos",
             [
-                "loja-core (feature/VENDAS-123-tela): 3 versionado(s), 1 novo(s)",
-                "loja-web (feature/VENDAS-123-tela): 5 versionado(s), 0 novo(s)",
+                "loja-core (feature/VENDAS-123-tela): 3 versionados, 1 novo",
+                "loja-web (feature/VENDAS-123-tela): 5 versionados, 0 novos",
                 "loja-dados: ignorado - detached HEAD - faça checkout de uma branch",
             ]),
             new CampoTexto("mensagem", "Mensagem do commit", "VENDAS-123: ", VariasLinhas: true, Obrigatorio: true),

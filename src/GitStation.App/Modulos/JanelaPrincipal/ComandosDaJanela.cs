@@ -4,7 +4,7 @@ using GitStation.Core.Projetos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
-/// <summary>Pedidos da paleta e das pílulas que só a janela principal sabe atender (buscar, recolher a barra...).</summary>
+/// <summary>Pedidos da paleta e das pílulas que só a janela principal sabe atender (buscar, recolher a barra…).</summary>
 public sealed class PedidosDaJanela
 {
     public event Action<string>? Pedido;

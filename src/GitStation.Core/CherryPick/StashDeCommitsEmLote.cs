@@ -31,7 +31,7 @@ public sealed class StashDeCommitsEmLote(IProjetos projetos, IServicoDeDialogos 
             else falhas++;
         }
 
-        var texto = $"{criados} stash(es) criado(s)" + (semPai > 0 ? $", {semPai} sem commit anterior (pulado)" : "");
+        var texto = Plural.De(criados, "stash criado", "stashes criados") + (semPai > 0 ? $", {semPai} sem commit anterior (pulado)" : "");
         var dados = new ResultadoDeStashDeCommits(criados);
         if (falhas > 0) return ResultadoDoProjeto<ResultadoDeStashDeCommits>.Falha(new Erro($"{texto}, {falhas} falhou"), dados);
         return semPai > 0 ? ResultadoDoProjeto<ResultadoDeStashDeCommits>.Aviso(texto, dados) : ResultadoDoProjeto<ResultadoDeStashDeCommits>.Ok(dados, texto);

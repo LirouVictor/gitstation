@@ -67,7 +67,7 @@ public sealed class ServicoConflito(IGit git)
     {
         var pendentes = JuncaoConflito.Pendentes(linhas).Count;
         if (pendentes > 0)
-            return Resultado.Falha<Nada>($"Ainda há {pendentes} conflito(s) sem escolha.", acao: "Escolha um lado (ou edite o resultado) em todos antes de salvar.");
+            return Resultado.Falha<Nada>($"Ainda há {Plural.De(pendentes, "conflito")} sem escolha.", acao: "Escolha um lado (ou edite o resultado) em todos antes de salvar.");
         try
         {
             await File.WriteAllBytesAsync(CaminhoDe(repo, arquivo.Caminho), arquivo.Formato.Montar(linhas), cancelar);

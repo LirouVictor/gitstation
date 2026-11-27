@@ -18,7 +18,7 @@
         <Button Content="Histórico do arquivo" Click="AoHistorico" Margin="0,0,6,4"/>
         <Button Content="Blame" Click="AoBlame" Margin="0,0,10,4"/>
         <c:CampoComSugestoes x:Name="RevisaoComparada" Width="235" Margin="0,0,6,4"
-                             Placeholder="Branch, tag ou hash para comparar" AutomationProperties.Name="Revisão para comparar com o arquivo"/>
+                             Placeholder="Comparar com…" ToolTip="Branch, tag ou hash para comparar com o arquivo" AutomationProperties.Name="Revisão para comparar com o arquivo"/>
         <Button Content="Ver diff do arquivo" Click="AoComparar" Margin="0,0,0,4"/>
       </WrapPanel>
     </StackPanel>

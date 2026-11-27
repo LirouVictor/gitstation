@@ -25,7 +25,7 @@ public sealed class AcoesDeFerramentas(
 {
     static readonly string[] NomesDasFerramentas =
     [
-        "Criar tag em massa", "Mudar a branch de TODOS os projetos", "Commits não enviados", "Git Doctor (descartar alterações)",
+        "Criar tag em massa", "Mudar a branch de TODOS os projetos", "Commits não enviados", "Git Doctor: descartar alterações locais",
         "Push em vários remotos", "Copiar dos marcados", "Definir o origin da branch (sem upstream)",
     ];
 
@@ -167,7 +167,7 @@ public sealed class AcoesDeFerramentas(
         var linhas = await copia.ColetarAsync((TipoDeCopia)Math.Max(0, Array.IndexOf(tipos, r.Texto("tipo"))), projetos.Marcados);
         var texto = string.Join(Environment.NewLine, linhas);
         var copiou = Application.Current.Dispatcher.Invoke(() => TentarCopiar(texto));
-        saida.Escrever(copiou ? $"Copiado para a área de transferência ({linhas.Count} linha(s))." : "Não foi possível acessar a área de transferência.", copiou ? TipoDeLinha.Ok : TipoDeLinha.Aviso);
+        saida.Escrever(copiou ? $"Copiado para a área de transferência ({Core.Plural.De(linhas.Count, "linha")})." : "Não foi possível acessar a área de transferência.", copiou ? TipoDeLinha.Ok : TipoDeLinha.Aviso);
         await MostrarAsync("Copiar dos marcados", linhas);
     });
 

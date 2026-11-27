@@ -64,7 +64,7 @@ public sealed class AcoesDeCommitEPush(
     public Task PushAsync() => acoes.Proteger(async () =>
     {
         if (projetos.Marcados.Count == 0 || coordenador.EmAndamento) return;
-        saida.Escrever("Push: consultando o origin dos projetos marcados...", TipoDeLinha.Fraco);
+        saida.Escrever("Push: consultando o origin dos projetos marcados…", TipoDeLinha.Fraco);
         var previa = await push.ListarAsync(projetos.Marcados);
         var pedido = new PedidoDeFormulario("Push", "O que será enviado ao origin (já consultado com fetch).",
         [
@@ -82,8 +82,8 @@ public sealed class AcoesDeCommitEPush(
     static string LinhaDoCommit(PreviaDeCommit p) =>
         p.Ignorado ? $"{p.Projeto.Nome}: ignorado - {p.Situacao}"
         : p.SemAlteracoes ? $"{p.Projeto.Nome} ({p.Branch}): sem alterações"
-        : p.PrecisaDeBranch ? $"{p.Projeto.Nome}: sem branch atual · {p.Arquivos.Count} arquivo(s)"
-        : $"{p.Projeto.Nome} ({p.Branch}): {p.Versionados} versionado(s), {p.NaoVersionados} novo(s)";
+        : p.PrecisaDeBranch ? $"{p.Projeto.Nome}: sem branch atual · {Core.Plural.De(p.Arquivos.Count, "arquivo")}"
+        : $"{p.Projeto.Nome} ({p.Branch}): {Core.Plural.De(p.Versionados, "versionado")}, {Core.Plural.De(p.NaoVersionados, "novo")}";
 
     static string LinhaDoPush(PreviaDePush p) =>
         p.Ignorado ? $"{p.Projeto.Nome}: ignorado - {p.Aviso}"

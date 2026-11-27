@@ -111,7 +111,7 @@ public partial class JanelaDiff : FluentWindow
         AjudaDoEscopo.Visibility = !_somenteLeitura && !Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         Painel.ConfigurarEscopoLocal(_escopo);
-        Painel.SemDiff("Carregando alterações...");
+        Painel.SemDiff("Carregando alterações…");
         await RecarregarAsync();
     }
 

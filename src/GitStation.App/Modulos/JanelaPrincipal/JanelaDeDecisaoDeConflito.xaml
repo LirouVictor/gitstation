@@ -21,7 +21,7 @@
     <TextBlock x:Name="Dica" Grid.Row="4" Margin="0,10,0,0" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"
                Text="Resolva os arquivos (o editor do GitStation já faz o git add) e escolha como seguir. Fechar a janela ou Esc aborta e devolve o repositório ao estado anterior."/>
     <WrapPanel Grid.Row="5" HorizontalAlignment="Right" Margin="0,14,0,0">
-      <Button x:Name="BotaoResolver" Content="Resolver aqui..." Margin="0,0,8,0" Click="AoResolver" ToolTip="Abre o editor de conflito do GitStation"/>
+      <Button x:Name="BotaoResolver" Content="Resolver aqui…" Margin="0,0,8,0" Click="AoResolver" ToolTip="Abre o editor de conflito do GitStation"/>
       <Button x:Name="BotaoPausar" Content="Resolver depois" Visibility="Collapsed" Margin="0,0,8,0" Click="AoPausar"/>
       <ui:Button x:Name="BotaoAbortar" Appearance="Danger" Margin="0,0,8,0" Click="AoAbortar"/>
       <Button x:Name="BotaoPular" Margin="0,0,8,0" Click="AoPular"/>

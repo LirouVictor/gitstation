@@ -42,7 +42,7 @@ public sealed class PushEmLote(
         if (previa.Ignorado) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"ignorado - {previa.Aviso}");
         if (previa.TemUpstream && previa.Ahead == 0 && !opcoes.Forcar) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"{previa.Branch} - nada para enviar");
         if (previa.TemUpstream && previa.Behind > 0 && !opcoes.Forcar)
-            return ResultadoDoProjeto<ResultadoDePush>.Falha($"{previa.Branch} - o origin tem {previa.Behind} commit(s) que você não tem", null, "Faça pull ou rebase antes (nada foi enviado).");
+            return ResultadoDoProjeto<ResultadoDePush>.Falha($"{previa.Branch} - o origin tem {Plural.De(previa.Behind, "commit")} que você não tem", null, "Faça pull ou rebase antes (nada foi enviado).");
 
         var enviado = await envio.EnviarAsync(projeto.Caminho, previa.Branch, opcoes.Forcar, opcoes.PublicarNova, cancelar);
         if (!enviado.EhOk) return ResultadoDoProjeto<ResultadoDePush>.Falha($"{previa.Branch} - {enviado.Erro.Causa}");
@@ -65,7 +65,7 @@ public sealed class PushEmLote(
         if (regras.ProtegidaParaPush(e.Branch)) return previa with { Ignorado = true, Aviso = "BLOQUEADO: branch protegida (Configurações > Proteção de branches)" };
         if (!temOrigin) return previa with { Ignorado = true, Aviso = "o projeto não tem remote origin" };
         if (!e.TemUpstream) return await ContarNovosAsync(previa, cancelar);
-        if (e.Behind > 0) return previa with { Aviso = $"o origin tem {e.Behind} commit(s) que você não tem" };
+        if (e.Behind > 0) return previa with { Aviso = $"o origin tem {Plural.De(e.Behind, "commit")} que você não tem" };
         return e.Ahead == 0 ? previa with { Aviso = "nada para enviar" } : previa;
     }
 

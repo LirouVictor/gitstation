@@ -25,7 +25,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
         {
             item.Arquivos = [.. conflitos];
             servico.Salvar();
-            return (Retomada.AindaConflito, $"Ainda há {conflitos.Count} arquivo(s) em conflito: {Resumo(conflitos)}. Resolva e faça git add.");
+            return (Retomada.AindaConflito, $"Ainda há {Plural.De(conflitos.Count, "arquivo")} em conflito: {Resumo(conflitos)}. Resolva e faça git add.");
         }
 
         if (!ignorarMarcadores && await ComMarcadoresAsync(repo, cancelar) is { Count: > 0 } marcados)

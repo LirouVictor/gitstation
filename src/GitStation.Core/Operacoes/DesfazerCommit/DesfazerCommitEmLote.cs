@@ -8,7 +8,7 @@ public sealed record OpcoesDeDesfazer(
 
 public sealed record ResultadoDeDesfazer(string Curto, string Assunto);
 
-/// <summary>Último commit de um projeto. <see cref="Erro"/> preenchido = ignorado (detached, sem commit anterior, operação em andamento...).</summary>
+/// <summary>Último commit de um projeto. <see cref="Erro"/> preenchido = ignorado (detached, sem commit anterior, operação em andamento…).</summary>
 public sealed record PreviaDeDesfazer(
     Projeto Projeto, string Branch, string Sha, string Curto, string Autor, string Data, string Assunto, bool Merge, bool Enviado, string Erro = "", string Aviso = "");
 

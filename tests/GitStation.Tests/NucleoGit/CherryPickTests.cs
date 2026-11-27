@@ -72,7 +72,7 @@ public sealed class CherryPickTests : NucleoGitBase
         var item = Unico(await CherryPick().ExecutarAsync(new OpcoesDeCherryPick(plano)));
 
         item.Situacao.Should().Be(Situacao.Ok);
-        item.Mensagem.Should().Be("1 aplicado(s), 0 pulado(s), 0 não executado(s)");
+        item.Mensagem.Should().Be("1 aplicado, 0 pulados, 0 não executados");
         Assunto().Should().Be("vendas-1 cria f3");
         Repo.Rodar("log", "-1", "--format=%b").Should().Contain("cherry picked from commit");
     }

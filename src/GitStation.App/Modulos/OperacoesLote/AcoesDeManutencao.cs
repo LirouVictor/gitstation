@@ -40,7 +40,7 @@ public sealed class AcoesDeManutencao(
 
         var dias = int.TryParse(r.Texto("dias"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var d) && d > 0 ? d : 90;
         var opcoes = new OpcoesDeLimpeza(r.Texto("base"), r.Caixa("mescladas"), r.Caixa("inativas"), dias, r.Caixa("local"), r.Caixa("remoto"));
-        saida.Escrever("Limpeza: procurando branches nos projetos marcados...", TipoDeLinha.Fraco);
+        saida.Escrever("Limpeza: procurando branches nos projetos marcados…", TipoDeLinha.Fraco);
         var previa = await limpeza.ListarAsync(projetos.Marcados, opcoes);
         foreach (var aviso in previa.Avisos) saida.Escrever(aviso, TipoDeLinha.Aviso);
         if (previa.Itens.Count == 0)
@@ -97,7 +97,7 @@ public sealed class AcoesDeManutencao(
         var linhas = achados.Select(i =>
             $"{i.Projeto.Nome}: {i.Achado.Commit.Curto} {i.Achado.Commit.Data} {i.Achado.Commit.Autor} - {i.Achado.Commit.Assunto}  [{string.Join(", ", i.Achado.Branches)}]").ToList();
         foreach (var linha in linhas) saida.Escrever(linha, TipoDeLinha.Normal);
-        await Perguntar(new("Buscar commit", linhas.Count == 0 ? "Nenhum commit encontrado." : $"{linhas.Count} commit(s) encontrado(s) (também na Saída).",
+        await Perguntar(new("Buscar commit", linhas.Count == 0 ? "Nenhum commit encontrado." : $"{Core.Plural.De(linhas.Count, "commit encontrado", "commits encontrados")} (também na Saída).",
             [new CampoInformacao("achados", "Commits", linhas, (dona, indice) =>
             {
                 if (indice < 0 || indice >= achados.Length) return;
@@ -126,7 +126,7 @@ public sealed class AcoesDeManutencao(
         var final = opcoes with { Selecionadas = selecionadas, Backup = r.Caixa("backup") };
         if (!final.Backup)
         {
-            if (!await dialogos.ConfirmarAsync(new Previa("Excluir sem backup", "As branches não mescladas serão apagadas SEM backup. Continuar?", [$"{selecionadas.Count} branch(es)"]))) return;
+            if (!await dialogos.ConfirmarAsync(new Previa("Excluir sem backup", "As branches não mescladas serão apagadas SEM backup. Continuar?", [Core.Plural.De(selecionadas.Count, "branch", "branches")]))) return;
             final = final with { ConfirmouExtra = true };
         }
 
