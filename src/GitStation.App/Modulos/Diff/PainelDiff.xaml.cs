@@ -253,6 +253,7 @@ public partial class PainelDiff : UserControl
             return;
         }
         SemDiff(null);
+        EditarPasta.Visibility = PermiteEditar && _escopoLocal != EscopoDoDiff.Staging && modelo.Direita is not null ? Visibility.Visible : Visibility.Collapsed;
         bool trechoLocal = PermiteEditar && arquivo.Tipo == TipoAlteracao.Modificado && _escopoLocal != EscopoDoDiff.Todas;
         AcoesTrecho.Visibility = trechoLocal ? Visibility.Visible : Visibility.Collapsed;
         AcaoIndice.Content = _escopoLocal == EscopoDoDiff.Staging ? "−" : "+";

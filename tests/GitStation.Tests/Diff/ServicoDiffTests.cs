@@ -32,6 +32,18 @@ public sealed class ServicoDiffTests : IDisposable
         File.ReadAllLines(Path.Combine(_repo.Caminho, "a.txt")).Should().Equal("um", "dois", "TRES");
     }
 
+    [Fact]
+    public async Task Edicao_preserva_BOM_e_recusa_uma_previa_desatualizada()
+    {
+        byte[] original = [0xef, 0xbb, 0xbf, 97, 13, 10];
+        Gravar("a.txt", original);
+        var previa = ArquivoTexto.De(original);
+        var salvo = await EdicaoDaPasta.SalvarAsync(_repo.Caminho, "a.txt", previa, "b\r\n");
+        salvo.EhOk.Should().BeTrue();
+        (await EdicaoDaPasta.SalvarAsync(_repo.Caminho, "a.txt", previa, "x")).EhOk.Should().BeFalse();
+        File.ReadAllBytes(Path.Combine(_repo.Caminho, "a.txt")).Should().Equal(0xef, 0xbb, 0xbf, 98, 13, 10);
+    }
+
     async Task<ArquivoAlterado> Status(string caminho) =>
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Single(a => a.Caminho == caminho);
 

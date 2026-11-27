@@ -99,6 +99,7 @@
                     </Border>
                     <Border Grid.Column="2" Grid.ColumnSpan="2" Style="{StaticResource CabecalhoDiff}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="EditarPasta" Content="Editar…" Visibility="Collapsed" Click="AoEditarPasta" Margin="0,0,8,0"/>
                             <TextBlock x:Name="RotuloDir" Text="Área de trabalho" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
                             <TextBlock x:Name="DetalheDir" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>

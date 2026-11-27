@@ -39,6 +39,8 @@ No diff, **Ctrl+F** busca no lado em foco, inclusive em trechos recolhidos. **En
 
 O diff lembra as escolhas de recolhimento e dos filtros independentes de espaços e fim de linha entre aberturas.
 
+No cabeçalho da área de trabalho, **Editar…** abre o texto completo. Ao salvar, o diff confere o conteúdo em disco e mantém a codificação original.
+
 Em **Somente staging** ou **Somente área de trabalho**, use os botões entre os painéis para aplicar o trecho atual ou as linhas selecionadas de um arquivo modificado.
 
 O diff local permite alternar entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
