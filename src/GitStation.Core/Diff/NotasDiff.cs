@@ -36,7 +36,7 @@ public static class NotasDiff
     public const string ExplicacaoDoAviso =
         "Mudanças que não aparecem no texto, mas o git conta como alteração.\n" +
         "Passe o mouse nas etiquetas das linhas para ver cada caso.\n" +
-        "Com \"Ignorar fim de linha e espaços\" ligado, elas não entram na contagem.";
+        "Use as chaves para ignorar espaços ou fins de linha separadamente.";
 
     public static string Titulo(string nota)
     {

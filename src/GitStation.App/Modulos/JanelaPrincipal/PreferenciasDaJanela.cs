@@ -5,7 +5,7 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 public sealed record PreferenciasDaJanela(
     bool BarraRecolhida = false, bool SaidaRecolhida = false, double AlturaDaSaida = 190, bool FetchAutomatico = false,
     IReadOnlyList<string>? OrdemDaBarra = null, IReadOnlyList<string>? PilulasOcultas = null, bool SaidaDetalhada = false,
-    string PaletaDaSintaxe = "", bool MostrarPasta = true, bool RecolherDiff = true, bool IgnorarEspacosDiff = true)
+    string PaletaDaSintaxe = "", bool MostrarPasta = true, bool RecolherDiff = true, bool IgnorarEspacosDiff = true, bool IgnorarFimDeLinhaDiff = true)
 {
     public const string Nome = "janela-principal";
 

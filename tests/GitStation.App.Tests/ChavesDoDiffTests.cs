@@ -69,6 +69,21 @@ public sealed class ChavesDoDiffTests
         finally { pasta.Delete(true); }
     });
 
+    [Fact]
+    public void Filtros_independentes_em_linhas_vizinhas() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var (painel, janela) = Abrir();
+        var modelo = new ConstrutorDiff().Construir(ArquivoTexto.DeTexto("a\r\nb \nc \r\n"), ArquivoTexto.DeTexto("a\nb\nc\n"));
+        painel.Mostrar(new("x.txt", TipoAlteracao.Modificado), modelo);
+        painel.ChaveFim.IsChecked = false;
+        painel.Vista!.Adicionadas.Should().Be(2);
+        painel.ChaveFim.IsChecked = true;
+        painel.ChaveIgnorar.IsChecked = false;
+        painel.Vista!.Adicionadas.Should().Be(2);
+        janela.Close();
+    });
+
     // Pelo padrão de automação, como faz um leitor de tela: não há Click, só a troca de IsChecked.
     static void Alternar(System.Windows.Controls.Primitives.ToggleButton chave) =>
         ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(chave).GetPattern(PatternInterface.Toggle)).Toggle();

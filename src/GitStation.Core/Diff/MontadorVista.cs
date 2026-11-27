@@ -1,7 +1,7 @@
 namespace GitStation.Core.Diff;
 
 /// <summary>Transforma o modelo no que os painéis mostram: recolhe trechos iguais, ignora o invisível, numera e ancora.</summary>
-public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool recolher, IReadOnlySet<int> abertos, int contexto = 3)
+public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool recolher, IReadOnlySet<int> abertos, int contexto = 3, bool? ignorarFim = null)
 {
     readonly List<LinhaVista> _esq = [];
     readonly List<LinhaVista> _dir = [];
@@ -31,7 +31,9 @@ public sealed class MontadorVista(ModeloDiff modelo, bool ignorarInvisivel, bool
 
     public static string TextoDaDobra(int linhas) => $"        ⋯   {linhas:N0} linhas iguais   —   clique para mostrar";
 
-    bool ContaComoIgual(Segmento s) => s.Igual || (ignorarInvisivel && s.SoInvisivel);
+    bool ContaComoIgual(Segmento s) => s.Igual || (s.SoInvisivel && s.Pares.All(p =>
+        (p.Tipo == Trivial.FimDeLinha || ignorarInvisivel) &&
+        ((ignorarFim ?? ignorarInvisivel) || modelo.Esquerda!.Fins[p.Esq] == modelo.Direita!.Fins[p.Dir])));
 
     void Ancorar() => _ancoras.Add([_esq.Count, _dir.Count]);
 

@@ -63,12 +63,14 @@ public sealed class ConstrutorDiff
         for (var k = 0; k < quantos;)
         {
             var inicio = k;
-            var identicas = Classificar(esq, dir, i + k, j + k) == Trivial.Nao;
+            var primeiroTipo = Classificar(esq, dir, i + k, j + k);
+            var mesmoFim = esq.Fins[i + k] == dir.Fins[j + k];
+            var identicas = primeiroTipo == Trivial.Nao;
             var pares = new List<Par>();
             while (k < quantos)
             {
                 var tipo = Classificar(esq, dir, i + k, j + k);
-                if (tipo == Trivial.Nao != identicas) break;
+                if (tipo != primeiroTipo || mesmoFim != (esq.Fins[i + k] == dir.Fins[j + k])) break;
                 if (tipo != Trivial.Nao) pares.Add(new(i + k, j + k, tipo, [], []));
                 k++;
             }

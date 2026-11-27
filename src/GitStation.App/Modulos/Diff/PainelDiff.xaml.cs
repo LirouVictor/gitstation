@@ -82,7 +82,7 @@ public partial class PainelDiff : UserControl
     {
         _preferencias = preferencias;
         if (preferencias is null) return;
-        DefinirChaves(preferencias.Valor.RecolherDiff, preferencias.Valor.IgnorarEspacosDiff);
+        DefinirChaves(preferencias.Valor.RecolherDiff, preferencias.Valor.IgnorarEspacosDiff, preferencias.Valor.IgnorarFimDeLinhaDiff);
         if (preferencias is not null && Enum.TryParse<TemaDeSintaxe>(preferencias.Valor.PaletaDaSintaxe, out var tema) && Enum.IsDefined(tema))
             TemaDaSintaxe.SelectedIndex = (int)tema;
     }
@@ -155,11 +155,12 @@ public partial class PainelDiff : UserControl
     }
 
     /// <summary>Liga e desliga as chaves por código (roteiro de teste); redesenha mantendo a posição.</summary>
-    public void DefinirChaves(bool recolher, bool ignorar)
+    public void DefinirChaves(bool recolher, bool ignorar, bool? ignorarFim = null)
     {
         _definindoChaves = true;
         ChaveRecolher.IsChecked = recolher;
         ChaveIgnorar.IsChecked = ignorar;
+        ChaveFim.IsChecked = ignorarFim ?? ignorar;
         _definindoChaves = false;
         Desenhar(manterPosicao: true);
     }
@@ -217,9 +218,6 @@ public partial class PainelDiff : UserControl
         Direito.Fonte = modelo.Dir;
         _caminhoDoArquivo = arquivo.Caminho;
         AtualizarSintaxe();
-        var aviso = NotasDiff.Aviso(modelo);
-        Aviso.Text = aviso;
-        Aviso.Visibility = aviso.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Desenhar(manterPosicao: false);
         // Depois do layout: só então a altura da tela vale para posicionar a primeira mudança.
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
@@ -292,8 +290,13 @@ public partial class PainelDiff : UserControl
         if (_modelo is not { Motivo: SemTexto.Nao } modelo) return;
         var linhaArquivo = manterPosicao && _vista is { } antiga ? antiga.LinhaDoArquivo((int)(Rolagem.Y(1) / Direito.AlturaLinha)) : 0;
         var x = manterPosicao ? Rolagem.X : 0;
-        var vista = new MontadorVista(modelo, ChaveIgnorar.IsChecked == true, ChaveRecolher.IsChecked == true, _abertos).Montar();
+        var vista = new MontadorVista(modelo, ChaveIgnorar.IsChecked == true, ChaveRecolher.IsChecked == true, _abertos, ignorarFim: ChaveFim.IsChecked == true).Montar();
         _vista = vista;
+        var aviso = NotasDiff.Aviso(modelo);
+        if (ChaveRecolher.IsChecked == true && _abertos.Count == 0 && vista.Blocos.Count > 0 && !vista.Dir.Any(l => l.Tipo == TipoLinha.Dobra))
+            aviso = ("Recolher não tem efeito: não há trecho igual longo o suficiente.  " + aviso).TrimEnd();
+        Aviso.Text = aviso;
+        Aviso.Visibility = aviso.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         var colunas = Math.Max(PainelTexto.Colunas(vista.Esq), PainelTexto.Colunas(vista.Dir));
         Esquerdo.Mostrar(vista.Esq, colunas);
         Direito.Mostrar(vista.Dir, colunas);
@@ -368,6 +371,7 @@ public partial class PainelDiff : UserControl
     {
         if (_definindoChaves) return;
         if (sender == ChaveRecolher) _preferencias?.Alterar(p => p with { RecolherDiff = ChaveRecolher.IsChecked == true });
+        if (sender == ChaveFim) _preferencias?.Alterar(p => p with { IgnorarFimDeLinhaDiff = ChaveFim.IsChecked == true });
         if (sender == ChaveIgnorar) _preferencias?.Alterar(p => p with { IgnorarEspacosDiff = ChaveIgnorar.IsChecked == true });
         Desenhar(manterPosicao: true);
     }

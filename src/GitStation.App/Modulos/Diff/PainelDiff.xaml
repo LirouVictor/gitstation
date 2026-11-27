@@ -47,7 +47,8 @@
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
             <StackPanel Grid.Column="3" Orientation="Horizontal">
                 <ui:ToggleSwitch x:Name="ChaveRecolher" Content="Recolher trechos iguais" IsChecked="True" Margin="0,0,16,0" Checked="AoChave" Unchecked="AoChave"/>
-                <ui:ToggleSwitch x:Name="ChaveIgnorar" Content="Ignorar fim de linha e espaços" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
+                <ui:ToggleSwitch x:Name="ChaveIgnorar" Content="Ignorar espaços" Margin="0,0,12,0" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
+                <ui:ToggleSwitch x:Name="ChaveFim" Content="Ignorar fim de linha" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
             </StackPanel>
             <WrapPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="0,6,0,0">
                 <TextBlock Text="Sintaxe" VerticalAlignment="Center" Margin="0,0,6,0"/>
