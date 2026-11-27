@@ -15,7 +15,9 @@ namespace GitStation.App.Galeria;
 /// Modo <c>--galeria &lt;pasta&gt;</c>: passa por todos os temas e estados, salva as capturas e grava em
 /// <c>verificacoes.txt</c> o que foi exercitado. Teclas entram como eventos roteados, sem teclado real.
 /// </summary>
-public sealed class RoteiroDaGaleria(IServicoDeTema tema, ICatalogoDeTemas temas, IServicoDeDialogos dialogos, IServicoDeJanelas janelas)
+public sealed class RoteiroDaGaleria(
+    IServicoDeTema tema, ICatalogoDeTemas temas, IServicoDeDialogos dialogos, IServicoDeJanelas janelas,
+    Modulos.Personalizacao.ServicoDeAtalhos atalhos, Core.Comandos.ICatalogoDeComandos catalogo)
 {
     readonly List<string> _verificacoes = [];
     string _pasta = string.Empty;
@@ -74,9 +76,12 @@ public sealed class RoteiroDaGaleria(IServicoDeTema tema, ICatalogoDeTemas temas
     {
         var paleta = _janela.Paleta!;
         var modelo = (PaletaDeComandosViewModel)paleta.DataContext;
-        Tecla(ModifierKeys.Control, Key.K);
+        // O comando paleta.abrir age na janela ativa, e a galeria abre sem ativar (não rouba o foco de quem usa a máquina):
+        // confere o atalho no mapa e abre a paleta nesta janela.
+        Conferir("Ctrl+K é o atalho da paleta", Comando(ModifierKeys.Control, Key.K) == "paleta.abrir");
+        _janela.AbrirPaleta();
         await Esperar(350);
-        Conferir("Ctrl+K abre a paleta", paleta.Aberta);
+        Conferir("a paleta abre", paleta.Aberta);
         Salvar(Raiz(), $"estado-paleta-{id}");
 
         modelo.Busca = "sincronizacao projetos";
@@ -143,7 +148,7 @@ public sealed class RoteiroDaGaleria(IServicoDeTema tema, ICatalogoDeTemas temas
         Conferir("a imagem some depois da dissolução", camada.Visibility == Visibility.Collapsed);
 
         var antes = tema.Atual;
-        Tecla(ModifierKeys.Control, Key.T);
+        await Tecla(ModifierKeys.Control, Key.T);
         Conferir("Ctrl+T vai para o par", tema.Atual.Id == antes.Par);
         await Esperar(450);
     }
@@ -204,11 +209,16 @@ public sealed class RoteiroDaGaleria(IServicoDeTema tema, ICatalogoDeTemas temas
         await Esperar(700);
     }
 
-    void Tecla(ModifierKeys modificador, Key tecla)
+    // Os atalhos saem do catálogo (ServicoDeAtalhos), não de InputBindings. Sem teclado real não dá para simular o Ctrl
+    // (Keyboard.Modifiers lê o estado físico), então o roteiro resolve o gesto no mesmo mapa e executa o comando dono.
+    async Task Tecla(ModifierKeys modificador, Key tecla)
     {
-        var atalho = _janela.InputBindings.OfType<KeyBinding>().First(b => b.Key == tecla && b.Modifiers == modificador);
-        atalho.Command.Execute(null);
+        var id = Comando(modificador, tecla) ?? throw new InvalidOperationException($"Nenhum comando no atalho {modificador}+{tecla}.");
+        await catalogo.Obter(id)!.ExecutarAsync();
     }
+
+    string? Comando(ModifierKeys modificador, Key tecla) => atalhos.Mapa.ComandoDe(new Core.Personalizacao.Gesto(
+        modificador.HasFlag(ModifierKeys.Control), modificador.HasFlag(ModifierKeys.Shift), modificador.HasFlag(ModifierKeys.Alt), tecla.ToString()));
 
     void Esc(Window? janela = null)
     {
