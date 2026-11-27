@@ -1,0 +1,71 @@
+# Mapa do sistema
+
+Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e a regra no Core; quando as duas existem, aparecem na mesma linha.
+
+## Dashboard e projetos
+
+| Funcionalidade | App | Core |
+|---|---|---|
+| Janela principal, grade de projetos, barra lateral de grupos | `GitStation.App/Modulos/JanelaPrincipal/JanelaPrincipal*`, `GradeDeProjetosViewModel`, `BarraLateralViewModel` | `GitStation.Core/Estado/` (situação de cada repositório: `LeitorDeSituacao`, `StatusPorcelainV2`) |
+| Barra de pílulas (Fetch, Pull, Commit...) e personalização | `JanelaPrincipal/BarraDeAcoesViewModel`, `OrganizacaoDaBarra`, `JanelaPrincipal.PersonalizarBarra` | `Comandos/` (catálogo) |
+| Menu de contexto do projeto | `JanelaPrincipal/JanelaPrincipal.MenuDaGrade`, `AcoesDoProjeto` | — |
+| Cadastrar, clonar e inicializar repositórios | `JanelaPrincipal/PainelDeProjetos` | `Projetos/` (`CatalogoDeProjetos`, `ResolvedorDeProjetos`), `Repos/ClonagemDeRepositorio` |
+| Grupos | `Configuracoes/PainelDeGrupos` | `Projetos/CatalogoDeProjetos` |
+| Coluna Versão (arquivo e propriedade por projeto) | `JanelaPrincipal/GradeDeProjetosViewModel` | `Estado/ArquivoDeVersao` |
+| Painel Saída e log detalhado do Git | `JanelaPrincipal/SaidaViewModel` | `Saida/` (`SaidaDeOperacoes`, `DetalhesDoGit`) |
+| Paleta Ctrl+K | `Controles/PaletaDeComandos*`, `BuscaDeComandos` | `Comandos/`, `Busca/` |
+
+## Operações Git
+
+Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`, `AcoesDeCommitEPush`, `AcoesDeManutencao`, `AcoesDeFerramentas`, `AcoesDeReset`) e `JanelaPrincipal/AcoesGit*`. Regras em `GitStation.Core/Operacoes/<Assunto>/`:
+
+| Assunto | Pasta no Core |
+|---|---|
+| Fetch, Pull, Pull com rebase, Sync | `Operacoes/Fetch`, `Operacoes/Pull`, `Operacoes/Sync` |
+| Commit (inclusive criar branch em detached HEAD), Push, Push multirremoto | `Operacoes/Commit`, `Operacoes/Push`, `Operacoes/Ferramentas/PushMultiRemotoEmLote` |
+| Checkout e alinhamento de dependências por tag | `Operacoes/Checkout` (`CheckoutEmLote`, `AlinhamentoDeCheckout`) |
+| Criar, renomear, excluir branch/tag; limpeza de branches | `Operacoes/CriarBranch`, `Renomear`, `Excluir`, `Limpeza` |
+| Merge local e "trazer a develop" | `Operacoes/ComDevelop` |
+| Rebase, rebase em andamento | `Operacoes/Rebase` (`RebaseEmLote`, `ConflitoDeRebase`, `ControlarRebase`) |
+| Rebase interativo, bisect, worktrees | `Operacoes/GitAvancado.cs` (tela: `JanelaPrincipal/AcoesGitAvancadas`) |
+| Reset soft/mixed/hard, revert, desfazer último commit | `Operacoes/Reset`, `Operacoes/Revert`, `Operacoes/DesfazerCommit` |
+| Stash e stash pop/apply | `Operacoes/Stash` (telas: `JanelaPrincipal/JanelaDeStash*`) |
+| Status, diagnóstico, buscar commit, commits não enviados, tag em massa, Git Doctor | `Operacoes/Status`, `Diagnostico`, `BuscarCommit`, `Ferramentas` |
+| Proteção de branches e convenção de commit | `Protecao/`, `Operacoes/Decoradores` |
+| Perfis de uso (o que cada perfil libera) | `Perfis/` (tela: `Modulos/Perfis`) |
+
+## Histórico e cherry-pick
+
+| Funcionalidade | App | Core |
+|---|---|---|
+| Histórico de commits (consulta) e janela de cherry-pick: a mesma tela em dois modos | `Modulos/CherryPick/JanelaCherryPick*`, `PainelDeHistorico` | `Historico/LeitorDeHistorico`, `IndiceCommits`, `MapaBranches` |
+| Coluna Grafo | `CherryPick/DesenhoDoGrafo` | `Historico/GrafoDeCommits` |
+| Detalhes e arquivos do commit | `PainelDeHistorico` | `CherryPick/DetalhesDoCommit` |
+| Explorar revisão, histórico do arquivo, blame, reflog | `CherryPick/JanelaExploradorGit` | `Historico/ExploradorGit` |
+| Cherry-pick imediato, stash de commits e fila persistente | `CherryPick/JanelaFila`, `FilaViewModel` | `Operacoes/CherryPick`, `CherryPick/` (`ServicoDaFila`, `ControleDaFila`, `AplicadorDaFila`) |
+
+## Diff e conflitos
+
+| Funcionalidade | App | Core |
+|---|---|---|
+| Diff local (todas, staging, área de trabalho), diff de commit e entre commits | `Modulos/Diff/JanelaDiff`, `PainelDiff`, `ListaArquivos` | `Diff/ServicoDiff`, `ConstrutorDiff`, `MontadorVista` |
+| Descartar alterações e excluir arquivo novo | `Diff/AcoesEmArquivosLocais` | `Diff/ServicoDiff` |
+| Texto, rolagem sincronizada e sintaxe | `Diff/Texto/`, `Diff/Rolagem/`, `Diff/Texto/SintaxeDoDiff` | `Diff/MapaRolagem`, `Codificacoes` |
+| Editor de conflito | `Diff/Conflito/` | `Diff/ServicoConflito`, `AnaliseConflito`, `ConflitoTexto` |
+| WinMerge e TortoiseGit externos | `JanelaPrincipal/AcoesDoProjeto` | `Diff/FerramentasExternasDeDiff` |
+
+## Configurações, aparência e atualização
+
+| Funcionalidade | App | Core |
+|---|---|---|
+| Janela de configurações (Git, caminhos, proteção, SSH, regras de checkout) | `Modulos/Configuracoes/JanelaDeConfiguracoes`, `ConfiguracoesViewModel` | `Configuracoes/ConfiguracoesGerais`, `Repos/AmbienteSshConfigurado` |
+| Importar e exportar configurações | `Configuracoes/PainelTransferencia`, `TransferenciaDeConfiguracoes` | `Armazenamento/` |
+| Temas, ícones, atalhos e aparência | `Tema/`, `Icones/`, `Modulos/Personalizacao/` | `Personalizacao/` |
+| Sobre e atualizações (Velopack, feed no GitHub) | `Modulos/Instalacoes/` (`SobreViewModel`, `PainelDeAtualizacoes`), aviso na janela principal | `Atualizacao/` (`ServicoDeInstalacoes`, `GerenteVelopack`, `OpcoesDeAtualizacao`) |
+| Inicialização, instância única, log em arquivo | `App.xaml.cs`, `ComposicaoDoApp`, `Inicializacao/` | `Inicializacao/` (`ArgumentosDoApp`, `IdentidadeDaInstancia`) |
+| Catálogo de componentes e roteiros visuais (`--galeria`) | `Galeria/` | — |
+
+## Herdado do Menage, sem uso no app
+
+- `Repos/AmbienteSsh` (Pageant + TortoiseGitPlink e chave `~/.ssh/id_ed25519`): é o padrão do `AddGitStationCore`, mas o app troca por `AmbienteSshConfigurado`.
+- `Atualizacao/DetectorDoAppAntigo` e o modo de atualização com origem própria (`ExibirOpcoesDeOrigem`, variáveis `GITSTATION_ORIGEM_ATUALIZACAO` e `GITSTATION_TOKEN_ATUALIZACAO`): o app sempre roda no modo GitStation, que usa o feed fixo de `distribuicao.json`.

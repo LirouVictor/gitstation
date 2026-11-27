@@ -1,0 +1,36 @@
+# Restrições e armadilhas conhecidas
+
+Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de terminar a tarefa.
+
+## Git
+
+- Todo comando Git roda sem terminal: `GIT_TERMINAL_PROMPT=0`, `GIT_EDITOR=true`, `GIT_SEQUENCE_EDITOR=true`. Nada pode depender de editor ou pergunta interativa. Rebase interativo passa o plano por `GitArgs.ComEditorDeSequencia` (um `sh -c 'cat ...'` que copia o arquivo de plano).
+- O limite padrão de um comando é **5 minutos**. Comando de rede (clone, fetch, pull, push) precisa de `ComTimeout(ConsultasGit.TempoLongo)` (30 min), senão é morto no meio.
+- Clone morto no meio deixa a pasta pela metade, e os objetos do Git são somente leitura no Windows. `ClonagemDeRepositorio` esvazia a pasta (só quando ela estava vazia antes).
+- Valor digitado pelo usuário (hash, branch, URL, caminho) vai depois de `--end-of-options` ou de `Caminhos(...)`. Nome de branch novo: valide com `ConsultasGit.NomeDeBranchValidoAsync`.
+- `git status --porcelain` inclui arquivos não rastreados: usar isso como "pasta limpa" bloqueia também por arquivo novo (é o comportamento atual do bisect e do alinhamento de checkout).
+- Revert de commit de merge precisa de `-m`, que ainda não é oferecido. Em conflito, o revert é abortado automaticamente.
+
+## Histórico
+
+- A janela de histórico e a de cherry-pick são a mesma (`JanelaCherryPickViewModel`). O cherry-pick abre com escopo vazio (todas as branches) e sem merges; a consulta (`ConsultarProjetos`) troca para `HEAD` com merges. Mudar o padrão de um muda o do outro.
+- A coluna Grafo é calculada na ordem do `git log`. Por isso a grade de commits tem `CanUserSortColumns="False"`: ordenar por outra coluna desenharia o grafo errado.
+- O histórico lê o `git log` inteiro, sem paginação, e o grafo é recalculado na thread da interface a cada filtro. Em repositório muito grande isso pesa.
+
+## Empacotamento e atualização
+
+- O Velopack instala em `%LOCALAPPDATA%\GitStationApp` (id `GitStationApp`). A raiz tem um `GitStation.exe` de partida que lê o executável principal em `current\sq.version`. Até a v0.1.9 o executável principal se chamava `Menage.exe`; a partir da troca de nome é `GitStation.exe`. Antes da primeira release com o nome novo, teste a atualização a partir de uma instalação 0.1.9.
+- Os dados ficam em `%LOCALAPPDATA%\GitStation`, separados da instalação. Pode existir um `%LOCALAPPDATA%\Menage` na máquina, do Menage original: o GitStation não deve ler nem escrever nele.
+- Perfis exportados antes da troca de nome têm o formato `menage-perfis`; a importação aceita os dois.
+- `publicar.ps1` deve rodar sempre com a mesma pasta de saída entre versões: é dela que o `vpk` tira o pacote anterior para gerar o delta.
+
+## Testes
+
+- Testes do App que criam controles WPF rodam em `WpfDeTeste.Executar`, num único dispatcher STA compartilhado. Criar outra thread STA por teste quebrava recursos compartilhados da aplicação.
+- Testes de Git usam `GitDeTeste.Criar()`, isolado do `~/.gitconfig`: a configuração global da máquina muda o comportamento do git (autocrlf, editor, SSH).
+
+## Ambiente
+
+- A pasta do repositório pode ter sido criada por outro usuário do Windows (o sandbox do Codex). O git recusa com "dubious ownership". Para só consultar, use `git -c safe.directory=* ...`. Para trabalhar direto, o dono da pasta deve ser liberado com `git config --global --add safe.directory <pasta>`.
+- O SDK .NET pode estar só na pasta local `..\.dotnet-gitstation` e não no PATH. Nesse caso, defina `DOTNET_ROOT` para essa pasta e chame o `dotnet.exe` de lá.
+- Sem `.gitattributes` e com `core.autocrlf=true`, a maior parte do índice está em LF. Ferramenta que regrava o arquivo inteiro em CRLF faz o diff mostrar todas as linhas: confira com `git diff --stat`.

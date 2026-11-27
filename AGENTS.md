@@ -1,0 +1,59 @@
+# GitStation — regras para agentes (Codex, Claude e outros)
+
+Cliente Git para Windows x64 (WPF + .NET 10), substituto do TortoiseGit: dashboard de vários repositórios, operações em lote, histórico, cherry-pick com fila e diff integrado. Nasceu do Menage (base feita com colegas), sem os módulos que não eram de Git.
+
+Responda em **português**, direto, dizendo o que foi feito e o que **não** foi verificado.
+
+## Antes de mexer
+
+1. Leia `docs/INDEX.md`. O mapa de onde fica cada coisa está em `docs/MAPA.md`, os contratos em `docs/ARQUITETURA.md` e as armadilhas conhecidas em `docs/RESTRICOES.md`. Varredura ampla do código é último recurso.
+2. Antes de criar uma funcionalidade, ache a análoga e siga o mesmo molde. Operação Git nova: `src/GitStation.Core/Operacoes/Reset/ResetEmProjeto.cs` (um projeto) ou `Operacoes/Fetch/FetchEmLote.cs` (lote).
+3. `git branch --show-current` e `git status` antes de assumir qualquer coisa.
+
+## Compilar e testar
+
+```powershell
+dotnet build GitStation.sln -c Release
+```
+
+```powershell
+dotnet test GitStation.sln -c Release
+```
+
+- SDK .NET 10. A distribuição é self-contained (quem instala não baixa nada).
+- `GitStation.Tests` leva uns 4 minutos (testes de Git em repositórios reais em `%TEMP%`); `GitStation.App.Tests`, uns 15 segundos.
+- Avisos são erros (`TreatWarningsAsErrors` + analisadores): o build quebra por estilo, não só por compilação.
+- Não diga que passou sem ter rodado. Diga o que foi só compilado e o que não foi clicado no app.
+
+## Regras que não podem ser quebradas
+
+1. **Testes de Git só em repositórios descartáveis** (`RepositorioDescartavel.Criar()`, em `%TEMP%`). Nunca escreva nos repositórios reais do usuário.
+2. **Git só pelo `IGit`/`GitArgs`**, nunca string montada à mão. Revisão, branch ou URL vinda do usuário vai depois de `--end-of-options` ou de `Caminhos(...)` (que põe `--`), para não virar opção do git.
+3. **Operação destrutiva revalida o estado antes de executar** (HEAD, branch, status, hash do stash) e recusa se mudou desde a prévia. Reset hard guarda o commit anterior em `backup/reset-*`.
+4. **O Core não conhece WPF.** Nada de `MessageBox` ou janela no Core: use `IServicoDeDialogos`, `IServicoDeJanelas`, `IProgresso`.
+5. **Dados do usuário** em `%LOCALAPPDATA%\GitStation`, por `Armazenamento<T>`. Nunca ao lado do exe.
+6. **Não publique release** (tag `v*`) sem pedido explícito: a tag dispara o workflow que publica para todos.
+7. Toda funcionalidade nova ou correção vem com teste.
+
+## Padrão de código
+
+- C# 12 enxuto: `record`, construtores primários, nullable ligado, namespace por arquivo (`file_scoped`).
+- Arquivo até ~300 linhas, método até ~40. Lógica de negócio no Core, nunca no code-behind nem no ViewModel.
+- `Resultado<T>`/`Erro` (causa, explicação, ação sugerida) em vez de exceção para falha esperada.
+- Operação em lote herda `OperacaoEmLote<TOpcoes, TResultado>`: validar, prévia, confirmar, executar por projeto, resumo. Não escreva `try/catch`, progresso nem checagem de perfil na operação: o fluxo e os decoradores já fazem.
+- Comandos entram no catálogo (`ICatalogoDeComandos`): a barra de pílulas, o menu e a paleta Ctrl+K leem a mesma lista.
+- Nomes em português, como o resto do código (`ExecutarEmProjeto`, `ResultadoDoProjeto`).
+- Comentário só para o que o código não diz (por que, restrição, armadilha).
+- Desempenho da interface: listas e grades virtualizadas; animação por `RenderTransform`/opacidade e por tempo, nunca layout por quadro.
+
+## Arquivos
+
+- Fontes em **UTF-8**, a maioria com quebra **LF**. `.md` novo nasce em LF. Confira com `git diff --stat` que só as linhas alteradas aparecem.
+- Não refatore fora do escopo. Limpeza pequena no arquivo que você já toca, sim.
+- Descobriu uma restrição ou armadilha? Registre em `docs/RESTRICOES.md` antes de terminar.
+- Arquivo não rastreado pelo git é local de quem está na máquina: não entra em documento nem em commit.
+
+## Commits e releases
+
+- Um assunto por commit, com mensagem que diga o que mudou. Evite commits enormes misturando funcionalidades.
+- Release: `./publicar.ps1 -Versao X.Y.Z` gera os pacotes localmente em `artifacts/releases`. A tag `vX.Y.Z` no GitHub dispara `.github/workflows/release.yml`, que testa, empacota e publica em `LirouVictor/gitstation-releases` (precisa do secret `GITSTATION_RELEASE_TOKEN`).

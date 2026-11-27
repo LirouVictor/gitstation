@@ -67,6 +67,8 @@ O arquivo inclui os caminhos cadastrados dos projetos. Confira esses caminhos se
 
 ## Desenvolvimento e releases
 
-Use o SDK .NET 10 e `dotnet test Menage.sln -c Release`. Para empacotar localmente, execute `./publicar.ps1 -Versao 0.1.0`. Os pacotes ficam em `artifacts/releases`.
+Use o SDK .NET 10 e `dotnet test GitStation.sln -c Release`. Para empacotar localmente, execute `./publicar.ps1 -Versao 0.1.0`. Os pacotes ficam em `artifacts/releases`.
+
+As regras de desenvolvimento estão em `AGENTS.md`, e o mapa do código, a arquitetura e as armadilhas conhecidas, em `docs/`.
 
 O repositório de código é privado. O workflow só publica os instaladores e o feed no repositório público de distribuição. Configure no repositório privado o secret de Actions `GITSTATION_RELEASE_TOKEN`, com um token granular limitado a `LirouVictor/gitstation-releases` e **Contents: Read and write**. Depois envie uma tag como `v0.1.0` para compilar, testar e publicar.
