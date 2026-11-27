@@ -36,7 +36,17 @@
             </Grid.ColumnDefinitions>
             <d:ListaArquivos x:Name="Lista"/>
             <Border x:Name="Conteudo" Grid.Column="1" Padding="10,0,0,0" Background="{DynamicResource ApplicationBackgroundBrush}">
-                <d:PainelDiff x:Name="Painel"/>
+                <DockPanel>
+                    <CheckBox x:Name="UsarMonaco" DockPanel.Dock="Top" Content="Monaco (somente leitura)"
+                              Checked="AoAlternarMonaco" Unchecked="AoAlternarMonaco" Margin="0,0,0,6"/>
+                    <Grid>
+                        <d:PainelDiff x:Name="Painel"/>
+                        <Grid x:Name="AreaMonaco" Visibility="Collapsed">
+                            <TextBlock x:Name="EstadoMonaco" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                       TextWrapping="Wrap" Margin="20"/>
+                        </Grid>
+                    </Grid>
+                </DockPanel>
             </Border>
         </Grid>
     </Grid>

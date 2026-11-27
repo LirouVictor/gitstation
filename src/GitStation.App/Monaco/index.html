@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; worker-src 'self'; connect-src 'self'">
+    <title>Diff Monaco</title>
+    <link rel="stylesheet" href="diff.css">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="diff.js"></script>
+</head>
+<body>
+    <div id="toolbar">
+        <label>Visão <select id="layout"><option value="split">Lado a lado</option><option value="inline">Uma coluna</option></select></label>
+        <label>Tema <select id="theme"><option value="vs-dark">Escuro</option><option value="vs">Claro</option><option value="hc-black">Alto contraste</option></select></label>
+        <label><input type="checkbox" id="wrap"> Quebrar linhas</label>
+        <label><input type="checkbox" id="fold" checked> Recolher iguais</label>
+        <label><input type="checkbox" id="spaces"> Ignorar espaços nas bordas</label>
+        <span id="status" role="status"></span>
+    </div>
+    <div id="diff" aria-label="Comparação somente leitura"></div>
+</body>
+</html>

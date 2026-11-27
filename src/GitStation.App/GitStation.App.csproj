@@ -4,6 +4,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Monaco/node_modules/**;Monaco/dist/**</DefaultItemExcludes>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>GitStation</AssemblyName>
@@ -24,6 +25,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="WPF-UI" />
     <PackageReference Include="XamlFlair.WPF" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
     <PackageReference Include="AvalonEdit" />
     <PackageReference Include="WpfAnimatedGif" />
     <ProjectReference Include="..\GitStation.Core\GitStation.Core.csproj" />
@@ -38,4 +40,22 @@
   <ItemGroup>
     <InternalsVisibleTo Include="GitStation.App.Tests"/>
   </ItemGroup>
+  <Target Name="CompilarMonaco" Condition="'$(DesignTimeBuild)' != 'true'"
+          Inputs="Monaco/package.json;Monaco/package-lock.json;Monaco/build.mjs;Monaco/diff.js;Monaco/index.html;Monaco/style.css"
+          Outputs="Monaco/dist/index.html;Monaco/dist/diff.js">
+    <Exec WorkingDirectory="Monaco" Command="npm ci --ignore-scripts --no-audit --no-fund" />
+    <Exec WorkingDirectory="Monaco" Command="npm run build" />
+  </Target>
+
+  <Target Name="IncluirMonaco" BeforeTargets="AssignTargetPaths" DependsOnTargets="CompilarMonaco">
+    <ItemGroup>
+      <ArquivosMonaco Include="Monaco/dist/**/*" />
+      <Content Include="@(ArquivosMonaco)">
+        <Link>Monaco/%(ArquivosMonaco.RecursiveDir)%(ArquivosMonaco.Filename)%(ArquivosMonaco.Extension)</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </Content>
+    </ItemGroup>
+  </Target>
 </Project>

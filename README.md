@@ -49,6 +49,8 @@ O diff lembra as escolhas de recolhimento e dos filtros independentes de espaço
 
 No menu de contexto de uma linha do diff lado a lado, **Autoria da linha** identifica o commit e **Histórico da linha** lista as revisões que a alteraram.
 
+Marque **Monaco (somente leitura)** na janela de diff para comparar o mesmo arquivo e escopo com o editor alternativo. O Monaco oferece busca com **Ctrl+F**, sintaxe, temas e visão lado a lado ou em uma coluna. Desmarque para voltar ao diff padrão e usar as ações Git por trecho. O Monaco funciona offline com o Microsoft Edge WebView2 Runtime instalado.
+
 **Copiar patch** copia a comparação completa. **Abrir na linha…** abre a linha selecionada da área de trabalho no VS Code ou Notepad++.
 
 No cabeçalho da área de trabalho, **Editar…** abre o texto completo. Ao salvar, o diff confere o conteúdo em disco e mantém a codificação original.

@@ -1,0 +1,6 @@
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 13px "Segoe UI", sans-serif; background: #252526; color: #eee; }
+body.light { background: #f4f4f4; color: #222; }
+#toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 8px; }
+#status { overflow-wrap: anywhere; }
+#diff { flex: 1; min-height: 0; }

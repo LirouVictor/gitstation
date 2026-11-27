@@ -51,7 +51,7 @@ public partial class JanelaDiff : FluentWindow
             Lista.PermiteDescartar = false;
             Painel.ConfigurarRevisoes(revisoes);
         }
-        Lista.Escolheu += a => _ = Painel.MostrarAsync(a);
+        Lista.Escolheu += a => _ = MostrarArquivoAsync(a);
         Lista.PediuDescartar += a => _ = AlterarArquivosAsync([a], a.Tipo == TipoAlteracao.Novo);
         Lista.MarcacaoMudou += AtualizarAcoesMarcadas;
         AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
@@ -62,7 +62,11 @@ public partial class JanelaDiff : FluentWindow
             Painel.Rolagem.LigarJanela(this);
             await RecarregarAsync(_arquivoInicial);
         };
-        Closed += (_, _) => Painel.Rolagem.Dispose();
+        Closed += (_, _) =>
+        {
+            Painel.Rolagem.Dispose();
+            FecharMonaco();
+        };
     }
 
     public AnimadorLista Animador { get; }
@@ -95,7 +99,9 @@ public partial class JanelaDiff : FluentWindow
         if (!lista.EhOk)
         {
             Lista.Definir([]);
-            Painel.SemDiff($"Não foi possível ler as alterações: {lista.Erro}");
+            var mensagem = $"Não foi possível ler as alterações: {lista.Erro}";
+            if (UsarMonaco.IsChecked == true) MostrarEstadoMonaco(mensagem);
+            else Painel.SemDiff(mensagem);
             return;
         }
         var arquivos = _somenteArquivo ? lista.Valor.Where(a => a.Caminho == _arquivoInicial).ToArray() : lista.Valor;
@@ -103,6 +109,7 @@ public partial class JanelaDiff : FluentWindow
             ? "Nenhuma diferença neste arquivo entre as revisões selecionadas."
             : "Nenhum arquivo alterado neste escopo.");
         Lista.Definir(arquivos, escolher);
+        if (arquivos.Count == 0 && UsarMonaco.IsChecked == true) MostrarEstadoMonaco("Nenhum arquivo alterado neste escopo.");
     }
 
     async void AoTrocarEscopo(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -113,7 +120,8 @@ public partial class JanelaDiff : FluentWindow
         AjudaDoEscopo.Visibility = !_somenteLeitura && !Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         Painel.ConfigurarEscopoLocal(_escopo);
-        Painel.SemDiff("Carregando alterações…");
+        if (UsarMonaco.IsChecked == true) MostrarEstadoMonaco("Carregando alterações…");
+        else Painel.SemDiff("Carregando alterações…");
         await RecarregarAsync();
     }
 
@@ -170,6 +178,6 @@ public partial class JanelaDiff : FluentWindow
             Animador.Alternar();
             e.Handled = true;
         }
-        else if (Painel.Tecla(e)) e.Handled = true;
+        else if (UsarMonaco.IsChecked != true && Painel.Tecla(e)) e.Handled = true;
     }
 }
