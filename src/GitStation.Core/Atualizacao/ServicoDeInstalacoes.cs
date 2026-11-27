@@ -97,6 +97,9 @@ public sealed class ServicoDeInstalacoes
             {
                 if (podeReiniciar?.Invoke() == false)
                     return Resultado.Falha<Nada>("Há uma operação Git em andamento.", acao: "Aguarde a conclusão e tente atualizar novamente.");
+                // 100% avisa a tela que vai instalar; a pausa dá tempo de o aviso aparecer antes de o app fechar.
+                progresso.Report(100);
+                await Task.Delay(TimeSpan.FromSeconds(1), ct);
                 gerente.AplicarEReiniciar(versao);
             }
             return Resultado.Ok();

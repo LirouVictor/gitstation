@@ -47,7 +47,9 @@ if ($LASTEXITCODE) { throw 'dotnet publish falhou' }
 $argumentos = @(
     'vpk', 'pack', '--packId', $idPacote, '--packVersion', $Versao, '--packTitle', 'GitStation', '--packAuthors', 'GitStation',
     '--packDir', $publicacao, '--mainExe', 'GitStation.exe', '--runtime', 'win-x64', '--shortcuts', 'Desktop,StartMenuRoot',
-    '--outputDir', $Saida, '--icon', (Join-Path $PSScriptRoot 'src\GitStation.App\Recursos\gitstation.ico'))
+    '--outputDir', $Saida, '--icon', (Join-Path $PSScriptRoot 'src\GitStation.App\Recursos\gitstation.ico'),
+    # Tela do instalador no estilo do app (sem ela, o Setup mostra a janela padrão do Velopack).
+    '--splashImage', (Join-Path $PSScriptRoot 'src\GitStation.App\Recursos\instalador.png'))
 if ($Canal) { $argumentos += @('--channel', $Canal) }
 if ($Notas) { $argumentos += @('--releaseNotes', (Resolve-Path $Notas).Path) }
 dotnet @argumentos

@@ -60,7 +60,15 @@ public sealed class GerenteVelopack : IGerenteDeInstalacao
     public Task BaixarAsync(string versao, IProgress<int> progresso, CancellationToken ct = default) =>
         _gerente.DownloadUpdatesAsync(Informacao(versao), progresso.Report, ct);
 
-    public void AplicarEReiniciar(string versao) => _gerente.ApplyUpdatesAndRestart(Informacao(versao).TargetFullRelease);
+    /// <summary>
+    /// Aplica em silêncio e reabre o app. O ApplyUpdatesAndRestart mostrava a janela nativa do Velopack ("Instalando
+    /// Atualização", estilo Windows); o aviso agora é o do próprio GitStation, antes de fechar.
+    /// </summary>
+    public void AplicarEReiniciar(string versao)
+    {
+        _gerente.WaitExitThenApplyUpdates(Informacao(versao).TargetFullRelease, silent: true, restart: true, []);
+        Environment.Exit(0);
+    }
 
     UpdateInfo Informacao(string versao)
     {

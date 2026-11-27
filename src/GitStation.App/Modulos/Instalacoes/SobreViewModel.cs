@@ -199,7 +199,9 @@ public sealed partial class SobreViewModel : ObservableObject
         Progresso.Percentual = 0;
         Progresso.Texto = $"Baixando a versão {versao}…";
         (Painel, IndicePainel) = (Progresso, 1);
-        var progresso = new Progress<int>(p => (Progresso.Percentual, Progresso.Texto) = (p, $"Baixando a versão {versao}… {p}%"));
+        var progresso = new Progress<int>(p => (Progresso.Percentual, Progresso.Texto) = (p, p >= 100
+            ? $"Instalando a versão {versao}. O GitStation fecha e abre de novo sozinho em alguns segundos."
+            : $"Baixando a versão {versao}… {p}%"));
         var r = await _servico.InstalarAsync(versao, progresso, podeReiniciar: () => _operacoes?.EmAndamento != true);
         if (!r.EhOk) Erro = r.Erro.ToString();
         (Painel, IndicePainel) = (_repouso, 0);
