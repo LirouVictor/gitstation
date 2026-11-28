@@ -163,10 +163,9 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<ServicoDeAparencia>();
         servicos.AddSingleton<Icones.ServicoDeIcones>();
         servicos.AddSingleton<ServicoDeAtalhos>();
-        servicos.AddTransient<JanelaDePersonalizacaoViewModel>();
+        servicos.AddTransient<PersonalizacaoViewModel>();
         servicos.AddSingleton<ISeletorDeImagem, SeletorDeImagemWindows>();
         servicos.AddTransient<IconesViewModel>();
-        servicos.AddJanela<JanelaDePersonalizacao>(JanelaDePersonalizacao.Id);
         servicos.AddModulo<PersonalizacaoModulo>();
         servicos.AddSobreAtualizacoes(gitStation: true);
         servicos.AddSingleton<GradeDeProjetosViewModel>();

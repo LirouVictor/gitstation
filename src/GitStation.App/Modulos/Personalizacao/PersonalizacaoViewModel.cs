@@ -27,10 +27,11 @@ public sealed record LinhaDeAtalho(string Id, string Texto, string Grupo, string
 }
 
 /// <summary>
-/// Estado da janela de Personalização. Cada opção vale na hora (grava pelo <see cref="ServicoDeAparencia"/>);
-/// não há botão Salvar. Atalhos: o gesto capturado é validado pelo <see cref="MapaDeAtalhos"/> (conflito, tecla sozinha).
+/// Seções Aparência e Atalhos das Configurações. Cada opção vale na hora (grava pelo <see cref="ServicoDeAparencia"/>), para
+/// ver o resultado; o Salvar das Configurações confirma e o Descartar volta ao que estava ao abrir (ou no último Salvar).
+/// Atalhos: o gesto capturado é validado pelo <see cref="MapaDeAtalhos"/> (conflito, tecla sozinha).
 /// </summary>
-public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
+public sealed partial class PersonalizacaoViewModel : ObservableObject
 {
     static readonly string[] _cores = ["#3574F0", "#0096C7", "#00A878", "#7C3AED", "#D6336C", "#E8590C", "#F59F00", "#6C757D"];
 
@@ -55,7 +56,10 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
     [ObservableProperty]
     string _mensagemDeCor = "";
 
-    public JanelaDePersonalizacaoViewModel(
+    PreferenciasDeAparencia _salvas;
+    string _temaSalvo;
+
+    public PersonalizacaoViewModel(
         ServicoDeAparencia aparencia, IPreferenciasDeAparencia preferencias, IServicoDeTema tema, ICatalogoDeTemas catalogo,
         ServicoDeAtalhos atalhos, ICatalogoDeComandos comandos)
     {
@@ -65,7 +69,10 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
         TemasDoEditor = Diff.Monaco.TemasDoEditor.Todos;
         preferencias.Alterado += _ => Atualizar();
         CampoDeCor = Preferencias.CorDeDestaque ?? "";
+        (_salvas, _temaSalvo) = (Preferencias, _tema.Escolhido.Id);
+        FontesDoEditor = [FamiliaDoEditor];
         Reconstruir();
+        _ = CarregarFontesAsync();
     }
 
     public IReadOnlyList<FamiliaDeTema> Familias { get; }
@@ -82,6 +89,69 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
     }
 
     public PreviaDoEditor PreviaDoEditor => PreviaDoEditor.De(TemaDoEditor.Paleta(_tema.Atual));
+
+    // ---- fonte do editor (diff, conflito e prévia do Explorador) ----
+
+    /// <summary>Monoespaçadas instaladas; começa só com a escolhida e se completa quando a leitura das fontes termina.</summary>
+    public ObservableCollection<string> FontesDoEditor { get; }
+
+    public IReadOnlyList<int> TamanhosDoEditor { get; } = FonteDoEditor.Tamanhos;
+
+    public string FamiliaDoEditor
+    {
+        get => FonteDoEditor.De(Preferencias).Familia;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value) || value == FamiliaDoEditor) return;
+            _aparencia.Alterar(p => p with { FamiliaDoEditor = value == FonteDoEditor.FamiliaPadrao ? null : value });
+        }
+    }
+
+    public int TamanhoDoEditor
+    {
+        get => FonteDoEditor.De(Preferencias).Tamanho;
+        set => _aparencia.Alterar(p => p with { TamanhoDoEditor = value });
+    }
+
+    public bool LigadurasNoEditor
+    {
+        get => Preferencias.LigadurasNoEditor;
+        set => _aparencia.Alterar(p => p with { LigadurasNoEditor = value });
+    }
+
+    /// <summary>A prévia usa a mesma família (com as alternativas) e o mesmo tamanho do editor.</summary>
+    public FontFamily FonteDaPrevia => new(string.Join(", ", FonteDoEditor.De(Preferencias).ComAlternativas()));
+
+    async Task CarregarFontesAsync()
+    {
+        IReadOnlyList<string> instaladas;
+        try { instaladas = await FontesMonoespacadas.InstaladasAsync(); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException) { return; }
+
+        var escolhida = FamiliaDoEditor;
+        FontesDoEditor.Clear();
+        foreach (var nome in FontesMonoespacadas.Ordenar([escolhida, .. instaladas])) FontesDoEditor.Add(nome);
+        OnPropertyChanged(nameof(FamiliaDoEditor));
+    }
+
+    // ---- salvar e descartar (botões das Configurações) ----
+
+    /// <summary>Algo mudou desde a abertura ou o último Salvar (ícones à parte: a seção deles grava sozinha).</summary>
+    public bool TemAlteracoes => Preferencias with { Icones = _salvas.Icones } != _salvas || _tema.Escolhido.Id != _temaSalvo;
+
+    public void MarcarComoSalvo() => (_salvas, _temaSalvo) = (Preferencias, _tema.Escolhido.Id);
+
+    /// <summary>Volta tema, cores, fontes e atalhos ao estado salvo. Os ícones ficam como estão (os arquivos já foram copiados ou apagados).</summary>
+    public void Descartar()
+    {
+        if (!TemAlteracoes) return;
+        if (_tema.Escolhido.Id != _temaSalvo) _tema.Trocar(_temaSalvo);
+        var icones = Preferencias.Icones;
+        _aparencia.Alterar(_ => _salvas with { Icones = icones });
+        CampoDeCor = Preferencias.CorDeDestaque ?? "";
+        MensagemDeCor = MensagemDeAtalho = "";
+        OnPropertyChanged(string.Empty);
+    }
 
     public ObservableCollection<LinhaDeAtalho> Atalhos { get; } = [];
 
@@ -166,67 +236,10 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
         MensagemDeCor = "";
     }
 
-    // ---- atalhos ----
-
-    partial void OnFiltroDeAtalhosChanged(string value) => Reconstruir();
-
-    /// <summary>Chamado pela tela com o gesto digitado no campo de captura.</summary>
-    public void DefinirAtalho(Gesto gesto)
-    {
-        if (Selecionada is null) { MensagemDeAtalho = "Escolha um comando na lista."; return; }
-        Gravar(m => m.Definir(Selecionada.Id, gesto.ToString()), $"{Selecionada.Texto}: {gesto}");
-    }
-
-    [RelayCommand]
-    void RemoverAtalho()
-    {
-        if (Selecionada is null) return;
-        Gravar(m => m.Definir(Selecionada.Id, ""), $"{Selecionada.Texto}: sem atalho");
-    }
-
-    [RelayCommand]
-    void RestaurarAtalho()
-    {
-        if (Selecionada is null) return;
-        Gravar(m => { m.Restaurar(Selecionada.Id); return Resultado.Ok(); }, $"{Selecionada.Texto}: atalho padrão");
-    }
-
-    [RelayCommand]
-    void RestaurarTodosOsAtalhos() => Gravar(m => { m.RestaurarTodos(); return Resultado.Ok(); }, "Todos os atalhos voltaram ao padrão.");
-
-    void Gravar(Func<MapaDeAtalhos, Resultado<Nada>> mudanca, string aviso)
-    {
-        var mapa = _atalhos.Montar();
-        var r = mudanca(mapa);
-        if (!r.EhOk)
-        {
-            MensagemDeAtalho = _comandos.Todos.Aggregate(r.Erro.ToString(), (texto, c) => texto.Replace($"\"{c.Id}\"", $"\"{c.Texto}\"", StringComparison.Ordinal));
-            return;
-        }
-
-        _aparencia.Alterar(p => p with { Atalhos = new Dictionary<string, string>(mapa.Trocas) });
-        MensagemDeAtalho = aviso;
-    }
-
     void Atualizar()
     {
         OnPropertyChanged(string.Empty);
         Reconstruir();
-    }
-
-    void Reconstruir()
-    {
-        var mapa = _atalhos.Mapa;
-        var anterior = Selecionada?.Id;
-        var termos = FiltroDeAtalhos.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        Atalhos.Clear();
-        foreach (var c in _comandos.Todos.OrderBy(c => c.Grupo, StringComparer.CurrentCultureIgnoreCase).ThenBy(c => c.Texto, StringComparer.CurrentCultureIgnoreCase))
-        {
-            var linha = new LinhaDeAtalho(c.Id, c.Texto, c.Grupo, mapa.Efetivo(c.Id), mapa.Personalizado(c.Id));
-            if (termos.All(t => $"{c.Texto} {c.Grupo} {linha.Atalho}".Contains(t, StringComparison.CurrentCultureIgnoreCase))) Atalhos.Add(linha);
-        }
-
-        Selecionada = Atalhos.FirstOrDefault(l => l.Id == anterior);
     }
 
     static SolidColorBrush Pincel(string hex)

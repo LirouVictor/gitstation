@@ -63,7 +63,7 @@ public sealed class PaineisDeConfiguracaoTests
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
                 var atualizador = new ServicoDeInstalacoes(new SemInstalador(), new(null, null), Path.Combine(dados.FullName, "atualizacao.json"), "0.1.7");
                 var janela = new JanelaDeConfiguracoes(servicos.GetRequiredService<ContextoDeJanela>(),
-                    servicos.GetRequiredService<ConfiguracoesViewModel>(), new JanelasFalsas(),
+                    servicos.GetRequiredService<ConfiguracoesViewModel>(), servicos.GetRequiredService<GitStation.App.Modulos.Personalizacao.IconesViewModel>(),
                     new SobreViewModel(atualizador, new DetectorDoAppAntigo(), ModoDeInicio.Ler([])),
                     servicos.GetRequiredService<PainelDeProjetos>(), servicos.GetRequiredService<PainelDeGrupos>(), servicos.GetRequiredService<PainelTransferencia>());
                 try
@@ -91,6 +91,18 @@ public sealed class PaineisDeConfiguracaoTests
                     transferencia.Visibility.Should().Be(Visibility.Visible);
                     transferencia.Content.Should().BeOfType<PainelTransferencia>();
                     salvar.Visibility.Should().Be(Visibility.Collapsed);
+
+                    // A Personalização virou seções das Configurações (sem janela à parte).
+                    janela.Receber(JanelaDeConfiguracoes.SecaoAparencia);
+                    var aparencia = (GitStation.App.Modulos.Personalizacao.PainelDeAparencia)janela.FindName("Aparencia");
+                    ((FrameworkElement)janela.FindName("Painel5")).Visibility.Should().Be(Visibility.Visible);
+                    aparencia.DataContext.Should().BeOfType<GitStation.App.Modulos.Personalizacao.PersonalizacaoViewModel>();
+                    salvar.Visibility.Should().Be(Visibility.Visible, "Salvar e Descartar valem para a aparência");
+                    janela.Receber("Atalhos");
+                    ((FrameworkElement)janela.FindName("PainelAtalhos")).Visibility.Should().Be(Visibility.Visible);
+                    janela.Receber("Ícones");
+                    ((FrameworkElement)janela.FindName("PainelIcones")).Visibility.Should().Be(Visibility.Visible);
+                    salvar.Visibility.Should().Be(Visibility.Collapsed, "os ícones gravam sozinhos");
                 }
                 finally
                 {

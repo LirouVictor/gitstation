@@ -6,6 +6,7 @@ using GitStation.App.Controles;
 using GitStation.App.Tema;
 using GitStation.App.Modulos.Instalacoes;
 using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.App.Modulos.Personalizacao;
 using GitStation.Core.Interacao;
 using Microsoft.Win32;
 
@@ -14,6 +15,7 @@ namespace GitStation.App.Modulos.Configuracoes;
 /// <summary>Só liga eventos da tela (troca de seção, caixas de arquivo, PasswordBox) ao <see cref="ConfiguracoesViewModel"/>.</summary>
 public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 {
+    public const string SecaoAparencia = "Aparência e interface";
     public const string SecaoRegrasDeCheckout = "Regras de checkout";
     public const string SecaoAtualizacoes = "Atualizações";
     public const string SecaoProjetos = "Projetos";
@@ -23,16 +25,14 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 
     readonly FrameworkElement[] _paineis;
     int _atual = -1;
-    readonly IServicoDeJanelas _janelas;
     readonly SobreViewModel _atualizacoes;
     readonly PainelDeProjetos _projetos;
     readonly PainelDeGrupos _grupos;
     readonly ConfiguracoesViewModel _modelo;
 
-    public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm, IServicoDeJanelas janelas,
+    public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm, IconesViewModel icones,
         SobreViewModel atualizacoes, PainelDeProjetos projetos, PainelDeGrupos grupos, PainelTransferencia transferencia) : base(contexto)
     {
-        _janelas = janelas;
         _atualizacoes = atualizacoes;
         _projetos = projetos;
         _grupos = grupos;
@@ -43,7 +43,9 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         PainelProjetos.Content = projetos;
         PainelGrupos.Content = grupos;
         PainelTransferenciaConteudo.Content = transferencia;
-        _paineis = [Painel1, Painel2, Painel4, Painel5, PainelProjetos, PainelGrupos, PainelAtualizacoes, PainelSsh, PainelCheckout, PainelTransferenciaConteudo];
+        Icones.DataContext = icones;
+        // Na ordem de ConfiguracoesViewModel.Secoes.
+        _paineis = [Painel1, Painel2, Painel4, Painel5, PainelAtalhos, PainelIcones, PainelProjetos, PainelGrupos, PainelAtualizacoes, PainelSsh, PainelCheckout, PainelTransferenciaConteudo];
         foreach (var painel in _paineis) painel.RenderTransform = new TranslateTransform();
         Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes;
         Navegacao.SelectedIndex = 0;
@@ -73,8 +75,9 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         if (painel == PainelCheckout) _modelo.AtualizarGruposDeCheckout();
         if (painel == PainelProjetos) _projetos.Recarregar();
         painel.Visibility = Visibility.Visible;
-        SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelGrupos || painel == PainelAtualizacoes || painel == PainelTransferenciaConteudo
-            ? Visibility.Collapsed : Visibility.Visible;
+        // Seções que gravam sozinhas (cada ação já salva) não mostram Salvar nem Descartar.
+        SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelGrupos || painel == PainelAtualizacoes
+            || painel == PainelTransferenciaConteudo || painel == PainelIcones ? Visibility.Collapsed : Visibility.Visible;
         if (!animar) return;
         painel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Animacao.Media) { EasingFunction = Animacao.Entrada });
         ((TranslateTransform)painel.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
@@ -90,7 +93,6 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         return false;
     }
 
-    void AoPersonalizar(object sender, RoutedEventArgs e) => _janelas.Abrir("personalizacao.abrir");
 
     void AoEscolherPlink(object sender, RoutedEventArgs e)
     {

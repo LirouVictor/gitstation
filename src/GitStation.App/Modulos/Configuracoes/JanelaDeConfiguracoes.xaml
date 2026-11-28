@@ -5,6 +5,7 @@
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:i="clr-namespace:GitStation.App.Modulos.Instalacoes"
               xmlns:m="clr-namespace:GitStation.App.Modulos.Configuracoes"
+              xmlns:p="clr-namespace:GitStation.App.Modulos.Personalizacao"
               Title="Configurações" Width="1060" Height="760" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner" FechaComEsc="True" TituloIntegrado="True">
   <c:JanelaBase.Resources>
     <Style x:Key="Painel" TargetType="ScrollViewer">
@@ -97,15 +98,23 @@
         </StackPanel>
       </ScrollViewer>
 
-      <!-- 5: Comportamento -->
+      <!-- 5: Aparência e interface (antes uma janela à parte, a Personalização). Tema, cores e fontes valem na hora;
+           Salvar confirma e Descartar volta ao que estava. -->
       <ScrollViewer x:Name="Painel5" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
           <TextBlock Text="Aparência e interface" Style="{StaticResource Texto.Secao}"/>
-          <Button Content="Personalizar tema, fontes e atalhos" Click="AoPersonalizar" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+          <p:PainelDeAparencia x:Name="Aparencia" DataContext="{Binding Aparencia}"/>
+          <TextBlock Text="Janela principal" Style="{StaticResource Texto.Secao}" Margin="0,24,0,0"/>
           <CheckBox Content="Começar com a Saída da janela principal recolhida" IsChecked="{Binding SaidaRecolhida}" Margin="0,10,0,0"/>
-
         </StackPanel>
       </ScrollViewer>
+
+      <p:PainelDeAtalhos x:Name="PainelAtalhos" Visibility="Collapsed" Margin="0,0,16,0" DataContext="{Binding Aparencia}"/>
+
+      <DockPanel x:Name="PainelIcones" Visibility="Collapsed" Margin="0,0,16,0">
+        <TextBlock DockPanel.Dock="Top" Text="Ícones" Style="{StaticResource Texto.Secao}"/>
+        <p:AbaIcones x:Name="Icones"/>
+      </DockPanel>
 
       <ContentControl x:Name="PainelProjetos" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
       <ContentControl x:Name="PainelTransferenciaConteudo" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>

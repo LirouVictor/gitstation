@@ -18,7 +18,7 @@ public sealed record OpcaoDeLista(string Id, string Nome);
 public sealed partial class ConfiguracoesViewModel : ObservableObject
 {
     public static readonly IReadOnlyList<string> Secoes =
-        ["Git", "Caminhos", "Proteção de branches", "Aparência e interface", "Projetos", "Grupos", "Atualizações", "SSH", "Regras de checkout", "Importar e exportar"];
+        ["Git", "Caminhos", "Proteção de branches", "Aparência e interface", "Atalhos", "Ícones", "Projetos", "Grupos", "Atualizações", "SSH", "Regras de checkout", "Importar e exportar"];
 
     readonly ServicoDeConfiguracoes _configuracoes;
     readonly ProtecaoDeBranches _protecao;
@@ -28,8 +28,10 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     readonly IConfiguracaoDeProjetos _projetos;
 
     public ConfiguracoesViewModel(ServicoDeConfiguracoes configuracoes, ProtecaoDeBranches protecao,
-        PreferenciasDaJanelaServico preferencias, InformacoesDoAmbiente ambiente, IGit git, IConfiguracaoDeProjetos projetos)
+        PreferenciasDaJanelaServico preferencias, InformacoesDoAmbiente ambiente, IGit git, IConfiguracaoDeProjetos projetos,
+        Personalizacao.PersonalizacaoViewModel aparencia)
     {
+        Aparencia = aparencia;
         (_configuracoes, _protecao, _preferencias, _ambiente) = (configuracoes, protecao, preferencias, ambiente);
         _git = git;
         _projetos = projetos;
@@ -40,6 +42,9 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     }
 
     public IReadOnlyList<OpcaoDeLista> Diffs { get; }
+
+    /// <summary>Seções Aparência e Atalhos: valem na hora; Salvar confirma e Descartar volta ao estado salvo.</summary>
+    public Personalizacao.PersonalizacaoViewModel Aparencia { get; }
 
     public IReadOnlyList<OpcaoDeLista> GruposDeCheckout { get; private set; }
 
@@ -176,6 +181,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     void Descartar()
     {
         Carregar();
+        Aparencia.Descartar();
         Avisar("Alterações descartadas.");
     }
 
@@ -196,6 +202,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
         if (falhas.Count == 0)
         {
+            Aparencia.MarcarComoSalvo();
             Avisar("Configurações salvas.");
             _ = CarregarAmbienteAsync();
         }

@@ -12,14 +12,17 @@ namespace GitStation.App.Modulos.Personalizacao;
 /// </summary>
 public sealed class PersonalizacaoModulo(IServicoDeJanelas janelas, ServicoDeAparencia aparencia) : IModulo
 {
+    public const string IdAbrir = "personalizacao.abrir";
+
     public string Nome => "Personalização";
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {
         catalogo.Adicionar(Comando("paleta.abrir", "Abrir a paleta de comandos", "Geral", "Search", () =>
             Application.Current.Windows.OfType<JanelaBase>().FirstOrDefault(j => j.IsActive)?.AbrirPaleta(), "Ctrl+K"));
-        catalogo.Adicionar(Comando("personalizacao.abrir", "Personalização (tema, destaque, fonte, atalhos)", "Aparência", "Color",
-            () => janelas.Abrir(JanelaDePersonalizacao.Id), "Ctrl+,"));
+        // Mesmo id de antes (o atalho trocado pelo usuário continua valendo): abre as Configurações na seção Aparência.
+        catalogo.Adicionar(Comando(IdAbrir, "Personalização (tema, destaque, fontes, atalhos)", "Aparência", "Color",
+            () => janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id, Configuracoes.JanelaDeConfiguracoes.SecaoAparencia), "Ctrl+,"));
         catalogo.Adicionar(Comando("aparencia.sistema", "Tema: seguir o Windows (claro ou escuro)", "Tema", "Desktop", () => Modo(ModoDeTema.Sistema)));
         catalogo.Adicionar(Comando("aparencia.claro", "Tema: sempre claro", "Tema", "WeatherSunny", () => Modo(ModoDeTema.Claro)));
         catalogo.Adicionar(Comando("aparencia.escuro", "Tema: sempre escuro", "Tema", "WeatherMoon", () => Modo(ModoDeTema.Escuro)));
