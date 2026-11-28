@@ -5,7 +5,7 @@
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:i="clr-namespace:GitStation.App.Modulos.Instalacoes"
               xmlns:m="clr-namespace:GitStation.App.Modulos.Configuracoes"
-              Title="Configurações" Width="1060" Height="760" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner" FechaComEsc="True">
+              Title="Configurações" Width="1060" Height="760" MinWidth="860" MinHeight="580" WindowStartupLocation="CenterOwner" FechaComEsc="True" TituloIntegrado="True">
   <c:JanelaBase.Resources>
     <Style x:Key="Painel" TargetType="ScrollViewer">
       <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
@@ -31,12 +31,19 @@
     <!-- Lista de seções com as cores da barra lateral da janela principal (azul-marinho no Claro do programa). -->
     <Border Grid.RowSpan="2" Background="{DynamicResource Tema.FundoLateral}">
       <Border.Resources><ResourceDictionary Source="/GitStation;component/Tema/CoresDaLateral.xaml"/></Border.Resources>
-      <ListBox x:Name="Navegacao" Margin="10,8,10,16" Style="{StaticResource Lista.Virtualizada}" Background="Transparent" SelectionChanged="AoMudarSecao">
-        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="8,5"/></DataTemplate></ListBox.ItemTemplate>
-      </ListBox>
+      <DockPanel>
+        <!-- Sem o título da janela (barra integrada), o nome da tela fica no topo da lateral, junto do logo. -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,10,10,6">
+          <c:LogoGitStation Width="26" Height="26"/>
+          <TextBlock Text="Configurações" Style="{StaticResource Texto.Subtitulo}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <ListBox x:Name="Navegacao" Margin="10,4,10,16" Style="{StaticResource Lista.Virtualizada}" Background="Transparent" SelectionChanged="AoMudarSecao">
+          <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="8,5"/></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
     </Border>
 
-    <Grid Grid.Row="0" Grid.Column="2" Margin="0,4,0,0">
+    <Grid Grid.Row="0" Grid.Column="2" Margin="0,40,0,0">
 
       <!-- 1: Git -->
       <ScrollViewer x:Name="Painel1" Style="{StaticResource Painel}">

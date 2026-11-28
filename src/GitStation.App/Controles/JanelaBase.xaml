@@ -26,19 +26,35 @@
                   <UniformGrid Rows="1" Height="3" IsHitTestVisible="False">
                     <Rectangle Fill="#FDBC02"/><Rectangle Fill="#FE4401"/><Rectangle Fill="#02B7B3"/><Rectangle Fill="#0046AF"/><Rectangle Fill="#733BB5"/>
                   </UniformGrid>
-                  <ui:TitleBar Grid.Row="1" Title="{TemplateBinding Title}" ShowMaximize="{TemplateBinding MostrarMaximizar}"
-                               ShowMinimize="{TemplateBinding MostrarMinimizar}"/>
+                  <!-- Mesma cor do fundo da janela, para não destoar. Com TituloIntegrado (gatilho abaixo) ela desce para a linha do
+                       conteúdo, sem título nem fundo: o conteúdo sobe até o topo e só os botões aparecem, no canto direito. -->
+                  <ui:TitleBar x:Name="PART_Barra" Grid.Row="1" Title="{TemplateBinding Title}" ShowMaximize="{TemplateBinding MostrarMaximizar}"
+                               ShowMinimize="{TemplateBinding MostrarMinimizar}" Background="{DynamicResource Tema.Fundo}"
+                               ButtonsForeground="{DynamicResource Tema.Texto}"/>
                   <!-- Tamanho do texto da Personalização: zoom do conteúdo (LayoutTransform), igual em controles nossos e do WPF UI. -->
                   <ContentPresenter Grid.Row="2" LayoutTransform="{DynamicResource Interface.Escala}"/>
                   <ui:SnackbarPresenter x:Name="PART_Avisos" Grid.Row="2" VerticalAlignment="Bottom" ContentSource=""/>
                   <ui:ContentDialogHost x:Name="PART_Dialogos" Grid.RowSpan="3"/>
-                  <c:PaletaDeComandos x:Name="PART_Paleta" Grid.Row="2" Visibility="Collapsed"
+                  <c:PaletaDeComandos x:Name="PART_Paleta" Grid.Row="2" Panel.ZIndex="2" Visibility="Collapsed"
                                       VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 </Grid>
                 <Image x:Name="PART_Transicao" Visibility="Collapsed" IsHitTestVisible="False" Stretch="Fill"/>
               </Grid>
             </ui:ClientAreaBorder>
           </AdornerDecorator>
+          <ControlTemplate.Triggers>
+            <Trigger Property="TituloIntegrado" Value="True">
+              <Setter TargetName="PART_Barra" Property="Grid.Row" Value="2"/>
+              <Setter TargetName="PART_Barra" Property="VerticalAlignment" Value="Top"/>
+              <Setter TargetName="PART_Barra" Property="Title" Value=""/>
+              <!-- Fundo nulo, não Transparent: sem fundo o WPF deixa o clique passar para o conteúdo de baixo. A barra precisa
+                   continuar com IsHitTestVisible: desligado, o WPF UI para de responder ao Windows (botões e arrastar somem). -->
+              <Setter TargetName="PART_Barra" Property="Background" Value="{x:Null}"/>
+              <!-- Botões têm 30 px: a faixa de arrastar fica um pouco abaixo deles, sem chegar à segunda linha do conteúdo. -->
+              <Setter TargetName="PART_Barra" Property="Height" Value="40"/>
+              <Setter TargetName="PART_Barra" Property="Panel.ZIndex" Value="1"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>

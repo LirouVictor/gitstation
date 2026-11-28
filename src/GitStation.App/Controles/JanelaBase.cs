@@ -30,6 +30,9 @@ public class JanelaBase : FluentWindow
     public static readonly DependencyProperty MostrarMinimizarProperty =
         DependencyProperty.Register(nameof(MostrarMinimizar), typeof(bool), typeof(JanelaBase), new PropertyMetadata(true));
 
+    public static readonly DependencyProperty TituloIntegradoProperty =
+        DependencyProperty.Register(nameof(TituloIntegrado), typeof(bool), typeof(JanelaBase), new PropertyMetadata(false));
+
     readonly ContextoDeJanela _contexto;
     Task _filaDeDialogos = Task.CompletedTask;
     FrameworkElement? _raiz;
@@ -77,6 +80,16 @@ public class JanelaBase : FluentWindow
     {
         get => (bool)GetValue(MostrarMinimizarProperty);
         set => SetValue(MostrarMinimizarProperty, value);
+    }
+
+    /// <summary>
+    /// Janelas com barra lateral: o conteúdo sobe até o topo (a lateral encosta na faixa das cores) e a barra de título fica
+    /// só com os botões, por cima do conteúdo. A área livre do topo continua movendo a janela (<see cref="ArrasteDoTitulo"/>).
+    /// </summary>
+    public bool TituloIntegrado
+    {
+        get => (bool)GetValue(TituloIntegradoProperty);
+        set => SetValue(TituloIntegradoProperty, value);
     }
 
     /// <summary>Janelas de diálogo: Esc fecha a própria janela quando não há paleta nem diálogo abertos.</summary>
@@ -128,6 +141,7 @@ public class JanelaBase : FluentWindow
         _transicao = (System.Windows.Controls.Image)GetTemplateChild("PART_Transicao");
         _dialogos = (ContentDialogHost)GetTemplateChild("PART_Dialogos");
         _avisos = (SnackbarPresenter)GetTemplateChild("PART_Avisos");
+        if (GetTemplateChild("PART_Barra") is TitleBar barra) ArrasteDoTitulo.Ligar(barra, _raiz, () => TituloIntegrado);
         Paleta = (PaletaDeComandos)GetTemplateChild("PART_Paleta");
         Paleta.DataContext = _contexto.CriarPaleta();
     }

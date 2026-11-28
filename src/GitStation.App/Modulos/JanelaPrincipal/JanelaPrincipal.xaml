@@ -8,7 +8,7 @@
               xmlns:vm="clr-namespace:GitStation.App.Modulos.JanelaPrincipal"
               xmlns:sa="clr-namespace:GitStation.Core.Saida;assembly=GitStation.Core"
               xmlns:es="clr-namespace:GitStation.Core.Estado;assembly=GitStation.Core"
-              Title="GitStation" Width="1280" Height="780" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterScreen">
+              Title="GitStation" Width="1280" Height="780" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterScreen" TituloIntegrado="True">
   <c:JanelaBase.Resources>
     <SolidColorBrush x:Key="Fundo.Alterado" Color="{DynamicResource Tema.Vermelho.Cor}" Opacity="0.10"/>
 
@@ -186,7 +186,7 @@
       <!-- A lateral tem cores próprias (azul-marinho no Claro do programa): ver Tema/CoresDaLateral.xaml. -->
       <Canvas.Resources><ResourceDictionary Source="/GitStation;component/Tema/CoresDaLateral.xaml"/></Canvas.Resources>
       <ScrollViewer x:Name="BarraLateralVisual" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="0,4,0,8">
+        <StackPanel Margin="0,2,0,8">
           <Border Style="{StaticResource CartaoLateral}">
             <StackPanel Orientation="Horizontal">
               <ic:IconeOuPadrao Uso="App" Width="34" Height="34"><c:LogoGitStation Width="34" Height="34"/></ic:IconeOuPadrao>
@@ -291,8 +291,10 @@
         <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
+      <!-- Barra de título integrada: esta linha divide a faixa do topo com os botões da janela (30 px, à direita). A coluna
+           livre da direita é área de arrastar e reserva o lugar dos botões. -->
       <StackPanel>
-        <Grid Margin="16,4,16,0">
+        <Grid Margin="16,2,16,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*" MaxWidth="640"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" AutomationProperties.Name="Recolher ou expandir a barra lateral" Click="AoAlternarBarra" ToolTip="Recolher ou expandir a barra lateral (Ctrl+B)" Margin="0,0,8,0"/>
           <c:CampoDeBusca x:Name="CampoDeComandos" Grid.Column="1" IsReadOnly="True" Cursor="Hand" Focusable="False"
