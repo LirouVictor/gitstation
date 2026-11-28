@@ -54,7 +54,7 @@ public class JanelaBase : FluentWindow
         CabeNaTela.Ligar(this);
     }
 
-    // Ícone do app personalizado (por tema) na janela e na barra de tarefas; sem ele, o "G" padrão na cor de destaque do tema.
+    // Ícone do app personalizado (por tema) na janela e na barra de tarefas; sem ele, o logo do GitStation.
     // Precisa ser um ícone explícito: voltar a Icon = null deixaria a barra de tarefas com o ícone personalizado anterior.
     void LigarIconeDoApp()
     {
@@ -62,7 +62,7 @@ public class JanelaBase : FluentWindow
         void Aplicar()
         {
             var caminho = servico.Caminho(UsoDoIcone.App, null);
-            Icon = (caminho is null ? null : servico.Imagem(caminho)) ?? servico.IconePadrao();
+            Icon = (caminho is null ? null : servico.Imagem(caminho)) ?? ServicoDeIcones.IconePadrao();
         }
 
         servico.Alterado += Aplicar;

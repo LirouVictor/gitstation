@@ -31,7 +31,7 @@ public sealed record IconesPersonalizados
 
     public Dictionary<string, string> Projetos { get; init; } = [];
 
-    /// <summary>Ícone do app para o tema: o do próprio tema, senão o geral, senão nenhum (vale o "M" padrão).</summary>
+    /// <summary>Ícone do app para o tema: o do próprio tema, senão o geral, senão nenhum (vale o logo padrão).</summary>
     public string? DoApp(string idDoTema) =>
         PorTema.TryGetValue(idDoTema, out var proprio) && proprio.Length > 0 ? proprio
         : PorTema.TryGetValue(TodosOsTemas, out var geral) && geral.Length > 0 ? geral : null;

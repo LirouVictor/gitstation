@@ -7,7 +7,7 @@ using WpfAnimatedGif;
 namespace GitStation.App.Icones;
 
 /// <summary>
-/// Mostra o ícone personalizado do <see cref="Uso"/>/<see cref="Id"/> ou, se não houver, o conteúdo padrão (o "M", o símbolo, a bolinha).
+/// Mostra o ícone personalizado do <see cref="Uso"/>/<see cref="Id"/> ou, se não houver, o conteúdo padrão (o logo, o símbolo, a bolinha).
 /// Escuta só o <see cref="ServicoDeIcones.Alterado"/> enquanto está na tela. GIF anima por WpfAnimatedGif e fica no primeiro
 /// quadro quando "reduzir movimento" está ligado.
 /// </summary>

@@ -15,6 +15,8 @@ public sealed class LogoGitStation : Viewbox
 {
     public static readonly Color Laranja = Color.FromRgb(0xFE, 0x44, 0x01);
 
+    const double Quadro = 390;
+
     static readonly Brush _amarelo = Fixo(0xFD, 0xBC, 0x02);
     static readonly Brush _verde = Fixo(0x02, 0xB7, 0xB3);
     static readonly Brush _laranja = Fixo(Laranja.R, Laranja.G, Laranja.B);
@@ -23,8 +25,9 @@ public sealed class LogoGitStation : Viewbox
     {
         Stretch = Stretch.Uniform;
         SnapsToDevicePixels = true;
-        // Mesmo desenho do logo_desktop.svg: quadro de 400 x 400, deslocado como no arquivo.
-        var quadro = new Canvas { Width = 400, Height = 400, RenderTransform = new TranslateTransform(-97, -40) };
+        // Mesmo desenho do logo_desktop.svg, mas recortado como o gitstation.ico: o hexágono (x 145–449, y 61–420) ocupa
+        // 92% da altura do quadro, em vez dos 90% do quadro de 400 do arquivo.
+        var quadro = new Canvas { Width = Quadro, Height = Quadro, RenderTransform = new TranslateTransform(-102, -45.5) };
         quadro.Children.Add(Parte("M145 153 297 61 449 153 416 171 297 97 176 171Z", _amarelo));
         quadro.Children.Add(Parte("M145 153 176 171 176 306 265 360 265 400 145 329Z", _verde));
         quadro.Children.Add(Parte("M449 153 416 171 416 313 298 381 298 420 449 328Z", null, "Tema.MarcaRoxo"));
@@ -33,7 +36,7 @@ public sealed class LogoGitStation : Viewbox
             _laranja));
         quadro.Children.Add(Parte("M312 229 416 170 416 211 356 244 403 269 403 305 298 364 265 343 361 287 312 260Z", null, "Tema.MarcaAzul"));
         quadro.Children.Add(Parte("M265 343 298 364 298 420 265 400Z", null, "Tema.MarcaAzul"));
-        Child = new Border { Width = 400, Height = 400, ClipToBounds = false, Child = quadro };
+        Child = new Border { Width = Quadro, Height = Quadro, ClipToBounds = false, Child = quadro };
     }
 
     /// <summary>"Git" em laranja e "Station" no azul do logo, como no logotipo.</summary>
