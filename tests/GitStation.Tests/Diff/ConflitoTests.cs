@@ -42,12 +42,12 @@ public sealed class ConflitoTests : IDisposable
 
         lados.Operacao.Should().Be("cherry-pick");
         lados.DetalheEntrando.Should().Contain("outra");
-        lados.DetalheAtual.Should().StartWith("main");
+        lados.TituloAtual.Should().Be("main");
         lista.Should().ContainSingle().Which.CodigoStatus.Should().Be("UU");
     }
 
     [Fact]
-    public async Task Merge_nomeia_o_que_entra()
+    public async Task Merge_nomeia_os_lados_pelas_branches()
     {
         Divergir();
         RodarEsperandoFalha("merge", "outra");
@@ -55,7 +55,10 @@ public sealed class ConflitoTests : IDisposable
         var lados = await _servico.LerLadosAsync(_repo.Caminho);
 
         lados.Operacao.Should().Be("merge");
-        lados.UsarEntrando.Should().Be("Usar do que entra");
+        lados.TituloEntrando.Should().Be("outra");
+        lados.UsarEntrando.Should().Be("Usar da outra");
+        lados.TituloAtual.Should().Be("main");
+        lados.UsarAtual.Should().Be("Manter a main");
     }
 
     [Fact]

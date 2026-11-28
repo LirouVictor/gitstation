@@ -45,7 +45,11 @@ public sealed class LeitorDeLados(IGit git)
                 DetalheAtual = await Commit("HEAD") + "   (onde o commit está sendo aplicado)",
             };
         }
-        var lados = new LadosConflito { DetalheAtual = await SaidaAsync(repo, cancelar, "rev-parse", "--abbrev-ref", "HEAD") + "   (como está hoje)" };
+        // Os lados levam o nome do que são (develop, feature/x, commit, stash) em vez de "atual" e "o que entra".
+        var branch = await SaidaAsync(repo, cancelar, "rev-parse", "--abbrev-ref", "HEAD");
+        var lados = new LadosConflito { DetalheAtual = "como está hoje" };
+        if (branch.Length > 0 && branch != "HEAD")
+            lados = lados with { TituloAtual = branch, UsarAtual = $"Manter a {branch}", CurtoAtual = branch };
         if (Tem("CHERRY_PICK_HEAD"))
             return lados with { Operacao = "cherry-pick", DetalheEntrando = await Commit("CHERRY_PICK_HEAD") + "   (o que está sendo aplicado)" };
         if (Tem("REVERT_HEAD"))
@@ -59,10 +63,36 @@ public sealed class LeitorDeLados(IGit git)
                 DetalheEntrando = "desfazendo " + await Commit("REVERT_HEAD"),
             };
         }
-        var entrando = lados with { TituloEntrando = "Entrando", UsarEntrando = "Usar do que entra", CurtoEntrando = "o que entra" };
         if (Tem("MERGE_HEAD"))
-            return entrando with { Operacao = "merge", DetalheEntrando = PrimeiraLinha(Path.Combine(pastaGit, "MERGE_MSG")) ?? await Commit("MERGE_HEAD") };
-        return entrando with { Operacao = "stash", DetalheEntrando = "alteração sendo aplicada (stash pop / apply)" };
+        {
+            var mensagem = PrimeiraLinha(Path.Combine(pastaGit, "MERGE_MSG"));
+            var nome = BranchDaMensagem(mensagem) ?? "branch mesclada";
+            return lados with
+            {
+                Operacao = "merge",
+                TituloEntrando = nome,
+                UsarEntrando = $"Usar da {nome}",
+                CurtoEntrando = nome,
+                DetalheEntrando = await Commit("MERGE_HEAD") + "   (sendo mesclada)",
+            };
+        }
+        return lados with
+        {
+            Operacao = "stash",
+            TituloEntrando = "Stash",
+            UsarEntrando = "Usar do stash",
+            CurtoEntrando = "stash",
+            DetalheEntrando = "alteração sendo aplicada (stash pop / apply)",
+        };
+    }
+
+    /// <summary>"Merge branch 'feature/x' into develop" ou "Merge remote-tracking branch 'origin/x'" → o nome da branch.</summary>
+    internal static string? BranchDaMensagem(string? mensagem)
+    {
+        if (mensagem is null) return null;
+        var inicio = mensagem.IndexOf('\'', StringComparison.Ordinal);
+        var fim = inicio < 0 ? -1 : mensagem.IndexOf('\'', inicio + 1);
+        return fim > inicio + 1 ? mensagem[(inicio + 1)..fim] : null;
     }
 
     static string? PrimeiraLinha(string caminho) =>
