@@ -67,8 +67,8 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
         Familia("esmeralda-claro", "Esmeralda claro", "esmeralda-escuro", false, (200, 238, 236), (0x00, 0x80, 0x7C), (0x00, 0x94, 0x90), (0x00, 0x70, 0x6C)),
         Familia("ameixa-escuro", "Ameixa escuro", "ameixa-claro", true, (48, 22, 82), (0x9B, 0x6B, 0xE0), (0xAC, 0x80, 0xEA), (0xC4, 0xA6, 0xFF)),
         Familia("ameixa-claro", "Ameixa claro", "ameixa-escuro", false, (230, 218, 246), (0x73, 0x3B, 0xB5), (0x82, 0x49, 0xC6), (0x5B, 0x2E, 0x99)),
-        Familia("grafite-escuro", "Laranja escuro", "grafite-claro", true, (62, 24, 6), (0xF2, 0x5A, 0x1E), (0xFF, 0x6E, 0x33), (0xFF, 0xAA, 0x6E)),
-        Familia("grafite-claro", "Laranja claro", "grafite-escuro", false, (250, 220, 204), (0xD6, 0x3A, 0x00), (0xE8, 0x45, 0x06), (0xB4, 0x46, 0x0A)),
+        Familia("grafite-escuro", "Laranja escuro", "grafite-claro", true, (56, 26, 12), (0xF2, 0x5A, 0x1E), (0xFF, 0x6E, 0x33), (0xFF, 0xAA, 0x6E)),
+        Familia("grafite-claro", "Laranja claro", "grafite-escuro", false, (246, 230, 220), (0xD6, 0x3A, 0x00), (0xE8, 0x45, 0x06), (0xB4, 0x46, 0x0A)),
         // Destaque no verde; detalhes (informação, grupo WEB) no amarelo do logo.
         Familia("verde-amarelo-escuro", "Nacional escuro", "verde-amarelo-claro", true, (0, 52, 26), (0, 150, 60), (0, 172, 72), (0xFD, 0xBC, 0x02), "bandeira"),
         Familia("verde-amarelo-claro", "Nacional claro", "verde-amarelo-escuro", false, (226, 244, 222), (0, 140, 56), (0, 160, 66), (0x96, 0x6C, 0x00), "bandeira"),
