@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="12">
-      <TextBlock Text="Importar e exportar" Style="{StaticResource Texto.Subtitulo}"/>
+      <TextBlock Text="Importar e exportar" Style="{StaticResource Texto.Secao}"/>
       <TextBlock Margin="0,8,0,12" TextWrapping="Wrap"
                  Text="Marque as configurações que deseja levar para outro computador ou restaurar de um backup."/>
       <ItemsControl x:Name="Secoes">

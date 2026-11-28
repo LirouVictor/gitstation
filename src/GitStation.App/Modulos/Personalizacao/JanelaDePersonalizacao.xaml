@@ -7,7 +7,7 @@
               Title="Personalização" Width="1040" Height="720" MinWidth="620" MinHeight="480"
               WindowStartupLocation="CenterOwner" MostrarMinimizar="False" MostrarMaximizar="False">
   <c:JanelaBase.Resources>
-    <Style x:Key="Secao" TargetType="TextBlock" BasedOn="{StaticResource Texto.Subtitulo}">
+    <Style x:Key="Secao" TargetType="TextBlock" BasedOn="{StaticResource Texto.Secao}">
       <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
     <!-- BasedOn: sem ele o rádio perde o estilo do WPF UI e fica nativo, com texto escuro sobre o tema escuro. -->

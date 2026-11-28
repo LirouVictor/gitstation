@@ -4,7 +4,7 @@
   <Grid Margin="0,4,8,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <TextBlock Grid.ColumnSpan="3" Text="Grupos de projetos" Style="{StaticResource Texto.Subtitulo}" Margin="0,0,0,10"/>
+    <TextBlock Grid.ColumnSpan="3" Text="Grupos de projetos" Style="{StaticResource Texto.Secao}" Margin="0,0,0,10"/>
     <DockPanel Grid.Row="1">
       <Button x:Name="Novo" DockPanel.Dock="Top" Content="Novo grupo" Click="AoNovo" HorizontalAlignment="Left" Margin="0,0,0,8"/>
       <ListBox x:Name="Grupos" DisplayMemberPath="Nome" SelectionChanged="AoSelecionar" Style="{StaticResource Lista.Virtualizada}"

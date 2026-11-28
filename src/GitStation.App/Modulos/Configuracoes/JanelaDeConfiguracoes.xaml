@@ -48,7 +48,7 @@
       <!-- 1: Git -->
       <ScrollViewer x:Name="Painel1" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="Git" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="Git" Style="{StaticResource Texto.Secao}"/>
           <TextBlock Text="{Binding VersaoDoGit}" Style="{StaticResource Ajuda}"/>
           <TextBlock Text="Ferramenta de diff (botão direito no projeto > Ver diff)" Style="{StaticResource Rotulo}"/>
           <ComboBox ItemsSource="{Binding Diffs}" SelectedItem="{Binding Diff}" DisplayMemberPath="Nome" MinWidth="280" HorizontalAlignment="Left"/>
@@ -66,7 +66,7 @@
       <!-- 2: Caminhos -->
       <ScrollViewer x:Name="Painel2" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="Caminhos" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="Caminhos" Style="{StaticResource Texto.Secao}"/>
           <TextBlock Text="WinMerge (WinMergeU.exe; vazio = procurar nos lugares de costume)" Style="{StaticResource Rotulo}"/>
           <DockPanel>
             <Button Content="Escolher…" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherWinMerge"/>
@@ -83,7 +83,7 @@
       <!-- 4: Proteção -->
       <ScrollViewer x:Name="Painel4" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="Proteção de branches e convenção de commit" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="Proteção de branches e convenção de commit" Style="{StaticResource Texto.Secao}"/>
           <TextBlock Style="{StaticResource Ajuda}" Text="Vale só dentro do GitStation. Nenhum hook é instalado nos repositórios."/>
           <CheckBox Content="Bloquear push nas branches protegidas" IsChecked="{Binding BloquearPush}" Margin="0,14,0,0"/>
           <CheckBox Content="Bloquear exclusão das branches protegidas" IsChecked="{Binding BloquearExclusao}" Margin="0,8,0,0"/>
@@ -100,7 +100,7 @@
       <!-- 5: Comportamento -->
       <ScrollViewer x:Name="Painel5" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="Aparência e interface" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="Aparência e interface" Style="{StaticResource Texto.Secao}"/>
           <Button Content="Personalizar tema, fontes e atalhos" Click="AoPersonalizar" HorizontalAlignment="Left" Margin="0,12,0,0"/>
           <CheckBox Content="Começar com a Saída da janela principal recolhida" IsChecked="{Binding SaidaRecolhida}" Margin="0,10,0,0"/>
 
@@ -113,7 +113,7 @@
       <i:PainelDeAtualizacoes x:Name="PainelAtualizacoes" Visibility="Collapsed"/>
       <ScrollViewer x:Name="PainelSsh" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="SSH" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="SSH" Style="{StaticResource Texto.Secao}"/>
           <TextBlock Text="{Binding ModoSsh}" Style="{StaticResource Ajuda}"/>
           <TextBlock Text="Cliente SSH" Style="{StaticResource Rotulo}"/>
           <ComboBox ItemsSource="{Binding ClientesSsh}" SelectedItem="{Binding SshSelecionado}" DisplayMemberPath="Nome"
@@ -138,7 +138,7 @@
       </ScrollViewer>
       <ScrollViewer x:Name="PainelCheckout" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
-          <TextBlock Text="Regras de checkout" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="Regras de checkout" Style="{StaticResource Texto.Secao}"/>
           <CheckBox Content="Alinhar dependências após checkout" IsChecked="{Binding Checkout.Ligada}" Margin="0,12,0,0"/>
           <TextBlock Style="{StaticResource Ajuda}"
                      Text="Cada regra liga projetos de origem a um grupo. Trocar um projeto de origem leva só o grupo daquela regra para a tag da versão lida no XML (ex.: a web alinha os frameworks web; o app, os do app)."/>

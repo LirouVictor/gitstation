@@ -33,6 +33,21 @@
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
   </Style>
+  <!-- Cabeçalho de seção (cartões das Configurações, da Personalização e de diálogos): subtítulo com um traço da cor de
+       destaque à esquerda. O traço é o fundo do próprio texto, então qualquer TextBlock vira cabeçalho só pelo estilo. -->
+  <Style x:Key="Texto.Secao" TargetType="TextBlock" BasedOn="{StaticResource Texto.Subtitulo}">
+    <Setter Property="Foreground" Value="{DynamicResource Tema.TextoForte}"/>
+    <Setter Property="Padding" Value="11,0,0,0"/>
+    <Setter Property="Background">
+      <Setter.Value>
+        <DrawingBrush Stretch="Fill" TileMode="None" ViewportUnits="Absolute" Viewport="0,3,3,15">
+          <DrawingBrush.Drawing>
+            <GeometryDrawing Brush="{DynamicResource Tema.Destaque}"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,3,15" RadiusX="1.5" RadiusY="1.5"/></GeometryDrawing.Geometry></GeometryDrawing>
+          </DrawingBrush.Drawing>
+        </DrawingBrush>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style x:Key="Texto.Corpo" TargetType="TextBlock">
     <Setter Property="FontSize" Value="{DynamicResource Fonte.Corpo}"/>
     <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
