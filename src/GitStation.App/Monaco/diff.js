@@ -73,6 +73,17 @@ function definirTema({ base, fundo, regras, cores, css }) {
     document.body.style.background = fundo;
 }
 
+// Fonte escolhida na Personalização (família com alternativas em CSS, tamanho em px, ligaduras). Vale para os dois lados
+// do diff e para o resultado do conflito; remeasureFonts refaz as larguras guardadas da fonte anterior.
+function definirFonte({ familia, tamanho, ligaduras }) {
+    const fonte = { fontFamily: familia, fontSize: tamanho, fontLigatures: ligaduras };
+    Object.assign(comuns, fonte);
+    editor.getOriginalEditor().updateOptions(fonte);
+    editor.getModifiedEditor().updateOptions(fonte);
+    conflito.opcoes(fonte);
+    monaco.editor.remeasureFonts();
+}
+
 function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar }) {
     editor.updateOptions({
         hideUnchangedRegions: { enabled: recolher },
@@ -212,6 +223,7 @@ window.addEventListener('keydown', (e) => {
 host?.addEventListener('message', ({ data }) => {
     switch (data.tipo) {
         case 'tema': definirTema(data); break;
+        case 'fonte': definirFonte(data); break;
         case 'opcoes': opcoes(data); break;
         case 'mostrar': mostrar(data); break;
         case 'conflito': mostrarConflito(data); break;

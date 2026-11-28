@@ -5,34 +5,41 @@ using GitStation.Core.Personalizacao;
 namespace GitStation.App.Modulos.Diff.Monaco;
 
 /// <summary>
-/// O tema do Monaco em uso: o escolhido na Personalização montado sobre o tema do app. Avisa quando a escolha muda e,
-/// para os temas que seguem o app, quando o tema do app muda (claro/escuro, família, cor de destaque).
+/// O tema e a fonte do editor em uso (Monaco do diff e do conflito, prévia do Explorador): o tema escolhido na Personalização
+/// montado sobre o tema do app. Avisa quando a escolha muda (tema, fonte, tamanho, ligaduras) e, para os temas que seguem
+/// o app, quando o tema do app muda (claro/escuro, família, cor de destaque).
 /// </summary>
 public sealed class ServicoDoTemaDoEditor
 {
     readonly IPreferenciasDeAparencia _preferencias;
     readonly IServicoDeTema _tema;
-    string? _escolhido;
+    (string? Tema, FonteDoEditor Fonte) _escolhido;
 
     public ServicoDoTemaDoEditor(IPreferenciasDeAparencia preferencias, IServicoDeTema tema, IMessenger mensageiro)
     {
         (_preferencias, _tema) = (preferencias, tema);
-        _escolhido = preferencias.Valor.TemaDoEditor;
+        _escolhido = Escolha(preferencias.Valor);
         preferencias.Alterado += AoAlterarPreferencias;
         mensageiro.Register<ServicoDoTemaDoEditor, TemaMudou>(this, static (r, _) => r.AoMudarTemaDoApp());
     }
 
-    /// <summary>O tema mudou. Vem na thread de quem mudou (a da interface).</summary>
+    /// <summary>O tema ou a fonte mudou. Vem na thread de quem mudou (a da interface).</summary>
     public event Action? Mudou;
 
     public TemaDoEditor Escolhido => TemasDoEditor.Buscar(_preferencias.Valor.TemaDoEditor);
 
-    public TemaMonaco Atual() => MontadorDoTemaMonaco.Montar(Escolhido.Paleta(_tema.Atual));
+    public PaletaDoEditor Paleta() => Escolhido.Paleta(_tema.Atual);
+
+    public TemaMonaco Atual() => MontadorDoTemaMonaco.Montar(Paleta());
+
+    public FonteDoEditor Fonte => FonteDoEditor.De(_preferencias.Valor);
+
+    static (string?, FonteDoEditor) Escolha(PreferenciasDeAparencia p) => (p.TemaDoEditor, FonteDoEditor.De(p));
 
     void AoAlterarPreferencias(PreferenciasDeAparencia p)
     {
-        if (p.TemaDoEditor == _escolhido) return;
-        _escolhido = p.TemaDoEditor;
+        if (Escolha(p) == _escolhido) return;
+        _escolhido = Escolha(p);
         Mudou?.Invoke();
     }
 

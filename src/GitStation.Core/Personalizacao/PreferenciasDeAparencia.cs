@@ -42,6 +42,15 @@ public sealed record PreferenciasDeAparencia
     /// <summary>Tema do editor no diff e no conflito (id da lista do App). Nulo ou desconhecido = "gitstation", que segue o tema do app.</summary>
     public string? TemaDoEditor { get; init; }
 
+    /// <summary>Fonte do código no diff, no conflito e na prévia do Explorador. Nula = <see cref="FonteDoEditor.FamiliaPadrao"/>.</summary>
+    public string? FamiliaDoEditor { get; init; }
+
+    /// <summary>Tamanho da fonte do editor, em px (o Monaco e o WPF usam a mesma medida). Fora da faixa vale o limite mais próximo.</summary>
+    public int TamanhoDoEditor { get; init; } = FonteDoEditor.TamanhoPadrao;
+
+    /// <summary>Ligaduras da fonte (=&gt;, !=, ===) no editor, para fontes que as têm (Fira Code, Cascadia Code, JetBrains Mono).</summary>
+    public bool LigadurasNoEditor { get; init; }
+
     public Dictionary<string, string> Atalhos { get; init; } = [];
 
     public IconesPersonalizados Icones { get; init; } = new();

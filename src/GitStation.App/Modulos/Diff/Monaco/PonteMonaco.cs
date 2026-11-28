@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using GitStation.App.Tema;
+using GitStation.Core.Personalizacao;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using Wpf.Ui.Appearance;
@@ -152,7 +153,19 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
 
     void AoMudarTemaDoEditor() => dono.Dispatcher.BeginInvoke(EnviarTema);
 
-    void EnviarTema() => Enviar("tema", TemaDoEditor?.Atual() ?? TemaSemServico());
+    void EnviarTema()
+    {
+        Enviar("tema", TemaDoEditor?.Atual() ?? TemaSemServico());
+        Enviar("fonte", MensagemDeFonte(TemaDoEditor?.Fonte ?? FonteDoEditor.De(new PreferenciasDeAparencia())));
+    }
+
+    /// <summary>Família em CSS (cada nome entre aspas, alternativas e <c>monospace</c> no fim), tamanho e ligaduras.</summary>
+    internal static object MensagemDeFonte(FonteDoEditor fonte) => new
+    {
+        familia = string.Join(", ", fonte.ComAlternativas().Select(f => $"'{f.Replace("'", "", StringComparison.Ordinal)}'").Append("monospace")),
+        tamanho = fonte.Tamanho,
+        ligaduras = fonte.Ligaduras,
+    };
 
     static TemaMonaco TemaSemServico()
     {
