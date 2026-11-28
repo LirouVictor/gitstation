@@ -22,10 +22,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                   </Grid.RowDefinitions>
-                  <!-- Faixa com as cinco cores do logo, na ordem do hexágono: o único lugar em que todas aparecem juntas. -->
-                  <UniformGrid Rows="1" Height="3" IsHitTestVisible="False">
-                    <Rectangle Fill="#FDBC02"/><Rectangle Fill="#FE4401"/><Rectangle Fill="#02B7B3"/><Rectangle Fill="#0046AF"/><Rectangle Fill="#733BB5"/>
-                  </UniformGrid>
+                  <c:FaixaDoLogo/>
                   <!-- Mesma cor do fundo da janela, para não destoar. Com TituloIntegrado (gatilho abaixo) ela desce para a linha do
                        conteúdo, sem título nem fundo: o conteúdo sobe até o topo e só os botões aparecem, no canto direito. -->
                   <ui:TitleBar x:Name="PART_Barra" Grid.Row="1" Title="{TemplateBinding Title}" ShowMaximize="{TemplateBinding MostrarMaximizar}"
