@@ -19,15 +19,20 @@
                 <Grid x:Name="PART_Raiz" Background="{DynamicResource Tema.Fundo}">
                   <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                   </Grid.RowDefinitions>
-                  <ui:TitleBar Title="{TemplateBinding Title}" ShowMaximize="{TemplateBinding MostrarMaximizar}"
+                  <!-- Faixa com as cinco cores do logo, na ordem do hexágono: o único lugar em que todas aparecem juntas. -->
+                  <UniformGrid Rows="1" Height="3" IsHitTestVisible="False">
+                    <Rectangle Fill="#FDBC02"/><Rectangle Fill="#FE4401"/><Rectangle Fill="#02B7B3"/><Rectangle Fill="#0046AF"/><Rectangle Fill="#733BB5"/>
+                  </UniformGrid>
+                  <ui:TitleBar Grid.Row="1" Title="{TemplateBinding Title}" ShowMaximize="{TemplateBinding MostrarMaximizar}"
                                ShowMinimize="{TemplateBinding MostrarMinimizar}"/>
                   <!-- Tamanho do texto da Personalização: zoom do conteúdo (LayoutTransform), igual em controles nossos e do WPF UI. -->
-                  <ContentPresenter Grid.Row="1" LayoutTransform="{DynamicResource Interface.Escala}"/>
-                  <ui:SnackbarPresenter x:Name="PART_Avisos" Grid.Row="1" VerticalAlignment="Bottom" ContentSource=""/>
-                  <ui:ContentDialogHost x:Name="PART_Dialogos" Grid.RowSpan="2"/>
-                  <c:PaletaDeComandos x:Name="PART_Paleta" Grid.Row="1" Visibility="Collapsed"
+                  <ContentPresenter Grid.Row="2" LayoutTransform="{DynamicResource Interface.Escala}"/>
+                  <ui:SnackbarPresenter x:Name="PART_Avisos" Grid.Row="2" VerticalAlignment="Bottom" ContentSource=""/>
+                  <ui:ContentDialogHost x:Name="PART_Dialogos" Grid.RowSpan="3"/>
+                  <c:PaletaDeComandos x:Name="PART_Paleta" Grid.Row="2" Visibility="Collapsed"
                                       VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 </Grid>
                 <Image x:Name="PART_Transicao" Visibility="Collapsed" IsHitTestVisible="False" Stretch="Fill"/>

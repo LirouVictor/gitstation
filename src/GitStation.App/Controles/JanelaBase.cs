@@ -113,7 +113,8 @@ public class JanelaBase : FluentWindow
         }
 
         var origem = ancora.TranslatePoint(new Point(0, 0), grade);
-        var topoDaLinha = grade.RowDefinitions[0].ActualHeight;
+        // Linhas acima da paleta: faixa das cores do logo e barra de título.
+        var topoDaLinha = grade.RowDefinitions.Take(Grid.GetRow(paleta)).Sum(l => l.ActualHeight);
         var largura = Math.Min(Math.Max(ancora.ActualWidth + (2 * Recuo), LarguraMinima), Math.Max(0, grade.ActualWidth - origem.X));
         paleta.HorizontalAlignment = HorizontalAlignment.Left;
         paleta.Width = largura;
