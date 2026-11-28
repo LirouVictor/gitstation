@@ -108,7 +108,7 @@ public partial class JanelaPrincipal : JanelaBase
             if (ListaDaSaida.Items.Count > 0) ListaDaSaida.ScrollIntoView(ListaDaSaida.Items[^1]);
         });
         _modelo.Saida.PropertyChanged += AoMudarSaida;
-        AreaDeGrade.SizeChanged += (_, e) => _modelo.Saida.AlturaDisponivel = e.NewSize.Height;
+        EspacoDaGrade.SizeChanged += (_, e) => _modelo.Saida.AlturaDisponivel = e.NewSize.Height;
         SizeChanged += (_, _) => AtualizarColunaPasta();
     }
 

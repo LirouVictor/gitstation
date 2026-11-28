@@ -329,6 +329,9 @@
         </StackPanel>
       </Border>
 
+      <!-- Mede o espaço da linha sem depender do conteúdo: a AreaDeGrade tem linhas em pixels e, medida nela mesma, a altura
+           só crescia (encolher a janela deixava a Saída cortada abaixo da barra de status). -->
+      <Border x:Name="EspacoDaGrade" Grid.Row="4" IsHitTestVisible="False"/>
       <Grid x:Name="AreaDeGrade" Grid.Row="4" Margin="16,0,16,0">
         <Grid.RowDefinitions>
           <RowDefinition x:Name="LinhaDaGrade" Height="*"/>
