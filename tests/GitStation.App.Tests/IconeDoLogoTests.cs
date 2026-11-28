@@ -25,8 +25,11 @@ public sealed class IconeDoLogoTests
     [Theory]
     [InlineData(16)]
     [InlineData(24)]
+    [InlineData(20)]
     [InlineData(32)]
-    public void Na_barra_o_hexagono_ocupa_a_altura_toda_do_quadro(int tamanho)
+    [InlineData(48)]
+    [InlineData(256)]
+    public void Na_barra_o_hexagono_ocupa_o_quadro_todo(int tamanho)
     {
         WpfDeTeste.Executar(() =>
         {
@@ -39,6 +42,10 @@ public sealed class IconeDoLogoTests
 
             // Antes o logo vinha do quadro de 400 do SVG, com margem, e parecia menor que os ícones vizinhos na barra.
             (linhas[^1] - linhas[0] + 1).Should().BeGreaterThanOrEqualTo(tamanho - 1);
+
+            // Na largura o limite é a proporção do hexágono (305 x 360 no SVG, ~0,85): sem margem além dela.
+            var colunas = Enumerable.Range(0, tamanho).Where(x => Enumerable.Range(0, tamanho).Any(y => pixels[((y * tamanho) + x) * 4 + 3] > 40)).ToList();
+            (colunas[^1] - colunas[0] + 1).Should().BeGreaterThanOrEqualTo((int)Math.Ceiling(tamanho * 0.84));
         });
     }
 }

@@ -49,25 +49,9 @@ public class JanelaBase : FluentWindow
         FecharCommand = new RelayCommand(Close);
         HospedeDeTransicao.SetServico(this, contexto.Transicao);
         SetResourceReference(StyleProperty, "Janela.Base");
-        Loaded += (_, _) => { LigarIconeDoApp(); _ = AnimarEntradaAsync(); };
+        Loaded += (_, _) => { IconeDaJanela.Ligar(this); _ = AnimarEntradaAsync(); };
         Deactivated += (_, _) => Paleta?.Fechar();
         CabeNaTela.Ligar(this);
-    }
-
-    // Ícone do app personalizado (por tema) na janela e na barra de tarefas; sem ele, o logo do GitStation.
-    // Precisa ser um ícone explícito: voltar a Icon = null deixaria a barra de tarefas com o ícone personalizado anterior.
-    void LigarIconeDoApp()
-    {
-        if (ServicoDeIcones.Compartilhado is not { } servico) return;
-        void Aplicar()
-        {
-            var caminho = servico.Caminho(UsoDoIcone.App, null);
-            Icon = (caminho is null ? null : servico.Imagem(caminho)) ?? ServicoDeIcones.IconePadrao();
-        }
-
-        servico.Alterado += Aplicar;
-        Closed += (_, _) => servico.Alterado -= Aplicar;
-        Aplicar();
     }
 
     public bool MostrarMaximizar

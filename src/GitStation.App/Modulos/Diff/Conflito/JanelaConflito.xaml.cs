@@ -23,6 +23,7 @@ public partial class JanelaConflito : FluentWindow
         (_servico, _dialogos, _pergunta, _repo) = (servico, dialogos, pergunta, repo);
         InitializeComponent();
         Controles.CabeNaTela.Ligar(this);
+        Icones.IconeDaJanela.Ligar(this);
         Animador = new AnimadorLista(ColunaLista, 54, 280);
         Animador.Terminou += Lista.AoMudarEstado;
         Lista.Escolheu += a => _ = AbrirAsync(a);
@@ -78,7 +79,7 @@ public partial class JanelaConflito : FluentWindow
                     break;
                 default:
                     var janela = Criar(repo);
-                    Controles.ServicoDeJanelas.CentralizarNaDona(janela, dona);
+                    Controles.ServicoDeJanelas.CentralizarNaDona(janela, dona, modal: true);
                     janela.ShowDialog();
                     break;
             }
