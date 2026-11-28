@@ -42,4 +42,18 @@ public class CabeNaTelaTests
 
         CabeNaTela.Posicionar(new Rect(1500, 100, 800, 600), area).Should().Be(new Point(1500, 100));
     }
+
+    [Fact]
+    public void Nao_limita_a_altura_maxima_para_a_janela_maximizada_poder_pintar_ate_o_fim() => WpfDeTeste.Executar(() =>
+    {
+        // Maximizada, o Windows dá à janela a área de trabalho mais a borda; com MaxHeight na altura da área, os últimos
+        // pixels ficavam sem pintar (faixa branca acima da barra de tarefas).
+        // Estilo próprio: o implícito do tema (carregado por outros testes) mexe em AllowsTransparency depois do Show.
+        var janela = new Window { Style = new Style(typeof(Window)), Width = 1280, Height = 2000, Left = -3000, ShowActivated = false, ShowInTaskbar = false };
+        CabeNaTela.Ligar(janela);
+        janela.Show();
+        janela.MaxHeight.Should().Be(double.PositiveInfinity);
+        janela.Height.Should().BeLessThanOrEqualTo(SystemParameters.WorkArea.Height);
+        janela.Close();
+    });
 }

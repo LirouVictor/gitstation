@@ -42,7 +42,8 @@ public static class CabeNaTela
         var tamanho = Ajustar(new Size(janela.Width, janela.Height), area.Size, new Size(janela.MinWidth, janela.MinHeight));
         if (!double.IsNaN(tamanho.Width)) janela.Width = tamanho.Width;
         if (!double.IsNaN(tamanho.Height)) janela.Height = tamanho.Height;
-        janela.MaxHeight = Math.Min(janela.MaxHeight, area.Height);
+        // Sem MaxHeight: maximizada, o Windows dá à janela a área de trabalho mais 8 px de borda de cada lado. Limitar a
+        // altura à área de trabalho deixava os últimos 8 px sem pintar (faixa branca) e cortava o fim do conteúdo.
     }
 
     static void AjustarPosicao(Window janela)
