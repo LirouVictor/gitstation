@@ -20,11 +20,41 @@ public sealed class PosicaoDeJanelasTests
 
                 filha.Owner.Should().BeSameAs(dona);
                 filha.WindowStartupLocation.Should().Be(WindowStartupLocation.CenterOwner);
-                filha.ShowInTaskbar.Should().BeFalse();
+                filha.ShowInTaskbar.Should().BeTrue("janela avulsa com dona e sem botão na barra vira barrinha no canto da tela ao minimizar");
             }
             finally
             {
                 filha.Close();
+                dona.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void Dialogo_modal_fica_fora_da_barra_e_minimizar_leva_a_dona_junto()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            // Estilo vazio: o implícito do WPF UI (carregado por outros testes) mexe em AllowsTransparency ao minimizar.
+            Window Fora() => new() { Style = new Style(typeof(Window)), Width = 200, Height = 150, Left = -3000, Top = 0, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual };
+            var dona = Fora();
+            var dialogo = Fora();
+            try
+            {
+                dona.Show();
+                ServicoDeJanelas.CentralizarNaDona(dialogo, dona, modal: true);
+                dialogo.WindowStartupLocation = WindowStartupLocation.Manual;
+                dialogo.Show();
+                dialogo.ShowInTaskbar.Should().BeFalse();
+
+                dialogo.WindowState = WindowState.Minimized;
+
+                dialogo.WindowState.Should().Be(WindowState.Normal, "o diálogo não vira barrinha sozinho");
+                dona.WindowState.Should().Be(WindowState.Minimized, "a dona minimiza e esconde o diálogo junto");
+            }
+            finally
+            {
+                dialogo.Close();
                 dona.Close();
             }
         });

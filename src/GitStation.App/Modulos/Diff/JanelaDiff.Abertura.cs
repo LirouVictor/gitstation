@@ -57,7 +57,7 @@ public partial class JanelaDiff
                 ({ } revisoes, null) => CriarRevisoes(alvo.Repo, revisoes),
                 ({ } revisoes, { } arquivo) => CriarDiffDeArquivo(alvo.Repo, revisoes, arquivo),
             };
-            ServicoDeJanelas.CentralizarNaDona(janela, dona);
+            ServicoDeJanelas.CentralizarNaDona(janela, dona, modal);
             if (modal) janela.ShowDialog();
             else janela.Show();
         }

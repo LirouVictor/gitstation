@@ -53,7 +53,7 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
         await await Tela.InvokeAsync(async () =>
         {
             var janela = Criar(janelaId, parametro);
-            CentralizarNaDona(janela, JanelaAtiva());
+            CentralizarNaDona(janela, JanelaAtiva(), modal: true);
             if (janela is JanelaBase baseDaJanela) baseDaJanela.FechaComEsc = true;
             // Pela fila do Dispatcher para não prender quem chamou dentro do laço modal do ShowDialog.
             await Tela.InvokeAsync(() => janela.ShowDialog());
@@ -63,12 +63,18 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
     static Window? JanelaAtiva() =>
         Application.Current.Windows.OfType<Window>().FirstOrDefault(j => j.IsActive) ?? Application.Current.MainWindow;
 
-    internal static void CentralizarNaDona(Window janela, Window? dona)
+    /// <summary>
+    /// Põe a janela sobre a dona. Janela avulsa (não modal) ganha botão próprio na barra de tarefas: janela com dona e sem
+    /// botão, ao minimizar, vira uma barrinha de título no canto inferior esquerdo da tela (comportamento do Windows).
+    /// Diálogo modal fica fora da barra; minimizá-lo minimiza a dona, que o leva junto e o traz de volta ao restaurar.
+    /// </summary>
+    internal static void CentralizarNaDona(Window janela, Window? dona, bool modal = false)
     {
         if (dona is null || dona == janela || new System.Windows.Interop.WindowInteropHelper(dona).Handle == IntPtr.Zero) return;
         janela.Owner = dona;
-        janela.ShowInTaskbar = false;
+        janela.ShowInTaskbar = !modal;
         janela.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        if (modal) janela.StateChanged += (_, _) => MinimizarJuntoComADona(janela, dona);
 
         var fechouEmPrimeiroPlano = false;
         janela.Closing += (_, _) => fechouEmPrimeiroPlano = janela.IsActive;
@@ -82,6 +88,13 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
                     dona.Activate();
             }, DispatcherPriority.Background);
         };
+    }
+
+    internal static void MinimizarJuntoComADona(Window janela, Window dona)
+    {
+        if (janela.WindowState != WindowState.Minimized) return;
+        janela.WindowState = WindowState.Normal;
+        dona.WindowState = WindowState.Minimized;
     }
 
     internal static bool PodeReativarDona(bool visivel, bool habilitada, WindowState estado, bool existeJanelaAtiva) =>
