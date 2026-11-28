@@ -14,6 +14,9 @@ internal static class AmbienteMonaco
     internal const string Endereco = "https://" + Host + "/index.html";
     static Task<CoreWebView2Environment>? _ambiente;
 
+    /// <summary>Testes usam uma pasta própria, para não dividir o navegador com o GitStation aberto na máquina.</summary>
+    internal static string? PastaDoNavegador { get; set; }
+
     internal static string Pasta => Path.Combine(AppContext.BaseDirectory, "Monaco");
 
     internal static bool ArquivosPresentes => File.Exists(Path.Combine(Pasta, "index.html"));
@@ -28,7 +31,7 @@ internal static class AmbienteMonaco
     internal static Task<CoreWebView2Environment> ObterAsync()
     {
         if (_ambiente is { IsFaulted: false, IsCanceled: false } pronto) return pronto;
-        var dados = Path.Combine(PastaDeDados.Padrao().Caminho, "WebView2");
+        var dados = PastaDoNavegador ?? Path.Combine(PastaDeDados.Padrao().Caminho, "WebView2");
         // Sem navegação, preenchimento automático nem SmartScreen: o conteúdo é só o diff local.
         var opcoes = new CoreWebView2EnvironmentOptions("--disable-background-networking --disable-features=msSmartScreenProtection");
         return _ambiente = CoreWebView2Environment.CreateAsync(null, dados, opcoes);

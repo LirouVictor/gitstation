@@ -156,7 +156,12 @@ public partial class PainelConflitoMonaco : UserControl
 
     void AoEscolher(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: string escolha }) return;
+        if (sender is FrameworkElement { Tag: string escolha }) Escolher(escolha);
+    }
+
+    /// <summary>Usa um lado (entrando, atual, atualDepois, entrandoDepois) no conflito atual e devolve o teclado ao resultado.</summary>
+    internal void Escolher(string escolha)
+    {
         _ponte.Enviar("escolher", new { Escolha = escolha });
         _ponte.Focar();
     }

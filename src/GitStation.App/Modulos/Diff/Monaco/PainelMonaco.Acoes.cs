@@ -49,7 +49,8 @@ public partial class PainelMonaco
         if (pedido == _pedidoDeTexto) _texto?.TrySetResult(texto);
     }
 
-    Task<string> PedirTextoAsync()
+    /// <summary>Texto do lado direito como está no editor, com o fim de linha do arquivo.</summary>
+    internal Task<string> PedirTextoAsync()
     {
         _texto = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         Enviar("pedirTexto", new { Pedido = ++_pedidoDeTexto });

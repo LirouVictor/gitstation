@@ -14,6 +14,12 @@ public static class WpfDeTeste
         lock (_trava) _tela.Value.Invoke(corpo);
     }
 
+    /// <summary>Corpo assíncrono (WebView2, por exemplo): roda no dispatcher da tela e espera terminar.</summary>
+    public static void ExecutarAsync(Func<Task> corpo)
+    {
+        lock (_trava) _tela.Value.InvokeAsync(corpo).Task.Unwrap().GetAwaiter().GetResult();
+    }
+
     public static void CarregarRecursosDoApp()
     {
         if (Application.Current is not null) return;
