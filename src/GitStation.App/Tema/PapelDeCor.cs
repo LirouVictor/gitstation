@@ -20,4 +20,8 @@ public enum PapelDeCor
 
     // Azul e roxo do logo: escurecidos sobre fundo claro, clareados sobre fundo escuro (no centro e na lateral).
     MarcaAzul, MarcaRoxo, MarcaAzulLateral, MarcaRoxoLateral,
+
+    // Texto sobre o destaque (botão primário, pílula marcada, interruptor ligado): branco, menos onde o branco não se lê
+    // (destaque amarelo), e aí escuro. Fica fora da regra de cores únicas e da de "claro sem branco puro".
+    TextoSobreDestaque,
 }

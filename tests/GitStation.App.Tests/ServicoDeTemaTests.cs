@@ -39,6 +39,18 @@ public sealed class ServicoDeTemaTests : IDisposable
     }
 
     [Fact]
+    public void Tema_salvo_no_Nacional_removido_abre_no_Amarelo_do_mesmo_lado()
+    {
+        Armazenamento().Salvar(new PreferenciasDeTema("verde-amarelo-claro"));
+
+        var servico = Criar();
+        servico.Iniciar();
+        servico.Atual.Id.Should().Be("amarelo-claro");
+        servico.AlternarPar();
+        servico.Atual.Id.Should().Be("amarelo-escuro");
+    }
+
+    [Fact]
     public void Ctrl_T_vai_e_volta_no_par_do_tema_atual()
     {
         var servico = Criar();
@@ -75,10 +87,10 @@ public sealed class ServicoDeTemaTests : IDisposable
         recebido!.Id.Should().Be("azul-claro");
     }
 
-    ServicoDeTema Criar() => new(
-        new CatalogoDeTemas(),
-        new Armazenamento<PreferenciasDeTema>(new PastaDeDados(_pasta), "tema", padrao: () => new PreferenciasDeTema("escuro")),
-        _aplicador, _mensageiro);
+    ServicoDeTema Criar() => new(new CatalogoDeTemas(), Armazenamento(), _aplicador, _mensageiro);
+
+    Armazenamento<PreferenciasDeTema> Armazenamento() =>
+        new(new PastaDeDados(_pasta), "tema", padrao: () => new PreferenciasDeTema("escuro"));
 
     sealed class AplicadorFalso : IAplicadorDeTema
     {

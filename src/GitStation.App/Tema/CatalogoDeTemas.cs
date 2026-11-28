@@ -31,7 +31,18 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
 
     public IReadOnlyList<DefinicaoDeTema> Todos => [.. _base, .. _privados];
 
-    public DefinicaoDeTema? Buscar(string id) => Todos.FirstOrDefault(t => t.Id == id);
+    /// <summary>
+    /// Ids de famílias que saíram do programa e a que ficou no lugar, do mesmo lado (claro/escuro). Um tema salvo
+    /// (tema.json, backup importado, par de tema privado) com um desses ids abre na família nova, não no Escuro.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> IdsAntigos { get; } = new Dictionary<string, string>
+    {
+        ["verde-amarelo-escuro"] = "amarelo-escuro",
+        ["verde-amarelo-claro"] = "amarelo-claro",
+    };
+
+    public DefinicaoDeTema? Buscar(string id) =>
+        Todos.FirstOrDefault(t => t.Id == id) ?? (IdsAntigos.TryGetValue(id, out var novo) ? Buscar(novo) : null);
 
     public DefinicaoDeTema BuscarOuPadrao(string? id) => (id is null ? null : Buscar(id)) ?? Buscar(IdEscuro)!;
 
@@ -43,7 +54,7 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
         var rejeitados = new List<string>();
         foreach (var privado in privados)
         {
-            var repetido = _base.Concat(aceitos).Any(t => t.Id == privado.Id);
+            var repetido = _base.Concat(aceitos).Any(t => t.Id == privado.Id) || IdsAntigos.ContainsKey(privado.Id);
             var tema = repetido ? null : privado.Montar();
             if (tema is null) rejeitados.Add(privado.Id);
             else aceitos.Add(tema);
@@ -53,9 +64,10 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
         return rejeitados;
     }
 
-    // Famílias derivadas, uma por cor do logo (laranja #FE4401, ciano #02B7B3, azul #0046AF, roxo #733BB5; o amarelo #FDBC02
-    // fica nos detalhes do Nacional), no esquema do padrão: neutros puxados para a cor e, no claro, lateral escura tingida dela.
-    // Cada cor vem ajustada: mais escura no claro e mais clara no escuro, para passar no contraste sobre o painel e com texto branco.
+    // Famílias derivadas, uma por cor do logo (laranja #FE4401, amarelo #FDBC02, ciano #02B7B3, azul #0046AF, roxo #733BB5), no
+    // esquema do padrão: neutros puxados para a cor e, no claro, lateral escura tingida dela. Cada cor vem ajustada (mais escura
+    // no claro, mais clara no escuro) para passar no contraste sobre o painel; o texto sobre ela é branco, menos no Amarelo (escuro).
+    // O Amarelo tem neutros quase neutros e lateral de grafite quente: tingido da cor, virava amarelo sujo.
     // Os ids são os antigos (tema salvo do usuário): "grafite" virou a família Laranja.
     static DefinicaoDeTema[] MontarBase() =>
     [
@@ -69,21 +81,22 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
         Familia("ameixa-claro", "Ameixa claro", "ameixa-escuro", false, (230, 218, 246), (0x73, 0x3B, 0xB5), (0x82, 0x49, 0xC6), (0x5B, 0x2E, 0x99)),
         Familia("grafite-escuro", "Laranja escuro", "grafite-claro", true, (56, 26, 12), (0xF2, 0x5A, 0x1E), (0xFF, 0x6E, 0x33), (0xFF, 0xAA, 0x6E)),
         Familia("grafite-claro", "Laranja claro", "grafite-escuro", false, (246, 230, 220), (0xD6, 0x3A, 0x00), (0xE8, 0x45, 0x06), (0xB4, 0x46, 0x0A)),
-        // Destaque no verde; detalhes (informação, grupo WEB) no amarelo do logo.
-        Familia("verde-amarelo-escuro", "Nacional escuro", "verde-amarelo-claro", true, (0, 52, 26), (0, 150, 60), (0, 172, 72), (0xFD, 0xBC, 0x02), "bandeira"),
-        Familia("verde-amarelo-claro", "Nacional claro", "verde-amarelo-escuro", false, (226, 244, 222), (0, 140, 56), (0, 160, 66), (0x96, 0x6C, 0x00), "bandeira"),
+        Familia("amarelo-escuro", "Amarelo escuro", "amarelo-claro", true, (40, 37, 28), (0xF2, 0xB0, 0x00), (0xFF, 0xC2, 0x1A), (0xFF, 0xD3, 0x6B), textoEscuro: true),
+        Familia("amarelo-claro", "Amarelo claro", "amarelo-escuro", false, (240, 236, 224), (0xB8, 0x84, 0x00), (0xC9, 0x92, 0x00), (0x8A, 0x62, 0x00), (0x22, 0x20, 0x1A), textoEscuro: true),
     ];
 
-    static DefinicaoDeTema Novo(string id, string nome, string par, bool escuro, IReadOnlyList<Color> cores, string? emblema = null) =>
-        new(id, nome, par, escuro, Finalizar(cores, escuro), emblema);
+    static DefinicaoDeTema Novo(string id, string nome, string par, bool escuro, IReadOnlyList<Color> cores) =>
+        new(id, nome, par, escuro, Finalizar(cores, escuro));
 
     static DefinicaoDeTema Familia(string id, string nome, string par, bool escuro,
-        (byte, byte, byte) matiz, (byte, byte, byte) destaque, (byte, byte, byte) hover, (byte, byte, byte) azul, string? emblema = null)
+        (byte, byte, byte) matiz, (byte, byte, byte) destaque, (byte, byte, byte) hover, (byte, byte, byte) azul,
+        (byte, byte, byte)? lateral = null, bool textoEscuro = false)
     {
         var baseDaPaleta = escuro ? PaletasBase.NeutraEscura : PaletasBase.NeutraClara;
         var cores = Completar(Derivar(baseDaPaleta, escuro, Rgb(matiz), Rgb(destaque), Rgb(hover), Rgb(azul)), escuro);
-        if (!escuro) LateralEscura(cores, Rgb(destaque));
-        return Novo(id, nome, par, escuro, cores, emblema);
+        if (!escuro) LateralEscura(cores, Rgb(destaque), lateral is { } fundo ? Rgb(fundo) : null);
+        if (textoEscuro) cores[(int)PapelDeCor.TextoSobreDestaque] = TextoEscuroSobreDestaque;
+        return Novo(id, nome, par, escuro, cores);
     }
 
     static Color Rgb((byte R, byte G, byte B) c) => Color.FromRgb(c.R, c.G, c.B);

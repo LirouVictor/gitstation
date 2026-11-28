@@ -42,6 +42,7 @@ public class CatalogoDeTemasTests
     [InlineData("esmeralda-claro", 0x00, 0x80, 0x7C)]
     [InlineData("ameixa-claro", 0x73, 0x3B, 0xB5)]
     [InlineData("grafite-claro", 0xD6, 0x3A, 0x00)]
+    [InlineData("amarelo-claro", 0xB8, 0x84, 0x00)]
     public void Familia_clara_usa_a_cor_do_logo_e_tem_lateral_escura_tingida(string id, byte r, byte g, byte b)
     {
         var tema = _catalogo.Buscar(id)!;
@@ -51,11 +52,28 @@ public class CatalogoDeTemasTests
     }
 
     [Fact]
-    public void Grafite_virou_Laranja_sem_mudar_o_id_e_Nacional_tem_o_amarelo_do_logo()
+    public void Grafite_virou_Laranja_sem_mudar_o_id()
     {
         _catalogo.Buscar("grafite-escuro")!.Nome.Should().Be("Laranja escuro");
         _catalogo.Buscar("grafite-claro")!.Nome.Should().Be("Laranja claro");
-        _catalogo.Buscar("verde-amarelo-escuro")![PapelDeCor.Azul].Should().Be(Color.FromRgb(0xFD, 0xBC, 0x02));
+    }
+
+    [Theory]
+    [InlineData("verde-amarelo-escuro", "amarelo-escuro")]
+    [InlineData("verde-amarelo-claro", "amarelo-claro")]
+    public void Id_do_Nacional_removido_abre_o_Amarelo_do_mesmo_lado(string antigo, string novo)
+    {
+        _catalogo.Todos.Should().NotContain(t => t.Id == antigo);
+        _catalogo.Buscar(antigo)!.Id.Should().Be(novo);
+        _catalogo.BuscarOuPadrao(antigo).Id.Should().Be(novo);
+    }
+
+    [Fact]
+    public void Privado_com_par_no_Nacional_alterna_para_o_Amarelo()
+    {
+        _catalogo.DefinirPrivados([Privado("empresa", "verde-amarelo-claro"), Privado("verde-amarelo-escuro", "claro")])
+            .Should().BeEquivalentTo("verde-amarelo-escuro");
+        _catalogo.ParDe(_catalogo.Buscar("empresa")!).Id.Should().Be("amarelo-claro");
     }
 
     [Theory]
@@ -64,7 +82,7 @@ public class CatalogoDeTemasTests
     {
         var tema = _catalogo.Buscar(id)!;
         tema.Cores.Should().HaveCount(Enum.GetValues<PapelDeCor>().Length);
-        tema.Cores.Should().OnlyHaveUniqueItems();
+        SemTextoSobreDestaque(tema).Should().OnlyHaveUniqueItems();
     }
 
     [Theory]
@@ -77,7 +95,7 @@ public class CatalogoDeTemasTests
     public void Tema_claro_nao_usa_branco_puro(string id)
     {
         var tema = _catalogo.Buscar(id)!;
-        if (!tema.Escuro) tema.Cores.Should().NotContain(Colors.White);
+        if (!tema.Escuro) SemTextoSobreDestaque(tema).Should().NotContain(Colors.White);
     }
 
     [Theory]
@@ -122,6 +140,9 @@ public class CatalogoDeTemasTests
         _catalogo.DefinirPrivados([Privado("solto", "nao-existe")]);
         _catalogo.ParDe(_catalogo.Buscar("solto")!).Id.Should().Be(CatalogoDeTemas.IdClaro);
     }
+
+    // O texto sobre o destaque é branco em quase todos e fica fora das regras de cor única e de claro sem branco.
+    static IEnumerable<Color> SemTextoSobreDestaque(DefinicaoDeTema tema) => tema.Cores.Where((_, i) => i != (int)PapelDeCor.TextoSobreDestaque);
 
     static TemaPrivado Privado(string id, string par, bool escuro = true) =>
         new(id, "Privado " + id, par, escuro, "#101820", "#112233", "#223344", "#334455");

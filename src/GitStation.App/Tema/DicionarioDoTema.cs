@@ -12,9 +12,6 @@ namespace GitStation.App.Tema;
 /// </summary>
 public static class DicionarioDoTema
 {
-    /// <summary>Texto sobre botões coloridos. Branco de propósito: é a única cor que não vem da paleta.</summary>
-    public static Color TextoSobreCor { get; } = Colors.White;
-
     static readonly (string Chave, PapelDeCor Papel)[] _chavesDoWpfUi =
     [
         ("ApplicationBackgroundBrush", Fundo), ("WindowBackground", Fundo), ("WindowForeground", Texto),
@@ -33,9 +30,20 @@ public static class DicionarioDoTema
         ("ToolTipBackground", PainelClaro), ("ToolTipBorderBrush", Borda), ("ToolTipForeground", Texto),
     ];
 
+    // Texto dos botões primários: branco em todos os temas (no escuro o WPF UI poria preto).
     static readonly string[] _textoSobreDestaque =
     [
         "TextOnAccentFillColorPrimaryBrush", "AccentButtonForeground", "AccentButtonForegroundPointerOver",
+    ];
+
+    // Marcas sobre o destaque (interruptor ligado, checkbox, rádio, botão de alternar marcado, seleção de texto, botão
+    // primário pressionado). Com texto branco ficam como o WPF UI desenha; com o texto escuro do destaque amarelo, seguem ele.
+    static readonly string[] _marcasSobreDestaque =
+    [
+        "TextOnAccentFillColorSecondaryBrush", "TextOnAccentFillColorSelectedTextBrush", "AccentButtonForegroundPressed",
+        "ToggleSwitchKnobFillOn", "ToggleSwitchKnobFillOnPointerOver", "ToggleSwitchKnobFillOnPressed",
+        "CheckBoxCheckGlyphForeground", "RadioButtonCheckGlyphFill",
+        "ToggleButtonForegroundChecked", "ToggleButtonForegroundCheckedPointerOver", "ToggleButtonForegroundCheckedPressed",
     ];
 
     public static ResourceDictionary Montar(DefinicaoDeTema tema)
@@ -47,9 +55,12 @@ public static class DicionarioDoTema
             dicionario[$"Tema.{papel}"] = Pincel(tema[papel]);
         }
 
-        dicionario["Tema.TextoSobreCor"] = Pincel(TextoSobreCor);
+        var textoSobreDestaque = tema[TextoSobreDestaque];
+        dicionario["Tema.TextoSobreCor"] = Pincel(textoSobreDestaque);
         foreach (var (chave, papel) in _chavesDoWpfUi) dicionario[chave] = Pincel(tema[papel]);
-        foreach (var chave in _textoSobreDestaque) dicionario[chave] = Pincel(TextoSobreCor);
+        foreach (var chave in _textoSobreDestaque) dicionario[chave] = Pincel(textoSobreDestaque);
+        if (textoSobreDestaque != Colors.White)
+            foreach (var chave in _marcasSobreDestaque) dicionario[chave] = Pincel(textoSobreDestaque);
         return dicionario;
     }
 

@@ -30,6 +30,7 @@ public sealed class AjusteDeDestaque : IAjusteDeTema
         var (r, g, b) = MedidasDeAparencia.Hover((cor.R, cor.G, cor.B));
         p[(int)Destaque] = cor;
         p[(int)DestaqueHover] = Color.FromRgb(r, g, b);
+        p[(int)TextoSobreDestaque] = DerivacaoDePaleta.TextoSobre(cor);
         p[(int)SelLateral] = DerivacaoDePaleta.Mistura(p[(int)Painel], cor, escuro ? 0.32 : 0.2);
         p[(int)GradeSel] = DerivacaoDePaleta.Mistura(p[(int)Painel], cor, escuro ? 0.4 : 0.24);
         p[(int)GradeHover] = DerivacaoDePaleta.Mistura(p[(int)Painel], cor, escuro ? 0.08 : 0.06);

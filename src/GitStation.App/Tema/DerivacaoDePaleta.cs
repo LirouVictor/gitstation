@@ -40,7 +40,8 @@ public static class DerivacaoDePaleta
 
     /// <summary>
     /// Paleta de base que para no console ganha o resto: a lateral repete o centro e o azul e o roxo do logo
-    /// ficam na versão que se lê sobre o fundo (escura no claro, clara no escuro). Paleta completa volta igual.
+    /// ficam na versão que se lê sobre o fundo (escura no claro, clara no escuro), e o texto sobre o destaque sai de
+    /// <see cref="TextoSobre"/>. Cada bloco só é preenchido se faltar: paleta completa volta igual.
     /// </summary>
     public static Color[] Completar(IReadOnlyList<Color> paleta, bool escuro)
     {
@@ -49,6 +50,9 @@ public static class DerivacaoDePaleta
 
         var p = new Color[total];
         for (var i = 0; i < paleta.Count; i++) p[i] = paleta[i];
+        p[(int)TextoSobreDestaque] = TextoSobre(p[(int)Destaque]);
+        if (paleta.Count > (int)MarcaRoxoLateral) return p;
+
         p[(int)FundoLateral] = p[(int)Fundo];
         p[(int)TextoLateral] = p[(int)Texto];
         p[(int)TextoFracoLateral] = p[(int)TextoFraco];
@@ -62,12 +66,22 @@ public static class DerivacaoDePaleta
     }
 
     /// <summary>
-    /// Lateral escura tingida da cor da família (como o azul-marinho do Claro do programa): fundo quase preto puxado para a
-    /// cor, texto claro e as marcas do logo na versão clara. Hover e seleção nascem do destaque, com o peso da lateral escura.
+    /// Texto sobre um destaque: branco enquanto ele se lê como controle (contraste 3); num destaque claro demais (amarelo),
+    /// um quase preto quente. Vale para as famílias, os temas privados e a cor de destaque escolhida pelo usuário.
     /// </summary>
-    public static void LateralEscura(Color[] p, Color cor)
+    public static Color TextoSobre(Color destaque) =>
+        Contraste.Razao(Colors.White, destaque) >= Contraste.TextoGrandeOuControle ? Colors.White : TextoEscuroSobreDestaque;
+
+    /// <summary>Quase preto quente: texto sobre destaque amarelo (família Amarelo e cor de destaque clara do usuário).</summary>
+    public static Color TextoEscuroSobreDestaque { get; } = Color.FromRgb(0x1A, 0x15, 0x08);
+
+    /// <summary>
+    /// Lateral escura (como o azul-marinho do Claro do programa): fundo quase preto puxado para a cor da família, ou o
+    /// <paramref name="fundoProprio"/> dado; texto claro e as marcas do logo na versão clara. Hover e seleção nascem do destaque.
+    /// </summary>
+    public static void LateralEscura(Color[] p, Color cor, Color? fundoProprio = null)
     {
-        var fundo = Mistura(Color.FromRgb(0x0A, 0x0C, 0x10), cor, 0.24);
+        var fundo = fundoProprio ?? Mistura(Color.FromRgb(0x0A, 0x0C, 0x10), cor, 0.24);
         p[(int)FundoLateral] = fundo;
         p[(int)PainelLateral] = Mistura(fundo, Colors.White, 0.06);
         p[(int)BordaLateral] = Mistura(fundo, Colors.White, 0.16);
@@ -103,7 +117,7 @@ public static class DerivacaoDePaleta
 
     /// <summary>
     /// Paleta final: a área de Saída é sempre preta, as cores não se repetem e o tema claro nunca usa branco puro
-    /// (branco fica reservado ao texto sobre botões coloridos). Repetidas ganham um ajuste de 1 no azul.
+    /// (branco fica reservado ao texto sobre o destaque, que não entra nessa regra). Repetidas ganham um ajuste de 1 no azul.
     /// </summary>
     public static Color[] Finalizar(IReadOnlyList<Color> paleta, bool escuro)
     {
@@ -113,6 +127,7 @@ public static class DerivacaoDePaleta
         if (!escuro) vistas.Add(Colors.White);
         for (var i = 0; i < p.Length; i++)
         {
+            if (i == (int)TextoSobreDestaque) continue;
             var cor = Color.FromRgb(p[i].R, p[i].G, p[i].B);
             while (vistas.Contains(cor)) cor = Color.FromRgb(cor.R, cor.G, (byte)(cor.B > 0 ? cor.B - 1 : cor.B + 1));
             vistas.Add(cor);
