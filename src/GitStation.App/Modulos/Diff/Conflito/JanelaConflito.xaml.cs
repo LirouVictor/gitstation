@@ -42,7 +42,7 @@ public partial class JanelaConflito : FluentWindow
 
     public sealed class Fabrica(ServicoConflito servico, IServicoDeDialogos dialogos, IPerguntaDeLado pergunta,
         JanelaPrincipal.PreferenciasDaJanelaServico? preferencias = null, Core.Configuracoes.ServicoDeConfiguracoes? configuracoes = null,
-        Core.Repos.IGit? git = null)
+        Core.Repos.IGit? git = null, Monaco.ServicoDoTemaDoEditor? temaDoEditor = null)
     {
         /// <summary>
         /// Resolve na ferramenta de Configurações > Git e só volta quando ela fecha, como a janela do GitStation (modal):
@@ -102,6 +102,7 @@ public partial class JanelaConflito : FluentWindow
         public JanelaConflito Criar(string repo)
         {
             var janela = new JanelaConflito(servico, dialogos, pergunta, repo);
+            janela.Monaco.LigarTemaDoEditor(temaDoEditor);
             janela.Monaco.LigarPreferencias(preferencias);
             return janela;
         }

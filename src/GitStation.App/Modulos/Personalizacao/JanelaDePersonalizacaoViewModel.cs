@@ -62,6 +62,7 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
         (_aparencia, _tema, _atalhos, _comandos) = (aparencia, tema, atalhos, comandos);
         Familias = [.. catalogo.Todos.Where(t => t.Escuro).Select(FamiliaDeTema.De)];
         Amostras = [.. _cores.Select(h => new AmostraDeCor(h, Pincel(h)))];
+        TemasDoEditor = Diff.Monaco.TemasDoEditor.Todos;
         preferencias.Alterado += _ => Atualizar();
         CampoDeCor = Preferencias.CorDeDestaque ?? "";
         Reconstruir();
@@ -70,6 +71,17 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
     public IReadOnlyList<FamiliaDeTema> Familias { get; }
 
     public IReadOnlyList<AmostraDeCor> Amostras { get; }
+
+    public IReadOnlyList<Diff.Monaco.TemaDoEditor> TemasDoEditor { get; }
+
+    /// <summary>Tema do Monaco no diff e no conflito; as janelas abertas trocam na hora.</summary>
+    public Diff.Monaco.TemaDoEditor TemaDoEditor
+    {
+        get => Diff.Monaco.TemasDoEditor.Buscar(Preferencias.TemaDoEditor);
+        set => _aparencia.Alterar(p => p with { TemaDoEditor = value?.Id });
+    }
+
+    public PreviaDoEditor PreviaDoEditor => PreviaDoEditor.De(TemaDoEditor.Paleta(_tema.Atual));
 
     public ObservableCollection<LinhaDeAtalho> Atalhos { get; } = [];
 
@@ -89,6 +101,7 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
             if (value is null) return;
             _tema.Trocar(_tema.Escolhido.Escuro ? value.IdEscuro : value.IdClaro);
             OnPropertyChanged(nameof(Modo));
+            OnPropertyChanged(nameof(PreviaDoEditor));
         }
     }
 

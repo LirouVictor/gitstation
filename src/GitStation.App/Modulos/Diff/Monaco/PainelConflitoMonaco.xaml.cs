@@ -38,6 +38,9 @@ public partial class PainelConflitoMonaco : UserControl
 
     internal Task<bool> IniciarAsync() => _ponte.IniciarAsync();
 
+    /// <summary>Antes de abrir o editor.</summary>
+    internal void LigarTemaDoEditor(ServicoDoTemaDoEditor? tema) => _ponte.TemaDoEditor = tema;
+
     internal void Mostrar(ArquivoEmConflito arquivo)
     {
         Arquivo = arquivo;

@@ -39,6 +39,9 @@ public sealed record PreferenciasDeAparencia
     /// <summary>Barra lateral com as cores do centro. Desligado, o Claro do programa tem a lateral azul-marinho.</summary>
     public bool LateralClara { get; init; }
 
+    /// <summary>Tema do editor no diff e no conflito (id da lista do App). Nulo ou desconhecido = "gitstation", que segue o tema do app.</summary>
+    public string? TemaDoEditor { get; init; }
+
     public Dictionary<string, string> Atalhos { get; init; } = [];
 
     public IconesPersonalizados Icones { get; init; } = new();

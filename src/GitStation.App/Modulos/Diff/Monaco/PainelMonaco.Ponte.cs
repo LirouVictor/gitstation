@@ -6,12 +6,16 @@ namespace GitStation.App.Modulos.Diff.Monaco;
 public partial class PainelMonaco
 {
     PonteMonaco? _ponte;
+    ServicoDoTemaDoEditor? _temaDoEditor;
+
+    /// <summary>Antes de abrir o editor (a ponte nasce no primeiro uso).</summary>
+    internal void LigarTemaDoEditor(ServicoDoTemaDoEditor? tema) => _temaDoEditor = tema;
 
     PonteMonaco Ponte => _ponte ??= CriarPonte();
 
     PonteMonaco CriarPonte()
     {
-        var ponte = new PonteMonaco(Area, Estado, this);
+        var ponte = new PonteMonaco(Area, Estado, this) { TemaDoEditor = _temaDoEditor };
         ponte.Pronto += EnviarOpcoes;
         ponte.Recebeu += AoReceber;
         return ponte;

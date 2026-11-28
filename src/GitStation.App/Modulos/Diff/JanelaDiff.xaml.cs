@@ -67,7 +67,8 @@ public partial class JanelaDiff : FluentWindow
     public AnimadorLista Animador { get; }
 
     public sealed partial class Fabrica(ServicoDiff servico, PreferenciasDaJanelaServico? preferencias = null,
-        ServicoDeConfiguracoes? configuracoes = null, RoteadorDeDiff? roteador = null, IGit? git = null, SaidaDeOperacoes? saida = null)
+        ServicoDeConfiguracoes? configuracoes = null, RoteadorDeDiff? roteador = null, IGit? git = null, SaidaDeOperacoes? saida = null,
+        Monaco.ServicoDoTemaDoEditor? temaDoEditor = null)
     {
         public JanelaDiff Criar(string repo, string? arquivo = null) => Ligar(new(servico, repo, arquivo));
         public JanelaDiff CriarPrevia(string repo, string arquivo) => Ligar(new(servico, repo, arquivo, somenteLeitura: true, somenteArquivo: true));
@@ -77,6 +78,7 @@ public partial class JanelaDiff : FluentWindow
 
         JanelaDiff Ligar(JanelaDiff janela)
         {
+            janela.Monaco.LigarTemaDoEditor(temaDoEditor);
             janela.Monaco.LigarPreferencias(preferencias);
             return janela;
         }

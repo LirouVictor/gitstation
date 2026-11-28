@@ -50,14 +50,10 @@ let atual = -1;
 let sujo = false;
 let textoSalvo = '';
 
-function definirTema({ claro, fundo, texto, aviso }) {
-    document.body.style.setProperty('--aviso', aviso);
-    monaco.editor.defineTheme('gitstation', {
-        base: claro ? 'vs' : 'vs-dark',
-        inherit: true,
-        rules: [],
-        colors: { 'editor.background': fundo, 'editorGutter.background': fundo, 'editor.foreground': texto },
-    });
+// O tema vem pronto do C# (TemasDoEditor + MontadorDoTemaMonaco): regras de token, cores do editor e variáveis de CSS.
+function definirTema({ base, fundo, regras, cores, css }) {
+    for (const [nome, valor] of Object.entries(css)) document.body.style.setProperty(nome, valor);
+    monaco.editor.defineTheme('gitstation', { base, inherit: true, rules: regras, colors: cores });
     monaco.editor.setTheme('gitstation');
     document.body.style.background = fundo;
 }

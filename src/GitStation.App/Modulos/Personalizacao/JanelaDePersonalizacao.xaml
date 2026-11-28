@@ -36,6 +36,31 @@
           </Border>
 
           <Border Style="{StaticResource Cartao.Padrao}" Margin="0,0,0,10">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,16,0">
+                <TextBlock Text="Tema do editor" Style="{StaticResource Secao}"/>
+                <ComboBox ItemsSource="{Binding TemasDoEditor}" SelectedItem="{Binding TemaDoEditor, Mode=TwoWay}" DisplayMemberPath="Nome" Width="300" HorizontalAlignment="Left"
+                          AutomationProperties.Name="Tema do editor"/>
+                <TextBlock Text="Cores do código no Diff e no Conflito. GitStation e Acompanhar o app mudam com o tema do app; os outros ficam fixos." Style="{StaticResource Texto.Legenda}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+              <!-- Prévia: as cores do tema escolhido sobre um trecho de diff (uma linha removida e uma inserida). -->
+              <Border Grid.Column="1" Width="330" Padding="0,6" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Tema.Borda}"
+                      Background="{Binding PreviaDoEditor.Fundo}" TextElement.FontFamily="Cascadia Mono, Consolas" TextElement.FontSize="12"
+                      AutomationProperties.Name="Prévia do tema do editor">
+                <StackPanel DataContext="{Binding PreviaDoEditor}">
+                  <TextBlock Padding="8,1"><Run Text="1  " Foreground="{Binding Numeros}"/><Run Text="// soma os itens do pedido" Foreground="{Binding Comentario}" FontStyle="Italic"/></TextBlock>
+                  <TextBlock Padding="8,1"><Run Text="2  " Foreground="{Binding Numeros}"/><Run Text="@Override" Foreground="{Binding Anotacao}"/></TextBlock>
+                  <TextBlock Padding="8,1"><Run Text="3  " Foreground="{Binding Numeros}"/><Run Text="public " Foreground="{Binding PalavraChave}"/><Run Text="int" Foreground="{Binding Tipo}"/><Run Text=" total(" Foreground="{Binding Texto}"/><Run Text="String" Foreground="{Binding Tipo}"/><Run Text=" nome) {" Foreground="{Binding Texto}"/></TextBlock>
+                  <TextBlock Padding="8,1" Background="{Binding Removido}"><Run Text="4  " Foreground="{Binding Numeros}"/><Run Text="  return " Foreground="{Binding PalavraChave}"/><Run Text="0" Foreground="{Binding Numero}"/><Run Text=";" Foreground="{Binding Texto}"/></TextBlock>
+                  <TextBlock Padding="8,1" Background="{Binding Inserido}"><Run Text="4  " Foreground="{Binding Numeros}"/><Run Text="  return " Foreground="{Binding PalavraChave}"/><Run Text="itens.size() + " Foreground="{Binding Texto}"/><Run Text="42" Foreground="{Binding Numero}"/><Run Text="; " Foreground="{Binding Texto}"/><Run Text="&quot;ok&quot;" Foreground="{Binding Cadeia}"/></TextBlock>
+                  <TextBlock Padding="8,1"><Run Text="5  " Foreground="{Binding Numeros}"/><Run Text="}" Foreground="{Binding Texto}"/></TextBlock>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Border>
+
+          <Border Style="{StaticResource Cartao.Padrao}" Margin="0,0,0,10">
             <StackPanel>
               <TextBlock Text="Cor de destaque" Style="{StaticResource Secao}"/>
               <StackPanel Orientation="Horizontal">

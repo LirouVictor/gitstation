@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using GitStation.App.Tema;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using Wpf.Ui.Appearance;
@@ -27,6 +28,9 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
 
     /// <summary>O editor carregou: hora de mandar tema e opções.</summary>
     internal event Action? Pronto;
+
+    /// <summary>De onde vem o tema do editor. Sem ele (demo, testes), vale o GitStation sobre o Claro ou o Escuro do programa.</summary>
+    internal ServicoDoTemaDoEditor? TemaDoEditor { get; set; }
 
     /// <summary>Abre o WebView (uma vez). Falso quando não há runtime ou arquivos: quem usa cai no diff clássico.</summary>
     internal Task<bool> IniciarAsync() => _iniciando ??= CriarAsync();
@@ -58,6 +62,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
             core.WebMessageReceived += AoReceber;
             core.ProcessFailed += (_, _) => estado.Text = "O editor parou. Feche e abra a janela de novo.";
             ApplicationThemeManager.Changed += AoMudarTema;
+            if (TemaDoEditor is { } tema) tema.Mudou += AoMudarTemaDoEditor;
             LigarEconomia(web);
             core.Navigate(AmbienteMonaco.Endereco);
             return true;
@@ -93,6 +98,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
     internal void Fechar()
     {
         ApplicationThemeManager.Changed -= AoMudarTema;
+        if (TemaDoEditor is { } tema) tema.Mudou -= AoMudarTemaDoEditor;
         _pronto = false;
         if (_web is not { } web) return;
         _web = null;
@@ -134,17 +140,20 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
         _fila.Clear();
     }
 
-    void AoMudarTema(ApplicationTheme tema, Color destaque) => dono.Dispatcher.BeginInvoke(EnviarTema);
-
-    void EnviarTema()
+    // Sem o serviço, o claro/escuro do WPF UI decide; com ele, o serviço avisa (inclusive troca de família e de destaque).
+    void AoMudarTema(ApplicationTheme tema, Color destaque)
     {
-        var fundo = Cor("ApplicationBackgroundBrush", Color.FromRgb(0x20, 0x20, 0x20));
-        var texto = Cor("TextFillColorPrimaryBrush", Colors.White);
-        var aviso = Cor("SystemFillColorCautionBrush", Color.FromRgb(0x9D, 0x5D, 0x00));
-        Enviar("tema", new { Claro = ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light, Fundo = Hex(fundo), Texto = Hex(texto), Aviso = Hex(aviso) });
+        if (TemaDoEditor is null) dono.Dispatcher.BeginInvoke(EnviarTema);
     }
 
-    Color Cor(string chave, Color padrao) => dono.TryFindResource(chave) is SolidColorBrush pincel ? pincel.Color : padrao;
+    void AoMudarTemaDoEditor() => dono.Dispatcher.BeginInvoke(EnviarTema);
 
-    static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+    void EnviarTema() => Enviar("tema", TemaDoEditor?.Atual() ?? TemaSemServico());
+
+    static TemaMonaco TemaSemServico()
+    {
+        var claro = ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light;
+        var app = new CatalogoDeTemas().BuscarOuPadrao(claro ? CatalogoDeTemas.IdClaro : CatalogoDeTemas.IdEscuro);
+        return MontadorDoTemaMonaco.Montar(TemasDoEditor.Buscar(null).Paleta(app));
+    }
 }
