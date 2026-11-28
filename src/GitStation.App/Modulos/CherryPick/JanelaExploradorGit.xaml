@@ -10,25 +10,25 @@
       <WrapPanel>
         <c:CampoComSugestoes x:Name="Revisao" Text="HEAD" Width="280" Margin="0,0,6,0" Placeholder="Branch, tag ou hash"
                              KeyDown="AoTeclaNaRevisao" AutomationProperties.Name="Revisão para navegar"/>
-        <Button Content="Navegar nesta revisão" Click="AoAbrirRevisao" Margin="0,0,6,0"/>
-        <Button Content="Subir pasta" Click="AoSubir"/>
+        <c:Pilula Texto="Navegar nesta revisão" Icone="FolderSearch24" Tom="Verde" Click="AoAbrirRevisao" Margin="0,0,6,0"/>
+        <c:Pilula Texto="Subir pasta" Icone="ArrowUp24" Tom="Neutro" Click="AoSubir"/>
       </WrapPanel>
       <TextBlock Text="A navegação só muda os arquivos exibidos. Seu checkout permanece onde está."
                  Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,3,0,8"/>
       <WrapPanel x:Name="AcoesDoArquivo" IsEnabled="False">
-        <Button Content="Histórico do arquivo" Click="AoHistorico" Margin="0,0,6,4"/>
-        <Button Content="Blame" Click="AoBlame" Margin="0,0,10,4"/>
+        <c:Pilula Texto="Histórico do arquivo" Icone="History24" Tom="Roxo" Click="AoHistorico" Margin="0,0,6,4"/>
+        <c:Pilula Texto="Blame" Icone="PersonNote24" Tom="Amarelo" Click="AoBlame" Margin="0,0,10,4"/>
         <c:CampoComSugestoes x:Name="RevisaoComparada" Width="235" Margin="0,0,6,4"
                              Placeholder="Comparar com…" ToolTip="Branch, tag ou hash para comparar com o arquivo" AutomationProperties.Name="Revisão para comparar com o arquivo"/>
-        <Button Content="Ver diff do arquivo" Click="AoComparar" Margin="0,0,0,4"/>
+        <c:Pilula Texto="Ver diff do arquivo" Icone="DocumentSplitHint24" Tom="Azul" Click="AoComparar" Margin="0,0,0,4"/>
       </WrapPanel>
     </StackPanel>
     <WrapPanel x:Name="BarraReflog" DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="Collapsed">
-      <Button Content="Atualizar" Click="AoAtualizarReflog" Margin="0,0,6,0"/>
-      <Button Content="Explorar commit" Click="AoExplorarCommit" Margin="0,0,6,0"/>
-      <Button Content="Ver diff do commit" Click="AoDiffDoReflog" Margin="0,0,6,0"/>
+      <c:Pilula Texto="Atualizar" Icone="ArrowSync24" Tom="Neutro" Click="AoAtualizarReflog" Margin="0,0,6,0"/>
+      <c:Pilula Texto="Explorar commit" Icone="FolderSearch24" Tom="Verde" Click="AoExplorarCommit" Margin="0,0,6,0"/>
+      <c:Pilula Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul" Click="AoDiffDoReflog" Margin="0,0,6,0"/>
       <TextBox x:Name="NovaBranch" Width="200" ToolTip="Nome da branch de recuperação" Margin="0,0,6,0"/>
-      <Button Content="Criar branch neste commit" Click="AoRecuperar"/>
+      <c:Pilula Texto="Criar branch neste commit" Icone="BranchFork24" Tom="Roxo" Click="AoRecuperar"/>
     </WrapPanel>
     <TextBlock x:Name="Status" DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"/>
     <Grid>
@@ -49,7 +49,7 @@
         </Border>
         <ScrollViewer x:Name="AreaImagem" Visibility="Collapsed"><Image x:Name="Imagem" Stretch="Uniform" MaxHeight="1100"/></ScrollViewer>
         <DockPanel x:Name="AreaConsulta" Visibility="Collapsed">
-          <Button x:Name="DiffDaConsulta" DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0" Content="Ver diff do commit"
+          <c:Pilula x:Name="DiffDaConsulta" DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0" Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul"
                   Click="AoDiffDaConsulta" IsEnabled="False"/>
           <ListBox x:Name="Consulta" DisplayMemberPath="Rotulo" SelectionChanged="AoSelecionarConsulta" FontFamily="Consolas"
                    MouseDoubleClick="AoDuploCliqueConsulta" KeyDown="AoTeclaNaConsulta"/>

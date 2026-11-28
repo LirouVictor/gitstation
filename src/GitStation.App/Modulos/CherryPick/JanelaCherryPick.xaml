@@ -7,13 +7,18 @@
               Title="Cherry-pick - histórico" Width="1280" Height="780" MinWidth="820" MinHeight="520" WindowStartupLocation="CenterOwner">
   <Grid Margin="16,4,16,12">
     <Grid.Resources>
-      <Style x:Key="AcaoSoNoHistorico" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <!-- Ações como as pílulas da janela principal: fundo sutil e ícone na cor do tipo (diff azul, explorar ciano,
+           branches roxo, reset vermelho, filtros neutros). -->
+      <Style x:Key="Acao" TargetType="c:Pilula" BasedOn="{StaticResource {x:Type c:Pilula}}">
+        <Setter Property="Margin" Value="0,0,6,0"/>
+      </Style>
+      <Style x:Key="AcaoSoNoHistorico" TargetType="c:Pilula" BasedOn="{StaticResource Acao}">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers>
           <DataTrigger Binding="{Binding SomenteConsulta}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
         </Style.Triggers>
       </Style>
-      <!-- Segmento do seletor de escopo: transparente quando fora, cor de seleção quando dentro. -->
+      <!-- Segmento do seletor de escopo: transparente quando fora, preenchido com o destaque do tema quando dentro. -->
       <Style x:Key="Segmento" TargetType="ToggleButton">
         <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -22,12 +27,42 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="ToggleButton">
-              <Border x:Name="F" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+              <Border x:Name="F" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Raio.Pilula}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
               <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeHover}"/></Trigger>
-                <Trigger Property="IsChecked" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeSel}"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.BotaoHover}"/></Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.Destaque}"/>
+                  <Setter Property="Foreground" Value="{DynamicResource Tema.TextoSobreCor}"/>
+                  <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <!-- "Mais filtros": liga e desliga como pílula; ligada, fica com a borda e o ícone no destaque. -->
+      <Style x:Key="PilulaAlternavel" TargetType="ToggleButton">
+        <Setter Property="Height" Value="{DynamicResource Altura.Controle}"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
+        <Setter Property="Background" Value="{DynamicResource Tema.BotaoSutil}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Tema.Borda}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ToggleButton">
+              <Border x:Name="F" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                      CornerRadius="{StaticResource Raio.Pilula}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.BotaoHover}"/></Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeSel}"/>
+                  <Setter TargetName="F" Property="BorderBrush" Value="{DynamicResource Tema.Destaque}"/>
+                </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
           </Setter.Value>
@@ -54,10 +89,20 @@
         </Border>
         <c:CampoComSugestoes x:Name="FiltroDeBranch" Width="220" Margin="0,0,6,0" Placeholder="Buscar branch ou tag"
                  ItemsSource="{Binding Revisoes}" Text="{Binding Escopo, UpdateSourceTrigger=Explicit}" AutomationProperties.Name="Branch ou tag do histórico"/>
-        <Button Content="Filtrar por branch" Margin="0,0,8,0" Click="AoFiltrarBranch" ToolTip="Mostra todos os commits alcançáveis pela branch ou tag indicada"/>
-        <ToggleButton x:Name="MaisFiltros" Margin="0,0,8,0" ToolTip="Autor, período e merges" AutomationProperties.Name="Mais filtros">
+        <c:Pilula Texto="Filtrar por branch" Icone="Branch24" Tom="Neutro" Style="{StaticResource Acao}" Margin="0,0,8,0" Click="AoFiltrarBranch"
+                  ToolTip="Mostra todos os commits alcançáveis pela branch ou tag indicada"/>
+        <ToggleButton x:Name="MaisFiltros" Style="{StaticResource PilulaAlternavel}" Margin="0,0,8,0" ToolTip="Autor, período e merges" AutomationProperties.Name="Mais filtros">
           <StackPanel Orientation="Horizontal">
-            <ui:SymbolIcon Symbol="Filter24" FontSize="16"/>
+            <ui:SymbolIcon x:Name="IconeMaisFiltros" Symbol="Filter24" FontSize="16">
+              <ui:SymbolIcon.Style>
+                <Style TargetType="ui:SymbolIcon">
+                  <Setter Property="Foreground" Value="{DynamicResource Tema.TextoFraco}"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsChecked, ElementName=MaisFiltros}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tema.Destaque}"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ui:SymbolIcon.Style>
+            </ui:SymbolIcon>
             <TextBlock Text="Mais filtros" Margin="6,0,0,0" VerticalAlignment="Center"/>
           </StackPanel>
         </ToggleButton>
@@ -101,8 +146,8 @@
                   <TextBlock Text="{Binding Status}" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
                   <TextBlock Text="{Binding Projeto.Nome}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Tema.TextoForte}"/>
                 </DockPanel>
-                <Button Content="Alterações locais" HorizontalAlignment="Left" Click="AoAlteracoesLocais"
-                        ToolTip="Revise, descarte ou exclua arquivos locais deste projeto"/>
+                <c:Pilula Texto="Alterações locais" Icone="DocumentEdit24" Tom="Amarelo" Style="{StaticResource Acao}" HorizontalAlignment="Left" Click="AoAlteracoesLocais"
+                          ToolTip="Revise, descarte ou exclua arquivos locais deste projeto"/>
               </StackPanel>
               <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
                              SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="False"
@@ -140,31 +185,31 @@
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
               <WrapPanel Grid.Row="2" Margin="0,6">
-                <Button Click="AoVerBranches">
-                  <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                      <Setter Property="Content" Value="Ver branches que contêm"/>
+                <c:Pilula Icone="BranchFork24" Tom="Roxo" Click="AoVerBranches">
+                  <c:Pilula.Style>
+                    <Style TargetType="c:Pilula" BasedOn="{StaticResource Acao}">
+                      <Setter Property="Texto" Value="Ver branches que contêm"/>
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Content" Value="Ocultar branches"/></DataTrigger>
+                        <DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Texto" Value="Ocultar branches"/></DataTrigger>
                         <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
                       </Style.Triggers>
                     </Style>
-                  </Button.Style>
-                </Button>
-                <Button Content="Reset para este commit…" Margin="8,0,0,0" Click="AoReset">
-                  <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource AcaoSoNoHistorico}">
+                  </c:Pilula.Style>
+                </c:Pilula>
+                <c:Pilula Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource Acao}" Click="AoDiffDoCommit"/>
+                <c:Pilula Texto="Comparar dois commits" Icone="SplitVertical24" Tom="Azul" Style="{StaticResource AcaoSoNoHistorico}" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"/>
+                <c:Pilula Texto="Explorar commit" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
+                <c:Pilula Texto="Reset para este commit…" Icone="ArrowReset24" Tom="Vermelho" Click="AoReset">
+                  <c:Pilula.Style>
+                    <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}">
                           <Setter Property="IsEnabled" Value="False"/>
                         </DataTrigger>
                       </Style.Triggers>
                     </Style>
-                  </Button.Style>
-                </Button>
-                <Button Content="Ver diff do commit" Margin="8,0,0,0" Click="AoDiffDoCommit"/>
-                <Button Content="Comparar dois commits" Style="{StaticResource AcaoSoNoHistorico}" Margin="8,0,0,0" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"/>
-                <Button Content="Explorar commit" Style="{StaticResource AcaoSoNoHistorico}" Margin="8,0,0,0" Click="AoExplorarCommit"/>
+                  </c:Pilula.Style>
+                </c:Pilula>
               </WrapPanel>
               <TextBox Grid.Row="3" IsReadOnly="True" Text="{Binding DetalheTexto, Mode=OneWay}" TextWrapping="Wrap"
                        VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"/>
@@ -200,10 +245,10 @@
                   <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="104" MinWidth="96"/>
                   <DataGridTextColumn Header="Adições" Binding="{Binding Adicoes}" Width="80" MinWidth="72"/>
                   <DataGridTextColumn Header="Remoções" Binding="{Binding Remocoes}" Width="94" MinWidth="88"/>
-                  <DataGridTemplateColumn Header="Diff" Width="88" MinWidth="88">
+                  <DataGridTemplateColumn Header="Diff" Width="104" MinWidth="104">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>
-                        <Button Content="Ver diff" Click="AoDiffDoArquivo" Padding="8,3" Margin="2"
+                        <c:Pilula Texto="Ver diff" Icone="DocumentSplitHint24" Tom="Azul" Click="AoDiffDoArquivo" Height="26" Padding="10,0" Margin="2"
                                 Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                 AutomationProperties.Name="{Binding Caminho, StringFormat=Ver diff de {0}}"/>
                       </DataTemplate>
@@ -222,10 +267,10 @@
       <TextBlock Text="Destino:" VerticalAlignment="Center" Margin="0,0,6,0" DockPanel.Dock="Left"/>
       <c:CampoComSugestoes Width="190" DockPanel.Dock="Left" ItemsSource="{Binding Sugestoes}" Text="{Binding Destino, UpdateSourceTrigger=PropertyChanged}"
                 ToolTip="Vazio: a branch atual de cada projeto"/>
-      <Button Content="Fila de cherry-pick" DockPanel.Dock="Left" Margin="12,0,0,0" Click="AoAbrirFila"/>
-      <Button Content="{Binding TextoFila}" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoAdicionarFila"/>
-      <Button Content="{Binding TextoCherry}" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoCherryPick" ToolTip="Aplica agora, em sequência (Ctrl+Enter)"/>
-      <Button Content="{Binding TextoStash}" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Click="AoStash"
+      <c:Pilula Texto="Fila de cherry-pick" Icone="TaskListSquareLtr24" Tom="Neutro" DockPanel.Dock="Left" Margin="12,0,0,0" Click="AoAbrirFila"/>
+      <c:Pilula Texto="{Binding TextoFila}" Icone="Add24" Tom="Roxo" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoAdicionarFila"/>
+      <c:Pilula Texto="{Binding TextoCherry}" Icone="ArrowSplit24" Tom="Roxo" Preenchida="True" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoCherryPick" ToolTip="Aplica agora, em sequência (Ctrl+Enter)"/>
+      <c:Pilula Texto="{Binding TextoStash}" Icone="Box24" Tom="Amarelo" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Click="AoStash"
               ToolTip="Cada commit marcado vira um stash próprio, sem mexer na pasta nem na branch"/>
     </DockPanel>
   </Grid>
