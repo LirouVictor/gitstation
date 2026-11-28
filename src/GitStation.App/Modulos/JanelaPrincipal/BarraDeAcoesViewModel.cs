@@ -41,17 +41,19 @@ public sealed partial class AcaoDaBarra(DefinicaoDePilula definicao) : Observabl
 /// </summary>
 public sealed class BarraDeAcoesViewModel : IDisposable
 {
+    // Cor do ícone por tipo, com as cores do logo: trazer (Fetch, Pull, Sync) em azul, gravar (Commit) em verde-água, enviar
+    // (Push) na cor principal, mexer em branches (Checkout, Cherry-pick, Branch) em roxo e guardar (Stash) em amarelo.
     public static readonly IReadOnlyList<DefinicaoDePilula> Definicoes =
     [
         new("Fetch", "ArrowSync", TomDeCor.Azul, "git.fetch"),
-        new("Pull", "ArrowDownload", TomDeCor.Verde, "git.pull", ["git.pull", "git.pull-rebase"]),
+        new("Pull", "ArrowDownload", TomDeCor.Azul, "git.pull", ["git.pull", "git.pull-rebase"]),
         new("Sync", "ArrowSyncCircle", TomDeCor.Azul, "git.sync"),
-        new("Checkout", "ArrowSwap", TomDeCor.Laranja, "git.checkout"),
+        new("Checkout", "ArrowSwap", TomDeCor.Roxo, "git.checkout"),
         new("Commit", "Checkmark", TomDeCor.Verde, "git.commit"),
-        new("Push", "ArrowUpload", TomDeCor.Azul, "git.push"),
-        new("Cherry-pick", "ArrowSplit", TomDeCor.Laranja, "git.cherry-pick"),
+        new("Push", "ArrowUpload", TomDeCor.Destaque, "git.push"),
+        new("Cherry-pick", "ArrowSplit", TomDeCor.Roxo, "git.cherry-pick"),
         new("Stash", "Box", TomDeCor.Amarelo, null, ["git.stash", "git.stash-apply", "git.stash-pop"]),
-        new("Branch", "BranchFork", TomDeCor.Neutro, null, ["projeto.branches", "git.branch-criar", "git.branch-renomear", "git.branch-excluir", "git.limpeza", "git.rebase", "git.merge", "git.revert"]),
+        new("Branch", "BranchFork", TomDeCor.Roxo, null, ["projeto.branches", "git.branch-criar", "git.branch-renomear", "git.branch-excluir", "git.limpeza", "git.rebase", "git.merge", "git.revert"]),
         new("Mais", "MoreHorizontal", TomDeCor.Neutro, null, ["git.status", "git.historico-marcados", "git.cherry-fila", "janela.marcar-todos", "janela.limpar-selecao", "git.desfazer-commit", "git.buscar-commit", "mais.diagnostico", "mais.ferramentas"]),
     ];
 
