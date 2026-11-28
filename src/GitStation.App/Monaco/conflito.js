@@ -13,6 +13,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
     let atual = 0;
     let realceEmCima = [];
     const escolhidos = new Map(); // número → { decoracao, escolha }
+    const ultimaLinha = new Map(); // número → linha do aviso da última vez que estava pendente
     const mudou = new monaco.Emitter();
 
     function criarResultado() {
@@ -182,6 +183,11 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
             modelo.deltaDecorations([escolhido.decoracao], []);
             escolhidos.delete(numero);
         }
+        for (const [numero, linha] of avisosAgora) ultimaLinha.set(numero, linha);
+        // Refazer depois de voltar a pendente tira o aviso sem passar pelo escolher: reencontra o trecho onde o aviso estava.
+        for (const c of dados.conflitos) {
+            if (!avisosAgora.has(c.numero) && !escolhidos.has(c.numero)) reencontrar(c);
+        }
         // Depois de desfazer, refazer ou editar à mão, a escolha é a que o texto do trecho mostra agora.
         for (const [numero, escolhido] of escolhidos) escolhido.escolha = escolhaPeloTexto(numero);
         avisos.set([...avisosAgora.values()].map((linha) => ({
@@ -191,6 +197,24 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
         mudou.fire();
         enviar({ tipo: 'pendentes', total: avisosAgora.size, sujo: modelo.getAlternativeVersionId() !== dados.versao });
         if (atual) enviar({ tipo: 'conflitoAtual', numero: atual, total: dados.conflitos.length, escolha: escolhidos.get(atual)?.escolha ?? null });
+    }
+
+    /// Procura, a partir da linha onde o aviso estava, um trecho igual a uma das opções; achou, volta a acompanhá-lo.
+    function reencontrar(c) {
+        const linha = ultimaLinha.get(c.numero);
+        if (!linha || linha > modelo.getLineCount()) return;
+        const opcoes = { atualDepois: [...c.atual, ...c.entrando], entrandoDepois: [...c.entrando, ...c.atual], entrando: c.entrando, atual: c.atual };
+        for (const [escolha, linhas] of Object.entries(opcoes)) {
+            if (linhas.length === 0 || linha + linhas.length - 1 > modelo.getLineCount()) continue;
+            if (!linhas.every((texto, i) => modelo.getLineContent(linha + i) === texto)) continue;
+            const fim = linha + linhas.length - 1;
+            const [decoracao] = modelo.deltaDecorations([], [{
+                range: new monaco.Range(linha, 1, fim, modelo.getLineMaxColumn(fim)),
+                options: { stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, isWholeLine: true, className: 'gs-conflito-escolhido' },
+            }]);
+            escolhidos.set(c.numero, { decoracao, escolha });
+            return;
+        }
     }
 
     function escolhaPeloTexto(numero) {
@@ -217,6 +241,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
             const anterior = modelo;
             dados = novos;
             escolhidos.clear();
+            ultimaLinha.clear();
             atual = 0;
             modelo = monaco.editor.createModel(novos.resultado, undefined, uri);
             modelo.setEOL(monaco.editor.EndOfLineSequence.LF);
