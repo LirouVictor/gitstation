@@ -183,24 +183,8 @@
 
     <!-- Barra lateral: sempre com a largura cheia; recolher é o centro deslizando por cima (AnimadorBarraLateral). -->
     <Canvas x:Name="Hospedeiro" ClipToBounds="True" Background="{DynamicResource Tema.FundoLateral}">
-      <!-- A lateral tem cores próprias (azul-marinho no Claro do programa): os mesmos nomes de recurso, apontando
-           para os papéis da lateral, valem para tudo o que está dentro dela sem mudar cada controle. -->
-      <Canvas.Resources>
-        <SolidColorBrush x:Key="Tema.Fundo" Color="{DynamicResource Tema.FundoLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.Painel" Color="{DynamicResource Tema.PainelLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.Borda" Color="{DynamicResource Tema.BordaLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.Texto" Color="{DynamicResource Tema.TextoLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.TextoForte" Color="{DynamicResource Tema.TextoLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.TextoFraco" Color="{DynamicResource Tema.TextoFracoLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.GradeHover" Color="{DynamicResource Tema.HoverNaLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.GradeSel" Color="{DynamicResource Tema.SelNaLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.Azul" Color="{DynamicResource Tema.MarcaAzulLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.GrupoWeb" Color="{DynamicResource Tema.MarcaAzulLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.MarcaAzul" Color="{DynamicResource Tema.MarcaAzulLateral.Cor}"/>
-        <SolidColorBrush x:Key="Tema.MarcaRoxo" Color="{DynamicResource Tema.MarcaRoxoLateral.Cor}"/>
-        <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="{DynamicResource Tema.TextoLateral.Cor}"/>
-        <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="{DynamicResource Tema.TextoFracoLateral.Cor}"/>
-      </Canvas.Resources>
+      <!-- A lateral tem cores próprias (azul-marinho no Claro do programa): ver Tema/CoresDaLateral.xaml. -->
+      <Canvas.Resources><ResourceDictionary Source="/GitStation;component/Tema/CoresDaLateral.xaml"/></Canvas.Resources>
       <ScrollViewer x:Name="BarraLateralVisual" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="0,4,0,8">
           <Border Style="{StaticResource CartaoLateral}">

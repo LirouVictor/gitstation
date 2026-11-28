@@ -24,15 +24,19 @@
     </Style>
   </c:JanelaBase.Resources>
 
-  <Grid Margin="20,4,20,16">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/></Grid.ColumnDefinitions>
     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
-    <ListBox x:Name="Navegacao" Grid.Row="0" Grid.Column="0" Style="{StaticResource Lista.Virtualizada}" SelectionChanged="AoMudarSecao">
-      <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="8,5"/></DataTemplate></ListBox.ItemTemplate>
-    </ListBox>
+    <!-- Lista de seções com as cores da barra lateral da janela principal (azul-marinho no Claro do programa). -->
+    <Border Grid.RowSpan="2" Background="{DynamicResource Tema.FundoLateral}">
+      <Border.Resources><ResourceDictionary Source="/GitStation;component/Tema/CoresDaLateral.xaml"/></Border.Resources>
+      <ListBox x:Name="Navegacao" Margin="10,8,10,16" Style="{StaticResource Lista.Virtualizada}" Background="Transparent" SelectionChanged="AoMudarSecao">
+        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="8,5"/></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
 
-    <Grid Grid.Row="0" Grid.Column="2">
+    <Grid Grid.Row="0" Grid.Column="2" Margin="0,4,0,0">
 
       <!-- 1: Git -->
       <ScrollViewer x:Name="Painel1" Style="{StaticResource Painel}">
@@ -175,7 +179,7 @@
       </ScrollViewer>
     </Grid>
 
-    <Grid Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,0">
+    <Grid Grid.Row="1" Grid.Column="2" Margin="0,12,0,16">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBlock Text="{Binding Mensagem}" Style="{StaticResource MensagemDeConfiguracao}" VerticalAlignment="Center" Margin="0,0,16,0"/>
       <StackPanel Grid.Column="1" Orientation="Horizontal">
