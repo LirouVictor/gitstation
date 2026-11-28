@@ -217,6 +217,22 @@ public sealed class ServicoDeAparenciaTests : IDisposable
         File.Exists(Path.Combine(_pasta, "tema.json")).Should().BeFalse();
     }
 
+    [Fact]
+    public void Lateral_clara_tira_o_azul_marinho_do_claro_e_volta_ao_desligar()
+    {
+        Iniciar();
+        _tema.Trocar(CatalogoDeTemas.IdClaro);
+        var marinho = _tema.Atual[PapelDeCor.FundoLateral];
+        Contraste.Luminancia(marinho).Should().BeLessThan(0.05, "o Claro do programa nasce com a lateral azul-marinho");
+
+        _aparencia.Alterar(p => p with { LateralClara = true });
+        Contraste.Razao(_tema.Atual[PapelDeCor.FundoLateral], _tema.Atual[PapelDeCor.Fundo]).Should().BeLessThan(1.05);
+        _tema.Atual[PapelDeCor.Destaque].Should().Be(_tema.Escolhido[PapelDeCor.Destaque], "a lateral não mexe no resto da paleta");
+
+        _aparencia.Alterar(p => p with { LateralClara = false });
+        _tema.Atual[PapelDeCor.FundoLateral].Should().Be(marinho);
+    }
+
     sealed class AplicadorFalso : IAplicadorDeTema
     {
         public (string Id, bool Animar) Ultima { get; private set; }

@@ -105,6 +105,12 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
         set => _aparencia.Alterar(p => p with { Barra = value });
     }
 
+    public bool LateralClara
+    {
+        get => Preferencias.LateralClara;
+        set => _aparencia.Alterar(p => p with { LateralClara = value });
+    }
+
     public bool ReduzirMovimento
     {
         get => Preferencias.ReduzirMovimento;

@@ -36,6 +36,9 @@ public sealed record PreferenciasDeAparencia
 
     public bool ReduzirMovimento { get; init; }
 
+    /// <summary>Barra lateral com as cores do centro. Desligado, o Claro do programa tem a lateral azul-marinho.</summary>
+    public bool LateralClara { get; init; }
+
     public Dictionary<string, string> Atalhos { get; init; } = [];
 
     public IconesPersonalizados Icones { get; init; } = new();

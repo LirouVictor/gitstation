@@ -44,6 +44,7 @@ public sealed class ServicoDeAparencia(
     ServicoDeTransicao transicao, IDetectorDoSistema sistema, IAplicadorDeMedidas medidas, IMessenger mensageiro)
 {
     string? _destaqueAplicado;
+    bool _lateralClaraAplicada;
     bool _trocando;
 
     public PreferenciasDeAparencia Atual => preferencias.Valor;
@@ -71,6 +72,8 @@ public sealed class ServicoDeAparencia(
         var destaqueMudou = !string.Equals(_destaqueAplicado, p.CorDeDestaque, StringComparison.OrdinalIgnoreCase);
         destaque.Cor = cor;
         _destaqueAplicado = p.CorDeDestaque;
+        destaqueMudou |= _lateralClaraAplicada != p.LateralClara;
+        destaque.LateralClara = _lateralClaraAplicada = p.LateralClara;
 
         _trocando = true;
         try

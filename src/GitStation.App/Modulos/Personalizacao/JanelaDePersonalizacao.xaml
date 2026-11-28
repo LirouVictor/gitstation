@@ -93,6 +93,14 @@
                 <RadioButton Content="Modelo D: cartões em destaque" GroupName="Barra" Style="{StaticResource Opcao}" IsChecked="{Binding Barra, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=D}"/>
               </WrapPanel>
               <TextBlock Text="No modelo B os blocos da barra perdem a moldura e ficam separados por linhas finas." Style="{StaticResource Texto.Legenda}" Margin="0,4,0,0"/>
+              <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Text="Lateral clara" Foreground="{DynamicResource Tema.Texto}"/>
+                  <TextBlock Text="No tema Claro a barra lateral é azul-marinho. Ligado, ela fica com as cores do centro." Style="{StaticResource Texto.Legenda}"/>
+                </StackPanel>
+                <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding LateralClara, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="Lateral clara"/>
+              </Grid>
             </StackPanel>
           </Border>
 
