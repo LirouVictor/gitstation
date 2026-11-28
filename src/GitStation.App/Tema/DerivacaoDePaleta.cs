@@ -61,6 +61,24 @@ public static class DerivacaoDePaleta
         return p;
     }
 
+    /// <summary>
+    /// Lateral escura tingida da cor da família (como o azul-marinho do Claro do programa): fundo quase preto puxado para a
+    /// cor, texto claro e as marcas do logo na versão clara. Hover e seleção nascem do destaque, com o peso da lateral escura.
+    /// </summary>
+    public static void LateralEscura(Color[] p, Color cor)
+    {
+        var fundo = Mistura(Color.FromRgb(0x0A, 0x0C, 0x10), cor, 0.24);
+        p[(int)FundoLateral] = fundo;
+        p[(int)PainelLateral] = Mistura(fundo, Colors.White, 0.06);
+        p[(int)BordaLateral] = Mistura(fundo, Colors.White, 0.16);
+        p[(int)TextoLateral] = Mistura(Color.FromRgb(0xEC, 0xEE, 0xF2), cor, 0.05);
+        p[(int)TextoFracoLateral] = Mistura(Color.FromRgb(0xA6, 0xAD, 0xBA), cor, 0.12);
+        p[(int)HoverNaLateral] = Mistura(p[(int)PainelLateral], p[(int)Destaque], 0.08);
+        p[(int)SelNaLateral] = Mistura(p[(int)PainelLateral], p[(int)Destaque], 0.4);
+        p[(int)MarcaAzulLateral] = AzulDoLogoClaro;
+        p[(int)MarcaRoxoLateral] = RoxoDoLogoClaro;
+    }
+
     /// <summary>Lateral igual ao centro (opção "lateral clara"): copia os papéis do centro para os da lateral.</summary>
     public static void LateralComoOCentro(Color[] p)
     {

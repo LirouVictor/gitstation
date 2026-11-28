@@ -38,6 +38,27 @@ public class CatalogoDeTemasTests
     }
 
     [Theory]
+    [InlineData("azul-claro", 0x00, 0x46, 0xAF)]
+    [InlineData("esmeralda-claro", 0x00, 0x80, 0x7C)]
+    [InlineData("ameixa-claro", 0x73, 0x3B, 0xB5)]
+    [InlineData("grafite-claro", 0xD6, 0x3A, 0x00)]
+    public void Familia_clara_usa_a_cor_do_logo_e_tem_lateral_escura_tingida(string id, byte r, byte g, byte b)
+    {
+        var tema = _catalogo.Buscar(id)!;
+        tema[PapelDeCor.Destaque].Should().Be(Color.FromRgb(r, g, b));
+        DerivacaoDePaleta.LateralEscura(tema.Cores).Should().BeTrue($"{id}: lateral escura como no Claro do programa");
+        tema[PapelDeCor.FundoLateral].Should().NotBe(_catalogo.Buscar(CatalogoDeTemas.IdClaro)![PapelDeCor.FundoLateral]);
+    }
+
+    [Fact]
+    public void Grafite_virou_Laranja_sem_mudar_o_id_e_Nacional_tem_o_amarelo_do_logo()
+    {
+        _catalogo.Buscar("grafite-escuro")!.Nome.Should().Be("Laranja escuro");
+        _catalogo.Buscar("grafite-claro")!.Nome.Should().Be("Laranja claro");
+        _catalogo.Buscar("verde-amarelo-escuro")![PapelDeCor.Azul].Should().Be(Color.FromRgb(0xFD, 0xBC, 0x02));
+    }
+
+    [Theory]
     [MemberData(nameof(Ids))]
     public void Cada_tema_tem_todas_as_cores_sem_repetir(string id)
     {

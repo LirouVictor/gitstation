@@ -6,7 +6,7 @@ namespace GitStation.App.Tema;
 /// Paletas de base, na ordem de <see cref="PapelDeCor"/> (linhas: superfícies, textos, destaque e estados, botões e grade,
 /// desabilitados, grupos, console e, quando há, lateral e cores do logo).
 /// <see cref="Escura"/> e <see cref="Clara"/> são as do logo (laranja principal, azul secundário, neutros puxados para o azul-marinho).
-/// <see cref="NeutraEscura"/> e <see cref="NeutraClara"/> vêm do Git Manager antigo e servem de base para os temas tingidos e privados.
+/// <see cref="NeutraEscura"/> e <see cref="NeutraClara"/> vêm do Git Manager antigo e servem de base para as famílias de cor e os temas privados.
 /// </summary>
 public static class PaletasBase
 {
@@ -57,28 +57,6 @@ public static class PaletasBase
         "#ECEEF2", "#A5AAB2", "#BEC3CB",
         "#1E64D3", "#7846C8", "#148C64", "#C86428", "#EDF1F8",
         "#17181A", "#D6D9DE", "#242629", "#34373C",
-    ]);
-
-    public static IReadOnlyList<Color> AzulEscura { get; } = Ler(
-    [
-        "#0D1421", "#141E30", "#1E2B42", "#0F1828", "#2C3C56",
-        "#DCE6F2", "#8092AC", "#F8FBFF",
-        "#006AFF", "#128AFF", "#50C88C", "#EBB950", "#EB9146", "#EE6064", "#3CC8FF",
-        "#182439", "#162134", "#263754", "#1A2840", "#0A3C70", "#243450", "#1E2C42", "#08407A",
-        "#1A2436", "#54647C", "#42526C",
-        "#3CC8FE", "#968CFF", "#46D7BE", "#F5A56E", "#1A273D",
-        "#0A101C", "#D6DEEA", "#162032", "#223048",
-    ]);
-
-    public static IReadOnlyList<Color> AzulClara { get; } = Ler(
-    [
-        "#F0F5FB", "#FEFEFE", "#DEE9F6", "#E5EEFA", "#C6D5E8",
-        "#182438", "#5E6E86", "#081224",
-        "#0062FF", "#0080FF", "#198C50", "#B07600", "#C85C14", "#CD323C", "#0070E6",
-        "#F5F9FE", "#DFE9F7", "#CDDDF3", "#D5E4F8", "#C8E9FD", "#CFDEF2", "#E1EAF5", "#C8E6FF",
-        "#E9EFF7", "#9EABBE", "#B8C5D7",
-        "#0070E7", "#6E50DC", "#00918C", "#C86428", "#E9F3FE",
-        "#0A101C", "#D6DEEA", "#162032", "#223048",
     ]);
 
     static Color[] Ler(string[] hex) => [.. hex.Select(h => (Color)ColorConverter.ConvertFromString(h))];
