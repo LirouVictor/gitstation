@@ -11,6 +11,10 @@
         <Setter Property="Background" Value="{DynamicResource Tema.GradeSel}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Tema.Borda}"/>
         <Setter Property="BorderThickness" Value="1"/>
+        <!-- O texto da ficha é filho direto do Border: sem isto ele esticava e ficava colado no topo da cápsula. -->
+        <Style.Resources>
+            <Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Centrado}"/>
+        </Style.Resources>
     </Style>
     <Style x:Key="CartaoDiff" TargetType="Border">
         <Setter Property="CornerRadius" Value="8"/>
@@ -37,27 +41,5 @@
         <Setter Property="Tom" Value="Azul"/>
         <Setter Property="Compacta" Value="True"/>
         <Setter Property="Margin" Value="0,0,4,4"/>
-    </Style>
-    <Style x:Key="PilulaLinha" TargetType="Button">
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FontSize" Value="11"/>
-        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
-        <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Fundo" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="1" CornerRadius="7" Padding="8,0" Margin="6,0,0,0">
-                        <ContentPresenter VerticalAlignment="Center"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 </ResourceDictionary>

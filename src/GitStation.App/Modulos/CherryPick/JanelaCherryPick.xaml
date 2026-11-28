@@ -28,7 +28,9 @@
           <Setter.Value>
             <ControlTemplate TargetType="ToggleButton">
               <Border x:Name="F" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Raio.Pilula}" Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Centrado}"/></ContentPresenter.Resources>
+                </ContentPresenter>
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.BotaoHover}"/></Trigger>
@@ -55,7 +57,9 @@
             <ControlTemplate TargetType="ToggleButton">
               <Border x:Name="F" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
                       CornerRadius="{StaticResource Raio.Pilula}" Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Centrado}"/></ContentPresenter.Resources>
+                </ContentPresenter>
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.BotaoHover}"/></Trigger>

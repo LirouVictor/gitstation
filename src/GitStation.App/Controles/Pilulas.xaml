@@ -26,8 +26,8 @@
                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
             <Border x:Name="CamadaHover" CornerRadius="{StaticResource Raio.Pilula}" Opacity="0" Background="{DynamicResource Tema.BotaoHover}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}">
-              <ic:IconeOuPadrao Uso="Comando" Id="{TemplateBinding IdDoIcone}" Width="16" Height="16"><ui:SymbolIcon x:Name="IconeDaPilula" Symbol="{TemplateBinding Icone}" FontSize="16" Foreground="{TemplateBinding Cor}"/></ic:IconeOuPadrao>
-              <TextBlock x:Name="Rotulo" Text="{TemplateBinding Texto}" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
+              <ic:IconeOuPadrao x:Name="CaixaDoIcone" Uso="Comando" Id="{TemplateBinding IdDoIcone}" Width="16" Height="16"><ui:SymbolIcon x:Name="IconeDaPilula" Symbol="{TemplateBinding Icone}" FontSize="16" Foreground="{TemplateBinding Cor}"/></ic:IconeOuPadrao>
+              <TextBlock x:Name="Rotulo" Style="{StaticResource Texto.Centrado}" Text="{TemplateBinding Texto}" Margin="6,0,0,0" Foreground="{TemplateBinding Foreground}"/>
               <ui:SymbolIcon x:Name="Seta" Symbol="ChevronDown16" FontSize="12" Margin="4,0,0,0" Foreground="{TemplateBinding Foreground}"/>
             </StackPanel>
             <Border x:Name="Foco" CornerRadius="{StaticResource Raio.Pilula}" BorderThickness="2" BorderBrush="{DynamicResource Tema.TextoForte}" Visibility="Collapsed"/>
@@ -75,9 +75,17 @@
               <Setter Property="Padding" Value="9,0"/>
               <Setter Property="ToolTip" Value="{Binding Texto, RelativeSource={RelativeSource Self}}"/>
             </Trigger>
+            <!-- Sem ícone, some a caixa inteira (não só o símbolo): a caixa vazia de 16 px empurrava o texto para a direita. -->
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="Icone" Value="Empty"/>
+                <Condition Property="IdDoIcone" Value="{x:Null}"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="CaixaDoIcone" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="Rotulo" Property="Margin" Value="0"/>
+            </MultiTrigger>
             <Trigger Property="Icone" Value="Empty">
               <Setter TargetName="IconeDaPilula" Property="Visibility" Value="Collapsed"/>
-              <Setter TargetName="Rotulo" Property="Margin" Value="0"/>
             </Trigger>
             <Trigger Property="Menu" Value="{x:Null}">
               <Setter TargetName="Seta" Property="Visibility" Value="Collapsed"/>

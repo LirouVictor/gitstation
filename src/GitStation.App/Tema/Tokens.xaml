@@ -48,6 +48,13 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <!-- Texto de botão, pílula e ficha: no centro da caixa. A linha da Segoe UI reserva mais espaço embaixo (descendentes) do
+       que em cima, e as maiúsculas ficavam ~1 px abaixo do meio; os 2 px de recuo embaixo sobem o texto 1 px e o põem no
+       mesmo eixo do ícone. Use em todo texto dentro de controle com altura fixa (ou num ContentPresenter, como estilo implícito). -->
+  <Style x:Key="Texto.Centrado" TargetType="TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Padding" Value="0,0,0,2"/>
+  </Style>
   <Style x:Key="Texto.Corpo" TargetType="TextBlock">
     <Setter Property="FontSize" Value="{DynamicResource Fonte.Corpo}"/>
     <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>

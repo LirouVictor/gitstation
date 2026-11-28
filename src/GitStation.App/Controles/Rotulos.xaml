@@ -17,7 +17,7 @@
         <ControlTemplate TargetType="c:Ficha">
           <Grid>
             <Border CornerRadius="{StaticResource Raio.Controle}" Background="{TemplateBinding Cor}" Opacity="0.16"/>
-            <TextBlock Text="{TemplateBinding Texto}" Foreground="{TemplateBinding Cor}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+            <TextBlock Style="{StaticResource Texto.Centrado}" Text="{TemplateBinding Texto}" Foreground="{TemplateBinding Cor}" Margin="{TemplateBinding Padding}"/>
           </Grid>
         </ControlTemplate>
       </Setter.Value>
@@ -38,7 +38,7 @@
         <ControlTemplate TargetType="c:Etiqueta">
           <Grid>
             <Border CornerRadius="{StaticResource Raio.Etiqueta}" Background="{TemplateBinding Cor}" Opacity="0.18"/>
-            <TextBlock Text="{TemplateBinding Texto}" Foreground="{TemplateBinding Cor}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+            <TextBlock Style="{StaticResource Texto.Centrado}" Text="{TemplateBinding Texto}" Foreground="{TemplateBinding Cor}" Margin="{TemplateBinding Padding}"/>
           </Grid>
         </ControlTemplate>
       </Setter.Value>
@@ -108,7 +108,7 @@
             <Border x:Name="Marcado" CornerRadius="{StaticResource Raio.Chip}" Background="{TemplateBinding Cor}" Opacity="0"/>
             <Border x:Name="CamadaHover" CornerRadius="{StaticResource Raio.Chip}" Background="{DynamicResource Tema.BotaoHover}" Opacity="0"/>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="{TemplateBinding Padding}">
-              <TextBlock x:Name="Rotulo" Text="{TemplateBinding Texto}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+              <TextBlock x:Name="Rotulo" Style="{StaticResource Texto.Centrado}" Text="{TemplateBinding Texto}" Foreground="{TemplateBinding Foreground}"/>
               <Button x:Name="PART_Remover" Margin="6,0,-6,0" Width="18" Height="18" MinWidth="0" MinHeight="0" Padding="0" Visibility="Collapsed" Focusable="False"
                       Background="Transparent" BorderThickness="0" ToolTip="Remover">
                 <ui:SymbolIcon Symbol="Dismiss12" FontSize="11" Foreground="{TemplateBinding Foreground}"/>
