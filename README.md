@@ -35,6 +35,8 @@ O diff de texto usa o editor do VS Code (Monaco) e precisa do Microsoft Edge Web
 
 Na barra do diff, **F7** e **Shift+F7** (ou as setas) passam entre as mudanças, e **Ctrl+Page Down**/**Ctrl+Page Up** entre os arquivos. Em **Exibir**, ligue **Recolher trechos iguais**, **Ignorar espaços**, **Uma coluna** e **Quebrar linhas**; as escolhas ficam salvas. **Ctrl+F** busca no lado em foco. O diff marca blocos de código movidos. Mudanças só de fim de linha não aparecem no texto, mas são avisadas acima dele.
 
+Em **Personalização → Aparência → Tema do editor**, escolha as cores do código no diff e no conflito. **GitStation** (padrão) e **Acompanhar o app** mudam junto com o tema claro ou escuro; **Dracula**, **Catppuccin** (Latte, Frappé, Macchiato e Mocha), **One Dark**, **GitHub**, **Solarized** e **Monokai** ficam fixos. A prévia ao lado mostra o resultado, e as janelas de diff abertas trocam na hora.
+
 Em **Mais**, **Copiar patch** copia a comparação completa e **Abrir na linha…** abre a linha atual da área de trabalho no VS Code ou Notepad++ (o editor escolhido fica salvo).
 
 Na área de trabalho, o lado direito é editável: **Ctrl+S** ou **Salvar** grava o arquivo mantendo a codificação e o BOM. Arquivo com fins de linha misturados abre só leitura. Em **Somente staging** ou **Somente área de trabalho**, **Adicionar à staging**, **Retirar da staging** e **Descartar trecho** agem nas linhas selecionadas ou na mudança atual.

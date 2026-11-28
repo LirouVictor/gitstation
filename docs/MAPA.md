@@ -1,4 +1,3 @@
-| Identidade visual: logo e nome (`LogoGitStation`, `NomeGitStation`; arquivos em `docs/logo/`), cores da lateral azul-marinho (`Tema/CoresDaLateral.xaml`) e opção Lateral clara da Personalização, barra de título integrada | `Controles/LogoGitStation`, `Tema/CoresDaLateral.xaml`, `Personalizacao/AjusteDeDestaque`, `Controles/JanelaBase` + `ArrasteDoTitulo` | `Personalizacao/PreferenciasDeAparencia` (`LateralClara`) |
 # Mapa do sistema
 
 Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e a regra no Core; quando as duas existem, aparecem na mesma linha.
@@ -41,7 +40,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Funcionalidade | App | Core |
 |---|---|---|
 | Histórico de commits (consulta) e janela de cherry-pick: a mesma tela em dois modos | `Modulos/CherryPick/JanelaCherryPick*`, `PainelDeHistorico` | `Historico/LeitorDeHistorico`, `IndiceCommits`, `MapaBranches` |
-| Coluna Grafo | `CherryPick/DesenhoDoGrafo` | `Historico/GrafoDeCommits` |
+| Coluna Grafo (faixas nas cinco cores do logo) | `CherryPick/DesenhoDoGrafo` | `Historico/GrafoDeCommits` |
 | Detalhes e arquivos do commit | `PainelDeHistorico` | `CherryPick/DetalhesDoCommit` |
 | Explorar revisão, histórico do arquivo, blame, reflog | `CherryPick/JanelaExploradorGit` | `Historico/ExploradorGit` |
 | Cherry-pick imediato, stash de commits e fila persistente | `CherryPick/JanelaFila`, `FilaViewModel` | `Operacoes/CherryPick`, `CherryPick/` (`ServicoDaFila`, `ControleDaFila`, `AplicadorDaFila`) |
@@ -65,6 +64,9 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Janela de configurações (Git, caminhos, proteção, SSH, regras de checkout) | `Modulos/Configuracoes/JanelaDeConfiguracoes`, `ConfiguracoesViewModel` | `Configuracoes/ConfiguracoesGerais`, `Repos/AmbienteSshConfigurado` |
 | Importar e exportar configurações | `Configuracoes/PainelTransferencia`, `TransferenciaDeConfiguracoes` | `Armazenamento/` |
 | Temas, ícones, atalhos e aparência | `Tema/`, `Icones/`, `Modulos/Personalizacao/` | `Personalizacao/` |
+| Identidade visual: logo e nome (`LogoGitStation`, `NomeGitStation`; arquivos em `docs/logo/`), cores da lateral azul-marinho (`Tema/CoresDaLateral.xaml`) e opção Lateral clara da Personalização, faixa do logo no topo das janelas, barra de título integrada | `Controles/LogoGitStation`, `Controles/FaixaDoLogo`, `Tema/CoresDaLateral.xaml`, `Personalizacao/AjusteDeDestaque`, `Controles/JanelaBase` + `ArrasteDoTitulo` | `Personalizacao/PreferenciasDeAparencia` (`LateralClara`) |
+| Famílias de cor (uma por cor do logo; id `grafite` = família Laranja) e lateral escura tingida no claro | `Tema/CatalogoDeTemas`, `Tema/DerivacaoDePaleta` (`LateralEscura`) | — |
+| Tema do editor no Diff e no Conflito (GitStation, Acompanhar o app, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai), com prévia na Personalização | `Diff/Monaco/` (`TemasDoEditor`, `PaletaDoEditor`, `ServicoDoTemaDoEditor`), `Personalizacao/PreviaDoEditor` | `Personalizacao/PreferenciasDeAparencia` (`TemaDoEditor`) |
 | Sobre e atualizações (Velopack, feed no GitHub) | `Modulos/Instalacoes/` (`SobreViewModel`, `PainelDeAtualizacoes`), aviso na janela principal | `Atualizacao/` (`ServicoDeInstalacoes`, `GerenteVelopack`, `OpcoesDeAtualizacao`) |
 | Inicialização, instância única, log em arquivo | `App.xaml.cs`, `ComposicaoDoApp`, `Inicializacao/` | `Inicializacao/` (`ArgumentosDoApp`, `IdentidadeDaInstancia`) |
 | Catálogo de componentes e roteiros visuais (`--galeria`) | `Galeria/` | — |
