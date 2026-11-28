@@ -57,7 +57,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Edição da área de trabalho e aplicação parcial | `Diff/PainelDiff.Edicao`, `Diff/PainelDiff.Trechos` | `Diff/EdicaoDaPasta`, `Diff/ServicoDiff.Trechos` |
 | Comparação em uma coluna, quebra de linha e identificação de código movido | `Diff/PainelDiff.Visualizacao` | `Diff/VistaUnificada`, `Diff/CodigoMovido` |
 | Editor de conflito | `Diff/Conflito/` | `Diff/ServicoConflito`, `AnaliseConflito`, `ConflitoTexto` |
-| WinMerge e TortoiseGit externos | `JanelaPrincipal/AcoesDoProjeto` | `Diff/FerramentasExternasDeDiff` |
+| WinMerge e TortoiseGit externos (todas as entradas de diff) | `Diff/JanelaDiff.Abertura`, `JanelaPrincipal/AcoesDoProjeto` | `Diff/RoteadorDeDiff`, `Diff/FerramentasExternasDeDiff` |
 
 ## Configurações, aparência e atualização
 

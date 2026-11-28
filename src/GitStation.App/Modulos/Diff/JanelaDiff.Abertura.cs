@@ -1,0 +1,90 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Windows;
+using GitStation.App.Controles;
+using GitStation.Core.Configuracoes;
+using GitStation.Core.Diff;
+using GitStation.Core.Saida;
+
+namespace GitStation.App.Modulos.Diff;
+
+public partial class JanelaDiff
+{
+    public sealed partial class Fabrica
+    {
+        /// <summary>
+        /// Abre o diff na ferramenta escolhida em Configurações > Git. Sem revisões e com arquivo, é a prévia só leitura de um
+        /// arquivo local. O interno também é o caminho quando a ferramenta externa não tem o que comparar.
+        /// </summary>
+        public async Task AbrirAsync(AlvoDoDiff alvo, Window dona, bool modal = false)
+        {
+            var abertura = await DecidirAsync(alvo);
+            if (!abertura.EhOk)
+            {
+                await new DialogosDiff(dona).MostrarErroAsync(abertura.Erro);
+                return;
+            }
+            switch (abertura.Valor)
+            {
+                case AberturaDoDiff.Programa programa:
+                    Iniciar(programa, dona);
+                    break;
+                case AberturaDoDiff.DiffToolDoGit difftool:
+                    RodarDiffTool(difftool, alvo);
+                    break;
+                default:
+                    MostrarInterno(alvo, dona, modal);
+                    break;
+            }
+        }
+
+        async Task<Core.Resultado<AberturaDoDiff>> DecidirAsync(AlvoDoDiff alvo)
+        {
+            if (configuracoes is null || roteador is null) return Core.Resultado.Ok<AberturaDoDiff>(new AberturaDoDiff.Interno());
+            var atual = configuracoes.Atual;
+            var ferramenta = FerramentasDeDiff.Normalizar(atual.Git.FerramentaDeDiff);
+            var tortoise = ferramenta == FerramentasDeDiff.Tortoise ? FerramentasExternasDeDiff.TortoiseProc(atual.Caminhos.TortoiseGit) : null;
+            var winMerge = ferramenta == FerramentasDeDiff.WinMerge ? FerramentasExternasDeDiff.WinMergeExe(atual.Caminhos.WinMerge) : null;
+            return await roteador.DecidirAsync(alvo, ferramenta, tortoise, winMerge);
+        }
+
+        void MostrarInterno(AlvoDoDiff alvo, Window dona, bool modal)
+        {
+            var janela = (alvo.Revisoes, alvo.Arquivo) switch
+            {
+                (null, null) => Criar(alvo.Repo),
+                (null, { } arquivo) => CriarPrevia(alvo.Repo, arquivo),
+                ({ } revisoes, null) => CriarRevisoes(alvo.Repo, revisoes),
+                ({ } revisoes, { } arquivo) => CriarDiffDeArquivo(alvo.Repo, revisoes, arquivo),
+            };
+            ServicoDeJanelas.CentralizarNaDona(janela, dona);
+            if (modal) janela.ShowDialog();
+            else janela.Show();
+        }
+
+        static void Iniciar(AberturaDoDiff.Programa programa, Window dona)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(programa.Exe, programa.Argumentos) { UseShellExecute = false })?.Dispose();
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+            {
+                _ = new DialogosDiff(dona).InformarAsync("Não foi possível abrir a ferramenta de diff", ex.Message);
+            }
+        }
+
+        // O git difftool só termina quando o WinMerge fecha: roda sem segurar a tela.
+        void RodarDiffTool(AberturaDoDiff.DiffToolDoGit difftool, AlvoDoDiff alvo)
+        {
+            if (git is null) return;
+            var nome = System.IO.Path.GetFileName(alvo.Repo.TrimEnd('\\', '/'));
+            saida?.Escrever($"{nome}: abrindo o diff no WinMerge…", TipoDeLinha.Fraco);
+            _ = Task.Run(async () =>
+            {
+                var resultado = await git.ExecutarBrutoAsync(difftool.Comando);
+                if (!resultado.Sucesso) saida?.Escrever($"{nome}: o WinMerge não abriu - {resultado.TextoErro.Trim()}", TipoDeLinha.Erro);
+            });
+        }
+    }
+}

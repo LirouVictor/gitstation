@@ -1,7 +1,10 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using GitStation.Core.Configuracoes;
 using GitStation.Core.Diff;
+using GitStation.Core.Repos;
+using GitStation.Core.Saida;
 using Wpf.Ui.Controls;
 using GitStation.App.Modulos.JanelaPrincipal;
 
@@ -69,7 +72,8 @@ public partial class JanelaDiff : FluentWindow
 
     public AnimadorLista Animador { get; }
 
-    public sealed class Fabrica(ServicoDiff servico, PreferenciasDaJanelaServico? preferencias = null)
+    public sealed partial class Fabrica(ServicoDiff servico, PreferenciasDaJanelaServico? preferencias = null,
+        ServicoDeConfiguracoes? configuracoes = null, RoteadorDeDiff? roteador = null, IGit? git = null, SaidaDeOperacoes? saida = null)
     {
         public JanelaDiff Criar(string repo, string? arquivo = null) => Ligar(new(servico, repo, arquivo));
         public JanelaDiff CriarPrevia(string repo, string arquivo) => Ligar(new(servico, repo, arquivo, somenteLeitura: true, somenteArquivo: true));

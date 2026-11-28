@@ -88,12 +88,7 @@ public sealed class AcoesDoProjeto(
     public Task ControlarEmAndamentoAsync(Projeto projeto, PassoDaOperacao passo) =>
         acoes.Proteger(() => acoes.Rodar(emAndamento, new PedidoDeControle(projeto, passo)));
 
-    public void ResolverConflitos(Projeto projeto)
-    {
-        var janela = conflitos.Criar(projeto.Caminho);
-        GitStation.App.Controles.ServicoDeJanelas.CentralizarNaDona(janela, Application.Current.MainWindow);
-        janela.ShowDialog();
-    }
+    public void ResolverConflitos(Projeto projeto) => _ = conflitos.AbrirAsync(projeto.Caminho, Application.Current.MainWindow);
 
     public Task AbrirPastaAsync(Projeto projeto) => acoes.Proteger(() =>
     {

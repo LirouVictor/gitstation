@@ -244,7 +244,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     void AbrirDiffDaConsulta()
     {
         if (_pedido is { } pedido && Consulta.SelectedItem is LinhaDeConsultaDeArquivo { Hash.Length: > 0 } linha)
-            AbrirDiff(_diff.CriarRevisoes(pedido.Projeto.Caminho, new(linha.Hash)));
+            AbrirDiff(new(pedido.Projeto.Caminho, Revisoes: new(linha.Hash)));
     }
 
     async void AoComparar(object sender, RoutedEventArgs e)
@@ -270,19 +270,15 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
             Status.Text = "A revisão de comparação aponta para o commit que já está aberto. Escolha outra revisão.";
             return;
         }
-        AbrirDiff(_diff.CriarDiffDeArquivo(pedido.Projeto.Caminho, new(commit.Valor, _commit), arquivo.Caminho));
+        AbrirDiff(new(pedido.Projeto.Caminho, arquivo.Caminho, new(commit.Valor, _commit)));
     }
 
-    void AbrirDiff(JanelaDiff janela)
-    {
-        ServicoDeJanelas.CentralizarNaDona(janela, this);
-        janela.Show();
-    }
+    void AbrirDiff(AlvoDoDiff alvo) => _ = _diff.AbrirAsync(alvo, this);
 
     void AoDiffDoReflog(object sender, RoutedEventArgs e)
     {
         if (_pedido is { } pedido && Entradas.SelectedItem is EntradaDoReflog evento)
-            AbrirDiff(_diff.CriarRevisoes(pedido.Projeto.Caminho, new(evento.Hash)));
+            AbrirDiff(new(pedido.Projeto.Caminho, Revisoes: new(evento.Hash)));
     }
 
     void AoExplorarCommit(object sender, RoutedEventArgs e)

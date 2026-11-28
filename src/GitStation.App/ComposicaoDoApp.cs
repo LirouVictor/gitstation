@@ -141,6 +141,7 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<AcoesDoProjeto>();
         servicos.AddSingleton<AcoesGitAvancadas>();
         servicos.TryAddSingleton<GitStation.Core.Diff.ServicoDiff>();
+        servicos.TryAddSingleton<GitStation.Core.Diff.RoteadorDeDiff>();
         servicos.TryAddSingleton<Modulos.Diff.JanelaDiff.Fabrica>();
         servicos.TryAddSingleton<Modulos.Diff.AcoesEmArquivosLocais>();
         servicos.TryAddSingleton<GitStation.Core.Diff.ServicoConflito>();

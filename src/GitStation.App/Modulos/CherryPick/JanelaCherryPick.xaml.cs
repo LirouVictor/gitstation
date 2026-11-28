@@ -141,7 +141,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     void AoDiffDoCommit(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: PainelDeHistorico { Selecionada: { } linha } painel }) return;
-        AbrirDiff(_diff.CriarRevisoes(painel.Projeto.Caminho, new(linha.Commit.Hash)));
+        AbrirDiff(new(painel.Projeto.Caminho, Revisoes: new(linha.Commit.Hash)));
     }
 
     void AoDiffDoArquivo(object sender, RoutedEventArgs e)
@@ -169,7 +169,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     void AbrirArquivoDoCommit(PainelDeHistorico painel, ArquivoDoCommit arquivo)
     {
         if (painel.Selecionada is { } linha && painel.ArquivosDoCommit.Contains(arquivo))
-            AbrirDiff(_diff.CriarDiffDeArquivo(painel.Projeto.Caminho, new(linha.Commit.Hash), arquivo.Caminho));
+            AbrirDiff(new(painel.Projeto.Caminho, arquivo.Caminho, new(linha.Commit.Hash)));
     }
 
     void AoCompararCommits(object sender, RoutedEventArgs e)
@@ -182,20 +182,16 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
             Avisar("Comparar commits", "Selecione dois commits deste projeto (Ctrl+clique).", ControlAppearance.Caution);
             return;
         }
-        AbrirDiff(_diff.CriarRevisoes(painel.Projeto.Caminho, new(commits[0].Commit.Hash, commits[1].Commit.Hash)));
+        AbrirDiff(new(painel.Projeto.Caminho, Revisoes: new(commits[0].Commit.Hash, commits[1].Commit.Hash)));
     }
 
     void AoAlteracoesLocais(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is PainelDeHistorico painel)
-            AbrirDiff(_diff.Criar(painel.Projeto.Caminho));
+            AbrirDiff(new(painel.Projeto.Caminho));
     }
 
-    void AbrirDiff(JanelaDiff janela)
-    {
-        ServicoDeJanelas.CentralizarNaDona(janela, this);
-        janela.Show();
-    }
+    void AbrirDiff(AlvoDoDiff alvo) => _ = _diff.AbrirAsync(alvo, this);
 
     async void AoReset(object sender, RoutedEventArgs e)
     {

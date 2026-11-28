@@ -45,8 +45,64 @@ public partial class JanelaConflito : FluentWindow
     public ListaArquivos ListaDeArquivos => Lista;
 
     public sealed class Fabrica(ServicoConflito servico, IServicoDeDialogos dialogos, IPerguntaDeLado pergunta,
-        JanelaPrincipal.PreferenciasDaJanelaServico? preferencias = null)
+        JanelaPrincipal.PreferenciasDaJanelaServico? preferencias = null, Core.Configuracoes.ServicoDeConfiguracoes? configuracoes = null,
+        Core.Repos.IGit? git = null)
     {
+        /// <summary>
+        /// Resolve na ferramenta de Configurações > Git e só volta quando ela fecha, como a janela do GitStation (modal):
+        /// quem chamou segue para "continuar" o merge, o rebase ou o cherry-pick.
+        /// </summary>
+        public async Task AbrirAsync(string repo, Window dona)
+        {
+            var atual = configuracoes?.Atual;
+            var ferramenta = Core.Configuracoes.FerramentasDeDiff.Normalizar(atual?.Git.FerramentaDeDiff);
+            var abertura = atual is null || git is null ? Core.Resultado.Ok<AberturaDoDiff>(new AberturaDoDiff.Interno())
+                : RoteadorDeDiff.DecidirConflito(repo, ferramenta,
+                    ferramenta == Core.Configuracoes.FerramentasDeDiff.Tortoise ? FerramentasExternasDeDiff.TortoiseProc(atual.Caminhos.TortoiseGit) : null,
+                    ferramenta == Core.Configuracoes.FerramentasDeDiff.WinMerge ? FerramentasExternasDeDiff.WinMergeExe(atual.Caminhos.WinMerge) : null);
+            if (!abertura.EhOk)
+            {
+                await new DialogosDiff(dona).MostrarErroAsync(abertura.Erro);
+                return;
+            }
+            switch (abertura.Valor)
+            {
+                case AberturaDoDiff.Programa programa:
+                    await EsperarProgramaAsync(programa, dona);
+                    break;
+                case AberturaDoDiff.DiffToolDoGit mergetool:
+                    dona.IsEnabled = false;
+                    try
+                    {
+                        var resultado = await git!.ExecutarBrutoAsync(mergetool.Comando);
+                        if (!resultado.Sucesso && resultado.TextoErro.Trim() is { Length: > 0 } erro)
+                            await new DialogosDiff(dona).InformarAsync("WinMerge", erro);
+                    }
+                    finally { dona.IsEnabled = true; }
+                    break;
+                default:
+                    var janela = Criar(repo);
+                    Controles.ServicoDeJanelas.CentralizarNaDona(janela, dona);
+                    janela.ShowDialog();
+                    break;
+            }
+        }
+
+        static async Task EsperarProgramaAsync(AberturaDoDiff.Programa programa, Window dona)
+        {
+            dona.IsEnabled = false;
+            try
+            {
+                using var processo = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(programa.Exe, programa.Argumentos) { UseShellExecute = false });
+                if (processo is not null) await processo.WaitForExitAsync();
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                await new DialogosDiff(dona).InformarAsync("Não foi possível abrir a ferramenta de conflitos", ex.Message);
+            }
+            finally { dona.IsEnabled = true; }
+        }
+
         public JanelaConflito Criar(string repo)
         {
             var janela = new JanelaConflito(servico, dialogos, pergunta, repo);

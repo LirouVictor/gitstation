@@ -50,9 +50,7 @@ public partial class JanelaFila : JanelaBase
     void AoVerDiff(object sender, RoutedEventArgs e)
     {
         if (Passo(sender)?.Item is not { } item) return;
-        var janela = _diff.CriarRevisoes(item.Caminho, new(item.Hash));
-        ServicoDeJanelas.CentralizarNaDona(janela, this);
-        janela.Show();
+        _ = _diff.AbrirAsync(new(item.Caminho, Revisoes: new(item.Hash)), this);
     }
 
     void AoTeclaNaLista(object sender, KeyEventArgs e)
@@ -66,12 +64,7 @@ public partial class JanelaFila : JanelaBase
     }
 
     // O editor de conflito do módulo Diff já faz o git add de cada arquivo salvo.
-    void AoPedirResolver(string repo)
-    {
-        var janela = _conflitos.Criar(repo);
-        GitStation.App.Controles.ServicoDeJanelas.CentralizarNaDona(janela, this);
-        janela.ShowDialog();
-    }
+    async void AoPedirResolver(string repo) => await _conflitos.AbrirAsync(repo, this);
 
     static PassoDaFila? Passo(object sender) => (sender as FrameworkElement)?.DataContext as PassoDaFila;
 }

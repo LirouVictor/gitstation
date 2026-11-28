@@ -57,9 +57,7 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
     {
         if (Lista.SelectedItem is not LinhaDeStashPop linha || Arquivos.SelectedItem is not ArquivoAlterado arquivo) return;
         var stash = linha.Entrada;
-        var janela = _diff.CriarDiffDeArquivo(stash.Projeto.Caminho, new(stash.Hash, Stash: true), arquivo.Caminho);
-        ServicoDeJanelas.CentralizarNaDona(janela, this);
-        janela.ShowDialog();
+        _ = _diff.AbrirAsync(new(stash.Projeto.Caminho, arquivo.Caminho, new(stash.Hash, Stash: true)), this, modal: true);
     }
 
     public object? Resultado { get; private set; }

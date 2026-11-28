@@ -38,12 +38,7 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
         BotaoPausar.Visibility = conflito.PermitePausar ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    void AoResolver(object sender, RoutedEventArgs e)
-    {
-        var janela = _editor.Criar(_repo);
-        GitStation.App.Controles.ServicoDeJanelas.CentralizarNaDona(janela, this);
-        janela.ShowDialog();
-    }
+    async void AoResolver(object sender, RoutedEventArgs e) => await _editor.AbrirAsync(_repo, this);
 
     void AoContinuar(object sender, RoutedEventArgs e) => Decidir(DecisaoDeConflito.Continuar);
 

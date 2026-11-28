@@ -47,9 +47,7 @@ public sealed class AcoesDeCommitEPush(
                 async () => ArquivosDaPrevia(await commit.ListarAsync(marcados)),
                 (dona, alvo) =>
                 {
-                    var janela = diff.CriarPrevia(alvo.Repositorio, alvo.Arquivo.Caminho);
-                    ServicoDeJanelas.CentralizarNaDona(janela, dona);
-                    janela.ShowDialog();
+                    _ = diff.AbrirAsync(new(alvo.Repositorio, alvo.Arquivo.Caminho), dona, modal: true);
                 }, acoesNosArquivos),
         ]);
         var pedido = new PedidoDeFormulario("Commit", "A mesma mensagem será usada em cada projeto marcado.",

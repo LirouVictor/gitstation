@@ -108,9 +108,7 @@ public sealed class AcoesDeManutencao(
 
     void AbrirDiff(Window dona, string repo, string hash)
     {
-        var janela = diff.CriarRevisoes(repo, new(hash));
-        ServicoDeJanelas.CentralizarNaDona(janela, dona);
-        janela.ShowDialog();
+        _ = diff.AbrirAsync(new(repo, Revisoes: new(hash)), dona, modal: true);
     }
 
     async Task ExecutarLimpezaAsync(OpcoesDeLimpeza opcoes, PreviaDeLimpeza previa)

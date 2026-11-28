@@ -60,9 +60,7 @@ public sealed class AcoesDeFerramentas(
                 (dona, indice) =>
                 {
                     if (indice < 0 || indice >= clicaveis.Length || clicaveis[indice] is not { Projeto: { } projeto, Detalhe: { } item }) return;
-                    var janela = item.Hash is { } hash ? diff.CriarRevisoes(projeto.Caminho, new(hash)) : diff.CriarPrevia(projeto.Caminho, item.Arquivo!);
-                    ServicoDeJanelas.CentralizarNaDona(janela, dona);
-                    janela.ShowDialog();
+                    _ = diff.AbrirAsync(item.Hash is { } hash ? new(projeto.Caminho, Revisoes: new(hash)) : new(projeto.Caminho, item.Arquivo!), dona, modal: true);
                 }));
         await Perguntar(new(titulo, "Também disponível na Saída.", campos, "Fechar", Largura: 800, Altura: 640));
     }

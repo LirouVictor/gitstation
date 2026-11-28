@@ -35,10 +35,12 @@ public static class FerramentasExternasDeDiff
     /// Valor de <c>difftool.gitstation-winmerge.cmd</c> (usado com <c>git difftool --dir-diff --tool=gitstation-winmerge HEAD</c>): compara o HEAD (staged e não staged), comparação de pastas recursiva; a esquerda
     /// (HEAD) é só leitura e o que for editado na direita volta para os arquivos do projeto quando o WinMerge fecha.
     /// </summary>
-    public static string ComandoDoWinMerge(string exe)
+    public static string ComandoDoWinMerge(string exe, string rotuloEsquerdo = "HEAD (commit atual)", string rotuloDireito = "Seus arquivos",
+        bool direitaEditavel = true)
     {
         var caminho = exe.Replace('\\', '/');
-        return $"\"{caminho}\" -e -u -r -wl -dl \"HEAD (commit atual)\" -dr \"Seus arquivos\" \"$LOCAL\" \"$REMOTE\"";
+        var somenteLeitura = direitaEditavel ? "-wl" : "-wl -wr";
+        return $"\"{caminho}\" -e -u -r {somenteLeitura} -dl \"{rotuloEsquerdo}\" -dr \"{rotuloDireito}\" \"$LOCAL\" \"$REMOTE\"";
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
