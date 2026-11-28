@@ -20,8 +20,18 @@ public static class WpfDeTeste
         lock (_trava) _tela.Value.InvokeAsync(corpo).Task.Unwrap().GetAwaiter().GetResult();
     }
 
+    /// <summary>
+    /// Sempre na thread do dispatcher: o <see cref="Application"/> fica visível em <c>Application.Current</c> assim que nasce, antes
+    /// dos dicionários. Chamado de outra thread, um teste que já rodava na tela via o app sem os estilos (Texto.Legenda não encontrado).
+    /// </summary>
     public static void CarregarRecursosDoApp()
     {
+        if (!_tela.Value.CheckAccess())
+        {
+            _tela.Value.Invoke(CarregarRecursosDoApp);
+            return;
+        }
+
         if (Application.Current is not null) return;
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var recursos = app.Resources.MergedDictionaries;

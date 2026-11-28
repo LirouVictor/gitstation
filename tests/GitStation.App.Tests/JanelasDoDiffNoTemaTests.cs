@@ -16,9 +16,10 @@ public sealed class JanelasDoDiffNoTemaTests
     public void Diff_e_conflito_tem_a_faixa_do_logo_e_a_barra_no_fundo_do_tema()
     {
         var pasta = Path.GetTempPath();
-        WpfDeTeste.CarregarRecursosDoApp();
         WpfDeTeste.Executar(() =>
         {
+            // Dentro do Executar: fora dele o Application nasce em outra thread e outro teste o vê antes dos dicionários.
+            WpfDeTeste.CarregarRecursosDoApp();
             var tema = Tema.DicionarioDoTema.Montar(new Tema.CatalogoDeTemas().Buscar(Tema.CatalogoDeTemas.IdClaro)!);
             Application.Current.Resources.MergedDictionaries.Add(tema);
             var diff = new JanelaDiff.Fabrica(new ServicoDiff(GitDeTeste.Criar())).Criar(pasta);

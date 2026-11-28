@@ -28,7 +28,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 ## Testes
 
-- Testes do App que criam controles WPF rodam em `WpfDeTeste.Executar`, num único dispatcher STA compartilhado. Criar outra thread STA por teste quebrava recursos compartilhados da aplicação.
+- Testes do App que criam controles WPF rodam em `WpfDeTeste.Executar`, num único dispatcher STA compartilhado. Criar outra thread STA por teste quebrava recursos compartilhados da aplicação. `WpfDeTeste.CarregarRecursosDoApp` cria o `Application` sempre nessa thread: criado em outra, ele aparece em `Application.Current` antes dos dicionários e outro teste falha às vezes com "Texto.Legenda não encontrado".
 - Testes de Git usam `GitDeTeste.Criar()`, isolado do `~/.gitconfig`: a configuração global da máquina muda o comportamento do git (autocrlf, editor, SSH).
 
 ## Ambiente
