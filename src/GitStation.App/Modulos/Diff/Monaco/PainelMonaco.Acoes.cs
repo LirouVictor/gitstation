@@ -109,7 +109,8 @@ public partial class PainelMonaco
         var local = PermiteEditar && _revisoes is null && arquivo.Tipo == TipoAlteracao.Modificado && _escopo != EscopoDoDiff.Todas;
         AcoesTrecho.Visibility = local ? Visibility.Visible : Visibility.Collapsed;
         var retirar = _escopo == EscopoDoDiff.Staging;
-        AcaoIndice.Content = retirar ? "Retirar da staging" : "Adicionar à staging";
+        AcaoIndice.Texto = retirar ? "Retirar da staging" : "Adicionar à staging";
+        AcaoIndice.Icone = retirar ? Wpf.Ui.Controls.SymbolRegular.Subtract24 : Wpf.Ui.Controls.SymbolRegular.Add24;
         AcaoIndice.ToolTip = retirar ? "Retira a seleção ou a mudança atual da staging" : "Adiciona a seleção ou a mudança atual à staging";
         DescartarTrecho.Visibility = _escopo == EscopoDoDiff.AreaDeTrabalho ? Visibility.Visible : Visibility.Collapsed;
     }

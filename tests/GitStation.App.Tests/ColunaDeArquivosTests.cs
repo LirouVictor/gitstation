@@ -24,6 +24,37 @@ public sealed class ColunaDeArquivosTests
     }
 
     [Fact]
+    public void Divisoria_muda_a_largura_aberta_e_recolhida_guarda_para_a_proxima_vez()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var coluna = new ColumnDefinition();
+            var painel = new AnimadorLista(coluna, 54, LarguraDaLista.Padrao);
+            painel.LarguraAberta = 300;
+            coluna.Width.Value.Should().Be(300);
+
+            painel.Alternar();
+            painel.LarguraAberta = 260;
+            coluna.Width.Value.Should().Be(54, "recolhida continua recolhida");
+            painel.Alternar();
+            coluna.Width.Value.Should().Be(260);
+        });
+    }
+
+    [Fact]
+    public void Largura_da_lista_fica_entre_o_minimo_e_o_maximo_da_janela()
+    {
+        LarguraDaLista.Padrao.Should().Be(240);
+        new GitStation.App.Modulos.JanelaPrincipal.PreferenciasDaJanela().LarguraDaListaDiff.Should().Be(LarguraDaLista.Padrao);
+        LarguraDaLista.AposArrastar(240, 60, 1500).Should().Be(300);
+        LarguraDaLista.AposArrastar(240, -200, 1500).Should().Be(LarguraDaLista.Minima);
+        LarguraDaLista.AposArrastar(240, 900, 1500).Should().Be(LarguraDaLista.Maxima);
+        LarguraDaLista.AposArrastar(240, 900, 800).Should().Be(320, "no máximo 40% da janela");
+        LarguraDaLista.Ajustar(0).Should().Be(LarguraDaLista.Padrao, "valor salvo inválido volta ao padrão");
+        LarguraDaLista.Ajustar(double.NaN).Should().Be(LarguraDaLista.Padrao);
+    }
+
+    [Fact]
     public void Marcar_novos_preserva_a_previa_e_remove_marcacoes_inexistentes()
     {
         WpfDeTeste.Executar(() =>

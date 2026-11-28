@@ -10,6 +10,17 @@ public sealed class AnimadorLista(ColumnDefinition coluna, double recolhida, dou
 
     public bool Expandida { get; private set; } = true;
 
+    /// <summary>Largura da coluna aberta (a divisória muda); recolhida, vale na próxima vez que abrir.</summary>
+    public double LarguraAberta
+    {
+        get => expandida;
+        set
+        {
+            expandida = value;
+            if (Expandida) coluna.Width = new GridLength(value);
+        }
+    }
+
     public void Alternar()
     {
         Expandida = !Expandida;

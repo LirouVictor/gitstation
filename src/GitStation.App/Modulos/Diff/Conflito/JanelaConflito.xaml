@@ -8,7 +8,11 @@
                  xmlns:m="clr-namespace:GitStation.App.Modulos.Diff.Monaco"
                  Width="1500" Height="920" WindowBackdropType="None" ExtendsContentIntoTitleBar="True"
                  WindowStartupLocation="CenterScreen" PreviewKeyDown="AoTecla">
-    <Grid>
+    <ui:FluentWindow.Resources>
+        <ResourceDictionary Source="../EstilosDiff.xaml"/>
+    </ui:FluentWindow.Resources>
+    <!-- Fundo no Grid: o FluentWindow ignora o Background da janela e deixava uma moldura #202020 em volta. -->
+    <Grid Background="{DynamicResource Tema.Fundo}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -19,13 +23,13 @@
             <gs:FaixaDoLogo/>
             <ui:TitleBar x:Name="Barra" Background="{DynamicResource Tema.Fundo}" ButtonsForeground="{DynamicResource Tema.Texto}"/>
         </StackPanel>
-        <Grid Grid.Row="1" Margin="10,0,10,10">
+        <Grid Grid.Row="1" Margin="10,10,10,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColunaLista" Width="280"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <d:ListaArquivos x:Name="Lista"/>
-            <Border x:Name="Conteudo" Grid.Column="1" Padding="10,0,0,0" Background="{DynamicResource ApplicationBackgroundBrush}">
+            <Border x:Name="Conteudo" Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource CartaoDiff}" Padding="6,8,4,6">
                 <Grid>
                     <m:PainelConflitoMonaco x:Name="Monaco" Visibility="Collapsed"/>
                     <TextBlock x:Name="Vazio" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="24"

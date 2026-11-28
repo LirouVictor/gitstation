@@ -7,7 +7,11 @@
                  xmlns:m="clr-namespace:GitStation.App.Modulos.Diff.Monaco"
                  Width="1500" Height="900" WindowBackdropType="None" ExtendsContentIntoTitleBar="True"
                  WindowStartupLocation="CenterScreen" PreviewKeyDown="AoTecla">
-    <Grid>
+    <ui:FluentWindow.Resources>
+        <ResourceDictionary Source="EstilosDiff.xaml"/>
+    </ui:FluentWindow.Resources>
+    <!-- Fundo no Grid: o FluentWindow ignora o Background da janela e deixava uma moldura #202020 em volta. -->
+    <Grid Background="{DynamicResource Tema.Fundo}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -18,7 +22,7 @@
             <gs:FaixaDoLogo/>
             <ui:TitleBar x:Name="Barra" Background="{DynamicResource Tema.Fundo}" ButtonsForeground="{DynamicResource Tema.Texto}"/>
         </StackPanel>
-        <DockPanel x:Name="EscopoLocal" Grid.Row="1" Margin="10,0,10,8" LastChildFill="False">
+        <DockPanel x:Name="EscopoLocal" Grid.Row="1" Margin="10,0,10,0" LastChildFill="False">
             <ComboBox x:Name="EscolhaDeEscopo" MinWidth="210" AutomationProperties.Name="Escopo da comparação"
                       SelectionChanged="AoTrocarEscopo">
                 <ComboBoxItem Content="Todas as alterações"/>
@@ -29,19 +33,39 @@
                        Text="Para descartar ou excluir um arquivo, selecione Todas as alterações."/>
             <StackPanel x:Name="AcoesMarcadas" Orientation="Horizontal" Margin="10,0,0,0">
                 <TextBlock x:Name="TotalMarcados" Text="0 marcados" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                <Button x:Name="MarcarTodos" Content="Marcar todos" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarTodos" ToolTip="Marca todos os arquivos da lista (clique de novo para desmarcar)"/>
-                <Button x:Name="MarcarNovos" Content="Marcar novos" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
-                <Button x:Name="ExcluirMarcados" Content="Excluir novos…" Margin="0,0,6,0" IsEnabled="False" Click="AoExcluirMarcados"/>
-                <Button x:Name="DescartarMarcados" Content="Descartar alterações…" IsEnabled="False" Click="AoDescartarMarcados"/>
+                <gs:Pilula x:Name="MarcarTodos" Texto="Marcar todos" Icone="SelectAllOn24" Tom="Azul" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarTodos" ToolTip="Marca todos os arquivos da lista (clique de novo para desmarcar)"/>
+                <gs:Pilula x:Name="MarcarNovos" Texto="Marcar novos" Icone="Add24" Tom="Verde" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
+                <gs:Pilula x:Name="ExcluirMarcados" Texto="Excluir novos…" Icone="Delete24" Tom="Vermelho" Margin="0,0,6,0" IsEnabled="False" Click="AoExcluirMarcados"/>
+                <gs:Pilula x:Name="DescartarMarcados" Texto="Descartar alterações…" Icone="ArrowUndo24" Tom="Laranja" IsEnabled="False" Click="AoDescartarMarcados"/>
             </StackPanel>
         </DockPanel>
-        <Grid Grid.Row="2" Margin="10,0,10,10">
+        <Grid Grid.Row="2" Margin="10,10,10,10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="ColunaLista" Width="330"/>
+                <ColumnDefinition x:Name="ColunaLista" Width="240"/>
+                <ColumnDefinition Width="10"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <d:ListaArquivos x:Name="Lista"/>
-            <Border x:Name="Conteudo" Grid.Column="1" Padding="10,0,0,0" Background="{DynamicResource ApplicationBackgroundBrush}">
+            <!-- Divisória da lista, no mesmo molde da Saída da janela principal: uma linha discreta que muda a largura. -->
+            <Thumb x:Name="Divisoria" Grid.Column="1" Cursor="SizeWE" AutomationProperties.Name="Divisória da lista de arquivos"
+                   ToolTip="Arraste para mudar a largura da lista" DragDelta="AoArrastarDivisoria" DragCompleted="AoSoltarDivisoria">
+                <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="Transparent">
+                            <Border x:Name="Linha" Width="2" CornerRadius="1" Background="{DynamicResource Tema.Borda}" HorizontalAlignment="Center" Margin="0,40" Opacity="0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Linha" Property="Opacity" Value="1"/></Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="Linha" Property="Opacity" Value="1"/>
+                                <Setter TargetName="Linha" Property="Background" Value="{DynamicResource Tema.Destaque}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Thumb.Template>
+            </Thumb>
+            <!-- Mesmo cartão da lista: o editor (fundo = painel do tema no tema GitStation) fica sem faixa em volta. -->
+            <Border x:Name="Conteudo" Grid.Column="2" Style="{StaticResource CartaoDiff}" Padding="10,8,6,6">
                 <Grid>
                     <d:PainelPrevia x:Name="Previa"/>
                     <m:PainelMonaco x:Name="Monaco" Visibility="Collapsed"/>

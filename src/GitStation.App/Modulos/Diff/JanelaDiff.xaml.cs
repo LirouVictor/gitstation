@@ -13,7 +13,6 @@ namespace GitStation.App.Modulos.Diff;
 /// <summary>Arquivos alterados à esquerda, diff do escolhido à direita. Abre sozinha, sem depender da janela principal.</summary>
 public partial class JanelaDiff : FluentWindow
 {
-    const double LarguraAberta = 330;
     const double LarguraRecolhida = 54;
 
     readonly ServicoDiff _servico;
@@ -40,8 +39,9 @@ public partial class JanelaDiff : FluentWindow
         InitializeComponent();
         Controles.CabeNaTela.Ligar(this);
         Title = Barra.Title = $"Alterações locais - {Path.GetFileName(repo.TrimEnd('\\', '/'))}";
-        Animador = new AnimadorLista(ColunaLista, LarguraRecolhida, LarguraAberta);
+        Animador = new AnimadorLista(ColunaLista, LarguraRecolhida, LarguraDaLista.Padrao);
         Animador.Terminou += Lista.AoMudarEstado;
+        Animador.Terminou += aberta => Divisoria.Visibility = aberta ? Visibility.Visible : Visibility.Collapsed;
         LigarMonaco(servico, repo, !somenteLeitura && revisoes is null);
         EscolhaDeEscopo.SelectedIndex = 0;
         Lista.PermiteDescartar = !somenteLeitura && revisoes is null;
@@ -80,11 +80,33 @@ public partial class JanelaDiff : FluentWindow
         {
             janela.Monaco.LigarTemaDoEditor(temaDoEditor);
             janela.Monaco.LigarPreferencias(preferencias);
+            janela.LigarLarguraDaLista(preferencias);
             return janela;
         }
     }
 
     public ListaArquivos ListaDeArquivos => Lista;
+
+    PreferenciasDaJanelaServico? _preferencias;
+
+    /// <summary>Largura da lista lembrada entre aberturas (a divisória grava ao soltar).</summary>
+    internal void LigarLarguraDaLista(PreferenciasDaJanelaServico? preferencias)
+    {
+        _preferencias = preferencias;
+        if (preferencias is not null) Animador.LarguraAberta = LarguraDaLista.Ajustar(preferencias.Valor.LarguraDaListaDiff);
+    }
+
+    void AoArrastarDivisoria(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+    {
+        if (!Animador.Expandida) return;
+        Animador.LarguraAberta = LarguraDaLista.AposArrastar(ColunaLista.ActualWidth, e.HorizontalChange, ActualWidth);
+    }
+
+    void AoSoltarDivisoria(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+    {
+        var largura = Animador.LarguraAberta;
+        _preferencias?.Alterar(p => p with { LarguraDaListaDiff = largura });
+    }
 
     /// <summary>Lê o git status de novo e mantém o arquivo escolhido, se ele ainda estiver alterado.</summary>
     public async Task RecarregarAsync(string? escolher = null)
@@ -123,7 +145,7 @@ public partial class JanelaDiff : FluentWindow
         var marcados = Lista.Marcados;
         MarcarNovos.IsEnabled = !_descartando && Lista.TemArquivosNovos;
         MarcarTodos.IsEnabled = !_descartando && Lista.Total > 0;
-        MarcarTodos.Content = Lista.TodosMarcados ? "Desmarcar todos" : "Marcar todos";
+        MarcarTodos.Texto = Lista.TodosMarcados ? "Desmarcar todos" : "Marcar todos";
         ExcluirMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, true));
         DescartarMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, false));
         TotalMarcados.Text = marcados.Count == 1 ? "1 marcado" : $"{marcados.Count} marcados";

@@ -125,8 +125,6 @@ public partial class PainelMonaco : UserControl
 
     void DefinirFicha(string texto) => TextoFicha.Text = texto;
 
-    void AoAbrirMenu(object sender, RoutedEventArgs e) => MenuDoBotao.Abrir(sender);
-
     void AoAnterior(object sender, RoutedEventArgs e) => Navegar(-1);
 
     void AoProxima(object sender, RoutedEventArgs e) => Navegar(1);

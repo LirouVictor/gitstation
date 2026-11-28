@@ -47,9 +47,9 @@ public partial class PainelConflitoMonaco : UserControl
         TemAlteracao = false;
         var lados = arquivo.Lados;
         CabecalhoEntrando.Text = lados.TituloEntrando + (lados.DetalheEntrando.Length > 0 ? $"   •   {lados.DetalheEntrando}" : "") + "   •   só leitura";
-        BotaoEntrando.Content = lados.UsarEntrando;
+        BotaoEntrando.Texto = lados.UsarEntrando;
         BotaoEntrando.ToolTip = "Alt+2";
-        BotaoAtual.Content = lados.UsarAtual;
+        BotaoAtual.Texto = lados.UsarAtual;
         BotaoAtual.ToolTip = "Alt+1";
         MenuDois.Header = $"{lados.TituloAtual} primeiro (Alt+3)";
         MenuDoisInvertido.Header = $"{lados.TituloEntrando} primeiro";
@@ -145,8 +145,6 @@ public partial class PainelConflitoMonaco : UserControl
         _ponte.Enviar(acao);
         _ponte.Focar();
     }
-
-    void AoAbrirMenu(object sender, RoutedEventArgs e) => MenuDoBotao.Abrir(sender);
 
     internal void Desfazer() => Editar("desfazer");
 
