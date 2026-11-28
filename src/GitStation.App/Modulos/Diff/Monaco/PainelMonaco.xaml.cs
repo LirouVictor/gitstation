@@ -1,0 +1,155 @@
+using System.Windows;
+using System.Windows.Controls;
+using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core.Diff;
+
+namespace GitStation.App.Modulos.Diff.Monaco;
+
+/// <summary>
+/// Diff de texto no editor do VS Code (Monaco, num WebView2). Lado direito editável na área de trabalho; aplicar, retirar e
+/// descartar por trecho; chaves lembradas entre aberturas. A lógica (modelo, patch, gravação) continua no Core.
+/// </summary>
+public partial class PainelMonaco : UserControl
+{
+    ServicoDiff? _servico;
+    string _repo = "";
+    RevisoesDoDiff? _revisoes;
+    EscopoDoDiff _escopo;
+    ArquivoAlterado? _arquivo;
+    ModeloDiff? _modelo;
+    PreferenciasDaJanelaServico? _preferencias;
+    bool _definindoChaves;
+    int _carga;
+
+    public PainelMonaco()
+    {
+        InitializeComponent();
+        Unloaded += (_, _) => Fechar();
+    }
+
+    internal bool PermiteEditar { get; set; }
+
+    /// <summary>O arquivo mudou no disco ou no índice (gravou, aplicou trecho): a janela recarrega a lista.</summary>
+    internal event Action? AlterouArquivo;
+
+    /// <summary>Tecla da janela que o WebView recebeu (F5, Ctrl+PgUp/PgDn).</summary>
+    internal event Action<string>? PediuTecla;
+
+    internal ModeloDiff? Modelo => _modelo;
+
+    internal ArquivoAlterado? Arquivo => _arquivo;
+
+    /// <summary>Há edição no lado direito que ainda não foi gravada.</summary>
+    internal bool Sujo { get; private set; }
+
+    internal void Configurar(ServicoDiff servico, string repo) => (_servico, _repo) = (servico, repo);
+
+    internal void ConfigurarEscopoLocal(EscopoDoDiff escopo)
+    {
+        _escopo = escopo;
+        _revisoes = null;
+    }
+
+    internal void ConfigurarRevisoes(RevisoesDoDiff revisoes) => _revisoes = revisoes;
+
+    internal void LigarPreferencias(PreferenciasDaJanelaServico? preferencias)
+    {
+        _preferencias = preferencias;
+        if (preferencias is null) return;
+        var p = preferencias.Valor;
+        _definindoChaves = true;
+        ChaveRecolher.IsChecked = p.RecolherDiff;
+        ChaveEspacos.IsChecked = p.IgnorarEspacosDiff;
+        ChaveUmaColuna.IsChecked = p.UmaColunaDiff;
+        ChaveQuebrar.IsChecked = p.QuebrarLinhasDiff;
+        _definindoChaves = false;
+        EnviarOpcoes();
+    }
+
+    /// <summary>Mostra um arquivo de texto (o modelo já veio do Core, com <c>Motivo == SemTexto.Nao</c>).</summary>
+    internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo)
+    {
+        (_arquivo, _modelo) = (arquivo, modelo);
+        Sujo = false;
+        Salvar.Visibility = Visibility.Collapsed;
+        _mudancas = [];
+        _atual = -1;
+        _selecao = null;
+        var editavel = PodeEditar(modelo);
+        CabecalhoEsq.Text = $"{RotuloEsquerdo()}   •   {Detalhe(modelo.Esquerda, modelo.Novo ? "não existia" : null)}";
+        CabecalhoDir.Text = $"{RotuloDireito()}   •   {Detalhe(modelo.Direita, modelo.Excluido ? "excluído" : null)}" + (editavel ? "   •   editável" : "");
+        var aviso = NotasDiff.Aviso(modelo);
+        if (modelo.Direita is { } dir && !editavel && PermiteEditarNaPasta && dir.FimDominante == "misto")
+            aviso = ("Fins de linha misturados: para não trocá-los, edite este arquivo fora do diff.  " + aviso).TrimEnd();
+        Aviso.Text = aviso;
+        Aviso.Visibility = aviso.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AbrirExterno.Visibility = PermiteEditarNaPasta && modelo.Direita is not null ? Visibility.Visible : Visibility.Collapsed;
+        ConfigurarTrechos(arquivo);
+        DefinirFicha("Comparando…");
+        var crlf = (modelo.Direita ?? modelo.Esquerda)?.FimDominante == "CRLF";
+        Enviar("mostrar", new { Carga = ++_carga, Caminho = arquivo.Caminho, Antes = Texto(modelo.Esquerda), Depois = Texto(modelo.Direita), Crlf = crlf, Editavel = editavel });
+    }
+
+    /// <summary>Tira o diff da tela (troca de arquivo para imagem, erro, lista vazia).</summary>
+    internal void Limpar()
+    {
+        (_arquivo, _modelo) = (null, null);
+        Sujo = false;
+        _carga++;
+        Enviar("limpar");
+    }
+
+    internal void Navegar(int passo) => Enviar("navegar", new { Passo = passo });
+
+    internal void Focar() => Enviar("focar");
+
+    static string Texto(ArquivoTexto? arquivo) => arquivo is null ? "" : EdicaoDaPasta.Texto(arquivo);
+
+    static string Detalhe(ArquivoTexto? arquivo, string? estado) =>
+        estado ?? (arquivo is null ? "" : $"{arquivo.NomeCodificacao} {arquivo.FimDominante}");
+
+    string RotuloEsquerdo() => _revisoes is { } r
+        ? r.Stash ? "Base do stash" : r.Antes is null ? "Primeiro pai" : Encurtar(r.Antes)
+        : _escopo == EscopoDoDiff.AreaDeTrabalho ? "Staging" : "Último commit";
+
+    string RotuloDireito() => _revisoes is { } r
+        ? r.Stash ? $"Stash {Encurtar(r.Depois)}" : Encurtar(r.Depois)
+        : _escopo == EscopoDoDiff.Staging ? "Staging" : "Área de trabalho";
+
+    static string Encurtar(string hash) => hash[..Math.Min(9, hash.Length)];
+
+    bool PermiteEditarNaPasta => PermiteEditar && _revisoes is null && _escopo != EscopoDoDiff.Staging;
+
+    /// <summary>O Monaco grava com um fim de linha só: arquivo com CRLF e LF misturados fica só leitura.</summary>
+    bool PodeEditar(ModeloDiff modelo) => PermiteEditarNaPasta && modelo.Direita is { FimDominante: not "misto" };
+
+    void DefinirFicha(string texto) => TextoFicha.Text = texto;
+
+    void AoAbrirMenu(object sender, RoutedEventArgs e) => MenuDoBotao.Abrir(sender);
+
+    void AoAnterior(object sender, RoutedEventArgs e) => Navegar(-1);
+
+    void AoProxima(object sender, RoutedEventArgs e) => Navegar(1);
+
+    void AoChave(object sender, RoutedEventArgs e)
+    {
+        // Checked dispara durante o InitializeComponent, antes de as outras chaves existirem.
+        if (_definindoChaves || ChaveQuebrar is null) return;
+        _preferencias?.Alterar(p => p with
+        {
+            RecolherDiff = ChaveRecolher.IsChecked == true,
+            IgnorarEspacosDiff = ChaveEspacos.IsChecked == true,
+            UmaColunaDiff = ChaveUmaColuna.IsChecked == true,
+            QuebrarLinhasDiff = ChaveQuebrar.IsChecked == true,
+        });
+        EnviarOpcoes();
+    }
+
+    void EnviarOpcoes() => Enviar("opcoes", new
+    {
+        Recolher = ChaveRecolher.IsChecked == true,
+        IgnorarEspacos = ChaveEspacos.IsChecked == true,
+        UmaColuna = ChaveUmaColuna.IsChecked == true,
+        Quebrar = ChaveQuebrar.IsChecked == true,
+    });
+}

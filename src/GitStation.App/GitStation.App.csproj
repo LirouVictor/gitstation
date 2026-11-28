@@ -41,7 +41,7 @@
     <InternalsVisibleTo Include="GitStation.App.Tests"/>
   </ItemGroup>
   <Target Name="CompilarMonaco" Condition="'$(DesignTimeBuild)' != 'true'"
-          Inputs="Monaco/package.json;Monaco/package-lock.json;Monaco/build.mjs;Monaco/diff.js;Monaco/index.html;Monaco/style.css"
+          Inputs="Monaco/package.json;Monaco/package-lock.json;Monaco/build.mjs;Monaco/diff.js;Monaco/contribuicoes.js;Monaco/linguagens.js;Monaco/conflito.js;Monaco/textos.js;Monaco/index.html;Monaco/style.css"
           Outputs="Monaco/dist/index.html;Monaco/dist/diff.js">
     <Exec WorkingDirectory="Monaco" Command="npm ci --ignore-scripts --no-audit --no-fund" />
     <Exec WorkingDirectory="Monaco" Command="npm run build" />

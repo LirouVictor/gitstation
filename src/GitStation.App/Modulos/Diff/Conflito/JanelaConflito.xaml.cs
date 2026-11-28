@@ -26,6 +26,7 @@ public partial class JanelaConflito : FluentWindow
         Animador = new AnimadorLista(ColunaLista, 54, 280);
         Animador.Terminou += Lista.AoMudarEstado;
         Lista.Escolheu += a => _ = AbrirAsync(a);
+        Monaco.PediuSalvar += () => _ = SalvarAsync();
         Lista.PediuAtualizar += () => _ = RecarregarAsync();
         Lista.PediuRecolher += Animador.Alternar;
         Loaded += async (_, _) =>
@@ -43,9 +44,15 @@ public partial class JanelaConflito : FluentWindow
 
     public ListaArquivos ListaDeArquivos => Lista;
 
-    public sealed class Fabrica(ServicoConflito servico, IServicoDeDialogos dialogos, IPerguntaDeLado pergunta)
+    public sealed class Fabrica(ServicoConflito servico, IServicoDeDialogos dialogos, IPerguntaDeLado pergunta,
+        JanelaPrincipal.PreferenciasDaJanelaServico? preferencias = null)
     {
-        public JanelaConflito Criar(string repo) => new(servico, dialogos, pergunta, repo);
+        public JanelaConflito Criar(string repo)
+        {
+            var janela = new JanelaConflito(servico, dialogos, pergunta, repo);
+            janela.Monaco.LigarPreferencias(preferencias);
+            return janela;
+        }
     }
 
     public async Task RecarregarAsync()
@@ -60,7 +67,8 @@ public partial class JanelaConflito : FluentWindow
         var vazio = lista.Valor.Count == 0;
         Vazio.Text = vazio ? "Não há arquivos em conflito neste repositório." : "";
         Vazio.Visibility = vazio ? Visibility.Visible : Visibility.Collapsed;
-        Painel.Visibility = vazio ? Visibility.Hidden : Visibility.Visible;
+        Painel.Visibility = vazio || _usaMonaco ? Visibility.Hidden : Visibility.Visible;
+        Monaco.Visibility = !vazio && _usaMonaco ? Visibility.Visible : Visibility.Collapsed;
         BotaoSalvar.IsEnabled = !vazio;
         Lista.Definir(lista.Valor);
     }
@@ -68,22 +76,25 @@ public partial class JanelaConflito : FluentWindow
     /// <summary>Grava o resultado, marca resolvido e passa para o próximo arquivo.</summary>
     public async Task SalvarAsync()
     {
-        if (Painel.Arquivo is not { } arquivo) return;
-        var resultado = await _servico.GravarAsync(_repo, arquivo, Painel.LinhasDoResultado());
+        if ((_usaMonaco ? Monaco.Arquivo : Painel.Arquivo) is not { } arquivo) return;
+        var linhas = _usaMonaco ? await Monaco.LinhasDoResultadoAsync() : Painel.LinhasDoResultado();
+        var resultado = await _servico.GravarAsync(_repo, arquivo, linhas);
         if (!resultado.EhOk)
         {
             await _dialogos.MostrarErroAsync(resultado.Erro);
-            Painel.Ir(1);
+            if (_usaMonaco) Monaco.Ir(1);
+            else Painel.Ir(1);
             return;
         }
-        Painel.Resultado.Editor.Document.UndoStack.ClearAll();
+        if (_usaMonaco) Monaco.Salvo();
+        else Painel.Resultado.Editor.Document.UndoStack.ClearAll();
         await RecarregarAsync();
     }
 
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (_podeFechar || !Painel.TemAlteracao) return;
+        if (_podeFechar || !TemAlteracao) return;
         e.Cancel = true;
         _ = ConfirmarFechamentoAsync();
     }
@@ -91,7 +102,7 @@ public partial class JanelaConflito : FluentWindow
     async Task AbrirAsync(ArquivoAlterado arquivo)
     {
         if (arquivo.Caminho == _mostrado) return;
-        if (Painel.TemAlteracao && !await ConfirmarDescarteAsync())
+        if (TemAlteracao && !await ConfirmarDescarteAsync())
         {
             Lista.VoltarPara(_mostrado);
             return;
@@ -106,7 +117,7 @@ public partial class JanelaConflito : FluentWindow
                 return;
             }
             _mostrado = arquivo.Caminho;
-            await Painel.MostrarAsync(carga.Valor);
+            await MostrarTextoAsync(carga.Valor);
             return;
         }
         await ResolverSemTextoAsync(arquivo, forma);
@@ -131,6 +142,29 @@ public partial class JanelaConflito : FluentWindow
         await RecarregarAsync();
     }
 
+    bool _usaMonaco;
+    bool _monacoIndisponivel;
+
+    bool TemAlteracao => _usaMonaco ? Monaco.TemAlteracao : Painel.TemAlteracao;
+
+    /// <summary>Monaco em dois painéis quando o WebView2 está disponível; senão, o editor clássico de três painéis.</summary>
+    async Task MostrarTextoAsync(ArquivoEmConflito arquivo)
+    {
+        if (!_monacoIndisponivel)
+        {
+            Monaco.Visibility = Visibility.Visible;
+            Painel.Visibility = Visibility.Hidden;
+            _monacoIndisponivel = !await Monaco.IniciarAsync();
+        }
+        _usaMonaco = !_monacoIndisponivel;
+        Monaco.Visibility = _usaMonaco ? Visibility.Visible : Visibility.Collapsed;
+        Painel.Visibility = _usaMonaco ? Visibility.Hidden : Visibility.Visible;
+        // No Monaco o "Salvar e marcar resolvido" fica na barra, como o "Salvar" do diff.
+        BotoesDoClassico.Visibility = _usaMonaco ? Visibility.Collapsed : Visibility.Visible;
+        if (_usaMonaco) Monaco.Mostrar(arquivo);
+        else await Painel.MostrarAsync(arquivo);
+    }
+
     Task<bool> ConfirmarDescarteAsync() =>
         _dialogos.ConfirmarAsync(new Previa("Resolver conflito", "Descartar as escolhas feitas neste arquivo?\n\nO arquivo continua em conflito, como estava.", []));
 
@@ -138,7 +172,8 @@ public partial class JanelaConflito : FluentWindow
     {
         if (!await ConfirmarDescarteAsync()) return;
         _podeFechar = true;
-        Close();
+        // Fechar dentro da volta do diálogo é ignorado pelo WPF (a janela ainda está saindo do Closing): fecha no próximo ciclo.
+        _ = Dispatcher.BeginInvoke(Close, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     void AoTecla(object sender, KeyEventArgs e)
@@ -148,7 +183,14 @@ public partial class JanelaConflito : FluentWindow
             Animador.Alternar();
             e.Handled = true;
         }
-        else if (Painel.Tecla(e)) e.Handled = true;
+        else if (_usaMonaco && Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Z or Key.Y)
+        {
+            // Com o foco na barra (WPF), Ctrl+Z/Ctrl+Y vão para o resultado, como se o editor estivesse com o teclado.
+            if (e.Key == Key.Z) Monaco.Desfazer();
+            else Monaco.Refazer();
+            e.Handled = true;
+        }
+        else if (!_usaMonaco && Painel.Tecla(e)) e.Handled = true;
     }
 
     void AoSalvar(object sender, RoutedEventArgs e) => _ = SalvarAsync();

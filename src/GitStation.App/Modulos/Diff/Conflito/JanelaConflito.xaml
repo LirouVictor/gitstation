@@ -4,6 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:d="clr-namespace:GitStation.App.Modulos.Diff"
                  xmlns:c="clr-namespace:GitStation.App.Modulos.Diff.Conflito"
+                 xmlns:m="clr-namespace:GitStation.App.Modulos.Diff.Monaco"
                  Width="1500" Height="920" WindowBackdropType="None" ExtendsContentIntoTitleBar="True"
                  WindowStartupLocation="CenterScreen" PreviewKeyDown="AoTecla">
     <Grid>
@@ -22,12 +23,13 @@
             <Border x:Name="Conteudo" Grid.Column="1" Padding="10,0,0,0" Background="{DynamicResource ApplicationBackgroundBrush}">
                 <Grid>
                     <c:PainelConflito x:Name="Painel"/>
+                    <m:PainelConflitoMonaco x:Name="Monaco" Visibility="Collapsed"/>
                     <TextBlock x:Name="Vazio" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                 </Grid>
             </Border>
         </Grid>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
+        <StackPanel x:Name="BotoesDoClassico" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
             <ui:Button Content="Fechar" Margin="0,0,8,0" Click="AoFechar"/>
             <ui:Button x:Name="BotaoSalvar" Appearance="Primary" Content="Salvar e marcar resolvido" Click="AoSalvar"/>
         </StackPanel>

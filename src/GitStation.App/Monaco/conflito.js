@@ -1,0 +1,258 @@
+// Conflito em três painéis, como no TortoiseGit: em cima, o código atual (esquerda) e o que vem (direita), só leitura;
+// embaixo, o resultado editável. Cada conflito pendente é uma linha de aviso no resultado (a mesma regra do Core:
+// JuncaoConflito.Pendentes). Ao escolher um lado, o trecho escolhido passa a ser acompanhado por uma decoração, e a
+// escolha pode ser trocada quantas vezes for preciso. Os botões agem no conflito atual (setas, F7, clique ou cursor).
+
+const MARCA = /^\s*⚠ {2}Conflito (\d+) de \d+/;
+
+export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
+    let dados = null;
+    let resultado = null;
+    let modelo = null;
+    let avisos = null;
+    let atual = 0;
+    let realceEmCima = [];
+    const escolhidos = new Map(); // número → { decoracao, escolha }
+    const mudou = new monaco.Emitter();
+
+    function criarResultado() {
+        if (resultado) return;
+        resultado = monaco.editor.create(document.getElementById('resultado'), { ...opcoesDoEditor, readOnly: false, codeLens: true });
+        avisos = resultado.createDecorationsCollection();
+        const comando = resultado.addCommand(0, (_, numero, escolha) => escolher(numero, escolha));
+        const selecionar = resultado.addCommand(0, (_, numero) => definirAtual(numero, true));
+        resultado.onDidChangeModelContent(atualizar);
+        resultado.onDidChangeCursorPosition((e) => selecionarNaLinha(conflitoNaLinha(e.position.lineNumber)));
+        resultado.onMouseDown((e) => selecionarNaLinha(conflitoNaLinha(e.target.position?.lineNumber ?? 0)));
+        // Clicar num conflito nos painéis de cima também o torna o atual.
+        diff.getOriginalEditor().onMouseDown((e) => selecionarNaLinha(conflitoEmCima(e.target.position?.lineNumber ?? 0, 'atual')));
+        diff.getModifiedEditor().onMouseDown((e) => selecionarNaLinha(conflitoEmCima(e.target.position?.lineNumber ?? 0, 'entrando')));
+        monaco.languages.registerCodeLensProvider('*', {
+            onDidChange: mudou.event,
+            provideCodeLenses(m) {
+                if (!dados || m !== modelo) return { lenses: [], dispose() {} };
+                const lenses = [];
+                for (const { numero, linha } of todos()) {
+                    const range = { startLineNumber: linha, startColumn: 1, endLineNumber: linha, endColumn: 1 };
+                    const escolha = escolhidos.get(numero)?.escolha;
+                    const estado = !escolha ? 'pendente' : escolha === 'editado' ? 'editado à mão' : `usando ${dados.opcoes.find(([, e]) => e === escolha)?.[2]}`;
+                    lenses.push({ range, command: { id: selecionar, title: `Conflito ${numero} · ${estado}`, arguments: [numero] } });
+                    for (const [titulo, opcao] of dados.opcoes) {
+                        if (opcao === escolha) continue;
+                        lenses.push({ range, command: { id: comando, title: titulo, arguments: [numero, opcao] } });
+                    }
+                }
+                return { lenses, dispose() {} };
+            },
+        });
+        monaco.languages.registerHoverProvider('*', {
+            provideHover(m, posicao) {
+                if (!dados || m !== modelo) return null;
+                const numero = conflitoNaLinha(posicao.lineNumber);
+                const conflito = numero && dados.conflitos.find((c) => c.numero === numero);
+                if (!conflito) return null;
+                const bloco = (titulo, linhas) => ({ value: `**${titulo}**\n\n\`\`\`${m.getLanguageId()}\n${linhas.join('\n') || '(vazio)'}\n\`\`\`` });
+                return { contents: [bloco(dados.rotulos.atual, conflito.atual), bloco(dados.rotulos.entrando, conflito.entrando)] };
+            },
+        });
+    }
+
+    function pendentes() {
+        const lista = new Map();
+        if (!modelo) return lista;
+        for (let l = 1; l <= modelo.getLineCount(); l++) {
+            const m = MARCA.exec(modelo.getLineContent(l));
+            if (m) lista.set(Number(m[1]), l);
+        }
+        return lista;
+    }
+
+    /// Onde está cada conflito no resultado agora: a linha do aviso (pendente) ou o início do trecho escolhido.
+    function todos() {
+        const lista = [];
+        const avisosAgora = pendentes();
+        for (const c of dados?.conflitos ?? []) {
+            const linha = avisosAgora.get(c.numero) ?? faixaEscolhida(c.numero)?.startLineNumber;
+            if (linha) lista.push({ numero: c.numero, linha, pendente: avisosAgora.has(c.numero) });
+        }
+        return lista.sort((a, b) => a.linha - b.linha);
+    }
+
+    function faixaEscolhida(numero) {
+        const escolhido = escolhidos.get(numero);
+        return escolhido ? modelo.getDecorationRange(escolhido.decoracao) : null;
+    }
+
+    function conflitoNaLinha(linha) {
+        const m = MARCA.exec(modelo?.getLineContent(linha) ?? '');
+        if (m) return Number(m[1]);
+        for (const [numero] of escolhidos) {
+            const r = faixaEscolhida(numero);
+            if (r && linha >= r.startLineNumber && linha <= Math.max(r.startLineNumber, r.endLineNumber)) return numero;
+        }
+        return 0;
+    }
+
+    function selecionarNaLinha(numero) {
+        if (dados && numero && numero !== atual) definirAtual(numero, false);
+    }
+
+    /// Conflito que ocupa a linha num dos painéis de cima (lado 'entrando' ou 'atual'), pelas posições calculadas no Core.
+    function conflitoEmCima(linha, lado) {
+        if (!dados || !linha) return 0;
+        const c = dados.conflitos.find((x) => {
+            const ini = lado === 'entrando' ? x.entrandoIni : x.atualIni;
+            const len = lado === 'entrando' ? x.entrandoLen : x.atualLen;
+            return ini >= 0 && linha >= ini + 1 && linha <= ini + Math.max(1, len);
+        });
+        return c?.numero ?? 0;
+    }
+
+    function escolher(numero, escolha) {
+        const conflito = dados?.conflitos.find((c) => c.numero === numero);
+        if (!conflito) return;
+        const linhas = { entrando: conflito.entrando, atual: conflito.atual,
+            atualDepois: [...conflito.atual, ...conflito.entrando], entrandoDepois: [...conflito.entrando, ...conflito.atual] }[escolha];
+        const aviso = pendentes().get(numero);
+        const faixa = aviso ? new monaco.Range(aviso, 1, aviso, modelo.getLineMaxColumn(aviso)) : faixaEscolhida(numero);
+        if (!faixa) return;
+        const inicio = faixa.startLineNumber;
+        const vazioAntes = faixa.isEmpty() && !aviso;
+        let range = faixa;
+        let texto = linhas.join('\n');
+        if (vazioAntes && linhas.length > 0) texto += '\n';
+        else if (!vazioAntes && linhas.length === 0) {
+            // Nenhuma linha: tira a linha inteira (com a quebra) e deixa um ponto vazio para poder trocar depois.
+            range = faixa.endLineNumber < modelo.getLineCount()
+                ? new monaco.Range(inicio, 1, faixa.endLineNumber + 1, 1)
+                : new monaco.Range(Math.max(1, inicio - 1), modelo.getLineMaxColumn(Math.max(1, inicio - 1)), faixa.endLineNumber, modelo.getLineMaxColumn(faixa.endLineNumber));
+        }
+        resultado.pushUndoStop();
+        resultado.executeEdits('conflito', [{ range, text: texto, forceMoveMarkers: true }]);
+        resultado.pushUndoStop();
+        const fim = inicio + Math.max(0, linhas.length - 1);
+        const nova = linhas.length === 0
+            ? new monaco.Range(inicio, 1, inicio, 1)
+            : new monaco.Range(inicio, 1, fim, modelo.getLineMaxColumn(fim));
+        const anterior = escolhidos.get(numero)?.decoracao;
+        const [decoracao] = modelo.deltaDecorations(anterior ? [anterior] : [], [{
+            range: nova,
+            options: { stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, isWholeLine: linhas.length > 0, className: 'gs-conflito-escolhido' },
+        }]);
+        escolhidos.set(numero, { decoracao, escolha });
+        definirAtual(numero, false);
+        atualizar();
+    }
+
+    function definirAtual(numero, revelarResultado) {
+        atual = numero;
+        const lugar = todos().find((c) => c.numero === numero);
+        if (revelarResultado && lugar) {
+            resultado.setPosition({ lineNumber: lugar.linha, column: 1 });
+            resultado.revealLineInCenter(lugar.linha);
+        }
+        revelarEmCima(numero);
+        enviar({ tipo: 'conflitoAtual', numero, total: dados?.conflitos.length ?? 0, escolha: escolhidos.get(numero)?.escolha ?? null });
+    }
+
+    /// Mostra o conflito nos dois painéis de cima, com o trecho de cada lado realçado.
+    function revelarEmCima(numero) {
+        const c = dados?.conflitos.find((x) => x.numero === numero);
+        realceEmCima.forEach((d) => d.clear());
+        if (!c) return;
+        const lados = [[diff.getOriginalEditor(), c.atualIni, c.atualLen], [diff.getModifiedEditor(), c.entrandoIni, c.entrandoLen]];
+        realceEmCima = lados.map(([editor, ini, len]) => {
+            const colecao = editor.createDecorationsCollection();
+            if (ini < 0) return colecao;
+            const primeira = ini + 1;
+            const ultima = Math.max(primeira, ini + len);
+            colecao.set([{ range: new monaco.Range(primeira, 1, ultima, 1), options: { isWholeLine: true, className: 'gs-conflito-lado' } }]);
+            editor.revealLinesInCenter(primeira, ultima);
+            return colecao;
+        });
+    }
+
+    function atualizar() {
+        if (!dados) return;
+        const avisosAgora = pendentes();
+        // Desfazer pode trazer o aviso de volta: aí o conflito volta a ser pendente e esquece a escolha.
+        for (const numero of avisosAgora.keys()) {
+            const escolhido = escolhidos.get(numero);
+            if (!escolhido) continue;
+            modelo.deltaDecorations([escolhido.decoracao], []);
+            escolhidos.delete(numero);
+        }
+        // Depois de desfazer, refazer ou editar à mão, a escolha é a que o texto do trecho mostra agora.
+        for (const [numero, escolhido] of escolhidos) escolhido.escolha = escolhaPeloTexto(numero);
+        avisos.set([...avisosAgora.values()].map((linha) => ({
+            range: new monaco.Range(linha, 1, linha, 1),
+            options: { isWholeLine: true, className: 'gs-conflito', overviewRuler: { color: '#e8a400', position: monaco.editor.OverviewRulerLane.Full } },
+        })));
+        mudou.fire();
+        enviar({ tipo: 'pendentes', total: avisosAgora.size, sujo: modelo.getAlternativeVersionId() !== dados.versao });
+        if (atual) enviar({ tipo: 'conflitoAtual', numero: atual, total: dados.conflitos.length, escolha: escolhidos.get(atual)?.escolha ?? null });
+    }
+
+    function escolhaPeloTexto(numero) {
+        const c = dados.conflitos.find((x) => x.numero === numero);
+        const r = faixaEscolhida(numero);
+        if (!c || !r) return 'editado';
+        const texto = r.isEmpty() ? '' : modelo.getValueInRange(new monaco.Range(r.startLineNumber, 1, r.endLineNumber, modelo.getLineMaxColumn(r.endLineNumber)));
+        const opcoes = { entrando: c.entrando, atual: c.atual, atualDepois: [...c.atual, ...c.entrando], entrandoDepois: [...c.entrando, ...c.atual] };
+        return Object.keys(opcoes).find((k) => opcoes[k].join('\n') === texto) ?? 'editado';
+    }
+
+    function navegar(passo) {
+        const lista = todos();
+        if (lista.length === 0) return;
+        const indice = lista.findIndex((c) => c.numero === atual);
+        const proximo = indice < 0 ? (passo > 0 ? 0 : lista.length - 1) : (indice + passo + lista.length) % lista.length;
+        definirAtual(lista[proximo].numero, true);
+    }
+
+    return {
+        mostrar(novos, uri) {
+            criarResultado();
+            document.body.classList.add('conflito');
+            const anterior = modelo;
+            dados = novos;
+            escolhidos.clear();
+            atual = 0;
+            modelo = monaco.editor.createModel(novos.resultado, undefined, uri);
+            modelo.setEOL(monaco.editor.EndOfLineSequence.LF);
+            resultado.setModel(modelo);
+            anterior?.dispose();
+            dados.versao = modelo.getAlternativeVersionId();
+            resultado.layout();
+            atualizar();
+            navegar(1);
+        },
+        limpar() {
+            if (!dados) return;
+            dados = null;
+            escolhidos.clear();
+            document.body.classList.remove('conflito');
+            realceEmCima.forEach((d) => d.clear());
+            avisos?.clear();
+            resultado?.setModel(null);
+            modelo?.dispose();
+            modelo = null;
+            mudou.fire();
+        },
+        ativo: () => dados !== null,
+        opcoes: (o) => resultado?.updateOptions(o),
+        editar(acao) {
+            resultado?.focus();
+            resultado?.trigger('gitstation', acao, null);
+        },
+        navegar,
+        texto: () => modelo?.getValue() ?? '',
+        escolherNoAtual(escolha) {
+            if (atual) escolher(atual, escolha);
+        },
+        salvo() {
+            if (dados) dados.versao = modelo.getAlternativeVersionId();
+            atualizar();
+        },
+    };
+}

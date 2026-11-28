@@ -1,141 +1,103 @@
-using System.IO;
-using System.Runtime.InteropServices;
-using System.Text.Json;
+using System.ComponentModel;
 using System.Windows;
-using GitStation.Core.Armazenamento;
 using GitStation.Core.Diff;
-using Microsoft.Web.WebView2.Core;
-using Microsoft.Web.WebView2.Wpf;
-using Wpf.Ui.Appearance;
 
 namespace GitStation.App.Modulos.Diff;
 
+/// <summary>
+/// Texto vai para o Monaco; imagem, binário, conflito e erro ficam no painel clássico. Sem WebView2 Runtime, tudo fica no
+/// clássico. Edição não gravada pergunta antes de trocar de arquivo ou fechar.
+/// </summary>
 public partial class JanelaDiff
 {
-    const string EnderecoMonaco = "https://monaco.gitstation.local/index.html";
-    WebView2? _monaco;
-    bool _monacoPronto;
-    int _cargaMonaco;
-    ConteudoMonaco? _conteudoMonaco;
+    bool _monacoDisponivel = true;
+    bool _fechando;
 
-    async void AoAlternarMonaco(object sender, RoutedEventArgs e)
+    void LigarMonaco(ServicoDiff servico, string repo, bool permiteEditar)
     {
-        bool ativo = UsarMonaco.IsChecked == true;
-        ++_cargaMonaco;
-        AreaMonaco.Visibility = ativo ? Visibility.Visible : Visibility.Collapsed;
-        Painel.Visibility = ativo ? Visibility.Hidden : Visibility.Visible;
-        if (ativo && _monaco is null) AbrirMonaco();
-        if (Lista.Selecionado is { } arquivo) await MostrarArquivoAsync(arquivo);
-        else if (ativo) MostrarEstadoMonaco("Selecione um arquivo para comparar.");
-    }
-
-    async void AbrirMonaco()
-    {
-        var pasta = Path.Combine(AppContext.BaseDirectory, "Monaco");
-        if (!File.Exists(Path.Combine(pasta, "index.html")))
-        {
-            EstadoMonaco.Text = "Os arquivos do Monaco não estão disponíveis nesta instalação.";
-            return;
-        }
-
-        var navegador = new WebView2 { Visibility = Visibility.Hidden };
-        _monaco = navegador;
-        AreaMonaco.Children.Add(navegador);
-        EstadoMonaco.Text = "Iniciando Monaco…";
-        try
-        {
-            var dados = Path.Combine(PastaDeDados.Padrao().Caminho, "WebView2");
-            var ambiente = await CoreWebView2Environment.CreateAsync(userDataFolder: dados);
-            if (_monaco != navegador) return;
-            await navegador.EnsureCoreWebView2Async(ambiente);
-            if (_monaco != navegador) return;
-            var core = navegador.CoreWebView2;
-            core.Settings.AreDefaultContextMenusEnabled = false;
-            core.Settings.AreDevToolsEnabled = false;
-            core.Settings.IsGeneralAutofillEnabled = false;
-            core.Settings.AreHostObjectsAllowed = false;
-            core.SetVirtualHostNameToFolderMapping("monaco.gitstation.local", pasta, CoreWebView2HostResourceAccessKind.Deny);
-            core.NavigationStarting += (_, args) => args.Cancel = !string.Equals(args.Uri, EnderecoMonaco, StringComparison.Ordinal);
-            core.NewWindowRequested += (_, args) => args.Handled = true;
-            core.WebMessageReceived += (_, args) =>
-            {
-                if (args.Source != EnderecoMonaco || args.WebMessageAsJson != "\"pronto\"") return;
-                _monacoPronto = true;
-                EnviarAoMonaco();
-                navegador.Visibility = Visibility.Visible;
-            };
-            core.NavigationCompleted += (_, args) =>
-            {
-                if (!args.IsSuccess) EstadoMonaco.Text = "Não foi possível carregar o Monaco.";
-            };
-            core.Navigate(EnderecoMonaco);
-        }
-        catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or InvalidOperationException or IOException)
-        {
-            if (_monaco != navegador) return;
-            FecharMonaco();
-            EstadoMonaco.Text = ex is WebView2RuntimeNotFoundException
-                ? "Instale o Microsoft Edge WebView2 Runtime para usar o Monaco."
-                : $"Não foi possível iniciar o Monaco. {ex.Message}";
-        }
+        Monaco.Configurar(servico, repo);
+        Monaco.PermiteEditar = permiteEditar;
+        Monaco.AlterouArquivo += () => _ = RecarregarAsync();
+        Monaco.PediuTecla += AoTeclaDoMonaco;
+        Closing += AoFecharComEdicao;
     }
 
     async Task MostrarArquivoAsync(ArquivoAlterado arquivo)
     {
-        if (UsarMonaco.IsChecked != true)
+        if (!await ResolverEdicaoAsync()) return;
+        if (arquivo.Tipo == TipoAlteracao.EmConflito || !_monacoDisponivel)
         {
+            UsarClassico();
             await Painel.MostrarAsync(arquivo);
             return;
         }
-
-        MostrarEstadoMonaco("Carregando comparação…");
-        var carga = _cargaMonaco;
-        if (arquivo.Tipo == TipoAlteracao.EmConflito)
-        {
-            MostrarEstadoMonaco("Abra o editor de conflitos para comparar este arquivo.");
-            return;
-        }
+        var carga = ++_cargaDoArquivo;
         var resultado = _revisoes is null
             ? await _servico.MontarLocalAsync(_repo, arquivo, _escopo)
             : await _servico.MontarRevisoesAsync(_repo, arquivo, _revisoes);
-        if (carga != _cargaMonaco || !IsLoaded) return;
-        _conteudoMonaco = resultado.EhOk
-            ? ConteudoMonaco.De(arquivo.Caminho, resultado.Valor, carga, TemaClaro())
-            : new(carga, arquivo.Caminho, "", "", resultado.Erro.ToString(), TemaClaro());
-        EnviarAoMonaco();
+        if (carga != _cargaDoArquivo || !IsLoaded) return;
+        if (!resultado.EhOk)
+        {
+            MostrarMensagem($"Não foi possível abrir o diff de {arquivo.Nome}: {resultado.Erro}");
+            return;
+        }
+        if (resultado.Valor.Motivo == SemTexto.Nao)
+        {
+            // O WebView2 só inicia com o controle na tela.
+            Monaco.Visibility = Visibility.Visible;
+            Painel.Visibility = Visibility.Hidden;
+            _monacoDisponivel = await Monaco.IniciarAsync();
+            if (carga != _cargaDoArquivo) return;
+            if (_monacoDisponivel)
+            {
+                Monaco.Mostrar(arquivo, resultado.Valor);
+                return;
+            }
+        }
+        UsarClassico();
+        Painel.Mostrar(arquivo, resultado.Valor);
     }
 
-    void MostrarEstadoMonaco(string mensagem)
+    int _cargaDoArquivo;
+
+    void UsarClassico()
     {
-        _conteudoMonaco = new(++_cargaMonaco, "", "", "", mensagem, TemaClaro());
-        EnviarAoMonaco();
+        _cargaDoArquivo++;
+        Monaco.Limpar();
+        Monaco.Visibility = Visibility.Collapsed;
+        Painel.Visibility = Visibility.Visible;
     }
 
-    static bool TemaClaro() => ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light;
-
-    void EnviarAoMonaco()
+    /// <summary>Lista vazia, erro ou carregando: o aviso sai no painel clássico, que tem o texto centralizado.</summary>
+    void MostrarMensagem(string mensagem)
     {
-        if (_monacoPronto && _conteudoMonaco is { } dados)
-            _monaco?.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(dados));
+        UsarClassico();
+        Painel.SemDiff(mensagem);
     }
 
-    void FecharMonaco()
+    /// <summary>Verdadeiro se pode seguir: não havia edição, gravou ou o usuário aceitou descartar.</summary>
+    async Task<bool> ResolverEdicaoAsync()
     {
-        _monacoPronto = false;
-        ++_cargaMonaco;
-        if (_monaco is not { } navegador) return;
-        _monaco = null;
-        AreaMonaco.Children.Remove(navegador);
-        navegador.Dispose();
+        if (!Monaco.Sujo || Monaco.Arquivo is not { } arquivo) return true;
+        var gravar = await _dialogos.ConfirmarAsync(new("Edição não gravada",
+            $"Gravar as alterações de {arquivo.Caminho} antes de continuar? Com \"Não\", elas são descartadas.", []));
+        return !gravar || await Monaco.SalvarAsync();
     }
-}
 
-internal sealed record ConteudoMonaco(int Carga, string Caminho, string Antes, string Depois, string? Mensagem, bool Claro)
-{
-    internal static ConteudoMonaco De(string caminho, ModeloDiff modelo, int carga, bool claro) =>
-        modelo.Motivo == SemTexto.Nao
-            ? new(carga, caminho, Texto(modelo.Esquerda), Texto(modelo.Direita), null, claro)
-            : new(carga, caminho, "", "", "Use a visualização padrão para este arquivo.", claro);
+    async void AoFecharComEdicao(object? sender, CancelEventArgs e)
+    {
+        if (_fechando || !Monaco.Sujo) return;
+        e.Cancel = true;
+        if (!await ResolverEdicaoAsync()) return;
+        _fechando = true;
+        // Fechar dentro da volta do diálogo é ignorado pelo WPF (a janela ainda está saindo do Closing): fecha no próximo ciclo.
+        _ = Dispatcher.BeginInvoke(Close, System.Windows.Threading.DispatcherPriority.Background);
+    }
 
-    static string Texto(ArquivoTexto? arquivo) => arquivo is null ? "" : EdicaoDaPasta.Texto(arquivo);
+    void AoTeclaDoMonaco(string tecla)
+    {
+        if (tecla == "F5") _ = RecarregarAsync();
+        else if (tecla == "ProximoArquivo") Lista.NavegarArquivo(1);
+        else if (tecla == "ArquivoAnterior") Lista.NavegarArquivo(-1);
+    }
 }

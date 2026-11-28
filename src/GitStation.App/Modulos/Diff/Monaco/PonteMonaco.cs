@@ -1,0 +1,131 @@
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+using Wpf.Ui.Appearance;
+
+namespace GitStation.App.Modulos.Diff.Monaco;
+
+/// <summary>
+/// O WebView com o Monaco (<c>Monaco/diff.js</c>) e a troca de mensagens JSON com <c>tipo</c>. O que sai antes do
+/// "pronto" fica na fila; de "mostrar"/"limpar"/"conflito" só vale o último.
+/// </summary>
+internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement dono)
+{
+    static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    static readonly string[] SoOUltimo = ["mostrar", "limpar", "conflito"];
+    readonly List<(string Tipo, string Json)> _fila = [];
+    WebView2? _web;
+    bool _pronto;
+    Task<bool>? _iniciando;
+
+    /// <summary>Mensagem vinda do JS (o "pronto" a ponte trata sozinha).</summary>
+    internal event Action<string, JsonElement>? Recebeu;
+
+    /// <summary>O editor carregou: hora de mandar tema e opções.</summary>
+    internal event Action? Pronto;
+
+    /// <summary>Abre o WebView (uma vez). Falso quando não há runtime ou arquivos: quem usa cai no diff clássico.</summary>
+    internal Task<bool> IniciarAsync() => _iniciando ??= CriarAsync();
+
+    async Task<bool> CriarAsync()
+    {
+        if (!AmbienteMonaco.ArquivosPresentes || AmbienteMonaco.VersaoDoRuntime() is null) return false;
+        var web = new WebView2 { Visibility = Visibility.Hidden, DefaultBackgroundColor = System.Drawing.Color.Transparent };
+        _web = web;
+        area.Children.Add(web);
+        estado.Text = "Abrindo o editor…";
+        try
+        {
+            await web.EnsureCoreWebView2Async(await AmbienteMonaco.ObterAsync());
+            if (_web != web) return false;
+            var core = web.CoreWebView2;
+            var ajustes = core.Settings;
+            ajustes.AreDefaultContextMenusEnabled = false;
+            ajustes.AreDevToolsEnabled = false;
+            ajustes.IsGeneralAutofillEnabled = false;
+            ajustes.IsPasswordAutosaveEnabled = false;
+            ajustes.AreHostObjectsAllowed = false;
+            ajustes.IsStatusBarEnabled = false;
+            ajustes.IsZoomControlEnabled = false;
+            ajustes.AreBrowserAcceleratorKeysEnabled = false;
+            core.SetVirtualHostNameToFolderMapping(AmbienteMonaco.Host, AmbienteMonaco.Pasta, CoreWebView2HostResourceAccessKind.Deny);
+            core.NavigationStarting += (_, a) => a.Cancel = !string.Equals(a.Uri, AmbienteMonaco.Endereco, StringComparison.Ordinal);
+            core.NewWindowRequested += (_, a) => a.Handled = true;
+            core.WebMessageReceived += AoReceber;
+            core.ProcessFailed += (_, _) => estado.Text = "O editor parou. Feche e abra a janela de novo.";
+            ApplicationThemeManager.Changed += AoMudarTema;
+            core.Navigate(AmbienteMonaco.Endereco);
+            return true;
+        }
+        catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or InvalidOperationException or ArgumentException)
+        {
+            Fechar();
+            return false;
+        }
+    }
+
+    /// <summary>Dá o teclado ao editor (depois de um clique na barra WPF, o foco ficava no botão).</summary>
+    internal void Focar() => _web?.Focus();
+
+    internal void Fechar()
+    {
+        ApplicationThemeManager.Changed -= AoMudarTema;
+        _pronto = false;
+        if (_web is not { } web) return;
+        _web = null;
+        area.Children.Remove(web);
+        web.Dispose();
+    }
+
+    internal void Enviar(string tipo, object? dados = null)
+    {
+        var no = dados is null ? new System.Text.Json.Nodes.JsonObject() : JsonSerializer.SerializeToNode(dados, Json)!.AsObject();
+        no["tipo"] = tipo;
+        var json = no.ToJsonString();
+        if (_pronto && _web?.CoreWebView2 is { } core)
+        {
+            core.PostWebMessageAsJson(json);
+            return;
+        }
+        if (SoOUltimo.Contains(tipo)) _fila.RemoveAll(m => SoOUltimo.Contains(m.Tipo));
+        _fila.Add((tipo, json));
+    }
+
+    void AoReceber(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (e.Source != AmbienteMonaco.Endereco) return;
+        using var documento = JsonDocument.Parse(e.WebMessageAsJson);
+        var tipo = documento.RootElement.GetProperty("tipo").GetString() ?? "";
+        if (tipo == "pronto") AoPronto();
+        else Recebeu?.Invoke(tipo, documento.RootElement);
+    }
+
+    void AoPronto()
+    {
+        _pronto = true;
+        estado.Text = "";
+        if (_web is { } web) web.Visibility = Visibility.Visible;
+        EnviarTema();
+        Pronto?.Invoke();
+        foreach (var (_, json) in _fila) _web?.CoreWebView2.PostWebMessageAsJson(json);
+        _fila.Clear();
+    }
+
+    void AoMudarTema(ApplicationTheme tema, Color destaque) => dono.Dispatcher.BeginInvoke(EnviarTema);
+
+    void EnviarTema()
+    {
+        var fundo = Cor("ApplicationBackgroundBrush", Color.FromRgb(0x20, 0x20, 0x20));
+        var texto = Cor("TextFillColorPrimaryBrush", Colors.White);
+        var aviso = Cor("SystemFillColorCautionBrush", Color.FromRgb(0x9D, 0x5D, 0x00));
+        Enviar("tema", new { Claro = ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light, Fundo = Hex(fundo), Texto = Hex(texto), Aviso = Hex(aviso) });
+    }
+
+    Color Cor(string chave, Color padrao) => dono.TryFindResource(chave) is SolidColorBrush pincel ? pincel.Color : padrao;
+
+    static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+}

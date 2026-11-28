@@ -1,0 +1,205 @@
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core.Diff;
+
+namespace GitStation.App.Modulos.Diff.Monaco;
+
+/// <summary>
+/// Conflito em três painéis no Monaco, como no TortoiseGit: em cima o que está entrando e o seu lado; embaixo o resultado editável. O resultado começa
+/// com o que o Git juntou sozinho e uma linha de aviso por conflito. Os botões agem no conflito atual, e a escolha pode ser trocada.
+/// </summary>
+public partial class PainelConflitoMonaco : UserControl
+{
+    readonly PonteMonaco _ponte;
+    int _carga;
+    int _pedido;
+    TaskCompletionSource<string>? _texto;
+
+    public PainelConflitoMonaco()
+    {
+        InitializeComponent();
+        _ponte = new PonteMonaco(Area, Estado, this);
+        _ponte.Pronto += EnviarOpcoes;
+        _ponte.Recebeu += AoReceber;
+        Unloaded += (_, _) => _ponte.Fechar();
+    }
+
+    internal ArquivoEmConflito? Arquivo { get; private set; }
+
+    /// <summary>O resultado foi editado desde que abriu (ou desde a última gravação).</summary>
+    internal bool TemAlteracao { get; private set; }
+
+    internal int Pendentes { get; private set; }
+
+    /// <summary>Ctrl+S dentro do editor.</summary>
+    internal event Action? PediuSalvar;
+
+    internal Task<bool> IniciarAsync() => _ponte.IniciarAsync();
+
+    internal void Mostrar(ArquivoEmConflito arquivo)
+    {
+        Arquivo = arquivo;
+        TemAlteracao = false;
+        var lados = arquivo.Lados;
+        CabecalhoEntrando.Text = lados.TituloEntrando + (lados.DetalheEntrando.Length > 0 ? $"   •   {lados.DetalheEntrando}" : "") + "   •   só leitura";
+        BotaoEntrando.Content = lados.UsarEntrando;
+        BotaoEntrando.ToolTip = "Alt+2";
+        BotaoAtual.Content = lados.UsarAtual;
+        BotaoAtual.ToolTip = "Alt+1";
+        MenuDois.Header = $"{lados.TituloAtual} primeiro (Alt+3)";
+        MenuDoisInvertido.Header = $"{lados.TituloEntrando} primeiro";
+        _pendentes = arquivo.Juncao.Conflitos.Count;
+        _numero = 0;
+        _total = arquivo.Juncao.Conflitos.Count;
+        _escolha = null;
+        CabecalhoAtual.Text = lados.TituloAtual + (lados.DetalheAtual.Length > 0 ? $"   •   {lados.DetalheAtual}" : "") + "   •   só leitura";
+        // Onde cada conflito está nos painéis de cima, para revelá-lo ao navegar no resultado.
+        var posicoes = AnaliseConflito.Analisar(arquivo.Atual, arquivo.Entrando, arquivo.Juncao.Resultado).Pendentes.ToDictionary(p => p.Numero);
+        _ponte.Enviar("conflito", new
+        {
+            Carga = ++_carga,
+            arquivo.Caminho,
+            Entrando = string.Join('\n', arquivo.Entrando),
+            Atual = string.Join('\n', arquivo.Atual),
+            Resultado = string.Join('\n', arquivo.Juncao.Resultado),
+            Conflitos = arquivo.Juncao.Conflitos.Select(c =>
+            {
+                var p = posicoes.GetValueOrDefault(c.Numero, new PosicaoConflito(c.Numero, -1, -1, 0, -1, 0));
+                return new { c.Numero, c.Atual, c.Entrando, p.AtualIni, p.AtualLen, p.EntrandoIni, p.EntrandoLen };
+            }),
+            Rotulos = new { Atual = lados.TituloAtual, Entrando = lados.TituloEntrando },
+            Opcoes = new[]
+            {
+                new[] { lados.UsarEntrando, "entrando", lados.CurtoEntrando }, new[] { lados.UsarAtual, "atual", lados.CurtoAtual },
+                new[] { $"Os dois ({lados.CurtoAtual} primeiro)", "atualDepois", $"os dois ({lados.CurtoAtual} primeiro)" },
+                new[] { $"Os dois ({lados.CurtoEntrando} primeiro)", "entrandoDepois", $"os dois ({lados.CurtoEntrando} primeiro)" },
+            },
+        });
+    }
+
+    /// <summary>Linhas do resultado como estão no editor (sem quebra); o Core devolve o fim de linha do arquivo.</summary>
+    internal async Task<IReadOnlyList<string>> LinhasDoResultadoAsync()
+    {
+        _texto = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ponte.Enviar("pedirTexto", new { Pedido = ++_pedido });
+        var texto = await _texto.Task;
+        return texto.Split('\n');
+    }
+
+    /// <summary>Depois de gravar: o que está na tela passa a ser o estado sem alteração.</summary>
+    internal void Salvo() => _ponte.Enviar("salvo");
+
+    internal void Ir(int passo) => _ponte.Enviar("navegar", new { Passo = passo });
+
+    PreferenciasDaJanelaServico? _preferencias;
+    bool _definindoChaves;
+
+    /// <summary>As chaves são as mesmas do diff e ficam lembradas juntas.</summary>
+    internal void LigarPreferencias(PreferenciasDaJanelaServico? preferencias)
+    {
+        _preferencias = preferencias;
+        if (preferencias is null) return;
+        _definindoChaves = true;
+        ChaveRecolher.IsChecked = preferencias.Valor.RecolherDiff;
+        ChaveEspacos.IsChecked = preferencias.Valor.IgnorarEspacosDiff;
+        ChaveQuebrar.IsChecked = preferencias.Valor.QuebrarLinhasDiff;
+        _definindoChaves = false;
+        EnviarOpcoes();
+    }
+
+    void AoChave(object sender, RoutedEventArgs e)
+    {
+        // Checked dispara durante o InitializeComponent, antes de as outras chaves existirem.
+        if (_definindoChaves || ChaveQuebrar is null) return;
+        _preferencias?.Alterar(p => p with
+        {
+            RecolherDiff = ChaveRecolher.IsChecked == true,
+            IgnorarEspacosDiff = ChaveEspacos.IsChecked == true,
+            QuebrarLinhasDiff = ChaveQuebrar.IsChecked == true,
+        });
+        EnviarOpcoes();
+    }
+
+    void EnviarOpcoes() => _ponte.Enviar("opcoes", new
+    {
+        Recolher = ChaveRecolher.IsChecked == true,
+        IgnorarEspacos = ChaveEspacos.IsChecked == true,
+        UmaColuna = false,
+        Quebrar = ChaveQuebrar.IsChecked == true,
+    });
+
+    void AoSalvar(object sender, RoutedEventArgs e) => PediuSalvar?.Invoke();
+
+    void AoDesfazer(object sender, RoutedEventArgs e) => Editar("desfazer");
+
+    void AoRefazer(object sender, RoutedEventArgs e) => Editar("refazer");
+
+    /// <summary>Desfazer e refazer agem no resultado; o foco volta para ele, então o Ctrl+Z seguinte já funciona lá.</summary>
+    void Editar(string acao)
+    {
+        _ponte.Enviar(acao);
+        _ponte.Focar();
+    }
+
+    void AoAbrirMenu(object sender, RoutedEventArgs e) => MenuDoBotao.Abrir(sender);
+
+    internal void Desfazer() => Editar("desfazer");
+
+    internal void Refazer() => Editar("refazer");
+
+
+    void AoAnterior(object sender, RoutedEventArgs e) => Ir(-1);
+
+    void AoProximo(object sender, RoutedEventArgs e) => Ir(1);
+
+    void AoEscolher(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string escolha }) return;
+        _ponte.Enviar("escolher", new { Escolha = escolha });
+        _ponte.Focar();
+    }
+
+    int _pendentes;
+    int _numero;
+    int _total;
+    string? _escolha;
+
+    /// <summary>A ficha diz em qual conflito os botões vão agir; o botão da escolha atual fica desligado.</summary>
+    void AtualizarFicha()
+    {
+        var falta = _pendentes == 0 ? "tudo resolvido" : _pendentes == 1 ? "falta 1" : $"faltam {_pendentes}";
+        TextoFicha.Text = _numero == 0 ? "Sem conflitos" : $"Conflito {_numero} de {_total}   ·   {falta}";
+        BotaoEntrando.IsEnabled = _numero > 0 && _escolha != "entrando";
+        BotaoAtual.IsEnabled = _numero > 0 && _escolha != "atual";
+        BotaoDois.IsEnabled = _numero > 0;
+        MenuDois.IsEnabled = _escolha != "atualDepois";
+        MenuDoisInvertido.IsEnabled = _escolha != "entrandoDepois";
+    }
+
+    void AoReceber(string tipo, JsonElement m)
+    {
+        switch (tipo)
+        {
+            case "pendentes":
+                Pendentes = m.GetProperty("total").GetInt32();
+                TemAlteracao = m.GetProperty("sujo").GetBoolean();
+                _pendentes = Pendentes;
+                AtualizarFicha();
+                break;
+            case "conflitoAtual":
+                _numero = m.GetProperty("numero").GetInt32();
+                _total = m.GetProperty("total").GetInt32();
+                _escolha = m.GetProperty("escolha").GetString();
+                AtualizarFicha();
+                break;
+            case "texto":
+                if (m.GetProperty("pedido").GetInt32() == _pedido) _texto?.TrySetResult(m.GetProperty("texto").GetString() ?? "");
+                break;
+            case "tecla" when m.GetProperty("tecla").GetString() == "Salvar":
+                PediuSalvar?.Invoke();
+                break;
+        }
+    }
+}

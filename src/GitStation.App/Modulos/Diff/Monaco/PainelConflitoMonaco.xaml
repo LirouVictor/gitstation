@@ -1,0 +1,68 @@
+<UserControl x:Class="GitStation.App.Modulos.Diff.Monaco.PainelConflitoMonaco"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             Background="{DynamicResource ApplicationBackgroundBrush}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../EstilosDiff.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <!-- Mesmo molde do PainelMonaco (diff): uma linha de barra (navegação e ações à esquerda, Exibir e Salvar à direita),
+         cabeçalhos "rótulo • detalhe" e o editor. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource FichaDiff}" VerticalAlignment="Center">
+                    <TextBlock x:Name="TextoFicha" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" Text="Carregando…"/>
+                </Border>
+                <ui:Button Style="{StaticResource BotaoIconeDiff}" Margin="6,0,0,0" ToolTip="Conflito anterior (Shift+F7 ou Alt+↑)" Icon="{ui:SymbolIcon ChevronUp24}" Click="AoAnterior"/>
+                <ui:Button Style="{StaticResource BotaoIconeDiff}" ToolTip="Próximo conflito (F7 ou Alt+↓)" Icon="{ui:SymbolIcon ChevronDown24}" Click="AoProximo" Margin="0,0,12,0"/>
+                <ui:Button x:Name="BotaoAtual" Click="AoEscolher" Tag="atual" Margin="0,0,4,0"/>
+                <ui:Button x:Name="BotaoEntrando" Click="AoEscolher" Tag="entrando" Margin="0,0,4,0"/>
+                <ui:Button x:Name="BotaoDois" Content="Os dois ▾" Click="AoAbrirMenu" Margin="0,0,12,0" ToolTip="Usar as duas versões, na ordem escolhida">
+                    <ui:Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem x:Name="MenuDois" Click="AoEscolher" Tag="atualDepois"/>
+                            <MenuItem x:Name="MenuDoisInvertido" Click="AoEscolher" Tag="entrandoDepois"/>
+                        </ContextMenu>
+                    </ui:Button.ContextMenu>
+                </ui:Button>
+                <ui:Button x:Name="BotaoDesfazer" AutomationProperties.Name="Desfazer" Style="{StaticResource BotaoIconeDiff}" ToolTip="Desfazer no resultado (Ctrl+Z)" Icon="{ui:SymbolIcon ArrowUndo24}" Click="AoDesfazer"/>
+                <ui:Button x:Name="BotaoRefazer" AutomationProperties.Name="Refazer" Style="{StaticResource BotaoIconeDiff}" ToolTip="Refazer no resultado (Ctrl+Y)" Icon="{ui:SymbolIcon ArrowRedo24}" Click="AoRefazer"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <ui:Button Content="Exibir ▾" Click="AoAbrirMenu" Margin="0,0,6,0">
+                    <ui:Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem x:Name="ChaveRecolher" Header="Recolher trechos iguais" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveEspacos" Header="Ignorar espaços" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveQuebrar" Header="Quebrar linhas" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>
+                        </ContextMenu>
+                    </ui:Button.ContextMenu>
+                </ui:Button>
+                <ui:Button x:Name="Salvar" Appearance="Primary" Content="Salvar e marcar resolvido" ToolTip="Ctrl+S" Click="AoSalvar"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <TextBlock x:Name="CabecalhoEntrando" Grid.Column="1" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
+            <TextBlock x:Name="CabecalhoAtual" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+        </Grid>
+
+        <Grid x:Name="Area" Grid.Row="2">
+            <TextBlock x:Name="Estado" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="20"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+        </Grid>
+    </Grid>
+</UserControl>

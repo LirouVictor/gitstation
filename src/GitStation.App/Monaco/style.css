@@ -1,6 +1,10 @@
-html, body { height: 100%; margin: 0; }
-body { display: flex; flex-direction: column; font: 13px "Segoe UI", sans-serif; background: #252526; color: #eee; }
-body.light { background: #f4f4f4; color: #222; }
-#toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 8px; }
-#status { overflow-wrap: anywhere; }
-#diff { flex: 1; min-height: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: #202020; }
+#diff { position: absolute; inset: 0; }
+.gs-conflito { background: rgba(232, 164, 0, 0.28); }
+#resultado { display: none; }
+body.conflito #diff { bottom: 52%; }
+body.conflito #resultado { display: block; position: absolute; left: 0; right: 0; bottom: 0; top: calc(48% + 26px); border-top: 1px solid rgba(128, 128, 128, 0.45); }
+/* Mesmo jeito dos cabeçalhos do WPF (Segoe UI 14, SemiBold, cor de aviso do tema). */
+body.conflito::after { content: 'Resultado   •   o arquivo que será gravado   •   editável'; position: absolute; left: 0; top: 48%; line-height: 26px; font: 600 14px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--aviso, #9d5d00); white-space: pre; }
+.gs-conflito-lado { background: rgba(232, 164, 0, 0.18); }.gs-conflito-escolhido { background: rgba(0, 150, 255, 0.10); }

@@ -1,59 +1,217 @@
-import * as monaco from 'monaco-editor/editor/editor.main.js';
-import 'monaco-editor/languages/register.all.js';
+// Ponte do diff Monaco com o GitStation (WebView2). O C# manda {tipo: ...} e recebe {tipo: ...}: ver PainelMonaco.Ponte.cs.
+// Textos do editor em português; precisa vir antes do editor.
+import './textos.js';
+import * as monaco from 'monaco-editor/editor/editor.api.js';
+import './contribuicoes.js';
+import './linguagens.js';
+import { ligarConflito } from './conflito.js';
 
 self.MonacoEnvironment = {
-    getWorker(_module, label) {
-        const names = { json: 'json', css: 'css', scss: 'css', less: 'css', html: 'html',
-            handlebars: 'html', razor: 'html', javascript: 'ts', typescript: 'ts' };
-        return new Worker(new URL((names[label] ?? 'editor') + '.worker.js', import.meta.url), { type: 'module' });
-    },
+    // Só o worker do editor: é ele que calcula o diff. Os serviços de linguagem (TypeScript, JSON, CSS, HTML) ficam de fora.
+    getWorker: () => new Worker(new URL('editor.worker.js', import.meta.url), { type: 'module' }),
 };
 
 const host = window.chrome?.webview;
-const field = (id) => document.getElementById(id);
-const editor = monaco.editor.createDiffEditor(field('diff'), {
+const enviar = (mensagem) => host?.postMessage(mensagem);
+const raiz = document.getElementById('diff');
+
+const editor = monaco.editor.createDiffEditor(raiz, {
     automaticLayout: true,
-    readOnly: true,
     originalEditable: false,
-    ignoreTrimWhitespace: false,
+    readOnly: true,
     renderMarginRevertIcon: false,
-    hideUnchangedRegions: { enabled: true },
-    theme: 'vs-dark',
+    diffCodeLens: true,
+    renderOverviewRuler: true,
+    ignoreTrimWhitespace: true,
+    hideUnchangedRegions: { enabled: true, contextLineCount: 3, minimumLineCount: 3, revealLineCount: 20 },
+    experimental: { showMoves: true, showEmptyDecorations: true },
+    maxComputationTime: 0,
+    maxFileSize: 100,
+    scrollBeyondLastLine: false,
+    minimap: { enabled: false },
+    fontFamily: 'Cascadia Mono, Consolas, monospace',
+    fontSize: 13,
+    unicodeHighlight: { ambiguousCharacters: false },
+    accessibilityVerbose: true,
 });
 
-function updateOptions() {
-    editor.updateOptions({
-        renderSideBySide: field('layout').value === 'split',
-        diffWordWrap: field('wrap').checked ? 'on' : 'off',
-        ignoreTrimWhitespace: field('spaces').checked,
-        hideUnchangedRegions: { enabled: field('fold').checked },
+const conflito = ligarConflito(monaco, editor, enviar, {
+    automaticLayout: true,
+    scrollBeyondLastLine: false,
+    minimap: { enabled: false },
+    fontFamily: 'Cascadia Mono, Consolas, monospace',
+    fontSize: 13,
+    unicodeHighlight: { ambiguousCharacters: false },
+});
+let modelos;
+let carga = 0;
+let mudancas = [];
+let atual = -1;
+let sujo = false;
+let textoSalvo = '';
+
+function definirTema({ claro, fundo, texto, aviso }) {
+    document.body.style.setProperty('--aviso', aviso);
+    monaco.editor.defineTheme('gitstation', {
+        base: claro ? 'vs' : 'vs-dark',
+        inherit: true,
+        rules: [],
+        colors: { 'editor.background': fundo, 'editorGutter.background': fundo, 'editor.foreground': texto },
     });
-    monaco.editor.setTheme(field('theme').value);
-    document.body.classList.toggle('light', field('theme').value === 'vs');
+    monaco.editor.setTheme('gitstation');
+    document.body.style.background = fundo;
 }
 
-for (const id of ['layout', 'theme', 'wrap', 'fold', 'spaces']) field(id).addEventListener('change', updateOptions);
-let model;
-let first = true;
-host?.addEventListener('message', ({ data }) => {
-    if (first) {
-        field('theme').value = data.Claro ? 'vs' : 'vs-dark';
-        updateOptions();
-        first = false;
+function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar }) {
+    editor.updateOptions({
+        hideUnchangedRegions: { enabled: recolher },
+        ignoreTrimWhitespace: ignorarEspacos,
+        renderSideBySide: !umaColuna,
+        useInlineViewWhenSpaceIsLimited: false,
+        diffWordWrap: quebrar ? 'on' : 'off',
+        wordWrap: quebrar ? 'on' : 'off',
+    });
+    conflito.opcoes({ wordWrap: quebrar ? 'on' : 'off' });
+}
+
+function mostrar(dados) {
+    conflito.limpar();
+    const anteriores = modelos;
+    carga = dados.carga;
+    const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');
+    const uri = (lado) => monaco.Uri.parse(`gitstation://diff/${lado}/${dados.carga}/${caminho}`);
+    modelos = {
+        original: monaco.editor.createModel(dados.antes, undefined, uri('antes')),
+        modified: monaco.editor.createModel(dados.depois, undefined, uri('depois')),
+    };
+    const fim = dados.crlf ? monaco.editor.EndOfLineSequence.CRLF : monaco.editor.EndOfLineSequence.LF;
+    modelos.original.setEOL(fim);
+    modelos.modified.setEOL(fim);
+    editor.setModel(modelos);
+    editor.getModifiedEditor().updateOptions({ readOnly: !dados.editavel });
+    textoSalvo = modelos.modified.getValue();
+    sujo = false;
+    atual = -1;
+    mudancas = [];
+    anteriores?.original.dispose();
+    anteriores?.modified.dispose();
+}
+
+// Conflito: entrando à esquerda (só leitura), resultado à direita (editável). Sempre LF; o Core devolve o fim de linha do arquivo.
+function mostrarConflito(dados) {
+    // Em cima: o atual à esquerda e o que vem à direita, como no diff (antes | depois), só leitura. Embaixo: o resultado.
+    mostrar({ carga: dados.carga, caminho: dados.caminho, antes: dados.atual, depois: dados.entrando, crlf: false, editavel: false });
+    const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');
+    conflito.mostrar(dados, monaco.Uri.parse(`gitstation://diff/resultado/${dados.carga}/${caminho}`));
+}
+function limpar() {
+    conflito.limpar();
+    const anteriores = modelos;
+    modelos = undefined;
+    editor.setModel(null);
+    anteriores?.original.dispose();
+    anteriores?.modified.dispose();
+}
+
+function navegar(passo) {
+    if (conflito.ativo()) {
+        conflito.navegar(passo);
+        return;
     }
-    field('status').textContent = data.Mensagem ?? data.Caminho;
-    const previous = model;
-    model = undefined;
-    if (data.Mensagem === null) {
-        const path = data.Caminho.split('/').map(encodeURIComponent).join('/');
-        const uri = (side) => monaco.Uri.parse('gitstation://diff/' + side + '/' + data.Carga + '/' + path);
-        model = {
-            original: monaco.editor.createModel(data.Antes, undefined, uri('antes')),
-            modified: monaco.editor.createModel(data.Depois, undefined, uri('depois')),
-        };
+    if (mudancas.length === 0) return;
+    const linha = editor.getModifiedEditor().getPosition()?.lineNumber ?? 0;
+    if (atual < 0 || !dentro(mudancas[atual], linha)) {
+        atual = passo > 0 ? mudancas.findIndex((m) => inicio(m) > linha) : findLastIndex(mudancas, (m) => inicio(m) < linha);
+        if (atual < 0) atual = passo > 0 ? 0 : mudancas.length - 1;
+    } else {
+        atual = (atual + passo + mudancas.length) % mudancas.length;
     }
-    editor.setModel(model ?? null);
-    previous?.original.dispose();
-    previous?.modified.dispose();
+    revelar(atual);
+}
+
+const inicio = (m) => Math.max(1, m.modifiedStartLineNumber);
+const fimDe = (m) => Math.max(inicio(m), m.modifiedEndLineNumber || m.modifiedStartLineNumber);
+const dentro = (m, linha) => linha >= inicio(m) && linha <= fimDe(m);
+const findLastIndex = (lista, teste) => { for (let i = lista.length - 1; i >= 0; i--) if (teste(lista[i])) return i; return -1; };
+
+function revelar(indice) {
+    const m = mudancas[indice];
+    const lado = editor.getModifiedEditor();
+    lado.setPosition({ lineNumber: inicio(m), column: 1 });
+    lado.revealLinesInCenterIfOutsideViewport(inicio(m), fimDe(m));
+    enviar({ tipo: 'mudancaAtual', indice, total: mudancas.length });
+}
+
+function intervalo(editorDoLado) {
+    const s = editorDoLado.getSelection();
+    if (!s || s.isEmpty()) return null;
+    const fim = s.endColumn === 1 && s.endLineNumber > s.startLineNumber ? s.endLineNumber - 1 : s.endLineNumber;
+    return [s.startLineNumber, fim];
+}
+
+editor.onDidUpdateDiff(() => {
+    const lista = editor.getLineChanges() ?? [];
+    mudancas = lista;
+    enviar({
+        tipo: 'carregado',
+        carga,
+        mudancas: lista.map((m) => ({
+            eIni: m.originalStartLineNumber, eFim: m.originalEndLineNumber,
+            dIni: m.modifiedStartLineNumber, dFim: m.modifiedEndLineNumber,
+        })),
+    });
+    if (atual < 0 && lista.length > 0 && !conflito.ativo()) {
+        atual = 0;
+        revelar(0);
+    }
 });
-host?.postMessage('pronto');
+
+for (const [nome, lado] of [['esq', editor.getOriginalEditor()], ['dir', editor.getModifiedEditor()]]) {
+    lado.onDidChangeCursorSelection(() => enviar({
+        tipo: 'selecao', lado: nome, linha: lado.getPosition()?.lineNumber ?? 1, intervalo: intervalo(lado),
+    }));
+}
+
+editor.getModifiedEditor().onDidChangeModelContent(() => {
+    if (conflito.ativo()) return;
+    const agora = modelos?.modified.getValue() !== textoSalvo;
+    if (agora !== sujo) enviar({ tipo: 'alterado', sujo: (sujo = agora) });
+});
+
+// Atalhos da janela: o WebView fica com o teclado, então devolve ao WPF o que é do GitStation.
+window.addEventListener('keydown', (e) => {
+    let tecla = null;
+    if (e.key === 'F7') tecla = e.shiftKey ? 'F7Anterior' : 'F7';
+    else if (e.key === 'F5') tecla = 'F5';
+    else if (e.ctrlKey && e.key === 'PageDown') tecla = 'ProximoArquivo';
+    else if (e.ctrlKey && e.key === 'PageUp') tecla = 'ArquivoAnterior';
+    else if (e.ctrlKey && !e.shiftKey && (e.key === 's' || e.key === 'S')) tecla = 'Salvar';
+    else if (e.altKey && e.key === 'ArrowDown') tecla = 'F7';
+    else if (e.altKey && e.key === 'ArrowUp') tecla = 'F7Anterior';
+    else if (e.altKey && conflito.ativo() && ['1', '2', '3'].includes(e.key)) tecla = 'Escolher' + e.key;
+    if (!tecla) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (tecla === 'F7') navegar(1);
+    else if (tecla === 'F7Anterior') navegar(-1);
+    else if (tecla.startsWith('Escolher')) conflito.escolherNoAtual({ 1: 'atual', 2: 'entrando', 3: 'atualDepois' }[tecla.at(-1)]);
+    else enviar({ tipo: 'tecla', tecla });
+}, true);
+
+host?.addEventListener('message', ({ data }) => {
+    switch (data.tipo) {
+        case 'tema': definirTema(data); break;
+        case 'opcoes': opcoes(data); break;
+        case 'mostrar': mostrar(data); break;
+        case 'conflito': mostrarConflito(data); break;
+        case 'desfazer': conflito.editar('undo'); break;
+        case 'refazer': conflito.editar('redo'); break;
+        case 'escolher': conflito.escolherNoAtual(data.escolha); break;
+        case 'limpar': limpar(); break;
+        case 'navegar': navegar(data.passo); break;
+        case 'salvo': conflito.salvo(); textoSalvo = modelos?.modified.getValue() ?? ''; sujo = false; enviar({ tipo: 'alterado', sujo: false }); break;
+        case 'pedirTexto': enviar({ tipo: 'texto', pedido: data.pedido, texto: conflito.ativo() ? conflito.texto() : modelos?.modified.getValue() ?? '' }); break;
+        case 'focar': editor.getModifiedEditor().focus(); break;
+    }
+});
+enviar({ tipo: 'pronto' });
