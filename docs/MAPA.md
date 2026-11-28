@@ -1,3 +1,4 @@
+| Identidade visual: logo e nome (`LogoGitStation`, `NomeGitStation`; arquivos em `docs/logo/`), cores da lateral azul-marinho (`Tema/CoresDaLateral.xaml`) e opção Lateral clara da Personalização, barra de título integrada | `Controles/LogoGitStation`, `Tema/CoresDaLateral.xaml`, `Personalizacao/AjusteDeDestaque`, `Controles/JanelaBase` + `ArrasteDoTitulo` | `Personalizacao/PreferenciasDeAparencia` (`LateralClara`) |
 # Mapa do sistema
 
 Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e a regra no Core; quando as duas existem, aparecem na mesma linha.
