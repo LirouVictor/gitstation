@@ -27,6 +27,16 @@ public class CatalogoDeTemasTests
         }
     }
 
+    [Fact]
+    public void Familia_do_par_do_programa_se_chama_GitStation_e_nao_Escuro()
+    {
+        var familias = _catalogo.Todos.Where(t => t.Escuro).Select(Modulos.Personalizacao.FamiliaDeTema.De).ToList();
+        var programa = familias.Single(f => f.IdEscuro == CatalogoDeTemas.IdEscuro);
+        programa.Nome.Should().Be("GitStation");
+        programa.IdClaro.Should().Be(CatalogoDeTemas.IdClaro);
+        familias.Select(f => f.Nome).Should().OnlyHaveUniqueItems().And.NotContain(n => n.Contains("scuro", StringComparison.Ordinal));
+    }
+
     [Theory]
     [MemberData(nameof(Ids))]
     public void Cada_tema_tem_todas_as_cores_sem_repetir(string id)

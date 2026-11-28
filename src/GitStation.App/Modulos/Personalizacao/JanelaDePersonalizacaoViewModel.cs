@@ -12,7 +12,12 @@ namespace GitStation.App.Modulos.Personalizacao;
 public sealed record AmostraDeCor(string Hex, Brush Pincel);
 
 /// <summary>Um tema do programa visto como "família": o par escuro/claro com o mesmo nome.</summary>
-public sealed record FamiliaDeTema(string IdEscuro, string IdClaro, string Nome);
+public sealed record FamiliaDeTema(string IdEscuro, string IdClaro, string Nome)
+{
+    /// <summary>A família do par escuro/claro do programa chama "GitStation": "Escuro" confundia quando o tema escolhido era o Claro.</summary>
+    public static FamiliaDeTema De(DefinicaoDeTema escuro) => new(escuro.Id, escuro.Par,
+        escuro.Id == CatalogoDeTemas.IdEscuro ? "GitStation" : escuro.Nome.Replace(" escuro", "", StringComparison.OrdinalIgnoreCase));
+}
 
 public sealed record LinhaDeAtalho(string Id, string Texto, string Grupo, string? Atalho, bool Personalizado)
 {
@@ -55,7 +60,7 @@ public sealed partial class JanelaDePersonalizacaoViewModel : ObservableObject
         ServicoDeAtalhos atalhos, ICatalogoDeComandos comandos)
     {
         (_aparencia, _tema, _atalhos, _comandos) = (aparencia, tema, atalhos, comandos);
-        Familias = [.. catalogo.Todos.Where(t => t.Escuro).Select(t => new FamiliaDeTema(t.Id, t.Par, t.Nome.Replace(" escuro", "", StringComparison.OrdinalIgnoreCase)))];
+        Familias = [.. catalogo.Todos.Where(t => t.Escuro).Select(FamiliaDeTema.De)];
         Amostras = [.. _cores.Select(h => new AmostraDeCor(h, Pincel(h)))];
         preferencias.Alterado += _ => Atualizar();
         CampoDeCor = Preferencias.CorDeDestaque ?? "";
