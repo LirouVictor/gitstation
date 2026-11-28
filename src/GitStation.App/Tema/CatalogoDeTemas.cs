@@ -67,7 +67,7 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
     // Famílias derivadas, uma por cor do logo (laranja #FE4401, amarelo #FDBC02, ciano #02B7B3, azul #0046AF, roxo #733BB5), no
     // esquema do padrão: neutros puxados para a cor e, no claro, lateral escura tingida dela. Cada cor vem ajustada (mais escura
     // no claro, mais clara no escuro) para passar no contraste sobre o painel; o texto sobre ela é branco, menos no Amarelo (escuro).
-    // O Amarelo tem neutros quase neutros e lateral de grafite quente: tingido da cor, virava amarelo sujo.
+    // Laranja e Amarelo têm neutros quase neutros e lateral de grafite quente: tingidos da cor, viravam bordô e amarelo sujo.
     // Os ids são os antigos (tema salvo do usuário): "grafite" virou a família Laranja.
     static DefinicaoDeTema[] MontarBase() =>
     [
@@ -79,8 +79,8 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
         Familia("esmeralda-claro", "Esmeralda claro", "esmeralda-escuro", false, (200, 238, 236), (0x00, 0x80, 0x7C), (0x00, 0x94, 0x90), (0x00, 0x70, 0x6C)),
         Familia("ameixa-escuro", "Ameixa escuro", "ameixa-claro", true, (48, 22, 82), (0x9B, 0x6B, 0xE0), (0xAC, 0x80, 0xEA), (0xC4, 0xA6, 0xFF)),
         Familia("ameixa-claro", "Ameixa claro", "ameixa-escuro", false, (230, 218, 246), (0x73, 0x3B, 0xB5), (0x82, 0x49, 0xC6), (0x5B, 0x2E, 0x99)),
-        Familia("grafite-escuro", "Laranja escuro", "grafite-claro", true, (56, 26, 12), (0xF2, 0x5A, 0x1E), (0xFF, 0x6E, 0x33), (0xFF, 0xAA, 0x6E)),
-        Familia("grafite-claro", "Laranja claro", "grafite-escuro", false, (246, 230, 220), (0xD6, 0x3A, 0x00), (0xE8, 0x45, 0x06), (0xB4, 0x46, 0x0A)),
+        Familia("grafite-escuro", "Laranja escuro", "grafite-claro", true, (38, 32, 29), (0xFE, 0x44, 0x01), (0xFF, 0x5C, 0x1F), (0xFF, 0xAA, 0x6E)),
+        Familia("grafite-claro", "Laranja claro", "grafite-escuro", false, (238, 234, 231), (0xEA, 0x47, 0x10), (0xF2, 0x56, 0x1C), (0xB4, 0x46, 0x0A), (0x1C, 0x1A, 0x19)),
         Familia("amarelo-escuro", "Amarelo escuro", "amarelo-claro", true, (40, 37, 28), (0xF2, 0xB0, 0x00), (0xFF, 0xC2, 0x1A), (0xFF, 0xD3, 0x6B), textoEscuro: true),
         Familia("amarelo-claro", "Amarelo claro", "amarelo-escuro", false, (240, 236, 224), (0xB8, 0x84, 0x00), (0xC9, 0x92, 0x00), (0x8A, 0x62, 0x00), (0x22, 0x20, 0x1A), textoEscuro: true),
     ];

@@ -41,7 +41,7 @@ public class CatalogoDeTemasTests
     [InlineData("azul-claro", 0x00, 0x46, 0xAF)]
     [InlineData("esmeralda-claro", 0x00, 0x80, 0x7C)]
     [InlineData("ameixa-claro", 0x73, 0x3B, 0xB5)]
-    [InlineData("grafite-claro", 0xD6, 0x3A, 0x00)]
+    [InlineData("grafite-claro", 0xEA, 0x47, 0x10)]
     [InlineData("amarelo-claro", 0xB8, 0x84, 0x00)]
     public void Familia_clara_usa_a_cor_do_logo_e_tem_lateral_escura_tingida(string id, byte r, byte g, byte b)
     {
