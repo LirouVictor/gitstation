@@ -43,8 +43,15 @@
   <Target Name="CompilarMonaco" Condition="'$(DesignTimeBuild)' != 'true'"
           Inputs="Monaco/package.json;Monaco/package-lock.json;Monaco/build.mjs;Monaco/diff.js;Monaco/contribuicoes.js;Monaco/linguagens.js;Monaco/conflito.js;Monaco/textos.js;Monaco/index.html;Monaco/style.css"
           Outputs="Monaco/dist/index.html;Monaco/dist/diff.js">
-    <Exec WorkingDirectory="Monaco" Command="npm ci --ignore-scripts --no-audit --no-fund" />
-    <Exec WorkingDirectory="Monaco" Command="npm run build" />
+    <!-- O Monaco/dist compilado é versionado: sem Node (ou offline) o build segue com ele. Com Node, recompila quando
+         algum fonte do Monaco é mais novo que o dist; aí o dist alterado precisa ir no commit junto. -->
+    <Exec Command="npm --version" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="CodigoDoNpm" />
+    </Exec>
+    <Message Importance="high" Condition="'$(CodigoDoNpm)' != '0'"
+             Text="Node/npm não encontrado: usando o Monaco/dist versionado. Se mudou algo em Monaco/*.js, compile com Node e versione o dist." />
+    <Exec Condition="'$(CodigoDoNpm)' == '0'" WorkingDirectory="Monaco" Command="npm ci --ignore-scripts --no-audit --no-fund" />
+    <Exec Condition="'$(CodigoDoNpm)' == '0'" WorkingDirectory="Monaco" Command="npm run build" />
   </Target>
 
   <Target Name="IncluirMonaco" BeforeTargets="AssignTargetPaths" DependsOnTargets="CompilarMonaco">
