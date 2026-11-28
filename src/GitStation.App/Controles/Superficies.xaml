@@ -86,6 +86,9 @@
     <Setter Property="Padding" Value="0,5,11,6"/>
   </Style>
 
+  <!-- Cabeçalho das grades levemente tingido do azul do tema, com texto forte: separa os títulos das linhas sem moldura. -->
+  <SolidColorBrush x:Key="Grade.FundoDoCabecalho" Color="{DynamicResource Tema.Azul.Cor}" Opacity="0.08"/>
+
   <Style TargetType="c:GradePadrao" BasedOn="{StaticResource {x:Type DataGrid}}">
     <Setter Property="AutoGenerateColumns" Value="False"/>
     <Setter Property="IsReadOnly" Value="True"/>
@@ -103,6 +106,15 @@
     <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
     <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
     <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    <Setter Property="ColumnHeaderStyle">
+      <Setter.Value>
+        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+          <Setter Property="Background" Value="{DynamicResource Grade.FundoDoCabecalho}"/>
+          <Setter Property="Foreground" Value="{DynamicResource Tema.TextoForte}"/>
+          <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+      </Setter.Value>
+    </Setter>
     <Setter Property="RowStyle">
       <Setter.Value>
         <Style TargetType="DataGridRow">

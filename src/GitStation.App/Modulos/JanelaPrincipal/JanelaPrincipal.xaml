@@ -11,6 +11,7 @@
               Title="GitStation" Width="1280" Height="780" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterScreen" TituloIntegrado="True">
   <c:JanelaBase.Resources>
     <SolidColorBrush x:Key="Fundo.Alterado" Color="{DynamicResource Tema.Vermelho.Cor}" Opacity="0.10"/>
+    <SolidColorBrush x:Key="Fundo.Status" Color="{DynamicResource Tema.Azul.Cor}" Opacity="0.06"/>
 
     <!-- Rótulos da barra lateral somem em fade quando ela recolhe (só opacidade). -->
     <Style x:Key="Esmaece" TargetType="FrameworkElement">
@@ -312,7 +313,11 @@
       <!-- Título, busca e Atualizar na mesma faixa: a linha própria da busca deixava o lado direito vazio e tirava altura da grade. -->
       <Grid Grid.Row="1" Margin="16,12,16,8">
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBlock Text="Projetos" Style="{StaticResource Texto.Titulo}" Margin="4,0,0,0" VerticalAlignment="Center"/>
+        <!-- Traço da cor principal antes do título: a marca do GitStation na área de trabalho. -->
+        <StackPanel Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center">
+          <Border Width="4" Height="20" CornerRadius="2" Background="{DynamicResource Tema.Destaque}" VerticalAlignment="Center" Margin="0,1,9,0"/>
+          <TextBlock Text="Projetos" Style="{StaticResource Texto.Titulo}" VerticalAlignment="Center"/>
+        </StackPanel>
         <TextBlock Grid.Column="1" Text="Marque os projetos e use a barra de ações. Ctrl+K abre todos os comandos." Style="{StaticResource Texto.Legenda}"
                    Margin="14,0,12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="2" Width="280" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" PlaceholderText="Buscar projeto  Ctrl+F" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
@@ -323,7 +328,7 @@
       <Border Grid.Row="2" Style="{StaticResource Cartao.Padrao}" Margin="16,0,16,8" Padding="8">
         <StackPanel>
           <TextBlock Margin="2,0,2,6" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap">
-            <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}"/> projetos marcados<Run Text="{Binding Grade.TextoForaDaBusca, Mode=OneWay}"/>
+            <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Tema.Destaque}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/> projetos marcados<Run Text="{Binding Grade.TextoForaDaBusca, Mode=OneWay}"/>
           </TextBlock>
           <c:BarraDePilulas x:Name="BarraDePilulas" Espaco="6"/>
         </StackPanel>
@@ -441,25 +446,35 @@
         </Border>
       </Grid>
 
-      <!-- Barra de status -->
-      <Grid Grid.Row="5" Margin="16,6,16,8">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <!-- DockPanel, não StackPanel: a mensagem precisa de largura limitada para cortar com reticências em vez de passar por
-             cima da versão do git numa janela estreita. -->
-        <DockPanel Margin="0,0,14,0">
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding EmOperacao, Converter={x:Static c:Conversores.VisivelSe}}" Margin="12,0,0,0">
-            <ProgressBar Width="140" Height="4" Minimum="0" Maximum="1" Value="{Binding FracaoDoProgresso}" VerticalAlignment="Center"/>
-            <Button Content="Parar após o projeto atual" Command="{Binding PararAposOAtualCommand}" Margin="10,0,0,0" Padding="8,1" FontSize="12"
-                    IsEnabled="{Binding PararSolicitado, Converter={x:Static c:Conversores.Inverter}}"/>
+      <!-- Barra de status: faixa de ponta a ponta, levemente tingida, com um ponto verde-água (pronto) ou amarelo (operando). -->
+      <Border Grid.Row="5" Margin="0,6,0,0" Padding="16,5,16,6" Background="{DynamicResource Fundo.Status}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="0,1,0,0">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <!-- DockPanel, não StackPanel: a mensagem precisa de largura limitada para cortar com reticências em vez de passar por
+               cima da versão do git numa janela estreita. -->
+          <DockPanel Margin="0,0,14,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding EmOperacao, Converter={x:Static c:Conversores.VisivelSe}}" Margin="12,0,0,0">
+              <ProgressBar Width="140" Height="4" Minimum="0" Maximum="1" Value="{Binding FracaoDoProgresso}" VerticalAlignment="Center"/>
+              <Button Content="Parar após o projeto atual" Command="{Binding PararAposOAtualCommand}" Margin="10,0,0,0" Padding="8,1" FontSize="12"
+                      IsEnabled="{Binding PararSolicitado, Converter={x:Static c:Conversores.Inverter}}"/>
+            </StackPanel>
+            <Ellipse DockPanel.Dock="Left" Width="7" Height="7" Margin="0,1,8,0" VerticalAlignment="Center">
+              <Ellipse.Style>
+                <Style TargetType="Ellipse">
+                  <Setter Property="Fill" Value="{DynamicResource Tema.Verde}"/>
+                  <Style.Triggers><DataTrigger Binding="{Binding EmOperacao}" Value="True"><Setter Property="Fill" Value="{DynamicResource Tema.Amarelo}"/></DataTrigger></Style.Triggers>
+                </Style>
+              </Ellipse.Style>
+            </Ellipse>
+            <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="560" HorizontalAlignment="Left"/>
+          </DockPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal">
+            <TextBlock Text="{Binding VersaoDoGit}" Style="{StaticResource Texto.Legenda}"/>
+            <TextBlock Text="{Binding ModoSsh}" Style="{StaticResource Texto.Legenda}" Margin="14,0,0,0"/>
+            <TextBlock Text="{Binding OrigemDosProjetos}" Style="{StaticResource Texto.Legenda}" Margin="14,0,0,0"/>
           </StackPanel>
-          <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="560" HorizontalAlignment="Left"/>
-        </DockPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal">
-          <TextBlock Text="{Binding VersaoDoGit}" Style="{StaticResource Texto.Legenda}"/>
-          <TextBlock Text="{Binding ModoSsh}" Style="{StaticResource Texto.Legenda}" Margin="14,0,0,0"/>
-          <TextBlock Text="{Binding OrigemDosProjetos}" Style="{StaticResource Texto.Legenda}" Margin="14,0,0,0"/>
-        </StackPanel>
-      </Grid>
+        </Grid>
+      </Border>
     </Grid>
   </Grid>
 </c:JanelaBase>
