@@ -58,6 +58,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
             core.WebMessageReceived += AoReceber;
             core.ProcessFailed += (_, _) => estado.Text = "O editor parou. Feche e abra a janela de novo.";
             ApplicationThemeManager.Changed += AoMudarTema;
+            LigarEconomia(web);
             core.Navigate(AmbienteMonaco.Endereco);
             return true;
         }
@@ -66,6 +67,24 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
             Fechar();
             return false;
         }
+    }
+
+    /// <summary>
+    /// Janela minimizada pede ao WebView2 para soltar memória (nível Low; volta ao normal ao restaurar). Cada janela de diff
+    /// aberta custa ~150 MB além do navegador compartilhado; minimizada, boa parte disso volta para o Windows.
+    /// </summary>
+    void LigarEconomia(WebView2 web)
+    {
+        if (Window.GetWindow(dono) is not { } janela) return;
+        void AoMudar(object? sender, EventArgs e)
+        {
+            if (web.CoreWebView2 is not { } core) return;
+            core.MemoryUsageTargetLevel = janela.WindowState == WindowState.Minimized
+                ? CoreWebView2MemoryUsageTargetLevel.Low
+                : CoreWebView2MemoryUsageTargetLevel.Normal;
+        }
+        janela.StateChanged += AoMudar;
+        janela.Closed += (_, _) => janela.StateChanged -= AoMudar;
     }
 
     /// <summary>Dá o teclado ao editor (depois de um clique na barra WPF, o foco ficava no botão).</summary>

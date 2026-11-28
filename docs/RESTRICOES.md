@@ -50,3 +50,4 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - Monaco: o WebView fica com o teclado. Atalhos da janela (F5, Ctrl+PgUp/PgDn, Ctrl+S) voltam pelo `diff.js` como mensagem `tecla`. O WebView2 só inicia com o controle visível: mostre o painel antes do `IniciarAsync`.
 - Monaco: o modelo tem um fim de linha só. Arquivo com CRLF e LF misturados abre só leitura no diff, para a gravação não trocar os fins. No conflito o texto vai em LF e o `FormatoArquivo` devolve o fim de linha original.
 - Monaco: CodeLens no diff exige `diffCodeLens: true`; sem isso os botões acima do conflito não aparecem.
+- Monaco e memória (medido em 2026-11-28): o primeiro diff aberto custa ~490 MB de working set (navegador, GPU e renderizador), e cada janela a mais, ~160 MB. Minimizada, a janela pede `MemoryUsageTargetLevel.Low` e o working set cai pela metade; fechada, tudo volta.
