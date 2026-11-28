@@ -18,7 +18,7 @@ public sealed record TemaPrivado(
         if (Cor(Matiz) is not { } matiz || Cor(Destaque) is not { } destaque ||
             Cor(DestaqueHover) is not { } hover || Cor(Azul) is not { } azul) return null;
 
-        var baseDaPaleta = Escuro ? PaletasBase.Escura : PaletasBase.Clara;
+        var baseDaPaleta = Escuro ? PaletasBase.NeutraEscura : PaletasBase.NeutraClara;
         var cores = DerivacaoDePaleta.Derivar(baseDaPaleta, Escuro, matiz, destaque, hover, azul);
         return new DefinicaoDeTema(Id, Nome, Par, Escuro, DerivacaoDePaleta.Finalizar(cores, Escuro), Emblema, Privado: true);
     }

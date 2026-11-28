@@ -39,12 +39,57 @@ public static class DerivacaoDePaleta
     }
 
     /// <summary>
+    /// Paleta de base que para no console ganha o resto: a lateral repete o centro e o azul e o roxo do logo
+    /// ficam na versão que se lê sobre o fundo (escura no claro, clara no escuro). Paleta completa volta igual.
+    /// </summary>
+    public static Color[] Completar(IReadOnlyList<Color> paleta, bool escuro)
+    {
+        var total = Enum.GetValues<PapelDeCor>().Length;
+        if (paleta.Count >= total) return paleta.ToArray();
+
+        var p = new Color[total];
+        for (var i = 0; i < paleta.Count; i++) p[i] = paleta[i];
+        p[(int)FundoLateral] = p[(int)Fundo];
+        p[(int)TextoLateral] = p[(int)Texto];
+        p[(int)TextoFracoLateral] = p[(int)TextoFraco];
+        p[(int)PainelLateral] = p[(int)Painel];
+        p[(int)BordaLateral] = p[(int)Borda];
+        p[(int)HoverNaLateral] = p[(int)GradeHover];
+        p[(int)SelNaLateral] = p[(int)GradeSel];
+        p[(int)MarcaAzul] = p[(int)MarcaAzulLateral] = escuro ? AzulDoLogoClaro : AzulDoLogo;
+        p[(int)MarcaRoxo] = p[(int)MarcaRoxoLateral] = escuro ? RoxoDoLogoClaro : RoxoDoLogo;
+        return p;
+    }
+
+    /// <summary>Lateral igual ao centro (opção "lateral clara"): copia os papéis do centro para os da lateral.</summary>
+    public static void LateralComoOCentro(Color[] p)
+    {
+        p[(int)FundoLateral] = p[(int)Fundo];
+        p[(int)TextoLateral] = p[(int)Texto];
+        p[(int)TextoFracoLateral] = p[(int)TextoFraco];
+        p[(int)PainelLateral] = p[(int)Painel];
+        p[(int)BordaLateral] = p[(int)Borda];
+        p[(int)HoverNaLateral] = p[(int)GradeHover];
+        p[(int)SelNaLateral] = p[(int)GradeSel];
+        p[(int)MarcaAzulLateral] = p[(int)MarcaAzul];
+        p[(int)MarcaRoxoLateral] = p[(int)MarcaRoxo];
+    }
+
+    /// <summary>Lateral escura (azul-marinho no Claro do programa): decide o peso das misturas de hover e seleção.</summary>
+    public static bool LateralEscura(IReadOnlyList<Color> p) => Contraste.Luminancia(p[(int)FundoLateral]) < 0.2;
+
+    static readonly Color AzulDoLogo = Color.FromRgb(0x00, 0x46, 0xAF);
+    static readonly Color RoxoDoLogo = Color.FromRgb(0x73, 0x3B, 0xB5);
+    static readonly Color AzulDoLogoClaro = Color.FromRgb(0x4D, 0x8D, 0xFF);
+    static readonly Color RoxoDoLogoClaro = Color.FromRgb(0xA5, 0x7A, 0xF0);
+
+    /// <summary>
     /// Paleta final: a área de Saída é sempre preta, as cores não se repetem e o tema claro nunca usa branco puro
     /// (branco fica reservado ao texto sobre botões coloridos). Repetidas ganham um ajuste de 1 no azul.
     /// </summary>
     public static Color[] Finalizar(IReadOnlyList<Color> paleta, bool escuro)
     {
-        var p = paleta.ToArray();
+        var p = Completar(paleta, escuro);
         p[(int)PapelDeCor.Console] = Colors.Black;
         var vistas = new HashSet<Color>();
         if (!escuro) vistas.Add(Colors.White);

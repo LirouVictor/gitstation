@@ -76,7 +76,7 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
     static DefinicaoDeTema Tingido(string id, string nome, string par, bool escuro,
         (byte, byte, byte) matiz, (byte, byte, byte) destaque, (byte, byte, byte) hover, (byte, byte, byte) azul, string? emblema = null)
     {
-        var baseDaPaleta = escuro ? PaletasBase.Escura : PaletasBase.Clara;
+        var baseDaPaleta = escuro ? PaletasBase.NeutraEscura : PaletasBase.NeutraClara;
         return Novo(id, nome, par, escuro, Derivar(baseDaPaleta, escuro, Rgb(matiz), Rgb(destaque), Rgb(hover), Rgb(azul)), emblema);
     }
 

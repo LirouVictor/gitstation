@@ -29,6 +29,8 @@ public class ContrasteDosTemasTests
             (PapelDeCor.Texto, PapelDeCor.Fundo), (PapelDeCor.Texto, PapelDeCor.Painel), (PapelDeCor.TextoForte, PapelDeCor.Painel),
             (PapelDeCor.TextoFraco, PapelDeCor.Painel), (PapelDeCor.Texto, PapelDeCor.Lateral), (PapelDeCor.Texto, PapelDeCor.Cartao2),
             (PapelDeCor.Texto, PapelDeCor.GradeSel), (PapelDeCor.ConsoleTexto, PapelDeCor.Console),
+            (PapelDeCor.TextoLateral, PapelDeCor.FundoLateral), (PapelDeCor.TextoLateral, PapelDeCor.PainelLateral),
+            (PapelDeCor.TextoFracoLateral, PapelDeCor.PainelLateral), (PapelDeCor.TextoLateral, PapelDeCor.SelNaLateral),
         }
         select new object[] { id, par.Item1, par.Item2 };
 
@@ -47,5 +49,18 @@ public class ContrasteDosTemasTests
         var tema = _catalogo.Buscar(id)!;
         foreach (var papel in new[] { PapelDeCor.Destaque, PapelDeCor.Verde, PapelDeCor.Amarelo, PapelDeCor.Laranja, PapelDeCor.Vermelho, PapelDeCor.Azul })
             Contraste.Razao(tema[papel], tema[PapelDeCor.Painel]).Should().BeGreaterThanOrEqualTo(Contraste.TextoGrandeOuControle, $"{id}: {papel} sobre o painel");
+    }
+
+    [Theory]
+    [MemberData(nameof(Ids))]
+    public void Azul_e_roxo_do_logo_se_veem_no_centro_e_na_lateral(string id)
+    {
+        var tema = _catalogo.Buscar(id)!;
+        foreach (var (cor, fundo) in new[]
+                 {
+                     (PapelDeCor.MarcaAzul, PapelDeCor.Fundo), (PapelDeCor.MarcaRoxo, PapelDeCor.Fundo),
+                     (PapelDeCor.MarcaAzulLateral, PapelDeCor.FundoLateral), (PapelDeCor.MarcaRoxoLateral, PapelDeCor.FundoLateral),
+                 })
+            Contraste.Razao(tema[cor], tema[fundo]).Should().BeGreaterThanOrEqualTo(Contraste.TextoGrandeOuControle, $"{id}: {cor} sobre {fundo}");
     }
 }
