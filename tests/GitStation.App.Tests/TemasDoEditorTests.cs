@@ -81,9 +81,37 @@ public sealed partial class TemasDoEditorTests : IDisposable
         {
             var p = TemasDoEditor.Buscar(TemasDoEditor.IdPadrao).Paleta(app);
             var s = p.Sintaxe;
-            foreach (var cor in new[] { s.Comentario, s.PalavraChave, s.Texto, s.Numero, s.Tipo, s.Anotacao, s.Delimitador })
+            string[] cores = [s.Comentario, s.PalavraChave, s.Texto, s.Numero, s.Tipo, s.Anotacao, s.Atributo, s.Delimitador, s.Funcao!, s.Constante!, s.Chave!, .. s.Colchetes!];
+            foreach (var cor in cores)
                 Contraste.Razao(Ler(cor), Ler(p.Fundo)).Should().BeGreaterThanOrEqualTo(Contraste.TextoNormal, $"{app.Id}: {cor} sobre {p.Fundo}");
+            Contraste.Razao(Ler(s.Comentario), Ler(p.Fundo)).Should().BeLessThanOrEqualTo(Contraste.Razao(app[PapelDeCor.TextoFraco], Ler(p.Fundo)),
+                $"{app.Id}: comentário mais apagado que o texto fraco");
         }
+    }
+
+    [Fact]
+    public void GitStation_separa_metodo_constante_chave_e_pinta_os_colchetes_nas_cores_do_logo()
+    {
+        foreach (var app in new[] { CatalogoDeTemas.IdClaro, CatalogoDeTemas.IdEscuro })
+        {
+            var tema = MontadorDoTemaMonaco.Montar(TemasDoEditor.Buscar(TemasDoEditor.IdPadrao).Paleta(_catalogo.Buscar(app)!));
+            string Cor(string token) => tema.Regras.Last(r => r.Token == token).Foreground;
+            new[] { Cor("keyword"), Cor("type.identifier"), Cor("function"), Cor("constant"), Cor("number"), Cor("string"), Cor("annotation") }
+                .Should().OnlyHaveUniqueItems(app);
+            tema.Regras.Single(r => r.Token == "comment").FontStyle.Should().Be("italic");
+            Cor("string.key.json").Should().NotBe(Cor("string.value.json"), "chave e valor do JSON se distinguem");
+            Enumerable.Range(1, 5).Select(i => tema.Cores[$"editorBracketHighlight.foreground{i}"]).Should().OnlyHaveUniqueItems();
+            tema.Cores.Should().ContainKeys("editor.wordHighlightBackground", "editor.selectionHighlightBackground", "diffEditor.border");
+        }
+    }
+
+    [Fact]
+    public void Tema_fixo_sem_cores_novas_herda_as_proximas()
+    {
+        var dracula = MontadorDoTemaMonaco.Montar(TemasDoEditor.Buscar("dracula").Paleta(_catalogo.Buscar(CatalogoDeTemas.IdEscuro)!));
+        dracula.Regras.Last(r => r.Token == "function").Foreground.Should().Be("50FA7B", "método cai na cor da anotação");
+        dracula.Regras.Last(r => r.Token == "constant").Foreground.Should().Be("BD93F9", "constante cai na cor do número");
+        dracula.Cores.Keys.Should().NotContain(k => k.StartsWith("editorBracketHighlight", StringComparison.Ordinal), "vale o padrão do Monaco");
     }
 
     [Fact]

@@ -24,6 +24,8 @@ public partial class PainelMonaco
     /// <summary>Abre o WebView (uma vez). Falso quando não há runtime ou arquivos: a janela usa o diff clássico.</summary>
     internal Task<bool> IniciarAsync() => Ponte.IniciarAsync();
 
+    internal Task<string> AvaliarAsync(string script) => Ponte.AvaliarAsync(script);
+
     void Fechar() => _ponte?.Fechar();
 
     void Enviar(string tipo, object? dados = null) => Ponte.Enviar(tipo, dados);

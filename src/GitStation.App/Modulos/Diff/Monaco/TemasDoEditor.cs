@@ -1,3 +1,4 @@
+using System.Windows.Media;
 using GitStation.App.Tema;
 using static GitStation.App.Modulos.Diff.Monaco.MontadorDoTemaMonaco;
 using static GitStation.App.Tema.PapelDeCor;
@@ -52,13 +53,38 @@ public static class TemasDoEditor
     /// <summary>
     /// Fundo e painel do tema do app; inserções no verde-água do logo, remoções no vermelho do tema, modificações no azul;
     /// sintaxe nas cores do logo (laranja, azul, roxo, amarelo e ciano), escurecidas no claro para ler sobre o painel.
+    /// Palavra-chave e tag em laranja, tipo e chave de JSON/YAML em azul, texto em ciano, número em amarelo, anotação e atributo
+    /// de XML em roxo; método em azul-céu e constante em rosa (fora do logo, para não repetir), comentário em itálico e mais
+    /// apagado que o texto fraco; colchetes por nível nas cinco cores do logo.
     /// </summary>
-    static PaletaDoEditor GitStation(DefinicaoDeTema t) => new(
-        !t.Escuro, Hex(t[Painel]), Hex(t[PapelDeCor.Texto]), Hex(t[GradeHover]), Hex(t[GradeSel]), Hex(t[TextoFraco]), Hex(t[Borda]),
-        t.Escuro ? "#02B7B3" : "#02A39F", Hex(t[Vermelho]), Hex(t[MarcaAzul]), Hex(t[Amarelo]),
-        t.Escuro
-            ? new(Hex(t[TextoFraco]), "#FF7A45", "#2CC9B4", "#FDBC02", "#6FA3FF", "#B794F6", "#FF7A45", "#6FA3FF", Hex(t[PapelDeCor.Texto]))
-            : new(Hex(t[TextoFraco]), "#C43C00", "#00706C", "#8A6400", "#0046AF", "#733BB5", "#C43C00", "#0046AF", Hex(t[PapelDeCor.Texto])));
+    static PaletaDoEditor GitStation(DefinicaoDeTema t)
+    {
+        var comentario = Apagado(t[TextoFraco], t[Painel]);
+        var texto = Hex(t[PapelDeCor.Texto]);
+        var sintaxe = t.Escuro
+            ? new SintaxeDoEditor(comentario, "#FF7A45", "#2CC9B4", "#FDBC02", "#6FA3FF", "#B794F6", "#FF7A45", "#B794F6", texto,
+                Funcao: "#7DD3FC", Constante: "#F79BC4", Chave: "#6FA3FF", Colchetes: ["#FDBC02", "#B794F6", "#6FA3FF", "#2CC9B4", "#FF7A45"])
+            : new SintaxeDoEditor(comentario, "#C43C00", "#00706C", "#8A6400", "#0046AF", "#733BB5", "#C43C00", "#733BB5", texto,
+                Funcao: "#005F8F", Constante: "#B0245F", Chave: "#0046AF", Colchetes: ["#8A6400", "#733BB5", "#0046AF", "#00706C", "#C43C00"]);
+        return new(!t.Escuro, Hex(t[Painel]), texto, Hex(t[GradeHover]), Hex(t[GradeSel]), Hex(t[TextoFraco]), Hex(t[Borda]),
+            t.Escuro ? "#02B7B3" : "#02A39F", Hex(t[Vermelho]), Hex(t[MarcaAzul]), Hex(t[Amarelo]), sintaxe);
+    }
+
+    /// <summary>Mistura a cor no fundo enquanto o contraste fica acima de 4,6 (o mínimo de texto é 4,5).</summary>
+    internal static string Apagado(Color cor, Color fundo)
+    {
+        var melhor = cor;
+        for (var fator = 0.05; fator <= 0.6; fator += 0.05)
+        {
+            var tentativa = Misturar(cor, fundo, fator);
+            if (Contraste.Razao(tentativa, fundo) < 4.6) break;
+            melhor = tentativa;
+        }
+        return Hex(melhor);
+    }
+
+    static Color Misturar(Color a, Color b, double fator) => Color.FromRgb(
+        (byte)Math.Round(a.R + ((b.R - a.R) * fator)), (byte)Math.Round(a.G + ((b.G - a.G) * fator)), (byte)Math.Round(a.B + ((b.B - a.B) * fator)));
 
     /// <summary>Cores do Dark+ e do Light+ do VS Code (o padrão do Monaco) sobre o fundo do app.</summary>
     static PaletaDoEditor VsCode(DefinicaoDeTema t) => new(

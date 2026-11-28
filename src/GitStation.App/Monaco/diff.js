@@ -5,6 +5,14 @@ import * as monaco from 'monaco-editor/editor/editor.api.js';
 import './contribuicoes.js';
 import './linguagens.js';
 import { ligarConflito } from './conflito.js';
+import { OverviewRulerFeature } from './node_modules/monaco-editor/esm/vs/editor/browser/widget/diffEditor/features/overviewRulerFeature.js';
+
+// Um só scroll à direita: a régua de alterações do diff (5 px de remoções + 5 px de inserções) também é a barra de rolagem
+// (arrastar, clicar e a roda passam para o editor da direita). Os dois editores escondem a barra vertical própria; a rolagem
+// do lado a lado é sincronizada. O Monaco não tem opção para a largura da régua: ela é este campo estático (padrão 15 + 15),
+// lido ao criar o editor.
+OverviewRulerFeature.ONE_OVERVIEW_WIDTH = 5;
+OverviewRulerFeature.ENTIRE_DIFF_OVERVIEW_WIDTH = 10;
 
 self.MonacoEnvironment = {
     // Só o worker do editor: é ele que calcula o diff. Os serviços de linguagem (TypeScript, JSON, CSS, HTML) ficam de fora.
@@ -15,8 +23,27 @@ const host = window.chrome?.webview;
 const enviar = (mensagem) => host?.postMessage(mensagem);
 const raiz = document.getElementById('diff');
 
-const editor = monaco.editor.createDiffEditor(raiz, {
+// Comum ao diff e ao resultado do conflito: colchetes coloridos (cores do tema), palavras iguais realçadas e barras finas.
+const comuns = {
     automaticLayout: true,
+    scrollBeyondLastLine: false,
+    minimap: { enabled: false },
+    fontFamily: 'Cascadia Mono, Consolas, monospace',
+    fontSize: 13,
+    unicodeHighlight: { ambiguousCharacters: false },
+    bracketPairColorization: { enabled: true, independentColorPoolPerBracketType: false },
+    matchBrackets: 'always',
+    occurrencesHighlight: 'singleFile',
+    selectionHighlight: true,
+    overviewRulerBorder: false,
+    scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, useShadows: false, verticalHasArrows: false },
+};
+
+const editor = monaco.editor.createDiffEditor(raiz, {
+    ...comuns,
+    scrollbar: { ...comuns.scrollbar, vertical: 'hidden', verticalScrollbarSize: 0 },
+    overviewRulerLanes: 0,
+    hideCursorInOverviewRuler: true,
     originalEditable: false,
     readOnly: true,
     renderMarginRevertIcon: false,
@@ -27,22 +54,10 @@ const editor = monaco.editor.createDiffEditor(raiz, {
     experimental: { showMoves: true, showEmptyDecorations: true },
     maxComputationTime: 0,
     maxFileSize: 100,
-    scrollBeyondLastLine: false,
-    minimap: { enabled: false },
-    fontFamily: 'Cascadia Mono, Consolas, monospace',
-    fontSize: 13,
-    unicodeHighlight: { ambiguousCharacters: false },
     accessibilityVerbose: true,
 });
 
-const conflito = ligarConflito(monaco, editor, enviar, {
-    automaticLayout: true,
-    scrollBeyondLastLine: false,
-    minimap: { enabled: false },
-    fontFamily: 'Cascadia Mono, Consolas, monospace',
-    fontSize: 13,
-    unicodeHighlight: { ambiguousCharacters: false },
-});
+const conflito = ligarConflito(monaco, editor, enviar, comuns);
 let modelos;
 let carga = 0;
 let mudancas = [];

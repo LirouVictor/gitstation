@@ -10,3 +10,7 @@ body.conflito #resultado { display: block; position: absolute; left: 0; right: 0
 body.conflito::after { content: 'Resultado   •   o arquivo que será gravado   •   editável'; position: absolute; left: 0; top: 48%; line-height: 26px; font: 600 14px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--aviso, #9d5d00); white-space: pre; }
 .gs-conflito-lado { background: var(--conflito-lado, rgba(232, 164, 0, 0.18)); }
 .gs-conflito-escolhido { background: var(--escolhido, rgba(0, 150, 255, 0.10)); }
+/* Régua do diff = a barra de rolagem: sem fundo próprio (fica no fundo do editor) e com o indicador arredondado, como as barras finas do VS Code. */
+.monaco-diff-editor .diffOverview { background: transparent !important; }
+.monaco-diff-editor .diffOverview .diffViewport { border-radius: 4px; }
+.monaco-scrollable-element > .scrollbar > .slider { border-radius: 4px; }

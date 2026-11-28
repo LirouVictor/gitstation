@@ -71,6 +71,57 @@ public sealed class MonacoNoNavegadorTests
     }
 
     [Fact]
+    public void Diff_tem_um_so_scroll_fino_e_realca_tipos_metodos_constantes_e_chaves_de_json()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelMonaco());
+            var linhas = string.Concat(Enumerable.Range(0, 200).Select(i => $"    int campo{i} = {i};\n"));
+            const string Classe = "class Pedido {\n    static final int LIMITE_DE_ITENS = 50;\n    String nome() { return total(); }\n";
+            // Uma mudança a cada 4 linhas: nada a recolher, e o diff fica mais alto que a janela.
+            var mudadas = string.Concat(Enumerable.Range(0, 200).Select(i => i % 4 == 0 ? $"    long campo{i} = {i};\n" : $"    int campo{i} = {i};\n"));
+            var java = new ConstrutorDiff().Construir(ArquivoTexto.DeTexto(Classe + linhas + "}\n"), ArquivoTexto.DeTexto(Classe + mudadas + "}\n"));
+            painel.Mostrar(new ArquivoAlterado("Pedido.java", TipoAlteracao.Modificado), java);
+            await EsperarAsync(() => painel.TextoFicha.Text.StartsWith("Mudança 1 de", StringComparison.Ordinal));
+            await Task.Delay(300);
+
+            (await Avaliar(painel, "document.querySelector('.diffOverview').offsetWidth")).Should().Be("10", "régua fina de 5 + 5 px");
+            (await Avaliar(painel, "[...document.querySelectorAll('.scrollbar.vertical')].filter(e => e.offsetWidth > 0 && getComputedStyle(e).visibility !== 'hidden').length"))
+                .Should().Be("0", "os editores escondem a barra própria; a régua é a barra de rolagem");
+            var cores = await Avaliar(painel, CoresDe("String", "LIMITE_DE_ITENS", "total", "class", "50"));
+            cores.Split('|').Should().OnlyHaveUniqueItems($"tipo, método, constante, palavra-chave e número com cores próprias: {cores}");
+
+            var topo = await Avaliar(painel, "document.querySelector('.diffViewport').style.top");
+            await Avaliar(painel, "(() => { const r = document.querySelector('.diffOverview').getBoundingClientRect(); " +
+                "document.querySelector('.diffOverview').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, clientX: r.left + 5, clientY: r.bottom - 5, pageX: r.left + 5, pageY: r.bottom - 5 })); return 1; })()");
+            await Task.Delay(300);
+            (await Avaliar(painel, "document.querySelector('.diffViewport').style.top")).Should().NotBe(topo, "clicar na régua rola o diff");
+
+            var json = new ConstrutorDiff().Construir(ArquivoTexto.DeTexto("{\n  \"porta\": 8080,\n  \"nome\": \"loja\"\n}\n"),
+                ArquivoTexto.DeTexto("{\n  \"porta\": 9090,\n  \"nome\": \"loja\"\n}\n"));
+            painel.Mostrar(new ArquivoAlterado("config.json", TipoAlteracao.Modificado), json);
+            await EsperarAsync(() => painel.TextoFicha.Text is "1 mudança" or "Mudança 1 de 1");
+            await Task.Delay(300);
+            var chaveEValor = await Avaliar(painel, CoresDe("\"nome\"", "\"loja\""));
+            chaveEValor.Split('|').Should().OnlyHaveUniqueItems($"JSON com realce: chave e valor em cores diferentes ({chaveEValor})");
+            janela.Close();
+        });
+    }
+
+    /// <summary>Script que devolve a cor de cada palavra no lado direito do diff, separadas por "|".</summary>
+    static string CoresDe(params string[] palavras) =>
+        "(() => { const spans = [...document.querySelectorAll('.modified-in-monaco-diff-editor .view-line span span')]; " +
+        $"return {System.Text.Json.JsonSerializer.Serialize(palavras)}.map(p => {{ const s = spans.find(x => x.textContent.trim() === p); " +
+        "return s ? getComputedStyle(s).color : 'faltou ' + p; }).join('|'); })()";
+
+    static async Task<string> Avaliar(PainelMonaco painel, string script)
+    {
+        var json = await painel.AvaliarAsync(script);
+        return json.StartsWith('"') ? System.Text.Json.JsonSerializer.Deserialize<string>(json)! : json;
+    }
+
+    [Fact]
     public void Diff_de_arquivo_crlf_devolve_o_texto_com_crlf_para_gravar()
     {
         if (SemNavegador()) return;

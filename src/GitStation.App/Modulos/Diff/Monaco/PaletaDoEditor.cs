@@ -3,9 +3,14 @@ using System.Windows.Media;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
-/// <summary>Cores de sintaxe, em <c>#RRGGBB</c>. Os tokens são os do Monarch (o realce embutido do Monaco).</summary>
+/// <summary>
+/// Cores de sintaxe, em <c>#RRGGBB</c>. Os tokens são os do Monarch (o realce embutido do Monaco). As opcionais caem numa
+/// próxima quando o tema não as define: <see cref="Funcao"/> na anotação, <see cref="Constante"/> no número, <see cref="Chave"/>
+/// (JSON) no tipo e <see cref="Colchetes"/> nas cores padrão do Monaco.
+/// </summary>
 public sealed record SintaxeDoEditor(
-    string Comentario, string PalavraChave, string Texto, string Numero, string Tipo, string Anotacao, string Tag, string Atributo, string Delimitador);
+    string Comentario, string PalavraChave, string Texto, string Numero, string Tipo, string Anotacao, string Tag, string Atributo, string Delimitador,
+    string? Funcao = null, string? Constante = null, string? Chave = null, IReadOnlyList<string>? Colchetes = null);
 
 /// <summary>
 /// Paleta de um tema do editor (diff e conflito), em <c>#RRGGBB</c>. <see cref="Linha"/> é a linha do cursor e o fundo das
@@ -68,7 +73,19 @@ public static class MontadorDoTemaMonaco
             ["diffEditor.unchangedRegionForeground"] = p.Numeros,
             ["diffEditor.move.border"] = p.Modificado + "99",
             ["diffEditor.moveActive.border"] = p.Modificado,
+            ["diffEditor.border"] = p.Borda,
+            ["scrollbarSlider.activeBackground"] = p.Numeros + "8C",
+            ["editor.wordHighlightBackground"] = p.Modificado + (p.Claro ? "26" : "33"),
+            ["editor.wordHighlightStrongBackground"] = p.Modificado + (p.Claro ? "33" : "40"),
+            ["editor.selectionHighlightBackground"] = p.Selecao + "80",
+            ["editorBracketMatch.background"] = p.Modificado + "26",
+            ["editorBracketMatch.border"] = p.Modificado + "99",
         };
+        if (p.Sintaxe.Colchetes is { Count: > 0 } colchetes)
+        {
+            for (var i = 0; i < 6; i++) cores[$"editorBracketHighlight.foreground{i + 1}"] = colchetes[i % colchetes.Count];
+            cores["editorBracketHighlight.unexpectedBracket.foreground"] = p.Removido;
+        }
         var css = new Dictionary<string, string>
         {
             ["--aviso"] = p.Aviso,
@@ -83,12 +100,18 @@ public static class MontadorDoTemaMonaco
     static RegraMonaco[] Regras(SintaxeDoEditor s)
     {
         static RegraMonaco R(string token, string cor, string estilo = "") => new(token, cor.TrimStart('#'), estilo);
+        var funcao = s.Funcao ?? s.Anotacao;
+        var constante = s.Constante ?? s.Numero;
         return
         [
-            R("comment", s.Comentario, "italic"), R("keyword", s.PalavraChave), R("string", s.Texto), R("string.escape", s.Numero),
-            R("number", s.Numero), R("constant", s.Numero), R("regexp", s.Numero), R("type", s.Tipo), R("type.identifier", s.Tipo),
+            R("comment", s.Comentario, "italic"), R("comment.doc", s.Comentario, "italic"), R("keyword", s.PalavraChave), R("string", s.Texto), R("string.escape", s.Numero),
+            R("number", s.Numero), R("regexp", s.Numero), R("type", s.Tipo), R("type.identifier", s.Tipo),
             R("annotation", s.Anotacao), R("predefined", s.Anotacao), R("variable", s.Anotacao), R("tag", s.Tag), R("metatag", s.Tag),
             R("attribute.name", s.Atributo), R("attribute.value", s.Texto), R("delimiter", s.Delimitador), R("operator", s.Delimitador),
+            // Depois das gerais: no Monaco a regra mais específica (mais segmentos do token) vence, não a ordem.
+            R("function", funcao), R("constant", constante, "bold"), R("string.key.json", s.Chave ?? s.Tipo), R("string.value.json", s.Texto),
+            R("keyword.json", constante), R("number.json", s.Numero), R("type.yaml", s.Chave ?? s.Tipo), R("predefined.sql", funcao),
+            R("operator.sql", s.PalavraChave), R("metatag.content", s.Atributo), R("delimiter.cdata", s.Comentario),
         ];
     }
 

@@ -95,6 +95,10 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
     /// <summary>Dá o teclado ao editor (depois de um clique na barra WPF, o foco ficava no botão).</summary>
     internal void Focar() => _web?.Focus();
 
+    /// <summary>Roda um script na página e devolve o resultado em JSON (testes que conferem o que o Monaco desenhou).</summary>
+    internal Task<string> AvaliarAsync(string script) =>
+        _web?.CoreWebView2 is { } core ? core.ExecuteScriptAsync(script) : Task.FromResult("null");
+
     internal void Fechar()
     {
         ApplicationThemeManager.Changed -= AoMudarTema;
