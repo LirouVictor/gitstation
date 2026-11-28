@@ -35,8 +35,6 @@ public sealed record ModeloDiff(ArquivoTexto? Esquerda, ArquivoTexto? Direita, I
 
     internal string? ReferenciaLocal { get; init; }
 
-    public CodigoMovido? Movido { get; init; }
-
     public int SoFimDeLinha { get; init; }
 
     public int SoEspaco { get; init; }

@@ -49,14 +49,12 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 
 | Funcionalidade | App | Core |
 |---|---|---|
-| Diff local (todas, staging, área de trabalho), diff de commit e entre commits | `Modulos/Diff/JanelaDiff`, `PainelDiff`, `ListaArquivos` | `Diff/ServicoDiff`, `ConstrutorDiff`, `MontadorVista` |
+| Diff local (todas, staging, área de trabalho), diff de commit e entre commits | `Modulos/Diff/JanelaDiff`, `ListaArquivos`, `Diff/Monaco/PainelMonaco` | `Diff/ServicoDiff`, `ConstrutorDiff`, `Codificacoes` |
+| Editor Monaco (WebView2 compartilhado, ponte C# ↔ JS, textos em português) | `Diff/Monaco/` (`AmbienteMonaco`, `PonteMonaco`), `GitStation.App/Monaco/` (`diff.js`, `conflito.js`, `dist/`) | — |
+| Prévia de imagem e avisos (binário, grande, sem WebView2) | `Diff/PainelPrevia` | `Diff/ServicoDiff` |
 | Descartar alterações e excluir arquivo novo | `Diff/AcoesEmArquivosLocais` | `Diff/ServicoDiff` |
-| Texto, rolagem sincronizada e sintaxe | `Diff/Texto/`, `Diff/Rolagem/`, `Diff/Texto/SintaxeDoDiff` | `Diff/MapaRolagem`, `Codificacoes` |
-| Diff e conflito no Monaco (padrão; o clássico fica para imagem, binário e sem WebView2) | `Diff/JanelaDiff.Monaco`, `Diff/Monaco/` (`PainelMonaco`, `PainelConflitoMonaco`, `PonteMonaco`), `GitStation.App/Monaco/` | `Diff/ServicoDiff`, `Diff/ServicoConflito` |
-| Leitor de mudanças por teclado | `Diff/PainelDiff.Leitor` | `Diff/LeituraDoDiff` |
-| Edição da área de trabalho e aplicação parcial | `Diff/PainelDiff.Edicao`, `Diff/PainelDiff.Trechos` | `Diff/EdicaoDaPasta`, `Diff/ServicoDiff.Trechos` |
-| Comparação em uma coluna, quebra de linha e identificação de código movido | `Diff/PainelDiff.Visualizacao` | `Diff/VistaUnificada`, `Diff/CodigoMovido` |
-| Editor de conflito | `Diff/Conflito/` | `Diff/ServicoConflito`, `AnaliseConflito`, `ConflitoTexto` |
+| Edição da área de trabalho e aplicação parcial (por trecho ou linhas) | `Diff/Monaco/PainelMonaco.Acoes`, `Diff/Monaco/MudancaMonaco` | `Diff/EdicaoDaPasta`, `Diff/ServicoDiff.Trechos` |
+| Editor de conflito (três painéis) | `Diff/Conflito/JanelaConflito`, `Diff/Monaco/PainelConflitoMonaco` | `Diff/ServicoConflito`, `AnaliseConflito`, `ConflitoTexto`, `LadosConflito` |
 | WinMerge e TortoiseGit externos (todas as entradas de diff) | `Diff/JanelaDiff.Abertura`, `JanelaPrincipal/AcoesDoProjeto` | `Diff/RoteadorDeDiff`, `Diff/FerramentasExternasDeDiff` |
 
 ## Configurações, aparência e atualização

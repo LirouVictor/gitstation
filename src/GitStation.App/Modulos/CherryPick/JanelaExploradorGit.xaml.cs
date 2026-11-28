@@ -135,7 +135,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         {
             try
             {
-                Imagem.Source = PainelDiff.DecodificarPrevia(bytes);
+                Imagem.Source = PainelPrevia.DecodificarPrevia(bytes);
                 AreaImagem.Visibility = Visibility.Visible;
                 Conteudo.Visibility = Visibility.Collapsed;
             }

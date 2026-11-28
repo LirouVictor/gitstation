@@ -5,12 +5,11 @@ using GitStation.Core.Diff;
 namespace GitStation.App.Modulos.Diff;
 
 /// <summary>
-/// Texto vai para o Monaco; imagem, binário, conflito e erro ficam no painel clássico. Sem WebView2 Runtime, tudo fica no
-/// clássico. Edição não gravada pergunta antes de trocar de arquivo ou fechar.
+/// Texto vai para o Monaco; imagem, binário e avisos ficam na prévia. Edição não gravada pergunta antes de trocar de arquivo
+/// ou fechar.
 /// </summary>
 public partial class JanelaDiff
 {
-    bool _monacoDisponivel = true;
     bool _fechando;
 
     void LigarMonaco(ServicoDiff servico, string repo, bool permiteEditar)
@@ -25,10 +24,9 @@ public partial class JanelaDiff
     async Task MostrarArquivoAsync(ArquivoAlterado arquivo)
     {
         if (!await ResolverEdicaoAsync()) return;
-        if (arquivo.Tipo == TipoAlteracao.EmConflito || !_monacoDisponivel)
+        if (arquivo.Tipo == TipoAlteracao.EmConflito)
         {
-            UsarClassico();
-            await Painel.MostrarAsync(arquivo);
+            MostrarMensagem("Arquivo em conflito: resolva pelo menu do projeto, em \"Resolver conflitos\".");
             return;
         }
         var carga = ++_cargaDoArquivo;
@@ -41,40 +39,42 @@ public partial class JanelaDiff
             MostrarMensagem($"Não foi possível abrir o diff de {arquivo.Nome}: {resultado.Erro}");
             return;
         }
-        if (resultado.Valor.Motivo == SemTexto.Nao)
+        if (resultado.Valor.Motivo != SemTexto.Nao)
         {
-            // O WebView2 só inicia com o controle na tela.
-            Monaco.Visibility = Visibility.Visible;
-            Painel.Visibility = Visibility.Hidden;
-            _monacoDisponivel = await Monaco.IniciarAsync();
-            if (carga != _cargaDoArquivo) return;
-            if (_monacoDisponivel)
-            {
-                Monaco.Mostrar(arquivo, resultado.Valor);
-                return;
-            }
+            MostrarPrevia();
+            Previa.Mostrar(resultado.Valor, Monaco.RotuloEsquerdo(), Monaco.RotuloDireito());
+            return;
         }
-        UsarClassico();
-        Painel.Mostrar(arquivo, resultado.Valor);
+        // O WebView2 só inicia com o controle na tela.
+        Monaco.Visibility = Visibility.Visible;
+        Previa.Visibility = Visibility.Hidden;
+        if (!await Monaco.IniciarAsync())
+        {
+            MostrarMensagem(SemMonaco);
+            return;
+        }
+        if (carga == _cargaDoArquivo) Monaco.Mostrar(arquivo, resultado.Valor);
     }
+
+    internal const string SemMonaco = "O diff precisa do Microsoft Edge WebView2 Runtime, que não foi encontrado.\n" +
+        "Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou WinMerge em Configurações > Git.";
 
     int _cargaDoArquivo;
 
-    void UsarClassico()
+    void MostrarPrevia()
     {
         _cargaDoArquivo++;
         Monaco.Limpar();
         Monaco.Visibility = Visibility.Collapsed;
-        Painel.Visibility = Visibility.Visible;
+        Previa.Visibility = Visibility.Visible;
     }
 
-    /// <summary>Lista vazia, erro ou carregando: o aviso sai no painel clássico, que tem o texto centralizado.</summary>
+    /// <summary>Lista vazia, erro ou carregando: o aviso sai centralizado, no lugar do diff.</summary>
     void MostrarMensagem(string mensagem)
     {
-        UsarClassico();
-        Painel.SemDiff(mensagem);
+        MostrarPrevia();
+        Previa.MostrarMensagem(mensagem);
     }
-
     /// <summary>Verdadeiro se pode seguir: não havia edição, gravou ou o usuário aceitou descartar.</summary>
     async Task<bool> ResolverEdicaoAsync()
     {

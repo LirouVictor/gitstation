@@ -31,16 +31,12 @@ public partial class JanelaConflito : FluentWindow
         Lista.PediuRecolher += Animador.Alternar;
         Loaded += async (_, _) =>
         {
-            Painel.Rolagem.LigarJanela(this);
             Title = Barra.Title = $"Resolver conflito - {Path.GetFileName(repo.TrimEnd('\\', '/'))}   •   {(await _servico.LerLadosAsync(repo)).Operacao} em andamento";
             await RecarregarAsync();
         };
-        Closed += (_, _) => Painel.Rolagem.Dispose();
     }
 
     public AnimadorLista Animador { get; }
-
-    public PainelConflito PainelDoConflito => Painel;
 
     public ListaArquivos ListaDeArquivos => Lista;
 
@@ -123,27 +119,23 @@ public partial class JanelaConflito : FluentWindow
         var vazio = lista.Valor.Count == 0;
         Vazio.Text = vazio ? "Não há arquivos em conflito neste repositório." : "";
         Vazio.Visibility = vazio ? Visibility.Visible : Visibility.Collapsed;
-        Painel.Visibility = vazio || _usaMonaco ? Visibility.Hidden : Visibility.Visible;
-        Monaco.Visibility = !vazio && _usaMonaco ? Visibility.Visible : Visibility.Collapsed;
-        BotaoSalvar.IsEnabled = !vazio;
+        Monaco.Visibility = vazio ? Visibility.Collapsed : Visibility.Visible;
         Lista.Definir(lista.Valor);
     }
 
     /// <summary>Grava o resultado, marca resolvido e passa para o próximo arquivo.</summary>
     public async Task SalvarAsync()
     {
-        if ((_usaMonaco ? Monaco.Arquivo : Painel.Arquivo) is not { } arquivo) return;
-        var linhas = _usaMonaco ? await Monaco.LinhasDoResultadoAsync() : Painel.LinhasDoResultado();
+        if (Monaco.Arquivo is not { } arquivo) return;
+        var linhas = await Monaco.LinhasDoResultadoAsync();
         var resultado = await _servico.GravarAsync(_repo, arquivo, linhas);
         if (!resultado.EhOk)
         {
             await _dialogos.MostrarErroAsync(resultado.Erro);
-            if (_usaMonaco) Monaco.Ir(1);
-            else Painel.Ir(1);
+            Monaco.Ir(1);
             return;
         }
-        if (_usaMonaco) Monaco.Salvo();
-        else Painel.Resultado.Editor.Document.UndoStack.ClearAll();
+        Monaco.Salvo();
         await RecarregarAsync();
     }
 
@@ -198,29 +190,22 @@ public partial class JanelaConflito : FluentWindow
         await RecarregarAsync();
     }
 
-    bool _usaMonaco;
-    bool _monacoIndisponivel;
+    bool TemAlteracao => Monaco.TemAlteracao;
 
-    bool TemAlteracao => _usaMonaco ? Monaco.TemAlteracao : Painel.TemAlteracao;
-
-    /// <summary>Monaco em dois painéis quando o WebView2 está disponível; senão, o editor clássico de três painéis.</summary>
+    /// <summary>Resolve no Monaco (três painéis). Sem WebView2 Runtime, explica como seguir com uma ferramenta externa.</summary>
     async Task MostrarTextoAsync(ArquivoEmConflito arquivo)
     {
-        if (!_monacoIndisponivel)
+        Monaco.Visibility = Visibility.Visible;
+        if (await Monaco.IniciarAsync())
         {
-            Monaco.Visibility = Visibility.Visible;
-            Painel.Visibility = Visibility.Hidden;
-            _monacoIndisponivel = !await Monaco.IniciarAsync();
+            Monaco.Mostrar(arquivo);
+            return;
         }
-        _usaMonaco = !_monacoIndisponivel;
-        Monaco.Visibility = _usaMonaco ? Visibility.Visible : Visibility.Collapsed;
-        Painel.Visibility = _usaMonaco ? Visibility.Hidden : Visibility.Visible;
-        // No Monaco o "Salvar e marcar resolvido" fica na barra, como o "Salvar" do diff.
-        BotoesDoClassico.Visibility = _usaMonaco ? Visibility.Collapsed : Visibility.Visible;
-        if (_usaMonaco) Monaco.Mostrar(arquivo);
-        else await Painel.MostrarAsync(arquivo);
+        Monaco.Visibility = Visibility.Collapsed;
+        Vazio.Text = "O editor de conflitos precisa do Microsoft Edge WebView2 Runtime, que não foi encontrado.\n" +
+            "Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou WinMerge em Configurações > Git.";
+        Vazio.Visibility = Visibility.Visible;
     }
-
     Task<bool> ConfirmarDescarteAsync() =>
         _dialogos.ConfirmarAsync(new Previa("Resolver conflito", "Descartar as escolhas feitas neste arquivo?\n\nO arquivo continua em conflito, como estava.", []));
 
@@ -239,17 +224,13 @@ public partial class JanelaConflito : FluentWindow
             Animador.Alternar();
             e.Handled = true;
         }
-        else if (_usaMonaco && Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Z or Key.Y)
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Z or Key.Y)
         {
             // Com o foco na barra (WPF), Ctrl+Z/Ctrl+Y vão para o resultado, como se o editor estivesse com o teclado.
             if (e.Key == Key.Z) Monaco.Desfazer();
             else Monaco.Refazer();
             e.Handled = true;
         }
-        else if (!_usaMonaco && Painel.Tecla(e)) e.Handled = true;
     }
 
-    void AoSalvar(object sender, RoutedEventArgs e) => _ = SalvarAsync();
-
-    void AoFechar(object sender, RoutedEventArgs e) => Close();
 }

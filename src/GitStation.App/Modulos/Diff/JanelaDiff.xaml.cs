@@ -42,9 +42,6 @@ public partial class JanelaDiff : FluentWindow
         Title = Barra.Title = $"Alterações locais - {Path.GetFileName(repo.TrimEnd('\\', '/'))}";
         Animador = new AnimadorLista(ColunaLista, LarguraRecolhida, LarguraAberta);
         Animador.Terminou += Lista.AoMudarEstado;
-        Painel.Configurar(servico, repo);
-        Painel.PermiteEditar = !somenteLeitura && revisoes is null;
-        Painel.AlterouArquivo += () => _ = RecarregarAsync();
         LigarMonaco(servico, repo, !somenteLeitura && revisoes is null);
         EscolhaDeEscopo.SelectedIndex = 0;
         Lista.PermiteDescartar = !somenteLeitura && revisoes is null;
@@ -53,7 +50,6 @@ public partial class JanelaDiff : FluentWindow
             EscopoLocal.Visibility = Visibility.Collapsed;
             Title = Barra.Title = $"Diff de revisões - {Path.GetFileName(repo)}";
             Lista.PermiteDescartar = false;
-            Painel.ConfigurarRevisoes(revisoes);
             Monaco.ConfigurarRevisoes(revisoes);
         }
         Lista.Escolheu += a => _ = MostrarArquivoAsync(a);
@@ -64,10 +60,8 @@ public partial class JanelaDiff : FluentWindow
         Lista.PediuRecolher += Animador.Alternar;
         Loaded += async (_, _) =>
         {
-            Painel.Rolagem.LigarJanela(this);
             await RecarregarAsync(_arquivoInicial);
         };
-        Closed += (_, _) => Painel.Rolagem.Dispose();
     }
 
     public AnimadorLista Animador { get; }
@@ -83,13 +77,10 @@ public partial class JanelaDiff : FluentWindow
 
         JanelaDiff Ligar(JanelaDiff janela)
         {
-            janela.PainelDoDiff.LigarPreferencias(preferencias);
             janela.Monaco.LigarPreferencias(preferencias);
             return janela;
         }
     }
-
-    public PainelDiff PainelDoDiff => Painel;
 
     public ListaArquivos ListaDeArquivos => Lista;
 
@@ -120,7 +111,6 @@ public partial class JanelaDiff : FluentWindow
         AjudaDoEscopo.Visibility = !_somenteLeitura && !Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         if (!await ResolverEdicaoAsync()) return;
-        Painel.ConfigurarEscopoLocal(_escopo);
         Monaco.ConfigurarEscopoLocal(_escopo);
         MostrarMensagem("Carregando alterações…");
         await RecarregarAsync();
@@ -184,6 +174,5 @@ public partial class JanelaDiff : FluentWindow
             Monaco.Navegar(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1);
             e.Handled = true;
         }
-        else if (Painel.IsVisible && Painel.Tecla(e)) e.Handled = true;
     }
 }

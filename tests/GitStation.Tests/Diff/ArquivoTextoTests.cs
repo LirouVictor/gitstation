@@ -75,18 +75,4 @@ public class ArquivoTextoTests
         lidos[3].CodigoStatus.Should().Be("UU");
         lidos[6].Caminho.Should().Be("ação.txt");
     }
-
-    [Fact]
-    public void Proxima_mudanca_anda_a_partir_do_item_na_tela_e_da_a_volta()
-    {
-        int[] linhas = [10, 50, 90];
-
-        Navegacao.Proxima(linhas, -1, 0, 30, 1).Should().Be(0);
-        Navegacao.Proxima(linhas, 0, 0, 30, 1).Should().Be(1);
-        Navegacao.Proxima(linhas, 0, 60, 30, 1).Should().Be(2);
-        Navegacao.Proxima(linhas, 2, 80, 30, 1).Should().Be(0);
-        Navegacao.Proxima(linhas, 0, 0, 30, -1).Should().Be(2);
-        Navegacao.Proxima(linhas, -1, 60, 30, -1).Should().Be(1);
-        Navegacao.Proxima([], -1, 0, 30, 1).Should().Be(-1);
-    }
 }

@@ -31,35 +31,17 @@ Quando um merge, rebase, cherry-pick ou revert fica pela metade (normalmente por
 
 **Branches locais…**, no menu do projeto ou no menu **Branch**, lista todas as branches locais com upstream, situação (à frente/atrás) e último commit. Clique com o botão direito numa branch para fazer checkout, mesclar na atual, renomear, excluir, ver o histórico ou copiar o nome; duplo clique faz checkout. **Excluir branches ou tags** tem um campo em que as sugestões de branch, `origin/branch` e tag aparecem enquanto você digita; Enter ou clique adiciona o nome como um chip, e dá para juntar vários.
 
-Em uma dobra, **Shift+clique** mostra as primeiras 20 linhas ocultas e **Ctrl+clique** mostra as últimas 20. **Contexto** ajusta a quantidade de linhas visíveis ao redor das mudanças.
+O diff de texto usa o editor do VS Code (Monaco) e precisa do Microsoft Edge WebView2 Runtime, que já vem no Windows 10 e 11. Arquivos de imagem (PNG, JPEG, BMP) aparecem lado a lado; binários e arquivos acima de 32 MB mostram o motivo. Em **Configurações → Git**, escolha **TortoiseGit** ou **WinMerge** para que todos os diffs e a resolução de conflitos abram nessa ferramenta.
 
-O **Leitor de mudanças** apresenta um trecho por vez como texto navegável, com o número original e a indicação de linha removida ou adicionada. Use **F7**, **Shift+F7** e **Escape** para navegar e fechar.
+Na barra do diff, **F7** e **Shift+F7** (ou as setas) passam entre as mudanças, e **Ctrl+Page Down**/**Ctrl+Page Up** entre os arquivos. Em **Exibir**, ligue **Recolher trechos iguais**, **Ignorar espaços**, **Uma coluna** e **Quebrar linhas**; as escolhas ficam salvas. **Ctrl+F** busca no lado em foco. O diff marca blocos de código movidos. Mudanças só de fim de linha não aparecem no texto, mas são avisadas acima dele.
 
-O diff identifica pares consecutivos de linhas removidas e adicionadas com o mesmo texto e ocorrência única entre as mudanças. As etiquetas indicam a linha de origem ou destino.
+Em **Mais**, **Copiar patch** copia a comparação completa e **Abrir na linha…** abre a linha atual da área de trabalho no VS Code ou Notepad++ (o editor escolhido fica salvo).
 
-**Quebrar linhas** ajusta o texto à largura disponível. Lado a lado, as duas versões compartilham a altura de cada linha e a rolagem vertical.
+Na área de trabalho, o lado direito é editável: **Ctrl+S** ou **Salvar** grava o arquivo mantendo a codificação e o BOM. Arquivo com fins de linha misturados abre só leitura. Em **Somente staging** ou **Somente área de trabalho**, **Adicionar à staging**, **Retirar da staging** e **Descartar trecho** agem nas linhas selecionadas ou na mudança atual.
 
-Selecione **Uma coluna** para ver cada remoção seguida das adições correspondentes. Um duplo clique abre uma dobra nessa visão.
+O diff local permite alternar entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. Clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
 
-Use **Ctrl+Page Down** e **Ctrl+Page Up** para passar ao próximo arquivo ou voltar ao anterior.
-
-No diff, **Ctrl+F** busca no lado em foco, inclusive em trechos recolhidos. **Enter** busca a próxima ocorrência e **Ctrl+G** vai à linha original.
-
-O diff lembra as escolhas de recolhimento e dos filtros independentes de espaços e fim de linha entre aberturas.
-
-No menu de contexto de uma linha do diff lado a lado, **Autoria da linha** identifica o commit e **Histórico da linha** lista as revisões que a alteraram.
-
-Marque **Monaco (somente leitura)** na janela de diff para comparar o mesmo arquivo e escopo com o editor alternativo. O Monaco oferece busca com **Ctrl+F**, sintaxe, temas e visão lado a lado ou em uma coluna. Desmarque para voltar ao diff padrão e usar as ações Git por trecho. O Monaco funciona offline com o Microsoft Edge WebView2 Runtime instalado.
-
-**Copiar patch** copia a comparação completa. **Abrir na linha…** abre a linha selecionada da área de trabalho no VS Code ou Notepad++.
-
-No cabeçalho da área de trabalho, **Editar…** abre o texto completo. Ao salvar, o diff confere o conteúdo em disco e mantém a codificação original.
-
-Em **Somente staging** ou **Somente área de trabalho**, use os botões entre os painéis para aplicar o trecho atual ou as linhas selecionadas de um arquivo modificado.
-
-O diff local permite alternar entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O diff integrado mostra prévias PNG, JPEG e BMP lado a lado. No diff integrado, clique com o botão direito em um arquivo rastreado e use **Descartar alterações deste arquivo** para voltar à versão do último commit. A confirmação avisa o que será perdido. Para um arquivo novo não rastreado, use **Excluir arquivo novo** para enviá-lo à Lixeira do Windows.
-
-Em **Sintaxe**, use a detecção pela extensão, selecione outra linguagem ou escolha **Texto simples**. As paletas **Darcula** e **Catppuccin** mudam as cores da sintaxe e preservam os fundos que identificam adições e remoções. A seleção de paleta é salva para os próximos diffs.
+Em **Resolver conflitos**, o código atual fica em cima à esquerda, o que vem (branch mesclada, commit do cherry-pick ou stash) à direita, e o resultado editável embaixo. Os botões acima de cada conflito e na barra (**Alt+1**, **Alt+2**, **Os dois**) escolhem o lado, e a escolha pode ser trocada. **Ctrl+Z** desfaz. **Salvar e marcar resolvido** (**Ctrl+S**) grava o arquivo e faz o `git add`.
 
 Em **Commit**, confira os arquivos alterados e abra o diff de qualquer item antes de confirmar. Se um projeto estiver sem branch atual, informe uma nova branch para criar antes do commit. Arquivos novos entram no commit quando **Incluir arquivos novos** está marcado.
 

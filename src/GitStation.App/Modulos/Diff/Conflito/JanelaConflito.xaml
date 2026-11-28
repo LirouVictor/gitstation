@@ -14,7 +14,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <ui:TitleBar x:Name="Barra"/>
-        <Grid Grid.Row="1" Margin="10,0">
+        <Grid Grid.Row="1" Margin="10,0,10,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColunaLista" Width="280"/>
                 <ColumnDefinition Width="*"/>
@@ -22,16 +22,11 @@
             <d:ListaArquivos x:Name="Lista"/>
             <Border x:Name="Conteudo" Grid.Column="1" Padding="10,0,0,0" Background="{DynamicResource ApplicationBackgroundBrush}">
                 <Grid>
-                    <c:PainelConflito x:Name="Painel"/>
                     <m:PainelConflitoMonaco x:Name="Monaco" Visibility="Collapsed"/>
-                    <TextBlock x:Name="Vazio" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    <TextBlock x:Name="Vazio" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="24"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                 </Grid>
             </Border>
         </Grid>
-        <StackPanel x:Name="BotoesDoClassico" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
-            <ui:Button Content="Fechar" Margin="0,0,8,0" Click="AoFechar"/>
-            <ui:Button x:Name="BotaoSalvar" Appearance="Primary" Content="Salvar e marcar resolvido" Click="AoSalvar"/>
-        </StackPanel>
     </Grid>
 </ui:FluentWindow>

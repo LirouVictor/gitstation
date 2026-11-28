@@ -37,12 +37,11 @@ public sealed class ConstrutorDiff
         Iguais(esq, dir, i, j, esq.Linhas.Count - i, segmentos);
         if (segmentos.Count == 0) segmentos.Add(new(true, 0, 0, 0, 0, []));
         var pares = segmentos.SelectMany(s => s.Pares).ToList();
-        var modelo = new ModeloDiff(esq, dir, segmentos)
+        return new ModeloDiff(esq, dir, segmentos)
         {
             SoFimDeLinha = pares.Count(p => p.Tipo == Trivial.FimDeLinha),
             SoEspaco = pares.Count(p => p.Tipo == Trivial.Espaco),
         };
-        return modelo with { Movido = CodigoMovido.Detectar(modelo) };
     }
 
     /// <summary>Dentro de um bloco alterado, separa o que só mudou espaços do que mudou de verdade.</summary>

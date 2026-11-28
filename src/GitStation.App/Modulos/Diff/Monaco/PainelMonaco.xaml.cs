@@ -108,11 +108,11 @@ public partial class PainelMonaco : UserControl
     static string Detalhe(ArquivoTexto? arquivo, string? estado) =>
         estado ?? (arquivo is null ? "" : $"{arquivo.NomeCodificacao} {arquivo.FimDominante}");
 
-    string RotuloEsquerdo() => _revisoes is { } r
+    internal string RotuloEsquerdo() => _revisoes is { } r
         ? r.Stash ? "Base do stash" : r.Antes is null ? "Primeiro pai" : Encurtar(r.Antes)
         : _escopo == EscopoDoDiff.AreaDeTrabalho ? "Staging" : "Último commit";
 
-    string RotuloDireito() => _revisoes is { } r
+    internal string RotuloDireito() => _revisoes is { } r
         ? r.Stash ? $"Stash {Encurtar(r.Depois)}" : Encurtar(r.Depois)
         : _escopo == EscopoDoDiff.Staging ? "Staging" : "Área de trabalho";
 
