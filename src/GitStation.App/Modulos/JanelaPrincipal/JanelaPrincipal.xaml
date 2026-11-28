@@ -444,14 +444,16 @@
       <!-- Barra de status -->
       <Grid Grid.Row="5" Margin="16,6,16,8">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <StackPanel Orientation="Horizontal">
-          <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="560"/>
-          <StackPanel Orientation="Horizontal" Visibility="{Binding EmOperacao, Converter={x:Static c:Conversores.VisivelSe}}" Margin="12,0,0,0">
+        <!-- DockPanel, não StackPanel: a mensagem precisa de largura limitada para cortar com reticências em vez de passar por
+             cima da versão do git numa janela estreita. -->
+        <DockPanel Margin="0,0,14,0">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding EmOperacao, Converter={x:Static c:Conversores.VisivelSe}}" Margin="12,0,0,0">
             <ProgressBar Width="140" Height="4" Minimum="0" Maximum="1" Value="{Binding FracaoDoProgresso}" VerticalAlignment="Center"/>
             <Button Content="Parar após o projeto atual" Command="{Binding PararAposOAtualCommand}" Margin="10,0,0,0" Padding="8,1" FontSize="12"
                     IsEnabled="{Binding PararSolicitado, Converter={x:Static c:Conversores.Inverter}}"/>
           </StackPanel>
-        </StackPanel>
+          <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="560" HorizontalAlignment="Left"/>
+        </DockPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal">
           <TextBlock Text="{Binding VersaoDoGit}" Style="{StaticResource Texto.Legenda}"/>
           <TextBlock Text="{Binding ModoSsh}" Style="{StaticResource Texto.Legenda}" Margin="14,0,0,0"/>
