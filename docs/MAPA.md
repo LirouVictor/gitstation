@@ -42,7 +42,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Histórico de commits (consulta) e janela de cherry-pick: a mesma tela em dois modos | `Modulos/CherryPick/JanelaCherryPick*`, `PainelDeHistorico` | `Historico/LeitorDeHistorico`, `IndiceCommits`, `MapaBranches` |
 | Coluna Grafo (faixas nas cinco cores do logo) | `CherryPick/DesenhoDoGrafo` | `Historico/GrafoDeCommits` |
 | Detalhes e arquivos do commit | `PainelDeHistorico` | `CherryPick/DetalhesDoCommit` |
-| Explorar revisão, histórico do arquivo, blame, reflog | `CherryPick/JanelaExploradorGit` | `Historico/ExploradorGit` |
+| Explorar revisão (busca de arquivo por nome e caminho, Ctrl+P/Ctrl+F; prévia no tema e na fonte do editor), histórico do arquivo, blame, reflog | `CherryPick/JanelaExploradorGit` (`.Busca`), `CherryPick/PreviaNoTemaDoEditor`, `Diff/Texto/` (realce da prévia) | `Historico/ExploradorGit` (`ListarArquivosAsync`), `Busca/IndiceDeSugestoes` (modo caminho) |
 | Cherry-pick imediato, stash de commits e fila persistente | `CherryPick/JanelaFila`, `FilaViewModel` | `Operacoes/CherryPick`, `CherryPick/` (`ServicoDaFila`, `ControleDaFila`, `AplicadorDaFila`) |
 
 ## Diff e conflitos
@@ -61,12 +61,12 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 
 | Funcionalidade | App | Core |
 |---|---|---|
-| Janela de configurações (Git, caminhos, proteção, SSH, regras de checkout) | `Modulos/Configuracoes/JanelaDeConfiguracoes`, `ConfiguracoesViewModel` | `Configuracoes/ConfiguracoesGerais`, `Repos/AmbienteSshConfigurado` |
+| Janela de configurações (Git, caminhos, proteção, aparência, atalhos, ícones, SSH, regras de checkout) | `Modulos/Configuracoes/JanelaDeConfiguracoes`, `ConfiguracoesViewModel` | `Configuracoes/ConfiguracoesGerais`, `Repos/AmbienteSshConfigurado` |
 | Importar e exportar configurações | `Configuracoes/PainelTransferencia`, `TransferenciaDeConfiguracoes` | `Armazenamento/` |
-| Temas, ícones, atalhos e aparência | `Tema/`, `Icones/`, `Modulos/Personalizacao/` | `Personalizacao/` |
+| Personalização (tema, cores, fontes, atalhos e ícones): seções Aparência e interface, Atalhos e Ícones das Configurações; o comando `personalizacao.abrir` (Ctrl+,) abre a seção Aparência | `Tema/`, `Icones/`, `Modulos/Personalizacao/` (`PainelDeAparencia`, `PainelDeAtalhos`, `AbaIcones`, `PersonalizacaoViewModel`) | `Personalizacao/` |
 | Identidade visual: logo e nome (`LogoGitStation`, `NomeGitStation`; arquivos em `docs/logo/`), cores da lateral azul-marinho (`Tema/CoresDaLateral.xaml`) e opção Lateral clara da Personalização, faixa do logo no topo das janelas, barra de título integrada | `Controles/LogoGitStation`, `Controles/FaixaDoLogo`, `Tema/CoresDaLateral.xaml`, `Personalizacao/AjusteDeDestaque`, `Controles/JanelaBase` + `ArrasteDoTitulo` | `Personalizacao/PreferenciasDeAparencia` (`LateralClara`) |
 | Famílias de cor (uma por cor do logo; id `grafite` = família Laranja; ids do Nacional removido abrem o Amarelo) e lateral escura no claro | `Tema/CatalogoDeTemas`, `Tema/DerivacaoDePaleta` (`LateralEscura`) | — |
-| Tema do editor no Diff e no Conflito (GitStation, Acompanhar o app, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai), com prévia na Personalização | `Diff/Monaco/` (`TemasDoEditor`, `PaletaDoEditor`, `ServicoDoTemaDoEditor`), `Personalizacao/PreviaDoEditor` | `Personalizacao/PreferenciasDeAparencia` (`TemaDoEditor`) |
+| Tema e fonte do editor no Diff, no Conflito e na prévia do Explorador (temas GitStation, Acompanhar o app, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai; fonte monoespaçada instalada, tamanho e ligaduras), com prévia na Personalização | `Diff/Monaco/` (`TemasDoEditor`, `PaletaDoEditor`, `ServicoDoTemaDoEditor`), `Personalizacao/PreviaDoEditor`, `Personalizacao/FontesMonoespacadas` | `Personalizacao/PreferenciasDeAparencia` (`TemaDoEditor`, `FamiliaDoEditor`, `TamanhoDoEditor`, `LigadurasNoEditor`), `Personalizacao/FonteDoEditor` |
 | Sobre e atualizações (Velopack, feed no GitHub) | `Modulos/Instalacoes/` (`SobreViewModel`, `PainelDeAtualizacoes`), aviso na janela principal | `Atualizacao/` (`ServicoDeInstalacoes`, `GerenteVelopack`, `OpcoesDeAtualizacao`) |
 | Inicialização, instância única, log em arquivo | `App.xaml.cs`, `ComposicaoDoApp`, `Inicializacao/` | `Inicializacao/` (`ArgumentosDoApp`, `IdentidadeDaInstancia`) |
 | Catálogo de componentes e roteiros visuais (`--galeria`) | `Galeria/` | — |

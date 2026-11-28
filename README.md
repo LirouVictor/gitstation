@@ -35,7 +35,9 @@ O diff de texto usa o editor do VS Code (Monaco) e precisa do Microsoft Edge Web
 
 Na barra do diff, **F7** e **Shift+F7** (ou as setas) passam entre as mudanças, e **Ctrl+Page Down**/**Ctrl+Page Up** entre os arquivos. Em **Exibir**, ligue **Recolher trechos iguais**, **Ignorar espaços**, **Uma coluna** e **Quebrar linhas**; as escolhas ficam salvas. **Ctrl+F** busca no lado em foco. O diff marca blocos de código movidos. Mudanças só de fim de linha não aparecem no texto, mas são avisadas acima dele.
 
-Em **Personalização → Aparência → Tema do editor**, escolha as cores do código no diff e no conflito. **GitStation** (padrão) e **Acompanhar o app** mudam junto com o tema claro ou escuro; **Dracula**, **Catppuccin** (Latte, Frappé, Macchiato e Mocha), **One Dark**, **GitHub**, **Solarized** e **Monokai** ficam fixos. A prévia ao lado mostra o resultado, e as janelas de diff abertas trocam na hora.
+Em **Configurações → Aparência e interface → Editor de código** (Ctrl+,), escolha as cores e a fonte do código no diff, no conflito e na prévia de arquivos do Explorador do repositório. **GitStation** (padrão) e **Acompanhar o app** mudam junto com o tema claro ou escuro; **Dracula**, **Catppuccin** (Latte, Frappé, Macchiato e Mocha), **One Dark**, **GitHub**, **Solarized** e **Monokai** ficam fixos. A fonte é uma das monoespaçadas instaladas no Windows (Cascadia Mono por padrão; JetBrains Mono, Fira Code, Consolas e outras aparecem quando instaladas), com tamanho e ligaduras. A prévia ao lado mostra o resultado, e as janelas abertas trocam na hora. Tema, cores e atalhos valem assim que escolhidos; **Salvar** confirma e **Descartar alterações** volta ao que estava.
+
+No **Explorador do repositório**, o campo **Buscar arquivo** (Ctrl+P ou Ctrl+F) sugere os arquivos da revisão aberta pelo nome ou por partes do caminho (ex.: `cherry/janela`); Enter abre a pasta do arquivo e mostra a prévia.
 
 Em **Mais**, **Copiar patch** copia a comparação completa e **Abrir na linha…** abre a linha atual da área de trabalho no VS Code ou Notepad++ (o editor escolhido fica salvo).
 
