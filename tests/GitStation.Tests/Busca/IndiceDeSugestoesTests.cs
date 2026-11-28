@@ -21,6 +21,23 @@ public sealed class IndiceDeSugestoesTests
         r[1].Destaques.Should().Equal(new TrechoDestacado(7, 15));
     }
 
+    static readonly string[] Arquivos =
+    [
+        "pedido/README.md", "src/GitStation.App/Modulos/CherryPick/JanelaCherryPick.xaml", "src/GitStation.App/Modulos/CherryPick/JanelaExploradorGit.xaml",
+        "src/app/Pedido.java", "docs/MAPA.md",
+    ];
+
+    [Fact]
+    public void Caminhos_aceitam_partes_separadas_por_barra_e_o_nome_do_arquivo_vem_antes_das_pastas()
+    {
+        var indice = new IndiceDeSugestoes(Arquivos, caminhos: true);
+
+        indice.Buscar("cherry/explorador").Select(s => s.Texto).Should().Equal(Arquivos[2]);
+        indice.Buscar(@"modulos\janela").Select(s => s.Texto).Should().Equal(Arquivos[1], Arquivos[2]);
+        indice.Buscar("pedido").Select(s => s.Texto).Should().Equal("src/app/Pedido.java", "pedido/README.md");
+        new IndiceDeSugestoes(Arquivos).Buscar("cherry/explorador").Should().BeEmpty("fora do modo caminho a barra é texto comum");
+    }
+
     [Fact]
     public void Ignora_acento_e_caixa_e_mantem_o_tamanho_do_texto()
     {

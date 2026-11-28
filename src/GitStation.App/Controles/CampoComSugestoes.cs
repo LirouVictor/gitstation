@@ -69,6 +69,9 @@ public sealed class CampoComSugestoes : Grid
 
     public bool SugerirAoFocar { get; set; } = true;
 
+    /// <summary>Itens são caminhos de arquivo: a barra separa palavras e o nome do arquivo pesa mais (ver <see cref="IndiceDeSugestoes"/>).</summary>
+    public bool BuscaPorCaminho { get; set; }
+
     /// <summary>
     /// Escolheu uma sugestão (clique, Enter ou Tab) ou deu Enter com o texto digitado. Com alguém ouvindo, o Enter fica no
     /// campo (para listas de vários valores); sem ninguém, segue para o botão padrão do diálogo, como antes.
@@ -104,7 +107,7 @@ public sealed class CampoComSugestoes : Grid
 
     void AoMudarColecao(object? s, NotifyCollectionChangedEventArgs e) => _indice = null;
 
-    IndiceDeSugestoes Indice => _indice ??= new IndiceDeSugestoes(ItemsSource?.Cast<object>().Select(o => o?.ToString() ?? "") ?? []);
+    IndiceDeSugestoes Indice => _indice ??= new IndiceDeSugestoes(ItemsSource?.Cast<object>().Select(o => o?.ToString() ?? "") ?? [], BuscaPorCaminho);
 
     void AoDigitar()
     {

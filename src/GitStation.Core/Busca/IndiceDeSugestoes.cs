@@ -14,14 +14,21 @@ public sealed record Sugestao(string Texto, IReadOnlyList<TrechoDestacado> Desta
 /// do original) uma única vez; cada letra digitada só faz <c>IndexOf</c> ordinal (vetorizado) sobre o índice.
 /// Todas as palavras digitadas precisam casar. Ordem: começa com o texto, começa uma palavra (depois de / - _ . espaço),
 /// aparece no meio; empate: mais curto primeiro e, depois, a ordem original.
+/// <para>Com <c>caminhos</c> (busca de arquivo), a barra também separa palavras ("cherry/janela" casa com
+/// "Modulos/CherryPick/JanelaCherryPick.xaml") e quem casa no nome do arquivo vem antes de quem casa só nas pastas.</para>
 /// </summary>
 public sealed class IndiceDeSugestoes
 {
+    static readonly char[] _espaco = [' '];
+    static readonly char[] _espacoEBarras = [' ', '/', '\\'];
+
     readonly string[] _originais;
     readonly string[] _normalizados;
+    readonly bool _caminhos;
 
-    public IndiceDeSugestoes(IEnumerable<string> itens)
+    public IndiceDeSugestoes(IEnumerable<string> itens, bool caminhos = false)
     {
+        _caminhos = caminhos;
         _originais = [.. itens.Where(i => !string.IsNullOrEmpty(i)).Distinct(StringComparer.Ordinal)];
         _normalizados = [.. _originais.Select(Normalizar)];
     }
@@ -30,7 +37,7 @@ public sealed class IndiceDeSugestoes
 
     public IReadOnlyList<Sugestao> Buscar(string? texto, int maximo = 50)
     {
-        var palavras = Normalizar(texto ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var palavras = Normalizar(texto ?? string.Empty).Split(_caminhos ? _espacoEBarras : _espaco, StringSplitOptions.RemoveEmptyEntries);
         if (palavras.Length == 0)
             return [.. _originais.Take(maximo).Select(o => new Sugestao(o, []))];
 
@@ -38,7 +45,7 @@ public sealed class IndiceDeSugestoes
         for (var i = 0; i < _normalizados.Length; i++)
         {
             var nota = Nota(_normalizados[i], palavras);
-            if (nota >= 0) candidatos.Add((i, nota));
+            if (nota >= 0) candidatos.Add((i, _caminhos ? nota + NotaDoNome(_normalizados[i], palavras) : nota));
         }
 
         return
@@ -63,6 +70,13 @@ public sealed class IndiceDeSugestoes
         }
 
         return pior;
+    }
+
+    // Caminhos: 0 quando alguma palavra casa no nome do arquivo (depois da última barra), 3 quando só casa nas pastas.
+    static int NotaDoNome(string alvo, string[] palavras)
+    {
+        var nome = alvo[(alvo.LastIndexOf('/') + 1)..];
+        return palavras.Any(p => nome.Contains(p, StringComparison.Ordinal)) ? 0 : 3;
     }
 
     static bool InicioDePalavra(string alvo, string palavra)

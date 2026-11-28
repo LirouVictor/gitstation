@@ -34,6 +34,25 @@ public sealed class ExploradorGitTests
     }
 
     [Fact]
+    public async Task Busca_de_arquivo_lista_todos_os_arquivos_do_commit_com_o_caminho_inteiro()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("src/app/Pedido.java", "class Pedido {}\n", "Pedido");
+        repo.Commitar("docs/ação [1].md", "# doc\n", "Doc");
+        var commit = repo.Rodar("rev-parse", "HEAD");
+        repo.Commitar("depois.txt", "novo\n", "Depois do commit explorado");
+        var git = new ExploradorGit(GitDeTeste.Criar());
+
+        var arquivos = (await git.ListarArquivosAsync(repo.Caminho, commit)).Valor;
+
+        arquivos.Select(a => a.Caminho).Should().Contain(["src/app/Pedido.java", "docs/ação [1].md"]).And.NotContain("depois.txt");
+        arquivos.Should().OnlyContain(a => a.Arquivo);
+        var pedido = arquivos.Single(a => a.Caminho == "src/app/Pedido.java");
+        pedido.Nome.Should().Be("Pedido.java");
+        Encoding.UTF8.GetString((await git.LerArquivoAsync(repo.Caminho, pedido)).Valor).Should().Be("class Pedido {}\n");
+    }
+
+    [Fact]
     public async Task Reflog_recupera_commit_em_nova_branch_sem_trocar_head()
     {
         using var repo = RepositorioDescartavel.Criar();

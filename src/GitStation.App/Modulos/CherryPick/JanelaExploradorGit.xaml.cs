@@ -35,15 +35,21 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     int _leitura;
 
     public JanelaExploradorGit(ContextoDeJanela contexto, ExploradorGit git, JanelaDiff.Fabrica diff,
-        IServicoDeDialogos dialogos, IServicoDeJanelas janelas, CoordenadorDeOperacoes coordenador, SugestoesDeBranches sugestoes) : base(contexto)
+        IServicoDeDialogos dialogos, IServicoDeJanelas janelas, CoordenadorDeOperacoes coordenador, SugestoesDeBranches sugestoes,
+        Diff.Monaco.ServicoDoTemaDoEditor? temaDoEditor = null) : base(contexto)
     {
         (_git, _diff, _dialogos, _coordenador) = (git, diff, dialogos, coordenador);
         _janelas = janelas;
         _sugestoes = sugestoes;
         InitializeComponent();
+        _previa = new PreviaNoTemaDoEditor(Conteudo, MolduraDoConteudo, temaDoEditor);
+        _previa.Mudou += () => { if (_realce is not null) _realce.Sintaxe = _previa.Sintaxe; };
+        LigarBusca();
         Loaded += async (_, _) => await RecarregarAsync();
-        Closed += (_, _) => _leitura++;
+        Closed += (_, _) => { _leitura++; _previa.Desligar(); };
     }
+
+    readonly PreviaNoTemaDoEditor _previa;
 
     public void Receber(object? parametro)
     {
@@ -55,6 +61,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         Title = $"{(pedido.Reflog ? "Reflog" : "Explorador do repositório")} · {pedido.Projeto.Nome}";
         BarraArvore.Visibility = pedido.Reflog ? Visibility.Collapsed : Visibility.Visible;
         BarraReflog.Visibility = pedido.Reflog ? Visibility.Visible : Visibility.Collapsed;
+        BuscaDeArquivo.Visibility = pedido.Reflog ? Visibility.Collapsed : Visibility.Visible;
         if (!pedido.Reflog) _ = CarregarSugestoesAsync(pedido);
         if (IsLoaded) _ = RecarregarAsync();
     }
@@ -95,6 +102,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         _commit = commit.Valor;
         _revisaoAberta = revisao;
         _pastas.Push((_commit, ""));
+        _ = CarregarArquivosAsync(repo, _commit);
         await ListarAsync();
     }
 
@@ -157,7 +165,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         Conteudo.Text = texto;
         Conteudo.ScrollToHome();
         if (arquivo is not null && texto.Length <= LimiteDoRealce && PaletaDeSintaxe.Resolver(arquivo, "Automática") is { } definicao)
-            TrocarRealce(new RealceDeArquivo(definicao, Conteudo.Document) { Escuro = AplicadorDeRealce.Escuro(TryFindResource("Tema.Painel") as System.Windows.Media.Brush) });
+            TrocarRealce(new RealceDeArquivo(definicao, Conteudo.Document, _previa.Sintaxe));
     }
 
     const int LimiteDoRealce = 2 * 1024 * 1024;

@@ -33,18 +33,24 @@
     <TextBlock x:Name="Status" DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"/>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <ListBox x:Name="Entradas" Margin="0,0,8,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-               SelectionChanged="AoSelecionar" MouseDoubleClick="AoAbrirEntrada" KeyDown="AoTeclaNaLista">
-        <ListBox.ItemTemplate>
-          <DataTemplate><TextBlock Text="{Binding Rotulo}" ToolTip="{Binding Rotulo}" TextTrimming="CharacterEllipsis"/></DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+      <DockPanel Margin="0,0,8,0">
+        <!-- Busca de arquivo em toda a revisão (nome e caminho, partes do caminho valem), como as sugestões de branch. -->
+        <c:CampoComSugestoes x:Name="BuscaDeArquivo" DockPanel.Dock="Top" Margin="0,0,0,8" BuscaPorCaminho="True" SugerirAoFocar="False"
+                             Placeholder="Buscar arquivo (Ctrl+P)" ToolTip="Nome ou partes do caminho (ex.: cherry/janela). Enter abre o arquivo."
+                             AutomationProperties.Name="Buscar arquivo na revisão"/>
+        <ListBox x:Name="Entradas" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 SelectionChanged="AoSelecionar" MouseDoubleClick="AoAbrirEntrada" KeyDown="AoTeclaNaLista">
+          <ListBox.ItemTemplate>
+            <DataTemplate><TextBlock Text="{Binding Rotulo}" ToolTip="{Binding Rotulo}" TextTrimming="CharacterEllipsis"/></DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
       <Grid Grid.Column="1">
-        <!-- Editor só de leitura com o mesmo realce do diff (antes era uma caixa de texto sem cores). -->
-        <Border BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1" CornerRadius="{StaticResource Raio.Controle}" Background="{DynamicResource Tema.Painel}"
+        <!-- Editor só de leitura no tema e na fonte do editor da Personalização (os mesmos do Monaco no diff e no conflito):
+             cores, família e tamanho vêm do PreviaNoTemaDoEditor. -->
+        <Border x:Name="MolduraDoConteudo" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1" CornerRadius="{StaticResource Raio.Controle}"
                 Visibility="{Binding Visibility, ElementName=Conteudo}">
-          <ae:TextEditor x:Name="Conteudo" IsReadOnly="True" ShowLineNumbers="True" FontFamily="{StaticResource Fonte.Mono}" FontSize="13"
-                         Background="Transparent" Foreground="{DynamicResource Tema.Texto}" LineNumbersForeground="{DynamicResource Tema.TextoFraco}"
+          <ae:TextEditor x:Name="Conteudo" IsReadOnly="True" ShowLineNumbers="True" Background="Transparent"
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="6,4"/>
         </Border>
         <ScrollViewer x:Name="AreaImagem" Visibility="Collapsed"><Image x:Name="Imagem" Stretch="Uniform" MaxHeight="1100"/></ScrollViewer>

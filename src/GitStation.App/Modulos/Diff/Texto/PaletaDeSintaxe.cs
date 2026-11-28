@@ -1,21 +1,18 @@
 using System.IO;
-using System.Windows;
 using System.Windows.Media;
 using System.Xml;
+using GitStation.App.Modulos.Diff.Monaco;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Highlighting.Xshd;
 
 namespace GitStation.App.Modulos.Diff.Texto;
 
-internal enum TemaDeSintaxe { Automatico, Darcula, Catppuccin }
-
-/// <summary>Papel de um trecho realçado. A ordem é o índice nas paletas abaixo.</summary>
+/// <summary>Papel de um trecho realçado.</summary>
 internal enum PapelDeSintaxe { Comentario, Texto, Numero, PalavraChave, Outro, Metodo, Tipo }
 
 /// <summary>
-/// Cores e peso da sintaxe, iguais no diff e na prévia do Explorador. "Automática" usa as cores do tema do app (o destaque
-/// escolhido nas palavras-chave), para o código combinar com o resto da tela; Darcula e Catppuccin são paletas fixas.
-/// Palavras-chave saem em negrito, como nas IDEs.
+/// Realce da prévia do Explorador (AvalonEdit): a linguagem pelo arquivo e o papel de cada trecho, pintado nas cores do tema do
+/// editor (<see cref="SintaxeDoEditor"/>), o mesmo do Monaco no diff e no conflito.
 /// </summary>
 internal static class PaletaDeSintaxe
 {
@@ -47,48 +44,25 @@ internal static class PaletaDeSintaxe
         return original is { } v && v.R > v.G + 20 && v.R > v.B + 20 ? PapelDeSintaxe.Texto : PapelDeSintaxe.Outro;
     }
 
-    public static bool EmNegrito(PapelDeSintaxe papel) => papel == PapelDeSintaxe.PalavraChave;
-
-    public static Color Cor(PapelDeSintaxe papel, bool escuro, TemaDeSintaxe tema)
+    /// <summary>
+    /// Cor do papel no tema do editor escolhido na Personalização (o mesmo do Monaco no diff e no conflito). O que o realce não
+    /// classifica (<see cref="PapelDeSintaxe.Outro"/>) fica na cor de anotação, como no Monaco.
+    /// </summary>
+    public static Color Cor(PapelDeSintaxe papel, SintaxeDoEditor s) => Ler(papel switch
     {
-        if (tema == TemaDeSintaxe.Automatico && DoTemaDoApp(papel) is { } doApp) return doApp;
-        var cores = (tema, escuro) switch
-        {
-            (TemaDeSintaxe.Catppuccin, true) => _catppuccinMocha,
-            (TemaDeSintaxe.Catppuccin, false) => _catppuccinLatte,
-            (TemaDeSintaxe.Darcula, true) => _darcula,
-            (TemaDeSintaxe.Darcula, false) => _darculaClara,
-            (_, true) => _escura,
-            _ => _clara,
-        };
-        var hex = cores[(int)papel];
-        return Color.FromRgb((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
-    }
+        PapelDeSintaxe.Comentario => s.Comentario,
+        PapelDeSintaxe.Texto => s.Texto,
+        PapelDeSintaxe.Numero => s.Numero,
+        PapelDeSintaxe.PalavraChave => s.PalavraChave,
+        PapelDeSintaxe.Metodo => s.Funcao ?? s.Anotacao,
+        PapelDeSintaxe.Tipo => s.Tipo,
+        _ => s.Anotacao,
+    });
 
-    // As cores do tema em uso (tokens Tema.*.Cor). Fora do app (modo --diff avulso) não há tokens e valem as paletas fixas.
-    static Color? DoTemaDoApp(PapelDeSintaxe papel)
-    {
-        var chave = papel switch
-        {
-            PapelDeSintaxe.Comentario => "Tema.TextoFraco.Cor",
-            PapelDeSintaxe.Texto => "Tema.Verde.Cor",
-            PapelDeSintaxe.Numero => "Tema.Laranja.Cor",
-            PapelDeSintaxe.PalavraChave => "Tema.Destaque.Cor",
-            PapelDeSintaxe.Metodo => "Tema.Azul.Cor",
-            PapelDeSintaxe.Tipo => "Tema.Amarelo.Cor",
-            _ => null,
-        };
-        return chave is not null && Application.Current?.TryFindResource(chave) is Color cor ? cor : null;
-    }
+    /// <summary>Comentário em itálico, como no Monaco.</summary>
+    public static bool EmItalico(PapelDeSintaxe papel) => papel == PapelDeSintaxe.Comentario;
 
-    // Comentário, texto, número, palavra-chave, outro, método, tipo.
-    static readonly int[] _clara = [0x596B53, 0x9A331C, 0x245C80, 0x6335A0, 0x005E80, 0x795E26, 0x267F99];
-    static readonly int[] _escura = [0x9AAE8D, 0xF3B392, 0xA9D4FF, 0xCFACFF, 0x88D9EB, 0xDCDCAA, 0x4EC9B0];
-    static readonly int[] _darcula = [0xA3A799, 0xA8C784, 0x8FC8E9, 0xF2A665, 0xB5C0DC, 0xFFC66D, 0xA9B7C6];
-    static readonly int[] _darculaClara = [0x6E6255, 0x356524, 0x225989, 0x914200, 0x424A80, 0x00627A, 0x1F3A68];
-    static readonly int[] _catppuccinMocha = [0xA6ADC8, 0xA6E3A1, 0xFAB387, 0xCBA6F7, 0x89B4FA, 0x89DCEB, 0xF9E2AF];
-    static readonly int[] _catppuccinLatte = [0x5C6070, 0x35680D, 0x9E4800, 0x7028BE, 0x1D53A3, 0x04748C, 0x8A5A00];
-
+    public static Color Ler(string hex) => (Color)ColorConverter.ConvertFromString(hex);
     static IHighlightingDefinition CriarJava()
     {
         const string xshd = """

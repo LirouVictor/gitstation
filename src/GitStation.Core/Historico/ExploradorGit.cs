@@ -37,6 +37,24 @@ public sealed class ExploradorGit(IGit git)
             }).OrderByDescending(e => e.Pasta).ThenBy(e => e.Nome, StringComparer.OrdinalIgnoreCase).ToArray());
     }
 
+    /// <summary>
+    /// Todos os arquivos do commit, com o caminho inteiro (busca de arquivo do Explorador). Só arquivos: pastas e submódulos
+    /// ficam de fora. Em ordem de caminho, como o git devolve.
+    /// </summary>
+    public async Task<Resultado<IReadOnlyList<EntradaDaArvore>>> ListarArquivosAsync(string repo, string commit)
+    {
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("ls-tree").Opcao("-r").Opcao("-z").Opcao("--full-tree").Opcao("--end-of-options").Argumento(commit));
+        return saida.Mapear<IReadOnlyList<EntradaDaArvore>>(s => [.. s.Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries)
+            .Select(linha =>
+            {
+                var tab = linha.IndexOf('\t');
+                var partes = linha[..tab].Split(' ');
+                var caminho = linha[(tab + 1)..];
+                return new EntradaDaArvore(caminho[(caminho.LastIndexOf('/') + 1)..], caminho, partes[2], partes[1]);
+            })
+            .Where(e => e.Arquivo)]);
+    }
+
     public async Task<Resultado<byte[]>> LerArquivoAsync(string repo, EntradaDaArvore arquivo)
     {
         var comando = Git.Em(repo).Comando("cat-file");
