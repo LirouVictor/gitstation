@@ -5,12 +5,8 @@
              xmlns:gif="http://wpfanimatedgif.codeplex.com"
              x:Name="Raiz" ClipToBounds="True">
   <Grid>
-    <!-- Ícone padrão do GitStation (o "M"), nas cores do tema da maquete. -->
-    <Viewbox Visibility="{Binding UsaPadrao, Converter={x:Static c:Conversores.VisivelSe}}">
-      <Border Width="30" Height="30" CornerRadius="8" Background="{Binding DestaqueDaMaquete}">
-        <TextBlock Text="M" FontWeight="Bold" FontSize="17" Foreground="{DynamicResource Tema.TextoSobreCor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Border>
-    </Viewbox>
+    <!-- Ícone padrão: o logo do GitStation. -->
+    <c:LogoGitStation Visibility="{Binding UsaPadrao, Converter={x:Static c:Conversores.VisivelSe}}"/>
     <Image Stretch="{Binding Estica, ElementName=Raiz}" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5"
            Source="{Binding ImagemEstatica}" gif:ImageBehavior.AnimatedSource="{Binding ImagemAnimada}" gif:ImageBehavior.AutoStart="{Binding AnimarGif}"
            Visibility="{Binding UsaPadrao, Converter={x:Static c:Conversores.OcultoSe}}">
