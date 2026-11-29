@@ -1,0 +1,2 @@
+dist/** text=auto eol=lf
+dist/*.ttf -text
