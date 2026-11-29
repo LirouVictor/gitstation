@@ -56,7 +56,15 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     readonly JanelaDiff.Fabrica _diff;
     readonly IServicoDeJanelas _janelas;
     PedidoDeArquivoGit? _pedido;
+    const int Pagina = 500;
+    int _limite = Pagina;
     int _leitura;
+
+    async void AoCarregarAnteriores(object sender, RoutedEventArgs e)
+    {
+        _limite += Pagina;
+        await CarregarAsync();
+    }
     int _carga;
 
     public JanelaHistoricoDoArquivo(ContextoDeJanela contexto, ExploradorGit git, ServicoDiff servicoDiff, JanelaDiff.Fabrica diff,
@@ -77,6 +85,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     public void Receber(object? parametro)
     {
         if (parametro is not PedidoDeArquivoGit pedido) return;
+        _limite = Pagina;
         _pedido = pedido;
         var nome = Path.GetFileName(pedido.Caminho);
         Title = $"Histórico do arquivo · {nome} · {pedido.Projeto.Nome}";
@@ -90,9 +99,11 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         if (_pedido is not { } pedido) return;
         var leitura = ++_leitura;
         Ficha.Text = "Carregando…";
+        var selecionado = Selecionada?.Commit.Hash;
+        Anteriores.Visibility = Visibility.Collapsed;
         Commits.ItemsSource = null;
         MostrarMensagem("Lendo o histórico do arquivo…");
-        var historico = await _git.HistoricoDoArquivoAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho);
+        var historico = await _git.HistoricoDoArquivoAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho, _limite + 1);
         if (leitura != _leitura) return;
         if (!historico.EhOk)
         {
@@ -100,9 +111,11 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
             MostrarMensagem($"Não foi possível ler o histórico: {historico.Erro}");
             return;
         }
-        var linhas = LinhaDoHistoricoDoArquivo.Montar(historico.Valor, pedido.Caminho, DateTimeOffset.Now);
+        var temMais = historico.Valor.Count > _limite;
+        Anteriores.Visibility = temMais ? Visibility.Visible : Visibility.Collapsed;
+        var linhas = LinhaDoHistoricoDoArquivo.Montar(historico.Valor.Take(_limite).ToArray(), pedido.Caminho, DateTimeOffset.Now);
         var renomes = linhas.Count(l => l.Commit.Renomeou);
-        Ficha.Text = (linhas.Count == 1 ? "1 commit" : $"{linhas.Count} commits")
+        Ficha.Text = (temMais ? $"{_limite} mais recentes" : linhas.Count == 1 ? "1 commit" : $"{linhas.Count} commits")
             + (renomes == 0 ? "" : renomes == 1 ? "   •   1 renome" : $"   •   {renomes} renomes");
         Commits.ItemsSource = linhas;
         if (linhas.Count == 0)
@@ -110,7 +123,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
             MostrarMensagem("O arquivo não aparece no histórico desta revisão.");
             return;
         }
-        Commits.SelectedIndex = 0;
+        Commits.SelectedItem = linhas.FirstOrDefault(l => l.Commit.Hash == selecionado) ?? linhas[0];
     }
 
     async void AoSelecionar(object sender, SelectionChangedEventArgs e)

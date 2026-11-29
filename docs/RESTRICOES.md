@@ -4,6 +4,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 ## Git
 
+- Descartar um arquivo rastreado exige o registro de status v2 da prévia (inclui os objetos de HEAD e do índice) e o SHA-256 do conteúdo local. Tanto a lista do diff quanto o formulário de commit precisam usar o mesmo leitor.
 - Todo comando Git roda sem terminal: `GIT_TERMINAL_PROMPT=0`, `GIT_EDITOR=true`, `GIT_SEQUENCE_EDITOR=true`. Nada pode depender de editor ou pergunta interativa. Rebase interativo passa o plano por `GitArgs.ComEditorDeSequencia` (um `sh -c 'cat ...'` que copia o arquivo de plano).
 - O limite padrão de um comando é **5 minutos**. Comando de rede (clone, fetch, pull, push) precisa de `ComTimeout(ConsultasGit.TempoLongo)` (30 min), senão é morto no meio.
 - Clone morto no meio deixa a pasta pela metade, e os objetos do Git são somente leitura no Windows. `ClonagemDeRepositorio` esvazia a pasta (só quando ela estava vazia antes).
@@ -17,6 +18,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 - A janela de histórico e a de cherry-pick são a mesma (`JanelaCherryPickViewModel`). O cherry-pick abre com escopo vazio (todas as branches) e sem merges; a consulta (`ConsultarProjetos`) troca para `HEAD` com merges. Mudar o padrão de um muda o do outro.
 - A coluna Grafo é calculada na ordem do `git log`. Por isso a grade de commits tem `CanUserSortColumns="False"`: ordenar por outra coluna desenharia o grafo errado.
+- O histórico do arquivo pede uma entrada além da página de 500 commits para distinguir um histórico completo de um recorte. Ao ampliar, repete o log desde a revisão inicial para manter o caminho correto antes dos renomes.
 - O histórico lê o `git log` inteiro, sem paginação. O grafo completo é reaproveitado quando o filtro mantém todos os commits da leitura atual. Recortes calculam o próprio grafo na thread da interface.
 - **Comparar estados** passa os dois commits como extremos do diff. **Comparar intervalo inclusivo** exige ancestralidade entre os selecionados e calcula o saldo do primeiro pai do inicial até o final. Se o inicial for raiz real, usa a árvore vazia do formato de objetos do repositório e abre o diff interno. Se o pai estiver ausente por clone raso, o modo inclusivo fica indisponível. Para TortoiseGit e WinMerge, passe o hash do pai resolvido. O `SelectionChanged` da grade informa ao `PainelDeHistorico` quais commits foram selecionados.
 - Histórico do arquivo: `--name-status` e `--numstat` no mesmo `git log` não se somam (só sai o name-status). O `ExploradorGit.HistoricoDoArquivoAsync` usa `--raw --numstat -z`: a linha raw dá a letra (A, M, R...) e os dois nomes no renome; o numstat, as linhas. Merge não traz diff no `log` e fica sem +/−.

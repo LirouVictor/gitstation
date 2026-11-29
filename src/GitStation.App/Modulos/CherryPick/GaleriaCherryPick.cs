@@ -78,6 +78,14 @@ public static class GaleriaCherryPick
         verificacoes.Add(Conferir($"filtro por texto \"vendas\" deixa {filtradas} commits (esperado 5)", filtradas == 5));
         verificacoes.Add(Conferir($"2 marcados somam {modelo.TotalMarcados} e liberam as ações", modelo.TotalMarcados == 2 && modelo.PodeAgir));
         await Capturar(janela, servicos, saida, "cherry-pick-historico");
+        var projeto = modelo.Paineis[0].Projeto;
+        janela.Receber(projeto);
+        modelo.Escopo = "ativ";
+        await modelo.CarregarAsync();
+        var painel = modelo.Paineis[0];
+        painel.Selecionada = painel.Visao?.Cast<LinhaDeCommit>().FirstOrDefault();
+        await Esperar(500);
+        await Capturar(janela, servicos, saida, "historico");
         janela.Close();
     }
 

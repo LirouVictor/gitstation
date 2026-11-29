@@ -62,7 +62,7 @@ Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitSt
 
 Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. **Clonar** baixa um repositório numa pasta vazia e **Inicializar** cria um repositório numa pasta local.
 
-A tela inicial também oferece **Adicionar pasta** e **Clonar repositório** quando o dashboard está vazio. Buscar projetos mantém a seleção do lote. A barra de ações avisa quando há projetos marcados fora da busca, e a dica do contador lista os alvos.
+A tela inicial também oferece **Adicionar pasta** e **Clonar repositório** quando o dashboard está vazio. Buscar projetos mantém a seleção do lote. Depois de um lote com falhas ou projetos não executados, **Marcar falhos e não executados** prepara a seleção para uma nova tentativa. A coluna **Rastreamento** mostra a divergência e sua dica identifica o upstream. A barra de ações avisa quando há projetos marcados fora da busca, e a dica do contador lista os alvos.
 
 Na mesma tela, selecione um ou mais repositórios com Ctrl ou Shift, digite ou escolha um grupo em **Grupo** e clique em **Adicionar ao grupo**. Em **Configurações → Grupos** você cria, renomeia e edita os membros de cada grupo; excluir um grupo mantém os repositórios.
 
@@ -70,7 +70,7 @@ Para mostrar a coluna **Versão**, selecione os projetos em **Configurações �
 
 ### Histórico de commits
 
-No menu de cada projeto, **Ver histórico de commits** abre o histórico da branch atual com merges. Apague o escopo HEAD (ou use **Todas as referências**) para ver todas as branches. **Mais → Histórico dos projetos marcados** abre um histórico por projeto, em abas ou lado a lado.
+No menu **⋯** ou no botão direito de cada projeto, **Ver histórico de commits** abre o histórico da branch atual com merges. Apague o escopo HEAD (ou use **Todas as referências**) para ver todas as branches. **Mais → Histórico dos projetos marcados** abre um histórico por projeto, em abas ou lado a lado.
 
 - **Branches que contêm** lista as branches locais e remotas que alcançam o commit; **Referências na ponta** mostra branches e tags que apontam para ele. **Filtrar por branch** mostra o histórico da referência escolhida.
 - A coluna **Grafo** liga cada commit aos pais. O ponto maior marca um merge, e a linha pontilhada indica um pai fora da vista.
@@ -92,7 +92,7 @@ O diff usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado; binários e 
 
 Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar**: os arquivos mudam sem checkout. **Buscar arquivo** (Ctrl+P ou Ctrl+F) sugere arquivos pelo nome ou por partes do caminho (ex.: `cherry/janela`).
 
-- **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
+- **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. A tela mostra até 500 commits por vez. **Carregar anteriores** amplia a lista. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
 - **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Passe o mouse para ver a mensagem completa; clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).
 - **Ver diff do arquivo** compara o arquivo com outra revisão, escolhida no campo ao lado.
 - **Reflog** mostra as entradas recentes de HEAD e permite abrir o diff ou criar uma branch no commit escolhido.
@@ -119,7 +119,7 @@ Em **Configurações → Regras de checkout**, ligue **Alinhar dependências ap�
 
 ### Importar e exportar configurações
 
-**Configurações → Importar e exportar** salva num JSON as seções marcadas (projetos, grupos, fontes de versão, Git, regras de checkout, proteções, aparência, atalhos, temas e painéis). Na importação, o app mostra o que será substituído e guarda uma cópia das configurações anteriores em `%LOCALAPPDATA%\GitStation\backups`. Credenciais, chaves SSH, caminhos de ferramentas, ícones locais e a fila de cherry-pick ficam no computador de origem.
+**Configurações → Importar e exportar** salva num JSON as seções marcadas (projetos, grupos, fontes de versão, Git, regras de checkout, proteções, aparência, atalhos, temas e painéis). Na importação, o app mostra o que será substituído e guarda uma cópia das configurações anteriores em `%LOCALAPPDATA%\GitStation\backups`. Se uma gravação precisar substituir um JSON malformado, uma cópia permanece ao lado do arquivo, com o sufixo `.corrompido-<identificador>`. Credenciais, chaves SSH, caminhos de ferramentas, ícones locais e a fila de cherry-pick ficam no computador de origem.
 
 ## Compilar e testar
 

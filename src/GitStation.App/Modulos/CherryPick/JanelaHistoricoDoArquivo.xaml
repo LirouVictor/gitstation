@@ -21,6 +21,7 @@
       <Border Style="{StaticResource FichaDiff}" Margin="0,0,6,4">
         <TextBlock x:Name="Ficha" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold" Text="Carregando…"/>
       </Border>
+      <Button x:Name="Anteriores" Content="Carregar anteriores" Visibility="Collapsed" Click="AoCarregarAnteriores" Margin="0,0,6,4"/>
       <WrapPanel x:Name="AcoesDoCommit" IsEnabled="False">
         <c:Pilula Texto="Abrir arquivo nesta revisão" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoDiff}" Click="AoAbrirNaRevisao"
                   ToolTip="Abre o arquivo como estava neste commit no Explorador do repositório"/>
