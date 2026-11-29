@@ -39,6 +39,9 @@
                 <gs:Pilula x:Name="DescartarMarcados" Texto="Descartar alterações…" Icone="ArrowUndo24" Tom="Laranja" IsEnabled="False" Click="AoDescartarMarcados"/>
             </StackPanel>
         </DockPanel>
+        <!-- Comparar dois commits: deixa claro que a lista é de tudo o que mudou entre eles (não um commit só). -->
+        <TextBlock x:Name="ResumoDasRevisoes" Grid.Row="1" Margin="12,0,12,0" Visibility="Collapsed" TextWrapping="Wrap"
+                   Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold"/>
         <Grid Grid.Row="2" Margin="10,10,10,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColunaLista" Width="240"/>

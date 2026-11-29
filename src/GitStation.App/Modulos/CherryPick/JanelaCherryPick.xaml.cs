@@ -176,13 +176,17 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     {
         if (!_soConsulta) return;
         if (sender is not FrameworkElement { DataContext: PainelDeHistorico painel, Tag: DataGrid grade }) return;
-        var commits = grade.SelectedItems.OfType<LinhaDeCommit>().OrderBy(l => l.Indice).ToArray();
-        if (commits.Length != 2)
+        if (PainelDeHistorico.ParaComparar(grade.SelectedItems.OfType<LinhaDeCommit>()) is not ({ } antes, { } depois))
         {
-            Avisar("Comparar commits", "Selecione dois commits deste projeto (Ctrl+clique).", ControlAppearance.Caution);
+            Avisar("Comparar dois commits", "Selecione dois commits deste projeto com Ctrl+clique.", ControlAppearance.Caution);
             return;
         }
-        AbrirDiff(new(painel.Projeto.Caminho, Revisoes: new(commits[0].Commit.Hash, commits[1].Commit.Hash)));
+        AbrirDiff(new(painel.Projeto.Caminho, Revisoes: new(depois.Commit.Hash, antes.Commit.Hash)));
+    }
+
+    void AoMudarSelecaoDeCommits(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is DataGrid { DataContext: PainelDeHistorico painel } grade) painel.QuantidadeSelecionada = grade.SelectedItems.Count;
     }
 
     void AoAlteracoesLocais(object sender, RoutedEventArgs e)

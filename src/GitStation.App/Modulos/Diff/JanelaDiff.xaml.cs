@@ -49,7 +49,10 @@ public partial class JanelaDiff : FluentWindow
         if (revisoes is not null)
         {
             EscopoLocal.Visibility = Visibility.Collapsed;
-            Title = Barra.Title = $"Diff de revisões - {Path.GetFileName(repo)}";
+            Title = Barra.Title = revisoes is { Antes: not null, Stash: false } && !somenteArquivo
+                ? $"Comparação entre dois commits - {Path.GetFileName(repo)}"
+                : $"Diff de revisões - {Path.GetFileName(repo)}";
+            MostrarResumoDasRevisoes(null);
             Lista.PermiteDescartar = false;
             Monaco.ConfigurarRevisoes(revisoes);
         }
@@ -125,7 +128,31 @@ public partial class JanelaDiff : FluentWindow
         if (arquivos.Count == 0) MostrarMensagem(_somenteArquivo && _revisoes is not null
             ? "Nenhuma diferença neste arquivo entre as revisões selecionadas."
             : "Nenhum arquivo alterado neste escopo.");
+        MostrarResumoDasRevisoes(arquivos.Count);
         Lista.Definir(arquivos, escolher);
+    }
+
+    void MostrarResumoDasRevisoes(int? arquivos)
+    {
+        var resumo = _somenteArquivo || _revisoes is null ? null : ResumoDaComparacao(_revisoes, arquivos);
+        ResumoDasRevisoes.Text = resumo ?? "";
+        ResumoDasRevisoes.Visibility = resumo is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>Faixa acima da lista quando a janela compara dois commits (nulo nos outros diffs de revisão).</summary>
+    internal static string? ResumoDaComparacao(RevisoesDoDiff revisoes, int? arquivos)
+    {
+        if (revisoes is not { Antes: { } antes, Stash: false }) return null;
+        var de = antes[..Math.Min(9, antes.Length)];
+        var para = revisoes.Depois[..Math.Min(9, revisoes.Depois.Length)];
+        var quantos = arquivos switch
+        {
+            null => "Lendo os arquivos",
+            0 => "Nenhum arquivo mudou",
+            1 => "1 arquivo mudou",
+            _ => $"{arquivos} arquivos mudaram",
+        };
+        return $"{quantos} de {de} até {para} (todos os commits entre os dois). Escolha um arquivo na lista para ver o diff.";
     }
 
     async void AoTrocarEscopo(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

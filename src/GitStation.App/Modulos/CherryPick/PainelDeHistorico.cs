@@ -96,6 +96,23 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     [ObservableProperty]
     bool _visivel = true;
 
+    /// <summary>Linhas selecionadas na grade (Ctrl/Shift). "Comparar dois commits" só vale com exatamente duas.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PodeComparar))]
+    int _quantidadeSelecionada;
+
+    public bool PodeComparar => QuantidadeSelecionada == 2;
+
+    /// <summary>
+    /// Os dois commits na ordem de comparar: o mais antigo (mais abaixo na grade) é o "antes" e o mais novo, o "depois".
+    /// O diff entre eles traz todos os arquivos que mudaram de um para o outro, não só os de um commit.
+    /// </summary>
+    public static (LinhaDeCommit Antes, LinhaDeCommit Depois)? ParaComparar(IEnumerable<LinhaDeCommit> selecionadas)
+    {
+        var linhas = selecionadas.OrderBy(l => l.Indice).ToArray();
+        return linhas.Length == 2 ? (linhas[1], linhas[0]) : null;
+    }
+
     public Projeto Projeto { get; } = projeto;
 
     public bool SomenteConsulta { get; } = somenteConsulta;

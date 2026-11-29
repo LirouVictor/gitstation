@@ -156,7 +156,7 @@
               <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
                              SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="False"
                              TituloVazio="Nenhum commit" DescricaoVazia="Ajuste os filtros ou espere a leitura do histórico."
-                             Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
+                             Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" SelectionChanged="AoMudarSelecaoDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
                 <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
                 <c:GradePadrao.Columns>
                   <DataGridCheckBoxColumn Binding="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Width="34" MinWidth="34" CanUserSort="False"/>
@@ -201,7 +201,22 @@
                   </c:Pilula.Style>
                 </c:Pilula>
                 <c:Pilula Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource Acao}" Click="AoDiffDoCommit"/>
-                <c:Pilula Texto="Comparar dois commits" Icone="SplitVertical24" Tom="Azul" Style="{StaticResource AcaoSoNoHistorico}" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"/>
+                <!-- Só com exatamente dois commits selecionados: abre o diff entre eles com a lista de todos os arquivos que mudaram. -->
+                <c:Pilula Texto="Comparar dois commits" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
+                          ToolTipService.ShowOnDisabled="True">
+                  <c:Pilula.Style>
+                    <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
+                      <Setter Property="IsEnabled" Value="False"/>
+                      <Setter Property="ToolTip" Value="Selecione dois commits com Ctrl+clique para comparar"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding PodeComparar}" Value="True">
+                          <Setter Property="IsEnabled" Value="True"/>
+                          <Setter Property="ToolTip" Value="Abre a lista de todos os arquivos que mudaram entre os dois commits selecionados"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </c:Pilula.Style>
+                </c:Pilula>
                 <c:Pilula Texto="Explorar commit" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
                 <c:Pilula Texto="Reset para este commit…" Icone="ArrowReset24" Tom="Vermelho" Click="AoReset">
                   <c:Pilula.Style>
