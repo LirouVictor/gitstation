@@ -47,6 +47,7 @@ public class OperacaoEmLoteTests
         var resumo = r.Valor;
         resumo.Itens.Select(i => i.Projeto.Nome).Should().Equal("a", "b", "c");
         (resumo.Oks, resumo.Avisos, resumo.Erros).Should().Be((1, 1, 1));
+        resumo.CaminhosParaRetomar.Should().Equal(@"C:\c");
         resumo.Interrompido.Should().BeFalse();
         resumo.Itens[0].Resultado.Dados.Should().Be("A");
         _dialogos.Resumos.Should().ContainSingle().Which.Should().BeSameAs(resumo);
@@ -102,6 +103,7 @@ public class OperacaoEmLoteTests
         var r = await op.ExecutarAsync("x", new SinaisDoLote(CancellationToken.None, parar.Token));
 
         r.Valor.Itens.Select(i => i.Projeto.Nome).Should().Equal("a");
+        r.Valor.CaminhosParaRetomar.Should().Equal(@"C:\b", @"C:\c");
         r.Valor.Itens[0].Resultado.Situacao.Should().Be(Situacao.Ok, "o projeto em curso termina");
         r.Valor.Interrompido.Should().BeTrue();
     }

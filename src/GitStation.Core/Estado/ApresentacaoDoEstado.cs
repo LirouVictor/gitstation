@@ -43,7 +43,7 @@ public static class ApresentacaoDoEstado
     public static IReadOnlyList<EtiquetaDoEstado> Origin(EstadoDoProjeto estado)
     {
         if (estado.Falha.Length > 0 || estado.Detached) return [];
-        if (!estado.TemUpstream) return [new("sem origin", TomDaEtiqueta.Discreto)];
+        if (!estado.TemUpstream) return [new(estado.Upstream.Length == 0 ? "sem upstream" : "upstream indisponível", TomDaEtiqueta.Discreto)];
 
         List<EtiquetaDoEstado> etiquetas = [];
         if (estado.Ahead > 0) etiquetas.Add(new($"↑{estado.Ahead}", TomDaEtiqueta.Azul));

@@ -349,6 +349,7 @@
             <TextBlock Style="{StaticResource Texto.Legenda}" ToolTip="{Binding Grade.DicaDoLote}">
               <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Tema.Destaque}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/> projetos marcados
             </TextBlock>
+            <Button x:Name="RetomarLote" Margin="8,0" Content="Marcar falhos e não executados" Click="AoRetomarLote" Visibility="Collapsed"/>
             <TextBlock Margin="12,0,0,0" Text="{Binding Grade.TextoForaDaBusca}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Amarelo}"
                        Visibility="{Binding Grade.TemMarcadosForaDaBusca, Converter={x:Static c:Conversores.VisivelSe}}" ToolTip="{Binding Grade.DicaDoLote}"/>
           </WrapPanel>
@@ -386,6 +387,21 @@
                 <DataTemplate><CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="36">
+              <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                <Button Content="⋯" Padding="2,0" ToolTip="Ações deste projeto" AutomationProperties.Name="Ações deste projeto" Click="AoMenuDoProjeto">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                      <Setter Property="Opacity" Value="0"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
+                        <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                </Button>
+              </DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
             <DataGridTemplateColumn Header="Projeto" Width="1.4*">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate DataType="{x:Type vm:ItemDeProjeto}">
@@ -417,9 +433,9 @@
             <DataGridTemplateColumn Header="Arquivos" Width="0.7*">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding ArquivosTexto}" ToolTip="{Binding ArquivosDica}" VerticalAlignment="Center" Foreground="{DynamicResource Tema.Texto}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="Origin" Width="1*">
+            <DataGridTemplateColumn Header="Rastreamento" Width="1*">
               <DataGridTemplateColumn.CellTemplate>
-                <DataTemplate><ItemsControl ItemsSource="{Binding EtiquetasDeOrigin}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center">
+                <DataTemplate><ItemsControl ToolTip="{Binding Situacao.Estado.Upstream}" ItemsSource="{Binding EtiquetasDeOrigin}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>

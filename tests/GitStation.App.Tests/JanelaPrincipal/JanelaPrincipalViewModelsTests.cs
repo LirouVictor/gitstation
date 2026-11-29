@@ -146,6 +146,15 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     }
 
     [Fact]
+    public async Task Busca_ativa_reflete_a_versao_apos_leitura()
+    {
+        using var grade = Grade();
+        grade.Busca = "9.4.1";
+        await grade.LerAsync();
+        grade.Visiveis.Should().NotBeEmpty().And.OnlyContain(i => i.Versao == "9.4.1");
+    }
+
+    [Fact]
     public void Busca_filtra_e_estado_vazio_cita_o_texto()
     {
         var grade = Grade();

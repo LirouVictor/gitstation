@@ -18,6 +18,8 @@ public sealed record EstadoDoProjeto(Projeto Projeto)
 
     public string Operacao { get; init; } = "";
 
+    public string Upstream { get; init; } = "";
+
     public bool TemUpstream { get; init; }
 
     public int Ahead { get; init; }
@@ -49,6 +51,7 @@ public sealed class LeitorDeEstado(IGit git)
             Alteracoes = s.Alteracoes,
             Operacao = OperacaoEmAndamento.Detectar(projeto.Caminho),
             TemUpstream = s.TemUpstream,
+            Upstream = s.Upstream,
             Ahead = s.Ahead,
             Behind = s.Behind,
         };

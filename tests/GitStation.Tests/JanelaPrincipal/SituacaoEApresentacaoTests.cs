@@ -52,7 +52,7 @@ public sealed class SituacaoEApresentacaoTests : IDisposable
     {
         ApresentacaoDoEstado.Origin(Estado(e => e with { Ahead = 2, Behind = 3 })).Select(e => e.Texto).Should().Equal("↑2", "↓3");
         ApresentacaoDoEstado.Origin(Estado()).Select(e => e.Texto).Should().Equal("em dia");
-        ApresentacaoDoEstado.Origin(Estado(e => e with { TemUpstream = false })).Select(e => e.Texto).Should().Equal("sem origin");
+        ApresentacaoDoEstado.Origin(Estado(e => e with { TemUpstream = false })).Select(e => e.Texto).Should().Equal("sem upstream");
     }
 
     [Fact]

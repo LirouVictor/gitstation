@@ -48,6 +48,8 @@ public interface IResumoDoLote
 
     IReadOnlyList<ObservacaoDoLote> Observacoes { get; }
 
+    IReadOnlyList<string> CaminhosParaRetomar { get; }
+
     int Oks { get; }
 
     int Avisos { get; }
@@ -63,6 +65,8 @@ public sealed record ResumoDoLote<T>(string Operacao, IReadOnlyList<ItemDoLote<T
 
     public IReadOnlyList<LinhaDoResumo> Linhas =>
         [.. Itens.Select(i => new LinhaDoResumo(i.Projeto.Nome, i.Resultado.Situacao, i.Resultado.Mensagem))];
+
+    public IReadOnlyList<string> CaminhosParaRetomar { get; init; } = [];
 
     public int Oks => Itens.Count(i => i.Resultado.Situacao == Situacao.Ok);
 

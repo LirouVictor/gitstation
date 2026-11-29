@@ -81,6 +81,12 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     public void Dispose() => _projetos.Alterado -= AoAlterarProjetos;
 
+    public void MarcarCaminhos(IReadOnlyList<string> caminhos)
+    {
+        var alvos = caminhos.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in _todos) _projetos.Marcar(item.Caminho, alvos.Contains(item.Caminho));
+    }
+
     public void MarcarVisiveis(bool marcado)
     {
         _sincronizando = true;
@@ -122,6 +128,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             foreach (var item in _todos)
                 if (_lidas.TryGetValue(item.Caminho, out var lida) && lida.Projeto.FonteDaVersao == item.Projeto.FonteDaVersao)
                     item.Situacao = lida;
+            if (!string.IsNullOrWhiteSpace(Busca)) Filtrar();
             _ultimaLeitura = _relogio.GetUtcNow();
             Lida?.Invoke();
         }

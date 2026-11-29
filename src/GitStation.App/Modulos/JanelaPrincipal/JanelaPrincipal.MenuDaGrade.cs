@@ -56,6 +56,15 @@ public partial class JanelaPrincipal
         }
     }
 
+    void AoMenuDoProjeto(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ItemDeProjeto item } botao) return;
+        var menu = CriarMenuDoProjeto(item);
+        menu.PlacementTarget = botao;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
     void AoAbrirMenuDaGrade(object sender, ContextMenuEventArgs e)
     {
         if (e.OriginalSource is DependencyObject origem && Ancestral<System.Windows.Controls.Primitives.DataGridColumnHeader>(origem) is not null)

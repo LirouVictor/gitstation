@@ -96,12 +96,21 @@ public partial class JanelaPrincipal : JanelaBase
         AvisarFilaPendente();
     }
 
+    void AoRetomarLote(object sender, RoutedEventArgs e)
+    {
+        if (RetomarLote.Tag is IReadOnlyList<string> caminhos) _modelo.Grade.MarcarCaminhos(caminhos);
+    }
+
     void Ligar(AcoesGit acoes, DialogosComResumoNaSaida dialogos)
     {
         _pedidos.Pedido += AoPedido;
         acoes.Aviso += (titulo, texto, grave) => Dispatcher.InvokeAsync(() => Notificar(titulo, texto, grave));
         dialogos.ResumoPronto += resumo => Dispatcher.InvokeAsync(() =>
-            Notificar(resumo.Operacao, FormatadorDeResumo.Totais(resumo), resumo.Erros > 0, resumo.Avisos > 0 || resumo.Interrompido));
+        {
+            RetomarLote.Tag = resumo.CaminhosParaRetomar;
+            RetomarLote.Visibility = resumo.CaminhosParaRetomar.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            Notificar(resumo.Operacao, FormatadorDeResumo.Totais(resumo), resumo.Erros > 0, resumo.Avisos > 0 || resumo.Interrompido);
+        });
         _modelo.Saida.Copiar += texto =>
         {
             try { Clipboard.SetText(texto); } catch (System.Runtime.InteropServices.ExternalException) { Notificar("Copiar", "A área de transferência está ocupada.", true); }
@@ -298,7 +307,7 @@ public partial class JanelaPrincipal : JanelaBase
     // Clique na linha marca ou desmarca; a caixa cuida de si mesma.
     void AoClicarNaGrade(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is not DependencyObject origem || Ancestral<CheckBox>(origem) is not null || Ancestral<DataGridColumnHeader>(origem) is not null) return;
+        if (e.OriginalSource is not DependencyObject origem || Ancestral<ButtonBase>(origem) is not null || Ancestral<DataGridColumnHeader>(origem) is not null) return;
         if (Ancestral<DataGridRow>(origem) is { Item: ItemDeProjeto item })
         {
             item.Marcado = !item.Marcado;

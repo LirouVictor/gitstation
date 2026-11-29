@@ -67,14 +67,16 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
         var conclusao = await ConcluirSemExcecaoAsync(opcoes, itens, interrompido, sinais.Abortar);
         var resumo = new ResumoDoLote<TResultado>(Nome, [.. itens, .. conclusao.Itens], interrompido)
         {
-            NaoExecutados = naoExecutados,
+            NaoExecutados = [.. naoExecutados.Select(p => p.Nome)],
+            CaminhosParaRetomar = [.. itens.Concat(conclusao.Itens).Where(i => i.Resultado.Situacao == Situacao.Erro)
+                .Select(i => i.Projeto.Caminho).Concat(naoExecutados.Select(p => p.Caminho)).Distinct(StringComparer.OrdinalIgnoreCase)],
             Observacoes = conclusao.Observacoes,
         };
         await dialogos.MostrarResumoAsync(resumo);
         return Resultado.Ok(resumo);
     }
 
-    async Task<(List<ItemDoLote<TResultado>> Itens, IReadOnlyList<string> NaoExecutados, bool Interrompido)> PercorrerAsync(
+    async Task<(List<ItemDoLote<TResultado>> Itens, IReadOnlyList<Projeto> NaoExecutados, bool Interrompido)> PercorrerAsync(
         IReadOnlyList<Projeto> alvo, TOpcoes opcoes, SinaisDoLote sinais)
     {
         var itens = new List<ItemDoLote<TResultado>>();
@@ -82,18 +84,17 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
         for (var i = 0; i < alvo.Count; i++)
         {
             if (sinais.PararApos.IsCancellationRequested || sinais.Abortar.IsCancellationRequested)
-                return (itens, Nomes(alvo, i), true);
+                return (itens, alvo.Skip(i).ToArray(), true);
 
             var item = await ExecutarComProgressoAsync(alvo[i], i + 1, alvo.Count, opcoes, sinais.Abortar);
             itens.Add(item);
-            if (item.Resultado.InterromperLote) return (itens, Nomes(alvo, i + 1), true);
+            if (item.Resultado.InterromperLote) return (itens, alvo.Skip(i + 1).ToArray(), true);
             if (item.Resultado.Erro == Erro.Cancelado) interrompido = true;
         }
 
         return (itens, [], interrompido);
     }
 
-    static string[] Nomes(IReadOnlyList<Projeto> alvo, int inicio) => [.. alvo.Skip(inicio).Select(p => p.Nome)];
 
     async Task<ConclusaoDoLote<TResultado>> ConcluirSemExcecaoAsync(
         TOpcoes opcoes, IReadOnlyList<ItemDoLote<TResultado>> itens, bool interrompido, CancellationToken cancelar)
