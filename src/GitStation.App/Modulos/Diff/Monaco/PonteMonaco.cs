@@ -13,12 +13,12 @@ namespace GitStation.App.Modulos.Diff.Monaco;
 
 /// <summary>
 /// O WebView com o Monaco (<c>Monaco/diff.js</c>) e a troca de mensagens JSON com <c>tipo</c>. O que sai antes do
-/// "pronto" fica na fila; de "mostrar"/"limpar"/"conflito" só vale o último.
+/// "pronto" fica na fila; de "mostrar"/"limpar"/"conflito"/"blame" só vale o último.
 /// </summary>
 internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement dono)
 {
     static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-    static readonly string[] SoOUltimo = ["mostrar", "limpar", "conflito"];
+    static readonly string[] SoOUltimo = ["mostrar", "limpar", "conflito", "blame"];
     readonly List<(string Tipo, string Json)> _fila = [];
     WebView2? _web;
     bool _pronto;

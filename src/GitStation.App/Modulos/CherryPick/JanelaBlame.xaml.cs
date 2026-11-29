@@ -1,0 +1,107 @@
+using System.IO;
+using System.Windows;
+using GitStation.App.Controles;
+using GitStation.App.Modulos.Diff;
+using GitStation.Core.Diff;
+using GitStation.Core.Historico;
+using GitStation.Core.Interacao;
+using GitStation.Core.Projetos;
+
+namespace GitStation.App.Modulos.CherryPick;
+
+/// <summary>Um arquivo numa revisão (blame e histórico do arquivo). <see cref="Linha"/> &gt; 0 leva o blame até ela.</summary>
+public sealed record PedidoDeArquivoGit(Projeto Projeto, string Revisao, string Caminho, int Linha = 0);
+
+/// <summary>Blame de um arquivo no Monaco, no tema e na fonte do editor da Personalização.</summary>
+public partial class JanelaBlame : JanelaBase, IJanelaComParametro
+{
+    public const string Id = "git.blame";
+
+    readonly ExploradorGit _git;
+    readonly JanelaDiff.Fabrica _diff;
+    readonly IServicoDeJanelas _janelas;
+    PedidoDeArquivoGit? _pedido;
+    int _leitura;
+    string _resumo = "";
+
+    public JanelaBlame(ContextoDeJanela contexto, ExploradorGit git, JanelaDiff.Fabrica diff, IServicoDeJanelas janelas,
+        Diff.Monaco.ServicoDoTemaDoEditor? temaDoEditor = null) : base(contexto)
+    {
+        (_git, _diff, _janelas) = (git, diff, janelas);
+        InitializeComponent();
+        Painel.LigarTemaDoEditor(temaDoEditor);
+        Painel.PediuCommit += AoPedirCommit;
+        Painel.Carregou += blocos => Ficha.Text = $"{_resumo}   •   {(blocos == 1 ? "1 bloco" : $"{blocos} blocos")}";
+        Loaded += async (_, _) => await CarregarAsync();
+        Closed += (_, _) => _leitura++;
+    }
+
+    internal PedidoDeArquivoGit? Pedido => _pedido;
+
+    public void Receber(object? parametro)
+    {
+        if (parametro is not PedidoDeArquivoGit pedido) return;
+        _pedido = pedido;
+        var nome = Path.GetFileName(pedido.Caminho);
+        Title = $"Blame · {nome} · {pedido.Projeto.Nome}";
+        NomeDoArquivo.Text = nome;
+        CaminhoDoArquivo.Text = $"{pedido.Caminho}   •   {pedido.Projeto.Nome}";
+        if (IsLoaded) _ = CarregarAsync();
+    }
+
+    internal async Task CarregarAsync()
+    {
+        if (_pedido is not { } pedido) return;
+        var leitura = ++_leitura;
+        Ficha.Text = "Carregando…";
+        MostrarStatus(null);
+        var blame = await _git.BlameAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho);
+        if (leitura != _leitura) return;
+        if (!blame.EhOk)
+        {
+            Ficha.Text = "Sem blame";
+            MostrarStatus($"Não foi possível fazer o blame: {blame.Erro}");
+            return;
+        }
+        var commits = blame.Valor.Blocos.Select(b => b.Commit.Hash).Distinct().Count();
+        _resumo = $"{Curta(pedido.Revisao)}   •   {(commits == 1 ? "1 commit" : $"{commits} commits")}";
+        Ficha.Text = _resumo + "   •   Carregando…";
+        if (Diff.Monaco.PainelBlameMonaco.TextoDoArquivo(blame.Valor.Conteudo) is not { } texto)
+        {
+            Ficha.Text = Curta(pedido.Revisao);
+            MostrarStatus("Arquivo binário: não há linhas para o blame.");
+            return;
+        }
+        if (!await Painel.IniciarAsync())
+        {
+            MostrarStatus(JanelaDiff.SemMonaco);
+            return;
+        }
+        if (leitura == _leitura) Painel.Mostrar(blame.Valor, texto, pedido.Linha);
+    }
+
+    void MostrarStatus(string? texto)
+    {
+        Status.Text = texto ?? "";
+        Status.Visibility = texto is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    static string Curta(string revisao) => revisao.Length >= 40 && revisao.All(Uri.IsHexDigit) ? revisao[..9] : revisao;
+
+    void AoPedirCommit(string hash, string caminho, bool todos)
+    {
+        if (_pedido is not { } pedido) return;
+        var repo = pedido.Projeto.Caminho;
+        _ = _diff.AbrirAsync(todos ? new AlvoDoDiff(repo, Revisoes: new(hash)) : new AlvoDoDiff(repo, caminho, new RevisoesDoDiff(hash)), this);
+    }
+
+    void AoHistorico(object sender, RoutedEventArgs e)
+    {
+        if (_pedido is { } pedido) _janelas.Abrir(JanelaHistoricoDoArquivo.Id, pedido with { Linha = 0 });
+    }
+
+    void AoExplorador(object sender, RoutedEventArgs e)
+    {
+        if (_pedido is { } pedido) _janelas.Abrir(JanelaExploradorGit.Id, new PedidoExploradorGit(pedido.Projeto, pedido.Revisao, Arquivo: pedido.Caminho));
+    }
+}

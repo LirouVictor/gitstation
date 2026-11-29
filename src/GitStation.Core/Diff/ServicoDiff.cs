@@ -56,7 +56,7 @@ public sealed partial class ServicoDiff(IGit git)
         string repo, ArquivoAlterado arquivo, RevisoesDoDiff revisoes, CancellationToken cancelar = default)
     {
         var antes = arquivo.Tipo == TipoAlteracao.Adicionado ? null
-            : await LerObjetoAsync(repo, revisoes.Antes ?? revisoes.Depois + "^1", arquivo.Caminho, cancelar);
+            : await LerObjetoAsync(repo, revisoes.Antes ?? revisoes.Depois + "^1", arquivo.Antigo ?? arquivo.Caminho, cancelar);
         var depois = arquivo.Tipo == TipoAlteracao.Excluido ? null
             : await LerObjetoAsync(repo, revisoes.Depois, arquivo.Caminho, cancelar);
         if (revisoes.Stash && arquivo.Tipo == TipoAlteracao.Adicionado && depois is { EhOk: false })

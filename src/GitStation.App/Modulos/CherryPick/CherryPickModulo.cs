@@ -62,6 +62,8 @@ public static class CherryPickExtensoes
         servicos.AddSingleton<ExploradorGit>();
         servicos.AddJanela<JanelaExploradorGit>(JanelaExploradorGit.Id);
         servicos.AddSingleton(new RegistroDeJanela(JanelaExploradorGit.IdReflog, typeof(JanelaExploradorGit)));
+        servicos.AddJanela<JanelaBlame>(JanelaBlame.Id);
+        servicos.AddJanela<JanelaHistoricoDoArquivo>(JanelaHistoricoDoArquivo.Id);
         return servicos.AddModulo<CherryPickModulo>();
     }
 }

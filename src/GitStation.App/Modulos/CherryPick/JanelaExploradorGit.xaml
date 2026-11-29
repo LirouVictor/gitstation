@@ -16,8 +16,10 @@
       <TextBlock Text="A navegação só muda os arquivos exibidos. Seu checkout permanece onde está."
                  Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,3,0,8"/>
       <WrapPanel x:Name="AcoesDoArquivo" IsEnabled="False">
-        <c:Pilula Texto="Histórico do arquivo" Icone="History24" Tom="Roxo" Click="AoHistorico" Margin="0,0,6,4"/>
-        <c:Pilula Texto="Blame" Icone="PersonNote24" Tom="Amarelo" Click="AoBlame" Margin="0,0,10,4"/>
+        <c:Pilula Texto="Histórico do arquivo" Icone="History24" Tom="Roxo" Click="AoHistorico" Margin="0,0,6,4"
+                  ToolTip="Commits que mexeram no arquivo (seguindo renomes), com o diff de cada um"/>
+        <c:Pilula Texto="Blame" Icone="PersonNote24" Tom="Amarelo" Click="AoBlame" Margin="0,0,10,4"
+                  ToolTip="Quem escreveu cada linha, agrupado por commit"/>
         <c:CampoComSugestoes x:Name="RevisaoComparada" Width="235" Margin="0,0,6,4"
                              Placeholder="Comparar com…" ToolTip="Branch, tag ou hash para comparar com o arquivo" AutomationProperties.Name="Revisão para comparar com o arquivo"/>
         <c:Pilula Texto="Ver diff do arquivo" Icone="DocumentSplitHint24" Tom="Azul" Click="AoComparar" Margin="0,0,0,4"/>
@@ -54,12 +56,6 @@
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="6,4"/>
         </Border>
         <ScrollViewer x:Name="AreaImagem" Visibility="Collapsed"><Image x:Name="Imagem" Stretch="Uniform" MaxHeight="1100"/></ScrollViewer>
-        <DockPanel x:Name="AreaConsulta" Visibility="Collapsed">
-          <c:Pilula x:Name="DiffDaConsulta" DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0" Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul"
-                  Click="AoDiffDaConsulta" IsEnabled="False"/>
-          <ListBox x:Name="Consulta" DisplayMemberPath="Rotulo" SelectionChanged="AoSelecionarConsulta" FontFamily="Consolas"
-                   MouseDoubleClick="AoDuploCliqueConsulta" KeyDown="AoTeclaNaConsulta"/>
-        </DockPanel>
       </Grid>
     </Grid>
   </DockPanel>

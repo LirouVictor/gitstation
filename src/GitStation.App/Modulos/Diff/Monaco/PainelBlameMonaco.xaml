@@ -1,0 +1,10 @@
+<UserControl x:Class="GitStation.App.Modulos.Diff.Monaco.PainelBlameMonaco"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <!-- O WebView com o Monaco entra nesta grade (PonteMonaco); o texto fica no meio enquanto o editor abre ou quando falta o runtime. -->
+    <Grid x:Name="Area">
+        <TextBlock x:Name="Estado" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="20"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+    </Grid>
+</UserControl>

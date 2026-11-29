@@ -22,12 +22,13 @@ public sealed class ExploradorGitTests
         var arquivo = (await git.ListarAsync(repo.Caminho, pasta.Objeto, "pasta/")).Valor.Should().ContainSingle().Which;
         arquivo.Caminho.Should().Be(caminho);
         Encoding.UTF8.GetString((await git.LerArquivoAsync(repo.Caminho, arquivo)).Valor).Should().Be("texto antigo\n");
-        var historico = (await git.HistoricoAsync(repo.Caminho, commit, caminho)).Valor.Should().ContainSingle().Which;
-        historico.Rotulo.Should().Contain("Origem do arquivo");
+        var historico = (await git.HistoricoDoArquivoAsync(repo.Caminho, commit, caminho)).Valor.Should().ContainSingle().Which;
+        historico.Assunto.Should().Be("Origem do arquivo");
         historico.Hash.Should().Be(commit);
-        var blame = (await git.BlameAsync(repo.Caminho, commit, caminho)).Valor.Should().ContainSingle().Which;
-        blame.Rotulo.Should().Contain("texto antigo");
-        blame.Hash.Should().Be(commit);
+        historico.Adicionadas.Should().Be(1);
+        var blame = (await git.BlameAsync(repo.Caminho, commit, caminho)).Valor;
+        Encoding.UTF8.GetString(blame.Conteudo).Should().Be("texto antigo\n");
+        blame.Blocos.Should().ContainSingle().Which.Commit.Hash.Should().Be(commit);
         (await git.ResolverAsync(repo.Caminho, "--help")).EhOk.Should().BeFalse();
         repo.BranchAtual.Should().Be("main");
         File.ReadAllText(Path.Combine(repo.Caminho, caminho)).Should().Be("texto local");

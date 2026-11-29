@@ -1,0 +1,95 @@
+<c:JanelaBase x:Class="GitStation.App.Modulos.CherryPick.JanelaHistoricoDoArquivo"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:c="clr-namespace:GitStation.App.Controles"
+              xmlns:m="clr-namespace:GitStation.App.Modulos.Diff.Monaco"
+              Title="Histórico do arquivo" Width="1240" Height="740" MinWidth="760" MinHeight="460">
+  <c:JanelaBase.Resources>
+    <ResourceDictionary Source="/GitStation;component/Modulos/Diff/EstilosDiff.xaml"/>
+  </c:JanelaBase.Resources>
+  <!-- Commits do arquivo em cima (como a grade do Histórico) e o diff do arquivo no commit escolhido embaixo (como o Diff). -->
+  <Grid Margin="16,4,16,12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="2*" MinHeight="120"/>
+      <RowDefinition Height="10"/><RowDefinition Height="3*" MinHeight="160"/>
+    </Grid.RowDefinitions>
+    <StackPanel Margin="0,0,0,8">
+      <TextBlock x:Name="NomeDoArquivo" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="CaminhoDoArquivo" Style="{StaticResource Texto.Legenda}" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+    <WrapPanel Grid.Row="1" Margin="0,0,0,4">
+      <Border Style="{StaticResource FichaDiff}" Margin="0,0,6,4">
+        <TextBlock x:Name="Ficha" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold" Text="Carregando…"/>
+      </Border>
+      <WrapPanel x:Name="AcoesDoCommit" IsEnabled="False">
+        <c:Pilula Texto="Abrir arquivo nesta revisão" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoDiff}" Click="AoAbrirNaRevisao"
+                  ToolTip="Abre o arquivo como estava neste commit no Explorador do repositório"/>
+        <c:Pilula Texto="Blame nesta revisão" Icone="PersonNote24" Tom="Amarelo" Style="{StaticResource AcaoDiff}" Click="AoBlame"
+                  ToolTip="Quem escreveu cada linha, como o arquivo estava neste commit"/>
+        <c:Pilula Texto="Ver commit inteiro" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource AcaoDiff}" Click="AoCommitInteiro"
+                  ToolTip="Diff de todos os arquivos deste commit"/>
+      </WrapPanel>
+    </WrapPanel>
+    <c:GradePadrao x:Name="Commits" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserSortColumns="False"
+                   TituloVazio="Nenhum commit" DescricaoVazia="O arquivo não aparece no histórico desta revisão."
+                   SelectionChanged="AoSelecionar" MouseDoubleClick="AoDuploClique">
+      <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
+      <c:GradePadrao.Columns>
+        <DataGridTextColumn Header="Commit" Binding="{Binding Commit.Curto}" Width="96" MinWidth="88">
+          <DataGridTextColumn.ElementStyle>
+            <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="Consolas"/></Style>
+          </DataGridTextColumn.ElementStyle>
+        </DataGridTextColumn>
+        <DataGridTextColumn Header="Data" Binding="{Binding Quando}" Width="120" MinWidth="100">
+          <DataGridTextColumn.ElementStyle>
+            <Style TargetType="TextBlock"><Setter Property="ToolTip" Value="{Binding Data}"/></Style>
+          </DataGridTextColumn.ElementStyle>
+        </DataGridTextColumn>
+        <DataGridTextColumn Header="Autor" Binding="{Binding Commit.Autor}" Width="150" MinWidth="100">
+          <DataGridTextColumn.ElementStyle>
+            <Style TargetType="TextBlock">
+              <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+              <Setter Property="ToolTip" Value="{Binding Commit.Email}"/>
+            </Style>
+          </DataGridTextColumn.ElementStyle>
+        </DataGridTextColumn>
+        <DataGridTextColumn Header="Mensagem" Binding="{Binding Commit.Assunto}" Width="*" MinWidth="160">
+          <DataGridTextColumn.ElementStyle>
+            <Style TargetType="TextBlock">
+              <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+              <Setter Property="ToolTip" Value="{Binding Commit.Assunto}"/>
+            </Style>
+          </DataGridTextColumn.ElementStyle>
+        </DataGridTextColumn>
+        <DataGridTemplateColumn Header="+/−" Width="110" MinWidth="96">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding DicaDasLinhas}">
+                <TextBlock Text="{Binding Mais}" Foreground="{DynamicResource Tema.Verde}" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding Menos}" Foreground="{DynamicResource Tema.Vermelho}" FontWeight="SemiBold"/>
+              </StackPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Nome no commit" Binding="{Binding Renome}" Width="180" MinWidth="110">
+          <DataGridTextColumn.ElementStyle>
+            <Style TargetType="TextBlock">
+              <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+              <Setter Property="ToolTip" Value="{Binding Commit.Caminho}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Tema.TextoFraco}"/>
+            </Style>
+          </DataGridTextColumn.ElementStyle>
+        </DataGridTextColumn>
+      </c:GradePadrao.Columns>
+    </c:GradePadrao>
+    <GridSplitter Grid.Row="3" Height="10" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent"
+                  ResizeDirection="Rows" Cursor="SizeNS" AutomationProperties.Name="Divisória entre a lista e o diff"/>
+    <Border Grid.Row="4" Style="{StaticResource CartaoDiff}" Padding="10,8,6,6">
+      <Grid>
+        <m:PainelMonaco x:Name="Monaco" Visibility="Collapsed"/>
+        <TextBlock x:Name="Mensagem" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="20"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Selecione um commit para ver o diff do arquivo."/>
+      </Grid>
+    </Border>
+  </Grid>
+</c:JanelaBase>

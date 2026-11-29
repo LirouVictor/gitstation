@@ -1,0 +1,182 @@
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using GitStation.App.Controles;
+using GitStation.App.Modulos.Diff;
+using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core.Diff;
+using GitStation.Core.Historico;
+using GitStation.Core.Interacao;
+
+namespace GitStation.App.Modulos.CherryPick;
+
+/// <summary>Uma linha da grade do histórico do arquivo.</summary>
+public sealed record LinhaDoHistoricoDoArquivo(CommitDoArquivo Commit, string Quando, string Data)
+{
+    public string Mais => Commit.Adicionadas is { } n ? $"+{n}" : "";
+
+    public string Menos => Commit.Removidas is { } n ? $"−{n}" : "";
+
+    public string DicaDasLinhas => Commit.Adicionadas is null ? "Sem contagem de linhas (binário ou merge)"
+        : $"{Commit.Adicionadas} linhas adicionadas, {Commit.Removidas} removidas";
+
+    /// <summary>Vazio quando o nome é o de hoje; "renomeado de X" no commit do renome; o nome antigo nos commits de antes dele.</summary>
+    public string Renome { get; init; } = "";
+
+    public static IReadOnlyList<LinhaDoHistoricoDoArquivo> Montar(IReadOnlyList<CommitDoArquivo> commits, string caminhoAtual, DateTimeOffset agora) =>
+        [.. commits.Select(c => new LinhaDoHistoricoDoArquivo(c, DataRelativa.Texto(c.Data, agora),
+            c.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture))
+        {
+            Renome = c.CaminhoAnterior is { } antigo ? $"renomeado de {Path.GetFileName(antigo)}"
+                : c.Caminho != caminhoAtual ? Path.GetFileName(c.Caminho) : "",
+        })];
+
+    /// <summary>O arquivo como o diff de revisões espera: nome no commit, nome no pai (renome) e o tipo pela letra do git.</summary>
+    public ArquivoAlterado Arquivo => new(Commit.Caminho, Commit.Status switch
+    {
+        'A' => TipoAlteracao.Adicionado,
+        'D' => TipoAlteracao.Excluido,
+        'R' => TipoAlteracao.Renomeado,
+        _ => TipoAlteracao.Modificado,
+    }, Commit.CaminhoAnterior);
+}
+
+/// <summary>
+/// Commits que mexeram num arquivo (seguindo renomes) com o diff do arquivo no commit escolhido, no Monaco. Daqui abre o arquivo
+/// naquela revisão no Explorador, o blame naquela revisão e o diff do commit inteiro.
+/// </summary>
+public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
+{
+    public const string Id = "git.historico-do-arquivo";
+
+    readonly ExploradorGit _git;
+    readonly ServicoDiff _servicoDiff;
+    readonly JanelaDiff.Fabrica _diff;
+    readonly IServicoDeJanelas _janelas;
+    PedidoDeArquivoGit? _pedido;
+    int _leitura;
+    int _carga;
+
+    public JanelaHistoricoDoArquivo(ContextoDeJanela contexto, ExploradorGit git, ServicoDiff servicoDiff, JanelaDiff.Fabrica diff,
+        IServicoDeJanelas janelas, PreferenciasDaJanelaServico? preferencias = null, Diff.Monaco.ServicoDoTemaDoEditor? temaDoEditor = null)
+        : base(contexto)
+    {
+        (_git, _servicoDiff, _diff, _janelas) = (git, servicoDiff, diff, janelas);
+        InitializeComponent();
+        Monaco.LigarTemaDoEditor(temaDoEditor);
+        Monaco.LigarPreferencias(preferencias);
+        Monaco.PermiteEditar = false;
+        Loaded += async (_, _) => await CarregarAsync();
+        Closed += (_, _) => _leitura++;
+    }
+
+    internal IReadOnlyList<LinhaDoHistoricoDoArquivo> Linhas => Commits.ItemsSource as IReadOnlyList<LinhaDoHistoricoDoArquivo> ?? [];
+
+    public void Receber(object? parametro)
+    {
+        if (parametro is not PedidoDeArquivoGit pedido) return;
+        _pedido = pedido;
+        var nome = Path.GetFileName(pedido.Caminho);
+        Title = $"Histórico do arquivo · {nome} · {pedido.Projeto.Nome}";
+        NomeDoArquivo.Text = nome;
+        CaminhoDoArquivo.Text = $"{pedido.Caminho}   •   {pedido.Projeto.Nome}   •   até {Curta(pedido.Revisao)}";
+        if (IsLoaded) _ = CarregarAsync();
+    }
+
+    internal async Task CarregarAsync()
+    {
+        if (_pedido is not { } pedido) return;
+        var leitura = ++_leitura;
+        Ficha.Text = "Carregando…";
+        Commits.ItemsSource = null;
+        MostrarMensagem("Lendo o histórico do arquivo…");
+        var historico = await _git.HistoricoDoArquivoAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho);
+        if (leitura != _leitura) return;
+        if (!historico.EhOk)
+        {
+            Ficha.Text = "Sem histórico";
+            MostrarMensagem($"Não foi possível ler o histórico: {historico.Erro}");
+            return;
+        }
+        var linhas = LinhaDoHistoricoDoArquivo.Montar(historico.Valor, pedido.Caminho, DateTimeOffset.Now);
+        var renomes = linhas.Count(l => l.Commit.Renomeou);
+        Ficha.Text = (linhas.Count == 1 ? "1 commit" : $"{linhas.Count} commits")
+            + (renomes == 0 ? "" : renomes == 1 ? "   •   1 renome" : $"   •   {renomes} renomes");
+        Commits.ItemsSource = linhas;
+        if (linhas.Count == 0)
+        {
+            MostrarMensagem("O arquivo não aparece no histórico desta revisão.");
+            return;
+        }
+        Commits.SelectedIndex = 0;
+    }
+
+    async void AoSelecionar(object sender, SelectionChangedEventArgs e)
+    {
+        AcoesDoCommit.IsEnabled = Commits.SelectedItem is LinhaDoHistoricoDoArquivo;
+        if (Commits.SelectedItem is LinhaDoHistoricoDoArquivo linha) await MostrarDiffAsync(linha);
+    }
+
+    internal async Task MostrarDiffAsync(LinhaDoHistoricoDoArquivo linha)
+    {
+        if (_pedido is not { } pedido) return;
+        var carga = ++_carga;
+        var revisoes = new RevisoesDoDiff(linha.Commit.Hash);
+        Monaco.Configurar(_servicoDiff, pedido.Projeto.Caminho);
+        Monaco.ConfigurarRevisoes(revisoes);
+        var modelo = await _servicoDiff.MontarRevisoesAsync(pedido.Projeto.Caminho, linha.Arquivo, revisoes);
+        if (carga != _carga || !IsLoaded) return;
+        if (!modelo.EhOk)
+        {
+            MostrarMensagem($"Não foi possível abrir o diff deste commit: {modelo.Erro}");
+            return;
+        }
+        if (modelo.Valor.Motivo != SemTexto.Nao)
+        {
+            MostrarMensagem("Sem diff de texto neste commit (binário, imagem ou arquivo grande). Use \"Ver commit inteiro\".");
+            return;
+        }
+        // O WebView2 só inicia com o controle na tela.
+        Monaco.Visibility = Visibility.Visible;
+        Mensagem.Visibility = Visibility.Collapsed;
+        if (!await Monaco.IniciarAsync())
+        {
+            MostrarMensagem(JanelaDiff.SemMonaco);
+            return;
+        }
+        if (carga == _carga) Monaco.Mostrar(linha.Arquivo, modelo.Valor);
+    }
+
+    void MostrarMensagem(string texto)
+    {
+        Mensagem.Text = texto;
+        Mensagem.Visibility = Visibility.Visible;
+        Monaco.Visibility = Visibility.Collapsed;
+    }
+
+    static string Curta(string revisao) => revisao.Length >= 40 && revisao.All(Uri.IsHexDigit) ? revisao[..9] : revisao;
+
+    LinhaDoHistoricoDoArquivo? Selecionada => Commits.SelectedItem as LinhaDoHistoricoDoArquivo;
+
+    void AoAbrirNaRevisao(object sender, RoutedEventArgs e)
+    {
+        if (_pedido is { } pedido && Selecionada is { } linha)
+            _janelas.Abrir(JanelaExploradorGit.Id, new PedidoExploradorGit(pedido.Projeto, linha.Commit.Hash, Arquivo: linha.Commit.Caminho));
+    }
+
+    void AoBlame(object sender, RoutedEventArgs e)
+    {
+        if (_pedido is { } pedido && Selecionada is { } linha)
+            _janelas.Abrir(JanelaBlame.Id, new PedidoDeArquivoGit(pedido.Projeto, linha.Commit.Hash, linha.Commit.Caminho));
+    }
+
+    void AoCommitInteiro(object sender, RoutedEventArgs e)
+    {
+        if (_pedido is { } pedido && Selecionada is { } linha)
+            _ = _diff.AbrirAsync(new AlvoDoDiff(pedido.Projeto.Caminho, Revisoes: new(linha.Commit.Hash)), this);
+    }
+
+    void AoDuploClique(object sender, MouseButtonEventArgs e) => AoCommitInteiro(sender, e);
+}

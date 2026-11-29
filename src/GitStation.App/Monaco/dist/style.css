@@ -14,3 +14,22 @@ body.conflito::after { content: 'Resultado   •   o arquivo que será gravado  
 .monaco-diff-editor .diffOverview { background: transparent !important; }
 .monaco-diff-editor .diffOverview .diffViewport { border-radius: 4px; }
 .monaco-scrollable-element > .scrollbar > .slider { border-radius: 4px; }
+/* Blame: coluna de commits à esquerda e o código à direita. A cor da barra vai de --blame-novo (commit mais novo do arquivo)
+   a --blame-velho (o mais velho) pela idade que o C# manda; as variáveis vêm do tema do editor. */
+#blame, #blame-dica { display: none; }
+body.blame #diff, body.blame #resultado { display: none; }
+body.blame #blame { display: flex; position: absolute; inset: 0; }
+#blame-coluna { position: relative; flex: 0 0 300px; overflow: hidden; cursor: pointer; border-right: 1px solid var(--borda, rgba(128, 128, 128, 0.45)); font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--texto, #d4d4d4); user-select: none; }
+#blame-editor { position: relative; flex: 1 1 auto; min-width: 0; }
+.gs-bloco { position: absolute; left: 0; right: 0; display: flex; align-items: flex-start; gap: 8px; padding: 0 10px 0 0; box-sizing: border-box; overflow: hidden; border-top: 1px solid var(--blame-divisa, rgba(128, 128, 128, 0.18)); white-space: nowrap; }
+.gs-bloco .cor { flex: 0 0 4px; align-self: stretch; background: color-mix(in srgb, var(--blame-novo, #e8a400) var(--idade), var(--blame-velho, #6e7681)); }
+.gs-bloco .hash { flex: 0 0 auto; font-family: var(--fonte-codigo, Consolas, monospace); color: var(--numeros, #858585); }
+.gs-bloco .autor { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gs-bloco .quando { flex: 0 0 auto; color: var(--numeros, #858585); }
+.gs-bloco.atual { background: var(--linha, rgba(128, 128, 128, 0.12)); }
+.gs-bloco.sobre { background: var(--blame-sobre, rgba(0, 150, 255, 0.14)); }
+.gs-blame-realce { background: var(--blame-sobre, rgba(0, 150, 255, 0.14)); }
+#blame-dica { position: fixed; z-index: 10; max-width: 460px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--borda, rgba(128, 128, 128, 0.45)); background: var(--painel, #252526); color: var(--texto, #d4d4d4); font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); pointer-events: none; }
+#blame-dica .titulo { font-weight: 600; font-size: 13px; }
+#blame-dica .quando, #blame-dica .acao { color: var(--numeros, #858585); margin-top: 2px; }
+#blame-dica .mensagem { margin: 8px 0; white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: hidden; }

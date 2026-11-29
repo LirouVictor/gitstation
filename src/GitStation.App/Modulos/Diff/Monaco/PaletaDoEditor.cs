@@ -93,6 +93,15 @@ public static class MontadorDoTemaMonaco
             ["--conflito-lado"] = p.Aviso + "2E",
             ["--escolhido"] = p.Modificado + "29",
             ["--borda"] = p.Borda,
+            // Blame: barra de idade (novo = aviso, velho = números), realce do bloco sob o mouse e a dica.
+            ["--blame-novo"] = p.Aviso,
+            ["--blame-velho"] = p.Numeros,
+            ["--blame-sobre"] = p.Modificado + (p.Claro ? "24" : "2E"),
+            ["--blame-divisa"] = p.Borda + "66",
+            ["--texto"] = p.Texto,
+            ["--numeros"] = p.Numeros,
+            ["--linha"] = p.Linha,
+            ["--painel"] = p.Linha,
         };
         return new(p.Claro ? "vs" : "vs-dark", p.Fundo, Regras(p.Sintaxe), cores, css);
     }

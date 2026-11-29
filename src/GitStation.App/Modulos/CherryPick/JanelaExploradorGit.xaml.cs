@@ -15,7 +15,8 @@ using GitStation.Core.Repos;
 
 namespace GitStation.App.Modulos.CherryPick;
 
-public sealed record PedidoExploradorGit(Projeto Projeto, string Revisao = "HEAD", bool Reflog = false);
+/// <summary>O que abrir no Explorador. <see cref="Arquivo"/> já vem selecionado, com a prévia (histórico e blame abrem por aqui).</summary>
+public sealed record PedidoExploradorGit(Projeto Projeto, string Revisao = "HEAD", bool Reflog = false, string? Arquivo = null);
 
 public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
 {
@@ -102,8 +103,11 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         _commit = commit.Valor;
         _revisaoAberta = revisao;
         _pastas.Push((_commit, ""));
-        _ = CarregarArquivosAsync(repo, _commit);
+        var arquivos = CarregarArquivosAsync(repo, _commit);
         await ListarAsync();
+        if (pedido.Arquivo is not { } arquivo) return;
+        await arquivos;
+        if (leitura + 1 == _leitura && ReferenceEquals(_pedido, pedido)) await AbrirArquivoAsync(arquivo);
     }
 
     async Task ListarAsync()
@@ -158,7 +162,6 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     void MostrarTexto(string texto, string? arquivo = null)
     {
         AreaImagem.Visibility = Visibility.Collapsed;
-        AreaConsulta.Visibility = Visibility.Collapsed;
         Imagem.Source = null;
         Conteudo.Visibility = Visibility.Visible;
         TrocarRealce(null);
@@ -209,50 +212,14 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         await RecarregarAsync();
     }
     async void AoAtualizarReflog(object sender, RoutedEventArgs e) => await RecarregarAsync();
-    async void AoHistorico(object sender, RoutedEventArgs e) => await MostrarConsultaAsync(false);
-    async void AoBlame(object sender, RoutedEventArgs e) => await MostrarConsultaAsync(true);
+    void AoHistorico(object sender, RoutedEventArgs e) => AbrirConsulta(JanelaHistoricoDoArquivo.Id);
+    void AoBlame(object sender, RoutedEventArgs e) => AbrirConsulta(JanelaBlame.Id);
 
-    async Task MostrarConsultaAsync(bool blame)
+    // Histórico e blame abrem numa janela própria (Monaco, no tema do editor), na revisão aberta aqui.
+    void AbrirConsulta(string janela)
     {
-        if (_pedido is not { } pedido || Entradas.SelectedItem is not EntradaDaArvore { Arquivo: true } arquivo) return;
-        var leitura = ++_leitura;
-        MostrarTexto("Carregando…");
-        var repo = pedido.Projeto.Caminho;
-        var resultado = await (blame ? _git.BlameAsync(repo, _commit, arquivo.Caminho) : _git.HistoricoAsync(repo, _commit, arquivo.Caminho));
-        if (leitura != _leitura) return;
-        if (!resultado.EhOk || resultado.Valor.Count == 0)
-        {
-            MostrarTexto(resultado.EhOk ? "Nenhum resultado para o arquivo nesta revisão." : resultado.Erro.ToString());
-            return;
-        }
-        Conteudo.Visibility = Visibility.Collapsed;
-        Consulta.ItemsSource = resultado.Valor;
-        Consulta.SelectedIndex = 0;
-        AreaConsulta.Visibility = Visibility.Visible;
-    }
-
-    void AoSelecionarConsulta(object sender, SelectionChangedEventArgs e) =>
-        DiffDaConsulta.IsEnabled = Consulta.SelectedItem is LinhaDeConsultaDeArquivo { Hash.Length: > 0 };
-
-    void AoDiffDaConsulta(object sender, RoutedEventArgs e) => AbrirDiffDaConsulta();
-
-    void AoDuploCliqueConsulta(object sender, MouseButtonEventArgs e)
-    {
-        if (e.OriginalSource is DependencyObject origem && ItemsControl.ContainerFromElement(Consulta, origem) is ListBoxItem)
-            AbrirDiffDaConsulta();
-    }
-
-    void AoTeclaNaConsulta(object sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter) return;
-        e.Handled = true;
-        AbrirDiffDaConsulta();
-    }
-
-    void AbrirDiffDaConsulta()
-    {
-        if (_pedido is { } pedido && Consulta.SelectedItem is LinhaDeConsultaDeArquivo { Hash.Length: > 0 } linha)
-            AbrirDiff(new(pedido.Projeto.Caminho, Revisoes: new(linha.Hash)));
+        if (_pedido is { } pedido && Entradas.SelectedItem is EntradaDaArvore { Arquivo: true } arquivo)
+            _janelas.Abrir(janela, new PedidoDeArquivoGit(pedido.Projeto, _commit, arquivo.Caminho));
     }
 
     async void AoComparar(object sender, RoutedEventArgs e)

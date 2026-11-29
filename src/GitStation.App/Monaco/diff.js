@@ -5,6 +5,7 @@ import * as monaco from 'monaco-editor/editor/editor.api.js';
 import './contribuicoes.js';
 import './linguagens.js';
 import { ligarConflito } from './conflito.js';
+import { ligarBlame } from './blame.js';
 import { OverviewRulerFeature } from './node_modules/monaco-editor/esm/vs/editor/browser/widget/diffEditor/features/overviewRulerFeature.js';
 
 // Um só scroll à direita: a régua de alterações do diff (5 px de remoções + 5 px de inserções) também é a barra de rolagem
@@ -58,6 +59,7 @@ const editor = monaco.editor.createDiffEditor(raiz, {
 });
 
 const conflito = ligarConflito(monaco, editor, enviar, comuns);
+const blame = ligarBlame(monaco, enviar, comuns);
 let modelos;
 let carga = 0;
 let mudancas = [];
@@ -77,10 +79,12 @@ function definirTema({ base, fundo, regras, cores, css }) {
 // do diff e para o resultado do conflito; remeasureFonts refaz as larguras guardadas da fonte anterior.
 function definirFonte({ familia, tamanho, ligaduras }) {
     const fonte = { fontFamily: familia, fontSize: tamanho, fontLigatures: ligaduras };
+    document.body.style.setProperty('--fonte-codigo', familia);
     Object.assign(comuns, fonte);
     editor.getOriginalEditor().updateOptions(fonte);
     editor.getModifiedEditor().updateOptions(fonte);
     conflito.opcoes(fonte);
+    blame.opcoes(fonte);
     monaco.editor.remeasureFonts();
 }
 
@@ -126,6 +130,12 @@ function mostrarConflito(dados) {
     const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');
     conflito.mostrar(dados, monaco.Uri.parse(`gitstation://diff/resultado/${dados.carga}/${caminho}`));
 }
+// Blame: o editor do diff fica escondido e a página mostra o editor do blame (blame.js) com a coluna de commits.
+function mostrarBlame(dados) {
+    const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');
+    blame.mostrar(dados, monaco.Uri.parse(`gitstation://blame/${dados.carga}/${caminho}`));
+}
+
 function limpar() {
     conflito.limpar();
     const anteriores = modelos;
@@ -227,6 +237,7 @@ host?.addEventListener('message', ({ data }) => {
         case 'opcoes': opcoes(data); break;
         case 'mostrar': mostrar(data); break;
         case 'conflito': mostrarConflito(data); break;
+        case 'blame': mostrarBlame(data); break;
         case 'desfazer': conflito.editar('undo'); break;
         case 'refazer': conflito.editar('redo'); break;
         case 'escolher': conflito.escolherNoAtual(data.escolha); break;
@@ -234,7 +245,7 @@ host?.addEventListener('message', ({ data }) => {
         case 'navegar': navegar(data.passo); break;
         case 'salvo': conflito.salvo(); textoSalvo = modelos?.modified.getValue() ?? ''; sujo = false; enviar({ tipo: 'alterado', sujo: false }); break;
         case 'pedirTexto': enviar({ tipo: 'texto', pedido: data.pedido, texto: conflito.ativo() ? conflito.texto() : modelos?.modified.getValue() ?? '' }); break;
-        case 'focar': editor.getModifiedEditor().focus(); break;
+        case 'focar': if (blame.ativo()) blame.focar(); else editor.getModifiedEditor().focus(); break;
     }
 });
 enviar({ tipo: 'pronto' });
