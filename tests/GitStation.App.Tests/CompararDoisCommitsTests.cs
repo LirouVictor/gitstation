@@ -8,8 +8,8 @@ using GitStation.TestKit;
 namespace GitStation.App.Tests;
 
 /// <summary>
-/// "Comparar dois commits" do histórico: só com dois selecionados, o mais antigo como "antes", e a janela lista todos os
-/// arquivos que mudaram entre eles (não só os do commit de cima).
+/// "Comparar dois commits" do histórico: só com dois selecionados, o mais antigo como "antes", e a janela lista tudo o que
+/// mudou do pai do mais antigo até o mais novo (as mudanças dos dois commits selecionados entram).
 /// </summary>
 public sealed class CompararDoisCommitsTests
 {
@@ -26,34 +26,49 @@ public sealed class CompararDoisCommitsTests
     }
 
     [Fact]
-    public void Resumo_diz_que_sao_todos_os_arquivos_entre_os_dois_commits()
+    public void Revisoes_incluem_o_commit_mais_antigo()
     {
-        var revisoes = new RevisoesDoDiff(new string('b', 40), new string('a', 40));
-        JanelaDiff.ResumoDaComparacao(revisoes, 3).Should().StartWith("3 arquivos mudaram de aaaaaaaaa até bbbbbbbbb");
+        var (novo, velho) = (Linha(0), Linha(7));
+        PainelDeHistorico.RevisoesParaComparar([novo, velho]).Should()
+            .Be(new RevisoesDoDiff(novo.Commit.Hash, velho.Commit.Hash, IncluirAntes: true));
+        PainelDeHistorico.RevisoesParaComparar([novo]).Should().BeNull();
+    }
+
+    [Fact]
+    public void Resumo_diz_que_os_dois_commits_e_os_do_meio_entram()
+    {
+        var revisoes = new RevisoesDoDiff(new string('b', 40), new string('a', 40), IncluirAntes: true);
+        JanelaDiff.ResumoDaComparacao(revisoes, 3).Should()
+            .StartWith("3 arquivos mudaram de aaaaaaaaa até bbbbbbbbb (incluindo os dois commits e os do meio)");
         JanelaDiff.ResumoDaComparacao(revisoes, 1).Should().StartWith("1 arquivo mudou");
         JanelaDiff.ResumoDaComparacao(new RevisoesDoDiff("bbb"), 3).Should().BeNull("diff de um commit só não é comparação");
         JanelaDiff.ResumoDaComparacao(new RevisoesDoDiff("bbb", "aaa", Stash: true), 3).Should().BeNull();
     }
 
     [Fact]
-    public void Janela_lista_os_arquivos_de_todos_os_commits_entre_os_dois()
+    public void Janela_lista_os_arquivos_de_dois_commits_consecutivos_que_mexem_em_arquivos_diferentes()
     {
         using var repo = RepositorioDescartavel.Criar();
-        var inicio = repo.Rodar("rev-parse", "HEAD");
-        repo.Commitar("a.txt", "a\n", "Primeiro");
-        repo.Commitar("pasta/b.txt", "b\n", "Segundo");
-        repo.Commitar("c.txt", "c\n", "Terceiro");
-        var fim = repo.Rodar("rev-parse", "HEAD");
+        repo.Commitar("PedidoService.java", "pedido\n", "Mais antigo");
+        var antigo = repo.Rodar("rev-parse", "HEAD");
+        repo.Commitar("ProdutoUnidadeService.java", "produto\n", "Filho");
+        repo.Commitar("ProdutoUnidadeServiceTest.java", "teste\n", "Filho, teste");
+        repo.Rodar("reset", "--soft", "HEAD~1");
+        repo.Rodar("commit", "--amend", "-m", "Filho direto, dois arquivos");
+        var novo = repo.Rodar("rev-parse", "HEAD");
+        var linhas = new[] { new LinhaDeCommit(new CommitLinha(novo, "A", "a@exemplo.com", "Filho", "", DateTime.Now), 0, false),
+            new LinhaDeCommit(new CommitLinha(antigo, "A", "a@exemplo.com", "Mais antigo", "", DateTime.Now), 1, false) };
 
         WpfDeTeste.ExecutarAsync(async () =>
         {
             WpfDeTeste.CarregarRecursosDoApp();
-            var janela = new JanelaDiff.Fabrica(new ServicoDiff(GitDeTeste.Criar())).CriarRevisoes(repo.Caminho, new RevisoesDoDiff(fim, inicio));
+            var revisoes = PainelDeHistorico.RevisoesParaComparar(linhas)!;
+            var janela = new JanelaDiff.Fabrica(new ServicoDiff(GitDeTeste.Criar())).CriarRevisoes(repo.Caminho, revisoes);
             await janela.RecarregarAsync();
-            janela.ListaDeArquivos.Total.Should().Be(3);
+            janela.ListaDeArquivos.Total.Should().Be(3, "o arquivo do commit mais antigo também entra");
             janela.Title.Should().StartWith("Comparação entre dois commits");
             janela.ResumoDasRevisoes.Visibility.Should().Be(Visibility.Visible);
-            janela.ResumoDasRevisoes.Text.Should().StartWith("3 arquivos mudaram");
+            janela.ResumoDasRevisoes.Text.Should().StartWith($"3 arquivos mudaram de {antigo[..9]} até {novo[..9]} (incluindo os dois commits");
             janela.Close();
             // A lista escolhe o primeiro arquivo e o diff dele ainda lê o git em segundo plano: espera antes de apagar o repositório.
             await Task.Delay(1000);

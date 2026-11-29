@@ -266,6 +266,60 @@ public sealed class ServicoDiffTests : IDisposable
     }
 
     [Fact]
+    public async Task Intervalo_de_dois_commits_consecutivos_inclui_as_mudancas_do_mais_antigo()
+    {
+        // O caso do Victor: o mais antigo mexe num arquivo e o filho dele, em outros dois. A..B mostraria só os do filho.
+        _repo.Commitar("PedidoService.java", "pedido\n", "mais antigo");
+        var antigo = _repo.Rodar("rev-parse", "HEAD");
+        _repo.Commitar("ProdutoUnidadeService.java", "produto\n", "filho, parte 1");
+        _repo.Commitar("ProdutoUnidadeServiceTest.java", "teste\n", "filho, parte 2");
+        _repo.Rodar("reset", "--soft", "HEAD~2");
+        _repo.Rodar("commit", "-m", "filho direto do mais antigo");
+        var novo = _repo.Rodar("rev-parse", "HEAD");
+
+        var intervalo = new RevisoesDoDiff(novo, antigo, IncluirAntes: true);
+        var arquivos = await _servico.ListarRevisoesAsync(_repo.Caminho, intervalo);
+        arquivos.Valor.Select(a => a.Caminho).Should().BeEquivalentTo("PedidoService.java", "ProdutoUnidadeService.java", "ProdutoUnidadeServiceTest.java");
+        var pedido = arquivos.Valor.Single(a => a.Caminho == "PedidoService.java");
+        pedido.Tipo.Should().Be(TipoAlteracao.Adicionado);
+        (await _servico.MontarRevisoesAsync(_repo.Caminho, pedido, intervalo)).Valor.Direita!.Linhas.Should().Equal("pedido");
+
+        (await _servico.ListarRevisoesAsync(_repo.Caminho, new RevisoesDoDiff(novo, antigo))).Valor
+            .Should().HaveCount(2, "sem IncluirAntes continua sendo A..B");
+    }
+
+    [Fact]
+    public async Task Intervalo_a_partir_do_commit_raiz_compara_com_a_arvore_vazia()
+    {
+        var raiz = _repo.Rodar("rev-list", "--max-parents=0", "HEAD");
+        _repo.Commitar("a.txt", "a\n", "segundo");
+        var novo = _repo.Rodar("rev-parse", "HEAD");
+
+        var intervalo = new RevisoesDoDiff(novo, raiz, IncluirAntes: true);
+        var arquivos = await _servico.ListarRevisoesAsync(_repo.Caminho, intervalo);
+        arquivos.EhOk.Should().BeTrue(arquivos.ToString());
+        arquivos.Valor.Select(a => a.Caminho).Should().BeEquivalentTo("README.md", "a.txt");
+        arquivos.Valor.Should().OnlyContain(a => a.Tipo == TipoAlteracao.Adicionado);
+        (await _servico.MontarRevisoesAsync(_repo.Caminho, arquivos.Valor[0], intervalo)).EhOk.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Intervalo_a_partir_de_um_merge_usa_o_primeiro_pai()
+    {
+        _repo.Rodar("checkout", "-b", "lado");
+        _repo.Commitar("lado.txt", "lado\n", "no lado");
+        _repo.Rodar("checkout", "main");
+        _repo.Commitar("main.txt", "main\n", "na main");
+        _repo.Rodar("merge", "--no-ff", "-m", "merge do lado", "lado");
+        var merge = _repo.Rodar("rev-parse", "HEAD");
+        _repo.Commitar("depois.txt", "depois\n", "depois do merge");
+        var novo = _repo.Rodar("rev-parse", "HEAD");
+
+        var arquivos = await _servico.ListarRevisoesAsync(_repo.Caminho, new RevisoesDoDiff(novo, merge, IncluirAntes: true));
+        arquivos.Valor.Select(a => a.Caminho).Should().BeEquivalentTo(["lado.txt", "depois.txt"], "o primeiro pai do merge é o commit da main");
+    }
+
+    [Fact]
     public async Task Diff_do_commit_e_entre_revisoes_ignora_alteracao_local()
     {
         _repo.Commitar("historico.txt", "primeira\n", "primeira versão");

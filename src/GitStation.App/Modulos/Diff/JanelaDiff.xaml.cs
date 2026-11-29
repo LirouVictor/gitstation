@@ -152,7 +152,8 @@ public partial class JanelaDiff : FluentWindow
             1 => "1 arquivo mudou",
             _ => $"{arquivos} arquivos mudaram",
         };
-        return $"{quantos} de {de} até {para} (todos os commits entre os dois). Escolha um arquivo na lista para ver o diff.";
+        var intervalo = revisoes.IncluirAntes ? "incluindo os dois commits e os do meio" : $"o que veio depois de {de}";
+        return $"{quantos} de {de} até {para} ({intervalo}). Escolha um arquivo na lista para ver o diff.";
     }
 
     async void AoTrocarEscopo(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

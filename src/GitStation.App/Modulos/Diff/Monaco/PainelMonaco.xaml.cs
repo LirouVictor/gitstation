@@ -109,7 +109,7 @@ public partial class PainelMonaco : UserControl
         estado ?? (arquivo is null ? "" : $"{arquivo.NomeCodificacao} {arquivo.FimDominante}");
 
     internal string RotuloEsquerdo() => _revisoes is { } r
-        ? r.Stash ? "Base do stash" : r.Antes is null ? "Primeiro pai" : Encurtar(r.Antes)
+        ? r.Stash ? "Base do stash" : r.Antes is null ? "Primeiro pai" : r.IncluirAntes ? $"Antes de {Encurtar(r.Antes)}" : Encurtar(r.Antes)
         : _escopo == EscopoDoDiff.AreaDeTrabalho ? "Staging" : "Último commit";
 
     internal string RotuloDireito() => _revisoes is { } r

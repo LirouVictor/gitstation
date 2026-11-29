@@ -201,17 +201,17 @@
                   </c:Pilula.Style>
                 </c:Pilula>
                 <c:Pilula Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource Acao}" Click="AoDiffDoCommit"/>
-                <!-- Só com exatamente dois commits selecionados: abre o diff entre eles com a lista de todos os arquivos que mudaram. -->
+                <!-- Só com exatamente dois commits selecionados: diff do pai do mais antigo até o mais novo (os dois entram). -->
                 <c:Pilula Texto="Comparar dois commits" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
                           ToolTipService.ShowOnDisabled="True">
                   <c:Pilula.Style>
                     <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
                       <Setter Property="IsEnabled" Value="False"/>
-                      <Setter Property="ToolTip" Value="Selecione dois commits com Ctrl+clique para comparar"/>
+                      <Setter Property="ToolTip" Value="Selecione dois commits com Ctrl+clique para ver tudo o que mudou do mais antigo até o mais novo"/>
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding PodeComparar}" Value="True">
                           <Setter Property="IsEnabled" Value="True"/>
-                          <Setter Property="ToolTip" Value="Abre a lista de todos os arquivos que mudaram entre os dois commits selecionados"/>
+                          <Setter Property="ToolTip" Value="Lista os arquivos alterados do mais antigo até o mais novo, incluindo os dois commits selecionados e os do meio"/>
                         </DataTrigger>
                       </Style.Triggers>
                     </Style>

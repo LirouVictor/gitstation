@@ -1,7 +1,11 @@
 namespace GitStation.Core.Diff;
 
 /// <summary>Lê as alterações de um repositório e monta o diff HEAD x pasta de um arquivo. Também restaura arquivos explicitamente selecionados.</summary>
-public sealed record RevisoesDoDiff(string Depois, string? Antes = null, bool Stash = false);
+/// <param name="IncluirAntes">
+/// Intervalo de commits: o diff parte do primeiro pai de <paramref name="Antes"/> (árvore vazia se ele for o commit raiz),
+/// para que as mudanças do próprio commit mais antigo também entrem. Sem ele, o diff é de <paramref name="Antes"/> até <paramref name="Depois"/>.
+/// </param>
+public sealed record RevisoesDoDiff(string Depois, string? Antes = null, bool Stash = false, bool IncluirAntes = false);
 
 public enum EscopoDoDiff { Todas, Staging, AreaDeTrabalho }
 
@@ -15,15 +19,28 @@ public sealed partial class ServicoDiff(IGit git)
         string repo, RevisoesDoDiff revisoes, CancellationToken cancelar = default)
     {
         if (revisoes.Stash) return await ListarStashAsync(git, repo, revisoes.Depois, cancelar);
-        var args = Git.Em(repo);
-        args = revisoes.Antes is null
-            ? CompararCommit(repo)
-            : args.Comando("diff");
+        var antes = await BaseAsync(repo, revisoes, cancelar);
+        var args = antes is null ? CompararCommit(repo) : Git.Em(repo).Comando("diff");
         args = args.Opcao("--name-status").Opcao("--no-renames").Opcao("-z").Opcao("--end-of-options");
-        if (revisoes.Antes is { } antes) args = args.Argumento(antes);
+        if (antes is not null) args = args.Argumento(antes);
         var resultado = await git.ExecutarAsync(args.Argumento(revisoes.Depois).Opcao("--"), cancelar);
         return resultado.Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(LerArquivosDasRevisoes(s.Texto)));
     }
+
+    /// <summary>Lado esquerdo do diff de revisões. Nulo: compara <see cref="RevisoesDoDiff.Depois"/> com o primeiro pai.</summary>
+    async Task<string?> BaseAsync(string repo, RevisoesDoDiff revisoes, CancellationToken cancelar)
+    {
+        if (revisoes is not { Antes: { } antes, IncluirAntes: true }) return revisoes.Antes;
+        var pai = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-parse").Opcao("--verify").Opcao("-q")
+            .Opcao("--end-of-options").Argumento(antes + "^1"), cancelar);
+        if (pai.Sucesso && pai.PrimeiraLinha().Trim() is { Length: > 0 } hash) return hash;
+        var formato = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-parse").Opcao("--show-object-format"), cancelar);
+        return formato.PrimeiraLinha().Trim() == "sha256" ? ArvoreVaziaSha256 : ArvoreVaziaSha1;
+    }
+
+    // A árvore vazia o git conhece sem que exista no repositório: é a base quando o commit mais antigo é o raiz.
+    const string ArvoreVaziaSha1 = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+    const string ArvoreVaziaSha256 = "6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321";
 
     internal static GitArgs CompararCommit(string repo) => Git.Em(repo).Comando("show").Opcao("--format=")
         .Opcao("--root").Opcao("--diff-merges=first-parent");
@@ -56,7 +73,7 @@ public sealed partial class ServicoDiff(IGit git)
         string repo, ArquivoAlterado arquivo, RevisoesDoDiff revisoes, CancellationToken cancelar = default)
     {
         var antes = arquivo.Tipo == TipoAlteracao.Adicionado ? null
-            : await LerObjetoAsync(repo, revisoes.Antes ?? revisoes.Depois + "^1", arquivo.Antigo ?? arquivo.Caminho, cancelar);
+            : await LerObjetoAsync(repo, await BaseAsync(repo, revisoes, cancelar) ?? revisoes.Depois + "^1", arquivo.Antigo ?? arquivo.Caminho, cancelar);
         var depois = arquivo.Tipo == TipoAlteracao.Excluido ? null
             : await LerObjetoAsync(repo, revisoes.Depois, arquivo.Caminho, cancelar);
         if (revisoes.Stash && arquivo.Tipo == TipoAlteracao.Adicionado && depois is { EhOk: false })

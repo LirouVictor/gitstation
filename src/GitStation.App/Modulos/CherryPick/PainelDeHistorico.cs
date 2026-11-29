@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GitStation.Core.CherryPick;
+using GitStation.Core.Diff;
 using GitStation.Core.Historico;
 
 namespace GitStation.App.Modulos.CherryPick;
@@ -103,15 +104,19 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
 
     public bool PodeComparar => QuantidadeSelecionada == 2;
 
-    /// <summary>
-    /// Os dois commits na ordem de comparar: o mais antigo (mais abaixo na grade) é o "antes" e o mais novo, o "depois".
-    /// O diff entre eles traz todos os arquivos que mudaram de um para o outro, não só os de um commit.
-    /// </summary>
+    /// <summary>Os dois commits na ordem de comparar: o mais antigo (mais abaixo na grade) é o "antes" e o mais novo, o "depois".</summary>
     public static (LinhaDeCommit Antes, LinhaDeCommit Depois)? ParaComparar(IEnumerable<LinhaDeCommit> selecionadas)
     {
         var linhas = selecionadas.OrderBy(l => l.Indice).ToArray();
         return linhas.Length == 2 ? (linhas[1], linhas[0]) : null;
     }
+
+    /// <summary>
+    /// Intervalo do mais antigo até o mais novo, incluindo as mudanças do próprio mais antigo (o diff parte do pai dele).
+    /// Sem isso, A..B mostraria só o que veio depois de A.
+    /// </summary>
+    public static RevisoesDoDiff? RevisoesParaComparar(IEnumerable<LinhaDeCommit> selecionadas) =>
+        ParaComparar(selecionadas) is var (antes, depois) ? new(depois.Commit.Hash, antes.Commit.Hash, IncluirAntes: true) : null;
 
     public Projeto Projeto { get; } = projeto;
 
