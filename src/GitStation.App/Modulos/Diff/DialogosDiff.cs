@@ -29,6 +29,20 @@ public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoD
         return await caixa.ShowDialogAsync() == MessageBoxResult.Primary;
     }
 
+    internal async Task<bool?> GravarEdicaoAsync(string arquivo)
+    {
+        var caixa = new MessageBox
+        {
+            Owner = dona, Title = "Edição não gravada", Content = $"Gravar as alterações de {arquivo}?",
+            PrimaryButtonText = "Salvar", SecondaryButtonText = "Descartar", IsSecondaryButtonEnabled = true,
+            CloseButtonText = "Continuar editando",
+        };
+        return await caixa.ShowDialogAsync() switch
+        {
+            MessageBoxResult.Primary => true, MessageBoxResult.Secondary => false, _ => null,
+        };
+    }
+
     public Task InformarAsync(string titulo, string mensagem) =>
         new MessageBox { Owner = dona, Title = titulo, Content = mensagem, CloseButtonText = "OK" }.ShowDialogAsync();
 

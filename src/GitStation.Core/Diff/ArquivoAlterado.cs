@@ -5,6 +5,8 @@ public enum TipoAlteracao { Modificado, Adicionado, Excluido, Novo, Renomeado, E
 /// <summary>Arquivo da lista de alterações. <c>Caminho</c> é relativo ao repositório, com "/"; <c>Antigo</c>, o nome no HEAD quando renomeado.</summary>
 public sealed record ArquivoAlterado(string Caminho, TipoAlteracao Tipo, string? Antigo = null, string CodigoStatus = "")
 {
+    internal string? Assinatura { get; init; }
+
     public string Nome => Caminho[(Caminho.LastIndexOf('/') + 1)..];
 
     public string Pasta => Caminho.Contains('/') ? Caminho[..Caminho.LastIndexOf('/')] : "";
@@ -62,7 +64,7 @@ public sealed record ArquivoAlterado(string Caminho, TipoAlteracao Tipo, string?
         return lista;
     }
 
-    static TipoAlteracao Classificar(string codigo)
+    internal static TipoAlteracao Classificar(string codigo)
     {
         if (codigo == "??") return TipoAlteracao.Novo;
         if (codigo.Contains('U') || codigo is "AA" or "DD") return TipoAlteracao.EmConflito;

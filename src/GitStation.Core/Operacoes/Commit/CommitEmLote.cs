@@ -136,5 +136,5 @@ public sealed class CommitEmLote(
         : null;
 
     async Task<IReadOnlyList<ArquivoAlterado>> LerArquivosAsync(string repo, CancellationToken cancelar) =>
-        ArquivoAlterado.LerStatus((await git.ExecutarBrutoAsync(Git.Em(repo).Comando("status").Opcao("--porcelain").Opcao("-z").Opcao("-uall"), cancelar)).Texto);
+        (await new ServicoDiff(git).ListarAsync(repo, cancelar)).ValorOu([]);
 }

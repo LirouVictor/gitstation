@@ -23,7 +23,11 @@ public partial class JanelaDiff
 
     async Task MostrarArquivoAsync(ArquivoAlterado arquivo)
     {
-        if (!await ResolverEdicaoAsync()) return;
+        if (!await ResolverEdicaoAsync())
+        {
+            Lista.VoltarPara(Monaco.Arquivo?.Caminho);
+            return;
+        }
         if (arquivo.Tipo == TipoAlteracao.EmConflito)
         {
             MostrarMensagem("Arquivo em conflito: resolva pelo menu do projeto, em \"Resolver conflitos\".");
@@ -79,9 +83,11 @@ public partial class JanelaDiff
     async Task<bool> ResolverEdicaoAsync()
     {
         if (!Monaco.Sujo || Monaco.Arquivo is not { } arquivo) return true;
-        var gravar = await _dialogos.ConfirmarAsync(new("Edição não gravada",
-            $"Gravar as alterações de {arquivo.Caminho} antes de continuar? Com \"Não\", elas são descartadas.", []));
-        return !gravar || await Monaco.SalvarAsync();
+        var resposta = await _dialogos.GravarEdicaoAsync(arquivo.Caminho);
+        if (resposta is null) return false;
+        if (resposta.Value) return await Monaco.SalvarAsync();
+        Monaco.Limpar();
+        return true;
     }
 
     async void AoFecharComEdicao(object? sender, CancelEventArgs e)

@@ -129,10 +129,48 @@ public sealed partial class ServicoDiff(IGit git)
     async Task<Resultado<byte[]>> LerBlobAsync(GitArgs args, CancellationToken cancelar) =>
         (await git.ExecutarAsync(args, cancelar)).Mapear(s => s.Saida);
 
-    public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarAsync(string repo, CancellationToken cancelar = default)
+    public Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarAsync(string repo, CancellationToken cancelar = default) =>
+        ListarEstadoAsync(repo, null, cancelar);
+
+    async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarEstadoAsync(string repo, string? conferir, CancellationToken cancelar)
     {
-        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain").Opcao("-z").Opcao("-uall"), cancelar);
-        return saida.Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(ArquivoAlterado.LerStatus(s.Texto)));
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain=v2").Opcao("-z").Opcao("-uall"), cancelar);
+        if (!saida.EhOk) return Resultado.Falha<IReadOnlyList<ArquivoAlterado>>(saida.Erro);
+        var registros = saida.Valor.Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        var arquivos = new List<ArquivoAlterado>();
+        for (var i = 0; i < registros.Length; i++)
+        {
+            var registro = registros[i];
+            if (registro[0] == '#') continue;
+            var campos = registro.Split(' ', registro[0] switch { '1' => 9, '2' => 10, 'u' => 11, _ => 2 });
+            var codigo = registro[0] == '?' ? "??" : campos[1].Replace('.', ' ');
+            var nome = campos[^1];
+            var antigo = registro[0] == '2' ? registros[++i] : null;
+            var tipo = ArquivoAlterado.Classificar(codigo);
+            var arquivo = new ArquivoAlterado(nome, tipo, tipo == TipoAlteracao.Renomeado ? antigo : null, codigo);
+            if (registro[0] is '1' or '2' && (conferir is null || conferir == nome))
+            {
+                var hash = await HashLocalAsync(repo, nome, cancelar);
+                if (hash is not null) arquivo = arquivo with { Assinatura = registro[..(registro.Length - nome.Length)] + hash };
+            }
+            arquivos.Add(arquivo);
+        }
+        return Resultado.Ok<IReadOnlyList<ArquivoAlterado>>(OrdenarPorPasta(arquivos));
+    }
+
+    static async Task<string?> HashLocalAsync(string repo, string nome, CancellationToken cancelar)
+    {
+        var caminho = Path.Combine(repo, nome);
+        try
+        {
+            for (var p = caminho; p != repo && p is not null; p = Path.GetDirectoryName(p))
+                if (File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint)) return null;
+            using var leitura = File.OpenRead(caminho);
+            return Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(leitura, cancelar));
+        }
+        catch (FileNotFoundException) { return "ausente"; }
+        catch (DirectoryNotFoundException) { return "ausente"; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
     public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarLocaisAsync(
@@ -182,9 +220,9 @@ public sealed partial class ServicoDiff(IGit git)
         var andamento = await new ConsultasGit(git).OperacaoEmAndamentoAsync(repo, cancelar);
         if (andamento.Length > 0) return Resultado.Falha<Nada>(andamento, "Conclua ou aborte a operação antes de descartar alterações.");
 
-        var lista = await ListarAsync(repo, cancelar);
+        var lista = await ListarEstadoAsync(repo, arquivo.Caminho, cancelar);
         if (!lista.EhOk) return Resultado.Falha<Nada>(lista.Erro);
-        if (!lista.Valor.Contains(arquivo)) return Resultado.Falha<Nada>("O status do arquivo mudou. Atualize a lista e tente novamente.");
+        if (arquivo.Assinatura is null || !lista.Valor.Contains(arquivo)) return Resultado.Falha<Nada>("O conteúdo ou o status do arquivo mudou. Atualize a lista e tente novamente.");
         if (arquivo.Tipo is TipoAlteracao.Novo or TipoAlteracao.EmConflito)
             return Resultado.Falha<Nada>("Escolha um arquivo rastreado e sem conflito.");
         if (Directory.Exists(Path.Combine(repo, arquivo.Caminho)))

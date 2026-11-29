@@ -126,6 +126,8 @@ public partial class JanelaDiff : FluentWindow
         var carga = ++_carregamento;
         var lista = _revisoes is null ? await _servico.ListarLocaisAsync(_repo, _escopo) : await _servico.ListarRevisoesAsync(_repo, _revisoes);
         if (carga != _carregamento) return;
+        if (!await ResolverEdicaoAsync()) return;
+        if (carga != _carregamento) return;
         if (!lista.EhOk)
         {
             Lista.Definir([]);
@@ -167,11 +169,17 @@ public partial class JanelaDiff : FluentWindow
     async void AoTrocarEscopo(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (!IsLoaded || _revisoes is not null) return;
-        _escopo = (EscopoDoDiff)EscolhaDeEscopo.SelectedIndex;
+        var novo = (EscopoDoDiff)EscolhaDeEscopo.SelectedIndex;
+        if (novo == _escopo) return;
+        if (!await ResolverEdicaoAsync())
+        {
+            EscolhaDeEscopo.SelectedIndex = (int)_escopo;
+            return;
+        }
+        _escopo = novo;
         Lista.PermiteDescartar = !_somenteLeitura && _escopo == EscopoDoDiff.Todas;
         AjudaDoEscopo.Visibility = !_somenteLeitura && !Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
-        if (!await ResolverEdicaoAsync()) return;
         Monaco.ConfigurarEscopoLocal(_escopo);
         MostrarMensagem("Carregando alterações…");
         await RecarregarAsync();
