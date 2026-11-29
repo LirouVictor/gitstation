@@ -1,2 +1,4 @@
+index.html text eol=lf
+style.css text eol=lf
 dist/** text=auto eol=lf
 dist/*.ttf -text
