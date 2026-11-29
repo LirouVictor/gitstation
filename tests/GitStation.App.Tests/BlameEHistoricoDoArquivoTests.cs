@@ -90,7 +90,7 @@ public sealed class BlameEHistoricoDoArquivoTests
             painel.Carregou += n => blocos = n;
             painel.PediuCommit += (h, c, t) => pedido = (h, c, t);
 
-            painel.Mostrar(Blame(), Codigo);
+            painel.Mostrar(Blame(), Codigo, agora: Agora);
             await EsperarAsync(() => blocos == 3);
 
             var naTela = await AvaliarAsync(painel,

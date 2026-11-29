@@ -46,8 +46,8 @@ public partial class PainelBlameMonaco : UserControl
 
     internal void Focar() => Ponte.Focar();
 
-    internal void Mostrar(BlameDoArquivo blame, string texto, int linha = 0) =>
-        Ponte.Enviar("blame", Mensagem(blame, texto, DateTimeOffset.Now, ++_carga, linha));
+    internal void Mostrar(BlameDoArquivo blame, string texto, int linha = 0, DateTimeOffset? agora = null) =>
+        Ponte.Enviar("blame", Mensagem(blame, texto, agora ?? DateTimeOffset.Now, ++_carga, linha));
 
     /// <summary>O que vai para o <c>blame.js</c>: os commits uma vez só e os blocos apontando para eles.</summary>
     internal static object Mensagem(BlameDoArquivo blame, string texto, DateTimeOffset agora, int carga = 0, int linha = 0)
