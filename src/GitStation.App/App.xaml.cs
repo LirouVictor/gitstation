@@ -48,6 +48,11 @@ public partial class App : Application
         var importacao = modo.Normal && _argumentos.ArquivoDeMedicao is null
             ? new Modulos.Configuracoes.TransferenciaDeConfiguracoes(pasta).AplicarPendente() : null;
         _servicos = ComposicaoDoApp.Montar(modo, pasta, FabricaDeLog);
+        if (modo.Normal)
+        {
+            var saida = _servicos.GetRequiredService<GitStation.Core.Saida.SaidaDeOperacoes>();
+            pasta.Recuperacao += copia => saida.Escrever($"Configuração inválida. Cópia preservada em {copia}.", GitStation.Core.Saida.TipoDeLinha.Aviso);
+        }
         if (importacao is { EhOk: true, Valor: { } backup })
             _servicos.GetRequiredService<GitStation.Core.Saida.SaidaDeOperacoes>()
                 .Escrever($"Configurações importadas. Cópia anterior em {backup}.", GitStation.Core.Saida.TipoDeLinha.Ok);

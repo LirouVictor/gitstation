@@ -114,12 +114,20 @@ public sealed class PaineisDeConfiguracaoTests
                     transferencia.Content.Should().BeOfType<PainelTransferencia>();
                     salvar.Visibility.Should().Be(Visibility.Collapsed);
 
+                    var configuracoes = (ConfiguracoesViewModel)janela.DataContext;
+                    configuracoes.TemAlteracoesPendentes.Should().BeFalse();
+                    configuracoes.FetchMinutos = "40";
+                    configuracoes.TemAlteracoesPendentes.Should().BeTrue();
+                    configuracoes.DescartarCommand.Execute(null);
+                    configuracoes.TemAlteracoesPendentes.Should().BeFalse();
+
                     // A Personalização virou seções das Configurações (sem janela à parte).
                     janela.Receber(JanelaDeConfiguracoes.SecaoAparencia);
                     var aparencia = (GitStation.App.Modulos.Personalizacao.PainelDeAparencia)janela.FindName("Aparencia");
                     ((FrameworkElement)janela.FindName("Painel5")).Visibility.Should().Be(Visibility.Visible);
                     aparencia.DataContext.Should().BeOfType<GitStation.App.Modulos.Personalizacao.PersonalizacaoViewModel>();
                     salvar.Visibility.Should().Be(Visibility.Visible, "Salvar e Descartar valem para a aparência");
+                    ((FrameworkElement)janela.FindName("AvisoAutomatico")).Visibility.Should().Be(Visibility.Visible);
                     janela.Receber("Atalhos");
                     ((FrameworkElement)janela.FindName("PainelAtalhos")).Visibility.Should().Be(Visibility.Visible);
                     janela.Receber("Ícones");

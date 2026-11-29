@@ -59,6 +59,21 @@ public sealed class ArmazenamentoTests : IDisposable
         File.ReadAllText(a.Arquivo).Should().Be("{ isto não é json");
     }
 
+    [Theory]
+    [InlineData("{ incompleto")]
+    [InlineData("{\"versao\":1}")]
+    public void Gravar_apos_falha_de_leitura_preserva_e_informa_o_original(string original)
+    {
+        Directory.CreateDirectory(_pasta);
+        var pasta = new PastaDeDados(_pasta);
+        var dados = new Armazenamento<Config>(pasta, "preferencias");
+        string? copia = null;
+        pasta.Recuperacao += caminho => copia = caminho;
+        File.WriteAllText(dados.Arquivo, original);
+        dados.Salvar(new Config("nova", 3)).EhOk.Should().BeTrue();
+        File.ReadAllText(copia!).Should().Be(original);
+    }
+
     [Fact]
     public void Migra_passo_a_passo_de_versoes_antigas()
     {

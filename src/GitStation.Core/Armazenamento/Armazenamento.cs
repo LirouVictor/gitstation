@@ -6,6 +6,9 @@ namespace GitStation.Core.Armazenamento;
 /// <summary>Pasta onde ficam os dados do usuário. Testes injetam uma pasta em %TEMP%.</summary>
 public sealed record PastaDeDados(string Caminho)
 {
+    public event Action<string>? Recuperacao;
+    internal void AvisarRecuperacao(string caminho) => Recuperacao?.Invoke(caminho);
+
     public static PastaDeDados Padrao() =>
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GitStation"));
 }
@@ -34,7 +37,7 @@ public sealed class Armazenamento<T>(
     static readonly JsonSerializerOptions _json = new() { WriteIndented = true, PropertyNameCaseInsensitive = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     readonly object _trava = new();
 
-    public string Arquivo { get; } = Path.Combine(pasta.Caminho, nome + ".json");
+    public string Arquivo => Path.Combine(pasta.Caminho, nome + ".json");
 
     public Resultado<T> Carregar()
     {
@@ -59,7 +62,7 @@ public sealed class Armazenamento<T>(
         {
             try
             {
-                if (File.Exists(Arquivo) && VersaoGravada() > versaoDoEsquema)
+                if (File.Exists(Arquivo) && !PodeSubstituir())
                     return Resultado.Falha<Nada>($"{nome}.json é de uma versão mais nova do GitStation", null,
                         "Atualize o GitStation antes de gravar.");
 
@@ -92,10 +95,16 @@ public sealed class Armazenamento<T>(
         return Resultado.Ok(dados.Deserialize<T>(_json) ?? throw new JsonException("Dados nulos."));
     }
 
-    int VersaoGravada()
+    bool PodeSubstituir()
     {
-        try { return JsonNode.Parse(File.ReadAllText(Arquivo))?["versao"]?.GetValue<int>() ?? 1; }
-        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return 1; }
+        try { return Ler().EhOk; }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+        {
+            var copia = Arquivo + ".corrompido-" + Guid.NewGuid().ToString("N");
+            File.Copy(Arquivo, copia);
+            pasta.AvisarRecuperacao(copia);
+            return true;
+        }
     }
 
     Resultado<T> PadraoOuErro() =>

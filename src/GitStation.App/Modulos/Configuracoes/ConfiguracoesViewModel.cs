@@ -202,6 +202,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
         if (falhas.Count == 0)
         {
+            _estadoSalvo = EstadoEditado();
             Aparencia.MarcarComoSalvo();
             Avisar("Configurações salvas.");
             _ = CarregarAmbienteAsync();
@@ -230,6 +231,16 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     static List<string> Separar(string texto, params char[] separadores) =>
         texto.Replace("\r", "").Split(separadores, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
+    string _estadoSalvo = "";
+
+    string EstadoEditado() => System.Text.Json.JsonSerializer.Serialize(new
+    {
+        FetchMinutos, FetchAutomatico, FetchComTags, Diff, SaidaRecolhida, WinMerge, TortoiseGit,
+        Ssh = MontarSsh(), Protecao = MontarProtecao(), Regra = Checkout.Montar(),
+    });
+
+    internal bool TemAlteracoesPendentes => EstadoEditado() != _estadoSalvo;
+
     void Carregar()
     {
         var c = _configuracoes.Atual;
@@ -248,6 +259,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         BranchesProtegidas = string.Join(Environment.NewLine, p.Branches);
         TiposDeCommit = string.Join(", ", p.Tipos);
         SaidaRecolhida = _preferencias.Valor.SaidaRecolhida;
+        _estadoSalvo = EstadoEditado();
     }
 
     async Task CarregarAmbienteAsync()

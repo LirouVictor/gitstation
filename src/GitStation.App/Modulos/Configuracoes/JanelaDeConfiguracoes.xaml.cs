@@ -87,6 +87,8 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         // Seções que gravam sozinhas (cada ação já salva) não mostram Salvar nem Descartar.
         SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelGrupos || painel == PainelAtualizacoes
             || painel == PainelTransferenciaConteudo || painel == PainelIcones ? Visibility.Collapsed : Visibility.Visible;
+        AvisoAutomatico.Visibility = painel == Painel5 || painel == PainelAtalhos || painel == PainelIcones
+            ? Visibility.Visible : Visibility.Collapsed;
         var nivel = _transicao.Nivel;
         if (!animar || nivel == NivelDeMovimento.Nenhum) return;
         painel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Animacao.Media) { EasingFunction = Animacao.Entrada });
@@ -98,7 +100,9 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
     protected override bool PodeFechar()
     {
         if (_atualizacoes.IndicePainel == 1 || _projetos.Ocupado || _grupos.Ocupado) return false;
-        if (!_grupos.TemEdicaoPendente) return true;
+        if (!_grupos.TemEdicaoPendente)
+            return !_modelo.TemAlteracoesPendentes || MessageBox.Show(this, "Fechar e descartar as configurações ainda não salvas?",
+                "Configurações pendentes", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
         Receber(SecaoGrupos);
         _grupos.AvisarEdicaoPendente();
         return false;

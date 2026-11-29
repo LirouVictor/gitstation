@@ -199,6 +199,7 @@
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBlock Text="{Binding Mensagem}" Style="{StaticResource MensagemDeConfiguracao}" VerticalAlignment="Center" Margin="0,0,16,0"/>
       <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <TextBlock x:Name="AvisoAutomatico" Text="Salvo automaticamente" VerticalAlignment="Center" Margin="0,0,12,0"/>
         <Button x:Name="DescartarConfig" Content="Descartar alterações" Command="{Binding DescartarCommand}" Margin="0,0,8,0"/>
         <Button Content="Fechar" Command="{Binding FecharCommand, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" MinWidth="90" Margin="0,0,8,0"/>
         <ui:Button x:Name="SalvarConfig" Content="Salvar" Appearance="Primary" Command="{Binding SalvarCommand}" MinWidth="100" IsDefault="True"/>
