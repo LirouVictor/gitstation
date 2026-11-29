@@ -7,14 +7,14 @@ using System.Windows.Shapes;
 namespace GitStation.App.Controles;
 
 /// <summary>
-/// O logo do GitStation (hexágono com o G e o S encaixados), em vetor. Amarelo, verde-água, laranja e o azul claro do S
-/// (#4D8DFF, lateral #3F7BE6, os mesmos do logo_desktop.svg e do gitstation.ico) são fixos em todos os temas; só o roxo
-/// vem do tema (<c>Tema.MarcaRoxo</c>, que clareia sobre fundo escuro). Por DynamicResource: dentro da barra lateral, que
-/// redefine esse recurso, o roxo pega a versão da lateral.
+/// O logo do GitStation (hexágono com o G e o S encaixados), em vetor. Todas as cores são fixas em todos os temas e são as
+/// mesmas do logo_desktop.svg e do gitstation.ico: amarelo, verde-água, laranja, o roxo claro (#A57AF0) e o azul claro do S
+/// (#4D8DFF, lateral #3F7BE6). O roxo não segue <c>Tema.MarcaRoxo</c> (que no Claro é o #733BB5 e continua no grafo e nos tons).
 /// </summary>
 public sealed class LogoGitStation : Viewbox
 {
     public static readonly Color Laranja = Color.FromRgb(0xFE, 0x44, 0x01);
+    public static readonly Color Roxo = Color.FromRgb(0xA5, 0x7A, 0xF0);
     public static readonly Color Azul = Color.FromRgb(0x4D, 0x8D, 0xFF);
     public static readonly Color AzulDaLateralDoS = Color.FromRgb(0x3F, 0x7B, 0xE6);
 
@@ -23,6 +23,7 @@ public sealed class LogoGitStation : Viewbox
     static readonly Brush _amarelo = Fixo(0xFD, 0xBC, 0x02);
     static readonly Brush _verde = Fixo(0x02, 0xB7, 0xB3);
     static readonly Brush _laranja = Fixo(Laranja.R, Laranja.G, Laranja.B);
+    static readonly Brush _roxo = Fixo(Roxo.R, Roxo.G, Roxo.B);
     static readonly Brush _azul = Fixo(Azul.R, Azul.G, Azul.B);
     static readonly Brush _azulDaLateral = Fixo(AzulDaLateralDoS.R, AzulDaLateralDoS.G, AzulDaLateralDoS.B);
 
@@ -35,7 +36,7 @@ public sealed class LogoGitStation : Viewbox
         var quadro = new Canvas { Width = Quadro, Height = Quadro, RenderTransform = new TranslateTransform(-102, -45.5) };
         quadro.Children.Add(Parte("M145 153 297 61 449 153 416 171 297 97 176 171Z", _amarelo));
         quadro.Children.Add(Parte("M145 153 176 171 176 306 265 360 265 400 145 329Z", _verde));
-        quadro.Children.Add(Parte("M449 153 416 171 416 313 298 381 298 420 449 328Z", null, "Tema.MarcaRoxo"));
+        quadro.Children.Add(Parte("M449 153 416 171 416 313 298 381 298 420 449 328Z", _roxo));
         quadro.Children.Add(Parte(
             "M189 183 297 116 345 146 390 118 425 139 340 189 296 162 227 202 227 271 254 286 290 265 290 239 251 260 251 225 305 193 305 268 329 282 245 331 189 296Z",
             _laranja));
@@ -53,13 +54,7 @@ public sealed class LogoGitStation : Viewbox
         return texto;
     }
 
-    static Path Parte(string dados, Brush? fixo, string? recurso = null)
-    {
-        var parte = new Path { Data = Geometry.Parse(dados) };
-        if (fixo is not null) parte.Fill = fixo;
-        else parte.SetResourceReference(Shape.FillProperty, recurso!);
-        return parte;
-    }
+    static Path Parte(string dados, Brush cor) => new() { Data = Geometry.Parse(dados), Fill = cor };
 
     static SolidColorBrush Fixo(byte r, byte g, byte b)
     {

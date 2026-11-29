@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo_desktop_escuro.svg">
-    <img src="docs/logo/logo_desktop.svg" alt="Logo do GitStation" width="120">
-  </picture>
+  <img src="docs/logo/logo_readme.png" alt="Logo do GitStation" width="128">
 </p>
 
 <h1 align="center">GitStation</h1>
