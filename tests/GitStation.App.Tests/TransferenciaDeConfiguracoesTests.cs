@@ -1,4 +1,5 @@
 using System.IO;
+using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.Configuracoes;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Configuracoes;
@@ -33,6 +34,10 @@ public sealed class TransferenciaDeConfiguracoesTests
             projetosDaOrigem.Salvar(catalogo.DefinirFonteDaVersao(caminhoDoProjeto, new("pom.xml", "version"))).EhOk.Should().BeTrue();
             var projetosDoDestino = new Armazenamento<CatalogoDeProjetos>(destino, "projetos");
             File.WriteAllText(Path.Combine(origem.Caminho, "credenciais.json"), "token-privado");
+            var painelOrigem = new Armazenamento<PreferenciasDaJanela>(origem, PreferenciasDaJanela.Nome);
+            var painelDestino = new Armazenamento<PreferenciasDaJanela>(destino, PreferenciasDaJanela.Nome);
+            painelOrigem.Salvar(new(EditorExternoDiff: "editor-origem.exe", LarguraDaListaDiff: 322));
+            painelDestino.Salvar(new(EditorExternoDiff: "editor-destino.exe"));
             var receptor = new Armazenamento<ConfiguracoesGerais>(destino, "configuracoes");
             receptor.Salvar(new() { Ssh = new() { ChavePpk = "chave-do-destino.ppk" } }).EhOk.Should().BeTrue();
             var original = File.ReadAllBytes(receptor.Arquivo);
@@ -40,9 +45,9 @@ public sealed class TransferenciaDeConfiguracoesTests
             File.WriteAllText(protecao, "arquivo de outra seção");
 
             new TransferenciaDeConfiguracoes(origem).Exportar(formato, TransferenciaDeConfiguracoes.Secoes).EhOk.Should().BeTrue();
-            File.ReadAllText(formato).Should().NotContain("chave-da-origem.ppk").And.NotContain("token-privado");
+            File.ReadAllText(formato).Should().NotContain("chave-da-origem.ppk").And.NotContain("token-privado").And.NotContain("editor-origem.exe");
             var lido = TransferenciaDeConfiguracoes.Ler(formato).Valor;
-            TransferenciaDeConfiguracoes.Disponiveis(lido).Should().Equal(TransferenciaDeConfiguracoes.Projetos, TransferenciaDeConfiguracoes.Git);
+            TransferenciaDeConfiguracoes.Disponiveis(lido).Should().Equal(TransferenciaDeConfiguracoes.Projetos, TransferenciaDeConfiguracoes.Git, TransferenciaDeConfiguracoes.Janela);
 
             var recebimento = new TransferenciaDeConfiguracoes(destino);
             recebimento.Agendar(lido, [TransferenciaDeConfiguracoes.Git]).EhOk.Should().BeTrue();
@@ -53,6 +58,10 @@ public sealed class TransferenciaDeConfiguracoesTests
             receptor.Carregar().Valor.Ssh.ChavePpk.Should().Be("chave-do-destino.ppk");
             File.ReadAllText(protecao).Should().Be("arquivo de outra seção");
             recebimento.TemPendente.Should().BeFalse();
+            recebimento.Agendar(lido, [TransferenciaDeConfiguracoes.Janela]).EhOk.Should().BeTrue();
+            recebimento.AplicarPendente().EhOk.Should().BeTrue();
+            painelDestino.Carregar().Valor.EditorExternoDiff.Should().Be("editor-destino.exe");
+            painelDestino.Carregar().Valor.LarguraDaListaDiff.Should().Be(322);
             projetosDoDestino.Carregar().EhOk.Should().BeFalse();
 
             recebimento.Agendar(lido, [TransferenciaDeConfiguracoes.Projetos]).EhOk.Should().BeTrue();
@@ -68,6 +77,35 @@ public sealed class TransferenciaDeConfiguracoesTests
         {
             pasta.Delete(recursive: true);
         }
+    }
+
+    [Fact]
+    public void Aparencia_protecao_e_tema_privado_sobrevivem_a_transferencia()
+    {
+        var raiz = Directory.CreateTempSubdirectory("gitstation-tema-");
+        try
+        {
+            var origem = new PastaDeDados(Path.Combine(raiz.FullName, "origem"));
+            var destino = new PastaDeDados(Path.Combine(raiz.FullName, "destino"));
+            var tema = new Tema.TemaPrivado("meu", "Meu", "claro", true, "#324253", "#987654", "#567890", "#5588ff", "origem.png");
+            new Armazenamento<Tema.ArquivoDeTemasPrivados>(origem, "temas-privados").Salvar(new([tema]));
+            new Armazenamento<Tema.PreferenciasDeTema>(origem, "tema").Salvar(new("meu"));
+            new Armazenamento<Core.Personalizacao.PreferenciasDeAparencia>(origem, "aparencia").Salvar(new() { TamanhoDoEditor = 19 });
+            new Armazenamento<Core.Protecao.ConfigDeProtecao>(origem, "protecao").Salvar(new() { ValidarCommit = true });
+            var temas = new Armazenamento<Tema.ArquivoDeTemasPrivados>(destino, "temas-privados");
+            temas.Salvar(new([tema with { Emblema = "destino.png" }]));
+            var arquivo = Path.Combine(raiz.FullName, "backup.json");
+            new TransferenciaDeConfiguracoes(origem).Exportar(arquivo, TransferenciaDeConfiguracoes.Secoes).EhOk.Should().BeTrue();
+            File.ReadAllText(arquivo).Should().NotContain("origem.png");
+            var transferencia = new TransferenciaDeConfiguracoes(destino);
+            transferencia.Agendar(TransferenciaDeConfiguracoes.Ler(arquivo).Valor, TransferenciaDeConfiguracoes.Secoes).EhOk.Should().BeTrue();
+            transferencia.AplicarPendente().EhOk.Should().BeTrue();
+            temas.Carregar().Valor.Temas.Single().Emblema.Should().Be("destino.png");
+            new Armazenamento<Tema.PreferenciasDeTema>(destino, "tema").Carregar().Valor.TemaId.Should().Be("meu");
+            new Armazenamento<Core.Personalizacao.PreferenciasDeAparencia>(destino, "aparencia").Carregar().Valor.TamanhoDoEditor.Should().Be(19);
+            new Armazenamento<Core.Protecao.ConfigDeProtecao>(destino, "protecao").Carregar().Valor.ValidarCommit.Should().BeTrue();
+        }
+        finally { raiz.Delete(recursive: true); }
     }
 
     [Fact]

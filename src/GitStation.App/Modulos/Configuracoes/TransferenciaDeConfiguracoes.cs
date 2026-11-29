@@ -67,12 +67,13 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
             return valor with { Icones = local?.Icones ?? new() };
         }),
         Definir<PreferenciasDeTema>("tema", Aparencia),
-        Definir<ArquivoDeTemasPrivados>("temas-privados", Aparencia, (valor, _) =>
+        Definir<ArquivoDeTemasPrivados>("temas-privados", Aparencia, (valor, local) =>
         {
             if (valor.Temas is null || valor.Temas.Any(t => t?.Montar() is null)) throw new JsonException("Tema privado inválido.");
-            return valor with { Temas = [.. valor.Temas.Select(t => t with { Emblema = null })] };
+            return valor with { Temas = [.. valor.Temas.Select(t => t with { Emblema = local?.Temas.FirstOrDefault(l => l.Id == t.Id)?.Emblema })] };
         }),
-        Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela),
+        Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela,
+            (valor, local) => valor with { EditorExternoDiff = local?.EditorExternoDiff ?? "" }),
 
     ];
 
