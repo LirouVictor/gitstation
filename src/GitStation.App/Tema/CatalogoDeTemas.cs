@@ -64,7 +64,7 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
         return rejeitados;
     }
 
-    // Famílias derivadas, uma por cor do logo (laranja #FE4401, amarelo #FDBC02, ciano #02B7B3, azul #0046AF, roxo #733BB5), no
+    // Famílias derivadas, uma por cor do logo (laranja #FE4401, amarelo #FDBC02, ciano #02B7B3, azul #0046AF do logo até a v0.2.2, roxo #733BB5), no
     // esquema do padrão: neutros puxados para a cor e, no claro, lateral escura tingida dela. Cada cor vem ajustada (mais escura
     // no claro, mais clara no escuro) para passar no contraste sobre o painel; o texto sobre ela é branco, menos no Amarelo (escuro).
     // Laranja e Amarelo têm neutros quase neutros e lateral de grafite quente: tingidos da cor, viravam bordô e amarelo sujo.

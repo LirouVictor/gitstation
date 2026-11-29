@@ -7,19 +7,24 @@ using System.Windows.Shapes;
 namespace GitStation.App.Controles;
 
 /// <summary>
-/// O logo do GitStation (hexágono com o G e o S encaixados), em vetor. Amarelo, verde-água e laranja são fixos;
-/// o azul e o roxo vêm de <c>Tema.MarcaAzul</c> e <c>Tema.MarcaRoxo</c>, que clareiam sobre fundo escuro.
-/// Por DynamicResource: dentro da barra lateral, que redefine esses recursos, o logo pega a versão da lateral.
+/// O logo do GitStation (hexágono com o G e o S encaixados), em vetor. Amarelo, verde-água, laranja e o azul claro do S
+/// (#4D8DFF, lateral #3F7BE6, os mesmos do logo_desktop.svg e do gitstation.ico) são fixos em todos os temas; só o roxo
+/// vem do tema (<c>Tema.MarcaRoxo</c>, que clareia sobre fundo escuro). Por DynamicResource: dentro da barra lateral, que
+/// redefine esse recurso, o roxo pega a versão da lateral.
 /// </summary>
 public sealed class LogoGitStation : Viewbox
 {
     public static readonly Color Laranja = Color.FromRgb(0xFE, 0x44, 0x01);
+    public static readonly Color Azul = Color.FromRgb(0x4D, 0x8D, 0xFF);
+    public static readonly Color AzulDaLateralDoS = Color.FromRgb(0x3F, 0x7B, 0xE6);
 
     const double Quadro = 390;
 
     static readonly Brush _amarelo = Fixo(0xFD, 0xBC, 0x02);
     static readonly Brush _verde = Fixo(0x02, 0xB7, 0xB3);
     static readonly Brush _laranja = Fixo(Laranja.R, Laranja.G, Laranja.B);
+    static readonly Brush _azul = Fixo(Azul.R, Azul.G, Azul.B);
+    static readonly Brush _azulDaLateral = Fixo(AzulDaLateralDoS.R, AzulDaLateralDoS.G, AzulDaLateralDoS.B);
 
     public LogoGitStation()
     {
@@ -34,19 +39,17 @@ public sealed class LogoGitStation : Viewbox
         quadro.Children.Add(Parte(
             "M189 183 297 116 345 146 390 118 425 139 340 189 296 162 227 202 227 271 254 286 290 265 290 239 251 260 251 225 305 193 305 268 329 282 245 331 189 296Z",
             _laranja));
-        quadro.Children.Add(Parte("M312 229 416 170 416 211 356 244 403 269 403 305 298 364 265 343 361 287 312 260Z", null, "Tema.MarcaAzul"));
-        quadro.Children.Add(Parte("M265 343 298 364 298 420 265 400Z", null, "Tema.MarcaAzul"));
+        quadro.Children.Add(Parte("M312 229 416 170 416 211 356 244 403 269 403 305 298 364 265 343 361 287 312 260Z", _azul));
+        quadro.Children.Add(Parte("M265 343 298 364 298 420 265 400Z", _azulDaLateral));
         Child = new Border { Width = Quadro, Height = Quadro, ClipToBounds = false, Child = quadro };
     }
 
-    /// <summary>"Git" em laranja e "Station" no azul do logo, como no logotipo.</summary>
+    /// <summary>"Git" em laranja e "Station" no azul claro do logo, como no logotipo, em todos os temas.</summary>
     public static TextBlock Nome(double tamanho)
     {
         var texto = new TextBlock { FontSize = tamanho, FontWeight = FontWeights.Bold };
         texto.Inlines.Add(new Run("Git") { Foreground = _laranja });
-        var station = new Run("Station");
-        station.SetResourceReference(TextElement.ForegroundProperty, "Tema.MarcaAzul");
-        texto.Inlines.Add(station);
+        texto.Inlines.Add(new Run("Station") { Foreground = _azul });
         return texto;
     }
 
