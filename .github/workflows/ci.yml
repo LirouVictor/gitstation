@@ -1,0 +1,38 @@
+name: Validação Windows
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/GitStation.App/Monaco/package-lock.json
+      - name: Recompilar Monaco
+        working-directory: src/GitStation.App/Monaco
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+      - name: Conferir os arquivos incluídos do Monaco
+        run: |
+          $alterados = git status --porcelain -- src/GitStation.App/Monaco/dist
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($alterados) { throw "Recompile e versione Monaco/dist.`n$($alterados -join [Environment]::NewLine)" }
+      - name: Compilar e testar
+        run: dotnet test GitStation.sln -c Release
