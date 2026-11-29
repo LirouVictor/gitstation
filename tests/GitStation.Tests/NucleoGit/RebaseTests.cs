@@ -33,6 +33,8 @@ public sealed class RebaseTests : NucleoGitBase
     public async Task Alteracoes_locais_vao_para_o_stash_e_voltam_no_final()
     {
         MontarFeat();
+        Escrever("README.md", "preparado\n");
+        Repo.Rodar("add", "--", "README.md");
         Escrever("README.md", "local sujo\n");
         Escrever("untracked.txt", "u\n");
 
@@ -40,6 +42,7 @@ public sealed class RebaseTests : NucleoGitBase
 
         Historico(2).Should().Be("feat web|develop novo");
         File.ReadAllText(Arquivo("README.md")).Should().Be("local sujo\n");
+        Repo.Rodar("show", ":README.md").Should().Be("preparado");
         File.Exists(Arquivo("untracked.txt")).Should().BeTrue();
         Repo.Rodar("stash", "list").Should().BeEmpty();
     }

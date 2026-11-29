@@ -90,9 +90,8 @@
     <!-- Editor de código: tema e fonte do Monaco (diff e conflito) e da prévia do Explorador do repositório. -->
     <TextBlock Text="Editor de código" Style="{StaticResource Texto.Secao}" Margin="0,24,0,0"/>
     <TextBlock Text="Diff, conflito e prévia de arquivos do Explorador do repositório. As janelas abertas mudam na hora." Style="{StaticResource Ajuda}"/>
-    <Grid Margin="0,0,0,4">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <StackPanel Margin="0,0,16,0">
+    <WrapPanel x:Name="OpcoesDoEditor" Margin="0,0,0,4">
+      <StackPanel Width="320" Margin="0,0,16,0">
         <TextBlock Text="Tema do editor" Style="{StaticResource Rotulo}"/>
         <ComboBox ItemsSource="{Binding TemasDoEditor}" SelectedItem="{Binding TemaDoEditor, Mode=TwoWay}" DisplayMemberPath="Nome" Width="300" HorizontalAlignment="Left"
                   AutomationProperties.Name="Tema do editor"/>
@@ -113,10 +112,11 @@
                    Style="{StaticResource Ajuda}"/>
       </StackPanel>
       <!-- Prévia: as cores do tema e a fonte escolhidos sobre um trecho de diff (uma linha removida e uma inserida). -->
-      <Border Grid.Column="1" Width="330" Padding="0,6" Margin="0,14,0,0" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Tema.Borda}" VerticalAlignment="Top"
+      <Border x:Name="AmostraDoEditor" Width="330" Padding="0,6" Margin="0,14,0,0" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Tema.Borda}" VerticalAlignment="Top"
               Background="{Binding PreviaDoEditor.Fundo}" TextElement.FontFamily="{Binding FonteDaPrevia}" TextElement.FontSize="{Binding TamanhoDoEditor}"
               AutomationProperties.Name="Prévia do editor">
         <StackPanel DataContext="{Binding PreviaDoEditor}">
+          <StackPanel.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></StackPanel.Resources>
           <TextBlock Padding="8,1"><Run Text="1  " Foreground="{Binding Numeros}"/><Run Text="// soma os itens do pedido" Foreground="{Binding Comentario}" FontStyle="Italic"/></TextBlock>
           <TextBlock Padding="8,1"><Run Text="2  " Foreground="{Binding Numeros}"/><Run Text="@Override" Foreground="{Binding Anotacao}"/></TextBlock>
           <TextBlock Padding="8,1"><Run Text="3  " Foreground="{Binding Numeros}"/><Run Text="public " Foreground="{Binding PalavraChave}"/><Run Text="int" Foreground="{Binding Tipo}"/><Run Text=" total(" Foreground="{Binding Texto}"/><Run Text="String" Foreground="{Binding Tipo}"/><Run Text=" nome) {" Foreground="{Binding Texto}"/></TextBlock>
@@ -125,6 +125,6 @@
           <TextBlock Padding="8,1"><Run Text="5  " Foreground="{Binding Numeros}"/><Run Text="}" Foreground="{Binding Texto}"/></TextBlock>
         </StackPanel>
       </Border>
-    </Grid>
+    </WrapPanel>
   </StackPanel>
 </UserControl>

@@ -65,6 +65,24 @@ public sealed class LimpezaEDesfazerTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Limpeza_preserva_branch_cuja_ponta_mudou_depois_da_previa()
+    {
+        MesclarNaMain("feat/done");
+        var opcoes = new OpcoesDeLimpeza();
+        var operacao = Limpeza();
+        var previa = await operacao.ListarAsync([Projeto], opcoes);
+        var item = previa.Itens.Should().ContainSingle().Which;
+        var novaPonta = Repo.Rodar("rev-parse", "main");
+        Repo.Rodar("branch", "-f", "feat/done", novaPonta);
+
+        var resultado = Unico(await operacao.ExecutarAsync(opcoes with { Selecionadas = [item.Chave], Previa = previa.Itens }));
+
+        resultado.Situacao.Should().Be(Situacao.Erro);
+        resultado.Mensagem.Should().Contain("mudou depois da prévia");
+        Repo.Rodar("rev-parse", "refs/heads/feat/done").Should().Be(novaPonta);
+    }
+
+    [Fact]
     public async Task Desfazer_volta_um_commit_mantendo_as_alteracoes_na_staging()
     {
         Repo.Rodar("checkout", "-b", "feat/d");

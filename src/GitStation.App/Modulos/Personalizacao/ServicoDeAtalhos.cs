@@ -18,6 +18,12 @@ public sealed class ServicoDeAtalhos(IServiceProvider servicos, IPreferenciasDeA
 
     ICatalogoDeComandos Catalogo => servicos.GetRequiredService<ICatalogoDeComandos>();
 
+    internal event Action<PreferenciasDeAparencia>? PreferenciasAlteradas
+    {
+        add => preferencias.Alterado += value;
+        remove => preferencias.Alterado -= value;
+    }
+
     /// <summary>Atalhos em vigor (padrões do catálogo + trocas salvas). Refeito quando as trocas gravadas mudam.</summary>
     public MapaDeAtalhos Mapa
     {

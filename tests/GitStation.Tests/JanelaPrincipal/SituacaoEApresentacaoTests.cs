@@ -39,7 +39,8 @@ public sealed class SituacaoEApresentacaoTests : IDisposable
         ApresentacaoDoEstado.Arquivos(sujo).Should().Be(3);
 
         var naoVersionados = Estado(e => e with { NaoVersionados = 4 });
-        ApresentacaoDoEstado.TemAlteracoes(naoVersionados).Should().BeFalse("não versionados não contam, como no TortoiseGit");
+        ApresentacaoDoEstado.TemAlteracoes(naoVersionados).Should().BeTrue();
+        ApresentacaoDoEstado.Situacao(naoVersionados)[0].Tom.Should().Be(TomDaEtiqueta.Amarelo);
 
         var rebase = Estado(e => e with { Operacao = "rebase em andamento" });
         ApresentacaoDoEstado.TemAlteracoes(rebase).Should().BeTrue();

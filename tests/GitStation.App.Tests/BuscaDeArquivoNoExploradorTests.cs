@@ -2,8 +2,11 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using GitStation.App.Modulos.CherryPick;
+using GitStation.Core;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Historico;
+using GitStation.Core.Processos;
+using GitStation.Core.Repos;
 using GitStation.TestKit;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -66,6 +69,76 @@ public sealed class BuscaDeArquivoNoExploradorTests
         finally
         {
             dados.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Revisao_invalida_limpa_a_busca_e_ignora_indice_atrasado_do_outro_repositorio()
+    {
+        using var primeiro = RepositorioDescartavel.Criar();
+        using var segundo = RepositorioDescartavel.Criar();
+        primeiro.Commitar("antigo.txt", "antigo\n", "arquivo do primeiro repositório");
+        var dados = Directory.CreateTempSubdirectory("gitstation-busca-");
+        try
+        {
+            WpfDeTeste.ExecutarAsync(async () =>
+            {
+                WpfDeTeste.CarregarRecursosDoApp();
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                var git = new GitComArvoreAtrasada(GitDeTeste.Criar());
+                var janela = ActivatorUtilities.CreateInstance<JanelaExploradorGit>(servicos, new ExploradorGit(git));
+                janela.Receber(new PedidoExploradorGit(primeiro.ComoProjeto(), Arquivo: "antigo.txt"));
+                var leituraAnterior = janela.RecarregarAsync();
+                try
+                {
+                    await git.ArvoreLida.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                    janela.BuscaDeArquivo.Text = "antigo";
+                    janela.Receber(new PedidoExploradorGit(segundo.ComoProjeto(), "revisao-inexistente"));
+                    await janela.RecarregarAsync();
+                    var status = janela.Status.Text;
+                    status.Should().NotBeEmpty().And.NotBe("Carregando…");
+
+                    git.LiberarArvore.TrySetResult();
+                    await leituraAnterior;
+                    await janela.AbrirArquivoAsync("antigo");
+
+                    janela.BuscaDeArquivo.ItemsSource.Should().BeNull();
+                    janela.BuscaDeArquivo.IsEnabled.Should().BeFalse();
+                    janela.BuscaDeArquivo.Text.Should().BeEmpty();
+                    janela.Entradas.ItemsSource.Should().BeNull();
+                    janela.Status.Text.Should().Be(status);
+                }
+                finally
+                {
+                    git.LiberarArvore.TrySetResult();
+                    await leituraAnterior;
+                    janela.Close();
+                }
+            });
+        }
+        finally
+        {
+            dados.Delete(recursive: true);
+        }
+    }
+
+    sealed class GitComArvoreAtrasada(IGit git) : IGit
+    {
+        public TaskCompletionSource ArvoreLida { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource LiberarArvore { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default) =>
+            git.ExecutarBrutoAsync(args, cancelar);
+
+        public async Task<Resultado<SaidaProcesso>> ExecutarAsync(GitArgs args, CancellationToken cancelar = default)
+        {
+            var resultado = await git.ExecutarAsync(args, cancelar);
+            if (args.Argumentos.Contains("--full-tree"))
+            {
+                ArvoreLida.TrySetResult();
+                await LiberarArvore.Task.WaitAsync(cancelar);
+            }
+            return resultado;
         }
     }
 }

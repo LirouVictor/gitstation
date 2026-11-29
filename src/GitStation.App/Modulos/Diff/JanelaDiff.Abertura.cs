@@ -16,9 +16,11 @@ public partial class JanelaDiff
         /// Abre o diff na ferramenta escolhida em Configurações > Git. Sem revisões e com arquivo, é a prévia só leitura de um
         /// arquivo local. O interno também é o caminho quando a ferramenta externa não tem o que comparar.
         /// </summary>
-        public async Task AbrirAsync(AlvoDoDiff alvo, Window dona, bool modal = false)
+        public async Task AbrirAsync(AlvoDoDiff alvo, Window dona, bool modal = false, EscopoDoDiff escopoInicial = EscopoDoDiff.Todas)
         {
-            var abertura = await DecidirAsync(alvo);
+            var abertura = escopoInicial == EscopoDoDiff.Todas
+                ? await DecidirAsync(alvo)
+                : Core.Resultado.Ok<AberturaDoDiff>(new AberturaDoDiff.Interno());
             if (!abertura.EhOk)
             {
                 await new DialogosDiff(dona).MostrarErroAsync(abertura.Erro);
@@ -33,7 +35,7 @@ public partial class JanelaDiff
                     RodarDiffTool(difftool, alvo);
                     break;
                 default:
-                    MostrarInterno(alvo, dona, modal);
+                    MostrarInterno(alvo, dona, modal, escopoInicial);
                     break;
             }
         }
@@ -48,12 +50,12 @@ public partial class JanelaDiff
             return await roteador.DecidirAsync(alvo, ferramenta, tortoise, winMerge);
         }
 
-        void MostrarInterno(AlvoDoDiff alvo, Window dona, bool modal)
+        void MostrarInterno(AlvoDoDiff alvo, Window dona, bool modal, EscopoDoDiff escopoInicial)
         {
             var janela = (alvo.Revisoes, alvo.Arquivo) switch
             {
                 (null, null) => Criar(alvo.Repo),
-                (null, { } arquivo) => CriarPrevia(alvo.Repo, arquivo),
+                (null, { } arquivo) => CriarPrevia(alvo.Repo, arquivo, escopoInicial),
                 ({ } revisoes, null) => CriarRevisoes(alvo.Repo, revisoes),
                 ({ } revisoes, { } arquivo) => CriarDiffDeArquivo(alvo.Repo, revisoes, arquivo),
             };

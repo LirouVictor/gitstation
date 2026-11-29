@@ -8,9 +8,12 @@ namespace GitStation.Core.Operacoes.Commit;
 
 /// <param name="IncluirNovos">Sem a opção só entram arquivos versionados (<c>add -u</c>); com ela, também os novos (<c>add -A</c>).</param>
 /// <param name="Push">Envia ao origin logo após cada commit (publica a branch se for nova).</param>
-public sealed record OpcoesDeCommit(string Mensagem, bool IncluirNovos = false, bool Push = false, string? NovaBranch = null) : IComMensagemDeCommit
+/// <param name="SomenteStaging">Usa o índice como está, sem preparar mudanças da área de trabalho.</param>
+public sealed record OpcoesDeCommit(string Mensagem, bool IncluirNovos = false, bool Push = false, string? NovaBranch = null, bool SomenteStaging = false) : IComMensagemDeCommit
 {
     public string MensagemDeCommit => Mensagem;
+
+    public bool Inclui(ArquivoAlterado arquivo) => SomenteStaging ? arquivo.EstaEmStaging : IncluirNovos || arquivo.Tipo != TipoAlteracao.Novo;
 }
 
 public sealed record ResultadoDeCommit(string Hash, int Arquivos, bool Enviado);
@@ -39,7 +42,7 @@ public sealed class CommitEmLote(
             var e = await estados.LerAsync(projeto, cancelar);
             var motivo = MotivoParaIgnorar(e);
             var arquivos = motivo is null && e.Alteracoes + e.NaoVersionados > 0
-                ? ArquivoAlterado.LerStatus((await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("status").Opcao("--porcelain").Opcao("-z").Opcao("-uall"), cancelar)).Texto).ToArray()
+                ? await LerArquivosAsync(projeto.Caminho, cancelar)
                 : [];
             lista.Add(new(projeto, e.Detached ? "" : e.Branch, e.Alteracoes, e.NaoVersionados, motivo is not null, motivo ?? "", arquivos));
         }
@@ -48,7 +51,9 @@ public sealed class CommitEmLote(
     }
 
     protected override Erro? Validar(OpcoesDeCommit opcoes, IReadOnlyList<Projeto> alvo) =>
-        string.IsNullOrWhiteSpace(opcoes.Mensagem) ? new Erro("Informe a mensagem do commit") : base.Validar(opcoes, alvo);
+        string.IsNullOrWhiteSpace(opcoes.Mensagem) ? new Erro("Informe a mensagem do commit")
+        : opcoes is { SomenteStaging: true, IncluirNovos: true } ? new Erro("Escolha um único escopo para o commit")
+        : base.Validar(opcoes, alvo);
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeCommit>> ExecutarEmProjeto(Projeto projeto, OpcoesDeCommit opcoes, CancellationToken cancelar)
     {
@@ -58,10 +63,15 @@ public sealed class CommitEmLote(
         if (e.Detached && string.IsNullOrEmpty(novaBranch))
             return ResultadoDoProjeto<ResultadoDeCommit>.Aviso("ignorado - detached HEAD: informe uma branch nova");
 
-        var arquivos = e.Alteracoes + (opcoes.IncluirNovos ? e.NaoVersionados : 0);
+        var arquivos = opcoes.SomenteStaging
+            ? (await LerArquivosAsync(projeto.Caminho, cancelar)).Count(opcoes.Inclui)
+            : e.Alteracoes + (opcoes.IncluirNovos ? e.NaoVersionados : 0);
         if (arquivos == 0)
+        {
+            if (opcoes.SomenteStaging) return ResultadoDoProjeto<ResultadoDeCommit>.Aviso("sem alterações em staging");
             return ResultadoDoProjeto<ResultadoDeCommit>.Aviso("sem alterações para commitar" +
                 (e.NaoVersionados > 0 ? $" (há {Plural.De(e.NaoVersionados, "arquivo não versionado", "arquivos não versionados")}: marque a opção para incluí-los)" : ""));
+        }
 
         var branch = e.Branch;
         if (e.Detached)
@@ -71,8 +81,11 @@ public sealed class CommitEmLote(
             branch = novaBranch!;
         }
 
-        var preparo = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("add").Opcao(opcoes.IncluirNovos ? "-A" : "-u"), cancelar);
-        if (!preparo.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(new Erro("Não foi possível preparar os arquivos (git add)", preparo.Erro.ToString()));
+        if (!opcoes.SomenteStaging)
+        {
+            var preparo = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("add").Opcao(opcoes.IncluirNovos ? "-A" : "-u"), cancelar);
+            if (!preparo.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(new Erro("Não foi possível preparar os arquivos (git add)", preparo.Erro.ToString()));
+        }
 
         var falha = await CommitarAsync(projeto.Caminho, opcoes.Mensagem, cancelar);
         if (falha is not null) return ResultadoDoProjeto<ResultadoDeCommit>.Falha($"commit falhou - {falha}", null, "Hook ou configuração do git? Veja a Saída.");
@@ -121,4 +134,7 @@ public sealed class CommitEmLote(
         e.Falha.Length > 0 ? e.Falha
         : e.Operacao.Length > 0 ? $"{e.Operacao} - conclua ou aborte antes de commitar"
         : null;
+
+    async Task<IReadOnlyList<ArquivoAlterado>> LerArquivosAsync(string repo, CancellationToken cancelar) =>
+        ArquivoAlterado.LerStatus((await git.ExecutarBrutoAsync(Git.Em(repo).Comando("status").Opcao("--porcelain").Opcao("-z").Opcao("-uall"), cancelar)).Texto);
 }

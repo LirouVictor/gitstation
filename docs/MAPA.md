@@ -22,7 +22,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Assunto | Pasta no Core |
 |---|---|
 | Fetch, Pull, Pull com rebase, Sync | `Operacoes/Fetch`, `Operacoes/Pull`, `Operacoes/Sync` |
-| Commit (inclusive criar branch em detached HEAD), Push, Push multirremoto | `Operacoes/Commit`, `Operacoes/Push`, `Operacoes/Ferramentas/PushMultiRemotoEmLote` |
+| Commit (inclusive somente staging ou criar branch em detached HEAD), Push, Push multirremoto | `Operacoes/Commit`, `Operacoes/Push`, `Operacoes/Ferramentas/PushMultiRemotoEmLote`, `Repos/DestinoRemoto` |
 | Checkout e alinhamento de dependências por tag | `Operacoes/Checkout` (`CheckoutEmLote`, `AlinhamentoDeCheckout`) |
 | Criar, renomear, excluir branch/tag; limpeza de branches | `Operacoes/CriarBranch`, `Renomear`, `Excluir`, `Limpeza` |
 | Tela de branches locais de um projeto (botão direito: checkout, mesclar, renomear, excluir) | App: `Modulos/Branches/JanelaDeBranches`; Core: `Repos/LeitorDeBranches` |
@@ -42,6 +42,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Histórico de commits (consulta) e janela de cherry-pick: a mesma tela em dois modos | `Modulos/CherryPick/JanelaCherryPick*`, `PainelDeHistorico` | `Historico/LeitorDeHistorico`, `IndiceCommits`, `MapaBranches` |
 | Coluna Grafo (faixas nas cinco cores do logo) | `CherryPick/DesenhoDoGrafo` | `Historico/GrafoDeCommits` |
 | Detalhes e arquivos do commit | `PainelDeHistorico` | `CherryPick/DetalhesDoCommit` |
+| Comparar estados de dois commits ou o saldo do intervalo inclusivo | `CherryPick/PainelDeHistorico`, `Diff/JanelaDiff` | `Diff/ServicoDiff`, `Diff/RoteadorDeDiff` |
 | Explorar revisão (busca de arquivo por nome e caminho, Ctrl+P/Ctrl+F; prévia no tema e na fonte do editor; `PedidoExploradorGit.Arquivo` abre já num arquivo), reflog | `CherryPick/JanelaExploradorGit` (`.Busca`), `CherryPick/PreviaNoTemaDoEditor`, `Diff/Texto/` (realce da prévia) | `Historico/ExploradorGit` (`ListarArquivosAsync`), `Busca/IndiceDeSugestoes` (modo caminho) |
 | Blame no Monaco (coluna com um bloco por commit, cor da idade, dica com a mensagem, clique abre o diff) | `CherryPick/JanelaBlame`, `Diff/Monaco/PainelBlameMonaco`, `Monaco/blame.js` | `Historico/ExploradorGit.Arquivo` (`BlameAsync`), `Historico/ConsultasDeArquivo` (`LeitorDeBlame`, `DataRelativa`) |
 | Histórico do arquivo (segue renomes, +/−, diff do arquivo no commit, abrir na revisão e blame na revisão) | `CherryPick/JanelaHistoricoDoArquivo` (com `Diff/Monaco/PainelMonaco`) | `Historico/ExploradorGit.Arquivo` (`HistoricoDoArquivoAsync`), `Historico/ConsultasDeArquivo` (`LeitorDoHistoricoDoArquivo`) |

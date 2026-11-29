@@ -158,6 +158,79 @@ public sealed class ConflitoTests : IDisposable
         (await _servico.ListarAsync(_repo.Caminho)).Valor.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Preserva_o_arquivo_quando_o_disco_ou_indice_mudou_depois_da_previa(bool marcarResolvido)
+    {
+        Divergir();
+        RodarEsperandoFalha("merge", "outra");
+        var antes = (await _servico.CarregarAsync(_repo.Caminho, "p.txt")).Valor;
+        if (marcarResolvido) _repo.Rodar("add", "--", "p.txt");
+        else Gravar("p.txt", "resolução de outro editor\n"u8.ToArray());
+        var conteudo = File.ReadAllBytes(Path.Combine(_repo.Caminho, "p.txt"));
+        var status = _repo.Rodar("status", "--porcelain");
+
+        var resultado = await _servico.GravarAsync(_repo.Caminho, antes, ["escolha antiga"]);
+
+        resultado.EhOk.Should().BeFalse();
+        resultado.Erro.Causa.Should().Contain("mudou");
+        _repo.Rodar("status", "--porcelain").Should().Be(status);
+        File.ReadAllBytes(Path.Combine(_repo.Caminho, "p.txt")).Should().Equal(conteudo);
+    }
+
+    [Fact]
+    public async Task Recusa_previa_quando_o_contexto_do_repositorio_mudou()
+    {
+        Divergir();
+        _repo.Rodar("branch", "paralela");
+        RodarEsperandoFalha("merge", "outra");
+        var antes = (await _servico.CarregarAsync(_repo.Caminho, "p.txt")).Valor;
+        _repo.Rodar("symbolic-ref", "HEAD", "refs/heads/paralela");
+        var conteudo = File.ReadAllBytes(Path.Combine(_repo.Caminho, "p.txt"));
+
+        var resultado = await _servico.GravarAsync(_repo.Caminho, antes, ["escolha em outra branch"]);
+
+        resultado.EhOk.Should().BeFalse();
+        resultado.Erro.Causa.Should().Contain("mudou");
+        _repo.Rodar("ls-files", "-u").Should().NotBeEmpty();
+        File.ReadAllBytes(Path.Combine(_repo.Caminho, "p.txt")).Should().Equal(conteudo);
+    }
+
+    [Fact]
+    public async Task Escolha_por_arquivo_nao_exclui_depois_de_edicao_externa()
+    {
+        Divergir();
+        RodarEsperandoFalha("merge", "outra");
+        var arquivo = (await _servico.ListarAsync(_repo.Caminho)).Valor.Single();
+        var previa = (await _servico.PrepararEscolhaAsync(_repo.Caminho, arquivo)).Valor;
+        Gravar("p.txt", "edição externa"u8.ToArray());
+
+        var resultado = await _servico.ResolverAsync(_repo.Caminho, previa, LadoEscolhido.Excluir);
+
+        resultado.EhOk.Should().BeFalse();
+        File.ReadAllBytes(Path.Combine(_repo.Caminho, "p.txt")).Should().Equal("edição externa"u8.ToArray());
+        _repo.Rodar("ls-files", "-u").Should().NotBeEmpty();
+    }
+
+    [Fact]
+    public async Task Falha_no_git_add_restaura_conteudo_e_mantem_conflito()
+    {
+        Divergir();
+        RodarEsperandoFalha("merge", "outra");
+        var arquivo = Path.Combine(_repo.Caminho, "p.txt");
+        var original = File.ReadAllBytes(arquivo);
+        var previa = (await _servico.CarregarAsync(_repo.Caminho, "p.txt")).Valor;
+        File.WriteAllText(Path.Combine(_repo.Caminho, ".git", "index.lock"), "");
+
+        var resultado = await _servico.GravarAsync(_repo.Caminho, previa, ["escolha"]);
+
+        resultado.EhOk.Should().BeFalse();
+        resultado.Erro.Causa.Should().Contain("git add");
+        File.ReadAllBytes(arquivo).Should().Equal(original);
+        _repo.Rodar("ls-files", "-u").Should().NotBeEmpty();
+    }
+
     [Fact]
     public async Task Binario_em_conflito_fica_com_o_lado_escolhido()
     {

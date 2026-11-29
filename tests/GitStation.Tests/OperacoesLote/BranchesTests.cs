@@ -45,6 +45,65 @@ public sealed class BranchesTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Excluir_recusa_a_branch_que_mudou_durante_a_confirmacao()
+    {
+        var novo = Repo.Rodar("rev-parse", "main");
+        Dialogos.AoConfirmar = _ => Repo.Rodar("branch", "-f", "feature/exemplo", novo);
+
+        var item = Unico(await Excluir().ExecutarAsync(Opcoes("feature/exemplo")));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        item.Mensagem.Should().Contain("mudou depois da prévia");
+        Repo.Rodar("rev-parse", "feature/exemplo").Should().Be(novo);
+        Branches().Should().NotContain(b => b.StartsWith("backup/feature-exemplo-", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Excluir_recusa_trocar_a_branch_confirmada_por_uma_tag_homonima()
+    {
+        Dialogos.AoConfirmar = _ =>
+        {
+            Repo.Rodar("branch", "-D", "feature/exemplo");
+            Repo.Rodar("tag", "feature/exemplo");
+        };
+
+        var item = Unico(await Excluir().ExecutarAsync(Opcoes("feature/exemplo")));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        item.Mensagem.Should().Contain("mudou depois da prévia");
+        Repo.Rodar("tag", "--list", "feature/exemplo").Should().Be("feature/exemplo");
+    }
+
+    [Fact]
+    public async Task Excluir_preserva_branch_em_bisect_num_worktree_vinculado()
+    {
+        var pasta = Path.Combine(Repo.Raiz, "segundo-worktree");
+        Repo.Rodar("worktree", "add", pasta, "feature/exemplo");
+        Repo.Rodar("-C", pasta, "bisect", "start", "HEAD", "main");
+        var antes = Repo.Rodar("rev-parse", "refs/heads/feature/exemplo");
+
+        var item = Unico(await Excluir().ExecutarAsync(Opcoes("feature/exemplo")));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        item.Mensagem.Should().Contain("em uso");
+        Repo.Rodar("rev-parse", "refs/heads/feature/exemplo").Should().Be(antes);
+    }
+
+    [Fact]
+    public async Task Excluir_tag_anotada_usa_o_objeto_da_tag_no_lease_e_cria_backup()
+    {
+        Repo.Rodar("tag", "-a", "r1", "-m", "Marcação");
+        Repo.Rodar("push", "origin", "refs/tags/r1");
+
+        var item = Unico(await Excluir().ExecutarAsync(Opcoes("r1", remoto: true)));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Repo.Rodar("tag", "--list", "r1").Should().BeEmpty();
+        Repo.Rodar("ls-remote", "--tags", "origin", "r1").Should().BeEmpty();
+        Repo.Rodar("ls-remote", "--heads", "origin", "backup/tag-r1-*").Should().NotBeEmpty();
+    }
+
+    [Fact]
     public async Task Branch_protegida_e_bloqueada_e_continua_la()
     {
         var item = Unico(await Excluir().ExecutarAsync(Opcoes("develop", extra: true)));

@@ -24,8 +24,7 @@ public static class ApresentacaoDoEstado
     public static string TextoDaBranch(EstadoDoProjeto estado) =>
         estado.Falha.Length > 0 ? "" : estado.Detached ? $"detached ({estado.Head})" : estado.Branch;
 
-    /// <summary>Vermelho com "!" quando há versionados alterados ou operação em andamento; não versionados não contam.</summary>
-    public static bool TemAlteracoes(EstadoDoProjeto estado) => estado.Alteracoes > 0 || estado.Operacao.Length > 0;
+    public static bool TemAlteracoes(EstadoDoProjeto estado) => Arquivos(estado) > 0 || estado.Operacao.Length > 0;
 
     public static int Arquivos(EstadoDoProjeto estado) => estado.Alteracoes + estado.NaoVersionados;
 
@@ -36,7 +35,7 @@ public static class ApresentacaoDoEstado
         List<EtiquetaDoEstado> etiquetas = [];
         if (estado.Operacao.Length > 0) etiquetas.Add(new(estado.Operacao, TomDaEtiqueta.Vermelho));
         if (estado.Alteracoes > 0) etiquetas.Add(new(Plural.De(estado.Alteracoes, "alterado"), TomDaEtiqueta.Amarelo));
-        if (estado.NaoVersionados > 0) etiquetas.Add(new(Plural.De(estado.NaoVersionados, "não versionado"), TomDaEtiqueta.Discreto));
+        if (estado.NaoVersionados > 0) etiquetas.Add(new(Plural.De(estado.NaoVersionados, "não versionado"), TomDaEtiqueta.Amarelo));
         if (etiquetas.Count == 0) etiquetas.Add(new("limpo", TomDaEtiqueta.Discreto));
         return etiquetas;
     }

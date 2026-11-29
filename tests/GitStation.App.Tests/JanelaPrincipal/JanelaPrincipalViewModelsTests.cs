@@ -177,13 +177,15 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     {
         var grade = Grade();
         _projetos.MarcarGrupo("APP", true);
-        grade.TextoForaDaBusca.Should().BeEmpty();
+        grade.TemMarcadosForaDaBusca.Should().BeFalse();
 
         grade.Busca = "FRAMEWORK";
-        grade.TextoForaDaBusca.Should().Be(" (1 fora da busca)");
+        grade.TemMarcadosForaDaBusca.Should().BeTrue();
+        grade.TextoForaDaBusca.Should().Be("Fora da busca: 1. Continuam no lote.");
+        grade.DicaDoLote.Should().Be("loja-app (fora da busca)");
 
         grade.LimparBusca();
-        grade.TextoForaDaBusca.Should().BeEmpty();
+        grade.TemMarcadosForaDaBusca.Should().BeFalse();
     }
 
     [Fact]
@@ -200,8 +202,12 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
         web.Versao.Should().Be("9.4.1");
         web.EtiquetasDeOrigin.Select(e => e.Texto).Should().Equal("↑2", "↓1");
         grade.Visiveis.First(i => i.Nome == "loja-core").Limpo.Should().BeTrue();
-        grade.Visiveis.First(i => i.Nome == "framework-core").TipoDaBranch.Should().Be(TipoDeBranch.Detached);
-        grade.Visiveis.First(i => i.Nome == "framework-tc").Lido.Should().BeFalse("falha de leitura");
+        var core = grade.Visiveis.First(i => i.Nome == "framework-core");
+        core.TipoDaBranch.Should().Be(TipoDeBranch.Detached);
+        core.Alterado.Should().BeTrue("arquivo não versionado já é uma pendência");
+        core.Limpo.Should().BeFalse();
+        grade.Visiveis.First(i => i.Nome == "framework-util").RequerAtencao.Should().BeTrue("rebase em andamento");
+        grade.Visiveis.First(i => i.Nome == "framework-tc").RequerAtencao.Should().BeTrue("falha de leitura");
     }
 
     [Fact]

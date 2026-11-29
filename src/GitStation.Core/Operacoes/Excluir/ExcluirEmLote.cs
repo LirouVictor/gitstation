@@ -5,7 +5,10 @@ namespace GitStation.Core.Operacoes.Excluir;
 /// <param name="Nomes">Branches ou tags; se não for branch, procura tag.</param>
 /// <param name="ConfirmouExtra">Confirmação reforçada, exigida para main/master/develop/release* e para exclusão sem backup.</param>
 public sealed record OpcoesDeExclusao(
-    IReadOnlyList<string> Nomes, bool Local = true, bool Remoto = false, bool Backup = true, string PrefixoDoBackup = "backup/", bool ConfirmouExtra = false);
+    IReadOnlyList<string> Nomes, bool Local = true, bool Remoto = false, bool Backup = true, string PrefixoDoBackup = "backup/", bool ConfirmouExtra = false)
+{
+    internal IReadOnlyList<PreviaDeExclusao> Previa { get; init; } = [];
+}
 
 public sealed record ResultadoDeExclusao(int Excluidos, IReadOnlyList<string> Backups);
 
@@ -55,17 +58,19 @@ public sealed partial class ExcluirEmLote(
         : ExigeConfirmacaoExtra(opcoes) && !opcoes.ConfirmouExtra ? new Erro("Confirmação reforçada necessária", "Branch sensível (main, master, develop, release*) ou exclusão sem backup.", "Confirme no diálogo.")
         : base.Validar(opcoes, alvo);
 
-    protected override async Task<Previa?> MontarPreviaAsync(OpcoesDeExclusao opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
+    protected override async Task<OpcoesDeExclusao> PrepararOpcoesAsync(OpcoesDeExclusao opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
+        opcoes with { Previa = await ListarAsync(alvo, opcoes, cancelar) };
+
+    protected override Task<Previa?> MontarPreviaAsync(OpcoesDeExclusao opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
-        var itens = await ListarAsync(alvo, opcoes, cancelar);
-        var detalhes = itens.Select(i => $"{i.Projeto.Nome}: {Descrever(i.Alvo)}").ToList();
+        var detalhes = opcoes.Previa.Select(i => $"{i.Projeto.Nome}: {Descrever(i.Alvo)}").ToList();
         var texto = opcoes.Backup ? $"Cada item é copiado para {opcoes.PrefixoDoBackup}<nome>-<data> antes de ser apagado." : "SEM backup: o conteúdo apagado só volta pelo reflog.";
-        return new Previa("Excluir branches / tags", texto, detalhes);
+        return Task.FromResult<Previa?>(new Previa("Excluir branches / tags", texto, detalhes));
     }
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeExclusao>> ExecutarEmProjeto(Projeto projeto, OpcoesDeExclusao opcoes, CancellationToken cancelar)
     {
-        var alvos = (await ListarAsync([projeto], opcoes, cancelar)).Select(i => i.Alvo).ToList();
+        var alvos = opcoes.Previa.Where(i => i.Projeto.Caminho == projeto.Caminho).Select(i => i.Alvo);
         var backup = new OpcoesDeBackup(opcoes.Backup, opcoes.PrefixoDoBackup, DateTime.Now);
         var partes = new List<string>();
         var backups = new List<string>();
@@ -98,7 +103,9 @@ public sealed partial class ExcluirEmLote(
     static string Descrever(AlvoDeExclusao a) =>
         a.Erro.Length > 0 ? $"{a.Nome} - {a.Erro}"
         : a.Tipo == TipoDeRefAlvo.Nenhum || a.Nada ? $"{a.Nome} - {a.Aviso}"
-        : $"{a.Rotulo} - excluir {string.Join(" + ", new[] { a.ExcluirLocal ? "local" : "", a.ExcluirRemoto ? "remoto" : "" }.Where(x => x.Length > 0))}";
+        : $"{a.Rotulo} - excluir {string.Join(" + ", new[] { a.ExcluirLocal ? $"local {Curto(a.ShaLocal)}" : "", a.ExcluirRemoto ? $"origin {Curto(a.ShaRemoto)}" : "" }.Where(x => x.Length > 0))}";
+
+    static string Curto(string sha) => sha[..Math.Min(sha.Length, 9)];
 
     [GeneratedRegex("^(main|master|develop|release.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NomesSensiveis();

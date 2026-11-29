@@ -45,7 +45,17 @@ public sealed class RebaseEmLote(
         var resultado = atual == opcoes.Base
             ? await SoPullAsync(repo, opcoes.Base, temOrigin, cancelar)
             : await RebasearAsync(projeto, atual, opcoes.Base, temOrigin, cancelar);
-        return guardou.Valor && !await guarda.DevolverAsync(repo) ? ComStashPreso(resultado) : resultado;
+        if (guardou.Valor is not { } hash) return resultado;
+        return await guarda.DevolverAsync(repo, hash) switch
+        {
+            RestauracaoDePendencias.NaoAplicado => ComStashPreso(resultado),
+            RestauracaoDePendencias.AplicadoMantido => resultado with
+            {
+                Situacao = resultado.Situacao == Situacao.Ok ? Situacao.Aviso : resultado.Situacao,
+                Mensagem = resultado.Mensagem + "; as alterações foram devolvidas e a entrada continua na lista de stashes",
+            },
+            _ => resultado,
+        };
     }
 
     protected override Task<ConclusaoDoLote<ResultadoDeRebase>> ConcluirAsync(
@@ -101,7 +111,7 @@ public sealed class RebaseEmLote(
         resultado with
         {
             Situacao = Situacao.Erro,
-            Mensagem = $"{resultado.Mensagem}; stash pop com conflito - alterações continuam no stash",
-            Erro = new Erro("Stash pop com conflito", "As alterações continuam guardadas.", "Veja git stash list."),
+            Mensagem = $"{resultado.Mensagem}; não foi possível restaurar o stash. As alterações continuam guardadas.",
+            Erro = new Erro("Stash não restaurado", "As alterações continuam guardadas.", "Veja git stash list."),
         };
 }

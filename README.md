@@ -62,6 +62,8 @@ Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitSt
 
 Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. **Clonar** baixa um repositório numa pasta vazia e **Inicializar** cria um repositório numa pasta local.
 
+A tela inicial também oferece **Adicionar pasta** e **Clonar repositório** quando o dashboard está vazio. Buscar projetos mantém a seleção do lote. A barra de ações avisa quando há projetos marcados fora da busca, e a dica do contador lista os alvos.
+
 Na mesma tela, selecione um ou mais repositórios com Ctrl ou Shift, digite ou escolha um grupo em **Grupo** e clique em **Adicionar ao grupo**. Em **Configurações → Grupos** você cria, renomeia e edita os membros de cada grupo; excluir um grupo mantém os repositórios.
 
 Para mostrar a coluna **Versão**, selecione os projetos em **Configurações → Projetos** e abra **Fonte da versão**: `pom.xml` com `version` ou `properties/framework.version`, `package.json` com `version`, ou `VERSION` com a propriedade em branco para usar a primeira linha.
@@ -73,7 +75,7 @@ No menu de cada projeto, **Ver histórico de commits** abre o histórico da bran
 - **Branches que contêm** lista as branches locais e remotas que alcançam o commit; **Referências na ponta** mostra branches e tags que apontam para ele. **Filtrar por branch** mostra o histórico da referência escolhida.
 - A coluna **Grafo** liga cada commit aos pais. O ponto maior marca um merge, e a linha pontilhada indica um pai fora da vista.
 - **Ver diff do commit** abre todos os arquivos do commit; dois cliques num arquivo abrem só o dele.
-- **Comparar dois commits**: selecione dois commits com Ctrl+clique. O botão só fica ativo com exatamente dois, e a janela lista todos os arquivos que mudaram entre eles (do mais antigo para o mais novo, somando os commits do meio).
+- Selecione dois commits com Ctrl+clique. **Comparar estados** mostra a diferença entre os arquivos nas duas revisões, inclusive em branches divergentes. **Comparar intervalo inclusivo** mostra o saldo entre o primeiro pai do commit inicial e o commit final. O intervalo exige que o primeiro seja ancestral do segundo e que o histórico local contenha a base.
 - O reset para um commit oferece soft, mixed e hard; o hard pede confirmação e guarda o commit anterior numa branch de backup.
 
 ### Diff e conflito
@@ -83,7 +85,8 @@ O diff usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado; binários e 
 - **F7**/**Shift+F7** (ou Alt+setas) passam entre as mudanças e **Ctrl+Page Down**/**Ctrl+Page Up** entre os arquivos. Em **Exibir**: recolher trechos iguais, ignorar espaços, uma coluna e quebrar linhas.
 - Na área de trabalho o lado direito é editável: **Ctrl+S** grava mantendo a codificação e o BOM. Em **Somente staging** ou **Somente área de trabalho**, **Adicionar à staging**, **Retirar da staging** e **Descartar trecho** agem nas linhas selecionadas ou na mudança atual.
 - O diff local alterna entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O botão direito num arquivo descarta as alterações dele; arquivo novo vai para a Lixeira.
-- Em **Resolver conflitos**, o seu código fica em cima à esquerda, o que vem (branch mesclada, cherry-pick ou stash) à direita e o resultado editável embaixo. Os botões acima de cada conflito e na barra (**Alt+1**, **Alt+2**, **Os dois**) escolhem o lado; **Salvar e marcar resolvido** (Ctrl+S) grava e faz o `git add`.
+- No formulário de commit, escolha **Somente staging** para commitar apenas o que já foi preparado, inclusive trechos de um arquivo. **Todos os versionados** prepara também suas alterações locais. **Incluir arquivos novos** inclui ainda os arquivos não rastreados. A lista da prévia acompanha a escolha.
+- Em **Resolver conflitos**, o seu código fica em cima à esquerda, o que vem (branch mesclada, cherry-pick ou stash) à direita e o resultado editável embaixo. Os botões acima de cada conflito e na barra (**Alt+1**, **Alt+2**, **Os dois**) escolhem o lado. **Salvar e marcar resolvido** (Ctrl+S) confere o estado do arquivo e do repositório antes de gravar e fazer o `git add`. Se houver mudanças externas, recarregue o conflito antes de salvar.
 
 ### Explorador do repositório, histórico do arquivo e blame
 
@@ -100,11 +103,13 @@ Quando um merge, rebase, cherry-pick ou revert para no meio, o menu do projeto m
 
 **Branches locais…** lista as branches com upstream, situação e último commit; o botão direito faz checkout, merge, renomear, excluir, ver o histórico ou copiar o nome. **Stash → Ver stashes / aplicar e manter** mostra os arquivos de cada stash, com diff, **Aplicar e manter**, **Stash pop** e **Excluir stash**.
 
+As prévias de push, exclusão e limpeza identificam as referências confirmadas. Se a ponta mudar, abra a prévia novamente. Quando uma operação guarda pendências automaticamente, a restauração tenta recuperar o staging junto com as alterações locais.
+
 **Git avançado** reúne rebase interativo (`pick`, `edit`, `squash`, `fixup`, `drop`), bisect e worktrees.
 
 ### Aparência, atalhos e SSH
 
-Em **Configurações → Aparência e interface** (Ctrl+,) escolha tema, família de cor, destaque, densidade e o editor de código (tema, fonte, tamanho e ligaduras), com prévia ao lado; as janelas abertas trocam na hora. **Atalhos** e **Ícones** ficam nas seções seguintes.
+Em **Configurações → Aparência e interface** (Ctrl+,) escolha tema, família de cor, destaque, densidade e o editor de código (tema, fonte, tamanho e ligaduras). A prévia do editor passa para baixo das opções em janelas estreitas. As janelas abertas trocam na hora. **Atalhos** e **Ícones** ficam nas seções seguintes.
 
 Para remotos HTTPS no GitHub, use o Git Credential Manager do Git for Windows. Para SSH, em **Configurações → SSH**, escolha **OpenSSH** ou **Plink (PuTTY / Pageant)** e use **Testar acesso SSH** com a URL do repositório.
 
@@ -129,6 +134,8 @@ dotnet test GitStation.sln -c Release
 ```
 
 `GitStation.Tests` (Core) leva alguns minutos porque roda o Git de verdade em repositórios descartáveis em `%TEMP%`; `GitStation.App.Tests` leva segundos. Avisos quebram o build (`TreatWarningsAsErrors`).
+
+O CI do Windows roda nos pull requests e em `main`. Ele recompila e compara os arquivos em `Monaco/dist` antes de compilar e testar a solução.
 
 Para rodar o app compilado: `src\GitStation.App\bin\Release\net10.0-windows\GitStation.exe`. Para testar sem mexer nos seus dados, use `--dados <pasta>`; `--galeria` abre o catálogo de componentes com dados de exemplo.
 

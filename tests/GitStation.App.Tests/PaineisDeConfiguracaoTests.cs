@@ -16,6 +16,28 @@ namespace GitStation.App.Tests;
 public sealed class PaineisDeConfiguracaoTests
 {
     [Fact]
+    public void Previa_do_editor_quebra_para_baixo_quando_as_opcoes_nao_cabem_lado_a_lado()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var painel = new GitStation.App.Modulos.Personalizacao.PainelDeAparencia();
+            var opcoes = (WrapPanel)painel.FindName("OpcoesDoEditor");
+            var amostra = (FrameworkElement)painel.FindName("AmostraDoEditor");
+
+            double PosicaoDaAmostra(double largura)
+            {
+                opcoes.Measure(new Size(largura, double.PositiveInfinity));
+                opcoes.Arrange(new Rect(0, 0, largura, opcoes.DesiredSize.Height));
+                return amostra.TranslatePoint(new Point(0, 0), opcoes).Y;
+            }
+
+            var ladoALado = PosicaoDaAmostra(720);
+            PosicaoDaAmostra(435).Should().BeGreaterThan(ladoALado);
+        });
+    }
+
+    [Fact]
     public void Checkout_comeca_centralizado_sem_auto_stash_nem_sugestoes_no_foco_inicial()
     {
         WpfDeTeste.Executar(() =>

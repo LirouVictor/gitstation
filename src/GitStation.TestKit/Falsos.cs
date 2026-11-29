@@ -5,6 +5,8 @@ public sealed class DialogosFalsos : IServicoDeDialogos
 {
     public bool RespostaDaConfirmacao { get; set; } = true;
 
+    public Action<Previa>? AoConfirmar { get; set; }
+
     public List<Previa> Previas { get; } = [];
 
     public List<(string Titulo, string Mensagem)> Informacoes { get; } = [];
@@ -16,6 +18,7 @@ public sealed class DialogosFalsos : IServicoDeDialogos
     public Task<bool> ConfirmarAsync(Previa previa)
     {
         Previas.Add(previa);
+        AoConfirmar?.Invoke(previa);
         return Task.FromResult(RespostaDaConfirmacao);
     }
 

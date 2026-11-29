@@ -102,6 +102,8 @@ public sealed class CheckoutTests : NucleoGitBase
     [Fact]
     public async Task Auto_stash_guarda_ao_sair_e_restaura_ao_voltar()
     {
+        Escrever("README.md", "preparado\n");
+        Repo.Rodar("add", "--", "README.md");
         Escrever("README.md", "mexido\n");
         Escrever("novo.txt", "n\n");
 
@@ -116,6 +118,7 @@ public sealed class CheckoutTests : NucleoGitBase
         volta.Mensagem.Should().Contain("foram restauradas");
         Repo.Rodar("stash", "list").Should().BeEmpty();
         File.ReadAllText(Arquivo("README.md")).Should().Be("mexido\n");
+        Repo.Rodar("show", ":README.md").Should().Be("preparado");
         File.Exists(Arquivo("novo.txt")).Should().BeTrue();
     }
 

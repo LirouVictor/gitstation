@@ -304,6 +304,43 @@ public sealed class ServicoDiffTests : IDisposable
     }
 
     [Fact]
+    public async Task Estados_comparam_branches_divergentes_e_o_intervalo_e_recusado()
+    {
+        _repo.Rodar("branch", "outra");
+        _repo.Commitar("so-na-main.txt", "main\n", "na main");
+        var antes = _repo.Rodar("rev-parse", "HEAD");
+        _repo.Rodar("checkout", "outra");
+        _repo.Commitar("so-na-outra.txt", "outra\n", "na outra");
+        var depois = _repo.Rodar("rev-parse", "HEAD");
+        var revisoes = new RevisoesDoDiff(depois, antes);
+
+        var estados = await _servico.ListarRevisoesAsync(_repo.Caminho, revisoes);
+        estados.Valor.Should().Contain(a => a.Caminho == "so-na-main.txt" && a.Tipo == TipoAlteracao.Excluido);
+        estados.Valor.Should().Contain(a => a.Caminho == "so-na-outra.txt" && a.Tipo == TipoAlteracao.Adicionado);
+        var intervalo = await _servico.ListarRevisoesAsync(_repo.Caminho, revisoes with { IncluirAntes = true });
+        intervalo.EhOk.Should().BeFalse();
+        intervalo.Erro.Causa.Should().Contain("ancestral");
+    }
+
+    [Fact]
+    public async Task Limite_do_clone_raso_nao_conta_como_commit_raiz()
+    {
+        _repo.Commitar("antes.txt", "antes\n", "primeiro do intervalo");
+        var antes = _repo.Rodar("rev-parse", "HEAD");
+        _repo.Commitar("depois.txt", "depois\n", "segundo do intervalo");
+        var depois = _repo.Rodar("rev-parse", "HEAD");
+        var clone = Path.Combine(_repo.Raiz, "raso");
+        _repo.Rodar("clone", "--depth=2", new Uri(_repo.Caminho).AbsoluteUri, clone);
+        var revisoes = new RevisoesDoDiff(depois, antes);
+
+        var intervalo = await _servico.PrepararIntervaloAsync(clone, revisoes);
+        intervalo.EhOk.Should().BeFalse();
+        intervalo.Erro.Causa.Should().Contain("pai do primeiro commit");
+        var estados = await _servico.ListarRevisoesAsync(clone, revisoes);
+        estados.Valor.Should().ContainSingle().Which.Caminho.Should().Be("depois.txt");
+    }
+
+    [Fact]
     public async Task Intervalo_a_partir_de_um_merge_usa_o_primeiro_pai()
     {
         _repo.Rodar("checkout", "-b", "lado");

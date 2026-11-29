@@ -66,9 +66,11 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
 {
     readonly HashSet<string> _marcados = [];
     List<CommitLinha> _commits = [];
-    IndiceCommits _indice = new([]);
+    IndiceCommits? _indice;
+    IReadOnlyList<LinhaDoGrafo>? _grafoCompleto;
     FiltroHistorico _filtro = new();
     CancellationTokenSource? _detalheEmCurso;
+    CancellationTokenSource? _intervaloEmCurso;
     int _leitura;
     Task<GitStation.Core.Resultado<MapaBranches>>? _leituraDoMapa;
     MapaBranches? _mapa;
@@ -97,12 +99,23 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     [ObservableProperty]
     bool _visivel = true;
 
-    /// <summary>Linhas selecionadas na grade (Ctrl/Shift). "Comparar dois commits" só vale com exatamente duas.</summary>
+    /// <summary>Linhas selecionadas na grade (Ctrl/Shift). A comparação só vale com exatamente duas.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PodeComparar))]
     int _quantidadeSelecionada;
 
     public bool PodeComparar => QuantidadeSelecionada == 2;
+
+    const string DicaDeSelecao = "Selecione dois commits para comparar o intervalo.";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PodeCompararIntervalo))]
+    RevisoesDoDiff? _intervaloValidado;
+
+    [ObservableProperty]
+    string _dicaDoIntervalo = DicaDeSelecao;
+
+    public bool PodeCompararIntervalo => IntervaloValidado is not null;
 
     /// <summary>Os dois commits na ordem de comparar: o mais antigo (mais abaixo na grade) é o "antes" e o mais novo, o "depois".</summary>
     public static (LinhaDeCommit Antes, LinhaDeCommit Depois)? ParaComparar(IEnumerable<LinhaDeCommit> selecionadas)
@@ -111,12 +124,36 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         return linhas.Length == 2 ? (linhas[1], linhas[0]) : null;
     }
 
-    /// <summary>
-    /// Intervalo do mais antigo até o mais novo, incluindo as mudanças do próprio mais antigo (o diff parte do pai dele).
-    /// Sem isso, A..B mostraria só o que veio depois de A.
-    /// </summary>
     public static RevisoesDoDiff? RevisoesParaComparar(IEnumerable<LinhaDeCommit> selecionadas) =>
-        ParaComparar(selecionadas) is var (antes, depois) ? new(depois.Commit.Hash, antes.Commit.Hash, IncluirAntes: true) : null;
+        ParaComparar(selecionadas) is var (antes, depois) ? new(depois.Commit.Hash, antes.Commit.Hash) : null;
+
+    public async Task AtualizarComparacoesAsync(ServicoDiff servico, IReadOnlyList<LinhaDeCommit> selecionadas)
+    {
+        _intervaloEmCurso?.Cancel();
+        _intervaloEmCurso = null;
+        IntervaloValidado = null;
+        DicaDoIntervalo = DicaDeSelecao;
+        QuantidadeSelecionada = selecionadas.Count;
+        if (!SomenteConsulta || RevisoesParaComparar(selecionadas) is not { } revisoes) return;
+
+        DicaDoIntervalo = "Verificando se os commits formam um intervalo…";
+        using var cancelar = new CancellationTokenSource();
+        _intervaloEmCurso = cancelar;
+        try
+        {
+            var validado = await servico.PrepararIntervaloAsync(Projeto.Caminho, revisoes, cancelar.Token);
+            if (cancelar.IsCancellationRequested) return;
+            IntervaloValidado = validado.EhOk ? validado.Valor : null;
+            DicaDoIntervalo = validado.EhOk
+                ? "Compara o estado anterior ao primeiro commit com o estado do segundo e mostra o saldo das mudanças."
+                : validado.Erro.ToString();
+        }
+        catch (OperationCanceledException) when (cancelar.IsCancellationRequested) { }
+        finally
+        {
+            if (ReferenceEquals(_intervaloEmCurso, cancelar)) _intervaloEmCurso = null;
+        }
+    }
 
     public Projeto Projeto { get; } = projeto;
 
@@ -140,7 +177,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         if (leitura != _leitura) return;
         if (!lido.EhOk)
         {
-            (_commits, Status) = ([], lido.Erro.Causa);
+            (_commits, _indice, _grafoCompleto, Status) = ([], null, null, lido.Erro.Causa);
             Visao = null;
             return;
         }
@@ -148,7 +185,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         var commits = lido.Valor.ToList();
         var indice = await Task.Run(() => new IndiceCommits(commits));
         if (leitura != _leitura) return;
-        (_commits, _indice) = (commits, indice);
+        (_commits, _indice, _grafoCompleto) = (commits, indice, null);
         _marcados.IntersectWith(_commits.Select(c => c.Hash));
         Aplicar(_filtro);
         var resultado = await mapa;
@@ -166,8 +203,11 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     public void Aplicar(FiltroHistorico filtro)
     {
         _filtro = filtro;
+        if (_indice is null) return;
         var linhas = _indice.Buscar(filtro).Select(Linha).ToList();
-        var grafo = GrafoDeCommits.Montar(linhas.Select(l => l.Commit).ToArray());
+        var grafo = linhas.Count == _commits.Count
+            ? _grafoCompleto ??= GrafoDeCommits.Montar(_commits)
+            : GrafoDeCommits.Montar(linhas.Select(l => l.Commit).ToArray());
         for (var i = 0; i < linhas.Count; i++) linhas[i].Grafo = grafo[i];
         var hash = Selecionada?.Commit.Hash;
         var visao = new ListCollectionView(linhas);
@@ -197,6 +237,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     {
         _leitura++;
         _detalheEmCurso?.Cancel();
+        _intervaloEmCurso?.Cancel();
     }
 
     public async Task VerBranchesAsync()

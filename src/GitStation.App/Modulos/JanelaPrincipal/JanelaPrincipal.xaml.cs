@@ -44,6 +44,8 @@ public partial class JanelaPrincipal : JanelaBase
         InitializeComponent();
         AncoraDaPaleta = CampoDeComandos;
         AtualizarRegraDeCheckout();
+        InterruptorDaRegra.Checked += AoMudarInterruptorDaRegra;
+        InterruptorDaRegra.Unchecked += AoMudarInterruptorDaRegra;
         _configuracoes.Alterado += AoMudarConfiguracoes;
         Closed += (_, _) => _configuracoes.Alterado -= AoMudarConfiguracoes;
         DataContext = modelo;
@@ -55,7 +57,7 @@ public partial class JanelaPrincipal : JanelaBase
 
         MontarPilulas();
         Ligar(acoes, dialogos);
-        // Ctrl+B, Ctrl+F, F5 e Ctrl+A vêm do catálogo (comandos janela.*), por ServicoDeAtalhos: o usuário pode trocá-los.
+        LigarDicasDeAtalho(contexto.Atalhos);
 
         Loaded += AoCarregar;
         Activated += (_, _) => _ = _modelo.Grade.AtualizarAoFocarAsync();
@@ -80,6 +82,7 @@ public partial class JanelaPrincipal : JanelaBase
     public void AlternarBarra()
     {
         if (Animador.Animando) return;
+        if (BarraLateralVisual.IsKeyboardFocusWithin || Trilho.IsKeyboardFocusWithin) BotaoBarra.Focus();
         _modelo.BarraLateral.Alternar();
         Animador.Alternar();
     }
@@ -254,7 +257,10 @@ public partial class JanelaPrincipal : JanelaBase
     void AoAlternarRegraDeCheckout(object sender, MouseButtonEventArgs e) => AlternarRegraDeCheckout();
 
     // O interruptor já mudou de lado ao clicar; quem decide é a configuração salva (pode recusar e abrir Configurações).
-    void AoClicarInterruptorDaRegra(object sender, RoutedEventArgs e) => AlternarRegraDeCheckout();
+    void AoMudarInterruptorDaRegra(object sender, RoutedEventArgs e)
+    {
+        if (InterruptorDaRegra.IsChecked != _configuracoes.Atual.RegraDeCheckout.Ligada) AlternarRegraDeCheckout();
+    }
 
     void AlternarRegraDeCheckout()
     {
@@ -277,11 +283,11 @@ public partial class JanelaPrincipal : JanelaBase
 
     // ---- centro ----
 
-    void AoClicarBuscaDeComandos(object sender, MouseButtonEventArgs e)
-    {
-        AbrirPaleta();
-        e.Handled = true;
-    }
+    void AoClicarBuscaDeComandos(object sender, RoutedEventArgs e) => AbrirPaleta();
+
+    void AoAdicionarPasta(object sender, RoutedEventArgs e) => _janelas.Abrir(JanelaDeConfiguracoes.Id, AcaoDeCadastro.Adicionar);
+
+    void AoClonarRepositorio(object sender, RoutedEventArgs e) => _janelas.Abrir(JanelaDeConfiguracoes.Id, AcaoDeCadastro.Clonar);
 
     void AoMarcarTodos(object sender, RoutedEventArgs e)
     {
@@ -311,7 +317,7 @@ public partial class JanelaPrincipal : JanelaBase
     void PrepararLinhasDaGrade()
     {
         var estilo = new Style(typeof(DataGridRow), Grade.RowStyle);
-        estilo.Triggers.Add(Gatilho(nameof(ItemDeProjeto.TemAlteracoes), "Fundo.Alterado"));
+        estilo.Triggers.Add(Gatilho(nameof(ItemDeProjeto.RequerAtencao), "Fundo.Alterado"));
         estilo.Triggers.Add(Gatilho(nameof(ItemDeProjeto.Marcado), "Tema.GradeSel"));
         Grade.RowStyle = estilo;
     }

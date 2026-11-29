@@ -9,7 +9,8 @@ namespace GitStation.Core.Operacoes.Limpeza;
 /// <param name="Selecionadas">Chaves (<see cref="ItemDeLimpeza.Chave"/>) marcadas na prévia; só elas são excluídas.</param>
 public sealed record OpcoesDeLimpeza(
     string Base = "", bool Mescladas = true, bool Inativas = false, int Dias = 90, bool Local = true, bool Remoto = false,
-    bool Backup = true, string PrefixoDoBackup = "backup/", IReadOnlyList<string>? Selecionadas = null, bool ConfirmouExtra = false);
+    bool Backup = true, string PrefixoDoBackup = "backup/", IReadOnlyList<string>? Selecionadas = null, bool ConfirmouExtra = false,
+    IReadOnlyList<ItemDeLimpeza>? Previa = null);
 
 /// <summary>Uma branch candidata. Mescladas vêm marcadas, exceto as de mesmo commit da base; só-inativas vêm desmarcadas.</summary>
 public sealed record ItemDeLimpeza(Projeto Projeto, AlvoDeExclusao Alvo, string Motivo, DateTime Ultimo, string Autor, bool Mesclada, bool Inativa, bool MarcarPadrao)
@@ -57,6 +58,9 @@ public sealed class LimpezaEmLote(
         : !opcoes.Backup && !opcoes.ConfirmouExtra ? new Erro("Confirmação reforçada necessária", "A exclusão será feita sem backup.", "Confirme no diálogo.")
         : base.Validar(opcoes, alvo);
 
+    protected override async Task<OpcoesDeLimpeza> PrepararOpcoesAsync(OpcoesDeLimpeza opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
+        opcoes.Previa is null ? opcoes with { Previa = (await ListarAsync(alvo, opcoes, cancelar)).Itens } : opcoes;
+
     public async Task<PreviaDeLimpeza> ListarAsync(IEnumerable<Projeto> alvo, OpcoesDeLimpeza opcoes, CancellationToken cancelar = default)
     {
         var itens = new List<ItemDeLimpeza>();
@@ -64,9 +68,8 @@ public sealed class LimpezaEmLote(
         foreach (var projeto in alvo)
         {
             if (!ConsultasGit.EhRepositorio(projeto.Caminho)) { avisos.Add($"{projeto.Nome}: pasta do projeto não encontrada"); continue; }
-            if (opcoes.Remoto && !(await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("fetch").Opcao("--prune").Argumento("origin").ComTimeout(ConsultasGit.TempoLongo), cancelar)).Sucesso)
-                avisos.Add($"{projeto.Nome}: não foi possível atualizar com o origin; usei as referências que já estavam aqui");
-            itens.AddRange(await ListarProjetoAsync(projeto, opcoes, avisos, cancelar));
+            var origin = opcoes.Remoto ? await ConsultarOriginAsync(projeto, avisos, cancelar) : null;
+            itens.AddRange(await ListarProjetoAsync(projeto, opcoes, avisos, origin, cancelar));
         }
 
         return new(itens, avisos);
@@ -74,14 +77,22 @@ public sealed class LimpezaEmLote(
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeLimpeza>> ExecutarEmProjeto(Projeto projeto, OpcoesDeLimpeza opcoes, CancellationToken cancelar)
     {
-        var marcadas = (opcoes.Selecionadas ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var itens = (await ListarAsync([projeto], opcoes, cancelar)).Itens.Where(i => marcadas.Contains(i.Chave)).ToList();
+        var marcadas = (opcoes.Selecionadas ?? []).ToHashSet(StringComparer.Ordinal);
+        var itens = opcoes.Previa!.Where(i => i.Projeto.Caminho == projeto.Caminho && marcadas.Contains(i.Chave)).ToList();
         if (itens.Count == 0) return ResultadoDoProjeto<ResultadoDeLimpeza>.Aviso("nenhuma das branches marcadas está mais disponível");
+
+        var atuais = (await ListarAsync([projeto], opcoes, cancelar)).Itens.ToDictionary(i => i.Chave, StringComparer.Ordinal);
 
         var backup = new OpcoesDeBackup(opcoes.Backup, opcoes.PrefixoDoBackup, DateTime.Now);
         var (feitas, falhas, backups, partes) = (0, 0, new List<string>(), new List<string>());
         foreach (var item in itens)
         {
+            if (!atuais.TryGetValue(item.Chave, out var atual) || atual.Alvo != item.Alvo)
+            {
+                falhas++;
+                partes.Add($"{item.Alvo.Nome} - a referência ou o critério de limpeza mudou depois da prévia");
+                continue;
+            }
             var r = await exclusor.ExcluirAsync(projeto.Caminho, item.Alvo, backup, cancelar);
             backups.AddRange(r.Backups);
             if (r.Falhou) { falhas++; partes.Add($"{item.Alvo.Nome} - {(r.Detalhe.Length > 0 ? r.Detalhe : "falhou")}"); }
@@ -93,7 +104,21 @@ public sealed class LimpezaEmLote(
         return falhas > 0 ? ResultadoDoProjeto<ResultadoDeLimpeza>.Falha(texto, null, "Veja a Saída.") with { Dados = dados } : ResultadoDoProjeto<ResultadoDeLimpeza>.Ok(dados, texto);
     }
 
-    async Task<List<ItemDeLimpeza>> ListarProjetoAsync(Projeto projeto, OpcoesDeLimpeza opcoes, List<string> avisos, CancellationToken cancelar)
+    async Task<RefsDoOrigin?> ConsultarOriginAsync(Projeto projeto, List<string> avisos, CancellationToken cancelar)
+    {
+        var args = Git.Em(projeto.Caminho).Comando("fetch").Opcao("--prune").Argumento("origin").ComTimeout(ConsultasGit.TempoLongo);
+        if (!(await git.ExecutarBrutoAsync(args, cancelar)).Sucesso)
+        {
+            avisos.Add($"{projeto.Nome}: não foi possível atualizar as referências remotas do origin");
+            return null;
+        }
+        var origin = await exclusor.LerOriginAsync(projeto.Caminho, cancelar);
+        if (origin.Erro.Length == 0) return origin;
+        avisos.Add($"{projeto.Nome}: {origin.Erro}");
+        return null;
+    }
+
+    async Task<List<ItemDeLimpeza>> ListarProjetoAsync(Projeto projeto, OpcoesDeLimpeza opcoes, List<string> avisos, RefsDoOrigin? origin, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
         var (baseRef, baseSha) = await EscolherBaseAsync(repo, opcoes.Base.Trim(), cancelar);
@@ -103,25 +128,30 @@ public sealed class LimpezaEmLote(
 
         var ramos = await LerRamosAsync(repo, cancelar);
         var mescladas = opcoes.Mescladas && baseSha.Length > 0 ? await LerMescladasAsync(repo, baseSha, cancelar) : new HashSet<string>();
+        var baseRemotaConfere = origin is not null && origin.Branches.GetValueOrDefault(baseNome) == baseSha;
         var atual = await consultas.BranchAtualAsync(repo, cancelar);
         var itens = new List<ItemDeLimpeza>();
         foreach (var (nome, ramo) in ramos.OrderBy(r => r.Key, StringComparer.OrdinalIgnoreCase))
         {
             if (nome == baseNome || nome == atual || regras.Protegida(nome)) continue;
             if (opcoes.PrefixoDoBackup.Trim().Length > 0 && nome.StartsWith(opcoes.PrefixoDoBackup.Trim(), StringComparison.Ordinal)) continue;
-            if (Candidata(projeto, nome, ramo, opcoes, baseSha, baseNome, mescladas) is { } item) itens.Add(item);
+            var urlRemota = opcoes.Remoto && ramo.Remoto is not null && origin is not null && origin.Branches.GetValueOrDefault(nome) == ramo.Remoto.Sha ? origin.UrlDePush : null;
+            if (opcoes.Remoto && ramo.Remoto is not null && origin is not null && urlRemota is null)
+                avisos.Add($"{projeto.Nome}: a referência de {nome} no destino de push diverge da referência consultada no fetch");
+            if (Candidata(projeto, nome, ramo, opcoes, baseSha, baseNome, mescladas, urlRemota, baseRemotaConfere) is { } item) itens.Add(item);
         }
 
         return itens;
     }
 
-    static ItemDeLimpeza? Candidata(Projeto projeto, string nome, InfoRamo ramo, OpcoesDeLimpeza opcoes, string baseSha, string baseNome, HashSet<string> mescladasRefs)
+    static ItemDeLimpeza? Candidata(Projeto projeto, string nome, InfoRamo ramo, OpcoesDeLimpeza opcoes, string baseSha, string baseNome,
+        HashSet<string> mescladasRefs, string? urlRemota, bool baseRemotaConfere)
     {
-        bool noLocal = opcoes.Local && ramo.Local is not null, noRemoto = opcoes.Remoto && ramo.Remoto is not null;
+        bool noLocal = opcoes.Local && ramo.Local is not null, noRemoto = urlRemota is not null;
         if (!noLocal && !noRemoto) return null;
 
         var mescl = opcoes.Mescladas && baseSha.Length > 0
-            && (!noLocal || mescladasRefs.Contains("refs/heads/" + nome)) && (!noRemoto || mescladasRefs.Contains("refs/remotes/origin/" + nome));
+            && (!noLocal || mescladasRefs.Contains("refs/heads/" + nome)) && (!noRemoto || baseRemotaConfere && mescladasRefs.Contains("refs/remotes/origin/" + nome));
         var mesmoCommit = mescl && ((noLocal && ramo.Local!.Sha == baseSha) || (noRemoto && ramo.Remoto!.Sha == baseSha));
         var recentes = new[] { noLocal ? ramo.Local : null, noRemoto ? ramo.Remoto : null }.OfType<InfoRef>().OrderByDescending(i => i.Data).First();
         var inativa = opcoes.Inativas && (DateTime.Now - recentes.Data).TotalDays >= opcoes.Dias;
@@ -130,7 +160,8 @@ public sealed class LimpezaEmLote(
         var alvo = new AlvoDeExclusao(nome)
         {
             Tipo = TipoDeRefAlvo.Branch, ExcluirLocal = noLocal, ExcluirRemoto = noRemoto,
-            ShaLocal = ramo.Local?.Sha ?? "", ShaRemoto = ramo.Remoto?.Sha ?? "", DispensaBackup = mescl,
+            ShaLocal = noLocal ? ramo.Local!.Sha : "", ShaRemoto = noRemoto ? ramo.Remoto!.Sha : "", DispensaBackup = mescl,
+            UrlRemota = noRemoto ? urlRemota : null,
         };
         var motivos = new List<string>();
         if (mescl) motivos.Add(mesmoCommit ? $"mesclada em {baseNome} (mesmo commit da base)" : $"mesclada em {baseNome}");

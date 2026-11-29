@@ -38,6 +38,10 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
     protected virtual Task<Erro?> ValidarAsync(TOpcoes opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         Task.FromResult(Validar(opcoes, alvo));
 
+    /// <summary>Congela o plano da chamada antes de pedir confirmação.</summary>
+    protected virtual Task<TOpcoes> PrepararOpcoesAsync(TOpcoes opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
+        Task.FromResult(opcoes);
+
     /// <summary>Prévia a confirmar; nulo significa executar direto (operações só de leitura).</summary>
     protected virtual Task<Previa?> MontarPreviaAsync(TOpcoes opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         Task.FromResult<Previa?>(null);
@@ -54,6 +58,7 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
         var alvo = ProjetosAlvo(opcoes);
         if (await ValidarAsync(opcoes, alvo, sinais.Abortar) is { } invalido) return Resultado.Falha<ResumoDoLote<TResultado>>(invalido);
 
+        opcoes = await PrepararOpcoesAsync(opcoes, alvo, sinais.Abortar);
         var previa = await MontarPreviaAsync(opcoes, alvo, sinais.Abortar);
         if (previa is not null && !await dialogos.ConfirmarAsync(previa))
             return Resultado.Falha<ResumoDoLote<TResultado>>(Erro.Cancelado);

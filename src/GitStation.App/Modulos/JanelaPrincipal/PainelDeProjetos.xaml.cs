@@ -14,6 +14,8 @@ using Microsoft.Win32;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
+internal enum AcaoDeCadastro { Adicionar, Clonar }
+
 public sealed partial class LinhaDeProjeto(Projeto projeto, string grupo) : ObservableObject
 {
     public Projeto Projeto { get; } = projeto;
@@ -93,7 +95,9 @@ public partial class PainelDeProjetos : UserControl
         Atualizar();
     }
 
-    async void AoAdicionar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
+    async void AoAdicionar(object sender, RoutedEventArgs e) => await AdicionarAsync();
+
+    internal Task AdicionarAsync() => _acoes.Proteger(async () =>
     {
         var dialogo = new OpenFolderDialog { Title = "Escolha um repositório ou uma pasta com repositórios" };
         if (dialogo.ShowDialog(Window.GetWindow(this)) != true) return;
@@ -122,7 +126,9 @@ public partial class PainelDeProjetos : UserControl
         });
     });
 
-    async void AoClonar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
+    async void AoClonar(object sender, RoutedEventArgs e) => await ClonarAsync();
+
+    internal Task ClonarAsync() => _acoes.Proteger(async () =>
     {
         var pedido = new PedidoDeFormulario("Clonar repositório", "Informe a origem e escolha uma pasta vazia.",
             [new CampoTexto("origem", "URL SSH ou HTTPS, ou caminho local", Obrigatorio: true)], "Escolher pasta");

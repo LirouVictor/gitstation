@@ -28,7 +28,7 @@ public partial class JanelaDiff : FluentWindow
     EscopoDoDiff _escopo;
 
     public JanelaDiff(ServicoDiff servico, string repo, string? arquivoInicial = null, RevisoesDoDiff? revisoes = null,
-        bool somenteLeitura = false, bool somenteArquivo = false)
+        bool somenteLeitura = false, bool somenteArquivo = false, EscopoDoDiff escopoInicial = EscopoDoDiff.Todas)
     {
         (_servico, _repo, _arquivoInicial) = (servico, repo, arquivoInicial?.Replace('\\', '/'));
         _revisoes = revisoes;
@@ -44,14 +44,21 @@ public partial class JanelaDiff : FluentWindow
         Animador.Terminou += Lista.AoMudarEstado;
         Animador.Terminou += aberta => Divisoria.Visibility = aberta ? Visibility.Visible : Visibility.Collapsed;
         LigarMonaco(servico, repo, !somenteLeitura && revisoes is null);
-        EscolhaDeEscopo.SelectedIndex = 0;
-        Lista.PermiteDescartar = !somenteLeitura && revisoes is null;
+        _escopo = escopoInicial;
+        EscolhaDeEscopo.SelectedIndex = (int)escopoInicial;
+        if (escopoInicial != EscopoDoDiff.Todas)
+        {
+            Monaco.ConfigurarEscopoLocal(escopoInicial);
+            EscolhaDeEscopo.IsEnabled = !somenteLeitura;
+        }
+        Lista.PermiteDescartar = !somenteLeitura && revisoes is null && escopoInicial == EscopoDoDiff.Todas;
         if (revisoes is not null)
         {
             EscopoLocal.Visibility = Visibility.Collapsed;
-            Title = Barra.Title = revisoes is { Antes: not null, Stash: false } && !somenteArquivo
-                ? $"Comparação entre dois commits - {Path.GetFileName(repo)}"
-                : $"Diff de revisões - {Path.GetFileName(repo)}";
+            var tipo = revisoes is { Antes: not null, Stash: false } && !somenteArquivo
+                ? revisoes.IncluirAntes ? "Intervalo inclusivo de commits" : "Comparação de estados dos commits"
+                : "Diff de revisões";
+            Title = Barra.Title = $"{tipo} - {Path.GetFileName(repo)}";
             MostrarResumoDasRevisoes(null);
             Lista.PermiteDescartar = false;
             Monaco.ConfigurarRevisoes(revisoes);
@@ -75,7 +82,8 @@ public partial class JanelaDiff : FluentWindow
         Monaco.ServicoDoTemaDoEditor? temaDoEditor = null)
     {
         public JanelaDiff Criar(string repo, string? arquivo = null) => Ligar(new(servico, repo, arquivo));
-        public JanelaDiff CriarPrevia(string repo, string arquivo) => Ligar(new(servico, repo, arquivo, somenteLeitura: true, somenteArquivo: true));
+        public JanelaDiff CriarPrevia(string repo, string arquivo, EscopoDoDiff escopo = EscopoDoDiff.Todas) =>
+            Ligar(new(servico, repo, arquivo, somenteLeitura: true, somenteArquivo: true, escopoInicial: escopo));
         public JanelaDiff CriarRevisoes(string repo, RevisoesDoDiff revisoes, string? arquivo = null) => Ligar(new(servico, repo, arquivo, revisoes));
         public JanelaDiff CriarDiffDeArquivo(string repo, RevisoesDoDiff revisoes, string arquivo) =>
             Ligar(new(servico, repo, arquivo, revisoes, somenteArquivo: true));
@@ -147,13 +155,13 @@ public partial class JanelaDiff : FluentWindow
         var para = revisoes.Depois[..Math.Min(9, revisoes.Depois.Length)];
         var quantos = arquivos switch
         {
-            null => "Lendo os arquivos",
-            0 => "Nenhum arquivo mudou",
-            1 => "1 arquivo mudou",
-            _ => $"{arquivos} arquivos mudaram",
+            null => "Lendo diferenças…",
+            0 => "Nenhum arquivo diferente.",
+            1 => "1 arquivo diferente.",
+            _ => $"{arquivos} arquivos diferentes.",
         };
-        var intervalo = revisoes.IncluirAntes ? "incluindo os dois commits e os do meio" : $"o que veio depois de {de}";
-        return $"{quantos} de {de} até {para} ({intervalo}). Escolha um arquivo na lista para ver o diff.";
+        var origem = revisoes.IncluirAntes ? $"Saldo das mudanças de antes de {de} até {para}." : $"Estados em {de} e {para}.";
+        return $"{origem} {quantos}";
     }
 
     async void AoTrocarEscopo(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

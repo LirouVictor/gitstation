@@ -76,9 +76,13 @@
     <Style x:Key="TrilhoLateral" TargetType="Border">
       <Setter Property="Opacity" Value="0"/>
       <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
+      <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="None"/>
       <Style.Triggers>
         <DataTrigger Binding="{Binding DataContext.BarraLateral.Recolhida, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" Value="True">
           <Setter Property="IsHitTestVisible" Value="True"/>
+          <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue"/>
+          <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Continue"/>
           <DataTrigger.EnterActions>
             <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="{x:Static t:Animacao.Media}"/></Storyboard></BeginStoryboard>
           </DataTrigger.EnterActions>
@@ -189,6 +193,17 @@
       <!-- A lateral tem cores próprias (azul-marinho no Claro do programa): ver Tema/CoresDaLateral.xaml. -->
       <Canvas.Resources><ResourceDictionary Source="/GitStation;component/Tema/CoresDaLateral.xaml"/></Canvas.Resources>
       <ScrollViewer x:Name="BarraLateralVisual" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding BarraLateral.Recolhida}" Value="True">
+                <Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
+                <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="None"/>
+                <Setter Property="IsHitTestVisible" Value="False"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
         <StackPanel Margin="0,2,0,8">
           <Border Style="{StaticResource CartaoLateral}">
             <StackPanel Orientation="Horizontal">
@@ -244,7 +259,7 @@
               <ui:SymbolIcon Symbol="BranchCompare24" FontSize="18" Foreground="{DynamicResource Tema.TextoFraco}" HorizontalAlignment="Left"/>
               <TextBlock Grid.Column="1" Text="Regra de checkout" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" Style="{StaticResource Esmaece}"
                          ToolTip="Alinha as dependências por tag ao fazer checkout"/>
-              <ui:ToggleSwitch x:Name="InterruptorDaRegra" Grid.Column="2" Style="{StaticResource Esmaece.Interruptor}" Click="AoClicarInterruptorDaRegra"
+              <ui:ToggleSwitch x:Name="InterruptorDaRegra" Grid.Column="2" Style="{StaticResource Esmaece.Interruptor}"
                                AutomationProperties.Name="Regra de checkout"/>
             </Grid>
           </Border>
@@ -259,10 +274,12 @@
 
       <!-- Trilho (barra recolhida): só ícones centralizados, 56 px, com dica. Aparece em fade por cima da barra cheia. -->
       <Border x:Name="Trilho" Canvas.Left="0" Canvas.Top="0" Width="56" Height="{Binding ActualHeight, ElementName=Hospedeiro}" Background="{DynamicResource Tema.Fundo}" Style="{StaticResource TrilhoLateral}">
-        <StackPanel Margin="0,10,0,8" HorizontalAlignment="Center">
-          <ic:IconeOuPadrao Uso="App" Width="36" Height="36" Cursor="Hand" MouseLeftButtonUp="AoClicarLogo" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Expandir a barra lateral" ToolTip="GitStation (Ctrl+B expande a barra)"><c:LogoGitStation Width="36" Height="36"/></ic:IconeOuPadrao>
-          <Rectangle Height="1" Fill="{DynamicResource Tema.Borda}" Margin="6,12"/>
-          <ItemsControl ItemsSource="{Binding BarraLateral.Grupos}">
+        <Grid Margin="0,10,0,8">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <ic:IconeOuPadrao x:Name="LogoDoTrilho" Uso="App" Width="36" Height="36" HorizontalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="AoClicarLogo" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Expandir a barra lateral"><c:LogoGitStation Width="36" Height="36"/></ic:IconeOuPadrao>
+          <Rectangle Grid.Row="1" Height="1" Fill="{DynamicResource Tema.Borda}" Margin="12,12"/>
+          <ScrollViewer x:Name="GruposDoTrilho" Grid.Row="2" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <ItemsControl ItemsSource="{Binding BarraLateral.Grupos}" HorizontalAlignment="Center">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:ItemDeGrupo}">
                 <Border Style="{StaticResource ItemDoTrilho}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="{Binding Nome}">
@@ -270,20 +287,21 @@
                 </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <Rectangle Height="1" Fill="{DynamicResource Tema.Borda}" Margin="6,12"/>
-          <Border Style="{StaticResource ItemDoTrilho}" Tag="{Binding FetchAutomatico}" ToolTip="Fetch automático" MouseLeftButtonUp="AoClicarFetch" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Fetch automático">
-
-            <ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Foreground="{DynamicResource Tema.Azul}"/>
-          </Border>
-          <Border x:Name="AtalhoRegraCompacto" Style="{StaticResource ItemDoTrilho}"
-                  MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
-            <ui:SymbolIcon Symbol="BranchCompare24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
-          </Border>
-          <Border Style="{StaticResource ItemDoTrilho}" ToolTip="Configurações" MouseLeftButtonUp="AoClicarConfiguracoes" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Configurações">
-            <ui:SymbolIcon Symbol="Settings24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
-          </Border>
-        </StackPanel>
+            </ItemsControl>
+          </ScrollViewer>
+          <StackPanel x:Name="AcoesDoTrilho" Grid.Row="3" HorizontalAlignment="Center">
+            <Rectangle Height="1" Fill="{DynamicResource Tema.Borda}" Margin="6,8"/>
+            <Border Style="{StaticResource ItemDoTrilho}" Tag="{Binding FetchAutomatico}" ToolTip="Fetch automático" MouseLeftButtonUp="AoClicarFetch" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Fetch automático">
+              <ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Foreground="{DynamicResource Tema.Azul}"/>
+            </Border>
+            <Border x:Name="AtalhoRegraCompacto" Style="{StaticResource ItemDoTrilho}" MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
+              <ui:SymbolIcon Symbol="BranchCompare24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
+            </Border>
+            <Border Style="{StaticResource ItemDoTrilho}" ToolTip="Configurações" MouseLeftButtonUp="AoClicarConfiguracoes" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="Configurações">
+              <ui:SymbolIcon Symbol="Settings24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
+            </Border>
+          </StackPanel>
+        </Grid>
       </Border>
     </Canvas>
 
@@ -299,9 +317,9 @@
       <StackPanel>
         <Grid Margin="16,2,16,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*" MaxWidth="640"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" AutomationProperties.Name="Recolher ou expandir a barra lateral" Click="AoAlternarBarra" ToolTip="Recolher ou expandir a barra lateral (Ctrl+B)" Margin="0,0,8,0"/>
-          <c:CampoDeBusca x:Name="CampoDeComandos" Grid.Column="1" IsReadOnly="True" Cursor="Hand" Focusable="False"
-                          PlaceholderText="Buscar comando ou ação…  Ctrl+K" PreviewMouseLeftButtonDown="AoClicarBuscaDeComandos"/>
+          <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" AutomationProperties.Name="Recolher ou expandir a barra lateral" Click="AoAlternarBarra" Margin="0,0,8,0"/>
+          <ui:Button x:Name="CampoDeComandos" Grid.Column="1" Icon="{ui:SymbolIcon Search24}" HorizontalContentAlignment="Left"
+                     AutomationProperties.Name="Abrir a paleta de comandos" Click="AoClicarBuscaDeComandos"/>
         </Grid>
         <Border x:Name="AvisoDeAtualizacao" Visibility="Collapsed" Style="{StaticResource Cartao.Padrao}" Margin="16,8,16,0" Padding="10">
           <DockPanel>
@@ -314,27 +332,34 @@
 
       <!-- Título, busca e Atualizar na mesma faixa: a linha própria da busca deixava o lado direito vazio e tirava altura da grade. -->
       <Grid Grid.Row="1" Margin="16,12,16,8">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <!-- Traço da cor principal antes do título: a marca do GitStation na área de trabalho. -->
         <StackPanel Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center">
           <Border Width="4" Height="20" CornerRadius="2" Background="{DynamicResource Tema.Destaque}" VerticalAlignment="Center" Margin="0,1,9,0"/>
           <TextBlock Text="Projetos" Style="{StaticResource Texto.Titulo}" VerticalAlignment="Center"/>
         </StackPanel>
-        <TextBlock Grid.Column="1" Text="Marque os projetos e use a barra de ações. Ctrl+K abre todos os comandos." Style="{StaticResource Texto.Legenda}"
-                   Margin="14,0,12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-        <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="2" Width="280" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" PlaceholderText="Buscar projeto  Ctrl+F" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
-        <ui:Button Grid.Column="3" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar status" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}"
-                   ToolTip="Ler a situação de novo (F5)"/>
+        <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="1" Width="{Binding ActualWidth, ElementName=EspacoDaBusca}" MaxWidth="280" HorizontalAlignment="Right" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
+        <Border x:Name="EspacoDaBusca" Grid.Column="1" IsHitTestVisible="False"/>
+        <ui:Button x:Name="BotaoAtualizarStatus" Grid.Column="2" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar status" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}"/>
       </Grid>
 
       <Border Grid.Row="2" Style="{StaticResource Cartao.Padrao}" Margin="16,0,16,8" Padding="8">
         <StackPanel>
-          <TextBlock Margin="2,0,2,6" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap">
-            <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Tema.Destaque}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/> projetos marcados<Run Text="{Binding Grade.TextoForaDaBusca, Mode=OneWay}"/>
-          </TextBlock>
+          <WrapPanel Margin="2,0,2,6">
+            <TextBlock Style="{StaticResource Texto.Legenda}" ToolTip="{Binding Grade.DicaDoLote}">
+              <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Tema.Destaque}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/> projetos marcados
+            </TextBlock>
+            <TextBlock Margin="12,0,0,0" Text="{Binding Grade.TextoForaDaBusca}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Amarelo}"
+                       Visibility="{Binding Grade.TemMarcadosForaDaBusca, Converter={x:Static c:Conversores.VisivelSe}}" ToolTip="{Binding Grade.DicaDoLote}"/>
+          </WrapPanel>
           <c:BarraDePilulas x:Name="BarraDePilulas" Espaco="6"/>
         </StackPanel>
       </Border>
+
+      <WrapPanel Grid.Row="3" Margin="16,0,16,8" Visibility="{Binding Grade.SemProjetos, Converter={x:Static c:Conversores.VisivelSe}}">
+        <ui:Button Icon="{ui:SymbolIcon FolderAdd24}" Appearance="Primary" Content="Adicionar pasta" Click="AoAdicionarPasta" Margin="0,0,8,0"/>
+        <ui:Button Icon="{ui:SymbolIcon ArrowDownload24}" Content="Clonar repositório" Click="AoClonarRepositorio"/>
+      </WrapPanel>
 
       <!-- Mede o espaço da linha sem depender do conteúdo: a AreaDeGrade tem linhas em pixels e, medida nela mesma, a altura
            só crescia (encolher a janela deixava a Saída cortada abaixo da barra de status). -->
@@ -354,7 +379,7 @@
               <DataGridTemplateColumn.HeaderTemplate>
                 <DataTemplate>
                   <CheckBox MinWidth="0" Padding="0" IsThreeState="True" IsChecked="{Binding DataContext.Grade.TodosMarcados, Mode=OneWay, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}"
-                            Click="AoMarcarTodos" HorizontalAlignment="Center" ToolTip="Marcar ou desmarcar todos (Ctrl+A)" AutomationProperties.Name="Marcar ou desmarcar todos os projetos"/>
+                            Click="AoMarcarTodos" HorizontalAlignment="Center" ToolTip="Marcar ou desmarcar os projetos visíveis" AutomationProperties.Name="Marcar ou desmarcar os projetos visíveis"/>
                 </DataTemplate>
               </DataGridTemplateColumn.HeaderTemplate>
               <DataGridTemplateColumn.CellTemplate>
@@ -366,9 +391,10 @@
                 <DataTemplate DataType="{x:Type vm:ItemDeProjeto}">
                   <StackPanel Orientation="Horizontal" ToolTip="{Binding Dica}">
                     <Grid Width="22" Height="22">
-                      <c:Bolinha Tom="{Binding TomDoGrupo}" HorizontalAlignment="Center" Visibility="{Binding Lido, Converter={x:Static c:Conversores.OcultoSe}}"/>
+                      <c:Bolinha Tom="{Binding TomDoGrupo}" HorizontalAlignment="Center" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
                       <ui:SymbolIcon Symbol="CheckmarkCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Verde}" Visibility="{Binding Limpo, Converter={x:Static c:Conversores.VisivelSe}}"/>
-                      <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding TemAlteracoes, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                      <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="18" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                      <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
                     </Grid>
                     <ic:IconeOuPadrao Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="6,0,0,0"/>
                     <TextBlock Text="{Binding Nome}" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}"/>

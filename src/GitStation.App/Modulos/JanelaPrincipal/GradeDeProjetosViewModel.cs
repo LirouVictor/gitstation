@@ -45,6 +45,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     public ObservableCollection<ItemDeProjeto> Visiveis { get; } = [];
 
     public int Total => _todos.Count;
+    public bool SemProjetos => Total == 0;
 
     public bool TemFonteDeVersao => _todos.Any(i => i.Projeto.FonteDaVersao is not null);
 
@@ -53,7 +54,10 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     /// <summary>Marcados que a busca esconde: continuam valendo, então o cabeçalho avisa.</summary>
     public int MarcadosForaDaBusca => _todos.Count(i => i.Marcado && !Visiveis.Contains(i));
 
-    public string TextoForaDaBusca => MarcadosForaDaBusca > 0 ? $" ({MarcadosForaDaBusca} fora da busca)" : "";
+    public bool TemMarcadosForaDaBusca => MarcadosForaDaBusca > 0;
+    public string TextoForaDaBusca => $"Fora da busca: {MarcadosForaDaBusca}. Continuam no lote.";
+    public string DicaDoLote => string.Join(Environment.NewLine, _todos.Where(i => i.Marcado)
+        .Select(i => Visiveis.Contains(i) ? i.Nome : $"{i.Nome} (fora da busca)"));
 
     public bool SemLinhas => Visiveis.Count == 0;
 
@@ -61,7 +65,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     public string DescricaoVazia => Busca.Trim().Length > 0
         ? "Limpe a busca para ver todos os projetos."
-        : "Use Configurações → Projetos para adicionar repositórios.";
+        : "Adicione uma pasta local ou clone um repositório para começar.";
 
     /// <summary>Verdadeiro se todos os visíveis estão marcados; nulo se só alguns; falso se nenhum.</summary>
     public bool? TodosMarcados
@@ -177,7 +181,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
         OnPropertyChanged(nameof(TodosMarcados));
         OnPropertyChanged(nameof(QuantidadeMarcada));
-        OnPropertyChanged(nameof(TextoForaDaBusca));
+        AvisarEscopoDoLote();
     }
 
     void SincronizarMarcas()
@@ -186,7 +190,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         foreach (var item in _todos) item.DefinirMarcado(marcados.Contains(item.Caminho));
         OnPropertyChanged(nameof(TodosMarcados));
         OnPropertyChanged(nameof(QuantidadeMarcada));
-        OnPropertyChanged(nameof(TextoForaDaBusca));
+        AvisarEscopoDoLote();
     }
 
     void Filtrar()
@@ -204,7 +208,16 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         OnPropertyChanged(nameof(DescricaoVazia));
         OnPropertyChanged(nameof(TodosMarcados));
         OnPropertyChanged(nameof(Total));
+        OnPropertyChanged(nameof(SemProjetos));
+        AvisarEscopoDoLote();
+    }
+
+    void AvisarEscopoDoLote()
+    {
+        OnPropertyChanged(nameof(MarcadosForaDaBusca));
+        OnPropertyChanged(nameof(TemMarcadosForaDaBusca));
         OnPropertyChanged(nameof(TextoForaDaBusca));
+        OnPropertyChanged(nameof(DicaDoLote));
     }
 
     public static TomDeCor TomDaFamilia(string familia) => familia switch

@@ -3,21 +3,20 @@ using GitStation.Core.Operacoes.Decoradores;
 
 namespace GitStation.Core.Operacoes.Push;
 
-/// <param name="Forcar"><c>--force-with-lease</c>: pede confirmação antes e nunca atropela commits novos do origin sem o lease.</param>
-/// <param name="PublicarNova">Publica branches que ainda não existem no origin.</param>
-public sealed record OpcoesDePush(bool Forcar = false, bool PublicarNova = true);
+public sealed record OpcoesDePush(bool Forcar = false, bool PublicarNova = true, IReadOnlyList<PreviaDePush>? Previa = null);
 
 public sealed record ResultadoDePush(int Enviados, bool Publicada);
 
-/// <summary>Situação de um projeto diante do push; <see cref="Aviso"/> explica por que foi ignorado ou o que acontecerá.</summary>
-public sealed record PreviaDePush(Projeto Projeto, string Branch, bool TemUpstream, int Ahead, int Behind, bool Ignorado, string Aviso);
+public sealed record PreviaDePush(Projeto Projeto, string Branch, bool TemUpstream, int Ahead, int Behind, bool Ignorado, string Aviso)
+{
+    internal PlanoDePush? Plano { get; init; }
 
-/// <summary>
-/// Push em lote: consulta o origin (fetch) para saber o que há a enviar, publica branch nova, não envia se o origin tem
-/// commits que o projeto não tem e respeita a proteção de branches projeto a projeto.
-/// </summary>
+    public string Destino => Plano?.Descricao ?? "";
+}
+
+/// <summary>Push em lote para o origin, com a revisão local e o destino fixados pela prévia.</summary>
 public sealed class PushEmLote(
-    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, IGit git, LeitorDeEstado estados, IRegrasDeProtecao regras, EnvioParaOrigin envio)
+    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, LeitorDeEstado estados, IRegrasDeProtecao regras, EnvioParaOrigin envio)
     : OperacaoEmLote<OpcoesDePush, ResultadoDePush>(projetos, dialogos, progresso)
 {
     public override string Id => "git.push";
@@ -31,47 +30,46 @@ public sealed class PushEmLote(
         return lista;
     }
 
+    protected override async Task<OpcoesDePush> PrepararOpcoesAsync(OpcoesDePush opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
+        opcoes.Previa is null ? opcoes with { Previa = await ListarAsync(alvo, cancelar) } : opcoes;
+
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDePush opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         Task.FromResult<Previa?>(opcoes.Forcar
-            ? new Previa("Push forçado", "Enviar com --force-with-lease? O histórico do origin pode ser sobrescrito se ninguém mais tiver publicado nele.", [.. alvo.Select(p => p.Nome)])
+            ? new Previa("Push forçado", "O histórico da referência exibida pode ser reescrito. Se ela mudar, o push será recusado.",
+                [.. opcoes.Previa!.Select(p => $"{p.Projeto.Nome}: {(p.Ignorado ? p.Aviso : p.Destino)}")])
             : null);
 
     protected override async Task<ResultadoDoProjeto<ResultadoDePush>> ExecutarEmProjeto(Projeto projeto, OpcoesDePush opcoes, CancellationToken cancelar)
     {
-        var previa = await AvaliarAsync(projeto, cancelar);
-        if (previa.Ignorado) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"ignorado - {previa.Aviso}");
-        if (previa.TemUpstream && previa.Ahead == 0 && !opcoes.Forcar) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"{previa.Branch} - nada para enviar");
-        if (previa.TemUpstream && previa.Behind > 0 && !opcoes.Forcar)
-            return ResultadoDoProjeto<ResultadoDePush>.Falha($"{previa.Branch} - o origin tem {Plural.De(previa.Behind, "commit")} que você não tem", null, "Faça pull ou rebase antes (nada foi enviado).");
+        var previa = opcoes.Previa!.FirstOrDefault(p => string.Equals(p.Projeto.Caminho, projeto.Caminho, StringComparison.OrdinalIgnoreCase));
+        if (previa is null) return ResultadoDoProjeto<ResultadoDePush>.Aviso("projeto ausente da prévia");
+        if (previa.Plano is not { } plano) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"ignorado - {previa.Aviso}");
+        var estado = await estados.LerAsync(projeto, cancelar);
+        if (estado.Operacao.Length > 0) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"ignorado - {estado.Operacao}");
+        if (estado.Falha.Length > 0) return ResultadoDoProjeto<ResultadoDePush>.Falha(estado.Falha);
+        if (!plano.Nova && !plano.DefinirUpstream && previa.Ahead == 0 && previa.Behind == 0) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"{previa.Branch} - nada para enviar");
 
-        var enviado = await envio.EnviarAsync(projeto.Caminho, previa.Branch, opcoes.Forcar, opcoes.PublicarNova, cancelar);
-        if (!enviado.EhOk) return ResultadoDoProjeto<ResultadoDePush>.Falha($"{previa.Branch} - {enviado.Erro.Causa}");
+        var enviado = await envio.EnviarAsync(projeto.Caminho, plano, opcoes.Forcar, opcoes.PublicarNova, [], cancelar);
+        if (!enviado.EhOk) return ResultadoDoProjeto<ResultadoDePush>.Falha($"{previa.Branch} - {enviado.Erro.Causa}", enviado.Erro.Explicacao, enviado.Erro.AcaoSugerida);
 
-        var nova = !previa.TemUpstream;
-        return ResultadoDoProjeto<ResultadoDePush>.Ok(new(previa.Ahead, nova), nova ? $"{previa.Branch} - {enviado.Valor}" : $"{previa.Branch} - {previa.Ahead} commit(s) enviado(s)");
+        var texto = plano.Nova ? enviado.Valor : $"{plano.Destino} - {Plural.De(previa.Ahead, "commit")} enviado(s)";
+        return ResultadoDoProjeto<ResultadoDePush>.Ok(new(previa.Ahead, plano.Nova), texto);
     }
 
     async Task<PreviaDePush> AvaliarAsync(Projeto projeto, CancellationToken cancelar)
     {
-        if (!ConsultasGit.EhRepositorio(projeto.Caminho)) return new(projeto, "", false, 0, 0, true, "pasta não encontrada");
-        var temOrigin = (await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("remote").Argumento("get-url").Argumento("origin"), cancelar)).Sucesso;
-        if (temOrigin)
-            await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("fetch").Opcao("--quiet").Argumento("origin").ComTimeout(ConsultasGit.TempoLongo), cancelar);
-
         var e = await estados.LerAsync(projeto, cancelar);
-        var previa = new PreviaDePush(projeto, e.Branch, e.TemUpstream, e.Ahead, e.Behind, false, "");
-        if (e.Operacao.Length > 0) return previa with { Ignorado = true, Aviso = $"{e.Operacao} - conclua ou aborte antes" };
-        if (e.Detached) return previa with { Ignorado = true, Aviso = "detached HEAD - faça checkout de uma branch" };
-        if (regras.ProtegidaParaPush(e.Branch)) return previa with { Ignorado = true, Aviso = "BLOQUEADO: branch protegida (Configurações > Proteção de branches)" };
-        if (!temOrigin) return previa with { Ignorado = true, Aviso = "o projeto não tem remote origin" };
-        if (!e.TemUpstream) return await ContarNovosAsync(previa, cancelar);
-        if (e.Behind > 0) return previa with { Aviso = $"o origin tem {Plural.De(e.Behind, "commit")} que você não tem" };
-        return e.Ahead == 0 ? previa with { Aviso = "nada para enviar" } : previa;
-    }
+        var previa = new PreviaDePush(projeto, e.Branch, e.TemUpstream, 0, 0, true, "");
+        if (e.Falha.Length > 0) return previa with { Aviso = e.Falha };
+        if (e.Operacao.Length > 0) return previa with { Aviso = $"{e.Operacao} - conclua ou aborte antes" };
+        if (e.Detached) return previa with { Aviso = "detached HEAD - faça checkout de uma branch" };
+        if (regras.ProtegidaParaPush(e.Branch)) return previa with { Aviso = "BLOQUEADO: branch protegida (Configurações > Proteção de branches)" };
 
-    async Task<PreviaDePush> ContarNovosAsync(PreviaDePush previa, CancellationToken cancelar)
-    {
-        var contagem = await git.ExecutarBrutoAsync(Git.Em(previa.Projeto.Caminho).Comando("rev-list").Opcao("--count").Argumento("HEAD").Opcao("--not").Opcao("--remotes=origin"), cancelar);
-        return previa with { Ahead = int.TryParse(contagem.PrimeiraLinha().Trim(), out var n) ? n : 0, Aviso = "branch nova no origin (será publicada)" };
+        var resultado = await envio.PrepararAsync(projeto.Caminho, e.Branch, "origin", usarUpstream: true, cancelar);
+        if (!resultado.EhOk) return previa with { Aviso = resultado.Erro.Causa };
+        var plano = resultado.Valor;
+        var aviso = plano.Nova ? "será publicada" : plano.Behind > 0 ? $"o origin tem {Plural.De(plano.Behind, "commit")} que você não tem"
+            : plano.Ahead == 0 && !plano.DefinirUpstream ? "nada para enviar" : "";
+        return previa with { Ahead = plano.Ahead, Behind = plano.Behind, Ignorado = false, Aviso = aviso, Plano = plano };
     }
 }

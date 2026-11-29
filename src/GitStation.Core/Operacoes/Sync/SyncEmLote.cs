@@ -30,21 +30,29 @@ public sealed class SyncEmLote(
         if (!guardou.EhOk) return ResultadoDoProjeto<ResultadoDeSync>.Falha(new Erro(guardou.Erro.Causa, "O pull não foi feito."));
 
         var pull = await git.ExecutarAsync(PullEmLote.Comando(repo), cancelar);
-        var devolveu = !guardou.Valor || await guarda.DevolverAsync(repo);
-        return Desfecho(branch, guardou.Valor, pull, devolveu);
+        var devolucao = guardou.Valor is { } hash ? await guarda.DevolverAsync(repo, hash) : RestauracaoDePendencias.AplicadoERemovido;
+        return Desfecho(branch, guardou.Valor is not null, pull, devolucao);
     }
 
-    static ResultadoDoProjeto<ResultadoDeSync> Desfecho(string branch, bool guardou, Resultado<SaidaProcesso> pull, bool devolveu)
+    static ResultadoDoProjeto<ResultadoDeSync> Desfecho(string branch, bool guardou, Resultado<SaidaProcesso> pull, RestauracaoDePendencias devolucao)
     {
         if (!pull.EhOk)
         {
-            var devolucao = !guardou ? "" : devolveu ? "Suas alterações locais foram devolvidas." : "Suas alterações continuam no stash (git stash list).";
-            return ResultadoDoProjeto<ResultadoDeSync>.Falha(new Erro("pull falhou", string.Join(' ', pull.Erro.ToString(), devolucao).Trim()), new(guardou));
+            var nota = !guardou ? "" : devolucao switch
+            {
+                RestauracaoDePendencias.AplicadoERemovido => "Suas alterações locais foram devolvidas.",
+                RestauracaoDePendencias.AplicadoMantido => "As alterações foram devolvidas e a entrada continua na lista de stashes.",
+                _ => "Suas alterações continuam no stash (git stash list).",
+            };
+            return ResultadoDoProjeto<ResultadoDeSync>.Falha(new Erro("pull falhou", string.Join(' ', pull.Erro.ToString(), nota).Trim()), new(guardou));
         }
 
-        if (!devolveu)
+        if (devolucao == RestauracaoDePendencias.NaoAplicado)
             return ResultadoDoProjeto<ResultadoDeSync>.Falha(
-                new Erro("pull ok, mas o stash pop teve conflito", "Suas alterações continuam no stash (git stash list)."), new(guardou));
+                new Erro("pull ok, mas não foi possível restaurar o stash", "Suas alterações continuam no stash (git stash list)."), new(guardou));
+
+        if (devolucao == RestauracaoDePendencias.AplicadoMantido)
+            return ResultadoDoProjeto<ResultadoDeSync>.Aviso($"{branch} atualizada e alterações devolvidas. A entrada continua na lista de stashes.", new(guardou));
 
         return ResultadoDoProjeto<ResultadoDeSync>.Ok(new(guardou), $"{branch} atualizada" + (guardou ? " (suas alterações locais foram preservadas)" : ""));
     }

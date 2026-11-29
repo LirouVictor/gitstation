@@ -37,13 +37,28 @@ public sealed class ComDevelopEmLote(
         if (!opcoes.GuardarAlteracoes && (await consultas.PendenciasAsync(repo, cancelar)).Count > 0)
             return ResultadoDoProjeto<ResultadoDeComDevelop>.Falha("há alterações locais", null, "Guarde as alterações em stash ou marque a opção.");
 
-        var guardou = opcoes.GuardarAlteracoes ? await guarda.GuardarAsync(repo, $"GitStation: antes do merge de {opcoes.Base} em {atual}", cancelar) : Resultado.Ok(false);
+        var guardou = opcoes.GuardarAlteracoes
+            ? await guarda.GuardarAsync(repo, $"GitStation: antes do merge de {opcoes.Base} em {atual}", cancelar)
+            : Resultado.Ok<string?>(null);
         if (!guardou.EhOk) return ResultadoDoProjeto<ResultadoDeComDevelop>.Falha(guardou.Erro);
 
         var resultado = await MesclarAsync(projeto, atual, origem.Value, opcoes.Base, cancelar);
-        return guardou.Valor && !await guarda.DevolverAsync(repo)
-            ? resultado with { Situacao = Situacao.Erro, Mensagem = resultado.Mensagem + "; stash pop com conflito - alterações continuam no stash", Erro = new Erro("Stash pop com conflito", "As alterações continuam guardadas.", "Veja git stash list.") }
-            : resultado;
+        if (guardou.Valor is not { } hash) return resultado;
+        return await guarda.DevolverAsync(repo, hash) switch
+        {
+            RestauracaoDePendencias.NaoAplicado => resultado with
+            {
+                Situacao = Situacao.Erro,
+                Mensagem = resultado.Mensagem + "; não foi possível restaurar o stash. As alterações continuam guardadas.",
+                Erro = new Erro("Stash não restaurado", "As alterações continuam guardadas.", "Veja git stash list."),
+            },
+            RestauracaoDePendencias.AplicadoMantido => resultado with
+            {
+                Situacao = resultado.Situacao == Situacao.Ok ? Situacao.Aviso : resultado.Situacao,
+                Mensagem = resultado.Mensagem + "; as alterações foram devolvidas e a entrada continua na lista de stashes",
+            },
+            _ => resultado,
+        };
     }
 
     // Atualiza a base local pelo origin sem trocar de branch; se divergiu, mescla origin/base.

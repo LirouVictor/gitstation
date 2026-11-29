@@ -63,7 +63,7 @@ public sealed class FerramentasTests : NucleoGitBase
         Repo.Rodar("init", "--bare", "-b", "main", outro);
         Repo.Rodar("remote", "add", "backup", outro);
         Repo.Rodar("checkout", "-b", "feat/m");
-        var op = new PushMultiRemotoEmLote(Projetos, Dialogos, Progresso, GitExec, Consultas, RegrasDeProtecao.Padrao);
+        var op = new PushMultiRemotoEmLote(Projetos, Dialogos, Progresso, GitExec, Consultas, RegrasDeProtecao.Padrao, new(GitExec, RegrasDeProtecao.Padrao));
 
         var item = Unico(await op.ExecutarAsync(new OpcoesDePushMulti(["backup", "inexistente"])));
 
@@ -76,7 +76,7 @@ public sealed class FerramentasTests : NucleoGitBase
     [Fact]
     public async Task Push_em_varios_remotos_respeita_a_protecao()
     {
-        var op = new PushMultiRemotoEmLote(Projetos, Dialogos, Progresso, GitExec, Consultas, RegrasDeProtecao.Padrao);
+        var op = new PushMultiRemotoEmLote(Projetos, Dialogos, Progresso, GitExec, Consultas, RegrasDeProtecao.Padrao, new(GitExec, RegrasDeProtecao.Padrao));
 
         var item = Unico(await op.ExecutarAsync(new OpcoesDePushMulti(["origin"])));
 

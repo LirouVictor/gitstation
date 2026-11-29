@@ -78,6 +78,8 @@ public sealed class FetchPullSyncTests : NucleoGitBase
     public async Task Sync_traz_a_novidade_e_preserva_as_alteracoes_locais()
     {
         Repo.AvancarOrigin();
+        Escrever("README.md", "estado preparado\n");
+        Repo.Rodar("add", "--", "README.md");
         Escrever("README.md", "alterado local\n");
         Escrever("rascunho.txt", "r\n");
 
@@ -87,6 +89,7 @@ public sealed class FetchPullSyncTests : NucleoGitBase
         item.Mensagem.Should().Contain("main atualizada").And.Contain("preservadas");
         File.Exists(Arquivo("remoto.txt")).Should().BeTrue();
         File.ReadAllText(Arquivo("README.md")).Should().StartWith("alterado local");
+        Repo.Rodar("show", ":README.md").Should().Be("estado preparado");
         File.Exists(Arquivo("rascunho.txt")).Should().BeTrue();
         Repo.Rodar("stash", "list").Should().BeEmpty();
     }
@@ -97,6 +100,28 @@ public sealed class FetchPullSyncTests : NucleoGitBase
         var item = Unico(await Sync().ExecutarAsync(new OpcoesDeSync()));
 
         item.Mensagem.Should().Be("main atualizada");
+    }
+
+    [Fact]
+    public async Task Guarda_de_pendencias_restaura_pelo_hash_e_mantem_outro_stash_no_topo()
+    {
+        Escrever("README.md", "preparado\n");
+        Repo.Rodar("add", "--", "README.md");
+        Escrever("README.md", "preparado\nmais uma alteração\n");
+        var guardou = await Guarda.GuardarAsync(Repo.Caminho, "pendências próprias");
+        guardou.EhOk.Should().BeTrue();
+        guardou.Valor.Should().NotBeNullOrEmpty();
+        Escrever("outro.txt", "independente\n");
+        Repo.Rodar("stash", "push", "-u", "-m", "outro stash");
+        var outro = Repo.Rodar("rev-parse", "refs/stash");
+
+        var restauracao = await Guarda.DevolverAsync(Repo.Caminho, guardou.Valor!);
+
+        restauracao.Should().Be(RestauracaoDePendencias.AplicadoERemovido);
+        Repo.Rodar("stash", "list", "--format=%H").Should().Be(outro);
+        Repo.Rodar("show", ":README.md").Should().Be("preparado");
+        File.ReadAllText(Arquivo("README.md")).Should().Contain("mais uma alteração");
+        File.Exists(Arquivo("outro.txt")).Should().BeFalse();
     }
 
     [Fact]

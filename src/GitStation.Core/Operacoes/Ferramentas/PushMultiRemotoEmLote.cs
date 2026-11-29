@@ -1,17 +1,20 @@
 using GitStation.Core.Operacoes.Decoradores;
+using GitStation.Core.Operacoes.Push;
 
 namespace GitStation.Core.Operacoes.Ferramentas;
 
-/// <param name="Remotes">Nomes dos remotes (origin, upstream, backup…).</param>
-/// <param name="Tags">Envia também as tags (<c>push --tags</c>).</param>
-/// <param name="Forcar"><c>--force-with-lease</c>, com confirmação.</param>
-public sealed record OpcoesDePushMulti(IReadOnlyList<string> Remotes, bool Tags = false, bool Forcar = false);
+public sealed record OpcoesDePushMulti(IReadOnlyList<string> Remotes, bool Tags = false, bool Forcar = false)
+{
+    internal IReadOnlyList<PreviaDePushMulti> Previa { get; init; } = [];
+}
+
+internal sealed record PreviaDePushMulti(Projeto Projeto, string Branch, string Aviso, IReadOnlyDictionary<string, Resultado<PlanoDePush>> Remotos, IReadOnlyList<string> Tags);
 
 public sealed record ResultadoDePushMulti(IReadOnlyList<string> Enviados);
 
-/// <summary>Push da branch atual para vários remotes. Remote inexistente ou com falha vira erro só daquele remote naquele projeto.</summary>
+/// <summary>Push do commit indicado na prévia para cada destino aprovado. Erros ficam no respectivo remote e projeto.</summary>
 public sealed class PushMultiRemotoEmLote(
-    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, IGit git, ConsultasGit consultas, IRegrasDeProtecao regras)
+    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, IGit git, ConsultasGit consultas, IRegrasDeProtecao regras, EnvioParaOrigin envio)
     : OperacaoEmLote<OpcoesDePushMulti, ResultadoDePushMulti>(projetos, dialogos, progresso)
 {
     public override string Id => "ferramentas.push-multi";
@@ -21,38 +24,64 @@ public sealed class PushMultiRemotoEmLote(
     protected override Erro? Validar(OpcoesDePushMulti opcoes, IReadOnlyList<Projeto> alvo) =>
         opcoes.Remotes.Count == 0 ? new Erro("Informe ao menos um remote") : base.Validar(opcoes, alvo);
 
+    protected override async Task<OpcoesDePushMulti> PrepararOpcoesAsync(OpcoesDePushMulti opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
+    {
+        var lista = new List<PreviaDePushMulti>();
+        foreach (var projeto in alvo) lista.Add(await PrepararAsync(projeto, opcoes, cancelar));
+        return opcoes with { Previa = lista };
+    }
+
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDePushMulti opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
-        Task.FromResult<Previa?>(opcoes.Forcar
-            ? new Previa("Push forçado em vários remotos", $"Enviar com --force-with-lease para: {string.Join(", ", opcoes.Remotes)}?", [.. alvo.Select(p => p.Nome)])
-            : null);
+        Task.FromResult<Previa?>(new Previa(opcoes.Forcar ? "Push forçado em vários remotos" : Nome,
+            opcoes.Forcar ? "O histórico das referências exibidas pode ser reescrito. Se uma delas mudar, o push desse destino será recusado."
+                : "Confira as referências em que o commit será enviado.", [.. opcoes.Previa.SelectMany(Descrever)]));
 
     protected override async Task<ResultadoDoProjeto<ResultadoDePushMulti>> ExecutarEmProjeto(Projeto projeto, OpcoesDePushMulti opcoes, CancellationToken cancelar)
     {
-        var repo = projeto.Caminho;
-        var branch = await consultas.BranchAtualAsync(repo, cancelar);
-        if (branch.Length == 0) return ResultadoDoProjeto<ResultadoDePushMulti>.Aviso("detached HEAD - ignorado");
-        if (regras.ProtegidaParaPush(branch)) return ResultadoDoProjeto<ResultadoDePushMulti>.Aviso($"BLOQUEADO: branch protegida ({branch})");
+        var previa = opcoes.Previa.Single(p => p.Projeto.Caminho == projeto.Caminho);
+        if (previa.Aviso.Length > 0) return ResultadoDoProjeto<ResultadoDePushMulti>.Aviso(previa.Aviso);
+        var andamento = await consultas.OperacaoEmAndamentoAsync(projeto.Caminho, cancelar);
+        if (andamento.Length > 0) return ResultadoDoProjeto<ResultadoDePushMulti>.Aviso(andamento);
 
-        var existentes = (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("remote"), cancelar)).Linhas().Select(l => l.Trim()).ToHashSet(StringComparer.Ordinal);
         var (ok, falhas) = (new List<string>(), new List<string>());
-        foreach (var remote in opcoes.Remotes)
+        foreach (var (remoto, plano) in previa.Remotos)
         {
-            if (!existentes.Contains(remote)) { falhas.Add($"{remote}: remote não existe neste projeto"); continue; }
-
-            var push = await git.ExecutarAsync(Montar(repo, remote, branch, opcoes), cancelar);
-            if (push.EhOk) ok.Add(remote); else falhas.Add($"{remote}: {push.Erro.Causa}");
+            var push = plano.EhOk
+                ? await envio.EnviarAsync(projeto.Caminho, plano.Valor, opcoes.Forcar, publicarNova: true, previa.Tags, cancelar)
+                : Resultado.Falha<string>(plano.Erro);
+            if (push.EhOk) ok.Add(remoto); else falhas.Add($"{remoto}: {push.Erro.Causa}");
         }
 
         var dados = new ResultadoDePushMulti(ok);
-        var texto = (ok.Count > 0 ? $"{branch} enviada para {string.Join(", ", ok)}" : $"{branch} não foi enviada") + (falhas.Count > 0 ? " | falhou: " + string.Join("; ", falhas) : "");
+        var texto = (ok.Count > 0 ? $"{previa.Branch} enviada para {string.Join(", ", ok)}" : $"{previa.Branch} não foi enviada") + (falhas.Count > 0 ? " | falhou: " + string.Join("; ", falhas) : "");
         return falhas.Count == 0 ? ResultadoDoProjeto<ResultadoDePushMulti>.Ok(dados, texto) : ResultadoDoProjeto<ResultadoDePushMulti>.Falha(texto) with { Dados = dados };
     }
 
-    static GitArgs Montar(string repo, string remote, string branch, OpcoesDePushMulti opcoes)
+    async Task<PreviaDePushMulti> PrepararAsync(Projeto projeto, OpcoesDePushMulti opcoes, CancellationToken cancelar)
     {
-        var args = Git.Em(repo).Comando("push");
-        if (opcoes.Forcar) args = args.Opcao("--force-with-lease");
-        args = args.Argumento(remote).Argumento(branch);
-        return (opcoes.Tags ? args.Opcao("--tags") : args).ComTimeout(ConsultasGit.TempoLongo);
+        var repo = projeto.Caminho;
+        var branch = await consultas.BranchAtualAsync(repo, cancelar);
+        var remotos = new Dictionary<string, Resultado<PlanoDePush>>(StringComparer.Ordinal);
+        if (branch.Length == 0) return new(projeto, branch, "detached HEAD - ignorado", remotos, []);
+        if (regras.ProtegidaParaPush(branch)) return new(projeto, branch, $"BLOQUEADO: branch protegida ({branch})", remotos, []);
+
+        var tags = Array.Empty<string>();
+        if (opcoes.Tags)
+        {
+            var args = Git.Em(repo).Comando("for-each-ref").Opcao("--format=%(objectname):%(refname)").Argumento("refs/tags");
+            var saida = await git.ExecutarBrutoAsync(args, cancelar);
+            if (!saida.Sucesso) return new(projeto, branch, "Não foi possível listar as tags locais.", remotos, []);
+            tags = [.. saida.Linhas()];
+        }
+        foreach (var remoto in opcoes.Remotes.Distinct(StringComparer.Ordinal))
+            remotos[remoto] = await envio.PrepararAsync(repo, branch, remoto, usarUpstream: false, cancelar);
+        return new(projeto, branch, "", remotos, tags);
+    }
+
+    static IEnumerable<string> Descrever(PreviaDePushMulti previa)
+    {
+        if (previa.Aviso.Length > 0) return [$"{previa.Projeto.Nome}: {previa.Aviso}"];
+        var tags = previa.Tags.Count > 0 ? $" + {Plural.De(previa.Tags.Count, "tag")}" : "";
+        return previa.Remotos.Select(p => $"{previa.Projeto.Nome}: {(p.Value.EhOk ? p.Value.Valor.Descricao + tags : p.Value.Erro.Causa)}");
     }
 }

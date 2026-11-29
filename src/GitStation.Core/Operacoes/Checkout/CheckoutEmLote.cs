@@ -32,10 +32,17 @@ public sealed class CheckoutEmLote(
     {
         var repo = projeto.Caminho;
         var guardado = opcoes.AutoStash ? await autoStash.GuardarAsync(repo, opcoes.Nome, cancelar) : new PassoDeAutoStash(null, null);
+        if (guardado.Falhou) return ResultadoDoProjeto<ResultadoDeCheckout>.Falha(guardado.Nota!);
         var resultado = await TrocarAsync(repo, opcoes, cancelar);
 
-        var voltar = resultado.Dados?.Trocou == true ? opcoes.Nome : guardado.Branch;
-        var restaurado = opcoes.AutoStash && voltar is not null ? await autoStash.RestaurarAsync(repo, voltar, cancelar) : new PassoDeAutoStash(null, null);
+        var restaurado = resultado.Dados switch
+        {
+            { Trocou: true, Tipo: TipoDeRef.BranchLocal or TipoDeRef.BranchEmOrigin } when opcoes.AutoStash =>
+                await autoStash.RestaurarAsync(repo, opcoes.Nome),
+            { Trocou: false } when guardado is { Branch: { } branch, Hash: { } hash } =>
+                await autoStash.RestaurarAsync(repo, branch, hash),
+            _ => new PassoDeAutoStash(null, null),
+        };
         return ComNotas(resultado, guardado, restaurado);
     }
 

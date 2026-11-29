@@ -2,12 +2,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using GitStation.App.Animacoes;
 using GitStation.App.Controles;
 using GitStation.App.Tema;
 using GitStation.App.Modulos.Instalacoes;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.Personalizacao;
 using GitStation.Core.Interacao;
+using GitStation.Core.Transicoes;
 using Microsoft.Win32;
 
 namespace GitStation.App.Modulos.Configuracoes;
@@ -29,6 +31,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
     readonly PainelDeProjetos _projetos;
     readonly PainelDeGrupos _grupos;
     readonly ConfiguracoesViewModel _modelo;
+    readonly ServicoDeTransicao _transicao;
 
     public JanelaDeConfiguracoes(ContextoDeJanela contexto, ConfiguracoesViewModel vm, IconesViewModel icones,
         SobreViewModel atualizacoes, PainelDeProjetos projetos, PainelDeGrupos grupos, PainelTransferencia transferencia) : base(contexto)
@@ -37,6 +40,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         _projetos = projetos;
         _grupos = grupos;
         _modelo = vm;
+        _transicao = contexto.Transicao;
         DataContext = vm;
         InitializeComponent();
         PainelAtualizacoes.DataContext = atualizacoes;
@@ -54,6 +58,11 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
     public void Receber(object? parametro)
     {
         if (parametro is string secao && Navegacao.Items.Contains(secao)) Navegacao.SelectedItem = secao;
+        if (parametro is AcaoDeCadastro cadastro)
+        {
+            Navegacao.SelectedItem = SecaoProjetos;
+            _ = Dispatcher.InvokeAsync(() => cadastro == AcaoDeCadastro.Adicionar ? _projetos.AdicionarAsync() : _projetos.ClonarAsync());
+        }
         if (parametro is PedidoDeAtualizacao pedido)
         {
             Navegacao.SelectedItem = SecaoAtualizacoes;
@@ -78,10 +87,12 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         // Seções que gravam sozinhas (cada ação já salva) não mostram Salvar nem Descartar.
         SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelGrupos || painel == PainelAtualizacoes
             || painel == PainelTransferenciaConteudo || painel == PainelIcones ? Visibility.Collapsed : Visibility.Visible;
-        if (!animar) return;
+        var nivel = _transicao.Nivel;
+        if (!animar || nivel == NivelDeMovimento.Nenhum) return;
         painel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Animacao.Media) { EasingFunction = Animacao.Entrada });
-        ((TranslateTransform)painel.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(10, 0, Animacao.Media) { EasingFunction = Animacao.Entrada });
+        if (nivel == NivelDeMovimento.Completo)
+            ((TranslateTransform)painel.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
+                new DoubleAnimation(10, 0, Animacao.Media) { EasingFunction = Animacao.Entrada });
     }
 
     protected override bool PodeFechar()

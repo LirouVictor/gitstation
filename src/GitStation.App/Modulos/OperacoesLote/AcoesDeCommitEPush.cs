@@ -39,21 +39,26 @@ public sealed class AcoesDeCommitEPush(
         if (previa.Any(p => p.PrecisaDeBranch))
             campos.Add(new CampoTexto("branch", "Criar branch nos projetos sem branch", "",
                 Dica: "Informe o nome da nova branch. Se ficar vazio, os projetos em detached HEAD serão ignorados."));
+        const string somenteStaging = "Somente staging";
+        const string todos = "Incluir arquivos novos";
+        var padrao = new OpcoesDeCommit("");
+        var incluirNovos = padrao with { IncluirNovos = true };
+        var staging = padrao with { SomenteStaging = true };
+        OpcoesDeCommit Escopo(string escolha) => escolha == somenteStaging ? staging : escolha == todos ? incluirNovos : padrao;
         campos.AddRange(
         [
-            new CampoCaixa("novos", "Incluir arquivos novos (não versionados)"),
+            new CampoOpcoes("escopo", "Arquivos no commit", ["Todos os versionados", todos, somenteStaging]),
             new CampoCaixa("push", "Fazer push em seguida"),
             new CampoArquivosLocais(ArquivosDaPrevia(previa),
                 async () => ArquivosDaPrevia(await commit.ListarAsync(marcados)),
-                (dona, alvo) =>
-                {
-                    _ = diff.AbrirAsync(new(alvo.Repositorio, alvo.Arquivo.Caminho), dona, modal: true);
-                }, acoesNosArquivos),
+                (dona, alvo, escolha) => diff.AbrirAsync(new(alvo.Repositorio, alvo.Arquivo.Caminho), dona, modal: true,
+                    escopoInicial: escolha == somenteStaging ? GitStation.Core.Diff.EscopoDoDiff.Staging : GitStation.Core.Diff.EscopoDoDiff.Todas),
+                acoesNosArquivos, "escopo", (alvo, escolha) => Escopo(escolha).Inclui(alvo.Arquivo), escolha => escolha != somenteStaging),
         ]);
         var pedido = new PedidoDeFormulario("Commit", "A mesma mensagem será usada em cada projeto marcado.",
             campos, "Commit", Altura: 740);
         if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario r) return;
-        await acoes.Rodar(commit, new OpcoesDeCommit(r.Texto("mensagem"), r.Caixa("novos"), r.Caixa("push"), r.Texto("branch")));
+        await acoes.Rodar(commit, Escopo(r.Texto("escopo")) with { Mensagem = r.Texto("mensagem"), Push = r.Caixa("push"), NovaBranch = r.Texto("branch") });
     });
 
     static AlvoDeArquivoLocal[] ArquivosDaPrevia(IReadOnlyList<PreviaDeCommit> previa) =>
@@ -64,14 +69,14 @@ public sealed class AcoesDeCommitEPush(
         if (projetos.Marcados.Count == 0 || coordenador.EmAndamento) return;
         saida.Escrever("Push: consultando o origin dos projetos marcados…", TipoDeLinha.Fraco);
         var previa = await push.ListarAsync(projetos.Marcados);
-        var pedido = new PedidoDeFormulario("Push", "O que será enviado ao origin (já consultado com fetch).",
+        var pedido = new PedidoDeFormulario("Push", "Confira a branch e a ponta atual de cada destino no origin.",
         [
-            new CampoInformacao("previa", "Projetos", [.. previa.Select(LinhaDoPush)]),
+            new CampoInformacao("previa", "Projetos", [.. previa.Select(p => LinhaDoPush(p) + (p.Destino.Length == 0 ? "" : $" · {p.Destino}"))]),
             new CampoCaixa("publicar", "Publicar branches novas no origin", true),
             new CampoCaixa("forcar", "Forçar com --force-with-lease (pede confirmação; use após rebase ou amend)"),
         ], "Push");
         if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario r) return;
-        await acoes.Rodar(push, new OpcoesDePush(r.Caixa("forcar"), r.Caixa("publicar")));
+        await acoes.Rodar(push, new OpcoesDePush(r.Caixa("forcar"), r.Caixa("publicar"), previa));
     });
 
     static PedidoDeFormulario Aviso(string titulo, string texto, IEnumerable<string> linhas) =>

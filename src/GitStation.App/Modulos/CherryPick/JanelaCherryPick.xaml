@@ -201,22 +201,25 @@
                   </c:Pilula.Style>
                 </c:Pilula>
                 <c:Pilula Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource Acao}" Click="AoDiffDoCommit"/>
-                <!-- Só com exatamente dois commits selecionados: diff do pai do mais antigo até o mais novo (os dois entram). -->
-                <c:Pilula Texto="Comparar dois commits" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
-                          ToolTipService.ShowOnDisabled="True">
+                <c:Pilula Texto="Comparar estados" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
+                          ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DicaDoIntervalo}">
                   <c:Pilula.Style>
                     <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
                       <Setter Property="IsEnabled" Value="False"/>
-                      <Setter Property="ToolTip" Value="Selecione dois commits com Ctrl+clique para ver tudo o que mudou do mais antigo até o mais novo"/>
+                      <Setter Property="ToolTip" Value="Selecione dois commits com Ctrl+clique ou Shift+setas."/>
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding PodeComparar}" Value="True">
                           <Setter Property="IsEnabled" Value="True"/>
-                          <Setter Property="ToolTip" Value="Lista os arquivos alterados do mais antigo até o mais novo, incluindo os dois commits selecionados e os do meio"/>
+                          <Setter Property="ToolTip" Value="Compara os arquivos como estavam nos dois commits, inclusive de branches diferentes."/>
                         </DataTrigger>
                       </Style.Triggers>
                     </Style>
                   </c:Pilula.Style>
                 </c:Pilula>
+                <c:Pilula Texto="Comparar intervalo inclusivo" Icone="SplitVertical24" Tom="Azul" Click="AoCompararIntervalo"
+                          Style="{StaticResource AcaoSoNoHistorico}" IsEnabled="{Binding PodeCompararIntervalo}"
+                          ToolTip="{Binding DicaDoIntervalo}" ToolTipService.ShowOnDisabled="True"
+                          AutomationProperties.HelpText="{Binding DicaDoIntervalo}"/>
                 <c:Pilula Texto="Explorar commit" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
                 <c:Pilula Texto="Reset para este commit…" Icone="ArrowReset24" Tom="Vermelho" Click="AoReset">
                   <c:Pilula.Style>

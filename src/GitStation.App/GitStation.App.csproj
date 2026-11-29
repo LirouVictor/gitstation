@@ -40,8 +40,11 @@
   <ItemGroup>
     <InternalsVisibleTo Include="GitStation.App.Tests"/>
   </ItemGroup>
+  <ItemGroup>
+    <FontesMonaco Include="Monaco/*.js;Monaco/*.mjs;Monaco/index.html;Monaco/style.css;Monaco/package*.json" />
+  </ItemGroup>
   <Target Name="CompilarMonaco" Condition="'$(DesignTimeBuild)' != 'true'"
-          Inputs="Monaco/package.json;Monaco/package-lock.json;Monaco/build.mjs;Monaco/diff.js;Monaco/contribuicoes.js;Monaco/linguagens.js;Monaco/conflito.js;Monaco/textos.js;Monaco/index.html;Monaco/style.css"
+          Inputs="@(FontesMonaco)"
           Outputs="Monaco/dist/index.html;Monaco/dist/diff.js">
     <!-- O Monaco/dist compilado é versionado: sem Node (ou offline) o build segue com ele. Com Node, recompila quando
          algum fonte do Monaco é mais novo que o dist; aí o dist alterado precisa ir no commit junto. -->

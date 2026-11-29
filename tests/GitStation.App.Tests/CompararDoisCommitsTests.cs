@@ -8,8 +8,7 @@ using GitStation.TestKit;
 namespace GitStation.App.Tests;
 
 /// <summary>
-/// "Comparar dois commits" do histórico: só com dois selecionados, o mais antigo como "antes", e a janela lista tudo o que
-/// mudou do pai do mais antigo até o mais novo (as mudanças dos dois commits selecionados entram).
+/// Os dois modos de comparação do histórico usam os commits selecionados e deixam o modo explícito no diff.
 /// </summary>
 public sealed class CompararDoisCommitsTests
 {
@@ -26,21 +25,22 @@ public sealed class CompararDoisCommitsTests
     }
 
     [Fact]
-    public void Revisoes_incluem_o_commit_mais_antigo()
+    public void Comparacao_de_estados_usa_os_commits_selecionados()
     {
         var (novo, velho) = (Linha(0), Linha(7));
         PainelDeHistorico.RevisoesParaComparar([novo, velho]).Should()
-            .Be(new RevisoesDoDiff(novo.Commit.Hash, velho.Commit.Hash, IncluirAntes: true));
+            .Be(new RevisoesDoDiff(novo.Commit.Hash, velho.Commit.Hash));
         PainelDeHistorico.RevisoesParaComparar([novo]).Should().BeNull();
     }
 
     [Fact]
-    public void Resumo_diz_que_os_dois_commits_e_os_do_meio_entram()
+    public void Resumo_distingue_estados_e_saldo_do_intervalo()
     {
         var revisoes = new RevisoesDoDiff(new string('b', 40), new string('a', 40), IncluirAntes: true);
         JanelaDiff.ResumoDaComparacao(revisoes, 3).Should()
-            .StartWith("3 arquivos mudaram de aaaaaaaaa até bbbbbbbbb (incluindo os dois commits e os do meio)");
-        JanelaDiff.ResumoDaComparacao(revisoes, 1).Should().StartWith("1 arquivo mudou");
+            .Be("Saldo das mudanças de antes de aaaaaaaaa até bbbbbbbbb. 3 arquivos diferentes.");
+        JanelaDiff.ResumoDaComparacao(revisoes with { IncluirAntes = false }, 1).Should()
+            .Be("Estados em aaaaaaaaa e bbbbbbbbb. 1 arquivo diferente.");
         JanelaDiff.ResumoDaComparacao(new RevisoesDoDiff("bbb"), 3).Should().BeNull("diff de um commit só não é comparação");
         JanelaDiff.ResumoDaComparacao(new RevisoesDoDiff("bbb", "aaa", Stash: true), 3).Should().BeNull();
     }
@@ -62,13 +62,16 @@ public sealed class CompararDoisCommitsTests
         WpfDeTeste.ExecutarAsync(async () =>
         {
             WpfDeTeste.CarregarRecursosDoApp();
-            var revisoes = PainelDeHistorico.RevisoesParaComparar(linhas)!;
-            var janela = new JanelaDiff.Fabrica(new ServicoDiff(GitDeTeste.Criar())).CriarRevisoes(repo.Caminho, revisoes);
+            var servico = new ServicoDiff(GitDeTeste.Criar());
+            using var painel = new PainelDeHistorico(repo.ComoProjeto(), null!, null!, somenteConsulta: true);
+            await painel.AtualizarComparacoesAsync(servico, linhas);
+            painel.PodeCompararIntervalo.Should().BeTrue();
+            var janela = new JanelaDiff.Fabrica(servico).CriarRevisoes(repo.Caminho, painel.IntervaloValidado!);
             await janela.RecarregarAsync();
             janela.ListaDeArquivos.Total.Should().Be(3, "o arquivo do commit mais antigo também entra");
-            janela.Title.Should().StartWith("Comparação entre dois commits");
+            janela.Title.Should().StartWith("Intervalo inclusivo de commits");
             janela.ResumoDasRevisoes.Visibility.Should().Be(Visibility.Visible);
-            janela.ResumoDasRevisoes.Text.Should().StartWith($"3 arquivos mudaram de {antigo[..9]} até {novo[..9]} (incluindo os dois commits");
+            janela.ResumoDasRevisoes.Text.Should().Be($"Saldo das mudanças de antes de {antigo[..9]} até {novo[..9]}. 3 arquivos diferentes.");
             janela.Close();
             // A lista escolhe o primeiro arquivo e o diff dele ainda lê o git em segundo plano: espera antes de apagar o repositório.
             await Task.Delay(1000);

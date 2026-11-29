@@ -17,6 +17,10 @@ public sealed record AlvoDeExclusao(string Nome)
 
     public string ShaRemoto { get; init; } = "";
 
+    internal string? UrlRemota { get; init; }
+
+    internal string Ref => (Tipo == TipoDeRefAlvo.Tag ? "refs/tags/" : "refs/heads/") + Nome;
+
     /// <summary>Já está mesclada em outra branch (limpeza): o conteúdo continua existindo, sem backup.</summary>
     public bool DispensaBackup { get; init; }
 
@@ -30,7 +34,10 @@ public sealed record AlvoDeExclusao(string Nome)
 }
 
 /// <summary>Branches e tags do origin (consulta ao vivo com <c>ls-remote</c>); <see cref="Erro"/> preenchido se não foi possível consultar.</summary>
-public sealed record RefsDoOrigin(IReadOnlyDictionary<string, string> Branches, IReadOnlyDictionary<string, string> Tags, string Erro = "");
+public sealed record RefsDoOrigin(IReadOnlyDictionary<string, string> Branches, IReadOnlyDictionary<string, string> Tags, string Erro = "")
+{
+    internal string? UrlDePush { get; init; }
+}
 
 /// <param name="Backup">Antes de apagar, copia o conteúdo para uma branch nova; se o backup falhar nada é apagado.</param>
 /// <param name="Prefixo">Prefixo da branch de backup (ex.: <c>backup/</c>).</param>
@@ -43,22 +50,20 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
 {
     public async Task<RefsDoOrigin> LerOriginAsync(string repo, CancellationToken cancelar)
     {
-        var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("ls-remote").Argumento("origin").ComTimeout(ConsultasGit.TempoLongo), cancelar);
-        if (!saida.Sucesso)
-        {
-            var motivo = saida.TextoErro.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0);
-            return new(new Dictionary<string, string>(), new Dictionary<string, string>(), "não foi possível consultar o origin" + (motivo is null ? "" : ": " + motivo));
-        }
+        var url = await DestinoRemoto.LerUrlDePushAsync(git, repo, "origin", cancelar);
+        if (!url.EhOk) return new(new Dictionary<string, string>(), new Dictionary<string, string>(), url.Erro.Causa);
+        var refs = await DestinoRemoto.LerRefsAsync(git, repo, "origin", url.Valor, referencia: null, cancelar);
+        if (!refs.EhOk) return new(new Dictionary<string, string>(), new Dictionary<string, string>(), refs.Erro.Causa);
 
         var branches = new Dictionary<string, string>(StringComparer.Ordinal);
         var tags = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var partes in saida.Linhas().Select(l => l.Split('\t')).Where(p => p.Length >= 2))
+        foreach (var (referencia, sha) in refs.Valor)
         {
-            if (partes[1].StartsWith("refs/heads/", StringComparison.Ordinal)) branches[partes[1][11..]] = partes[0];
-            else if (partes[1].StartsWith("refs/tags/", StringComparison.Ordinal)) GuardarTag(tags, partes[1][10..], partes[0]);
+            if (referencia.StartsWith("refs/heads/", StringComparison.Ordinal)) branches[referencia[11..]] = sha;
+            else if (referencia.StartsWith("refs/tags/", StringComparison.Ordinal)) tags[referencia[10..]] = sha;
         }
 
-        return new(branches, tags);
+        return new(branches, tags) { UrlDePush = url.Valor };
     }
 
     /// <summary>Se o nome não existe como branch nos modos escolhidos, procura uma tag (branch tem prioridade).</summary>
@@ -78,8 +83,9 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
         alvo = alvo with { Tipo = tipo, ExcluirLocal = local && existeLocal, ExcluirRemoto = remoto && existeRemoto };
         alvo = alvo with
         {
-            ShaLocal = existeLocal ? (await Bruto(repo, cancelar, "rev-parse", "--verify", "--quiet", (ehBranch ? "refs/heads/" : "refs/tags/") + nome + "^{commit}")).Trim() : "",
+            ShaLocal = existeLocal ? await LerShaLocalAsync(repo, alvo.Ref, cancelar) : "",
             ShaRemoto = existeRemoto ? (ehBranch ? origin!.Branches[nome] : origin!.Tags[nome]) : "",
+            UrlRemota = existeRemoto ? origin?.UrlDePush : null,
         };
         return Restringir(alvo, ehBranch, atual, origin);
     }
@@ -88,6 +94,7 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
     public async Task<ResultadoDaExclusao> ExcluirAsync(string repo, AlvoDeExclusao alvo, OpcoesDeBackup backup, CancellationToken cancelar)
     {
         var backups = new List<string>();
+        if (await MudouAsync(repo, alvo, conferirRemoto: true, cancelar) is { } mudanca) return new([], backups, true, mudanca);
         if (backup.Backup && !alvo.DispensaBackup)
         {
             var erro = await FazerBackupAsync(repo, alvo, backup, backups, cancelar);
@@ -97,26 +104,93 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
         var feito = new List<string>();
         var falhou = false;
         var detalhe = "";
-        var ehTag = alvo.Tipo == TipoDeRefAlvo.Tag;
         if (alvo.ExcluirRemoto)
         {
-            var push = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("push").Argumento("origin").Argumento(":refs/" + (ehTag ? "tags/" : "heads/") + alvo.Nome).ComTimeout(ConsultasGit.TempoLongo), cancelar);
-            if (push.Sucesso)
-            {
-                feito.Add("remoto");
-                if (!ehTag) await Bruto(repo, cancelar, "update-ref", "-d", "refs/remotes/origin/" + alvo.Nome);
-            }
-            else (falhou, detalhe) = (true, $"o origin recusou a exclusão de {alvo.Rotulo} (branch protegida ou sem permissão?)");
+            if (!await IrParaMesmoDestinoAsync(repo, alvo, cancelar)) return new([], backups, true, "O endereço de push do origin mudou depois da prévia.");
+            var args = DestinoRemoto.ComandoPush(repo, "origin", alvo.UrlRemota!).Opcao($"--force-with-lease={alvo.Ref}:{alvo.ShaRemoto}")
+                .Caminhos(["origin", ":" + alvo.Ref]);
+            var push = await git.ExecutarBrutoAsync(args, cancelar);
+            if (!push.Sucesso) return new([], backups, true, $"o origin recusou a exclusão de {alvo.Rotulo}. A referência pode ter mudado depois da prévia.");
+            feito.Add("remoto");
         }
 
         if (alvo.ExcluirLocal)
         {
-            var apagar = await git.ExecutarBrutoAsync(ehTag ? Git.Em(repo).Comando("tag").Opcao("-d").Argumento(alvo.Nome) : Git.Em(repo).Comando("branch").Opcao("-D").Argumento(alvo.Nome), cancelar);
-            if (apagar.Sucesso) feito.Add("local");
-            else (falhou, detalhe) = (true, detalhe.Length > 0 ? detalhe : apagar.TextoErro.Trim());
+            var erro = await ExcluirLocalAsync(repo, alvo, cancelar);
+            if (erro is null) feito.Add("local");
+            else (falhou, detalhe) = (true, erro);
         }
 
         return new(feito, backups, falhou, detalhe);
+    }
+
+    async Task<string?> MudouAsync(string repo, AlvoDeExclusao alvo, bool conferirRemoto, CancellationToken cancelar)
+    {
+        if (alvo.Tipo == TipoDeRefAlvo.Branch && regras.ProtegidaParaExclusao(alvo.Nome)) return "A proteção de branches bloqueou a exclusão.";
+        if (alvo.ExcluirLocal && (alvo.ShaLocal.Length == 0 || await LerShaLocalAsync(repo, alvo.Ref, cancelar) != alvo.ShaLocal))
+            return "A referência local mudou depois da prévia. Abra a operação novamente.";
+        if (alvo.ExcluirLocal && alvo.Tipo == TipoDeRefAlvo.Branch && await EmUsoAsync(repo, alvo.Ref, cancelar))
+            return "A branch está em uso em uma pasta de trabalho.";
+        if (!conferirRemoto || !alvo.ExcluirRemoto) return null;
+        if (!await IrParaMesmoDestinoAsync(repo, alvo, cancelar)) return "O endereço de push do origin mudou depois da prévia.";
+        var refs = await DestinoRemoto.LerRefsAsync(git, repo, "origin", alvo.UrlRemota!, alvo.Ref, cancelar);
+        if (!refs.EhOk) return refs.Erro.Causa;
+        return alvo.ShaRemoto.Length > 0 && refs.Valor.GetValueOrDefault(alvo.Ref) == alvo.ShaRemoto
+            ? null : "A referência remota mudou depois da prévia. Abra a operação novamente.";
+    }
+
+    async Task<string?> ExcluirLocalAsync(string repo, AlvoDeExclusao alvo, CancellationToken cancelar)
+    {
+        if (await MudouAsync(repo, alvo, conferirRemoto: false, cancelar) is { } mudanca) return mudanca;
+        var args = Git.Em(repo).Comando("update-ref").Opcao("--no-deref").Opcao("-d").Caminhos([alvo.Ref, alvo.ShaLocal]);
+        if (!(await git.ExecutarBrutoAsync(args, cancelar)).Sucesso) return "O Git recusou a exclusão local. A referência pode ter mudado depois da prévia.";
+        if (alvo.Tipo == TipoDeRefAlvo.Branch)
+            await git.ExecutarBrutoAsync(Git.Em(repo).Comando("config").Opcao("--local").Opcao("--remove-section").Caminhos(["branch." + alvo.Nome]), cancelar);
+        return null;
+    }
+
+    async Task<bool> EmUsoAsync(string repo, string referencia, CancellationToken cancelar)
+    {
+        var args = Git.Em(repo).Comando("worktree").Argumento("list").Opcao("--porcelain").Opcao("-z");
+        var saida = await git.ExecutarBrutoAsync(args, cancelar);
+        if (!saida.Sucesso) return true;
+        string? pasta = null;
+        foreach (var campo in saida.Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (campo == "branch " + referencia) return true;
+            if (campo.StartsWith("worktree ", StringComparison.Ordinal)) pasta = campo[9..];
+            if (campo == "detached" && pasta is not null && Directory.Exists(pasta) && await OperacaoUsaBranchAsync(pasta, referencia, cancelar)) return true;
+        }
+        return false;
+    }
+
+    // No rebase e no bisect, a branch em uso pode não ser o HEAD do worktree.
+    async Task<bool> OperacaoUsaBranchAsync(string pasta, string referencia, CancellationToken cancelar)
+    {
+        var args = Git.Em(pasta).Comando("rev-parse").Opcao("--path-format=absolute")
+            .Opcao("--git-path", "rebase-merge/head-name").Opcao("--git-path", "rebase-apply/head-name").Opcao("--git-path", "BISECT_START");
+        var saida = await git.ExecutarBrutoAsync(args, cancelar);
+        if (!saida.Sucesso) return true;
+        foreach (var caminho in saida.Linhas())
+        {
+            if (!File.Exists(caminho)) continue;
+            var branch = (await File.ReadAllTextAsync(caminho, cancelar)).Trim();
+            if (branch == referencia || branch == referencia[11..]) return true;
+        }
+        return false;
+    }
+
+    async Task<bool> IrParaMesmoDestinoAsync(string repo, AlvoDeExclusao alvo, CancellationToken cancelar)
+    {
+        var url = await DestinoRemoto.LerUrlDePushAsync(git, repo, "origin", cancelar);
+        return url.EhOk && url.Valor == alvo.UrlRemota;
+    }
+
+    async Task<string> LerShaLocalAsync(string repo, string referencia, CancellationToken cancelar)
+    {
+        var args = Git.Em(repo).Comando("rev-parse").Opcao("--verify").Opcao("--quiet").Opcao("--end-of-options").Argumento(referencia);
+        var saida = await git.ExecutarBrutoAsync(args, cancelar);
+        return saida.Sucesso ? saida.PrimeiraLinha().Trim() : "";
     }
 
     async Task<string?> FazerBackupAsync(string repo, AlvoDeExclusao alvo, OpcoesDeBackup opcoes, List<string> criados, CancellationToken cancelar)
@@ -125,7 +199,7 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
         var nomeBase = opcoes.Prefixo.Trim() + (ehTag ? "tag-" : "") + alvo.Nome.Replace('/', '-') + "-" + opcoes.Data.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
         string shaLocal = alvo.ExcluirLocal ? alvo.ShaLocal : "", shaRemoto = alvo.ExcluirRemoto ? alvo.ShaRemoto : "";
         if (shaRemoto.Length > 0 && !(await git.ExecutarBrutoAsync(Git.Em(repo).Comando("cat-file").Opcao("-e").Argumento(shaRemoto + "^{commit}"), cancelar)).Sucesso)
-            await Bruto(repo, cancelar, "fetch", "origin", (ehTag ? "refs/tags/" : "refs/heads/") + alvo.Nome);
+            await git.ExecutarBrutoAsync(DestinoRemoto.BuscarRef(repo, "origin", alvo.UrlRemota!, alvo.Ref), cancelar);
 
         var copias = new List<(string Nome, string Sha)>();
         if (shaLocal.Length > 0) copias.Add((nomeBase, shaLocal));
@@ -140,14 +214,17 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
             criados.Add(nome);
         }
 
-        return alvo.ExcluirRemoto ? await EnviarBackupsAsync(repo, criados, cancelar) : null;
+        return alvo.ExcluirRemoto ? await EnviarBackupsAsync(repo, alvo, criados, cancelar) : null;
     }
 
-    async Task<string?> EnviarBackupsAsync(string repo, List<string> backups, CancellationToken cancelar)
+    async Task<string?> EnviarBackupsAsync(string repo, AlvoDeExclusao alvo, List<string> backups, CancellationToken cancelar)
     {
+        if (!await IrParaMesmoDestinoAsync(repo, alvo, cancelar)) return "O endereço de push do origin mudou depois da prévia.";
         foreach (var nome in backups)
         {
-            var push = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("push").Argumento("origin").Argumento($"refs/heads/{nome}:refs/heads/{nome}").ComTimeout(ConsultasGit.TempoLongo), cancelar);
+            var args = DestinoRemoto.ComandoPush(repo, "origin", alvo.UrlRemota!).Opcao($"--force-with-lease=refs/heads/{nome}:")
+                .Caminhos(["origin", $"refs/heads/{nome}:refs/heads/{nome}"]);
+            var push = await git.ExecutarBrutoAsync(args, cancelar);
             if (!push.Sucesso) return "não foi possível enviar o backup ao origin; nada foi excluído";
         }
 
@@ -173,17 +250,4 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
         return remoto && origin?.Erro.Length > 0 ? $"{baseTexto} ({origin.Erro})" : baseTexto;
     }
 
-    // Tag anotada: o commit apontado vem na linha com ^{}.
-    static void GuardarTag(Dictionary<string, string> tags, string nome, string sha)
-    {
-        if (nome.EndsWith("^{}", StringComparison.Ordinal)) tags[nome[..^3]] = sha;
-        else tags.TryAdd(nome, sha);
-    }
-
-    async Task<string> Bruto(string repo, CancellationToken cancelar, params string[] args)
-    {
-        var comando = Git.Em(repo).Comando(args[0]);
-        foreach (var a in args.Skip(1)) comando = comando.Argumento(a);
-        return (await git.ExecutarBrutoAsync(comando, cancelar)).PrimeiraLinha();
-    }
 }

@@ -9,6 +9,8 @@ public sealed record ArquivoAlterado(string Caminho, TipoAlteracao Tipo, string?
 
     public string Pasta => Caminho.Contains('/') ? Caminho[..Caminho.LastIndexOf('/')] : "";
 
+    public bool EstaEmStaging => CodigoStatus is { Length: 2 } and not "??" && CodigoStatus[0] != ' ';
+
     public char Letra => Tipo switch
     {
         TipoAlteracao.Novo => 'N',

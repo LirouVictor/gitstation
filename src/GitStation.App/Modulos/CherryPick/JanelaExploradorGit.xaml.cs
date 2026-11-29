@@ -47,7 +47,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         _previa.Mudou += () => { if (_realce is not null) _realce.Sintaxe = _previa.Sintaxe; };
         LigarBusca();
         Loaded += async (_, _) => await RecarregarAsync();
-        Closed += (_, _) => { _leitura++; _previa.Desligar(); };
+        Closed += (_, _) => { _leitura++; _versaoDaRevisao++; _previa.Desligar(); };
     }
 
     readonly PreviaNoTemaDoEditor _previa;
@@ -73,9 +73,12 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         if (ReferenceEquals(_pedido, pedido)) Revisao.ItemsSource = RevisaoComparada.ItemsSource = revisoes;
     }
 
-    async Task RecarregarAsync()
+    internal async Task RecarregarAsync()
     {
         if (_pedido is not { } pedido) return;
+        var versaoDaRevisao = ++_versaoDaRevisao;
+        _commit = _revisaoAberta = "";
+        LimparBusca();
         Entradas.ItemsSource = null;
         _pastas.Clear();
         var leitura = ++_leitura;
@@ -103,7 +106,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         _commit = commit.Valor;
         _revisaoAberta = revisao;
         _pastas.Push((_commit, ""));
-        var arquivos = CarregarArquivosAsync(repo, _commit);
+        var arquivos = CarregarArquivosAsync(repo, _commit, versaoDaRevisao);
         await ListarAsync();
         if (pedido.Arquivo is not { } arquivo) return;
         await arquivos;

@@ -95,13 +95,15 @@ public sealed class RoteadorDeDiff(IGit git)
             if (revisao is not null && !RevisaoSegura(revisao))
                 return Resultado.Falha<(string, string?)?>(new Erro("Revisão inválida para a ferramenta externa", revisao));
 
-        // Intervalo que inclui o commit mais antigo: a ferramenta parte do pai dele. Se ele for o raiz, o rev-parse falha e fica no interno.
-        var antes = revisoes switch
+        if (revisoes.IncluirAntes)
         {
-            { Antes: { } a, IncluirAntes: true } => a + "^1",
-            { Antes: { } a } => a,
-            _ => revisoes.Depois + "^1",
-        };
+            var preparado = await ServicoDiff.PrepararIntervaloAsync(git, alvo.Repo, revisoes, cancelar);
+            if (!preparado.EhOk) return Resultado.Falha<(string, string?)?>(preparado.Erro);
+            var baseDoIntervalo = preparado.Valor.BaseDoIntervalo!;
+            return Resultado.Ok<(string, string?)?>(ServicoDiff.EhArvoreVazia(baseDoIntervalo) ? null : (baseDoIntervalo, revisoes.Depois));
+        }
+
+        var antes = revisoes.Antes ?? revisoes.Depois + "^1";
         var existe = await git.ExecutarAsync(Git.Em(alvo.Repo).Comando("rev-parse").Opcao("--verify").Opcao("--quiet")
             .Opcao("--end-of-options").Argumento(antes + "^{commit}"), cancelar);
         return Resultado.Ok<(string, string?)?>(existe.EhOk ? (antes, revisoes.Depois) : null);

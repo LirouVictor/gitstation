@@ -28,7 +28,7 @@ public partial class JanelaConflito : FluentWindow
         Animador.Terminou += Lista.AoMudarEstado;
         Lista.Escolheu += a => _ = AbrirAsync(a);
         Monaco.PediuSalvar += () => _ = SalvarAsync();
-        Lista.PediuAtualizar += () => _ = RecarregarAsync();
+        Lista.PediuAtualizar += () => _ = AtualizarAsync();
         Lista.PediuRecolher += Animador.Alternar;
         Loaded += async (_, _) =>
         {
@@ -157,8 +157,13 @@ public partial class JanelaConflito : FluentWindow
             Lista.VoltarPara(_mostrado);
             return;
         }
-        var forma = await _servico.ClassificarAsync(_repo, arquivo);
-        if (forma == FormaDeResolver.Texto)
+        var previa = await _servico.PrepararEscolhaAsync(_repo, arquivo);
+        if (!previa.EhOk)
+        {
+            await _dialogos.MostrarErroAsync(previa.Erro);
+            return;
+        }
+        if (previa.Valor.Forma == FormaDeResolver.Texto)
         {
             var carga = await _servico.CarregarAsync(_repo, arquivo.Caminho);
             if (!carga.EhOk)
@@ -170,13 +175,13 @@ public partial class JanelaConflito : FluentWindow
             await MostrarTextoAsync(carga.Valor);
             return;
         }
-        await ResolverSemTextoAsync(arquivo, forma);
+        await ResolverSemTextoAsync(previa.Valor);
     }
 
     /// <summary>Binário ou excluído de um lado não dá para juntar: pergunta quem fica e já marca resolvido.</summary>
-    async Task ResolverSemTextoAsync(ArquivoAlterado arquivo, FormaDeResolver forma)
+    async Task ResolverSemTextoAsync(EscolhaDeConflito previa)
     {
-        var lados = await _servico.LerLadosAsync(_repo);
+        var (arquivo, forma, lados) = previa;
         var titulo = $"Resolver conflito - {arquivo.Caminho}";
         LadoEscolhido? lado = forma switch
         {
@@ -187,9 +192,9 @@ public partial class JanelaConflito : FluentWindow
                 ("Manter o arquivo", LadoEscolhido.Manter), ("Excluir o arquivo", LadoEscolhido.Excluir)),
         };
         if (lado is not { } escolhido) return;
-        var resultado = await _servico.ResolverAsync(_repo, arquivo, escolhido);
-        if (!resultado.EhOk) await _dialogos.MostrarErroAsync(resultado.Erro);
-        await RecarregarAsync();
+        var resultado = await _servico.ResolverAsync(_repo, previa, escolhido);
+        if (resultado.EhOk) await RecarregarAsync();
+        else await _dialogos.MostrarErroAsync(resultado.Erro);
     }
 
     bool TemAlteracao => Monaco.TemAlteracao;
@@ -210,6 +215,11 @@ public partial class JanelaConflito : FluentWindow
     }
     Task<bool> ConfirmarDescarteAsync() =>
         _dialogos.ConfirmarAsync(new Previa("Resolver conflito", "Descartar as escolhas feitas neste arquivo?\n\nO arquivo continua em conflito, como estava.", []));
+
+    async Task AtualizarAsync()
+    {
+        if (!TemAlteracao || await ConfirmarDescarteAsync()) await RecarregarAsync();
+    }
 
     async Task ConfirmarFechamentoAsync()
     {

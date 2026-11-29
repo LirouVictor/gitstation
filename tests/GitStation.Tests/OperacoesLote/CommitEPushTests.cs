@@ -12,7 +12,7 @@ public sealed class CommitEPushTests : NucleoGitBase
     CommitEmLote Commit() => new(Projetos, Dialogos, Progresso, GitExec, new LeitorDeEstado(GitExec), Envio(RegrasDeProtecao.Padrao));
 
     PushEmLote Push(IRegrasDeProtecao? regras = null) =>
-        new(Projetos, Dialogos, Progresso, GitExec, new LeitorDeEstado(GitExec), regras ?? RegrasDeProtecao.Padrao, Envio(regras ?? RegrasDeProtecao.Padrao));
+        new(Projetos, Dialogos, Progresso, new LeitorDeEstado(GitExec), regras ?? RegrasDeProtecao.Padrao, Envio(regras ?? RegrasDeProtecao.Padrao));
 
     EnvioParaOrigin Envio(IRegrasDeProtecao regras) => new(GitExec, regras);
 
@@ -34,6 +34,40 @@ public sealed class CommitEPushTests : NucleoGitBase
         var segundo = Unico(await Commit().ExecutarAsync(new OpcoesDeCommit("feat: novo", IncluirNovos: true)));
         segundo.Situacao.Should().Be(Situacao.Ok);
         Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Commit_somente_staging_preserva_mudancas_locais_do_mesmo_arquivo()
+    {
+        Escrever("README.md", "versão em staging\n");
+        Repo.Rodar("add", "--", "README.md");
+        Escrever("README.md", "versão em staging\noutra alteração\n");
+        Escrever("novo.txt", "fora do índice\n");
+        var operacao = Commit();
+        var opcoes = new OpcoesDeCommit("fix: staging", SomenteStaging: true);
+
+        var previa = (await operacao.ListarAsync([Projeto])).Should().ContainSingle().Which;
+        previa.Arquivos.Where(opcoes.Inclui).Select(a => a.Caminho).Should().Equal("README.md");
+        var item = Unico(await operacao.ExecutarAsync(opcoes));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        item.Dados!.Arquivos.Should().Be(1);
+        Repo.Rodar("show", "HEAD:README.md").Should().Be("versão em staging");
+        Repo.Rodar("status", "--porcelain").Should().Contain(" M README.md").And.Contain("?? novo.txt");
+        File.ReadAllText(Arquivo("README.md")).Should().Contain("outra alteração");
+    }
+
+    [Fact]
+    public async Task Commit_somente_staging_avisa_quando_a_alteracao_so_existe_na_pasta()
+    {
+        Escrever("README.md", "alteração fora do índice\n");
+        var head = Repo.Rodar("rev-parse", "HEAD");
+
+        var item = Unico(await Commit().ExecutarAsync(new("fix: staging", SomenteStaging: true)));
+
+        item.Situacao.Should().Be(Situacao.Aviso);
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(head);
+        Repo.Rodar("diff", "--cached").Should().BeEmpty();
     }
 
     [Fact]

@@ -26,6 +26,7 @@ public sealed class RoteadorDeDiffTests : IDisposable
     [Fact]
     public async Task Tortoise_no_intervalo_de_dois_commits_parte_do_pai_do_mais_antigo()
     {
+        var raiz = Hash();
         _repo.Commitar("a.txt", "um\n", "mais antigo");
         var antigo = Hash();
         _repo.Commitar("b.txt", "dois\n", "filho");
@@ -33,9 +34,8 @@ public sealed class RoteadorDeDiffTests : IDisposable
 
         var abertura = (await Decidir(new(_repo.Caminho, Revisoes: new(novo, antigo, IncluirAntes: true)), FerramentasDeDiff.Tortoise)).Valor;
         abertura.Should().Be(new AberturaDoDiff.Programa(Tortoise,
-            $"/command:showcompare /path:\"{_repo.Caminho.TrimEnd('\\')}\" /revision1:{antigo}^1 /revision2:{novo}"));
+            $"/command:showcompare /path:\"{_repo.Caminho.TrimEnd('\\')}\" /revision1:{raiz} /revision2:{novo}"));
 
-        var raiz = _repo.Rodar("rev-list", "--max-parents=0", "HEAD").Trim();
         (await Decidir(new(_repo.Caminho, Revisoes: new(novo, raiz, IncluirAntes: true)), FerramentasDeDiff.Tortoise)).Valor
             .Should().BeOfType<AberturaDoDiff.Interno>("a partir do commit raiz não há pai para a ferramenta");
     }

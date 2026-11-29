@@ -10,17 +10,26 @@ public sealed record ArquivoEmConflito(
     IReadOnlyList<string> Origem,
     JuncaoConflito Juncao,
     FormatoArquivo Formato,
-    LadosConflito Lados);
+    LadosConflito Lados)
+{
+    internal EstadoDoConflito? Estado { get; init; }
+}
 
 /// <summary>Como um arquivo em conflito pode ser resolvido.</summary>
 public enum FormaDeResolver { Texto, EscolherLado, ManterOuExcluir, Excluir }
 
 public enum LadoEscolhido { Entrando, Atual, Manter, Excluir }
 
+public sealed record EscolhaDeConflito(ArquivoAlterado Arquivo, FormaDeResolver Forma, LadosConflito Lados)
+{
+    internal EstadoDoConflito? Estado { get; init; }
+}
+
 /// <summary>Lê os lados de um conflito e grava a solução. Só o repositório informado é tocado.</summary>
 public sealed class ServicoConflito(IGit git)
 {
     readonly LeitorDeLados _lados = new(git);
+    readonly LeitorDoEstadoDoConflito _estado = new(git);
 
     public static string Descricao(string codigo) => codigo switch
     {
@@ -53,13 +62,18 @@ public sealed class ServicoConflito(IGit git)
 
     public async Task<Resultado<ArquivoEmConflito>> CarregarAsync(string repo, string arquivo, CancellationToken cancelar = default)
     {
+        var antes = await _estado.LerAsync(repo, arquivo, cancelar);
+        if (!antes.EhOk) return Resultado.Falha<ArquivoEmConflito>(antes.Erro);
+
         var atual = await EstagioAsync(repo, 2, arquivo, cancelar) ?? [];
         var entrando = await EstagioAsync(repo, 3, arquivo, cancelar) ?? [];
         var origem = await EstagioAsync(repo, 1, arquivo, cancelar) ?? [];
         var (a, e, b) = (ArquivoTexto.De(atual), ArquivoTexto.De(entrando), ArquivoTexto.De(origem));
         var juncao = await JuntarAsync(a, b, e, cancelar);
         var lados = await _lados.LerAsync(repo, cancelar);
-        return juncao.Mapear(j => new ArquivoEmConflito(arquivo, a.Linhas, e.Linhas, b.Linhas, j, FormatoArquivo.De(atual), lados));
+        var erro = await RevalidarAsync(repo, arquivo, antes.Valor, cancelar);
+        return erro is not null ? Resultado.Falha<ArquivoEmConflito>(erro)
+            : juncao.Mapear(j => new ArquivoEmConflito(arquivo, a.Linhas, e.Linhas, b.Linhas, j, FormatoArquivo.De(atual), lados) { Estado = antes.Valor });
     }
 
     /// <summary>Grava como o arquivo era e marca resolvido.</summary>
@@ -68,26 +82,46 @@ public sealed class ServicoConflito(IGit git)
         var pendentes = JuncaoConflito.Pendentes(linhas).Count;
         if (pendentes > 0)
             return Resultado.Falha<Nada>($"Ainda há {Plural.De(pendentes, "conflito")} sem escolha.", acao: "Escolha um lado (ou edite o resultado) em todos antes de salvar.");
-        try
-        {
-            await File.WriteAllBytesAsync(CaminhoDe(repo, arquivo.Caminho), arquivo.Formato.Montar(linhas), cancelar);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return Resultado.Falha<Nada>($"Não foi possível gravar {arquivo.Caminho}.", e.Message);
-        }
-        var add = await git.ExecutarAsync(Git.Em(repo).Comando("add").Caminhos([arquivo.Caminho]), cancelar);
-        return add.EhOk ? Resultado.Ok() : Resultado.Falha<Nada>("O arquivo foi gravado, mas não deu para marcá-lo como resolvido (git add).", add.Erro.ToString());
+        var erro = await RevalidarAsync(repo, arquivo.Caminho, arquivo.Estado, cancelar);
+        if (erro is not null) return Resultado.Falha<Nada>(erro);
+
+        var antes = arquivo.Estado!;
+        var gravado = antes with { Conteudo = arquivo.Formato.Montar(linhas) };
+        var gravacao = await GravacaoDoConflito.TrocarAsync(antes, gravado, cancelar);
+        return gravacao.EhOk ? await MarcarResolvidoAsync(repo, arquivo.Caminho, antes, gravado, cancelar) : gravacao;
+    }
+
+    public async Task<Resultado<EscolhaDeConflito>> PrepararEscolhaAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
+    {
+        var antes = await _estado.LerAsync(repo, arquivo.Caminho, cancelar);
+        if (!antes.EhOk) return Resultado.Falha<EscolhaDeConflito>(antes.Erro);
+
+        var forma = await ClassificarAsync(repo, arquivo, cancelar);
+        var lados = await _lados.LerAsync(repo, cancelar);
+        var erro = await RevalidarAsync(repo, arquivo.Caminho, antes.Valor, cancelar);
+        return erro is not null ? Resultado.Falha<EscolhaDeConflito>(erro)
+            : Resultado.Ok(new EscolhaDeConflito(arquivo, forma, lados) { Estado = antes.Valor });
     }
 
     /// <summary>Binário ou excluído de um lado: fica um lado inteiro, ou o arquivo sai.</summary>
     public async Task<Resultado<Nada>> ResolverAsync(string repo, ArquivoAlterado arquivo, LadoEscolhido lado, CancellationToken cancelar = default)
     {
+        var escolha = await PrepararEscolhaAsync(repo, arquivo, cancelar);
+        return escolha.EhOk ? await ResolverAsync(repo, escolha.Valor, lado, cancelar) : Resultado.Falha<Nada>(escolha.Erro);
+    }
+
+    public async Task<Resultado<Nada>> ResolverAsync(string repo, EscolhaDeConflito escolha, LadoEscolhido lado, CancellationToken cancelar = default)
+    {
+        var arquivo = escolha.Arquivo;
+        var erro = await RevalidarAsync(repo, arquivo.Caminho, escolha.Estado, cancelar);
+        if (erro is not null) return Resultado.Falha<Nada>(erro);
+
+        var antes = escolha.Estado!;
         var caminho = new[] { arquivo.Caminho };
         if (lado == LadoEscolhido.Excluir)
-            return Vazio(await git.ExecutarAsync(Git.Em(repo).Comando("rm").Opcao("--quiet").Caminhos(caminho), cancelar));
-        if (lado == LadoEscolhido.Manter && File.Exists(CaminhoDe(repo, arquivo.Caminho)))
-            return Vazio(await git.ExecutarAsync(Git.Em(repo).Comando("add").Caminhos(caminho), cancelar));
+            return Vazio(await git.ExecutarAsync(LeitorDoEstadoDoConflito.Comando(repo, "rm").Opcao("--quiet").Caminhos(caminho), cancelar));
+        if (lado == LadoEscolhido.Manter && antes.Conteudo is not null)
+            return Vazio(await AdicionarAsync(repo, arquivo.Caminho, cancelar));
 
         var opcao = lado switch
         {
@@ -95,14 +129,40 @@ public sealed class ServicoConflito(IGit git)
             LadoEscolhido.Atual => "--ours",
             _ => arquivo.CodigoStatus is "DU" or "AU" ? "--theirs" : "--ours",
         };
-        var checkout = await git.ExecutarAsync(Git.Em(repo).Comando("checkout").Opcao(opcao).Caminhos(caminho), cancelar);
+        var checkout = await git.ExecutarAsync(LeitorDoEstadoDoConflito.Comando(repo, "checkout").Opcao(opcao).Caminhos(caminho), cancelar);
         if (!checkout.EhOk) return Vazio(checkout);
-        return Vazio(await git.ExecutarAsync(Git.Em(repo).Comando("add").Caminhos(caminho), cancelar));
+        var gravado = await _estado.LerAsync(repo, arquivo.Caminho, cancelar);
+        return gravado.EhOk && antes.MesmoIndice(gravado.Valor)
+            ? await MarcarResolvidoAsync(repo, arquivo.Caminho, antes, gravado.Valor, cancelar)
+            : Resultado.Falha<Nada>(LeitorDoEstadoDoConflito.Mudou);
+    }
+
+    async Task<Erro?> RevalidarAsync(string repo, string arquivo, EstadoDoConflito? antes, CancellationToken cancelar)
+    {
+        if (antes is null) return LeitorDoEstadoDoConflito.Mudou;
+        var atual = await _estado.LerAsync(repo, arquivo, cancelar);
+        return !atual.EhOk ? atual.Erro : antes.MesmoIndice(atual.Valor) && antes.MesmoDisco(atual.Valor) ? null : LeitorDoEstadoDoConflito.Mudou;
+    }
+
+    Task<Resultado<SaidaProcesso>> AdicionarAsync(string repo, string arquivo, CancellationToken cancelar) =>
+        git.ExecutarAsync(LeitorDoEstadoDoConflito.Comando(repo, "add").Caminhos([arquivo]), cancelar);
+
+    async Task<Resultado<Nada>> MarcarResolvidoAsync(string repo, string arquivo, EstadoDoConflito antes, EstadoDoConflito gravado, CancellationToken cancelar)
+    {
+        var erro = await RevalidarAsync(repo, arquivo, gravado, CancellationToken.None);
+        if (erro is not null) return Resultado.Falha<Nada>(erro);
+
+        var add = await AdicionarAsync(repo, arquivo, cancelar);
+        if (add.EhOk) return Resultado.Ok();
+
+        var erroAoConferir = await RevalidarAsync(repo, arquivo, gravado, CancellationToken.None);
+        var restaurou = erroAoConferir is null && (await GravacaoDoConflito.TrocarAsync(gravado, antes, CancellationToken.None)).EhOk;
+        var acao = restaurou ? "O arquivo foi restaurado. Corrija o problema do git e tente salvar novamente."
+            : "Confira o arquivo e o índice no repositório antes de tentar novamente.";
+        return Resultado.Falha<Nada>("Não foi possível marcar o conflito como resolvido (git add).", add.Erro.ToString(), acao);
     }
 
     static Resultado<Nada> Vazio(Resultado<SaidaProcesso> saida) => saida.Mapear(_ => default(Nada));
-
-    static string CaminhoDe(string repo, string arquivo) => Path.Combine(repo, arquivo.Replace('/', Path.DirectorySeparatorChar));
 
     async Task<byte[]?> EstagioAsync(string repo, int estagio, string arquivo, CancellationToken cancelar)
     {

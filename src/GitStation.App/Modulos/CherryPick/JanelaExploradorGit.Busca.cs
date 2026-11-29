@@ -11,9 +11,11 @@ namespace GitStation.App.Modulos.CherryPick;
 public partial class JanelaExploradorGit
 {
     IReadOnlyList<EntradaDaArvore> _arquivos = [];
+    int _versaoDaRevisao;
 
     void LigarBusca()
     {
+        BuscaDeArquivo.IsEnabled = false;
         var focar = new CommunityToolkit.Mvvm.Input.RelayCommand(FocarBusca);
         InputBindings.Add(new KeyBinding(focar, Key.P, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(focar, Key.F, ModifierKeys.Control));
@@ -22,18 +24,25 @@ public partial class JanelaExploradorGit
 
     void FocarBusca()
     {
-        if (_pedido is { Reflog: true }) return;
+        if (!BuscaDeArquivo.IsVisible || !BuscaDeArquivo.IsEnabled) return;
         BuscaDeArquivo.Focus();
     }
 
-    async Task CarregarArquivosAsync(string repo, string commit)
+    void LimparBusca()
     {
-        BuscaDeArquivo.ItemsSource = null;
         _arquivos = [];
+        BuscaDeArquivo.IsEnabled = false;
+        BuscaDeArquivo.ItemsSource = null;
+        BuscaDeArquivo.Limpar();
+    }
+
+    async Task CarregarArquivosAsync(string repo, string commit, int versaoDaRevisao)
+    {
         var lidos = await _git.ListarArquivosAsync(repo, commit);
-        if (commit != _commit || !lidos.EhOk) return;
+        if (versaoDaRevisao != _versaoDaRevisao || !lidos.EhOk) return;
         _arquivos = lidos.Valor;
         BuscaDeArquivo.ItemsSource = _arquivos.Select(a => a.Caminho).ToList();
+        BuscaDeArquivo.IsEnabled = true;
     }
 
     /// <summary>O caminho exato (sugestão escolhida) ou, se o texto foi digitado sem escolher, o arquivo que mais combina com ele.</summary>
@@ -48,6 +57,7 @@ public partial class JanelaExploradorGit
 
     internal async Task AbrirArquivoAsync(string texto)
     {
+        if (!BuscaDeArquivo.IsEnabled) return;
         if (Encontrar(_arquivos, texto) is not { } arquivo)
         {
             Status.Text = $"Nenhum arquivo com \"{texto}\" em {_revisaoAberta}.";
@@ -64,8 +74,10 @@ public partial class JanelaExploradorGit
             _pastas.Push(($"{_commit}:{pasta}", pasta + "/"));
         }
 
+        var leitura = _leitura + 1;
         await ListarAsync();
-        if (Entradas.ItemsSource is not IEnumerable<EntradaDaArvore> entradas || entradas.FirstOrDefault(e => e.Caminho == arquivo.Caminho) is not { } entrada) return;
+        if (leitura != _leitura || Entradas.ItemsSource is not IEnumerable<EntradaDaArvore> entradas
+            || entradas.FirstOrDefault(e => e.Caminho == arquivo.Caminho) is not { } entrada) return;
         Entradas.SelectedItem = entrada;
         Entradas.ScrollIntoView(entrada);
         BuscaDeArquivo.Limpar();

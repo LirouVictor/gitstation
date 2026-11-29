@@ -121,7 +121,7 @@ public sealed class AcoesDeManutencao(
         if (await Perguntar(new("Limpeza de branches", "Marque o que deve ser excluído.", campos, "Excluir marcadas", Largura: 760, Altura: 640)) is not RespostaDeFormulario r) return;
 
         var selecionadas = r.Lista("itens");
-        var final = opcoes with { Selecionadas = selecionadas, Backup = r.Caixa("backup") };
+        var final = opcoes with { Selecionadas = selecionadas, Backup = r.Caixa("backup"), Previa = previa.Itens };
         if (!final.Backup)
         {
             if (!await dialogos.ConfirmarAsync(new Previa("Excluir sem backup", "As branches não mescladas serão apagadas SEM backup. Continuar?", [Core.Plural.De(selecionadas.Count, "branch", "branches")]))) return;

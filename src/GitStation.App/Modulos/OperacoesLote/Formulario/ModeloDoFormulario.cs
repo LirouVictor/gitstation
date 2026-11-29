@@ -29,8 +29,11 @@ public sealed record CampoLista(string Chave, string Rotulo, IReadOnlyList<ItemM
 public sealed record CampoArquivosLocais(
     IReadOnlyList<GitStation.App.Modulos.Diff.AlvoDeArquivoLocal> Arquivos,
     Func<Task<IReadOnlyList<GitStation.App.Modulos.Diff.AlvoDeArquivoLocal>>> Recarregar,
-    Action<System.Windows.Window, GitStation.App.Modulos.Diff.AlvoDeArquivoLocal> VerDiff,
-    GitStation.App.Modulos.Diff.AcoesEmArquivosLocais Acoes) : CampoDeFormulario("arquivos-locais", "Arquivos alterados");
+    Func<System.Windows.Window, GitStation.App.Modulos.Diff.AlvoDeArquivoLocal, string, Task> VerDiff,
+    GitStation.App.Modulos.Diff.AcoesEmArquivosLocais Acoes,
+    string ChaveDoEscopo,
+    Func<GitStation.App.Modulos.Diff.AlvoDeArquivoLocal, string, bool> Inclui,
+    Func<string, bool> PermiteAlterar) : CampoDeFormulario("arquivos-locais", "Prévia dos arquivos do commit");
 
 public sealed class ItemMarcavel(string id, string texto, bool marcado)
 {

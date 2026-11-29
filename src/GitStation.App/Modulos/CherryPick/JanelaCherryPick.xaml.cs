@@ -18,14 +18,16 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     readonly JanelaCherryPickViewModel _modelo;
     readonly AcoesDeReset _reset;
     readonly JanelaDiff.Fabrica _diff;
+    readonly ServicoDiff _servicoDiff;
     bool _soConsulta;
 
     public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff,
-        GitStation.Core.Interacao.IServicoDeJanelas janelas) : base(contexto)
+        GitStation.Core.Interacao.IServicoDeJanelas janelas, ServicoDiff servicoDiff) : base(contexto)
     {
         _modelo = modelo;
         _reset = reset;
         _diff = diff;
+        _servicoDiff = servicoDiff;
         _janelas = janelas;
         DataContext = modelo;
         InitializeComponent();
@@ -178,15 +180,22 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         if (sender is not FrameworkElement { DataContext: PainelDeHistorico painel, Tag: DataGrid grade }) return;
         if (PainelDeHistorico.RevisoesParaComparar(grade.SelectedItems.OfType<LinhaDeCommit>()) is not { } revisoes)
         {
-            Avisar("Comparar dois commits", "Selecione dois commits deste projeto com Ctrl+clique.", ControlAppearance.Caution);
+            Avisar("Comparar estados", "Selecione dois commits deste projeto.", ControlAppearance.Caution);
             return;
         }
         AbrirDiff(new(painel.Projeto.Caminho, Revisoes: revisoes));
     }
 
-    void AoMudarSelecaoDeCommits(object sender, SelectionChangedEventArgs e)
+    void AoCompararIntervalo(object sender, RoutedEventArgs e)
     {
-        if (sender is DataGrid { DataContext: PainelDeHistorico painel } grade) painel.QuantidadeSelecionada = grade.SelectedItems.Count;
+        if (_soConsulta && sender is FrameworkElement { DataContext: PainelDeHistorico { IntervaloValidado: { } revisoes } painel })
+            AbrirDiff(new(painel.Projeto.Caminho, Revisoes: revisoes));
+    }
+
+    async void AoMudarSelecaoDeCommits(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is DataGrid { DataContext: PainelDeHistorico painel } grade)
+            await painel.AtualizarComparacoesAsync(_servicoDiff, grade.SelectedItems.OfType<LinhaDeCommit>().ToArray());
     }
 
     void AoAlteracoesLocais(object sender, RoutedEventArgs e)
