@@ -128,10 +128,11 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         try { instaladas = await FontesMonoespacadas.InstaladasAsync(); }
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException) { return; }
 
-        var escolhida = FamiliaDoEditor;
-        FontesDoEditor.Clear();
-        foreach (var nome in FontesMonoespacadas.Ordenar([escolhida, .. instaladas])) FontesDoEditor.Add(nome);
-        OnPropertyChanged(nameof(FamiliaDoEditor));
+        // Remover e recolocar a fonte selecionada faz o ComboBox perder a seleção durante a atualização.
+        var lista = FontesMonoespacadas.Ordenar([.. FontesDoEditor, .. instaladas]);
+        for (var i = 0; i < lista.Count; i++)
+            if (i == FontesDoEditor.Count || FontesDoEditor[i] != lista[i])
+                FontesDoEditor.Insert(i, lista[i]);
     }
 
     // ---- salvar e descartar (botões das Configurações) ----

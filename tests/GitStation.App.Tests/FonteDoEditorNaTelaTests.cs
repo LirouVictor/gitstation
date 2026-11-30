@@ -1,6 +1,8 @@
 using System.IO;
 using System.Text.Json;
+using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.Messaging;
 using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.App.Modulos.Personalizacao;
@@ -14,6 +16,42 @@ namespace GitStation.App.Tests;
 /// <summary>Fonte do editor: lista de monoespaçadas, mensagem ao Monaco, aviso às janelas abertas e Descartar das Configurações.</summary>
 public sealed class FonteDoEditorNaTelaTests
 {
+    [Fact]
+    public void Reabrir_configuracoes_mantem_a_fonte_salva_selecionada()
+    {
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var pasta = Directory.CreateTempSubdirectory("gitstation-fonte-selecionada-");
+            try
+            {
+                var dados = new PastaDeDados(pasta.FullName);
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), dados);
+                servicos.GetRequiredService<IServicoDeTema>().Iniciar();
+                var preferencias = servicos.GetRequiredService<ServicoDeAparencia>();
+                preferencias.Alterar(p => p with { FamiliaDoEditor = "Consolas" });
+
+                for (var i = 0; i < 2; i++)
+                {
+                    var modelo = servicos.GetRequiredService<PersonalizacaoViewModel>();
+                    var painel = new PainelDeAparencia { DataContext = modelo };
+                    var combo = (ComboBox)painel.FindName("FonteDoEditor");
+                    await FontesMonoespacadas.InstaladasAsync();
+                    await Dispatcher.Yield(DispatcherPriority.Loaded);
+
+                    combo.SelectedItem.Should().Be("Consolas");
+                    combo.SelectionBoxItem.Should().Be("Consolas");
+                    modelo.FontesDoEditor.Should().Contain("Courier New");
+                    modelo.TemAlteracoes.Should().BeFalse();
+                }
+            }
+            finally
+            {
+                pasta.Delete(recursive: true);
+            }
+        });
+    }
+
     [Fact]
     public async Task Lista_so_tem_monoespacadas_com_as_de_programacao_primeiro()
     {
