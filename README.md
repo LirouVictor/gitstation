@@ -44,7 +44,7 @@ As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de ca
 
 ## Instalação
 
-1. Baixe `GitStationApp-win-Setup.exe` na página de [releases](https://github.com/LirouVictor/gitstation-releases/releases) e execute.
+1. Baixe `GitStationApp-win-Setup.exe` na página de [releases](https://github.com/LirouVictor/gitstation/releases) e execute.
 2. Nas versões seguintes, clique em **Atualizar** no aviso da tela principal. Para procurar à mão: **Configurações → Atualizações → Verificar atualizações**.
 
 Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitStation`, separados da instalação.
@@ -160,4 +160,4 @@ Onde fica cada tela e cada operação: [`docs/MAPA.md`](docs/MAPA.md). Contratos
 
 ## Releases
 
-`./publicar.ps1 -Versao X.Y.Z` gera os pacotes em `artifacts/releases`. Uma tag `vX.Y.Z` dispara o workflow `.github/workflows/release.yml`, que compila, testa e publica o instalador e o feed de atualização em [LirouVictor/gitstation-releases](https://github.com/LirouVictor/gitstation-releases). O repositório de código é privado; o workflow precisa do secret `GITSTATION_RELEASE_TOKEN`, um token granular limitado ao repositório de distribuição com **Contents: Read and write**.
+`./publicar.ps1 -Versao X.Y.Z` gera os pacotes em `artifacts/releases`. Uma tag `vX.Y.Z` dispara o workflow `.github/workflows/release.yml`, que compila, testa e publica o instalador e o feed de atualização nas releases deste repositório, com o `GITHUB_TOKEN` do próprio workflow. Enquanto houver instalações antigas que atualizam pelo `LirouVictor/gitstation-releases`, o secret opcional `GITSTATION_RELEASE_TOKEN` (token granular com **Contents: Read and write** só naquele repositório) faz o workflow publicar lá também.

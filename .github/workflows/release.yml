@@ -6,7 +6,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
@@ -33,9 +33,9 @@ jobs:
       - name: Publicar a release
         shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GITSTATION_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TOKEN_DO_REPO_ANTIGO: ${{ secrets.GITSTATION_RELEASE_TOKEN }}
         run: |
-          if (-not $env:GH_TOKEN) { throw 'Configure GITSTATION_RELEASE_TOKEN para publicar em LirouVictor/gitstation-releases.' }
           $pasta = 'artifacts/releases'
           $arquivos = @(
             "$pasta/GitStationApp-win-Setup.exe"
@@ -46,5 +46,13 @@ jobs:
           foreach ($arquivo in $arquivos) {
             if (-not (Test-Path -LiteralPath $arquivo -PathType Leaf)) { throw "Pacote ausente: $arquivo" }
           }
-          gh release create $env:GITHUB_REF_NAME @arquivos --repo LirouVictor/gitstation-releases --title "GitStation $env:GITSTATION_RELEASE_VERSION" --notes "GitStation $env:GITSTATION_RELEASE_VERSION para Windows x64."
-          exit $LASTEXITCODE
+          $titulo = "GitStation $env:GITSTATION_RELEASE_VERSION"
+          $notas = "GitStation $env:GITSTATION_RELEASE_VERSION para Windows x64."
+          gh release create $env:GITHUB_REF_NAME @arquivos --repo $env:GITHUB_REPOSITORY --title $titulo --notes $notas
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Instalações antigas ainda atualizam pelo repositório de distribuição anterior.
+          if ($env:TOKEN_DO_REPO_ANTIGO) {
+            $env:GH_TOKEN = $env:TOKEN_DO_REPO_ANTIGO
+            gh release create $env:GITHUB_REF_NAME @arquivos --repo LirouVictor/gitstation-releases --title $titulo --notes $notas
+            exit $LASTEXITCODE
+          }
