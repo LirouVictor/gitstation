@@ -36,7 +36,10 @@ public sealed class FonteDoEditorNaTelaTests
                     var modelo = servicos.GetRequiredService<PersonalizacaoViewModel>();
                     var painel = new PainelDeAparencia { DataContext = modelo };
                     var combo = (ComboBox)painel.FindName("FonteDoEditor");
-                    await FontesMonoespacadas.InstaladasAsync();
+                    await Dispatcher.Yield(DispatcherPriority.Loaded);
+                    combo.SelectedItem.Should().Be("Consolas");
+
+                    modelo.CompletarFontes(["Cascadia Mono", "Courier New"]);
                     await Dispatcher.Yield(DispatcherPriority.Loaded);
 
                     combo.SelectedItem.Should().Be("Consolas");

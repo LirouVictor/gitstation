@@ -128,6 +128,11 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         try { instaladas = await FontesMonoespacadas.InstaladasAsync(); }
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException) { return; }
 
+        CompletarFontes(instaladas);
+    }
+
+    internal void CompletarFontes(IReadOnlyList<string> instaladas)
+    {
         // Remover e recolocar a fonte selecionada faz o ComboBox perder a seleção durante a atualização.
         var lista = FontesMonoespacadas.Ordenar([.. FontesDoEditor, .. instaladas]);
         for (var i = 0; i < lista.Count; i++)
