@@ -218,9 +218,9 @@
           <Border Style="{StaticResource CartaoLateral}">
             <StackPanel>
               <DockPanel Margin="6,0,0,4" Style="{StaticResource Esmaece}">
-                <Button x:Name="LimparSelecao" DockPanel.Dock="Right" Content="Limpar seleção" Command="{Binding BarraLateral.LimparSelecaoCommand}"
-                        Background="Transparent" BorderThickness="0" Padding="4,0" FontSize="11" Foreground="{DynamicResource Tema.Destaque}" Cursor="Hand"/>
-                <TextBlock Text="GRUPOS" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold"/>
+                <ui:Button x:Name="LimparSelecao" DockPanel.Dock="Right" Content="Limpar seleção" Icon="{ui:SymbolIcon Dismiss16}"
+                           Command="{Binding BarraLateral.LimparSelecaoCommand}" MinHeight="0" Height="24" Padding="7,0" FontSize="11"/>
+                <TextBlock Text="GRUPOS" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </DockPanel>
               <ItemsControl x:Name="ListaDeGrupos" ItemsSource="{Binding BarraLateral.Grupos}">
                 <ItemsControl.ItemTemplate>
@@ -312,14 +312,17 @@
         <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <!-- Barra de título integrada: esta linha divide a faixa do topo com os botões da janela (30 px, à direita). A coluna
-           livre da direita é área de arrastar e reserva o lugar dos botões. -->
+      <!-- A busca fica no centro da área de trabalho e deixa espaço para os botões da janela à direita. -->
       <StackPanel>
-        <Grid Margin="16,2,16,0">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*" MaxWidth="640"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" AutomationProperties.Name="Recolher ou expandir a barra lateral" Click="AoAlternarBarra" Margin="0,0,8,0"/>
-          <ui:Button x:Name="CampoDeComandos" Grid.Column="1" Icon="{ui:SymbolIcon Search24}" HorizontalContentAlignment="Left"
-                     AutomationProperties.Name="Abrir a paleta de comandos" Click="AoClicarBuscaDeComandos"/>
+        <Grid x:Name="FaixaDeComandos" Margin="16,2,16,0">
+          <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" HorizontalAlignment="Left"
+                     AutomationProperties.Name="Recolher ou expandir a barra lateral" Click="AoAlternarBarra"/>
+          <ui:Button x:Name="CampoDeComandos" Icon="{ui:SymbolIcon Search24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                     MaxWidth="680" Margin="128,0" AutomationProperties.Name="Abrir a paleta de comandos" Click="AoClicarBuscaDeComandos">
+            <ui:Button.ContentTemplate>
+              <DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate>
+            </ui:Button.ContentTemplate>
+          </ui:Button>
         </Grid>
         <Border x:Name="AvisoDeAtualizacao" Visibility="Collapsed" Style="{StaticResource Cartao.Padrao}" Margin="16,8,16,0" Padding="10">
           <DockPanel>

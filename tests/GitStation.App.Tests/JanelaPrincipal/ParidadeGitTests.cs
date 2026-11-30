@@ -1,4 +1,6 @@
 using System.IO;
+using System.Windows;
+using System.Windows.Controls;
 using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.Core;
@@ -17,6 +19,45 @@ namespace GitStation.App.Tests.JanelaPrincipal;
 
 public sealed class ParidadeGitTests
 {
+    [Fact]
+    public void Busca_de_comandos_fica_centralizada_e_encolhe_em_janelas_estreitas()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var dados = Directory.CreateTempSubdirectory("gitstation-paleta-");
+            try
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                var janela = servicos.GetRequiredService<GitStation.App.Modulos.JanelaPrincipal.JanelaPrincipal>();
+                try
+                {
+                    var faixa = (Grid)janela.FindName("FaixaDeComandos");
+                    var busca = (FrameworkElement)janela.FindName("CampoDeComandos");
+                    var barra = (FrameworkElement)janela.FindName("BotaoBarra");
+
+                    foreach (var largura in new[] { 1200, 480 })
+                    {
+                        faixa.Measure(new Size(largura, 40));
+                        faixa.Arrange(new Rect(0, 0, largura, 40));
+                        var inicio = busca.TranslatePoint(new Point(0, 0), faixa).X;
+                        (inicio + (busca.ActualWidth / 2)).Should().BeApproximately(faixa.ActualWidth / 2, 1);
+                        inicio.Should().BeGreaterThan(barra.ActualWidth);
+                        busca.ActualWidth.Should().BeApproximately(Math.Min(680, faixa.ActualWidth - 256), 1);
+                    }
+                }
+                finally
+                {
+                    janela.Close();
+                }
+            }
+            finally
+            {
+                dados.Delete(recursive: true);
+            }
+        });
+    }
+
     static ConflitoDoGit Conflito() =>
         new("Merge", new Projeto("loja-core", @"C:\x\core", []), "Conflito ao mesclar develop", "UU a.txt", null, "Já resolvi", "Pular este projeto", "Abortar tudo");
 

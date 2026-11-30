@@ -30,7 +30,7 @@ As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de ca
 - **Regras de checkout.** Depois de um checkout, alinha as dependências de outros projetos pela versão registrada no commit (por exemplo, a `framework.version` do `pom.xml`).
 - **SSH.** OpenSSH ou Plink/Pageant com chave `.ppk`, com teste de acesso.
 - **Temas claro e escuro**, famílias de cor e cor de destaque. O editor de código tem tema próprio (GitStation, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai), fonte monoespaçada, tamanho e ligaduras.
-- **Atalhos configuráveis** e paleta de comandos (Ctrl+K) com todas as ações.
+- **Atalhos configuráveis** e paleta de comandos (Ctrl+K), que abre na barra de busca centralizada no topo da área de trabalho.
 - **Atualização automática:** o app avisa quando há versão nova e se atualiza sozinho.
 
 ## Telas

@@ -102,20 +102,20 @@ public class JanelaBase : FluentWindow
     void PosicionarPaleta(PaletaDeComandos paleta)
     {
         const double Recuo = 8;
-        const double LarguraMinima = 560;
         if (AncoraDaPaleta is not { IsVisible: true } ancora || paleta.Parent is not Grid grade || grade.RowDefinitions.Count < 2)
         {
-            (paleta.HorizontalAlignment, paleta.Margin, paleta.Width) = (HorizontalAlignment.Center, new Thickness(0, 8, 0, 0), LarguraMinima + 80);
+            (paleta.HorizontalAlignment, paleta.Margin, paleta.Width) = (HorizontalAlignment.Center, new Thickness(0, 8, 0, 0), 640);
             return;
         }
 
         var origem = ancora.TranslatePoint(new Point(0, 0), grade);
         // Linhas acima da paleta: faixa das cores do logo e barra de título.
         var topoDaLinha = grade.RowDefinitions.Take(Grid.GetRow(paleta)).Sum(l => l.ActualHeight);
-        var largura = Math.Min(Math.Max(ancora.ActualWidth + (2 * Recuo), LarguraMinima), Math.Max(0, grade.ActualWidth - origem.X));
+        var fim = ancora.TranslatePoint(new Point(ancora.ActualWidth, 0), grade);
+        var esquerda = Math.Max(0, origem.X - Recuo);
         paleta.HorizontalAlignment = HorizontalAlignment.Left;
-        paleta.Width = largura;
-        paleta.Margin = new Thickness(Math.Max(0, origem.X - Recuo), Math.Max(0, origem.Y - topoDaLinha - Recuo), 0, 0);
+        paleta.Width = Math.Clamp(fim.X + Recuo - esquerda, 0, Math.Max(0, grade.ActualWidth - esquerda));
+        paleta.Margin = new Thickness(esquerda, Math.Max(0, origem.Y - topoDaLinha - Recuo), 0, 0);
     }
 
     public override void OnApplyTemplate()
