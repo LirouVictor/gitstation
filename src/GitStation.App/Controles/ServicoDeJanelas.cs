@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using GitStation.Core.Interacao;
 using Microsoft.Extensions.DependencyInjection;
@@ -77,7 +79,11 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
         if (modal) janela.StateChanged += (_, _) => MinimizarJuntoComADona(janela, dona);
 
         var fechouEmPrimeiroPlano = false;
-        janela.Closing += (_, _) => fechouEmPrimeiroPlano = janela.IsActive;
+        janela.Closing += (_, e) =>
+        {
+            fechouEmPrimeiroPlano = janela.IsActive;
+            if (!e.Cancel && janela is not JanelaBase) PrepararFechamentoVisual(janela);
+        };
         janela.Closed += (_, _) =>
         {
             if (!fechouEmPrimeiroPlano || dona.Dispatcher.HasShutdownStarted) return;
@@ -89,6 +95,20 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
             }, DispatcherPriority.Background);
         };
     }
+
+    // Evita que a animação nativa de saída se sobreponha ao fechamento do conteúdo WPF ou WebView2.
+    internal static void PrepararFechamentoVisual(Window janela)
+    {
+        var handle = new WindowInteropHelper(janela).Handle;
+        if (handle == IntPtr.Zero) return;
+        const int transicoesDesativadas = 3; // DWMWA_TRANSITIONS_FORCEDISABLED
+        var habilitado = 1;
+        _ = DwmSetWindowAttribute(handle, transicoesDesativadas, in habilitado, sizeof(int));
+    }
+
+    [DllImport("dwmapi.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    static extern int DwmSetWindowAttribute(IntPtr janela, int atributo, in int valor, int tamanho);
 
     internal static void MinimizarJuntoComADona(Window janela, Window dona)
     {

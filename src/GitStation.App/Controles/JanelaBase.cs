@@ -238,12 +238,20 @@ public class JanelaBase : FluentWindow
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (e.Cancel || _saidaConcluida) return;
+        if (e.Cancel) return;
+        if (_saidaConcluida)
+        {
+            ServicoDeJanelas.PrepararFechamentoVisual(this);
+            return;
+        }
         if (Fechando) { e.Cancel = true; return; }
         if (!PodeFechar()) { e.Cancel = true; return; }
         if (_animador is null || _contexto.Transicao.Nivel == NivelDeMovimento.Nenhum || !IsVisible
             || Application.Current?.Dispatcher.HasShutdownStarted != false)
+        {
+            ServicoDeJanelas.PrepararFechamentoVisual(this);
             return;
+        }
 
         e.Cancel = true;
         Fechando = true;
