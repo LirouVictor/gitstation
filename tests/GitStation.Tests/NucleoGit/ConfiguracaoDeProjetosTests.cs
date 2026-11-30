@@ -49,8 +49,8 @@ public sealed class ConfiguracaoDeProjetosTests : IDisposable
 
         var config = Abrir();
 
-        config.Projetos.Select(p => p.Nome).Should().Equal("a-web", "b-web", "framework-x", "loja-app", "framework-tc");
-        config.Projetos.Select(p => p.GrupoPrincipal).Should().Equal("WEB", "WEB", "FRAMEWORK", "APP", "FRAMEWORK-TC");
+        config.Projetos.Select(p => p.Nome).Should().Equal("a-web", "b-web", "framework-x", "loja-app", "outro", "framework-tc");
+        config.Projetos.Select(p => p.GrupoPrincipal).Should().Equal("WEB", "WEB", "FRAMEWORK", "APP", "APP", "FRAMEWORK-TC");
         config.Projetos.Single(p => p.Nome == "framework-x").EhFramework.Should().BeTrue();
     }
 

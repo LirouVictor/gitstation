@@ -46,7 +46,8 @@ public sealed record GrupoDeProjetos(string Id, string Nome)
 /// <summary>Formato próprio do GitStation (<c>projetos.json</c>). Nada aqui lê arquivos do Git Manager antigo.</summary>
 public sealed record CatalogoDeProjetos
 {
-    public const string RaizPadrao = @"C:\projetos";
+    /// <summary>Sem raiz por padrão: os projetos vêm dos grupos, das pastas de busca e dos repositórios avulsos.</summary>
+    public const string RaizPadrao = "";
 
     /// <summary>Pasta com <c>web</c>, <c>framework</c> e <c>pda</c>; vazia desliga essa descoberta.</summary>
     public string Raiz { get; init; } = "";

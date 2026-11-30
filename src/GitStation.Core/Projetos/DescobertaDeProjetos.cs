@@ -1,25 +1,12 @@
 namespace GitStation.Core.Projetos;
 
-/// <summary>Troca da pasta raiz: procura os projetos reconhecidos pelo nome da pasta e atualiza os caminhos no catálogo.</summary>
+/// <summary>
+/// Troca da pasta raiz: os projetos que já estão nos grupos de família (pelo caminho) são procurados de novo
+/// pelo nome da pasta na nova raiz e trocam de caminho; os demais grupos e projetos ficam como estão.
+/// </summary>
 public static class DescobertaDeProjetos
 {
     const int Profundidade = 12;
-
-    /// <summary>Nome da pasta para o id do grupo.</summary>
-    public static IReadOnlyDictionary<string, string> NomesConhecidos { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["loja-core"] = Familias.Web,
-        ["loja-web"] = Familias.Web,
-        ["loja-dados"] = Familias.Web,
-        ["framework-core"] = Familias.Framework,
-        ["framework-web"] = Familias.Framework,
-        ["framework-util"] = Familias.Framework,
-        ["framework-integrator"] = Familias.Framework,
-        ["framework-integrator-tc"] = Familias.Framework,
-        ["framework-service"] = Familias.Framework,
-        ["loja-app"] = Familias.App,
-        ["framework-tc"] = Familias.FrameworkTc,
-    };
 
     static readonly HashSet<string> _pastasIgnoradas = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -27,31 +14,45 @@ public static class DescobertaDeProjetos
         "System Volume Information", "Recovery", "PerfLogs",
     };
 
-    /// <summary>Os projetos reconhecidos trocam de caminho; os demais grupos e projetos ficam como estão.</summary>
+    /// <summary>Nome da pasta para o id do grupo, tirado dos caminhos já salvos nos grupos de família.</summary>
+    public static IReadOnlyDictionary<string, string> NomesConhecidos(CatalogoDeProjetos catalogo)
+    {
+        var nomes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var grupo in catalogo.Grupos.Where(g => g.Familia.Length > 0))
+            foreach (var caminho in grupo.Projetos.Where(Path.IsPathRooted))
+                nomes.TryAdd(NomeDaPasta(caminho), grupo.Id);
+        return nomes;
+    }
+
+    /// <summary>Os projetos reencontrados na nova raiz trocam de caminho; os demais grupos e projetos ficam como estão.</summary>
     public static CatalogoDeProjetos Redescobrir(CatalogoDeProjetos catalogo, string raiz)
     {
+        var conhecidos = NomesConhecidos(catalogo);
         var achados = new List<string>();
-        Varrer(raiz, 0, achados);
+        if (conhecidos.Count > 0) Varrer(raiz, 0, conhecidos, achados);
+        var reencontrados = achados.Select(NomeDaPasta).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var grupos = catalogo.Grupos.Select(g =>
         {
-            var mantidos = g.Projetos.Where(p => !NomesConhecidos.ContainsKey(Path.GetFileName(p.TrimEnd('\\'))));
-            var novos = achados.Where(c => NomesConhecidos[Path.GetFileName(c)] == g.Id);
+            var mantidos = g.Projetos.Where(p => !(Path.IsPathRooted(p) && reencontrados.Contains(NomeDaPasta(p))));
+            var novos = achados.Where(c => conhecidos[NomeDaPasta(c)] == g.Id);
             return g with { Projetos = [.. mantidos.Concat(novos).Distinct(StringComparer.OrdinalIgnoreCase)] };
         });
         return catalogo with { Raiz = raiz, Grupos = [.. grupos] };
     }
 
-    static void Varrer(string pasta, int nivel, List<string> achados)
+    static string NomeDaPasta(string caminho) => Path.GetFileName(caminho.TrimEnd('\\', '/'));
+
+    static void Varrer(string pasta, int nivel, IReadOnlyDictionary<string, string> conhecidos, List<string> achados)
     {
         if (ConsultasGit.EhRepositorio(pasta))
         {
-            if (NomesConhecidos.ContainsKey(Path.GetFileName(pasta.TrimEnd('\\')))) achados.Add(ResolvedorDeProjetos.Normalizar(pasta));
+            if (conhecidos.ContainsKey(NomeDaPasta(pasta))) achados.Add(ResolvedorDeProjetos.Normalizar(pasta));
             return;
         }
 
         if (nivel >= Profundidade) return;
-        foreach (var filha in Filhas(pasta)) Varrer(filha, nivel + 1, achados);
+        foreach (var filha in Filhas(pasta)) Varrer(filha, nivel + 1, conhecidos, achados);
     }
 
     static List<string> Filhas(string pasta)

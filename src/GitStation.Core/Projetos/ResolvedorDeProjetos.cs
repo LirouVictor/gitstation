@@ -79,15 +79,19 @@ public static class ResolvedorDeProjetos
         grupo.Projetos.Any(p => p.Equals(caminho, StringComparison.OrdinalIgnoreCase) || p.Equals(nome, StringComparison.OrdinalIgnoreCase)) ||
         grupo.Padroes.Any(p => Casa(nome, p));
 
-    // Organização da pasta raiz: web\*, framework\*, pda\loja-app e pda\framework-tc.
+    // Organização da pasta raiz: web\*, framework\* e pda\* (no pda, as pastas framework* vão para FRAMEWORK-TC).
     static void DescobrirNaRaiz(string raiz, Action<string, string> adicionar)
     {
         if (string.IsNullOrWhiteSpace(raiz)) return;
         foreach (var pasta in Subpastas(Path.Combine(raiz, "web"))) adicionar(pasta, Familias.Web);
         foreach (var pasta in Subpastas(Path.Combine(raiz, "framework"))) adicionar(pasta, Familias.Framework);
-        adicionar(Path.Combine(raiz, "pda", "loja-app"), Familias.App);
-        adicionar(Path.Combine(raiz, "pda", "framework-tc"), Familias.FrameworkTc);
+        var pda = Subpastas(Path.Combine(raiz, "pda")).ToList();
+        foreach (var pasta in pda.Where(p => !EhFrameworkDoApp(p))) adicionar(pasta, Familias.App);
+        foreach (var pasta in pda.Where(EhFrameworkDoApp)) adicionar(pasta, Familias.FrameworkTc);
     }
+
+    static bool EhFrameworkDoApp(string pasta) =>
+        Path.GetFileName(pasta).StartsWith("framework", StringComparison.OrdinalIgnoreCase);
 
     static IEnumerable<string> Subpastas(string pasta)
     {
