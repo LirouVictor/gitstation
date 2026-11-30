@@ -58,6 +58,46 @@ public sealed class ParidadeGitTests
         });
     }
 
+    [Fact]
+    public void Grade_tem_menu_desde_a_criacao_e_redimensiona_as_colunas_de_dados()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var dados = Directory.CreateTempSubdirectory("gitstation-grade-");
+            try
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                var janela = servicos.GetRequiredService<GitStation.App.Modulos.JanelaPrincipal.JanelaPrincipal>();
+                try
+                {
+                    var grade = (DataGrid)janela.FindName("Grade");
+                    grade.ContextMenu.Should().NotBeNull();
+                    grade.CanUserResizeColumns.Should().BeTrue();
+                    grade.Columns.Where(c => c.Header is string).Should().OnlyContain(c => c.CanUserResize && c.MinWidth > 0);
+                    grade.Columns.Take(2).Should().OnlyContain(c => !c.CanUserResize);
+                    ScrollViewer.GetHorizontalScrollBarVisibility(grade).Should().Be(ScrollBarVisibility.Auto);
+                    grade.Measure(new Size(1000, 400));
+                    grade.Arrange(new Rect(0, 0, 1000, 400));
+                    grade.UpdateLayout();
+                    var cabecalho = GitStation.App.Controles.Visuais.Descendentes(grade).OfType<System.Windows.Controls.Primitives.DataGridColumnHeader>()
+                        .Single(c => Equals(c.Content, "Projeto"));
+                    cabecalho.ApplyTemplate();
+                    cabecalho.Template.FindName("PART_RightHeaderGripper", cabecalho)
+                        .Should().BeOfType<System.Windows.Controls.Primitives.Thumb>();
+                }
+                finally
+                {
+                    janela.Close();
+                }
+            }
+            finally
+            {
+                dados.Delete(recursive: true);
+            }
+        });
+    }
+
     static ConflitoDoGit Conflito() =>
         new("Merge", new Projeto("loja-core", @"C:\x\core", []), "Conflito ao mesclar develop", "UU a.txt", null, "Já resolvi", "Pular este projeto", "Abortar tudo");
 

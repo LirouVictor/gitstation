@@ -131,7 +131,7 @@ public partial class JanelaPrincipal : JanelaBase
         ColunaPasta.Visibility = PreferenciasDaJanela.PastaVisivel(_preferencias.Valor.MostrarPasta, ActualWidth) ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Botão direito no cabeçalho da grade: escolher as colunas opcionais.</summary>
-    System.Windows.Controls.ContextMenu CriarMenuDoCabecalho()
+    void PreencherMenuDoCabecalho(System.Windows.Controls.ContextMenu menu)
     {
         var pasta = new Wpf.Ui.Controls.MenuItem { Header = "Mostrar a coluna Pasta", IsCheckable = true, IsChecked = _preferencias.Valor.MostrarPasta };
         if (ActualWidth < PreferenciasDaJanela.LarguraMinimaParaPasta) pasta.ToolTip = "A coluna só aparece com a janela mais larga.";
@@ -140,9 +140,8 @@ public partial class JanelaPrincipal : JanelaBase
             _preferencias.Alterar(p => p with { MostrarPasta = pasta.IsChecked });
             AtualizarColunaPasta();
         };
-        var menu = new System.Windows.Controls.ContextMenu();
+        menu.Items.Clear();
         menu.Items.Add(pasta);
-        return menu;
     }
 
     // Fila de cherry-pick de uma sessão anterior: avisa ao abrir para o usuário retomar pelo menu Mais.

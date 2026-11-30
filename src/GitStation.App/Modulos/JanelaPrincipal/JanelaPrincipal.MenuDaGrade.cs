@@ -69,17 +69,19 @@ public partial class JanelaPrincipal
     {
         if (e.OriginalSource is DependencyObject origem && Ancestral<System.Windows.Controls.Primitives.DataGridColumnHeader>(origem) is not null)
         {
-            Grade.ContextMenu = CriarMenuDoCabecalho();
+            PreencherMenuDoCabecalho(Grade.ContextMenu);
             return;
         }
 
-        if (Grade.SelectedItem is not ItemDeProjeto item)
+        var item = e.OriginalSource is DependencyObject alvo ? Ancestral<DataGridRow>(alvo)?.Item as ItemDeProjeto : null;
+        if (item is null && e.CursorLeft < 0) item = Grade.SelectedItem as ItemDeProjeto;
+        if (item is null)
         {
             e.Handled = true;
             return;
         }
 
-        Grade.ContextMenu = CriarMenuDoProjeto(item);
+        PreencherMenuDoProjeto(Grade.ContextMenu, item);
     }
 
     /// <summary>O mesmo menu do botão direito, para a galeria.</summary>
@@ -87,8 +89,15 @@ public partial class JanelaPrincipal
 
     System.Windows.Controls.ContextMenu CriarMenuDoProjeto(ItemDeProjeto item)
     {
-        var projeto = item.Projeto;
         var menu = new System.Windows.Controls.ContextMenu();
+        PreencherMenuDoProjeto(menu, item);
+        return menu;
+    }
+
+    void PreencherMenuDoProjeto(System.Windows.Controls.ContextMenu menu, ItemDeProjeto item)
+    {
+        menu.Items.Clear();
+        var projeto = item.Projeto;
         Wpf.Ui.Controls.MenuItem Comando(string id, string nome) =>
             Entrada(nome, _doProjeto.IconeDoComando(id), () => _ = _doProjeto.RodarSoNesteAsync(projeto, id), _doProjeto.MotivoDoComando(id));
 
@@ -135,7 +144,6 @@ public partial class JanelaPrincipal
         copiar.Items.Add(Entrada("Link para abrir o PR da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.LinksDePr)));
         copiar.Items.Add(Entrada("URL do repositório", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.UrlsDosRepositorios)));
         menu.Items.Add(copiar);
-        return menu;
     }
 
     /// <summary>

@@ -377,9 +377,12 @@
 
         <c:GradePadrao x:Name="Grade" ItemsSource="{Binding Grade.Visiveis}" SelectionMode="Single" SelectionUnit="FullRow" FocusVisualStyle="{x:Null}"
                        TituloVazio="{Binding Grade.TituloVazio}" DescricaoVazia="{Binding Grade.DescricaoVazia}"
-                       PreviewMouseLeftButtonDown="AoClicarNaGrade" PreviewMouseRightButtonDown="AoCliqueDireitoNaGrade" PreviewKeyDown="AoTeclaNaGrade" ContextMenuOpening="AoAbrirMenuDaGrade" AutomationProperties.Name="Projetos" ColumnWidth="*" CanUserResizeColumns="False" CanUserSortColumns="False">
+                       PreviewMouseLeftButtonDown="AoClicarNaGrade" PreviewMouseRightButtonDown="AoCliqueDireitoNaGrade" PreviewKeyDown="AoTeclaNaGrade" ContextMenuOpening="AoAbrirMenuDaGrade" AutomationProperties.Name="Projetos" ColumnWidth="*" CanUserResizeColumns="True" CanUserSortColumns="False" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+          <c:GradePadrao.ContextMenu>
+            <ContextMenu/>
+          </c:GradePadrao.ContextMenu>
           <c:GradePadrao.Columns>
-            <DataGridTemplateColumn Width="38">
+            <DataGridTemplateColumn Width="38" MinWidth="38" CanUserResize="False">
               <DataGridTemplateColumn.HeaderTemplate>
                 <DataTemplate>
                   <CheckBox MinWidth="0" Padding="0" IsThreeState="True" IsChecked="{Binding DataContext.Grade.TodosMarcados, Mode=OneWay, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}"
@@ -390,7 +393,7 @@
                 <DataTemplate><CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Width="36">
+            <DataGridTemplateColumn Width="36" MinWidth="36" CanUserResize="False">
               <DataGridTemplateColumn.CellTemplate><DataTemplate>
                 <Button Content="⋯" Padding="2,0" ToolTip="Ações deste projeto" AutomationProperties.Name="Ações deste projeto" Click="AoMenuDoProjeto">
                   <Button.Style>
@@ -405,7 +408,7 @@
                 </Button>
               </DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="Projeto" Width="1.4*">
+            <DataGridTemplateColumn Header="Projeto" Width="1.4*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate DataType="{x:Type vm:ItemDeProjeto}">
                   <StackPanel Orientation="Horizontal" ToolTip="{Binding Dica}">
@@ -421,11 +424,11 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="Branch atual" Width="1.3*">
+            <DataGridTemplateColumn Header="Branch atual" Width="1.3*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource TextoDaBranch}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn x:Name="ColunaVersao" Header="Versão" Binding="{Binding Versao}" Width="0.75*" IsReadOnly="True"/>
-            <DataGridTemplateColumn Header="Situação" Width="1.9*">
+            <DataGridTextColumn x:Name="ColunaVersao" Header="Versão" Binding="{Binding Versao}" Width="0.75*" MinWidth="65" IsReadOnly="True"/>
+            <DataGridTemplateColumn Header="Situação" Width="1.9*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate><ItemsControl ItemsSource="{Binding EtiquetasResumidas}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center" ClipToBounds="True"
                                             ToolTip="{Binding DicaDaSituacao}" Background="Transparent">
@@ -433,17 +436,17 @@
                 </ItemsControl></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="Arquivos" Width="0.7*">
+            <DataGridTemplateColumn Header="Arquivos" Width="0.7*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding ArquivosTexto}" ToolTip="{Binding ArquivosDica}" VerticalAlignment="Center" Foreground="{DynamicResource Tema.Texto}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="Rastreamento" Width="1*">
+            <DataGridTemplateColumn Header="Rastreamento" Width="1*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate><ItemsControl ToolTip="{Binding Situacao.Estado.Upstream}" ItemsSource="{Binding EtiquetasDeOrigin}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn x:Name="ColunaPasta" Header="Pasta" Width="1.4*">
+            <DataGridTemplateColumn x:Name="ColunaPasta" Header="Pasta" Width="1.4*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Caminho}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Tema.TextoFraco}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
           </c:GradePadrao.Columns>
