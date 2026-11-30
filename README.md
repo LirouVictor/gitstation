@@ -62,6 +62,8 @@ Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitSt
 
 Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. **Clonar** baixa um repositório numa pasta vazia e **Inicializar** cria um repositório numa pasta local.
 
+Arraste a borda direita do cabeçalho para ajustar a largura de uma coluna da grade de projetos.
+
 A tela inicial também oferece **Adicionar pasta** e **Clonar repositório** quando o dashboard está vazio. Buscar projetos mantém a seleção do lote. Depois de um lote com falhas ou projetos não executados, **Marcar falhos e não executados** prepara a seleção para uma nova tentativa. A coluna **Rastreamento** mostra a divergência e sua dica identifica o upstream. A barra de ações avisa quando há projetos marcados fora da busca, e a dica do contador lista os alvos.
 
 Na mesma tela, selecione um ou mais repositórios com Ctrl ou Shift, digite ou escolha um grupo em **Grupo** e clique em **Adicionar ao grupo**. Em **Configurações → Grupos** você cria, renomeia e edita os membros de cada grupo; excluir um grupo mantém os repositórios.
