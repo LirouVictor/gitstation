@@ -77,6 +77,12 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     [ObservableProperty]
     int _naFila;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemResultadoDireto))]
+    string _resultadoDireto = "";
+
+    public bool TemResultadoDireto => ResultadoDireto.Length > 0;
+
     readonly LeitorDeDetalhes _detalhes;
 
     public JanelaCherryPickViewModel(
@@ -107,6 +113,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         _restaurando = true;
         _consulta = true;
         _carregou = false;
+        ResultadoDireto = "";
         foreach (var anterior in Paineis) anterior.Dispose();
         _filtros.Clear();
         _leituras.Clear();
@@ -158,14 +165,55 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     {
         var planos = await MontarPlanosAsync();
         if (planos.Count == 0) return;
-        if (await _coordenador.ExecutarAsync(_cherry, new OpcoesDeCherryPick(planos, Destino.Trim())) is null) Avisar("Cherry-pick", "Há outra operação em andamento.", true);
+        ResultadoDireto = "";
+        var resultado = await _coordenador.ExecutarAsync(_cherry, new OpcoesDeCherryPick(planos, Destino.Trim()));
+        ResultadoDireto = DescreverResultadoDireto(resultado);
+        if (resultado is not { EhOk: true }) return;
+
+        var caminhos = resultado.Valor.Itens.Select(item => item.Projeto.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        await Task.WhenAll(Paineis.Where(p => caminhos.Contains(p.Projeto.Caminho))
+            .Select(p => p.CarregarAsync(Escopo, MostrarMerges, atualizarBranches: true)));
+        TotalMarcados = Paineis.Sum(p => p.QuantidadeMarcados);
+    }
+
+    internal static string DescreverResultadoDireto(Core.Resultado<ResumoDoLote<ResultadoDeCherryPick>>? resultado)
+    {
+        if (resultado is null) return "Há outra operação em andamento.";
+        if (!resultado.EhOk)
+            return resultado.Erro == Core.Erro.Cancelado ? "Cherry-pick cancelado." : resultado.Erro.ToString();
+
+        var resumo = resultado.Valor;
+        var aplicados = resumo.Itens.Sum(i => i.Resultado.Dados?.Aplicados ?? 0);
+        var pulados = resumo.Itens.Sum(i => i.Resultado.Dados?.Pulados ?? 0);
+        var naoExecutados = resumo.Itens.Sum(i => i.Resultado.Dados?.NaoExecutados ?? 0);
+        var texto = Core.Plural.De(aplicados, "commit aplicado", "commits aplicados");
+        if (pulados > 0) texto += $" · {Core.Plural.De(pulados, "pulado")}";
+        if (naoExecutados > 0) texto += $" · {Core.Plural.De(naoExecutados, "não executado")}";
+        if (resumo.Erros > 0 || resumo.Avisos > 0 || resumo.Interrompido)
+            texto += $" · {Core.Saida.FormatadorDeResumo.Totais(resumo)}. Veja os detalhes na Saída.";
+        return texto;
     }
 
     public async Task GuardarEmStashAsync()
     {
         var planos = await MontarPlanosAsync();
         if (planos.Count == 0) return;
-        if (await _coordenador.ExecutarAsync(_stash, new OpcoesDeStashDeCommits(planos)) is null) Avisar("Stash", "Há outra operação em andamento.", true);
+        ResultadoDireto = "";
+        ResultadoDireto = DescreverResultadoDoStash(await _coordenador.ExecutarAsync(_stash, new OpcoesDeStashDeCommits(planos)));
+    }
+
+    internal static string DescreverResultadoDoStash(Core.Resultado<ResumoDoLote<ResultadoDeStashDeCommits>>? resultado)
+    {
+        if (resultado is null) return "Há outra operação em andamento.";
+        if (!resultado.EhOk)
+            return resultado.Erro == Core.Erro.Cancelado ? "Stash cancelado." : resultado.Erro.ToString();
+
+        var resumo = resultado.Valor;
+        var criados = resumo.Itens.Sum(i => i.Resultado.Dados?.Criados ?? 0);
+        var texto = Core.Plural.De(criados, "stash criado", "stashes criados");
+        if (resumo.Erros > 0 || resumo.Avisos > 0 || resumo.Interrompido)
+            texto += $" · {Core.Saida.FormatadorDeResumo.Totais(resumo)}. Veja os detalhes na Saída.";
+        return texto;
     }
 
     public async Task AdicionarAFilaAsync()

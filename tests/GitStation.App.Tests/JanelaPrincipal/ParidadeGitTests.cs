@@ -1,8 +1,13 @@
 using System.IO;
+using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core;
 using GitStation.Core.Armazenamento;
+using GitStation.Core.CherryPick;
 using GitStation.Core.Comandos;
 using GitStation.Core.Interacao;
+using GitStation.Core.Operacoes;
+using GitStation.Core.Operacoes.CherryPick;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using GitStation.TestKit;
@@ -93,6 +98,47 @@ public sealed class ParidadeGitTests
                 dados.Delete(recursive: true);
             }
         });
+    }
+
+    [Fact]
+    public void Cherry_pick_direto_resume_commits_aplicados_mesmo_quando_o_lote_e_interrompido()
+    {
+        var projeto = new Projeto("core", @"C:\exemplo\core", []);
+        var falha = ResultadoDoProjeto<ResultadoDeCherryPick>.Falha(new Erro("Conflito"), new(2, 1, 3));
+        var resumo = new ResumoDoLote<ResultadoDeCherryPick>("Cherry-pick", [new(projeto, falha)], true);
+
+        var texto = JanelaCherryPickViewModel.DescreverResultadoDireto(Resultado.Ok(resumo));
+
+        texto.Should().Contain("2 commits aplicados").And.Contain("1 pulado").And.Contain("3 não executados")
+            .And.Contain("1 com erro").And.Contain("interrompido");
+    }
+
+    [Fact]
+    public void Cherry_pick_direto_mostra_sucesso_e_cancelamento()
+    {
+        var projeto = new Projeto("core", @"C:\exemplo\core", []);
+        var sucesso = ResultadoDoProjeto<ResultadoDeCherryPick>.Ok(new(1, 0, 0));
+        var resumo = new ResumoDoLote<ResultadoDeCherryPick>("Cherry-pick", [new(projeto, sucesso)], false);
+
+        JanelaCherryPickViewModel.DescreverResultadoDireto(Resultado.Ok(resumo)).Should().Be("1 commit aplicado");
+        JanelaCherryPickViewModel.DescreverResultadoDireto(Resultado.Falha<ResumoDoLote<ResultadoDeCherryPick>>(Erro.Cancelado))
+            .Should().Be("Cherry-pick cancelado.");
+    }
+
+    [Fact]
+    public void Stash_dos_commits_mostra_sucesso_e_resultado_parcial_no_rodape()
+    {
+        var projeto = new Projeto("core", @"C:\exemplo\core", []);
+        var sucesso = ResultadoDoProjeto<ResultadoDeStashDeCommits>.Ok(new(1));
+        var aviso = ResultadoDoProjeto<ResultadoDeStashDeCommits>.Aviso("commit sem pai", new(2));
+        var resumo = new ResumoDoLote<ResultadoDeStashDeCommits>("Stash", [new(projeto, sucesso)], false);
+
+        JanelaCherryPickViewModel.DescreverResultadoDoStash(Resultado.Ok(resumo)).Should().Be("1 stash criado");
+        var parcial = resumo with { Itens = [new(projeto, aviso)] };
+        JanelaCherryPickViewModel.DescreverResultadoDoStash(Resultado.Ok(parcial))
+            .Should().Contain("2 stashes criados").And.Contain("1 com aviso");
+        JanelaCherryPickViewModel.DescreverResultadoDoStash(Resultado.Falha<ResumoDoLote<ResultadoDeStashDeCommits>>(Erro.Cancelado))
+            .Should().Be("Stash cancelado.");
     }
 
     [Fact]

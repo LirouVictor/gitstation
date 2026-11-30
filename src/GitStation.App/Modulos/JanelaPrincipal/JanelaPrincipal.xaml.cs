@@ -9,8 +9,10 @@ using GitStation.App.Controles;
 using GitStation.App.Modulos.Configuracoes;
 using GitStation.App.Modulos.Instalacoes;
 using GitStation.Core.Comandos;
+using GitStation.Core.CherryPick;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
+using GitStation.Core.Operacoes.CherryPick;
 using GitStation.Core.Saida;
 using Wpf.Ui.Controls;
 
@@ -109,7 +111,8 @@ public partial class JanelaPrincipal : JanelaBase
         {
             RetomarLote.Tag = resumo.CaminhosParaRetomar;
             RetomarLote.Visibility = resumo.CaminhosParaRetomar.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            Notificar(resumo.Operacao, FormatadorDeResumo.Totais(resumo), resumo.Erros > 0, resumo.Avisos > 0 || resumo.Interrompido);
+            if (resumo is not (ResumoDoLote<ResultadoDeCherryPick> or ResumoDoLote<ResultadoDeStashDeCommits> or ResumoDoLote<ResultadoDaFila>))
+                Notificar(resumo.Operacao, FormatadorDeResumo.Totais(resumo), resumo.Erros > 0, resumo.Avisos > 0 || resumo.Interrompido);
         });
         _modelo.Saida.Copiar += texto =>
         {

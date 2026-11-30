@@ -74,7 +74,7 @@
       </Style>
     </Grid.Resources>
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
     <!-- Filtros: os de todo dia numa linha; autor, datas e merges em "Mais filtros", que começa fechado. -->
@@ -295,5 +295,10 @@
       <c:Pilula Texto="{Binding TextoStash}" Icone="Box24" Tom="Amarelo" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Click="AoStash"
               ToolTip="Cada commit marcado vira um stash próprio, sem mexer na pasta nem na branch"/>
     </DockPanel>
+    <Border Grid.Row="4" Margin="0,8,0,0" Padding="10,6" Background="{DynamicResource Tema.Painel}"
+            CornerRadius="{StaticResource Raio.Controle}" BorderThickness="1" BorderBrush="{DynamicResource Tema.Borda}"
+            Visibility="{Binding TemResultadoDireto, Converter={x:Static c:Conversores.VisivelSe}}">
+      <TextBlock Text="{Binding ResultadoDireto}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    </Border>
   </Grid>
 </c:JanelaBase>
