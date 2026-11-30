@@ -1,4 +1,5 @@
 using System.IO;
+using GitStation.App.Controles;
 using GitStation.App.Galeria;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.Core.Armazenamento;
@@ -77,6 +78,18 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
 
     BarraLateralViewModel Barra() => new(_projetos, _configuracao, _preferencias,
             new GitStation.Core.Personalizacao.ServicoDePreferencias(new Armazenamento<GitStation.Core.Personalizacao.PreferenciasDeAparencia>(new PastaDeDados(_pasta), "aparencia", padrao: () => new GitStation.Core.Personalizacao.PreferenciasDeAparencia())));
+
+    [Fact]
+    public void Grupos_personalizados_tem_cores_distintas_na_barra_lateral()
+    {
+        var tons = BarraLateralViewModel.TonsDosGrupos(
+            [new("a", "Framework-Web"), new("b", "Vendas Web"), new("c", "Vendas Web/App"),
+             new("fw", "Framework") { Familia = Familias.Framework }]);
+
+        new[] { tons["a"], tons["b"], tons["c"], tons[GruposEspeciais.Todos] }.Should().OnlyHaveUniqueItems();
+        tons[GruposEspeciais.SemGrupo].Should().Be(TomDeCor.Neutro);
+        tons["fw"].Should().Be(TomDeCor.GrupoFw);
+    }
 
     [Fact]
     public void Clique_no_grupo_deixa_so_ele_marcado_e_clicar_de_novo_limpa()

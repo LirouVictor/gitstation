@@ -138,12 +138,12 @@
       <Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleTexto}"/>
       <Setter Property="Text" Value="{Binding Texto}"/>
       <Style.Triggers>
-        <DataTrigger Binding="{Binding Tipo}" Value="Ok"><Setter Property="Foreground" Value="{DynamicResource Tema.Verde}"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Aviso"><Setter Property="Foreground" Value="{DynamicResource Tema.Amarelo}"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Erro"><Setter Property="Foreground" Value="{DynamicResource Tema.Vermelho}"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Comando"><Setter Property="Foreground" Value="{DynamicResource Tema.Azul}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Titulo"><Setter Property="FontWeight" Value="Bold"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Fraco"><Setter Property="Foreground" Value="{DynamicResource Tema.TextoFraco}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Tipo}" Value="Ok"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleOk}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Tipo}" Value="Aviso"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleAviso}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Tipo}" Value="Erro"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleErro}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Tipo}" Value="Comando"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleComando}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+        <DataTrigger Binding="{Binding Tipo}" Value="Titulo"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleTitulo}"/><Setter Property="FontWeight" Value="Bold"/></DataTrigger>
+        <DataTrigger Binding="{Binding Tipo}" Value="Fraco"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleTextoFraco}"/></DataTrigger>
       </Style.Triggers>
     </Style>
 
@@ -457,7 +457,7 @@
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <TextBlock Text="Saída" FontWeight="SemiBold" Foreground="{DynamicResource Tema.ConsoleTexto}" VerticalAlignment="Center"/>
               <TextBlock Grid.Column="1" Margin="12,0" VerticalAlignment="Center" DataContext="{Binding Saida}" Text="{Binding UltimaLinha.Texto}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12"
-                         Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis">
+                         Foreground="{DynamicResource Tema.ConsoleTextoFraco}" TextTrimming="CharacterEllipsis">
                 <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
                   <Style.Triggers><DataTrigger Binding="{Binding Recolhida}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
               </TextBlock>

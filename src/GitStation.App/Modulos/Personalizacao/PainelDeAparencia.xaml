@@ -106,9 +106,9 @@
           <ComboBox ItemsSource="{Binding TamanhosDoEditor}" SelectedItem="{Binding TamanhoDoEditor, Mode=TwoWay}" Width="74" Margin="8,0,0,0"
                     AutomationProperties.Name="Tamanho da fonte do editor" ToolTip="Tamanho em pontos de tela (px)"/>
         </StackPanel>
-        <ui:ToggleSwitch IsChecked="{Binding LigadurasNoEditor, Mode=TwoWay}" Content="Ligaduras (=&gt;, !=, ===) nas fontes que as têm" HorizontalAlignment="Left" Margin="0,10,0,0"
+        <ui:ToggleSwitch IsChecked="{Binding LigadurasNoEditor, Mode=TwoWay}" Content="Ligaduras" HorizontalAlignment="Left" Margin="0,10,0,0"
                          AutomationProperties.Name="Ligaduras no editor"/>
-        <TextBlock Text="Só as fontes monoespaçadas instaladas no Windows. GitStation e Acompanhar o app mudam com o tema do app; os outros temas ficam fixos."
+        <TextBlock Text="Ligaduras (=&gt;, !=, ===) aparecem em fontes compatíveis, como Cascadia Code. A lista mostra fontes monoespaçadas instaladas no Windows. GitStation e Acompanhar o app mudam com o tema do app; os outros temas ficam fixos."
                    Style="{StaticResource Ajuda}"/>
       </StackPanel>
       <!-- Prévia: as cores do tema e a fonte escolhidos sobre um trecho de diff (uma linha removida e uma inserida). -->
@@ -116,7 +116,14 @@
               Background="{Binding PreviaDoEditor.Fundo}" TextElement.FontFamily="{Binding FonteDaPrevia}" TextElement.FontSize="{Binding TamanhoDoEditor}"
               AutomationProperties.Name="Prévia do editor">
         <StackPanel DataContext="{Binding PreviaDoEditor}">
-          <StackPanel.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></StackPanel.Resources>
+          <StackPanel.Resources>
+            <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+            <Style TargetType="Run">
+              <Setter Property="Typography.StandardLigatures" Value="{Binding DataContext.LigadurasNoEditor, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+              <Setter Property="Typography.ContextualLigatures" Value="{Binding DataContext.LigadurasNoEditor, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+              <Setter Property="Typography.ContextualAlternates" Value="{Binding DataContext.LigadurasNoEditor, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+            </Style>
+          </StackPanel.Resources>
           <TextBlock Padding="8,1"><Run Text="1  " Foreground="{Binding Numeros}"/><Run Text="// soma os itens do pedido" Foreground="{Binding Comentario}" FontStyle="Italic"/></TextBlock>
           <TextBlock Padding="8,1"><Run Text="2  " Foreground="{Binding Numeros}"/><Run Text="@Override" Foreground="{Binding Anotacao}"/></TextBlock>
           <TextBlock Padding="8,1"><Run Text="3  " Foreground="{Binding Numeros}"/><Run Text="public " Foreground="{Binding PalavraChave}"/><Run Text="int" Foreground="{Binding Tipo}"/><Run Text=" total(" Foreground="{Binding Texto}"/><Run Text="String" Foreground="{Binding Tipo}"/><Run Text=" nome) {" Foreground="{Binding Texto}"/></TextBlock>

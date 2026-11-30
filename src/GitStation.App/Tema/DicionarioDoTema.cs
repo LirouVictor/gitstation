@@ -55,6 +55,18 @@ public static class DicionarioDoTema
             dicionario[$"Tema.{papel}"] = Pincel(tema[papel]);
         }
 
+        foreach (var (chave, papel) in new[]
+                 {
+                     ("TextoFraco", TextoFraco), ("Comando", Destaque), ("Titulo", Azul),
+                     ("Ok", Verde), ("Aviso", Amarelo), ("Erro", Vermelho),
+                 })
+        {
+            var cor = tema[papel];
+            while (Contraste.Razao(cor, tema[PapelDeCor.Console]) < 7)
+                cor = DerivacaoDePaleta.Mistura(cor, Colors.White, 0.2);
+            dicionario[$"Tema.Console{chave}"] = Pincel(cor);
+        }
+
         var textoSobreDestaque = tema[TextoSobreDestaque];
         dicionario["Tema.TextoSobreCor"] = Pincel(textoSobreDestaque);
         foreach (var (chave, papel) in _chavesDoWpfUi) dicionario[chave] = Pincel(tema[papel]);

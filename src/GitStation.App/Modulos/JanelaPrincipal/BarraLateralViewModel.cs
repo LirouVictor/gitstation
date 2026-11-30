@@ -10,6 +10,9 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 /// <summary>Cartões da barra lateral: grupos (marcação em bloco), estado recolhido.</summary>
 public sealed partial class BarraLateralViewModel : ObservableObject, IDisposable
 {
+    static readonly TomDeCor[] _tonsDosGruposPersonalizados =
+        [TomDeCor.GrupoWeb, TomDeCor.Roxo, TomDeCor.GrupoApp, TomDeCor.Amarelo, TomDeCor.Vermelho];
+
     readonly IProjetos _projetos;
     readonly IConfiguracaoDeProjetos _configuracao;
     readonly PreferenciasDaJanelaServico _preferencias;
@@ -104,15 +107,33 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
 
     void Reconstruir()
     {
+        var tons = TonsDosGrupos(_configuracao.Catalogo.Grupos);
         Grupos.Clear();
         foreach (var id in IdsVisiveis())
         {
-            var familia = _configuracao.Catalogo.Obter(id)?.Familia ?? "";
-            var tom = id == GruposEspeciais.Todos ? TomDeCor.Destaque : id == GruposEspeciais.SemGrupo ? TomDeCor.Neutro : GradeDeProjetosViewModel.TomDaFamilia(familia);
-            Grupos.Add(new ItemDeGrupo(id, NomeDoGrupo(id), tom));
+            Grupos.Add(new ItemDeGrupo(id, NomeDoGrupo(id), tons[id]));
         }
 
         Atualizar();
+    }
+
+    internal static Dictionary<string, TomDeCor> TonsDosGrupos(IReadOnlyList<GrupoDeProjetos> grupos)
+    {
+        var tons = new Dictionary<string, TomDeCor>(StringComparer.OrdinalIgnoreCase)
+        {
+            [GruposEspeciais.Todos] = TomDeCor.Destaque,
+            [GruposEspeciais.SemGrupo] = TomDeCor.Neutro,
+        };
+        var indice = 0;
+        foreach (var grupo in grupos)
+        {
+            var tom = GradeDeProjetosViewModel.TomDaFamilia(grupo.Familia);
+            if (tom == TomDeCor.Destaque)
+                tom = _tonsDosGruposPersonalizados[indice++ % _tonsDosGruposPersonalizados.Length];
+            tons.TryAdd(grupo.Id, tom);
+        }
+
+        return tons;
     }
 
     void Atualizar()

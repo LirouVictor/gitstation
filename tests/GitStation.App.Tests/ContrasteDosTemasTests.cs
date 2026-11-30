@@ -44,6 +44,22 @@ public class ContrasteDosTemasTests
 
     [Theory]
     [MemberData(nameof(Ids))]
+    public void Cores_do_console_tem_contraste_sobre_o_preto(string id)
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var tema = _catalogo.Buscar(id)!;
+            var recursos = DicionarioDoTema.Montar(tema);
+            foreach (var papel in new[] { "TextoFraco", "Comando", "Titulo", "Ok", "Aviso", "Erro" })
+            {
+                var pincel = (SolidColorBrush)recursos[$"Tema.Console{papel}"];
+                Contraste.Razao(pincel.Color, tema[PapelDeCor.Console]).Should().BeGreaterThanOrEqualTo(7);
+            }
+        });
+    }
+
+    [Theory]
+    [MemberData(nameof(Ids))]
     public void Destaque_e_cores_de_estado_se_leem_sobre_o_painel(string id)
     {
         var tema = _catalogo.Buscar(id)!;
