@@ -66,10 +66,17 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     ];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(UsaPlink))]
+    [NotifyPropertyChangedFor(nameof(UsaPlink), nameof(AjudaDoClienteSsh))]
     OpcaoDeLista? _sshSelecionado;
 
     public bool UsaPlink => SshSelecionado?.Id == nameof(ClienteSsh.Plink);
+
+    public string AjudaDoClienteSsh => SshSelecionado?.Id switch
+    {
+        nameof(ClienteSsh.Plink) => "Use este modo para reaproveitar a chave .ppk do TortoiseGit. Se necessário, localize o plink.exe do PuTTY.",
+        nameof(ClienteSsh.OpenSsh) => "Use este modo para escolher explicitamente o OpenSSH. Carregue a chave privada no ssh-agent ou indique o arquivo em ~/.ssh/config.",
+        _ => "Use este modo se o Git já acessa seus repositórios por SSH. O GitStation deixa o próprio Git escolher o cliente e a chave conforme a configuração do repositório, do usuário e do ambiente.",
+    };
 
     [ObservableProperty]
     string _executavelPlink = "";
@@ -128,9 +135,6 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     [ObservableProperty]
     string _versaoDoGit = "git: verificando…";
-
-    [ObservableProperty]
-    string _modoSsh = "";
 
     [ObservableProperty]
     string _winMerge = "";
@@ -265,7 +269,6 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     async Task CarregarAmbienteAsync()
     {
         VersaoDoGit = await _ambiente.VersaoDoGitAsync();
-        ModoSsh = await _ambiente.ModoSshAsync();
     }
 
     void Avisar(string texto, bool erro = false)

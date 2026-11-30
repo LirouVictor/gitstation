@@ -123,11 +123,11 @@
       <ScrollViewer x:Name="PainelSsh" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
           <TextBlock Text="SSH" Style="{StaticResource Texto.Secao}"/>
-          <TextBlock Text="{Binding ModoSsh}" Style="{StaticResource Ajuda}"/>
-          <TextBlock Text="Cliente SSH" Style="{StaticResource Rotulo}"/>
+          <TextBlock Text="1. Escolha o cliente SSH" Style="{StaticResource Rotulo}"/>
           <ComboBox ItemsSource="{Binding ClientesSsh}" SelectedItem="{Binding SshSelecionado}" DisplayMemberPath="Nome"
                     MinWidth="280" HorizontalAlignment="Left" AutomationProperties.Name="Cliente SSH"/>
-          <StackPanel IsEnabled="{Binding UsaPlink}">
+          <TextBlock Text="{Binding AjudaDoClienteSsh}" Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>
+          <StackPanel Visibility="{Binding UsaPlink, Converter={x:Static c:Conversores.VisivelSe}}">
             <TextBlock Text="Executável do PuTTY (opcional)" Style="{StaticResource Rotulo}"/>
             <DockPanel>
               <Button Content="Escolher…" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPlink"/>
@@ -138,11 +138,15 @@
               <Button Content="Escolher…" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherPpk"/>
               <TextBox Text="{Binding ChavePpk, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da chave PPK"/>
             </DockPanel>
-            <TextBlock Text="Para uma chave protegida por senha, carregue-a no Pageant antes de usar." Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>
+            <TextBlock Text="Se a chave tem senha, carregue a .ppk no Pageant e deixe o campo da chave vazio. Para uma chave sem senha, você pode selecionar o arquivo aqui." Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>
           </StackPanel>
-          <TextBlock Text="URL SSH do repositório" Style="{StaticResource Rotulo}"/>
+          <TextBlock Text="2. Confira a chave e salve" Style="{StaticResource Rotulo}"/>
+          <TextBlock Text="No GitHub, confira se a chave pública correspondente está cadastrada na sua conta. Depois, clique em Salvar nesta janela." Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>
+          <TextBlock Text="3. Teste o acesso a um repositório" Style="{StaticResource Rotulo}"/>
+          <TextBlock Text="No GitHub, abra Code → SSH, copie a URL e cole abaixo. Exemplo: git@github.com:organizacao/repositorio.git." Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>
           <TextBox Text="{Binding RemotoSsh, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="URL SSH para teste"/>
           <Button Content="Testar acesso SSH" Command="{Binding TestarRemotoSshCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+          <TextBlock Text="O teste confirma acesso de leitura. O cliente SSH vale para todos os projetos, e cada repositório usa a URL do seu próprio remoto." Style="{StaticResource Ajuda}" TextWrapping="Wrap"/>
         </StackPanel>
       </ScrollViewer>
       <ScrollViewer x:Name="PainelCheckout" Style="{StaticResource Painel}">

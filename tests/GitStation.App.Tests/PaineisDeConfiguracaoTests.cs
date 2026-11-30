@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Threading;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Configuracoes;
 using GitStation.App.Modulos.Instalacoes;
@@ -15,6 +17,34 @@ namespace GitStation.App.Tests;
 
 public sealed class PaineisDeConfiguracaoTests
 {
+    sealed class OpcoesDeTipografia
+    {
+        public bool LigadurasNoEditor { get; set; }
+    }
+
+    [Fact]
+    public void Operadores_da_amostra_acompanham_a_opcao_de_ligaduras()
+    {
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var painel = new GitStation.App.Modulos.Personalizacao.PainelDeAparencia();
+            var amostra = (Border)painel.FindName("AmostraDoEditor");
+            var linha = (TextBlock)((StackPanel)amostra.Child).Children[4];
+            var operador = linha.Inlines.OfType<Run>().First(run => run.Text.Contains("=>", StringComparison.Ordinal));
+
+            foreach (var ligadas in new[] { false, true, false })
+            {
+                painel.DataContext = new OpcoesDeTipografia { LigadurasNoEditor = ligadas };
+                painel.Measure(new Size(720, double.PositiveInfinity));
+                painel.Arrange(new Rect(painel.DesiredSize));
+                await Dispatcher.Yield(DispatcherPriority.Loaded);
+                Typography.GetContextualAlternates(operador).Should().Be(ligadas);
+                Typography.GetStandardLigatures(operador).Should().Be(ligadas);
+            }
+        });
+    }
+
     [Fact]
     public void Previa_do_editor_quebra_para_baixo_quando_as_opcoes_nao_cabem_lado_a_lado()
     {
@@ -71,6 +101,30 @@ public sealed class PaineisDeConfiguracaoTests
         linha.Versao.Should().Be("Lendo…");
         linha.Versao = "5.055-1";
         linha.Versao.Should().Be("5.055-1");
+    }
+
+    [Fact]
+    public void Instrucoes_de_ssh_acompanham_o_cliente_selecionado()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var dados = Directory.CreateTempSubdirectory("gitstation-ssh-");
+            try
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                var modelo = servicos.GetRequiredService<ConfiguracoesViewModel>();
+
+                modelo.AjudaDoClienteSsh.Should().Contain("próprio Git");
+                modelo.SshSelecionado = modelo.ClientesSsh.Single(opcao => opcao.Id == nameof(GitStation.Core.Configuracoes.ClienteSsh.OpenSsh));
+                modelo.AjudaDoClienteSsh.Should().Contain("ssh-agent");
+                modelo.SshSelecionado = modelo.ClientesSsh.Single(opcao => opcao.Id == nameof(GitStation.Core.Configuracoes.ClienteSsh.Plink));
+                modelo.AjudaDoClienteSsh.Should().Contain(".ppk do TortoiseGit");
+            }
+            finally
+            {
+                dados.Delete(recursive: true);
+            }
+        });
     }
 
     [Fact]
