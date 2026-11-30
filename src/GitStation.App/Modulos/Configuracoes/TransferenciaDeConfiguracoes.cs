@@ -72,8 +72,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
             if (valor.Temas is null || valor.Temas.Any(t => t?.Montar() is null)) throw new JsonException("Tema privado inválido.");
             return valor with { Temas = [.. valor.Temas.Select(t => t with { Emblema = local?.Temas.FirstOrDefault(l => l.Id == t.Id)?.Emblema })] };
         }),
-        Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela,
-            (valor, local) => valor with { EditorExternoDiff = local?.EditorExternoDiff ?? "" }),
+        Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela),
 
     ];
 

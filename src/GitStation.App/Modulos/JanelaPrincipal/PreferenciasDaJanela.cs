@@ -6,7 +6,7 @@ public sealed record PreferenciasDaJanela(
     bool BarraRecolhida = false, bool SaidaRecolhida = false, double AlturaDaSaida = 190, bool FetchAutomatico = false,
     IReadOnlyList<string>? OrdemDaBarra = null, IReadOnlyList<string>? PilulasOcultas = null, bool SaidaDetalhada = false,
     string PaletaDaSintaxe = "", bool MostrarPasta = true, bool RecolherDiff = true, bool IgnorarEspacosDiff = true, bool IgnorarFimDeLinhaDiff = true,
-    bool UmaColunaDiff = false, bool QuebrarLinhasDiff = false, string EditorExternoDiff = "", double LarguraDaListaDiff = 240)
+    bool UmaColunaDiff = false, bool QuebrarLinhasDiff = false, double LarguraDaListaDiff = 240)
 {
     public const string Nome = "janela-principal";
 

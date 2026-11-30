@@ -50,7 +50,6 @@
                     <c:Pilula.Menu>
                         <ContextMenu>
                             <MenuItem Header="Copiar patch" Click="AoCopiarPatch"/>
-                            <MenuItem x:Name="AbrirExterno" Header="Abrir na linha (VS Code ou Notepad++)…" Click="AoAbrirExterno"/>
                         </ContextMenu>
                     </c:Pilula.Menu>
                 </c:Pilula>

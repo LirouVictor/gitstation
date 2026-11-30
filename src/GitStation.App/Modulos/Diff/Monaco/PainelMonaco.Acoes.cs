@@ -97,13 +97,6 @@ public partial class PainelMonaco
         catch (System.Runtime.InteropServices.ExternalException ex) { await dialogos.InformarAsync("Falha ao copiar patch", ex.Message); }
     }
 
-    void AoAbrirExterno(object sender, RoutedEventArgs e)
-    {
-        if (_arquivo is not { } arquivo) return;
-        var usado = EditorExterno.Abrir(Window.GetWindow(this), System.IO.Path.Combine(_repo, arquivo.Caminho), _linhaDireita, _preferencias?.Valor.EditorExternoDiff);
-        if (usado is not null && usado != _preferencias?.Valor.EditorExternoDiff) _preferencias?.Alterar(p => p with { EditorExternoDiff = usado });
-    }
-
     void ConfigurarTrechos(ArquivoAlterado arquivo)
     {
         var local = PermiteEditar && _revisoes is null && arquivo.Tipo == TipoAlteracao.Modificado && _escopo != EscopoDoDiff.Todas;

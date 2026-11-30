@@ -83,7 +83,6 @@ public partial class PainelMonaco : UserControl
             aviso = ("Fins de linha misturados: para não trocá-los, edite este arquivo fora do diff.  " + aviso).TrimEnd();
         Aviso.Text = aviso;
         Aviso.Visibility = aviso.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        AbrirExterno.Visibility = PermiteEditarNaPasta && modelo.Direita is not null ? Visibility.Visible : Visibility.Collapsed;
         ConfigurarTrechos(arquivo);
         DefinirFicha("Comparando…");
         var crlf = (modelo.Direita ?? modelo.Esquerda)?.FimDominante == "CRLF";

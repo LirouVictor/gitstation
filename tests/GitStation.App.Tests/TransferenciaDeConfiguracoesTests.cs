@@ -36,8 +36,7 @@ public sealed class TransferenciaDeConfiguracoesTests
             File.WriteAllText(Path.Combine(origem.Caminho, "credenciais.json"), "token-privado");
             var painelOrigem = new Armazenamento<PreferenciasDaJanela>(origem, PreferenciasDaJanela.Nome);
             var painelDestino = new Armazenamento<PreferenciasDaJanela>(destino, PreferenciasDaJanela.Nome);
-            painelOrigem.Salvar(new(EditorExternoDiff: "editor-origem.exe", LarguraDaListaDiff: 322));
-            painelDestino.Salvar(new(EditorExternoDiff: "editor-destino.exe"));
+            File.WriteAllText(painelOrigem.Arquivo, """{"versao":1,"dados":{"editorExternoDiff":"editor-origem.exe","larguraDaListaDiff":322}}""");
             var receptor = new Armazenamento<ConfiguracoesGerais>(destino, "configuracoes");
             receptor.Salvar(new() { Ssh = new() { ChavePpk = "chave-do-destino.ppk" } }).EhOk.Should().BeTrue();
             var original = File.ReadAllBytes(receptor.Arquivo);
@@ -60,7 +59,6 @@ public sealed class TransferenciaDeConfiguracoesTests
             recebimento.TemPendente.Should().BeFalse();
             recebimento.Agendar(lido, [TransferenciaDeConfiguracoes.Janela]).EhOk.Should().BeTrue();
             recebimento.AplicarPendente().EhOk.Should().BeTrue();
-            painelDestino.Carregar().Valor.EditorExternoDiff.Should().Be("editor-destino.exe");
             painelDestino.Carregar().Valor.LarguraDaListaDiff.Should().Be(322);
             projetosDoDestino.Carregar().EhOk.Should().BeFalse();
 
