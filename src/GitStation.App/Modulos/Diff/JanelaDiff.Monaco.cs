@@ -92,6 +92,11 @@ public partial class JanelaDiff
 
     async void AoFecharComEdicao(object? sender, CancelEventArgs e)
     {
+        if (_descartando)
+        {
+            e.Cancel = true;
+            return;
+        }
         if (_fechando || !Monaco.Sujo) return;
         e.Cancel = true;
         if (!await ResolverEdicaoAsync()) return;

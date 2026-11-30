@@ -35,6 +35,32 @@ public sealed class AcoesEmArquivosLocaisTests
     }
 
     [Fact]
+    public void Exclusao_envia_para_lixeira_fora_da_tela_e_conclui_apos_cancelamento_parcial()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            foreach (var nome in new[] { "a.txt", "b.txt", "c.txt" })
+                File.WriteAllText(Path.Combine(repo.Caminho, nome), "novo");
+            var diffs = new ServicoDiff(GitDeTeste.Criar());
+            var marcados = (await diffs.ListarAsync(repo.Caminho)).Valor
+                .Select(a => new AlvoDeArquivoLocal(repo.Caminho, a)).ToArray();
+            var dialogos = new DialogosFalsos { RespostaDaConfirmacao = true };
+            var tela = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+
+            void Mover(string caminho)
+            {
+                tela.CheckAccess().Should().BeFalse();
+                if (Path.GetFileName(caminho) == "b.txt") throw new OperationCanceledException();
+                File.Delete(caminho);
+            }
+
+            (await new AcoesEmArquivosLocais(diffs).ExecutarAsync(marcados, true, dialogos, Mover)).Should().BeTrue();
+            (await diffs.ListarAsync(repo.Caminho)).Valor.Select(a => a.Caminho).Should().Equal("b.txt", "c.txt");
+        });
+    }
+
+    [Fact]
     public async Task Descarte_em_lote_restaura_rastreados_sem_excluir_arquivo_novo()
     {
         using var repo = RepositorioDescartavel.Criar();

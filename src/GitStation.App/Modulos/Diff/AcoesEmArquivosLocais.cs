@@ -49,7 +49,7 @@ public sealed class AcoesEmArquivosLocais(ServicoDiff diff)
             }
             try
             {
-                moverParaLixeira(caminho.Valor);
+                await Task.Run(() => moverParaLixeira(caminho.Valor));
             }
             catch (OperationCanceledException)
             {

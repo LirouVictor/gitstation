@@ -187,7 +187,7 @@ public sealed partial class ServicoDiff(IGit git)
 
     public async Task<Resultado<string>> LocalizarArquivoNovoAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
     {
-        var lista = await ListarAsync(repo, cancelar);
+        var lista = await ListarEstadoAsync(repo, arquivo.Caminho, cancelar);
         if (!lista.EhOk) return Resultado.Falha<string>(lista.Erro);
         if (arquivo.Tipo != TipoAlteracao.Novo || !lista.Valor.Contains(arquivo))
             return Resultado.Falha<string>("O arquivo já não está na lista de arquivos novos. Atualize o diff.");

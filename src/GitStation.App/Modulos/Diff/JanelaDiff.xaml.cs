@@ -193,7 +193,7 @@ public partial class JanelaDiff : FluentWindow
         MarcarTodos.Texto = Lista.TodosMarcados ? "Desmarcar todos" : "Marcar todos";
         ExcluirMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, true));
         DescartarMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, false));
-        TotalMarcados.Text = marcados.Count == 1 ? "1 marcado" : $"{marcados.Count} marcados";
+        if (!_descartando) TotalMarcados.Text = marcados.Count == 1 ? "1 marcado" : $"{marcados.Count} marcados";
     }
 
     void AoMarcarNovos(object sender, RoutedEventArgs e) => Lista.MarcarArquivosNovos();
@@ -211,12 +211,18 @@ public partial class JanelaDiff : FluentWindow
         AtualizarAcoesMarcadas();
         try
         {
+            if (!await ResolverEdicaoAsync()) return;
+            TotalMarcados.Text = excluir ? "Excluindo arquivos novos…" : "Descartando alterações…";
+            Monaco.IsEnabled = false;
+            EscolhaDeEscopo.IsEnabled = false;
             if (await _acoesLocais.ExecutarAsync([.. arquivos.Select(a => new AlvoDeArquivoLocal(_repo, a))], excluir, _dialogos))
                 await RecarregarAsync();
         }
         finally
         {
             _descartando = false;
+            Monaco.IsEnabled = true;
+            EscolhaDeEscopo.IsEnabled = true;
             AtualizarAcoesMarcadas();
         }
     }
