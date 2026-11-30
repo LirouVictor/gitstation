@@ -36,11 +36,11 @@ public class CabeNaTelaTests
     }
 
     [Fact]
-    public void Janela_em_outro_monitor_nao_e_movida()
+    public void Janela_no_monitor_secundario_e_ajustada_a_area_dele()
     {
-        var area = new Rect(0, 0, 1360, 728);
+        var area = new Rect(-1024, 40, 1024, 700);
 
-        CabeNaTela.Posicionar(new Rect(1500, 100, 800, 600), area).Should().Be(new Point(1500, 100));
+        CabeNaTela.Posicionar(new Rect(-1100, 0, 800, 600), area).Should().Be(new Point(-1024, 40));
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class CabeNaTelaTests
         CabeNaTela.Ligar(janela);
         janela.Show();
         janela.MaxHeight.Should().Be(double.PositiveInfinity);
-        janela.Height.Should().BeLessThanOrEqualTo(SystemParameters.WorkArea.Height);
+        janela.ActualHeight.Should().BeLessThanOrEqualTo(SystemParameters.WorkArea.Height);
         janela.Close();
     });
 }

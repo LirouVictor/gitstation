@@ -49,7 +49,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 ## Interface
 
 - DataGrid com uma coluna `*` e pouco espaço espreme as colunas de largura fixa até ~20 px em vez de rolar. Ponha `MinWidth` em todas as colunas (ver a grade de commits do histórico).
-- Monitor de notebook (1366×768, área útil ~728 px) é menor que vários tamanhos fixos do XAML. Toda janela passa por `CabeNaTela` (`JanelaBase` já liga; `FluentWindow` avulsa precisa chamar `CabeNaTela.Ligar`).
+- Monitor de notebook (1366×768, área útil ~728 px) é menor que vários tamanhos fixos do XAML. Toda janela passa por `CabeNaTela` (`JanelaBase` já liga, e uma `FluentWindow` avulsa precisa chamar `CabeNaTela.Ligar`). O ajuste usa a área útil e o DPI do monitor escolhido na abertura, preservando a maximização do Windows.
 - Chave (`ui:ToggleSwitch`, `CheckBox`) que muda a tela: ligue em `Checked`/`Unchecked`, não em `Click`. O `Click` só vem do mouse e do teclado; pela automação (leitor de tela, UI Automation) ou por código a chave troca de estado e a tela fica com a vista antiga.
 - Aplicação parcial no diff: o Git emite primeiro as remoções e depois as adições de um bloco. Para preservar a posição de linhas selecionadas no meio de uma substituição, use o alinhamento da prévia e os bytes do patch do Git.
 - O Monaco compilado (`src/GitStation.App/Monaco/dist`) é versionado. Sem Node, o build usa esses arquivos. Com Node no PATH e fontes mais novos, o MSBuild roda `npm ci` e recompila o editor. O CI de pull requests e de `main` verifica se a recompilação bate com o `dist` versionado. O diff e o conflito dependem do WebView2 Runtime.
