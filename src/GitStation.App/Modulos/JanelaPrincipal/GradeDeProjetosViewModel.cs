@@ -247,12 +247,28 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             MovimentoDeProjeto.Baixo => Math.Min(ordem.Count - 1, atual + 1),
             _ => ordem.Count - 1,
         };
-        if (destino == atual) return;
+        MoverNaOrdem(ordem, atual, destino);
+    }
+
+    internal bool MoverProjeto(ItemDeProjeto item, ItemDeProjeto referencia, bool depois)
+    {
+        if (_preferencias is null || item == referencia) return false;
+        var ordem = ProjetosNaOrdem().ToList();
+        var atual = ordem.IndexOf(item);
+        var destino = ordem.IndexOf(referencia);
+        if (atual < 0 || destino < 0) return false;
+        return MoverNaOrdem(ordem, atual, destino + (depois ? 1 : 0) - (atual < destino ? 1 : 0));
+    }
+
+    bool MoverNaOrdem(List<ItemDeProjeto> ordem, int atual, int destino)
+    {
+        if (destino == atual || _preferencias is null) return false;
         var projeto = ordem[atual];
         ordem.RemoveAt(atual);
         ordem.Insert(destino, projeto);
         _preferencias.Alterar(p => p with { OrdemDosProjetos = [.. ordem.Select(i => i.Caminho)] });
         ReordenarLinhas();
+        return true;
     }
 
     internal void RestaurarOrdem()

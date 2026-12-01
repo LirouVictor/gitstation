@@ -98,6 +98,29 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
         arquivo.Carregar().Valor.OrdemDosProjetos.Should().BeNull();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Arraste_posiciona_em_relacao_ao_alvo_mesmo_com_busca_ativa(bool depois)
+    {
+        using var grade = new GradeDeProjetosViewModel(_projetos, _configuracao, _leitor, _coordenador, _relogio, _preferencias);
+        var original = grade.Visiveis.ToList();
+        var origem = original.Single(i => i.Nome == "loja-app");
+        var referencia = original.Single(i => i.Nome == "loja-web");
+        grade.Busca = "loja";
+        origem.Marcado = true;
+
+        grade.MoverProjeto(origem, referencia, depois).Should().BeTrue();
+        grade.MoverProjeto(origem, referencia, depois).Should().BeFalse();
+        grade.Busca = "";
+
+        original.Remove(origem);
+        original.Insert(original.IndexOf(referencia) + (depois ? 1 : 0), origem);
+        grade.Visiveis.Should().Equal(original);
+        origem.Marcado.Should().BeTrue();
+        _preferencias.Valor.OrdemDosProjetos.Should().Equal(original.Select(i => i.Caminho));
+    }
+
     BarraLateralViewModel Barra() => new(_projetos, _configuracao, _preferencias,
             new GitStation.Core.Personalizacao.ServicoDePreferencias(new Armazenamento<GitStation.Core.Personalizacao.PreferenciasDeAparencia>(new PastaDeDados(_pasta), "aparencia", padrao: () => new GitStation.Core.Personalizacao.PreferenciasDeAparencia())));
 

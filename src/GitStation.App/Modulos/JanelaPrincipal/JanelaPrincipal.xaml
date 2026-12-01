@@ -377,6 +377,7 @@
 
         <c:GradePadrao x:Name="Grade" ItemsSource="{Binding Grade.Visiveis}" SelectionMode="Single" SelectionUnit="FullRow" FocusVisualStyle="{x:Null}"
                        TituloVazio="{Binding Grade.TituloVazio}" DescricaoVazia="{Binding Grade.DescricaoVazia}"
+                         AllowDrop="True" PreviewMouseMove="AoMoverMouseNaGrade" PreviewDragOver="AoArrastarNaGrade" PreviewDragLeave="AoSairDaGradeComArraste" PreviewDrop="AoSoltarProjeto"
                        PreviewMouseLeftButtonDown="AoClicarNaGrade" PreviewMouseRightButtonDown="AoCliqueDireitoNaGrade" PreviewKeyDown="AoTeclaNaGrade" ContextMenuOpening="AoAbrirMenuDaGrade" AutomationProperties.Name="Projetos" ColumnWidth="*" CanUserResizeColumns="True" CanUserSortColumns="False" ScrollViewer.HorizontalScrollBarVisibility="Auto">
           <c:GradePadrao.ContextMenu>
             <ContextMenu/>
@@ -412,6 +413,10 @@
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate DataType="{x:Type vm:ItemDeProjeto}">
                   <StackPanel Orientation="Horizontal" ToolTip="{Binding Dica}">
+                      <Button Background="Transparent" BorderThickness="0" Padding="0" Width="20" MinWidth="0" Focusable="False" Cursor="SizeNS"
+                              ToolTip="Arraste para mudar a posição do projeto" AutomationProperties.Name="Arrastar projeto" PreviewMouseLeftButtonDown="AoPrepararArrasteDeProjeto">
+                        <Path Fill="{DynamicResource Tema.TextoFraco}" Data="M0,0 h2 v2 h-2 z M4,0 h2 v2 h-2 z M0,4 h2 v2 h-2 z M4,4 h2 v2 h-2 z M0,8 h2 v2 h-2 z M4,8 h2 v2 h-2 z"/>
+                      </Button>
                     <Grid Width="22" Height="22">
                       <c:Bolinha Tom="{Binding TomDoGrupo}" HorizontalAlignment="Center" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
                       <ui:SymbolIcon Symbol="CheckmarkCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Verde}" Visibility="{Binding Limpo, Converter={x:Static c:Conversores.VisivelSe}}"/>

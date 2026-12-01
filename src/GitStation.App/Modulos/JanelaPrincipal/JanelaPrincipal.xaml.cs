@@ -321,6 +321,7 @@ public partial class JanelaPrincipal : JanelaBase
     // Clique na linha marca ou desmarca; a caixa cuida de si mesma.
     void AoClicarNaGrade(object sender, MouseButtonEventArgs e)
     {
+        _arrastePreparado = null;
         if (e.OriginalSource is not DependencyObject origem || Ancestral<ButtonBase>(origem) is not null || Ancestral<DataGridColumnHeader>(origem) is not null) return;
         if (Ancestral<DataGridRow>(origem) is { Item: ItemDeProjeto item })
         {
