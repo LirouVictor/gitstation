@@ -1,3 +1,5 @@
+using GitStation.Core.Operacoes.Sync;
+
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
 /// <summary>
@@ -13,9 +15,11 @@ public sealed record OrganizacaoDaBarra(IReadOnlyList<string> Ordem, IReadOnlyLi
     /// <summary>Completa com as pílulas que a preferência salva não conhece e descarta as que não existem mais.</summary>
     public OrganizacaoDaBarra Normalizar(IReadOnlyList<string> todas)
     {
-        var ordem = Ordem.Where(todas.Contains).Distinct().ToList();
+        var temPullComStash = todas.Contains(SyncEmLote.NomeDaAcao);
+        string NomeAtual(string nome) => temPullComStash && nome == "Sync" ? SyncEmLote.NomeDaAcao : nome;
+        var ordem = Ordem.Select(NomeAtual).Where(todas.Contains).Distinct().ToList();
         ordem.AddRange(todas.Where(n => !ordem.Contains(n)));
-        return new(ordem, [.. Ocultas.Where(n => todas.Contains(n) && n != Obrigatoria).Distinct()]);
+        return new(ordem, [.. Ocultas.Select(NomeAtual).Where(n => todas.Contains(n) && n != Obrigatoria).Distinct()]);
     }
 
     public IReadOnlyList<string> Visiveis => [.. Ordem.Where(n => !Ocultas.Contains(n))];

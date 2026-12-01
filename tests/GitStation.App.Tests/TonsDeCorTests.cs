@@ -23,7 +23,7 @@ public class TonsDeCorTests
     [Theory]
     [InlineData("Fetch", TomDeCor.Azul)]
     [InlineData("Pull", TomDeCor.Azul)]
-    [InlineData("Sync", TomDeCor.Azul)]
+    [InlineData("Pull com stash", TomDeCor.Azul)]
     [InlineData("Commit", TomDeCor.Verde)]
     [InlineData("Push", TomDeCor.Destaque)]
     [InlineData("Checkout", TomDeCor.Roxo)]

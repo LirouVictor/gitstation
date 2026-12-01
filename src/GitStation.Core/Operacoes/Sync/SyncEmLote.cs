@@ -12,9 +12,12 @@ public sealed class SyncEmLote(
     IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, IGit git, ConsultasGit consultas, GuardaDePendencias guarda)
     : OperacaoEmLote<OpcoesDeSync, ResultadoDeSync>(projetos, dialogos, progresso)
 {
-    public override string Id => "git.sync";
+    public const string IdDaAcao = "git.sync";
+    public const string NomeDaAcao = "Pull com stash";
 
-    public override string Nome => "Sync";
+    public override string Id => IdDaAcao;
+
+    public override string Nome => NomeDaAcao;
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeSync>> ExecutarEmProjeto(Projeto projeto, OpcoesDeSync opcoes, CancellationToken cancelar)
     {
@@ -26,7 +29,7 @@ public sealed class SyncEmLote(
         if ((await consultas.OperacaoEmAndamentoAsync(repo, cancelar)).Length > 0)
             return ResultadoDoProjeto<ResultadoDeSync>.Aviso("há uma operação em andamento - conclua ou aborte antes");
 
-        var guardou = await guarda.GuardarAsync(repo, $"GitStation: sync {DateTime.Now:yyyyMMdd-HHmmss}", cancelar);
+        var guardou = await guarda.GuardarAsync(repo, $"GitStation: pull com stash {DateTime.Now:yyyyMMdd-HHmmss}", cancelar);
         if (!guardou.EhOk) return ResultadoDoProjeto<ResultadoDeSync>.Falha(new Erro(guardou.Erro.Causa, "O pull não foi feito."));
 
         var pull = await git.ExecutarAsync(PullEmLote.Comando(repo), cancelar);

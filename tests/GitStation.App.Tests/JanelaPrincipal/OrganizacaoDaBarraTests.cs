@@ -43,4 +43,17 @@ public sealed class OrganizacaoDaBarraTests
         org.Ordem.Should().Equal("Sync", "Fetch", "Pull", "Mais");
         org.Ocultas.Should().Equal("Pull");
     }
+
+    [Fact]
+    public void Renomear_sync_preserva_posicao_e_visibilidade_da_pilula()
+    {
+        var nomesAtuais = BarraDeAcoesViewModel.Definicoes.Select(d => d.Texto).ToList();
+        var salva = new OrganizacaoDaBarra(["Sync", "Fetch"], ["Sync"]);
+
+        var org = salva.Normalizar(nomesAtuais);
+
+        org.Ordem.Take(2).Should().Equal("Pull com stash", "Fetch");
+        org.Ocultas.Should().Equal("Pull com stash");
+        org.Visiveis.Should().NotContain("Pull com stash");
+    }
 }

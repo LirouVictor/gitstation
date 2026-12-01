@@ -14,6 +14,7 @@ using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.DefinirOrigin;
 using GitStation.Core.Operacoes.Ferramentas;
 using GitStation.Core.Operacoes.EmAndamento;
+using GitStation.Core.Operacoes.Sync;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using GitStation.Core.Saida;
@@ -34,7 +35,7 @@ public sealed class AcoesDoProjeto(
     /// <summary>Ações do dia a dia oferecidas "só neste projeto", na ordem do Git Manager: (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
     [
-        ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.pull-rebase", "Pull com rebase"), ("git.sync", "Sync"),
+        ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.pull-rebase", "Pull com rebase"), (SyncEmLote.IdDaAcao, SyncEmLote.NomeDaAcao),
         ("git.commit", "Commit"), ("git.push", "Push"), ("git.merge", "Merge"),
     ];
 

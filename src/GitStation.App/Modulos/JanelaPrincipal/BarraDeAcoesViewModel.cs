@@ -2,13 +2,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using GitStation.App.Controles;
 using GitStation.Core.Comandos;
 using GitStation.Core.Operacoes;
+using GitStation.Core.Operacoes.Sync;
 using GitStation.Core.Projetos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
 /// <summary>Como uma pílula da barra se liga ao catálogo: o comando principal, ou os do menu.</summary>
 public sealed record DefinicaoDePilula(
-    string Texto, string Icone, TomDeCor Tom, string? IdPrincipal, IReadOnlyList<string>? IdsDoMenu = null, bool Destaque = false);
+    string Texto, string Icone, TomDeCor Tom, string? IdPrincipal, IReadOnlyList<string>? IdsDoMenu = null, bool Destaque = false, string? Dica = null);
 
 /// <summary>Um item do menu de uma pílula, com o motivo quando está apagado.</summary>
 public sealed record ItemDeMenu(IComando Comando, string? Motivo)
@@ -41,13 +42,14 @@ public sealed partial class AcaoDaBarra(DefinicaoDePilula definicao) : Observabl
 /// </summary>
 public sealed class BarraDeAcoesViewModel : IDisposable
 {
-    // Cor do ícone por tipo, com as cores do logo: trazer (Fetch, Pull, Sync) em azul, gravar (Commit) em verde-água, enviar
+    // Cor do ícone por tipo, com as cores do logo: trazer em azul, gravar (Commit) em verde-água, enviar
     // (Push) na cor principal, mexer em branches (Checkout, Cherry-pick, Branch) em roxo e guardar (Stash) em amarelo.
     public static readonly IReadOnlyList<DefinicaoDePilula> Definicoes =
     [
         new("Fetch", "ArrowSync", TomDeCor.Azul, "git.fetch"),
         new("Pull", "ArrowDownload", TomDeCor.Azul, "git.pull", ["git.pull", "git.pull-rebase"]),
-        new("Sync", "ArrowSyncCircle", TomDeCor.Azul, "git.sync"),
+        new(SyncEmLote.NomeDaAcao, "ArrowSyncCircle", TomDeCor.Azul, SyncEmLote.IdDaAcao,
+            Dica: "Guarda as alterações locais no stash, faz pull e tenta restaurá-las."),
         new("Checkout", "ArrowSwap", TomDeCor.Roxo, "git.checkout"),
         new("Commit", "Checkmark", TomDeCor.Verde, "git.commit"),
         new("Push", "ArrowUpload", TomDeCor.Destaque, "git.push"),

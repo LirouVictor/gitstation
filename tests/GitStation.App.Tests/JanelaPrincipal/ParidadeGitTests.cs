@@ -102,9 +102,11 @@ public sealed class ParidadeGitTests
         new("Merge", new Projeto("loja-core", @"C:\x\core", []), "Conflito ao mesclar develop", "UU a.txt", null, "Já resolvi", "Pular este projeto", "Abortar tudo");
 
     [Fact]
-    public void Barra_tem_Sync_como_pilula_e_Status_no_menu_Mais()
+    public void Barra_tem_pull_com_stash_como_pilula_e_Status_no_menu_Mais()
     {
-        BarraDeAcoesViewModel.Definicoes.Select(d => d.Texto).Take(4).Should().Equal("Fetch", "Pull", "Sync", "Checkout");
+        BarraDeAcoesViewModel.Definicoes.Select(d => d.Texto).Take(4).Should().Equal("Fetch", "Pull", "Pull com stash", "Checkout");
+        BarraDeAcoesViewModel.Definicoes.Single(d => d.Texto == "Pull com stash").IdPrincipal.Should().Be("git.sync");
+        AcoesDoProjeto.SoNeste.Should().Contain(("git.sync", "Pull com stash"));
         BarraDeAcoesViewModel.Definicoes.Single(d => d.Texto == "Stash").IdsDoMenu.Should().NotContain("git.sync");
         BarraDeAcoesViewModel.Definicoes.Single(d => d.Texto == "Stash").IdsDoMenu.Should().Contain("git.stash-apply");
         BarraDeAcoesViewModel.Definicoes.Single(d => d.Texto == "Mais").IdsDoMenu.Should().Contain("git.status");
@@ -122,6 +124,7 @@ public sealed class ParidadeGitTests
 
             catalogo.Todos.Select(c => c.Id).Should().Contain(["git.checkout", "git.cherry-fila", "git.commit", "git.push", "projetos.gerenciar", "app.sobre"]);
             catalogo.Obter("git.historico-marcados").Should().NotBeNull();
+            catalogo.Buscar("pull stash").Should().Contain(c => c.Id == "git.sync" && c.Texto.StartsWith("Pull com stash", StringComparison.Ordinal));
             catalogo.Todos.Select(c => c.Id).Should().NotContain(["beta.gerar", "beta-auto.painel", "git.commit-pom", "mais.historico", "config.importar"]);
             projetos.Catalogo.Raiz.Should().BeEmpty();
             projetos.Projetos.Should().BeEmpty();

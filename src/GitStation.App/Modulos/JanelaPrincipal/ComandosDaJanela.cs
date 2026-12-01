@@ -1,5 +1,6 @@
 using GitStation.Core.Comandos;
 using GitStation.Core.Operacoes;
+using GitStation.Core.Operacoes.Sync;
 using GitStation.Core.Projetos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
@@ -33,7 +34,7 @@ public sealed class ComandosDaJanelaModulo(AcoesGit acoes, PedidosDaJanela pedid
         Git("git.fetch", "Fetch dos projetos marcados", acoes.FetchAsync, "ArrowSync");
         Git("git.pull", "Pull dos projetos marcados", acoes.PullAsync, "ArrowDownload");
         Git("git.pull-rebase", "Pull com rebase", acoes.PullComRebaseAsync, "ArrowSortDownLines");
-        Git("git.sync", "Sync (stash, pull e stash pop)", acoes.SyncAsync, "ArrowSyncCircle");
+        Git(SyncEmLote.IdDaAcao, $"{SyncEmLote.NomeDaAcao} (guardar e restaurar alterações locais)", acoes.SyncAsync, "ArrowSyncCircle");
         Git("git.checkout", "Checkout de branch ou tag", acoes.CheckoutAsync, "ArrowSwap");
         Git("git.stash", "Stash com nome por projeto", acoes.StashAsync, "Box");
         Git("git.stash-pop", "Stash pop", acoes.StashPopAsync, "BoxArrowUp");

@@ -218,7 +218,7 @@ public partial class JanelaPrincipal : JanelaBase
         void Atualizar()
         {
             pilula.IsEnabled = acao.Habilitada;
-            pilula.ToolTip = acao.Motivo ?? d.Texto;
+            pilula.ToolTip = acao.Motivo ?? d.Dica ?? d.Texto;
             if (acao.TemMenu) pilula.Menu = CriarMenu(acao.Menu);
         }
 
