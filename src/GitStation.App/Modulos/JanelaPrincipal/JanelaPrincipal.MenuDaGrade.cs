@@ -112,6 +112,12 @@ public partial class JanelaPrincipal
         menu.Items.Add(Entrada("Explorar repositório", "FolderSearch", () => _doProjeto.Explorar(projeto)));
         menu.Items.Add(Entrada("Reflog", "Timeline", () => _doProjeto.Explorar(projeto, reflog: true)));
         menu.Items.Add(Entrada("Branches locais…", "BranchFork", () => _doProjeto.AbrirBranches(projeto)));
+        var ordem = Submenu("Posição na lista", "ArrowSort");
+        ordem.Items.Add(Entrada("Mover para o início", "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Inicio)));
+        ordem.Items.Add(Entrada("Subir uma posição", "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Cima)));
+        ordem.Items.Add(Entrada("Descer uma posição", "ArrowDown", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Baixo)));
+        ordem.Items.Add(Entrada("Mover para o fim", "ArrowDown", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Fim)));
+        menu.Items.Add(ordem);
         menu.Items.Add(new Separator());
 
         // Submenus: o menu inteiro passava da altura de uma tela de notebook e cortava o "Copiar" no fim.

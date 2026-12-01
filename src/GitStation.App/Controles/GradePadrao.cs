@@ -29,6 +29,8 @@ public sealed class GradePadrao : DataGrid
         set => SetValue(DescricaoVaziaProperty, value);
     }
 
+    internal PreferenciasDeColunas? LayoutDasColunas { get; set; }
+
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

@@ -5,6 +5,7 @@ using DataGrid = System.Windows.Controls.DataGrid;
 using System.Windows.Input;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
+using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.Core.CherryPick;
 using GitStation.Core.Diff;
 using GitStation.Core.Operacoes;
@@ -20,15 +21,17 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     readonly AcoesDeReset _reset;
     readonly JanelaDiff.Fabrica _diff;
     readonly ServicoDiff _servicoDiff;
+    readonly PreferenciasDaJanelaServico _preferencias;
     bool _soConsulta;
 
     public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff,
-        GitStation.Core.Interacao.IServicoDeJanelas janelas, ServicoDiff servicoDiff) : base(contexto)
+        GitStation.Core.Interacao.IServicoDeJanelas janelas, ServicoDiff servicoDiff, PreferenciasDaJanelaServico preferencias) : base(contexto)
     {
         _modelo = modelo;
         _reset = reset;
         _diff = diff;
         _servicoDiff = servicoDiff;
+        _preferencias = preferencias;
         _janelas = janelas;
         DataContext = modelo;
         InitializeComponent();
@@ -94,19 +97,22 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
 
     void AoCarregarGradeDeCommits(object sender, RoutedEventArgs e)
     {
-        if (_soConsulta && sender is DataGrid grade) grade.Columns[0].Visibility = Visibility.Collapsed;
+        if (sender is not GradePadrao grade) return;
+        if (_soConsulta) grade.Columns[0].Visibility = Visibility.Collapsed;
+        if (grade.LayoutDasColunas is not null) return;
+        grade.LayoutDasColunas = new(grade, _preferencias, GradeComLayout.Commits, fixas: 1);
+        grade.LayoutDasColunas.AdicionarMenuAoCabecalho();
     }
-
-    // Índices das colunas opcionais na grade de commits (JanelaCherryPick.xaml).
-    const int ColunaDeBranches = 5;
-    const int ColunaDeReferencias = 6;
 
     void AoRedimensionarGradeDeCommits(object sender, SizeChangedEventArgs e)
     {
         if (sender is not DataGrid grade || !e.WidthChanged) return;
         var (branches, referencias) = ColunasDoHistorico.Visiveis(e.NewSize.Width);
-        grade.Columns[ColunaDeBranches].Visibility = branches ? Visibility.Visible : Visibility.Collapsed;
-        grade.Columns[ColunaDeReferencias].Visibility = referencias ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var coluna in grade.Columns)
+        {
+            if (PreferenciasDeColunas.GetId(coluna) == "branches") coluna.Visibility = branches ? Visibility.Visible : Visibility.Collapsed;
+            if (PreferenciasDeColunas.GetId(coluna) == "referencias") coluna.Visibility = referencias ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     void AoEscopoAtual(object sender, RoutedEventArgs e) => DefinirEscopo("HEAD");

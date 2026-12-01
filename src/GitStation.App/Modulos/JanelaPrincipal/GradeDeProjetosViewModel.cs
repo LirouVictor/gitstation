@@ -8,6 +8,8 @@ using GitStation.Core.Projetos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
+internal enum MovimentoDeProjeto { Inicio, Cima, Baixo, Fim }
+
 /// <summary>
 /// Linhas da grade: marcação (ligada a <see cref="IProjetos"/>), busca e leitura da situação. A leitura é local,
 /// em segundo plano, nunca durante uma operação e, ao voltar o foco, no máximo a cada 5 s.
@@ -21,6 +23,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     readonly ILeitorDeSituacao _leitor;
     readonly CoordenadorDeOperacoes _coordenador;
     readonly TimeProvider _relogio;
+    readonly PreferenciasDaJanelaServico? _preferencias;
     readonly Dictionary<string, SituacaoDoProjeto> _lidas = new(StringComparer.OrdinalIgnoreCase);
     List<ItemDeProjeto> _todos = [];
     DateTimeOffset _ultimaLeitura = DateTimeOffset.MinValue;
@@ -34,10 +37,12 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     bool _lendo;
 
     public GradeDeProjetosViewModel(
-        IProjetos projetos, IConfiguracaoDeProjetos configuracao, ILeitorDeSituacao leitor, CoordenadorDeOperacoes coordenador, TimeProvider? relogio = null)
+        IProjetos projetos, IConfiguracaoDeProjetos configuracao, ILeitorDeSituacao leitor, CoordenadorDeOperacoes coordenador,
+        TimeProvider? relogio = null, PreferenciasDaJanelaServico? preferencias = null)
     {
         (_projetos, _configuracao, _leitor, _coordenador) = (projetos, configuracao, leitor, coordenador);
         _relogio = relogio ?? TimeProvider.System;
+        _preferencias = preferencias;
         Reconstruir();
         _projetos.Alterado += AoAlterarProjetos;
     }
@@ -203,7 +208,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     void Filtrar()
     {
         var busca = Busca.Trim();
-        var alvo = _todos.Where(i => i.Corresponde(busca)).ToList();
+        var alvo = ProjetosNaOrdem().Where(i => i.Corresponde(busca)).ToList();
         if (!alvo.SequenceEqual(Visiveis))
         {
             Visiveis.Clear();
@@ -217,6 +222,55 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(SemProjetos));
         AvisarEscopoDoLote();
+    }
+
+    IEnumerable<ItemDeProjeto> ProjetosNaOrdem()
+    {
+        if (_preferencias?.Valor.OrdemDosProjetos is not { Count: > 0 } ordem) return _todos;
+        var posicoes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < ordem.Count; i++)
+            if (ordem[i] is { Length: > 0 } caminho) posicoes.TryAdd(caminho, i);
+        return _todos.OrderBy(item => posicoes.GetValueOrDefault(item.Caminho, int.MaxValue));
+    }
+
+    internal void MoverProjeto(ItemDeProjeto item, MovimentoDeProjeto movimento)
+    {
+        if (_preferencias is null) return;
+        var ordem = ProjetosNaOrdem().ToList();
+        var atual = ordem.FindIndex(i => i.Caminho.Equals(item.Caminho, StringComparison.OrdinalIgnoreCase));
+        if (atual < 0) return;
+
+        var destino = movimento switch
+        {
+            MovimentoDeProjeto.Inicio => 0,
+            MovimentoDeProjeto.Cima => Math.Max(0, atual - 1),
+            MovimentoDeProjeto.Baixo => Math.Min(ordem.Count - 1, atual + 1),
+            _ => ordem.Count - 1,
+        };
+        if (destino == atual) return;
+        var projeto = ordem[atual];
+        ordem.RemoveAt(atual);
+        ordem.Insert(destino, projeto);
+        _preferencias.Alterar(p => p with { OrdemDosProjetos = [.. ordem.Select(i => i.Caminho)] });
+        ReordenarLinhas();
+    }
+
+    internal void RestaurarOrdem()
+    {
+        if (_preferencias?.Valor.OrdemDosProjetos is null) return;
+        _preferencias.Alterar(p => p with { OrdemDosProjetos = null });
+        ReordenarLinhas();
+    }
+
+    void ReordenarLinhas()
+    {
+        var visiveis = Visiveis.ToHashSet();
+        var ordem = ProjetosNaOrdem().Where(visiveis.Contains).ToList();
+        for (var i = 0; i < ordem.Count; i++)
+        {
+            var atual = Visiveis.IndexOf(ordem[i]);
+            if (atual != i) Visiveis.Move(atual, i);
+        }
     }
 
     void AvisarEscopoDoLote()

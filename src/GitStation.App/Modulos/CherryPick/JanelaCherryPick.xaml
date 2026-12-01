@@ -164,15 +164,15 @@
                 <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
                 <c:GradePadrao.Columns>
                   <DataGridCheckBoxColumn Binding="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Width="34" MinWidth="34" CanUserSort="False"/>
-                  <DataGridTemplateColumn Header="Grafo" Width="80" MinWidth="64" IsReadOnly="True">
+                  <DataGridTemplateColumn Header="Grafo" c:PreferenciasDeColunas.Id="grafo" Width="80" MinWidth="64" IsReadOnly="True">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate><h:DesenhoDoGrafo Linha="{Binding Grafo}" Height="28"/></DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="Commit" Binding="{Binding Curto}" Width="96" MinWidth="88" IsReadOnly="True" SortMemberPath="Indice"/>
-                  <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="140" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
-                  <DataGridTextColumn Header="Autor" Binding="{Binding Autor}" Width="130" MinWidth="100" IsReadOnly="True"/>
-                  <DataGridTextColumn Header="Branches que contêm" Binding="{Binding ResumoDasBranches}" Width="202" MinWidth="120" IsReadOnly="True">
+                  <DataGridTextColumn Header="Commit" c:PreferenciasDeColunas.Id="commit" Binding="{Binding Curto}" Width="96" MinWidth="88" IsReadOnly="True" SortMemberPath="Indice"/>
+                  <DataGridTextColumn Header="Data" c:PreferenciasDeColunas.Id="data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="140" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
+                  <DataGridTextColumn Header="Autor" c:PreferenciasDeColunas.Id="autor" Binding="{Binding Autor}" Width="130" MinWidth="100" IsReadOnly="True"/>
+                  <DataGridTextColumn Header="Branches que contêm" c:PreferenciasDeColunas.Id="branches" Binding="{Binding ResumoDasBranches}" Width="202" MinWidth="120" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                       <Style TargetType="TextBlock">
                         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -180,7 +180,7 @@
                       </Style>
                     </DataGridTextColumn.ElementStyle>
                   </DataGridTextColumn>
-                  <DataGridTextColumn Header="Referências na ponta" Binding="{Binding Refs}" Width="156" MinWidth="110" IsReadOnly="True">
+                  <DataGridTextColumn Header="Referências na ponta" c:PreferenciasDeColunas.Id="referencias" Binding="{Binding Refs}" Width="156" MinWidth="110" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                       <Style TargetType="TextBlock">
                         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -189,7 +189,7 @@
                       </Style>
                     </DataGridTextColumn.ElementStyle>
                   </DataGridTextColumn>
-                  <DataGridTextColumn Header="Mensagem" Binding="{Binding Assunto}" Width="*" MinWidth="160" IsReadOnly="True"/>
+                  <DataGridTextColumn Header="Mensagem" c:PreferenciasDeColunas.Id="mensagem" Binding="{Binding Assunto}" Width="*" MinWidth="160" IsReadOnly="True"/>
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
               <WrapPanel Grid.Row="2" Margin="0,6">

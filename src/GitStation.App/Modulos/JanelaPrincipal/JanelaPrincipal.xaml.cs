@@ -44,6 +44,7 @@ public partial class JanelaPrincipal : JanelaBase
         (_modelo, _pedidos, _janelas, _fila, _doProjeto, _preferencias) = (modelo, pedidos, janelas, fila, doProjeto, preferencias);
         _configuracoes = configuracoes;
         InitializeComponent();
+        Grade.LayoutDasColunas = new(Grade, preferencias, GradeComLayout.Projetos, fixas: 2);
         AncoraDaPaleta = CampoDeComandos;
         AtualizarRegraDeCheckout();
         InterruptorDaRegra.Checked += AoMudarInterruptorDaRegra;
@@ -145,6 +146,8 @@ public partial class JanelaPrincipal : JanelaBase
         };
         menu.Items.Clear();
         menu.Items.Add(pasta);
+        menu.Items.Add(Grade.LayoutDasColunas!.ItemParaRestaurar());
+        menu.Items.Add(Entrada("Restaurar ordem dos projetos", "ArrowUndo", _modelo.Grade.RestaurarOrdem));
     }
 
     // Fila de cherry-pick de uma sessão anterior: avisa ao abrir para o usuário retomar pelo menu Mais.

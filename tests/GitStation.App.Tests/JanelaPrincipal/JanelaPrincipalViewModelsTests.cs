@@ -76,6 +76,28 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
 
     GradeDeProjetosViewModel Grade() => new(_projetos, _configuracao, _leitor, _coordenador, _relogio);
 
+    [Fact]
+    public void Move_projeto_com_busca_ativa_e_recupera_a_ordem_ao_reabrir()
+    {
+        var arquivo = new Armazenamento<PreferenciasDaJanela>(new PastaDeDados(_pasta), PreferenciasDaJanela.Nome);
+        using var grade = new GradeDeProjetosViewModel(_projetos, _configuracao, _leitor, _coordenador, _relogio, _preferencias);
+        var original = grade.Visiveis.Select(i => i.Caminho).ToArray();
+        var movido = grade.Visiveis.Last();
+        grade.Busca = movido.Nome;
+        grade.MoverProjeto(movido, MovimentoDeProjeto.Inicio);
+        grade.Busca = "";
+
+        var esperado = original.TakeLast(1).Concat(original.SkipLast(1));
+        grade.Visiveis.Select(i => i.Caminho).Should().Equal(esperado);
+        _projetos.Todos.Select(p => p.Caminho).Should().Equal(original);
+        using var reaberta = new GradeDeProjetosViewModel(_projetos, _configuracao, _leitor, _coordenador, _relogio, new PreferenciasDaJanelaServico(arquivo));
+        reaberta.Visiveis.Select(i => i.Caminho).Should().Equal(esperado);
+
+        reaberta.RestaurarOrdem();
+        reaberta.Visiveis.Select(i => i.Caminho).Should().Equal(original);
+        arquivo.Carregar().Valor.OrdemDosProjetos.Should().BeNull();
+    }
+
     BarraLateralViewModel Barra() => new(_projetos, _configuracao, _preferencias,
             new GitStation.Core.Personalizacao.ServicoDePreferencias(new Armazenamento<GitStation.Core.Personalizacao.PreferenciasDeAparencia>(new PastaDeDados(_pasta), "aparencia", padrao: () => new GitStation.Core.Personalizacao.PreferenciasDeAparencia())));
 
