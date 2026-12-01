@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using GitStation.Core.Busca;
@@ -36,6 +37,7 @@ public sealed class CampoComSugestoes : Grid
     readonly Popup _popup = new() { StaysOpen = true, AllowsTransparency = true, Placement = PlacementMode.Bottom, VerticalOffset = 4 };
     readonly Border _cartao = new() { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(4), Margin = new Thickness(0, 0, 8, 8) };
     IndiceDeSugestoes? _indice;
+    Window? _janela;
     bool _atualizando;
 
     public CampoComSugestoes()
@@ -43,7 +45,6 @@ public sealed class CampoComSugestoes : Grid
         _cartao.SetResourceReference(Border.BackgroundProperty, "Tema.Painel");
         _cartao.SetResourceReference(Border.BorderBrushProperty, "Tema.Borda");
         _lista.SetResourceReference(Control.ForegroundProperty, "Tema.Texto");
-        _lista.ItemTemplate = Modelo();
         _lista.ItemContainerStyle = EstiloDoItem();
         VirtualizingPanel.SetIsVirtualizing(_lista, true);
         VirtualizingPanel.SetVirtualizationMode(_lista, VirtualizationMode.Recycling);
@@ -61,6 +62,17 @@ public sealed class CampoComSugestoes : Grid
         _caixa.PreviewMouseLeftButtonDown += (_, _) => { if (!_popup.IsOpen && _caixa.IsKeyboardFocusWithin) Mostrar(); };
         _lista.PreviewMouseLeftButtonUp += AoClicarNaLista;
         SizeChanged += (_, _) => _cartao.Width = ActualWidth + 8;
+        Loaded += (_, _) =>
+        {
+            _janela = Window.GetWindow(this);
+            if (_janela is not null) _janela.LocationChanged += AoMoverJanela;
+        };
+        Unloaded += (_, _) =>
+        {
+            if (_janela is not null) _janela.LocationChanged -= AoMoverJanela;
+            _janela = null;
+            _popup.IsOpen = false;
+        };
     }
 
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
@@ -71,6 +83,8 @@ public sealed class CampoComSugestoes : Grid
 
     /// <summary>Itens são caminhos de arquivo: a barra separa palavras e o nome do arquivo pesa mais (ver <see cref="IndiceDeSugestoes"/>).</summary>
     public bool BuscaPorCaminho { get; set; }
+
+    void AoMoverJanela(object? sender, EventArgs e) => _popup.IsOpen = false;
 
     /// <summary>
     /// Escolheu uma sugestão (clique, Enter ou Tab) ou deu Enter com o texto digitado. Com alguém ouvindo, o Enter fica no
@@ -118,6 +132,7 @@ public sealed class CampoComSugestoes : Grid
 
     void Mostrar()
     {
+        _lista.ItemTemplate ??= Modelo(BuscaPorCaminho);
         var resultado = Indice.Buscar(_caixa.Text);
         _lista.ItemsSource = resultado;
         _popup.IsOpen = resultado.Count > 0 && !(resultado.Count == 1 && resultado[0].Texto == _caixa.Text);
@@ -167,11 +182,27 @@ public sealed class CampoComSugestoes : Grid
         Confirmou?.Invoke(s.Texto);
     }
 
-    static DataTemplate Modelo()
+    internal static DataTemplate Modelo(bool caminho)
     {
         var texto = new FrameworkElementFactory(typeof(TextoDestacado));
-        texto.SetValue(MarginProperty, new Thickness(8, 5, 8, 5));
-        return new DataTemplate { VisualTree = texto };
+        var margem = new Thickness(8, 5, 8, 5);
+        if (!caminho)
+        {
+            texto.SetValue(MarginProperty, margem);
+            return new DataTemplate { VisualTree = texto };
+        }
+
+        var linhas = new FrameworkElementFactory(typeof(StackPanel));
+        linhas.SetValue(MarginProperty, margem);
+        linhas.SetBinding(ToolTipProperty, new Binding(nameof(Sugestao.Texto)));
+        texto.SetValue(TextoDestacado.ParteProperty, ParteDaSugestao.Nome);
+        texto.SetValue(TextBlock.FontWeightProperty, FontWeights.SemiBold);
+        var pasta = new FrameworkElementFactory(typeof(TextoDestacado));
+        pasta.SetValue(TextoDestacado.ParteProperty, ParteDaSugestao.Pasta);
+        pasta.SetResourceReference(TextBlock.ForegroundProperty, "Tema.TextoFraco");
+        linhas.AppendChild(texto);
+        linhas.AppendChild(pasta);
+        return new DataTemplate { VisualTree = linhas };
     }
 
     static Style EstiloDoItem()

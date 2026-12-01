@@ -94,7 +94,7 @@ O diff usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado; binários e 
 
 ### Explorador do repositório, histórico do arquivo e blame
 
-Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar**: os arquivos mudam sem checkout. **Buscar arquivo** (Ctrl+P ou Ctrl+F) sugere arquivos pelo nome ou por partes do caminho (ex.: `cherry/janela`).
+Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar**: os arquivos mudam sem checkout. **Buscar arquivo** (Ctrl+P ou Ctrl+F) sugere arquivos pelo nome ou por partes do caminho (ex.: `cherry/janela`). Cada sugestão mostra o nome acima da pasta. Passe o mouse para ver o caminho completo.
 
 - **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. A tela mostra até 500 commits por vez. **Carregar anteriores** amplia a lista. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
 - **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Passe o mouse para ver a mensagem completa; clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).
