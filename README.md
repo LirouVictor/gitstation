@@ -62,7 +62,9 @@ Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitSt
 
 Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. **Clonar** baixa um repositório numa pasta vazia e **Inicializar** cria um repositório numa pasta local.
 
-Arraste a borda direita do cabeçalho para ajustar a largura de uma coluna da grade de projetos.
+Na grade de projetos e no histórico, arraste os cabeçalhos para mudar a ordem das colunas e as divisórias para ajustar a largura. Cada tela lembra seu layout. No menu do cabeçalho, escolha **Restaurar colunas padrão** para desfazer esses ajustes.
+
+Para mudar a ordem dos projetos, use **Posição na lista** no menu de uma linha. Para recuperar a ordem original, escolha **Restaurar ordem dos projetos** no menu do cabeçalho.
 
 A tela inicial também oferece **Adicionar pasta** e **Clonar repositório** quando o dashboard está vazio. Buscar projetos mantém a seleção do lote. Depois de um lote com falhas ou projetos não executados, **Marcar falhos e não executados** prepara a seleção para uma nova tentativa. A coluna **Rastreamento** mostra a divergência e sua dica identifica o upstream. A barra de ações avisa quando há projetos marcados fora da busca, e a dica do contador lista os alvos.
 
@@ -92,7 +94,10 @@ O diff usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado; binários e 
 - Na área de trabalho o lado direito é editável: **Ctrl+S** grava mantendo a codificação e o BOM. Em **Somente staging** ou **Somente área de trabalho**, **Adicionar à staging**, **Retirar da staging** e **Descartar trecho** agem nas linhas selecionadas ou na mudança atual.
 - O diff local alterna entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O botão direito num arquivo descarta as alterações dele; arquivo novo vai para a Lixeira.
 - No formulário de commit, escolha **Somente staging** para commitar apenas o que já foi preparado, inclusive trechos de um arquivo. **Todos os versionados** prepara também suas alterações locais. **Incluir arquivos novos** inclui ainda os arquivos não rastreados. A lista da prévia acompanha a escolha.
+- A prévia do commit mostra os nomes dos arquivos acima das pastas e agrupa a lista quando há arquivos de vários projetos. Selecione uma linha para **Ver diff**. Use as caixas de seleção para indicar os arquivos de **Ações dos marcados**.
 - Em **Resolver conflitos**, o seu código fica em cima à esquerda, o que vem (branch mesclada, cherry-pick ou stash) à direita e o resultado editável embaixo. Os botões acima de cada conflito e na barra (**Alt+1**, **Alt+2**, **Os dois**) escolhem o lado. **Salvar e marcar resolvido** (Ctrl+S) confere o estado do arquivo e do repositório antes de gravar e fazer o `git add`. Se houver mudanças externas, recarregue o conflito antes de salvar.
+- Arraste a divisória **Resultado** para mudar a altura dos painéis de conflito. Com a divisória em foco, as setas para cima e para baixo também ajustam a altura. Os painéis superiores comparam as duas versões do arquivo. O painel **Resultado** mostra o que será gravado.
+- Nos painéis de conflito, a faixa vermelha na margem indica um conflito pendente. Amarelo marca substituições, laranja marca exclusões e verde marca adições. Use **Exibir → Só conflitos** para mostrar apenas os conflitos pendentes e as linhas de contexto.
 
 ### Explorador do repositório, histórico do arquivo e blame
 
@@ -110,6 +115,8 @@ Quando um merge, rebase, cherry-pick ou revert para no meio, o menu do projeto m
 **Branches locais…** lista as branches com upstream, situação e último commit; o botão direito faz checkout, merge, renomear, excluir, ver o histórico ou copiar o nome. **Stash → Ver stashes / aplicar e manter** mostra os arquivos de cada stash, com diff, **Aplicar e manter**, **Stash pop** e **Excluir stash**.
 
 As prévias de push, exclusão e limpeza identificam as referências confirmadas. Se a ponta mudar, abra a prévia novamente. Quando uma operação guarda pendências automaticamente, a restauração tenta recuperar o staging junto com as alterações locais.
+
+Na prévia do Push, cada projeto mostra a branch local, o destino no origin e a situação do envio. Os motivos para ignorar um projeto aparecem na própria lista.
 
 **Git avançado** reúne rebase interativo (`pick`, `edit`, `squash`, `fixup`, `drop`), bisect e worktrees.
 
