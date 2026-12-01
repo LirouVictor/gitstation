@@ -162,4 +162,4 @@ Onde fica cada tela e cada operação: [`docs/MAPA.md`](docs/MAPA.md). Contratos
 
 ## Releases
 
-`./publicar.ps1 -Versao X.Y.Z` gera os pacotes em `artifacts/releases`. Uma tag `vX.Y.Z` dispara o workflow `.github/workflows/release.yml`, que compila, testa e publica o instalador e o feed de atualização nas releases deste repositório, com o `GITHUB_TOKEN` do próprio workflow. Enquanto houver instalações antigas que atualizam pelo `LirouVictor/gitstation-releases`, o secret opcional `GITSTATION_RELEASE_TOKEN` (token granular com **Contents: Read and write** só naquele repositório) faz o workflow publicar lá também.
+`./publicar.ps1 -Versao X.Y.Z` gera os pacotes em `artifacts/releases`. Uma tag `vX.Y.Z` dispara o workflow `.github/workflows/release.yml`, que compila, testa e publica o instalador e o feed de atualização nas releases deste repositório, com o `GITHUB_TOKEN` do próprio workflow.

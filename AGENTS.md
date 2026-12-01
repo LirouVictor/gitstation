@@ -57,4 +57,4 @@ dotnet test GitStation.sln -c Release
 ## Commits e releases
 
 - Um assunto por commit, com mensagem que diga o que mudou. Evite commits enormes misturando funcionalidades.
-- Release: `./publicar.ps1 -Versao X.Y.Z` gera os pacotes localmente em `artifacts/releases`. A tag `vX.Y.Z` no GitHub dispara `.github/workflows/release.yml`, que testa, empacota e publica nas releases do próprio repositório (e também em `LirouVictor/gitstation-releases`, para as instalações antigas, se o secret `GITSTATION_RELEASE_TOKEN` existir).
+- Release: `./publicar.ps1 -Versao X.Y.Z` gera os pacotes localmente em `artifacts/releases`. A tag `vX.Y.Z` no GitHub dispara `.github/workflows/release.yml`, que testa, empacota e publica nas releases do próprio repositório.

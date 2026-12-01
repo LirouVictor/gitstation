@@ -34,7 +34,6 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          TOKEN_DO_REPO_ANTIGO: ${{ secrets.GITSTATION_RELEASE_TOKEN }}
         run: |
           $pasta = 'artifacts/releases'
           $arquivos = @(
@@ -50,9 +49,3 @@ jobs:
           $notas = "GitStation $env:GITSTATION_RELEASE_VERSION para Windows x64."
           gh release create $env:GITHUB_REF_NAME @arquivos --repo $env:GITHUB_REPOSITORY --title $titulo --notes $notas
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # Instalações antigas ainda atualizam pelo repositório de distribuição anterior.
-          if ($env:TOKEN_DO_REPO_ANTIGO) {
-            $env:GH_TOKEN = $env:TOKEN_DO_REPO_ANTIGO
-            gh release create $env:GITHUB_REF_NAME @arquivos --repo LirouVictor/gitstation-releases --title $titulo --notes $notas
-            exit $LASTEXITCODE
-          }
