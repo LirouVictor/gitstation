@@ -1,6 +1,6 @@
 namespace GitStation.Core.Historico;
 
-public sealed record LigacaoDoGrafo(int De, int Para);
+public readonly record struct LigacaoDoGrafo(int De, int Para);
 public sealed record LinhaDoGrafo(int Coluna, bool TemEntrada, IReadOnlyList<LigacaoDoGrafo> Continuacoes,
     IReadOnlyList<int> Pais, bool PaisOcultos, bool Merge);
 
