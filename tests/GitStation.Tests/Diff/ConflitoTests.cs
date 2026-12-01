@@ -44,6 +44,10 @@ public sealed class ConflitoTests : IDisposable
         lados.DetalheEntrando.Should().Contain("outra");
         lados.TituloAtual.Should().Be("main");
         lista.Should().ContainSingle().Which.CodigoStatus.Should().Be("UU");
+        var arquivo = (await _servico.CarregarAsync(_repo.Caminho, "p.txt")).Valor;
+        arquivo.Atual.Should().Equal("a", "B MAIN", "c");
+        arquivo.Entrando.Should().Equal("a", "B OUTRA", "c");
+        arquivo.Juncao.Conflitos.Should().ContainSingle();
     }
 
     [Fact]
@@ -291,5 +295,19 @@ public sealed class ConflitoTests : IDisposable
         analise.LinhasQueVieram.Should().Equal(4);
         analise.Ancoras[^1].Should().Equal(5, 5, 5);
         analise.Ancoras.Zip(analise.Ancoras.Skip(1)).Should().OnlyContain(q => q.First.Zip(q.Second).All(v => v.First <= v.Second));
+    }
+
+    [Fact]
+    public void Analise_separa_o_conflito_de_uma_alteracao_vizinha_ja_juntada()
+    {
+        string[] atual = ["inicio", "config antiga", "lado atual", "fim"];
+        string[] entrando = ["inicio", "config nova", "lado entrante", "fim"];
+        string[] resultado = ["inicio", "config nova", JuncaoConflito.TextoDaMarca(1, 1), "fim"];
+        ConflitoTexto[] conflitos = [new(1, ["lado atual"], ["base"], ["lado entrante"])];
+
+        var posicao = AnaliseConflito.Analisar(atual, entrando, resultado, conflitos).Pendentes.Single();
+
+        (posicao.AtualIni, posicao.AtualLen).Should().Be((2, 1));
+        (posicao.EntrandoIni, posicao.EntrandoLen).Should().Be((2, 1));
     }
 }

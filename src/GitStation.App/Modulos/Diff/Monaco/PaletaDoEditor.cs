@@ -89,8 +89,10 @@ public static class MontadorDoTemaMonaco
         var css = new Dictionary<string, string>
         {
             ["--aviso"] = p.Aviso,
-            ["--conflito"] = p.Aviso + "47",
-            ["--conflito-lado"] = p.Aviso + "2E",
+            ["--conflito"] = p.Claro ? "#B52A3A" : "#FF5F70",
+            ["--alteracao"] = p.Claro ? "#BF9400" : "#FFCC43",
+            ["--exclusao"] = p.Claro ? "#C65B0A" : "#FF9E4A",
+            ["--adicao"] = p.Claro ? "#168150" : "#49C98D",
             ["--escolhido"] = p.Modificado + "29",
             ["--borda"] = p.Borda,
             // Blame: barra de idade (novo = aviso, velho = números), realce do bloco sob o mouse e a dica.

@@ -47,6 +47,8 @@
                 <c:Pilula x:Name="BotaoExibir" Style="{StaticResource AcaoDiff}" Texto="Exibir" Icone="Eye24" Tom="Neutro">
                     <c:Pilula.Menu>
                         <ContextMenu>
+                            <MenuItem x:Name="ChaveSoConflitos" Header="Só conflitos" IsCheckable="True" Checked="AoSoConflitos" Unchecked="AoSoConflitos"
+                                      ToolTip="Mostra os conflitos pendentes e as linhas ao redor."/>
                             <MenuItem x:Name="ChaveRecolher" Header="Recolher trechos iguais" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
                             <MenuItem x:Name="ChaveEspacos" Header="Ignorar espaços" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
                             <MenuItem x:Name="ChaveQuebrar" Header="Quebrar linhas" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>

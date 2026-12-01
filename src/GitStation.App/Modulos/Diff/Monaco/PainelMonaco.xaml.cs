@@ -87,15 +87,20 @@ public partial class PainelMonaco : UserControl
         DefinirFicha("Comparando…");
         var crlf = (modelo.Direita ?? modelo.Esquerda)?.FimDominante == "CRLF";
         Enviar("mostrar", new { Carga = ++_carga, Caminho = arquivo.Caminho, Antes = Texto(modelo.Esquerda), Depois = Texto(modelo.Direita), Crlf = crlf, Editavel = editavel });
+        Ponte.DefinirVisibilidade(true);
     }
 
     /// <summary>Tira o diff da tela (troca de arquivo para imagem, erro, lista vazia).</summary>
     internal void Limpar()
     {
         (_arquivo, _modelo) = (null, null);
-        Sujo = false;
+        AoAlterar(false);
+        _mudancas = [];
+        _atual = -1;
+        _selecao = null;
         _carga++;
-        Enviar("limpar");
+        _ponte?.DefinirVisibilidade(false);
+        _ponte?.Enviar("limpar");
     }
 
     internal void Navegar(int passo) => Enviar("navegar", new { Passo = passo });

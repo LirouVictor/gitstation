@@ -23,7 +23,10 @@ public partial class JanelaDiff
 
     async Task MostrarArquivoAsync(ArquivoAlterado arquivo)
     {
-        if (!await ResolverEdicaoAsync())
+        var carga = ++_cargaDoArquivo;
+        var podeMostrar = await ResolverEdicaoAsync();
+        if (carga != _cargaDoArquivo || !IsLoaded) return;
+        if (!podeMostrar)
         {
             Lista.VoltarPara(Monaco.Arquivo?.Caminho);
             return;
@@ -33,7 +36,6 @@ public partial class JanelaDiff
             MostrarMensagem("Arquivo em conflito: resolva pelo menu do projeto, em \"Resolver conflitos\".");
             return;
         }
-        var carga = ++_cargaDoArquivo;
         var resultado = _revisoes is null
             ? await _servico.MontarLocalAsync(_repo, arquivo, _escopo)
             : await _servico.MontarRevisoesAsync(_repo, arquivo, _revisoes);
@@ -52,12 +54,14 @@ public partial class JanelaDiff
         // O WebView2 só inicia com o controle na tela.
         Monaco.Visibility = Visibility.Visible;
         Previa.Visibility = Visibility.Hidden;
-        if (!await Monaco.IniciarAsync())
+        var iniciou = await Monaco.IniciarAsync();
+        if (carga != _cargaDoArquivo || !IsLoaded) return;
+        if (!iniciou)
         {
             MostrarMensagem(SemMonaco);
             return;
         }
-        if (carga == _cargaDoArquivo) Monaco.Mostrar(arquivo, resultado.Valor);
+        Monaco.Mostrar(arquivo, resultado.Valor);
     }
 
     internal const string SemMonaco = "O diff precisa do Microsoft Edge WebView2 Runtime, que não foi encontrado.\n" +

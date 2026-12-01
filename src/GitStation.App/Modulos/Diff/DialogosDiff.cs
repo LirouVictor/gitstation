@@ -7,14 +7,8 @@ using MessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
 
 namespace GitStation.App.Modulos.Diff;
 
-/// <summary>Pergunta qual lado fica num arquivo que não dá para juntar como texto. Devolve nulo para decidir depois.</summary>
-public interface IPerguntaDeLado
-{
-    Task<LadoEscolhido?> PerguntarAsync(string titulo, string mensagem, (string Texto, LadoEscolhido Lado) primeira, (string Texto, LadoEscolhido Lado) segunda);
-}
-
-/// <summary>Diálogos do módulo com o MessageBox do WPF UI, até a janela principal registrar a implementação geral.</summary>
-public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoDeDialogos, IPerguntaDeLado
+/// <summary>Diálogos do módulo com o MessageBox do WPF UI, pertencentes à janela de diff ou de conflito.</summary>
+public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoDeDialogos
 {
     public async Task<bool> ConfirmarAsync(Previa previa)
     {

@@ -88,9 +88,9 @@ function definirFonte({ familia, tamanho, ligaduras }) {
     monaco.editor.remeasureFonts();
 }
 
-function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar }) {
+function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = false }) {
     editor.updateOptions({
-        hideUnchangedRegions: { enabled: recolher },
+        hideUnchangedRegions: { enabled: recolher && !soConflitos },
         ignoreTrimWhitespace: ignorarEspacos,
         renderSideBySide: !umaColuna,
         useInlineViewWhenSpaceIsLimited: false,
@@ -98,6 +98,7 @@ function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar }) {
         wordWrap: quebrar ? 'on' : 'off',
     });
     conflito.opcoes({ wordWrap: quebrar ? 'on' : 'off' });
+    conflito.filtrar(soConflitos);
 }
 
 function mostrar(dados) {
@@ -123,7 +124,7 @@ function mostrar(dados) {
     anteriores?.modified.dispose();
 }
 
-// Conflito: entrando à esquerda (só leitura), resultado à direita (editável). Sempre LF; o Core devolve o fim de linha do arquivo.
+// O editor usa LF. O Core devolve o fim de linha original ao gravar.
 function mostrarConflito(dados) {
     // Em cima: o atual à esquerda e o que vem à direita, como no diff (antes | depois), só leitura. Embaixo: o resultado.
     mostrar({ carga: dados.carga, caminho: dados.caminho, antes: dados.atual, depois: dados.entrando, crlf: false, editavel: false });
@@ -140,6 +141,10 @@ function limpar() {
     conflito.limpar();
     const anteriores = modelos;
     modelos = undefined;
+    mudancas = [];
+    atual = -1;
+    textoSalvo = '';
+    sujo = false;
     editor.setModel(null);
     anteriores?.original.dispose();
     anteriores?.modified.dispose();
@@ -182,6 +187,7 @@ function intervalo(editorDoLado) {
 }
 
 editor.onDidUpdateDiff(() => {
+    conflito.diferencasAtualizadas();
     const lista = editor.getLineChanges() ?? [];
     mudancas = lista;
     enviar({

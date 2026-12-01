@@ -146,7 +146,6 @@ public static class ComposicaoDoApp
         servicos.TryAddSingleton<Modulos.Diff.JanelaDiff.Fabrica>();
         servicos.TryAddSingleton<Modulos.Diff.AcoesEmArquivosLocais>();
         servicos.TryAddSingleton<GitStation.Core.Diff.ServicoConflito>();
-        servicos.TryAddSingleton<Modulos.Diff.IPerguntaDeLado, Modulos.Diff.DialogosDiff>();
         servicos.TryAddSingleton<Modulos.Diff.Conflito.JanelaConflito.Fabrica>();
         servicos.AddSingleton<GitStation.Core.Interacao.IResolvedorDeConflitos, ResolvedorDeConflitosWpf>();
         servicos.AddModulo<ComandosDaJanelaModulo>();

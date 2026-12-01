@@ -12,15 +12,16 @@ namespace GitStation.App.Modulos.Diff.Conflito;
 public partial class JanelaConflito : FluentWindow
 {
     readonly ServicoConflito _servico;
-    readonly IServicoDeDialogos _dialogos;
-    readonly IPerguntaDeLado _pergunta;
+    readonly DialogosDiff _dialogos;
     readonly string _repo;
     bool _podeFechar;
+    bool _confirmandoFechamento;
     string? _mostrado;
 
-    JanelaConflito(ServicoConflito servico, IServicoDeDialogos dialogos, IPerguntaDeLado pergunta, string repo)
+    JanelaConflito(ServicoConflito servico, string repo)
     {
-        (_servico, _dialogos, _pergunta, _repo) = (servico, dialogos, pergunta, repo);
+        (_servico, _repo) = (servico, repo);
+        _dialogos = new DialogosDiff(this);
         InitializeComponent();
         Controles.CabeNaTela.Ligar(this);
         Icones.IconeDaJanela.Ligar(this);
@@ -41,7 +42,7 @@ public partial class JanelaConflito : FluentWindow
 
     public ListaArquivos ListaDeArquivos => Lista;
 
-    public sealed class Fabrica(ServicoConflito servico, IServicoDeDialogos dialogos, IPerguntaDeLado pergunta,
+    public sealed class Fabrica(ServicoConflito servico,
         JanelaPrincipal.PreferenciasDaJanelaServico? preferencias = null, Core.Configuracoes.ServicoDeConfiguracoes? configuracoes = null,
         Core.Repos.IGit? git = null, Monaco.ServicoDoTemaDoEditor? temaDoEditor = null)
     {
@@ -102,7 +103,7 @@ public partial class JanelaConflito : FluentWindow
 
         public JanelaConflito Criar(string repo)
         {
-            var janela = new JanelaConflito(servico, dialogos, pergunta, repo);
+            var janela = new JanelaConflito(servico, repo);
             janela.Monaco.LigarTemaDoEditor(temaDoEditor);
             janela.Monaco.LigarPreferencias(preferencias);
             return janela;
@@ -144,9 +145,11 @@ public partial class JanelaConflito : FluentWindow
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (_podeFechar || !TemAlteracao) return;
+        if (_podeFechar || (!TemAlteracao && !_confirmandoFechamento)) return;
         e.Cancel = true;
-        _ = ConfirmarFechamentoAsync();
+        if (_confirmandoFechamento) return;
+        _confirmandoFechamento = true;
+        _ = Dispatcher.InvokeAsync(ConfirmarFechamentoAsync);
     }
 
     async Task AbrirAsync(ArquivoAlterado arquivo)
@@ -186,9 +189,9 @@ public partial class JanelaConflito : FluentWindow
         LadoEscolhido? lado = forma switch
         {
             FormaDeResolver.Excluir => LadoEscolhido.Excluir,
-            FormaDeResolver.EscolherLado => await _pergunta.PerguntarAsync(titulo, $"{arquivo.Caminho} é binário: não dá para juntar as duas versões.",
+            FormaDeResolver.EscolherLado => await _dialogos.PerguntarAsync(titulo, $"{arquivo.Caminho} é binário: não dá para juntar as duas versões.",
                 (lados.UsarEntrando, LadoEscolhido.Entrando), (lados.UsarAtual, LadoEscolhido.Atual)),
-            _ => await _pergunta.PerguntarAsync(titulo, $"{arquivo.Caminho}: {ServicoConflito.Descricao(arquivo.CodigoStatus)}.",
+            _ => await _dialogos.PerguntarAsync(titulo, $"{arquivo.Caminho}: {ServicoConflito.Descricao(arquivo.CodigoStatus)}.",
                 ("Manter o arquivo", LadoEscolhido.Manter), ("Excluir o arquivo", LadoEscolhido.Excluir)),
         };
         if (lado is not { } escolhido) return;
@@ -223,10 +226,13 @@ public partial class JanelaConflito : FluentWindow
 
     async Task ConfirmarFechamentoAsync()
     {
-        if (!await ConfirmarDescarteAsync()) return;
-        _podeFechar = true;
-        // Fechar dentro da volta do diálogo é ignorado pelo WPF (a janela ainda está saindo do Closing): fecha no próximo ciclo.
-        _ = Dispatcher.BeginInvoke(Close, System.Windows.Threading.DispatcherPriority.Background);
+        try
+        {
+            if (!await ConfirmarDescarteAsync()) return;
+            _podeFechar = true;
+            _ = Dispatcher.InvokeAsync(Close);
+        }
+        finally { _confirmandoFechamento = false; }
     }
 
     void AoTecla(object sender, KeyEventArgs e)

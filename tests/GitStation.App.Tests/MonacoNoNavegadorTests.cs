@@ -1,8 +1,18 @@
 using System.IO;
+using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls;
+using GitStation.App.Controles;
+using GitStation.App.Modulos.Diff;
+using GitStation.App.Modulos.Diff.Conflito;
 using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.Core.Diff;
+using GitStation.TestKit;
+using Microsoft.Web.WebView2.Wpf;
 
 namespace GitStation.App.Tests;
 
@@ -10,7 +20,7 @@ namespace GitStation.App.Tests;
 /// O Monaco de verdade, num WebView2 fora da tela: a ponte C# ↔ JS e a lógica do diff.js e do conflito.js.
 /// Sem WebView2 Runtime na máquina, os testes não têm o que exercitar e passam sem fazer nada.
 /// </summary>
-public sealed class MonacoNoNavegadorTests
+public sealed partial class MonacoNoNavegadorTests
 {
     static readonly string Marca = new('<', JuncaoConflito.TamanhoDoMarcador);
     static readonly string Meio = new('|', JuncaoConflito.TamanhoDoMarcador);
@@ -18,6 +28,145 @@ public sealed class MonacoNoNavegadorTests
     static readonly string Fecha = new('>', JuncaoConflito.TamanhoDoMarcador);
 
     static bool SemNavegador() => !AmbienteMonaco.ArquivosPresentes || AmbienteMonaco.VersaoDoRuntime() is null;
+
+    [Fact]
+    public void Divisoria_do_conflito_redimensiona_o_resultado_e_preserva_o_texto()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelConflitoMonaco());
+            try
+            {
+                painel.Mostrar(ConflitoDeDoisTrechos());
+                await EsperarAsync(() => painel.Pendentes == 2);
+                painel.Escolher("entrando");
+                await EsperarAsync(() => painel.Pendentes == 1);
+                var antes = await painel.LinhasDoResultadoAsync();
+                const string altura = "document.getElementById('resultado').getBoundingClientRect().height";
+                var inicial = double.Parse(await painel.AvaliarAsync(altura), CultureInfo.InvariantCulture);
+                var maior = await painel.AvaliarAsync("""
+                    document.getElementById('divisoria-conflito').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+                    document.getElementById('resultado').getBoundingClientRect().height;
+                    """);
+                var ampliada = double.Parse(maior, CultureInfo.InvariantCulture);
+                ampliada.Should().BeGreaterThan(inicial);
+                await ArrastarDivisoriaAsync(painel);
+                double.Parse(await painel.AvaliarAsync(altura), CultureInfo.InvariantCulture).Should().BeLessThan(ampliada);
+                (await painel.LinhasDoResultadoAsync()).Should().Equal(antes);
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    static async Task ArrastarDivisoriaAsync(PainelConflitoMonaco painel)
+    {
+        var web = Visuais.Descendentes(painel).OfType<WebView2>().Single();
+        var topo = await painel.AvaliarAsync("document.getElementById('divisoria-conflito').getBoundingClientRect().top");
+        var y = double.Parse(topo, CultureInfo.InvariantCulture) + 12;
+        (await painel.AvaliarAsync($"Boolean(document.elementFromPoint(100, {y.ToString(CultureInfo.InvariantCulture)})?.closest('#divisoria-conflito'))"))
+            .Should().Be("true");
+        Task Enviar(string tipo, double linha, int botoes) => web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",
+            JsonSerializer.Serialize(new { type = tipo, x = 100, y = linha, button = tipo == "mouseMoved" ? "none" : "left", buttons = botoes, clickCount = 1 }));
+        await Enviar("mousePressed", y, 1);
+        await Enviar("mouseMoved", y + 60, 1);
+        await Enviar("mouseReleased", y + 60, 0);
+    }
+
+    [Fact]
+    public void Fechar_conflito_abre_confirmacao_na_janela_certa_e_aceita_as_duas_respostas()
+    {
+        if (SemNavegador()) return;
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("pedido.txt", "original\n", "base");
+        repo.Rodar("switch", "-c", "ajuste");
+        repo.Commitar("pedido.txt", "entrando\n", "ajuste");
+        repo.Rodar("switch", "main");
+        repo.Commitar("pedido.txt", "atual\n", "main");
+        var cherryPick = () => repo.Rodar("cherry-pick", "ajuste");
+        cherryPick.Should().Throw<InvalidOperationException>();
+
+        Rodar(async () =>
+        {
+            var servico = new ServicoConflito(GitDeTeste.Criar());
+            var janela = new JanelaConflito.Fabrica(servico).Criar(repo.Caminho);
+            PosicionarParaTeste(janela);
+            janela.Show();
+            try
+            {
+                var painel = janela.Monaco;
+                await EsperarAsync(() => painel.Pendentes == 1);
+                painel.Escolher("entrando");
+                await EsperarAsync(() => painel.TemAlteracao);
+                await ResponderAoFecharAsync(janela, "Não");
+                janela.IsVisible.Should().BeTrue();
+                painel.TemAlteracao.Should().BeTrue();
+                await ResponderAoFecharAsync(janela, "Sim");
+                await EsperarAsync(() => !janela.IsVisible);
+                (await servico.ListarAsync(repo.Caminho)).Valor.Should().ContainSingle();
+            }
+            finally
+            {
+                if (janela.IsVisible)
+                {
+                    janela.Monaco.Mostrar(ConflitoDeDoisTrechos());
+                    janela.Close();
+                }
+            }
+        });
+    }
+
+    static async Task ResponderAoFecharAsync(Window janela, string resposta)
+    {
+        Window? Caixa() => Application.Current.Windows.OfType<Wpf.Ui.Controls.MessageBox>().FirstOrDefault(w => w.Owner == janela && w.IsVisible);
+
+        janela.Close();
+        janela.Close();
+        await EsperarAsync(() => Caixa() is not null);
+        var caixa = Caixa()!;
+        var botao = Visuais.Descendentes(caixa).OfType<Button>().Single(b => Equals(b.Content, resposta));
+        var invocacao = (IInvokeProvider)new ButtonAutomationPeer(botao).GetPattern(PatternInterface.Invoke);
+        invocacao.Invoke();
+        await EsperarAsync(() => Caixa() is null);
+    }
+
+    [Fact]
+    public void Apos_descartar_ultimo_arquivo_a_janela_limpa_e_oculta_o_editor()
+    {
+        if (SemNavegador()) return;
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("pedido.txt", "original\n", "base");
+        File.WriteAllText(Path.Combine(repo.Caminho, "pedido.txt"), "alterado\n");
+        Rodar(async () =>
+        {
+            var servico = new ServicoDiff(GitDeTeste.Criar());
+            var janela = new JanelaDiff.Fabrica(servico).Criar(repo.Caminho, "pedido.txt");
+            PosicionarParaTeste(janela);
+            janela.Show();
+            try
+            {
+                await EsperarAsync(() => janela.Monaco.Arquivo is not null);
+                (await janela.Monaco.PedirTextoAsync()).Should().Contain("alterado");
+                var arquivo = janela.ListaDeArquivos.Selecionado!;
+                (await servico.DescartarAsync(repo.Caminho, arquivo)).EhOk.Should().BeTrue();
+                await janela.RecarregarAsync();
+                janela.ListaDeArquivos.Total.Should().Be(0);
+                janela.Previa.Mensagem.Should().Be("Nenhum arquivo alterado neste escopo.");
+                janela.Monaco.Arquivo.Should().BeNull();
+                janela.Monaco.Visibility.Should().Be(Visibility.Collapsed);
+                Visuais.Descendentes(janela.Monaco).OfType<WebView2>().Single().Visibility.Should().Be(Visibility.Hidden);
+                (await janela.Monaco.PedirTextoAsync()).Should().BeEmpty();
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    static void PosicionarParaTeste(Window janela)
+    {
+        janela.WindowStartupLocation = WindowStartupLocation.Manual;
+        janela.Left = -3000;
+        janela.ShowActivated = janela.ShowInTaskbar = false;
+    }
 
     [Fact]
     public void Conflito_escolhe_troca_desfaz_e_refaz_por_conflito()

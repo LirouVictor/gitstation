@@ -3,15 +3,56 @@
 // JuncaoConflito.Pendentes). Ao escolher um lado, o trecho escolhido passa a ser acompanhado por uma decoração, e a
 // escolha pode ser trocada quantas vezes for preciso. Os botões agem no conflito atual (setas, F7, clique ou cursor).
 
+import { criarRealceDeConflito, filtrarLinhasDoConflito } from './realce-conflito.js';
+
 const MARCA = /^\s*⚠ {2}Conflito (\d+) de \d+/;
 
+function ligarDivisoria() {
+    const divisoria = document.getElementById('divisoria-conflito');
+    let parteSuperior = 48;
+    let arrasto = null;
+    function definir(porcentagem) {
+        parteSuperior = Math.max(15, Math.min(85, porcentagem));
+        document.body.style.setProperty('--altura-resultado', `${100 - parteSuperior}%`);
+        divisoria.setAttribute('aria-valuenow', Math.round(parteSuperior));
+    }
+    divisoria.addEventListener('pointerdown', (evento) => {
+        if (evento.button !== 0 || !evento.isPrimary) return;
+        arrasto = { ponteiro: evento.pointerId, recuo: evento.clientY - divisoria.getBoundingClientRect().top };
+        divisoria.setPointerCapture(evento.pointerId);
+        divisoria.focus({ preventScroll: true });
+    });
+    document.addEventListener('pointermove', (evento) => {
+        if (arrasto?.ponteiro !== evento.pointerId) return;
+        if (evento.buttons === 0) arrasto = null;
+        else definir((evento.clientY - arrasto.recuo) * 100 / window.innerHeight);
+    }, true);
+    function encerrar(evento) {
+        if (arrasto?.ponteiro === evento.pointerId) arrasto = null;
+    }
+    document.addEventListener('pointerup', encerrar, true);
+    document.addEventListener('pointercancel', encerrar, true);
+    divisoria.addEventListener('keydown', (evento) => {
+        const passo = 24 * 100 / window.innerHeight;
+        if (evento.key === 'ArrowUp') definir(parteSuperior - passo);
+        else if (evento.key === 'ArrowDown') definir(parteSuperior + passo);
+        else if (evento.key === 'Home') definir(15);
+        else if (evento.key === 'End') definir(85);
+        else return;
+        evento.preventDefault();
+    });
+}
+
 export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
+    ligarDivisoria();
     let dados = null;
     let resultado = null;
     let modelo = null;
     let avisos = null;
     let atual = 0;
-    let realceEmCima = [];
+    let soConflitos = false;
+    let pendentesExibidos = null;
+    const realce = criarRealceDeConflito(monaco, diff);
     const escolhidos = new Map(); // número → { decoracao, escolha }
     const ultimaLinha = new Map(); // número → linha do aviso da última vez que estava pendente
     const mudou = new monaco.Emitter();
@@ -95,7 +136,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
     }
 
     function selecionarNaLinha(numero) {
-        if (dados && numero && numero !== atual) definirAtual(numero, false);
+        if (dados && numero && numero !== atual && (!soConflitos || pendentes().has(numero))) definirAtual(numero, false);
     }
 
     /// Conflito que ocupa a linha num dos painéis de cima (lado 'entrando' ou 'atual'), pelas posições calculadas no Core.
@@ -141,8 +182,9 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
             options: { stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, isWholeLine: linhas.length > 0, className: 'gs-conflito-escolhido' },
         }]);
         escolhidos.set(numero, { decoracao, escolha });
-        definirAtual(numero, false);
         atualizar();
+        if (soConflitos && pendentes().size > 0) navegar(1);
+        else definirAtual(numero, false);
     }
 
     function definirAtual(numero, revelarResultado) {
@@ -156,21 +198,33 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
         enviar({ tipo: 'conflitoAtual', numero, total: dados?.conflitos.length ?? 0, escolha: escolhidos.get(numero)?.escolha ?? null });
     }
 
-    /// Mostra o conflito nos dois painéis de cima, com o trecho de cada lado realçado.
+    /// Rola os painéis superiores para o conflito selecionado.
     function revelarEmCima(numero) {
         const c = dados?.conflitos.find((x) => x.numero === numero);
-        realceEmCima.forEach((d) => d.clear());
         if (!c) return;
         const lados = [[diff.getOriginalEditor(), c.atualIni, c.atualLen], [diff.getModifiedEditor(), c.entrandoIni, c.entrandoLen]];
-        realceEmCima = lados.map(([editor, ini, len]) => {
-            const colecao = editor.createDecorationsCollection();
-            if (ini < 0) return colecao;
-            const primeira = ini + 1;
-            const ultima = Math.max(primeira, ini + len);
-            colecao.set([{ range: new monaco.Range(primeira, 1, ultima, 1), options: { isWholeLine: true, className: 'gs-conflito-lado' } }]);
-            editor.revealLinesInCenter(primeira, ultima);
-            return colecao;
-        });
+        for (const [editor, ini, len] of lados)
+            if (ini >= 0) editor.revealLinesInCenter(ini + 1, ini + Math.max(1, len));
+    }
+
+    function atualizarExibicao(avisosAgora, mudouDiff = false) {
+        if (!dados) return;
+        const filtrar = soConflitos && avisosAgora.size > 0;
+        const chave = [...avisosAgora.keys()].join(',');
+        if (mudouDiff || pendentesExibidos !== chave) {
+            pendentesExibidos = chave;
+            const conflitos = dados.conflitos.filter(c => avisosAgora.has(c.numero));
+            const faixas = (lado) => conflitos.filter(c => c[lado + 'Ini'] >= 0).map(c => {
+                const inicio = c[lado + 'Ini'] + 1;
+                return { numero: c.numero, inicio, fim: inicio + c[lado + 'Len'] };
+            });
+            const atual = faixas('atual');
+            const entrando = faixas('entrando');
+            realce.atualizar([atual, entrando], dados.conflitos.length);
+            filtrarLinhasDoConflito(monaco, diff.getOriginalEditor(), atual, filtrar);
+            filtrarLinhasDoConflito(monaco, diff.getModifiedEditor(), entrando, filtrar);
+        }
+        filtrarLinhasDoConflito(monaco, resultado, [...avisosAgora.values()].map(l => ({ inicio: l, fim: l + 1 })), filtrar);
     }
 
     function atualizar() {
@@ -192,8 +246,10 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
         for (const [numero, escolhido] of escolhidos) escolhido.escolha = escolhaPeloTexto(numero);
         avisos.set([...avisosAgora.values()].map((linha) => ({
             range: new monaco.Range(linha, 1, linha, 1),
-            options: { isWholeLine: true, className: 'gs-conflito', overviewRuler: { color: '#e8a400', position: monaco.editor.OverviewRulerLane.Full } },
+            options: { isWholeLine: true, className: 'gs-conflito-lado', linesDecorationsClassName: 'gs-conflito-margem',
+                overviewRuler: { color: '#e45565', position: monaco.editor.OverviewRulerLane.Full } },
         })));
+        atualizarExibicao(avisosAgora);
         mudou.fire();
         enviar({ tipo: 'pendentes', total: avisosAgora.size, sujo: modelo.getAlternativeVersionId() !== dados.versao });
         if (atual) enviar({ tipo: 'conflitoAtual', numero: atual, total: dados.conflitos.length, escolha: escolhidos.get(atual)?.escolha ?? null });
@@ -227,7 +283,9 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
     }
 
     function navegar(passo) {
-        const lista = todos();
+        const conflitos = todos();
+        const pendentes = soConflitos ? conflitos.filter(c => c.pendente) : [];
+        const lista = pendentes.length > 0 ? pendentes : conflitos;
         if (lista.length === 0) return;
         const indice = lista.findIndex((c) => c.numero === atual);
         const proximo = indice < 0 ? (passo > 0 ? 0 : lista.length - 1) : (indice + passo + lista.length) % lista.length;
@@ -243,6 +301,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
             escolhidos.clear();
             ultimaLinha.clear();
             atual = 0;
+            pendentesExibidos = null;
             modelo = monaco.editor.createModel(novos.resultado, undefined, uri);
             modelo.setEOL(monaco.editor.EndOfLineSequence.LF);
             resultado.setModel(modelo);
@@ -257,7 +316,9 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
             dados = null;
             escolhidos.clear();
             document.body.classList.remove('conflito');
-            realceEmCima.forEach((d) => d.clear());
+            realce.limpar();
+            for (const editor of [diff.getOriginalEditor(), diff.getModifiedEditor(), resultado])
+                filtrarLinhasDoConflito(monaco, editor, [], false);
             avisos?.clear();
             resultado?.setModel(null);
             modelo?.dispose();
@@ -265,6 +326,13 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
             mudou.fire();
         },
         ativo: () => dados !== null,
+        diferencasAtualizadas() { atualizarExibicao(pendentes(), true); },
+        filtrar(valor) {
+            if (soConflitos === valor) return;
+            soConflitos = valor;
+            atualizarExibicao(pendentes(), true);
+            if (soConflitos && !pendentes().has(atual)) navegar(1);
+        },
         opcoes: (o) => resultado?.updateOptions(o),
         editar(acao) {
             resultado?.focus();

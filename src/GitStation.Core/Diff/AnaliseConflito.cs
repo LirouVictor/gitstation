@@ -15,20 +15,39 @@ public sealed record AnaliseConflito(
     public const int PainelResultado = 2;
 
     /// <summary>Compara o resultado com cada lado. Sem tela e sem git, para rodar fora da thread de UI.</summary>
-    public static AnaliseConflito Analisar(IReadOnlyList<string> atual, IReadOnlyList<string> entrando, IReadOnlyList<string> resultado)
+    public static AnaliseConflito Analisar(IReadOnlyList<string> atual, IReadOnlyList<string> entrando, IReadOnlyList<string> resultado,
+        IReadOnlyList<ConflitoTexto>? conflitos = null)
     {
         var blocosAtual = BlocosDiff.Entre(atual, resultado);
         var blocosEntrando = BlocosDiff.Entre(entrando, resultado);
         var pendentes = JuncaoConflito.Pendentes(resultado);
-        var posicoes = pendentes.OrderBy(p => p.Value).Select(p => Posicao(p.Key, p.Value, blocosAtual, blocosEntrando)).ToList();
+        var trechos = conflitos?.ToDictionary(c => c.Numero);
+        var posicoes = pendentes.OrderBy(p => p.Value).Select(p =>
+        {
+            var trecho = trechos?.GetValueOrDefault(p.Key);
+            var a = LocalizarTrecho(atual, BlocoDaLinha(blocosAtual, p.Value), trecho?.Atual);
+            var e = LocalizarTrecho(entrando, BlocoDaLinha(blocosEntrando, p.Value), trecho?.Entrando);
+            return new PosicaoConflito(p.Key, p.Value, a.Inicio, a.Tamanho, e.Inicio, e.Tamanho);
+        }).ToList();
         return new(posicoes, Vieram(blocosAtual, pendentes.Values, resultado.Count),
             Ancorar(blocosEntrando, blocosAtual, entrando.Count, atual.Count, resultado.Count));
     }
 
-    static PosicaoConflito Posicao(int numero, int linha, IReadOnlyList<Bloco> atual, IReadOnlyList<Bloco> entrando)
+    static (int Inicio, int Tamanho) LocalizarTrecho(IReadOnlyList<string> lado, Bloco? bloco, IReadOnlyList<string>? conflito)
     {
-        var (a, e) = (BlocoDaLinha(atual, linha), BlocoDaLinha(entrando, linha));
-        return new(numero, linha, a?.AIni ?? -1, a?.ALen ?? 0, e?.AIni ?? -1, e?.ALen ?? 0);
+        if (bloco is not { } b) return (-1, 0);
+        if (conflito is null) return (b.AIni, b.ALen);
+        if (conflito.Count == 0) return (b.AIni, 0);
+
+        // O bloco do diff também pode incluir alterações vizinhas que o Git já juntou.
+        var ultimo = Math.Min(b.AIni + b.ALen - 1, lado.Count - conflito.Count);
+        for (var inicio = b.AIni; inicio <= ultimo; inicio++)
+        {
+            var i = 0;
+            while (i < conflito.Count && string.Equals(lado[inicio + i], conflito[i], StringComparison.Ordinal)) i++;
+            if (i == conflito.Count) return (inicio, conflito.Count);
+        }
+        return (b.AIni, b.ALen);
     }
 
     static Bloco? BlocoDaLinha(IReadOnlyList<Bloco> blocos, int linha)

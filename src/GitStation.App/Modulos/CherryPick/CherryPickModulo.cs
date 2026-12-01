@@ -5,7 +5,6 @@ using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using GitStation.App.Controles;
-using GitStation.App.Modulos.Diff;
 using GitStation.App.Modulos.Diff.Conflito;
 using GitStation.Core.CherryPick;
 using GitStation.Core.Historico;
@@ -52,7 +51,6 @@ public static class CherryPickExtensoes
     public static IServiceCollection AddCherryPickTelas(this IServiceCollection servicos)
     {
         servicos.TryAddSingleton<GitStation.Core.Diff.ServicoConflito>();
-        servicos.TryAddSingleton<IPerguntaDeLado, DialogosDiff>();
         servicos.TryAddSingleton<JanelaConflito.Fabrica>();
         servicos.AddTransient<JanelaCherryPickViewModel>();
         servicos.AddTransient<FilaViewModel>();

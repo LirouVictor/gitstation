@@ -1,14 +1,29 @@
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { background: #202020; }
 #diff { position: absolute; inset: 0; }
-/* Cores do conflito vêm do tema do editor (variáveis postas pelo diff.js); os valores depois da vírgula são o padrão. */
-.gs-conflito { background: var(--conflito, rgba(232, 164, 0, 0.28)); }
-#resultado { display: none; }
-body.conflito #diff { bottom: 52%; }
-body.conflito #resultado { display: block; position: absolute; left: 0; right: 0; bottom: 0; top: calc(48% + 26px); border-top: 1px solid var(--borda, rgba(128, 128, 128, 0.45)); }
-/* Mesmo jeito dos cabeçalhos do WPF (Segoe UI 14, SemiBold, cor de aviso do tema). */
-body.conflito::after { content: 'Resultado   •   o arquivo que será gravado   •   editável'; position: absolute; left: 0; top: 48%; line-height: 26px; font: 600 14px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--aviso, #9d5d00); white-space: pre; }
-.gs-conflito-lado { background: var(--conflito-lado, rgba(232, 164, 0, 0.18)); }
+#resultado, #divisoria-conflito { display: none; }
+body.conflito #diff { bottom: var(--altura-resultado, 52%); }
+body.conflito #resultado { display: block; position: absolute; left: 0; right: 0; bottom: 0; top: calc(100% - var(--altura-resultado, 52%) + 26px); border-top: 1px solid var(--borda, rgba(128, 128, 128, 0.45)); }
+body.conflito #divisoria-conflito {
+    display: flex; align-items: center; gap: 12px; position: absolute; inset: auto 0 calc(var(--altura-resultado, 52%) - 26px) 0;
+    height: 26px; z-index: 1; box-sizing: border-box; padding-inline: 4px; cursor: ns-resize; touch-action: none; user-select: none;
+    font: 600 14px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--aviso, #9d5d00);
+}
+#divisoria-conflito span { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+#divisoria-conflito::after { content: ''; flex: 1; border-top: 1px solid var(--borda, rgba(128, 128, 128, 0.45)); }
+#divisoria-conflito:hover::after, #divisoria-conflito:focus-visible::after { border-top-color: currentColor; }
+#divisoria-conflito:focus-visible { outline: 1px solid currentColor; outline-offset: -1px; }
+/* No conflito, as cores do diff distinguem a alteração comum dos trechos pendentes. */
+body.conflito #diff :is(.line-insert, .line-delete, .char-insert, .char-delete, .gutter-insert, .gutter-delete) {
+    background-color: transparent; border-color: transparent;
+}
+body.conflito #diff .diffOverviewRuler { visibility: hidden; }
+.gs-diff-alterado { background: color-mix(in srgb, var(--alteracao, #ffcc43) 20%, transparent); }
+.gs-diff-palavra { background: color-mix(in srgb, var(--alteracao, #ffcc43) 38%, transparent); }
+.gs-diff-removido { background: color-mix(in srgb, var(--exclusao, #ff9e4a) 25%, transparent); }
+.gs-diff-adicionado { background: color-mix(in srgb, var(--adicao, #49c98d) 25%, transparent); }
+.gs-conflito-lado { background: color-mix(in srgb, var(--conflito, #ff5f70) 27%, transparent); }
+.gs-conflito-margem { box-sizing: border-box; border-left: 3px solid var(--conflito, #ff5f70); }
 .gs-conflito-escolhido { background: var(--escolhido, rgba(0, 150, 255, 0.10)); }
 /* Régua do diff = a barra de rolagem: sem fundo próprio (fica no fundo do editor) e com o indicador arredondado, como as barras finas do VS Code. */
 .monaco-diff-editor .diffOverview { background: transparent !important; }
@@ -17,7 +32,7 @@ body.conflito::after { content: 'Resultado   •   o arquivo que será gravado  
 /* Blame: coluna de commits à esquerda e o código à direita. A cor da barra vai de --blame-novo (commit mais novo do arquivo)
    a --blame-velho (o mais velho) pela idade que o C# manda; as variáveis vêm do tema do editor. */
 #blame, #blame-dica { display: none; }
-body.blame #diff, body.blame #resultado { display: none; }
+body.blame #diff, body.blame #resultado, body.blame #divisoria-conflito { display: none; }
 body.blame #blame { display: flex; position: absolute; inset: 0; }
 #blame-coluna { position: relative; flex: 0 0 300px; overflow: hidden; cursor: pointer; border-right: 1px solid var(--borda, rgba(128, 128, 128, 0.45)); font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--texto, #d4d4d4); user-select: none; }
 #blame-editor { position: relative; flex: 1 1 auto; min-width: 0; }

@@ -23,7 +23,7 @@ public sealed class JanelasDoDiffNoTemaTests
             var tema = Tema.DicionarioDoTema.Montar(new Tema.CatalogoDeTemas().Buscar(Tema.CatalogoDeTemas.IdClaro)!);
             Application.Current.Resources.MergedDictionaries.Add(tema);
             var diff = new JanelaDiff.Fabrica(new ServicoDiff(GitDeTeste.Criar())).Criar(pasta);
-            var conflito = new JanelaConflito.Fabrica(new ServicoConflito(GitDeTeste.Criar()), null!, null!).Criar(pasta);
+            var conflito = new JanelaConflito.Fabrica(new ServicoConflito(GitDeTeste.Criar())).Criar(pasta);
             foreach (var (janela, barra) in new[] { ((Window)diff, diff.Barra), (conflito, conflito.Barra) })
             {
                 Logicos(janela).OfType<FaixaDoLogo>().Should().ContainSingle(janela.GetType().Name);

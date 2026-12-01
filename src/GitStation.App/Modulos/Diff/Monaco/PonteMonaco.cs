@@ -22,6 +22,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
     readonly List<(string Tipo, string Json)> _fila = [];
     WebView2? _web;
     bool _pronto;
+    bool _visivel = true;
     Task<bool>? _iniciando;
 
     /// <summary>Mensagem vinda do JS (o "pronto" a ponte trata sozinha).</summary>
@@ -96,6 +97,12 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
     /// <summary>Dá o teclado ao editor (depois de um clique na barra WPF, o foco ficava no botão).</summary>
     internal void Focar() => _web?.Focus();
 
+    internal void DefinirVisibilidade(bool visivel)
+    {
+        _visivel = visivel;
+        if (_web is { } web) web.Visibility = _pronto && visivel ? Visibility.Visible : Visibility.Hidden;
+    }
+
     /// <summary>Roda um script na página e devolve o resultado em JSON (testes que conferem o que o Monaco desenhou).</summary>
     internal Task<string> AvaliarAsync(string script) =>
         _web?.CoreWebView2 is { } core ? core.ExecuteScriptAsync(script) : Task.FromResult("null");
@@ -138,7 +145,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
     {
         _pronto = true;
         estado.Text = "";
-        if (_web is { } web) web.Visibility = Visibility.Visible;
+        DefinirVisibilidade(_visivel);
         EnviarTema();
         Pronto?.Invoke();
         foreach (var (_, json) in _fila) _web?.CoreWebView2.PostWebMessageAsJson(json);

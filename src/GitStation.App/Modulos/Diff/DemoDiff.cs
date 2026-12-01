@@ -37,7 +37,6 @@ public static class DemoDiff
         .AddSingleton<ServicoDiff>()
         .AddSingleton<ServicoConflito>()
         .AddSingleton<IServicoDeDialogos, DialogosDiff>()
-        .AddSingleton<IPerguntaDeLado>(sp => (DialogosDiff)sp.GetRequiredService<IServicoDeDialogos>())
         .AddSingleton<JanelaConflito.Fabrica>();
 
     /// <summary>
