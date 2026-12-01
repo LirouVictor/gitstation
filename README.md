@@ -119,7 +119,7 @@ Para remotos HTTPS no GitHub, use o Git Credential Manager do Git for Windows. E
 
 ### Regras de checkout
 
-Em **Configurações → Regras de checkout**, ligue **Alinhar dependências após checkout** e escolha as origens e o grupo de destino. A regra lê a propriedade do XML no commit de cada origem (ex.: `pom.xml` e `properties/framework.version`) e faz checkout, em detached HEAD, da tag com essa versão nos destinos. Versões divergentes, tag ausente ou alterações locais impedem o alinhamento.
+Em **Configurações → Regras de checkout**, ligue **Alinhar dependências após checkout** e escolha as origens e um grupo ou projeto no campo **Destino**. A regra lê a propriedade do XML no commit de cada origem (ex.: `pom.xml` e `properties/framework.version`) e faz checkout, em detached HEAD, da tag com essa versão no destino escolhido. Versões divergentes, tag ausente ou alterações locais impedem o alinhamento.
 
 ### Importar e exportar configurações
 

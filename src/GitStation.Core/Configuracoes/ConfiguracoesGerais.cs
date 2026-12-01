@@ -35,7 +35,7 @@ public sealed record ConfigDeSsh
 }
 
 /// <summary>
-/// Um alinhamento: ao trocar um dos projetos de origem, o grupo de destino vai para a tag com a versão lida no XML.
+/// Um alinhamento: ao trocar um dos projetos de origem, o destino vai para a tag com a versão lida no XML.
 /// Ex.: as origens web alinham o grupo Framework-Web; a origem do app alinha o grupo dos frameworks do app.
 /// </summary>
 public sealed record AlinhamentoDeGrupo
@@ -45,17 +45,23 @@ public sealed record AlinhamentoDeGrupo
     public string ArquivoXml { get; init; } = "pom.xml";
     public string Propriedade { get; init; } = "properties/version";
     public string GrupoDestino { get; init; } = "";
+    public string ProjetoDestino { get; init; } = "";
 
-    /// <summary>Nome para mensagens: o informado ou, sem ele, o grupo de destino.</summary>
-    public string Rotulo => Nome.Trim() is { Length: > 0 } nome ? nome : GrupoDestino;
+    /// <summary>Nome para mensagens: o informado ou, sem ele, o nome do destino.</summary>
+    public string Rotulo => Nome.Trim() is { Length: > 0 } nome ? nome
+        : string.IsNullOrWhiteSpace(ProjetoDestino) ? GrupoDestino : Path.GetFileName(ProjetoDestino);
 
     public bool TemOrigem(string projeto) => Origens.Contains(projeto, StringComparer.OrdinalIgnoreCase);
 
     public Erro? Validar()
     {
         var regra = Rotulo.Length > 0 ? $"Regra \"{Rotulo}\": " : "";
-        if (Origens.Count == 0 || string.IsNullOrWhiteSpace(GrupoDestino))
-            return new Erro($"{regra}informe os projetos de origem e o grupo de destino.");
+        var temGrupo = !string.IsNullOrWhiteSpace(GrupoDestino);
+        var temProjeto = !string.IsNullOrWhiteSpace(ProjetoDestino);
+        if (Origens.Count == 0 || temGrupo == temProjeto)
+            return new Erro($"{regra}informe os projetos de origem e escolha um grupo ou um projeto de destino.");
+        if (temProjeto && !Path.IsPathFullyQualified(ProjetoDestino))
+            return new Erro($"{regra}selecione um projeto de destino do catálogo.");
         if (string.IsNullOrWhiteSpace(ArquivoXml) || Path.IsPathRooted(ArquivoXml)
             || ArquivoXml.Split('/', '\\').Any(p => p is ".." or "." or ""))
             return new Erro($"{regra}informe o caminho do XML relativo à raiz do repositório.");

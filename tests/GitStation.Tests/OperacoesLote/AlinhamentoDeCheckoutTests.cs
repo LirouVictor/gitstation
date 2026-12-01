@@ -84,13 +84,18 @@ public sealed class AlinhamentoDeCheckoutTests : NucleoGitBase
         Dialogos.Previas.Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task Com_duas_regras_so_o_grupo_da_regra_da_origem_trocada_e_alinhado()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Com_duas_regras_so_o_destino_da_origem_trocada_e_alinhado(bool destinoIndividual)
     {
         using var web = RepositorioDescartavel.Criar();
         using var app = RepositorioDescartavel.Criar();
         var frameworkWeb = web.ComoProjeto("framework-web") with { Grupos = ["framework-web"] };
-        var frameworkApp = app.ComoProjeto("framework-app") with { Grupos = ["framework-app"] };
+        var frameworkApp = app.ComoProjeto(destinoIndividual ? "framework-web" : "framework-app") with
+        {
+            Grupos = destinoIndividual ? ["framework-app", "framework-web"] : ["framework-app"],
+        };
         Projetos.Adicionar(frameworkWeb);
         Projetos.Adicionar(frameworkApp);
         foreach (var repo in new[] { web, app }) repo.Rodar("tag", "5.060");
@@ -104,7 +109,12 @@ public sealed class AlinhamentoDeCheckoutTests : NucleoGitBase
         {
             RegraDeCheckout = RegraDeCheckout.Com(true,
             [
-                new AlinhamentoDeGrupo { Nome = "Web", Origens = [Projeto.Nome], GrupoDestino = "framework-web" },
+                new AlinhamentoDeGrupo
+                {
+                    Nome = "Web", Origens = [Projeto.Nome],
+                    GrupoDestino = destinoIndividual ? "" : "framework-web",
+                    ProjetoDestino = destinoIndividual ? frameworkWeb.Caminho : "",
+                },
                 new AlinhamentoDeGrupo { Nome = "App", Origens = ["loja-app"], GrupoDestino = "framework-app" },
             ]),
         }).EhOk.Should().BeTrue();
@@ -113,7 +123,7 @@ public sealed class AlinhamentoDeCheckoutTests : NucleoGitBase
         var troca = ResultadoDoProjeto<ResultadoDeCheckout>.Ok(new(true), "checkout");
         var conclusao = await alinhamento.AplicarAsync([new(Projeto, troca)], false, CancellationToken.None);
 
-        conclusao.Itens.Should().ContainSingle().Which.Projeto.Nome.Should().Be("framework-web");
+        conclusao.Itens.Should().ContainSingle().Which.Projeto.Caminho.Should().Be(frameworkWeb.Caminho);
         Dialogos.Previas.Should().ContainSingle().Which.Titulo.Should().Contain("Web");
         web.Rodar("branch", "--show-current").Should().BeEmpty("o framework web foi para a tag em detached HEAD");
         app.Rodar("rev-parse", "HEAD").Should().Be(antesDoApp, "o grupo do app não é da regra disparada");

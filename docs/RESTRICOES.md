@@ -31,6 +31,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - Os dados ficam em `%LOCALAPPDATA%\GitStation`, separados da instalação. Pode existir um `%LOCALAPPDATA%\Menage` na máquina, do Menage original: o GitStation não deve ler nem escrever nele.
 - Regras de checkout: `RegraDeCheckout.Alinhamentos` é a lista; `Origens`/`GrupoDestino` direto na regra são o formato antigo (uma regra só) e ainda valem como a primeira da lista (`RegraDeCheckout.Todos`). Use sempre `Todos`, `DaOrigem` e `UsaGrupo`; para gravar, `RegraDeCheckout.Com`.
 - Os perfis de uso foram removidos. Backup de configurações antigo com a seção `perfis` ainda é aceito e essa seção é ignorada; o `perfis.json` que sobrar na pasta de dados não é lido.
+- Destino individual de checkout é identificado pelo caminho do repositório, pois projetos em pastas diferentes podem ter o mesmo nome. Se o caminho mudar, selecione o projeto novamente na regra.
 - `ApplyUpdatesAndRestart` do Velopack mostra a janela nativa de progresso (estilo Windows). O app aplica com `WaitExitThenApplyUpdates(silent: true)` e mostra o aviso dele antes de sair; o instalador usa `--splashImage` (`Recursos/instalador.png`).
 - `publicar.ps1` deve rodar sempre com a mesma pasta de saída entre versões: é dela que o `vpk` tira o pacote anterior para gerar o delta.
 

@@ -35,7 +35,6 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         (_configuracoes, _protecao, _preferencias, _ambiente) = (configuracoes, protecao, preferencias, ambiente);
         _git = git;
         _projetos = projetos;
-        GruposDeCheckout = projetos.Catalogo.Grupos.Select(g => new OpcaoDeLista(g.Id, g.Nome)).ToArray();
         Diffs = FerramentasDeDiff.Todas.Select(d => new OpcaoDeLista(d, FerramentasDeDiff.Nome(d))).ToList();
         Carregar();
         _ = CarregarAmbienteAsync();
@@ -46,16 +45,17 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     /// <summary>Seções Aparência e Atalhos: valem na hora; Salvar confirma e Descartar volta ao estado salvo.</summary>
     public Personalizacao.PersonalizacaoViewModel Aparencia { get; }
 
-    public IReadOnlyList<OpcaoDeLista> GruposDeCheckout { get; private set; }
+    public void AtualizarDestinosDeCheckout() => Checkout.AtualizarDestinos(DestinosDeCheckout());
 
-    public void AtualizarGruposDeCheckout()
-    {
-        GruposDeCheckout = [.. _projetos.Catalogo.Grupos.Select(g => new OpcaoDeLista(g.Id, g.Nome))];
-        OnPropertyChanged(nameof(GruposDeCheckout));
-        Checkout.AtualizarGrupos(GruposDeCheckout);
-    }
+    IReadOnlyList<DestinoDeCheckout> DestinosDeCheckout() =>
+    [
+        .. _projetos.Catalogo.Grupos.Select(g => new DestinoDeCheckout(g.Id, $"Grupo · {g.Nome}", false)),
+        .. _projetos.Projetos.OrderBy(p => p.Nome, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(p => p.Caminho, StringComparer.OrdinalIgnoreCase)
+            .Select(p => new DestinoDeCheckout(p.Caminho, $"Projeto · {p.Nome} ({p.Caminho})", true)),
+    ];
 
-    /// <summary>Seção "Regras de checkout": várias regras, cada uma com suas origens e seu grupo de destino.</summary>
+    /// <summary>Seção "Regras de checkout": várias regras, cada uma com suas origens e seu destino.</summary>
     public RegrasDeCheckoutViewModel Checkout { get; } = new();
 
     public IReadOnlyList<OpcaoDeLista> ClientesSsh { get; } =
@@ -248,7 +248,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     void Carregar()
     {
         var c = _configuracoes.Atual;
-        Checkout.Carregar(c.RegraDeCheckout, GruposDeCheckout);
+        Checkout.Carregar(c.RegraDeCheckout, DestinosDeCheckout());
         Diff = Diffs.FirstOrDefault(d => d.Id == c.Git.FerramentaDeDiff) ?? Diffs[0];
         FetchAutomatico = _preferencias.Valor.FetchAutomatico;
         FetchMinutos = c.Git.FetchMinutos.ToString(System.Globalization.CultureInfo.InvariantCulture);

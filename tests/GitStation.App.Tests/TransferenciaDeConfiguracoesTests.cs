@@ -19,12 +19,13 @@ public sealed class TransferenciaDeConfiguracoesTests
             var destino = new PastaDeDados(Path.Combine(pasta.FullName, "destino"));
             var formato = Path.Combine(pasta.FullName, "backup.json");
             var remetente = new Armazenamento<ConfiguracoesGerais>(origem, "configuracoes");
+            const string caminhoDoProjeto = @"C:\projetos\core";
             remetente.Salvar(new()
             {
                 Git = new() { FetchMinutos = 30 },
                 Ssh = new() { ChavePpk = "chave-da-origem.ppk" },
+                RegraDeCheckout = RegraDeCheckout.Com(true, [new() { Origens = ["loja-web"], ProjetoDestino = caminhoDoProjeto }]),
             }).EhOk.Should().BeTrue();
-            const string caminhoDoProjeto = @"C:\projetos\core";
             var catalogo = new CatalogoDeProjetos
             {
                 Repositorios = [caminhoDoProjeto],
@@ -54,6 +55,7 @@ public sealed class TransferenciaDeConfiguracoesTests
             var backup = recebimento.AplicarPendente().Valor;
             File.ReadAllBytes(Path.Combine(backup!, "configuracoes.json")).Should().Equal(original);
             receptor.Carregar().Valor.Git.FetchMinutos.Should().Be(30);
+            receptor.Carregar().Valor.RegraDeCheckout.Todos.Should().ContainSingle().Which.ProjetoDestino.Should().Be(caminhoDoProjeto);
             receptor.Carregar().Valor.Ssh.ChavePpk.Should().Be("chave-do-destino.ppk");
             File.ReadAllText(protecao).Should().Be("arquivo de outra seção");
             recebimento.TemPendente.Should().BeFalse();

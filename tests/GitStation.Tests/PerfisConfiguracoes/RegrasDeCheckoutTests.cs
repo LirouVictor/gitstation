@@ -1,9 +1,33 @@
+using GitStation.Core.Armazenamento;
 using GitStation.Core.Configuracoes;
 
 namespace GitStation.Tests.PerfisConfiguracoes;
 
 public class RegrasDeCheckoutTests
 {
+    [Fact]
+    public void Desligar_regra_ativa_sem_alinhamentos_pode_ser_salvo()
+    {
+        var memoria = new ConfiguracoesEmMemoria(new() { RegraDeCheckout = RegraDeCheckout.Com(true, []) });
+        var servico = new ServicoDeConfiguracoes(memoria);
+        var desligada = servico.Atual.RegraDeCheckout with { Ligada = false };
+
+        servico.Salvar(servico.Atual with { RegraDeCheckout = desligada }).EhOk.Should().BeTrue();
+        memoria.Carregar().Valor.RegraDeCheckout.Ligada.Should().BeFalse();
+    }
+
+    sealed class ConfiguracoesEmMemoria(ConfiguracoesGerais atual) : IArmazenamento<ConfiguracoesGerais>
+    {
+        public string Arquivo => "";
+        public Resultado<ConfiguracoesGerais> Carregar() => Resultado.Ok(atual);
+
+        public Resultado<Nada> Salvar(ConfiguracoesGerais dados)
+        {
+            atual = dados;
+            return Resultado.Ok();
+        }
+    }
+
     [Fact]
     public void Configuracao_antiga_de_uma_regra_continua_valendo_como_a_primeira_da_lista()
     {

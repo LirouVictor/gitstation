@@ -194,7 +194,8 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
         {
             var regra = LerComPacote<ConfiguracoesGerais>(pacote, "configuracoes")?.RegraDeCheckout;
             var catalogo = LerComPacote<CatalogoDeProjetos>(pacote, "projetos");
-            if (regra is { Ligada: true } && regra.Todos.Any(a => catalogo?.Obter(a.GrupoDestino) is null))
+            if (regra is { Ligada: true } && regra.Todos.Any(a => !string.IsNullOrWhiteSpace(a.GrupoDestino)
+                && catalogo?.Obter(a.GrupoDestino) is null))
                 throw new JsonException("A regra de checkout ativa depende de um grupo ausente. Importe as duas seções juntas ou ajuste a regra no destino.");
         }
         return alteracoes;

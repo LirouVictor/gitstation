@@ -1,9 +1,24 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.Core.Configuracoes;
 
 namespace GitStation.App.Modulos.Configuracoes;
+
+public sealed record DestinoDeCheckout(string Id, string Nome, bool EhProjeto)
+{
+    internal bool MesmoDestino(DestinoDeCheckout outro) =>
+        EhProjeto == outro.EhProjeto && Id.Equals(outro.Id, StringComparison.OrdinalIgnoreCase);
+
+    internal static DestinoDeCheckout? Salvo(AlinhamentoDeGrupo regra)
+    {
+        if (!string.IsNullOrWhiteSpace(regra.ProjetoDestino))
+            return new(regra.ProjetoDestino, $"Projeto indisponível · {Path.GetFileName(regra.ProjetoDestino)} ({regra.ProjetoDestino})", true);
+        return string.IsNullOrWhiteSpace(regra.GrupoDestino) ? null
+            : new(regra.GrupoDestino, $"Grupo indisponível · {regra.GrupoDestino}", false);
+    }
+}
 
 /// <summary>Uma regra de checkout em edição: só texto e escolhas da tela. Validar e gravar é com o Core.</summary>
 public sealed partial class AlinhamentoEditavel : ObservableObject
@@ -21,15 +36,15 @@ public sealed partial class AlinhamentoEditavel : ObservableObject
     string _propriedade = "properties/version";
 
     [ObservableProperty]
-    OpcaoDeLista? _destino;
+    DestinoDeCheckout? _destino;
 
-    public static AlinhamentoEditavel De(AlinhamentoDeGrupo regra, IReadOnlyList<OpcaoDeLista> grupos) => new()
+    public static AlinhamentoEditavel De(AlinhamentoDeGrupo regra) => new()
     {
         Nome = regra.Nome,
         Origens = string.Join(Environment.NewLine, regra.Origens),
         Xml = regra.ArquivoXml,
         Propriedade = regra.Propriedade,
-        Destino = grupos.FirstOrDefault(g => g.Id == regra.GrupoDestino),
+        Destino = DestinoDeCheckout.Salvo(regra),
     };
 
     public AlinhamentoDeGrupo Montar() => new()
@@ -39,7 +54,8 @@ public sealed partial class AlinhamentoEditavel : ObservableObject
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
         ArquivoXml = Xml.Trim(),
         Propriedade = Propriedade.Trim(),
-        GrupoDestino = Destino?.Id ?? "",
+        GrupoDestino = Destino is { EhProjeto: false } grupo ? grupo.Id : "",
+        ProjetoDestino = Destino is { EhProjeto: true } projeto ? projeto.Id : "",
     };
 }
 
@@ -51,23 +67,31 @@ public sealed partial class RegrasDeCheckoutViewModel : ObservableObject
 
     public ObservableCollection<AlinhamentoEditavel> Regras { get; } = [];
 
-    public IReadOnlyList<OpcaoDeLista> Grupos { get; private set; } = [];
+    public IReadOnlyList<DestinoDeCheckout> Destinos { get; private set; } = [];
 
-    public void Carregar(RegraDeCheckout regra, IReadOnlyList<OpcaoDeLista> grupos)
+    public void Carregar(RegraDeCheckout regra, IReadOnlyList<DestinoDeCheckout> destinos)
     {
-        Grupos = grupos;
-        OnPropertyChanged(nameof(Grupos));
         Ligada = regra.Ligada;
         Regras.Clear();
-        foreach (var alinhamento in regra.Todos) Regras.Add(AlinhamentoEditavel.De(alinhamento, grupos));
+        foreach (var alinhamento in regra.Todos) Regras.Add(AlinhamentoEditavel.De(alinhamento));
+        AtualizarDestinos(destinos);
     }
 
-    /// <summary>Grupos mudaram (criados ou renomeados na seção Grupos): cada regra mantém o destino pelo id.</summary>
-    public void AtualizarGrupos(IReadOnlyList<OpcaoDeLista> grupos)
+    public void AtualizarDestinos(IReadOnlyList<DestinoDeCheckout> destinos)
     {
-        Grupos = grupos;
-        OnPropertyChanged(nameof(Grupos));
-        foreach (var regra in Regras) regra.Destino = grupos.FirstOrDefault(g => g.Id == regra.Destino?.Id);
+        var opcoes = destinos.ToList();
+        var selecoes = Regras.Select(regra =>
+        {
+            var salvo = DestinoDeCheckout.Salvo(regra.Montar());
+            if (salvo is null) return (Regra: regra, Opcao: (DestinoDeCheckout?)null);
+            var opcao = opcoes.Find(salvo.MesmoDestino);
+            if (opcao is null) opcoes.Add(opcao = salvo);
+            return (Regra: regra, Opcao: opcao);
+        }).ToArray();
+
+        Destinos = opcoes;
+        OnPropertyChanged(nameof(Destinos));
+        foreach (var (regra, opcao) in selecoes) regra.Destino = opcao;
     }
 
     public RegraDeCheckout Montar() => RegraDeCheckout.Com(Ligada, [.. Regras.Select(r => r.Montar())]);

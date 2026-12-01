@@ -9,7 +9,7 @@
     <Border x:Name="AvisoAlinhamento" Visibility="Collapsed" Style="{StaticResource Cartao.Padrao}" Margin="0,12,0,0" Padding="10">
       <StackPanel>
         <TextBlock Text="Alinhamento por tag ativo" FontWeight="SemiBold" Style="{StaticResource Texto.Corpo}"/>
-        <TextBlock Text="Após o checkout, você poderá revisar e confirmar a troca de tag no grupo de destino."
+        <TextBlock Text="Após o checkout, você poderá revisar e confirmar a troca de tag no destino da regra."
                    TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource Texto.Legenda}"/>
       </StackPanel>
     </Border>

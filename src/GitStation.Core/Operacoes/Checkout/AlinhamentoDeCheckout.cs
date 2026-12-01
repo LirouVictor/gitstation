@@ -8,8 +8,7 @@ public sealed class AlinhamentoDeCheckout(
     ServicoDeConfiguracoes configuracoes, IProjetos projetos, IGit git, ConsultasGit consultas, IServicoDeDialogos dialogos)
 {
     /// <summary>
-    /// Roda cada regra cujas origens estão entre os projetos trocados, uma de cada vez: trocar a web só alinha o grupo
-    /// da web, trocar o app só o do app. Trocar os dois no mesmo lote roda as duas.
+    /// Roda cada regra cujas origens estão entre os projetos trocados, uma de cada vez, no destino de cada regra.
     /// </summary>
     public async Task<ConclusaoDoLote<ResultadoDeCheckout>> AplicarAsync(
         IReadOnlyList<ItemDoLote<ResultadoDeCheckout>> itens, bool interrompido, CancellationToken cancelar)
@@ -47,7 +46,7 @@ public sealed class AlinhamentoDeCheckout(
         {
             var projeto = item.Projeto;
             if (item.Resultado.Dados?.Trocou != true)
-                return Aviso($"Checkout de {projeto.Nome} incompleto. O grupo de destino ficou sem alteração.");
+                return Aviso($"Checkout de {projeto.Nome} incompleto. O destino ficou sem alteração.");
             var caminho = regra.ArquivoXml.Replace('\\', '/');
             var xml = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("show").Argumento($"HEAD:{caminho}"), cancelar);
             var versao = xml.EhOk ? LerPropriedade(xml.Valor.Saida, regra.Propriedade) : null;
@@ -60,9 +59,13 @@ public sealed class AlinhamentoDeCheckout(
             return Aviso("Versões divergentes: " + string.Join(", ", versoes.Select(v => $"{v.Nome}: {v.Versao}")));
 
         var tag = "refs/tags/" + versoes[0].Versao;
-        var destinos = projetos.Todos.Where(p => p.Grupos.Contains(regra.GrupoDestino, StringComparer.OrdinalIgnoreCase)
-            && !regra.TemOrigem(p.Nome)).ToArray();
-        if (destinos.Length == 0) return Aviso("O grupo de destino não tem repositórios elegíveis.");
+        var destinoIndividual = !string.IsNullOrWhiteSpace(regra.ProjetoDestino);
+        var destinos = projetos.Todos.Where(p => !regra.TemOrigem(p.Nome) && (destinoIndividual
+            ? p.Caminho.Equals(regra.ProjetoDestino, StringComparison.OrdinalIgnoreCase)
+            : p.Grupos.Contains(regra.GrupoDestino, StringComparer.OrdinalIgnoreCase))).ToArray();
+        if (destinos.Length == 0) return Aviso(destinoIndividual
+            ? $"O projeto de destino está indisponível ou é uma origem da regra: {regra.ProjetoDestino}"
+            : "O grupo de destino não tem repositórios elegíveis.");
 
         var plano = new List<(Projeto Projeto, string Commit)>();
         var impedimentos = new List<string>();

@@ -154,7 +154,7 @@
           <TextBlock Text="Regras de checkout" Style="{StaticResource Texto.Secao}"/>
           <CheckBox Content="Alinhar dependências após checkout" IsChecked="{Binding Checkout.Ligada}" Margin="0,12,0,0"/>
           <TextBlock Style="{StaticResource Ajuda}"
-                     Text="Cada regra liga projetos de origem a um grupo. Trocar um projeto de origem leva só o grupo daquela regra para a tag da versão lida no XML (ex.: a web alinha os frameworks web; o app, os do app)."/>
+                     Text="Cada regra liga projetos de origem a um grupo ou projeto de destino. Trocar um projeto de origem alinha o destino à tag da versão lida no XML."/>
           <StackPanel IsEnabled="{Binding Checkout.Ligada}">
             <ItemsControl ItemsSource="{Binding Checkout.Regras}">
               <ItemsControl.ItemTemplate>
@@ -182,17 +182,17 @@
                           <TextBox Text="{Binding Propriedade, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caminho da propriedade XML"/>
                         </StackPanel>
                       </Grid>
-                      <TextBlock Text="Grupo de destino" Style="{StaticResource Rotulo}"/>
-                      <ComboBox ItemsSource="{Binding DataContext.Checkout.Grupos, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                      <TextBlock Text="Destino" Style="{StaticResource Rotulo}"/>
+                      <ComboBox ItemsSource="{Binding DataContext.Checkout.Destinos, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 SelectedItem="{Binding Destino}" DisplayMemberPath="Nome"
-                                AutomationProperties.Name="Grupo de destino" HorizontalAlignment="Left" MinWidth="260"/>
+                                AutomationProperties.Name="Grupo ou projeto de destino"/>
                     </StackPanel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <Button Content="Adicionar regra" Command="{Binding Checkout.AdicionarCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
-            <TextBlock Text="A versão vira o nome da tag. O checkout do grupo pede confirmação e deixa os projetos em detached HEAD. Um projeto só pode ser origem de uma regra."
+            <TextBlock Text="A versão vira o nome da tag. O checkout do destino pede confirmação e deixa os repositórios em detached HEAD. Um projeto só pode ser origem de uma regra."
                        Style="{StaticResource Ajuda}"/>
           </StackPanel>
         </StackPanel>

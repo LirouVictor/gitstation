@@ -34,6 +34,7 @@ public partial class JanelaPrincipal : JanelaBase
     readonly AcoesDoProjeto _doProjeto;
     readonly PreferenciasDaJanelaServico _preferencias;
     readonly GitStation.Core.Configuracoes.ServicoDeConfiguracoes _configuracoes;
+    bool _atualizandoInterruptorDaRegra;
     string? _versaoDisponivel;
 
     public JanelaPrincipal(
@@ -259,7 +260,9 @@ public partial class JanelaPrincipal : JanelaBase
     {
         var ligada = _configuracoes.Atual.RegraDeCheckout.Ligada;
         var estado = ligada ? "Ligada" : "Desligada";
-        InterruptorDaRegra.IsChecked = ligada;
+        _atualizandoInterruptorDaRegra = true;
+        try { InterruptorDaRegra.IsChecked = ligada; }
+        finally { _atualizandoInterruptorDaRegra = false; }
         AtalhoRegraCompacto.Tag = ligada; // no trilho, o fundo de seleção marca "ligada", como o Fetch automático
         AtalhoRegraCompacto.ToolTip = $"Regra de checkout · {estado}";
         System.Windows.Automation.AutomationProperties.SetName(AtalhoRegraCompacto, $"Regra de checkout, {estado}");
@@ -267,17 +270,21 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoAlternarRegraDeCheckout(object sender, MouseButtonEventArgs e) => AlternarRegraDeCheckout();
 
-    // O interruptor já mudou de lado ao clicar; quem decide é a configuração salva (pode recusar e abrir Configurações).
+    void AlternarRegraDeCheckout() =>
+        DefinirRegraDeCheckout(!_configuracoes.Atual.RegraDeCheckout.Ligada);
+
     void AoMudarInterruptorDaRegra(object sender, RoutedEventArgs e)
     {
-        if (InterruptorDaRegra.IsChecked != _configuracoes.Atual.RegraDeCheckout.Ligada) AlternarRegraDeCheckout();
+        if (!_atualizandoInterruptorDaRegra)
+            DefinirRegraDeCheckout(InterruptorDaRegra.IsChecked == true);
     }
 
-    void AlternarRegraDeCheckout()
+    void DefinirRegraDeCheckout(bool ligada)
     {
         var atual = _configuracoes.Atual;
-        var regra = atual.RegraDeCheckout with { Ligada = !atual.RegraDeCheckout.Ligada };
-        if (regra.Validar() is not null)
+        if (atual.RegraDeCheckout.Ligada == ligada) return;
+        var regra = atual.RegraDeCheckout with { Ligada = ligada };
+        if (ligada && regra.Validar() is not null)
         {
             AtualizarRegraDeCheckout();
             _janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id, Configuracoes.JanelaDeConfiguracoes.SecaoRegrasDeCheckout);

@@ -81,7 +81,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         _atual = indice;
         var painel = _paineis[indice];
         if (painel == PainelGrupos) _grupos.Atualizar();
-        if (painel == PainelCheckout) _modelo.AtualizarGruposDeCheckout();
+        if (painel == PainelCheckout) _modelo.AtualizarDestinosDeCheckout();
         if (painel == PainelProjetos) _projetos.Recarregar();
         painel.Visibility = Visibility.Visible;
         // Seções que gravam sozinhas (cada ação já salva) não mostram Salvar nem Descartar.
