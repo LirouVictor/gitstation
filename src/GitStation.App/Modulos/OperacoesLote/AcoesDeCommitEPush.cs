@@ -38,7 +38,7 @@ public sealed class AcoesDeCommitEPush(
         };
         if (previa.Any(p => p.PrecisaDeBranch))
             campos.Add(new CampoTexto("branch", "Criar branch nos projetos sem branch", "",
-                Dica: "Informe o nome da nova branch. Se ficar vazio, os projetos em detached HEAD serão ignorados."));
+                Aviso: "Se este campo ficar vazio, os projetos em detached HEAD serão ignorados."));
         const string somenteStaging = "Somente staging";
         const string todos = "Incluir arquivos novos";
         var padrao = new OpcoesDeCommit("");
@@ -69,15 +69,17 @@ public sealed class AcoesDeCommitEPush(
         if (projetos.Marcados.Count == 0 || coordenador.EmAndamento) return;
         saida.Escrever("Push: consultando o origin dos projetos marcados…", TipoDeLinha.Fraco);
         var previa = await push.ListarAsync(projetos.Marcados);
-        var pedido = new PedidoDeFormulario("Push", "Confira a branch e a ponta atual de cada destino no origin.",
-        [
-            new CampoInformacao("previa", "Projetos", [.. previa.Select(p => LinhaDoPush(p) + (p.Destino.Length == 0 ? "" : $" · {p.Destino}"))]),
-            new CampoCaixa("publicar", "Publicar branches novas no origin", true),
-            new CampoCaixa("forcar", "Forçar com --force-with-lease (pede confirmação; use após rebase ou amend)"),
-        ], "Push");
-        if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario r) return;
+        if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, PedidoDePush(previa)) is not RespostaDeFormulario r) return;
         await acoes.Rodar(push, new OpcoesDePush(r.Caixa("forcar"), r.Caixa("publicar"), previa));
     });
+
+    internal static PedidoDeFormulario PedidoDePush(IReadOnlyList<PreviaDePush> previa) =>
+        new("Push", "Confira a branch e a ponta atual de cada destino no origin.",
+        [
+            new CampoPreviaDePush(previa),
+            new CampoCaixa("publicar", "Publicar branches novas no origin", true),
+            new CampoCaixa("forcar", "Forçar com --force-with-lease", Ajuda: "Use após rebase ou amend. O push forçado pede confirmação."),
+        ], "Push");
 
     static PedidoDeFormulario Aviso(string titulo, string texto, IEnumerable<string> linhas) =>
         new(titulo, texto, [new CampoInformacao("linhas", "Projetos", [.. linhas])], "Fechar", Altura: 420);
@@ -87,8 +89,4 @@ public sealed class AcoesDeCommitEPush(
         : p.SemAlteracoes ? $"{p.Projeto.Nome} ({p.Branch}): sem alterações"
         : p.PrecisaDeBranch ? $"{p.Projeto.Nome}: sem branch atual · {Core.Plural.De(p.Arquivos.Count, "arquivo")}"
         : $"{p.Projeto.Nome} ({p.Branch}): {Core.Plural.De(p.Versionados, "versionado")}, {Core.Plural.De(p.NaoVersionados, "novo")}";
-
-    static string LinhaDoPush(PreviaDePush p) =>
-        p.Ignorado ? $"{p.Projeto.Nome}: ignorado - {p.Aviso}"
-        : $"{p.Projeto.Nome} ({p.Branch}): ↑{p.Ahead} ↓{p.Behind}" + (p.Aviso.Length > 0 ? $" - {p.Aviso}" : "");
 }

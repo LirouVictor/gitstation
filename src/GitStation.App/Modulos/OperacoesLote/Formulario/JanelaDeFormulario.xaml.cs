@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using GitStation.App.Controles;
 
@@ -42,6 +43,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             case CampoVarios varios: AdicionarVarios(varios); break;
             case CampoOpcoes opcoes: AdicionarOpcoes(opcoes); break;
             case CampoInformacao info: AdicionarInformacao(info); break;
+            case CampoPreviaDePush push: AdicionarPreviaDePush(push); break;
             case CampoLista lista: AdicionarLista(lista); break;
             case CampoArquivosLocais arquivos: AdicionarArquivosLocais(arquivos); break;
         }
@@ -59,6 +61,12 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             (caixa.AcceptsReturn, caixa.TextWrapping, caixa.MinHeight, caixa.MaxHeight, caixa.VerticalScrollBarVisibility) = (true, TextWrapping.Wrap, 90, 180, ScrollBarVisibility.Auto);
         _textos.Add((campo, caixa));
         Corpo.Children.Add(caixa);
+        if (campo.Aviso.Length == 0) return;
+        AutomationProperties.SetHelpText(caixa, campo.Aviso);
+        var aviso = Rotulo(campo.Aviso);
+        aviso.Margin = new Thickness(0, 4, 0, 0);
+        aviso.SetResourceReference(TextBlock.ForegroundProperty, "Tema.Laranja");
+        Corpo.Children.Add(aviso);
     }
 
     void AdicionarCaixa(CampoCaixa campo)
@@ -66,6 +74,11 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         var caixa = new CheckBox { Content = campo.Rotulo, IsChecked = campo.Valor, Margin = new Thickness(0, 8, 0, 0) };
         _caixas.Add((campo, caixa));
         Corpo.Children.Add(caixa);
+        if (campo.Ajuda.Length == 0) return;
+        AutomationProperties.SetHelpText(caixa, campo.Ajuda);
+        var ajuda = Rotulo(campo.Ajuda);
+        ajuda.Margin = new Thickness(28, 0, 0, 0);
+        Corpo.Children.Add(ajuda);
     }
 
     void AdicionarEscolha(CampoEscolha campo)
@@ -142,6 +155,20 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             Style = (Style)FindResource("Lista.Virtualizada"),
             ItemTemplate = Modelo("<CheckBox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' IsChecked='{Binding Marcado, Mode=TwoWay}' Content='{Binding Texto}' Margin='2'/>"),
         });
+    }
+
+    void AdicionarPreviaDePush(CampoPreviaDePush campo)
+    {
+        var lista = new ListBox
+        {
+            ItemsSource = campo.Projetos,
+            MaxHeight = 280,
+            Style = (Style)FindResource("Lista.Virtualizada"),
+            ItemTemplate = (DataTemplate)FindResource("ProjetoDaPreviaDePush"),
+        };
+        AutomationProperties.SetName(lista, "Projetos no push");
+        ScrollViewer.SetHorizontalScrollBarVisibility(lista, ScrollBarVisibility.Disabled);
+        Corpo.Children.Add(lista);
     }
 
     static DataTemplate Modelo(string conteudo) =>

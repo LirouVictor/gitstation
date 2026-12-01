@@ -1,42 +1,57 @@
+using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using CommunityToolkit.Mvvm.ComponentModel;
 using GitStation.App.Modulos.Diff;
 
 namespace GitStation.App.Modulos.OperacoesLote.Formulario;
 
 public partial class JanelaDeFormulario
 {
-    sealed class LinhaDeArquivo(AlvoDeArquivoLocal alvo)
+    sealed record GrupoDeArquivos(string Caminho)
     {
+        public string Nome => Path.GetFileName(Path.TrimEndingDirectorySeparator(Caminho));
+    }
+
+    sealed class LinhaDeArquivo(AlvoDeArquivoLocal alvo, bool podeAlterar) : ObservableObject
+    {
+        bool _marcado;
         public AlvoDeArquivoLocal Alvo { get; } = alvo;
-        public string Texto => Alvo.Texto;
-        public bool Marcado { get; set; }
+        public GrupoDeArquivos Grupo { get; } = new(alvo.Repositorio);
+        public string Pasta => Alvo.Arquivo.Pasta is { Length: > 0 } pasta ? pasta : "Raiz do repositório";
+        public bool PodeMarcar { get; } = podeAlterar &&
+            (AcoesEmArquivosLocais.PodeAlterar(alvo.Arquivo, true) || AcoesEmArquivosLocais.PodeAlterar(alvo.Arquivo, false));
+        public bool Marcado { get => _marcado; set => SetProperty(ref _marcado, value); }
     }
 
     void AdicionarArquivosLocais(CampoArquivosLocais campo)
     {
         var instrucao = Rotulo("");
+        instrucao.Margin = new Thickness(0, 0, 0, 6);
         var seletor = _opcoes.Find(o => o.Campo.Chave == campo.ChaveDoEscopo).Combo;
         string Escopo() => seletor.SelectedItem as string ?? "";
         var arquivos = campo.Arquivos;
-        var lista = new ListBox
-        {
-            MaxHeight = 240,
-            Style = (Style)FindResource("Lista.Virtualizada"),
-            ItemTemplate = Modelo("<CheckBox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' IsChecked='{Binding Marcado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}' Content='{Binding Texto}' ToolTip='{Binding Texto}' Margin='2'/>"),
-        };
-        var barra = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
-        Button Botao(string texto)
-        {
-            var botao = new Button { Content = texto, IsEnabled = false, Margin = new Thickness(0, 0, 6, 0) };
-            barra.Children.Add(botao);
-            return botao;
-        }
+        var lista = CriarListaDaPrevia();
+        var barra = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
 
-        var diff = Botao("Ver diff");
-        var marcarNovos = Botao("Marcar novos");
-        var excluir = Botao("Excluir novos…");
-        var descartar = Botao("Descartar alterações…");
+        var diff = new Button { Content = "Ver diff", Margin = new Thickness(0, 0, 6, 0) };
+        var acoes = new Wpf.Ui.Controls.Button
+        {
+            Content = "Ações dos marcados",
+            Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.ChevronDown16 },
+        };
+        var marcarNovos = new Wpf.Ui.Controls.MenuItem { Header = "Marcar arquivos novos" };
+        var excluir = new Wpf.Ui.Controls.MenuItem { Header = "Excluir novos…" };
+        var descartar = new Wpf.Ui.Controls.MenuItem { Header = "Descartar alterações…" };
+        var menu = new ContextMenu { PlacementTarget = acoes, Placement = PlacementMode.Bottom,
+            Items = { marcarNovos, new Separator(), excluir, descartar } };
+        acoes.ContextMenu = menu;
+        acoes.Click += (_, _) => menu.IsOpen = true;
+        barra.Children.Add(diff);
+        barra.Children.Add(acoes);
         var linhas = new List<LinhaDeArquivo>();
 
         void AtualizarBotoes()
@@ -46,16 +61,24 @@ public partial class JanelaDeFormulario
             marcarNovos.IsEnabled = podeAlterar && linhas.Any(l => AcoesEmArquivosLocais.PodeAlterar(l.Alvo.Arquivo, true) && !l.Marcado);
             excluir.IsEnabled = podeAlterar && linhas.Any(l => l.Marcado && AcoesEmArquivosLocais.PodeAlterar(l.Alvo.Arquivo, true));
             descartar.IsEnabled = podeAlterar && linhas.Any(l => l.Marcado && AcoesEmArquivosLocais.PodeAlterar(l.Alvo.Arquivo, false));
+            acoes.IsEnabled = marcarNovos.IsEnabled || excluir.IsEnabled || descartar.IsEnabled;
         }
 
         void Exibir()
         {
             var marcados = linhas.Where(l => l.Marcado).Select(l => l.Alvo).ToHashSet();
+            var selecionado = (lista.SelectedItem as LinhaDeArquivo)?.Alvo;
             var escopo = Escopo();
-            linhas = arquivos.Where(a => campo.Inclui(a, escopo)).Select(a => new LinhaDeArquivo(a) { Marcado = marcados.Contains(a) }).ToList();
-            lista.ItemsSource = linhas;
+            var podeAlterar = campo.PermiteAlterar(escopo);
+            linhas = arquivos.Where(a => campo.Inclui(a, escopo))
+                .Select(a => new LinhaDeArquivo(a, podeAlterar) { Marcado = marcados.Contains(a) }).ToList();
+            var visao = new ListCollectionView(linhas);
+            if (arquivos.Select(a => a.Repositorio).Distinct(StringComparer.OrdinalIgnoreCase).Skip(1).Any())
+                visao.GroupDescriptions.Add(new PropertyGroupDescription(nameof(LinhaDeArquivo.Grupo)));
+            lista.ItemsSource = visao;
+            lista.SelectedItem = linhas.Find(l => l.Alvo == selecionado);
             instrucao.Text = linhas.Count == 0 ? "Nenhum arquivo neste escopo."
-                : campo.PermiteAlterar(escopo) ? "Marque os arquivos para excluir os novos ou descartar alterações."
+                : podeAlterar ? "O escopo acima define o que entra no commit. Use as caixas para marcar alvos das ações de arquivo."
                 : "O commit usa as versões em staging.";
             AtualizarBotoes();
         }
@@ -102,15 +125,30 @@ public partial class JanelaDeFormulario
         marcarNovos.Click += (_, _) =>
         {
             foreach (var linha in linhas.Where(l => AcoesEmArquivosLocais.PodeAlterar(l.Alvo.Arquivo, true))) linha.Marcado = true;
-            lista.Items.Refresh();
             AtualizarBotoes();
         };
         excluir.Click += async (_, _) => await AlterarAsync(true);
         descartar.Click += async (_, _) => await AlterarAsync(false);
 
         Corpo.Children.Add(instrucao);
-        Corpo.Children.Add(lista);
         Corpo.Children.Add(barra);
+        Corpo.Children.Add(lista);
         Exibir();
+    }
+
+    ListBox CriarListaDaPrevia()
+    {
+        var lista = new ListBox
+        {
+            MaxHeight = 240,
+            Style = (Style)FindResource("Lista.Virtualizada"),
+            ItemTemplate = (DataTemplate)FindResource("LinhaDaPreviaDeCommit"),
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        };
+        AutomationProperties.SetName(lista, "Prévia dos arquivos do commit");
+        ScrollViewer.SetHorizontalScrollBarVisibility(lista, ScrollBarVisibility.Disabled);
+        VirtualizingPanel.SetIsVirtualizingWhenGrouping(lista, true);
+        lista.GroupStyle.Add(new GroupStyle { HeaderTemplate = (DataTemplate)FindResource("GrupoDaPreviaDeCommit") });
+        return lista;
     }
 }
