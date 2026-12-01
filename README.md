@@ -76,6 +76,8 @@ Para mostrar a coluna **Versão**, selecione os projetos em **Configurações �
 
 No menu **⋯** ou no botão direito de cada projeto, **Ver histórico de commits** abre o histórico da branch atual com merges. Apague o escopo HEAD (ou use **Todas as referências**) para ver todas as branches. **Mais → Histórico dos projetos marcados** abre um histórico por projeto, em abas ou lado a lado.
 
+Marque **Pesquisar em todos os projetos** para aplicar o texto da busca a todas as abas, respeitando o escopo e os demais filtros de cada projeto. Ao desmarcar, cada aba recupera seu texto de busca anterior.
+
 - **Branches que contêm** lista as branches locais e remotas que alcançam o commit; **Referências na ponta** mostra branches e tags que apontam para ele. **Filtrar por branch** mostra o histórico da referência escolhida.
 - A coluna **Grafo** liga cada commit aos pais. O ponto maior marca um merge, e a linha pontilhada indica um pai fora da vista.
 - **Ver diff do commit** abre todos os arquivos do commit; dois cliques num arquivo abrem só o dele.

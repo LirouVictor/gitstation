@@ -273,4 +273,56 @@ public sealed class ParidadeGitTests
         });
     }
 
+    [Fact]
+    public void Busca_em_todos_carrega_aba_oculta_e_preserva_escopo_e_buscas_locais()
+    {
+        using var core = RepositorioDescartavel.Criar();
+        using var web = RepositorioDescartavel.Criar();
+        core.Commitar("core.txt", "core", "busca-comum core");
+        web.Commitar("web.txt", "web", "busca-comum web");
+        web.Rodar("branch", "recorte");
+        web.Commitar("fora.txt", "fora", "busca-comum fora do recorte");
+        var dados = Directory.CreateTempSubdirectory("gitstation-busca-abas-");
+        try
+        {
+            WpfDeTeste.ExecutarAsync(async () =>
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                using var modelo = servicos.GetRequiredService<JanelaCherryPickViewModel>();
+                modelo.ConsultarProjetos([core.ComoProjeto("loja-core"), web.ComoProjeto("loja-web")]);
+                modelo.PodePesquisarEmTodosProjetos.Should().BeTrue();
+                var (primeiro, segundo) = (modelo.Paineis[0], modelo.Paineis[1]);
+                modelo.PainelAtual = segundo;
+                (modelo.Texto, modelo.Escopo) = ("Commit inicial", "recorte");
+                modelo.PainelAtual = primeiro;
+                modelo.Texto = "local-core";
+                await modelo.CarregarAsync();
+                segundo.Visao.Should().BeNull();
+
+                modelo.PesquisarEmTodosProjetos = true;
+                modelo.Texto = "busca-comum";
+                await EsperarVisaoAsync(segundo, "busca-comum web");
+                primeiro.Visao!.Cast<LinhaDeCommit>().Select(l => l.Assunto).Should().Equal("busca-comum core");
+                modelo.PainelAtual = segundo;
+                (modelo.Texto, modelo.Escopo).Should().Be(("busca-comum", "recorte"));
+
+                modelo.PesquisarEmTodosProjetos = false;
+                await EsperarVisaoAsync(segundo, "Commit inicial");
+                modelo.PainelAtual = primeiro;
+                modelo.Texto.Should().Be("local-core");
+                primeiro.Visao!.Cast<LinhaDeCommit>().Should().BeEmpty();
+            });
+        }
+        finally
+        {
+            dados.Delete(recursive: true);
+        }
+    }
+
+    static async Task EsperarVisaoAsync(PainelDeHistorico painel, string assunto)
+    {
+        using var prazo = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        while (painel.Visao?.Cast<LinhaDeCommit>().Select(l => l.Assunto).SequenceEqual([assunto]) != true)
+            await Task.Delay(30, prazo.Token);
+    }
 }

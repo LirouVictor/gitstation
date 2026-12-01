@@ -112,6 +112,10 @@
         </ToggleButton>
         <Button x:Name="BotaoLayout" DockPanel.Dock="Right" Content="Lado a lado / abas (Ctrl+L)" Click="AoAlternarLayout"/>
       </DockPanel>
+      <CheckBox Content="Pesquisar em todos os projetos" IsChecked="{Binding PesquisarEmTodosProjetos}"
+                HorizontalAlignment="Left" Margin="0,8,0,0"
+                Visibility="{Binding PodePesquisarEmTodosProjetos, Converter={x:Static c:Conversores.VisivelSe}}"
+                ToolTip="Aplica a busca por texto a todas as abas e mantém os demais filtros de cada projeto."/>
       <WrapPanel Margin="0,8,0,0" Visibility="{Binding IsChecked, ElementName=MaisFiltros, Converter={x:Static c:Conversores.VisivelSe}}">
         <ui:TextBox Width="180" Margin="0,0,12,0" PlaceholderText="Autor" Text="{Binding Autor, UpdateSourceTrigger=PropertyChanged}"/>
         <TextBlock Text="De" VerticalAlignment="Center" Margin="0,0,6,0" Style="{StaticResource Texto.Legenda}"/>
