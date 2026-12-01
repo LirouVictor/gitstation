@@ -20,7 +20,7 @@ As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de ca
 ## Principais funções
 
 - **Grupos e projetos.** Cadastre pastas, clone ou inicialize repositórios e organize-os em grupos na barra lateral. Um clique no grupo marca os projetos dele; a grade mostra branch, alterações, à frente/atrás do remoto e a versão (lida do `pom.xml`, `package.json` ou outro arquivo).
-- **Operações em lote.** Fetch, Pull (inclusive com rebase), Sync, Checkout, Commit, Push e tags nos projetos marcados, com prévia, confirmação e o resultado de cada um no painel **Saída**.
+- **Operações em lote.** Fetch, Pull, Pull com rebase, Pull com stash, Checkout, Commit, Push e tags nos projetos marcados, com prévia, confirmação e o resultado de cada um no painel **Saída**. O **Pull com stash** guarda as alterações locais antes do pull e tenta restaurá-las depois.
 - **Branches.** Lista de branches locais com upstream e situação; checkout, merge, renomear e excluir pelo botão direito. Exclusão de branches e tags em massa, com sugestões enquanto você digita.
 - **Histórico com grafo.** Commits da branch atual ou de todas as referências, com o grafo nas cores do logo, filtros por texto, autor, período e branch, branches que contêm cada commit e a comparação entre dois commits.
 - **Diff e conflito no Monaco** (o editor do VS Code). Diff lado a lado ou em uma coluna, edição e staging por trecho, e resolução de conflito em 3 painéis: o seu lado e o que vem em cima, o resultado editável embaixo.
@@ -64,7 +64,7 @@ Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um r
 
 Na grade de projetos e no histórico, arraste os cabeçalhos para mudar a ordem das colunas e as divisórias para ajustar a largura. Cada tela lembra seu layout. No menu do cabeçalho, escolha **Restaurar colunas padrão** para desfazer esses ajustes.
 
-Para mudar a ordem dos projetos, use **Posição na lista** no menu de uma linha. Para recuperar a ordem original, escolha **Restaurar ordem dos projetos** no menu do cabeçalho.
+Para mudar a ordem dos projetos, arraste a alça ao lado do nome até a posição desejada. A linha de destaque indica onde soltar. O menu **Posição na lista** também oferece comandos de movimento. Para recuperar a ordem original, escolha **Restaurar ordem dos projetos** no menu do cabeçalho.
 
 A tela inicial também oferece **Adicionar pasta** e **Clonar repositório** quando o dashboard está vazio. Buscar projetos mantém a seleção do lote. Depois de um lote com falhas ou projetos não executados, **Marcar falhos e não executados** prepara a seleção para uma nova tentativa. A coluna **Rastreamento** mostra a divergência e sua dica identifica o upstream. A barra de ações avisa quando há projetos marcados fora da busca, e a dica do contador lista os alvos.
 
@@ -101,7 +101,9 @@ O diff usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado; binários e 
 
 ### Explorador do repositório, histórico do arquivo e blame
 
-Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar**: os arquivos mudam sem checkout. **Buscar arquivo** (Ctrl+P ou Ctrl+F) sugere arquivos pelo nome ou por partes do caminho (ex.: `cherry/janela`). Cada sugestão mostra o nome acima da pasta. Passe o mouse para ver o caminho completo.
+Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar**: os arquivos mudam sem checkout. **Buscar arquivo** (Ctrl+P) sugere arquivos pelo nome ou por partes do caminho (ex.: `cherry/janela`). Cada sugestão mostra o nome acima da pasta. Passe o mouse para ver o caminho completo. Com um arquivo de texto aberto, use **Ctrl+F** para buscar no conteúdo, **Enter** para a próxima ocorrência e **Shift+Enter** para a anterior.
+
+No diff, no conflito, no blame e na prévia do Explorador, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+roda do mouse** ajustam a fonte da janela. **Ctrl+0** volta ao tamanho definido na Personalização.
 
 - **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. A tela mostra até 500 commits por vez. **Carregar anteriores** amplia a lista. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
 - **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Passe o mouse para ver a mensagem completa; clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).

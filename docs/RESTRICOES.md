@@ -54,6 +54,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 - DataGrid com uma coluna `*` e pouco espaço espreme as colunas de largura fixa até ~20 px em vez de rolar. Ponha `MinWidth` em todas as colunas (ver a grade de commits do histórico).
 - As grades de projetos e commits guardam a largura declarada e a ordem por identificador de coluna. A visibilidade depende da janela e do painel. Para mudar a posição visual, use `DisplayIndex`, preservando a ordem da coleção de colunas.
+- A alça de arraste do projeto fica num botão, que o clique de marcação da linha ignora. O destino é relativo ao projeto onde se solta, na ordem completa, inclusive quando a busca oculta outras linhas.
 - Monitor de notebook (1366×768, área útil ~728 px) é menor que vários tamanhos fixos do XAML. Toda janela passa por `CabeNaTela` (`JanelaBase` já liga, e uma `FluentWindow` avulsa precisa chamar `CabeNaTela.Ligar`). O ajuste usa a área útil e o DPI do monitor escolhido na abertura, preservando a maximização do Windows.
 - Chave (`ui:ToggleSwitch`, `CheckBox`) que muda a tela: ligue em `Checked`/`Unchecked`, não em `Click`. O `Click` só vem do mouse e do teclado; pela automação (leitor de tela, UI Automation) ou por código a chave troca de estado e a tela fica com a vista antiga.
 - Aplicação parcial no diff: o Git emite primeiro as remoções e depois as adições de um bloco. Para preservar a posição de linhas selecionadas no meio de uma substituição, use o alinhamento da prévia e os bytes do patch do Git.
@@ -65,6 +66,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - A janela de conflitos é modal e tem seus próprios diálogos. Abra a confirmação de saída após cancelar o `Closing` original e use a janela de conflitos como dona.
 - Monaco: o modelo tem um fim de linha só. Arquivo com CRLF e LF misturados abre só leitura no diff, para a gravação não trocar os fins. No conflito o texto vai em LF e o `FormatoArquivo` devolve o fim de linha original.
 - Monaco: CodeLens no diff exige `diffCodeLens: true`; sem isso os botões acima do conflito não aparecem.
+- Zoom do código: o WebView2 permanece com seu zoom de página desabilitado. Cada janela guarda em memória o ajuste da fonte do Monaco ou do AvalonEdit e usa a configuração de aparência como base.
 - Monaco, modo **Só conflitos**: `setHiddenAreas` recebe uma origem própria para as faixas ocultas. Enquanto o filtro está ativo, o recolhimento nativo de linhas iguais fica desabilitado para preservar o contexto em volta de cada conflito.
 - Monaco e memória (medido em 2026-11-28): o primeiro diff aberto custa ~490 MB de working set (navegador, GPU e renderizador), e cada janela a mais, ~160 MB. Minimizada, a janela pede `MemoryUsageTargetLevel.Low` e o working set cai pela metade; fechada, tudo volta.
 - Capturas do WPF (`RenderTargetBitmap`, galerias, `PrintWindow`) saem 100% transparentes com o Windows bloqueado ou a sessão remota desconectada: o WPF não desenha nada e `RenderCapability.Tier` vira 0. Antes de caçar bug de layout num PNG vazio, confira se a sessão está conectada e desbloqueada.
