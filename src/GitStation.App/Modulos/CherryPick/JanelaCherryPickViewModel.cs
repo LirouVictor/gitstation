@@ -134,8 +134,8 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         OnPropertyChanged(nameof(PodePesquisarEmTodosProjetos));
     }
 
-    /// <summary>Aviso curto para o canto da janela (título, texto, grave).</summary>
-    public event Action<string, string, bool>? Aviso;
+    /// <summary>Aviso curto para o canto da janela.</summary>
+    public event Action<string, string, Situacao>? Aviso;
 
     public bool PodeAgir => TotalMarcados > 0 && !Ocupado;
 
@@ -176,7 +176,11 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         ResultadoDireto = "";
         var resultado = await _coordenador.ExecutarAsync(_cherry, new OpcoesDeCherryPick(planos, Destino.Trim()));
         ResultadoDireto = DescreverResultadoDireto(resultado);
-        if (resultado is not { EhOk: true }) return;
+        if (resultado is not { EhOk: true })
+        {
+            AvisarSemResumo("Cherry-pick", resultado);
+            return;
+        }
 
         var caminhos = resultado.Valor.Itens.Select(item => item.Projeto.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
         await Task.WhenAll(Paineis.Where(p => caminhos.Contains(p.Projeto.Caminho))
@@ -207,7 +211,9 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         var planos = await MontarPlanosAsync();
         if (planos.Count == 0) return;
         ResultadoDireto = "";
-        ResultadoDireto = DescreverResultadoDoStash(await _coordenador.ExecutarAsync(_stash, new OpcoesDeStashDeCommits(planos)));
+        var resultado = await _coordenador.ExecutarAsync(_stash, new OpcoesDeStashDeCommits(planos));
+        ResultadoDireto = DescreverResultadoDoStash(resultado);
+        if (resultado is not { EhOk: true }) AvisarSemResumo("Stash de commits", resultado);
     }
 
     internal static string DescreverResultadoDoStash(Core.Resultado<ResumoDoLote<ResultadoDeStashDeCommits>>? resultado)
@@ -233,11 +239,11 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
         if (novos.Count == 0) return;
         var entrou = _fila.Adicionar(novos);
-        if (entrou < 0) Avisar("Fila de cherry-pick", "A fila está rodando: espere terminar ou pare a fila.", true);
+        if (entrou < 0) Aviso?.Invoke("Fila de cherry-pick", "A fila está rodando: espere terminar ou pare a fila.", Situacao.Aviso);
         else
         {
             foreach (var painel in Paineis) painel.DesmarcarTudo();
-            Avisar("Fila de cherry-pick", entrou == novos.Count ? $"{Core.Plural.De(entrou, "commit")} na fila." : $"{Core.Plural.De(entrou, "commit")} na fila; {novos.Count - entrou} já estavam nela.", false);
+            Aviso?.Invoke("Fila de cherry-pick", entrou == novos.Count ? $"{Core.Plural.De(entrou, "commit")} na fila." : $"{Core.Plural.De(entrou, "commit")} na fila; {novos.Count - entrou} já estavam nela.", Situacao.Ok);
         }
     }
 
@@ -253,12 +259,6 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     partial void OnTextoChanged(string value) => Reagendar();
 
-    partial void OnAutorChanged(string value) => Reagendar();
-
-    partial void OnDeChanged(DateTime? value) => Reagendar();
-
-    partial void OnAteChanged(DateTime? value) => Reagendar();
-
     partial void OnPesquisarEmTodosProjetosChanging(bool value)
     {
         if (value && !_restaurando && PainelAtual is { } painel)
@@ -271,6 +271,12 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         if (!value && PainelAtual is { } painel) Texto = EstadoDaAba(painel).Filtro.Texto;
         Reagendar();
     }
+
+    partial void OnAutorChanged(string value) => Reagendar();
+
+    partial void OnDeChanged(DateTime? value) => Reagendar();
+
+    partial void OnAteChanged(DateTime? value) => Reagendar();
 
     partial void OnEscopoChanged(string value) => AoMudarEscopo();
 
@@ -365,13 +371,13 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
             if (_carregou) _ = CarregarConsultaAsync();
             return;
         }
+        var filtro = new FiltroHistorico(Texto, Autor, De, Ate);
         foreach (var painel in Paineis) painel.Aplicar(filtro);
     }
 
     async Task<IReadOnlyList<PlanoDeCherryPick>> MontarPlanosAsync()
     {
         var planos = new List<PlanoDeCherryPick>();
-        var filtro = new FiltroHistorico(Texto, Autor, De, Ate);
         foreach (var painel in Paineis.Where(p => p.QuantidadeMarcados > 0))
             planos.Add(await _preparador.DeCommitsAsync(painel.Projeto, painel.Marcados, Destino));
         return planos;
@@ -397,5 +403,9 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     void AoMudarFila() => System.Windows.Application.Current.Dispatcher.InvokeAsync(() => NaFila = _fila.Fila.Pendentes);
 
-    void Avisar(string titulo, string texto, bool grave) => Aviso?.Invoke(titulo, texto, grave);
+    void AvisarSemResumo<T>(string titulo, Core.Resultado<ResumoDoLote<T>>? resultado)
+    {
+        var situacao = resultado is { EhOk: false } falha && falha.Erro != Core.Erro.Cancelado ? Situacao.Erro : Situacao.Aviso;
+        Aviso?.Invoke(titulo, ResultadoDireto, situacao);
+    }
 }

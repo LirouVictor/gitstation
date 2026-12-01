@@ -7,6 +7,7 @@ using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
 using GitStation.Core.CherryPick;
 using GitStation.Core.Diff;
+using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
 using Wpf.Ui.Controls;
 
@@ -31,7 +32,12 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         _janelas = janelas;
         DataContext = modelo;
         InitializeComponent();
-        _modelo.Aviso += (titulo, texto, grave) => Dispatcher.InvokeAsync(() => Avisar(titulo, texto, grave ? ControlAppearance.Danger : ControlAppearance.Success));
+        _modelo.Aviso += (titulo, texto, situacao) => Dispatcher.InvokeAsync(() =>
+        {
+            if (IsVisible)
+                Avisar(titulo, texto, situacao == Situacao.Erro ? ControlAppearance.Danger
+                    : situacao == Situacao.Aviso ? ControlAppearance.Caution : ControlAppearance.Success);
+        });
         _modelo.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(JanelaCherryPickViewModel.AbasVisiveis)) Abas.Visibility = _modelo.AbasVisiveis ? Visibility.Visible : Visibility.Collapsed;

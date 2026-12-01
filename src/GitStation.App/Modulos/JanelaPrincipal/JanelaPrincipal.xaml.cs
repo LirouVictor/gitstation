@@ -8,12 +8,11 @@ using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Configuracoes;
 using GitStation.App.Modulos.Instalacoes;
+using GitStation.App.Modulos.OperacoesLote;
 using GitStation.Core.Comandos;
 using GitStation.Core.CherryPick;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
-using GitStation.Core.Operacoes.CherryPick;
-using GitStation.Core.Saida;
 using Wpf.Ui.Controls;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
@@ -34,8 +33,8 @@ public partial class JanelaPrincipal : JanelaBase
     readonly AcoesDoProjeto _doProjeto;
     readonly PreferenciasDaJanelaServico _preferencias;
     readonly GitStation.Core.Configuracoes.ServicoDeConfiguracoes _configuracoes;
-    bool _atualizandoInterruptorDaRegra;
     string? _versaoDisponivel;
+    bool _atualizandoInterruptorDaRegra;
 
     public JanelaPrincipal(
         ContextoDeJanela contexto, JanelaPrincipalViewModel modelo, AcoesGit acoes, PedidosDaJanela pedidos,
@@ -108,13 +107,16 @@ public partial class JanelaPrincipal : JanelaBase
     {
         _pedidos.Pedido += AoPedido;
         acoes.Aviso += (titulo, texto, grave) => Dispatcher.InvokeAsync(() => Notificar(titulo, texto, grave));
-        dialogos.ResumoPronto += resumo => Dispatcher.InvokeAsync(() =>
+        void AoReceberResumo(IResumoDoLote resumo) => Dispatcher.InvokeAsync(() =>
         {
             RetomarLote.Tag = resumo.CaminhosParaRetomar;
             RetomarLote.Visibility = resumo.CaminhosParaRetomar.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (resumo is not (ResumoDoLote<ResultadoDeCherryPick> or ResumoDoLote<ResultadoDeStashDeCommits> or ResumoDoLote<ResultadoDaFila>))
-                Notificar(resumo.Operacao, FormatadorDeResumo.Totais(resumo), resumo.Erros > 0, resumo.Avisos > 0 || resumo.Interrompido);
+            if (ServicoDeDialogos.JanelaAtiva() is not { } janela) return;
+            var aviso = AvisoDeFimDeLote.De(resumo);
+            janela.Avisar(aviso.Titulo, aviso.Texto, aviso.Aparencia);
         });
+        dialogos.ResumoPronto += AoReceberResumo;
+        Closed += (_, _) => dialogos.ResumoPronto -= AoReceberResumo;
         _modelo.Saida.Copiar += texto =>
         {
             try { Clipboard.SetText(texto); } catch (System.Runtime.InteropServices.ExternalException) { Notificar("Copiar", "A área de transferência está ocupada.", true); }

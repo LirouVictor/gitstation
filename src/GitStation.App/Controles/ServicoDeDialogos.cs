@@ -45,10 +45,10 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
         });
     }
 
-    static JanelaBase? JanelaAtiva()
+    internal static JanelaBase? JanelaAtiva()
     {
         var janelas = Application.Current.Windows.OfType<JanelaBase>().Where(j => j.IsVisible).ToList();
-        return janelas.Find(j => j.IsActive) ?? Application.Current.MainWindow as JanelaBase ?? janelas.FirstOrDefault();
+        return janelas.Find(j => j.IsActive) ?? janelas.Find(j => j == Application.Current.MainWindow) ?? janelas.FirstOrDefault();
     }
 
     static ContentDialog Montar(ContentDialogHost host, ConteudoDeMensagem conteudo, string principal, string? fechar)
