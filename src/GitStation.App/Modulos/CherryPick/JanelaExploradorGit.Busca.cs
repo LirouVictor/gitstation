@@ -1,25 +1,95 @@
 using System.Windows.Input;
+using System.Windows.Threading;
 using GitStation.Core.Busca;
 using GitStation.Core.Historico;
+using ICSharpCode.AvalonEdit.Search;
 
 namespace GitStation.App.Modulos.CherryPick;
 
 /// <summary>
 /// Busca de arquivo do Explorador: todos os arquivos da revisão aberta viram sugestões (nome e caminho, partes do caminho
-/// valem). Ctrl+P ou Ctrl+F focam o campo; Enter abre a pasta do arquivo e mostra a prévia dele.
+/// valem). Ctrl+P foca o campo e Enter abre a prévia. Ctrl+F busca no texto da prévia quando há um arquivo aberto.
 /// </summary>
 public partial class JanelaExploradorGit
 {
     IReadOnlyList<EntradaDaArvore> _arquivos = [];
     int _versaoDaRevisao;
+    bool _temTextoDeArquivo;
+    SearchPanel? _buscaDoConteudo;
 
     void LigarBusca()
     {
         BuscaDeArquivo.IsEnabled = false;
         var focar = new CommunityToolkit.Mvvm.Input.RelayCommand(FocarBusca);
         InputBindings.Add(new KeyBinding(focar, Key.P, ModifierKeys.Control));
-        InputBindings.Add(new KeyBinding(focar, Key.F, ModifierKeys.Control));
         BuscaDeArquivo.Confirmou += texto => _ = AbrirArquivoAsync(texto);
+        PreviewKeyDown += AoTeclaDoEditor;
+        Conteudo.PreviewMouseWheel += AoRolarEditor;
+        Closed += (_, _) => _buscaDoConteudo?.Uninstall();
+    }
+
+    void AoTeclaDoEditor(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            BuscarNoConteudo();
+            e.Handled = true;
+        }
+        else if (_temTextoDeArquivo && PassoDoZoom(e.Key, Keyboard.Modifiers) is { } passo)
+        {
+            _previa.AlterarZoom(passo);
+            e.Handled = true;
+        }
+    }
+
+    internal static int? PassoDoZoom(Key tecla, ModifierKeys modificadores)
+    {
+        if (modificadores is not (ModifierKeys.Control or (ModifierKeys.Control | ModifierKeys.Shift))) return null;
+        return tecla switch
+        {
+            Key.Add or Key.OemPlus => 1,
+            Key.Subtract or Key.OemMinus => -1,
+            Key.D0 or Key.NumPad0 when modificadores == ModifierKeys.Control => 0,
+            _ => null,
+        };
+    }
+
+    void AoRolarEditor(object sender, MouseWheelEventArgs e)
+    {
+        if (!_temTextoDeArquivo || Keyboard.Modifiers != ModifierKeys.Control || e.Delta == 0) return;
+        _previa.AlterarZoom(Math.Sign(e.Delta));
+        e.Handled = true;
+    }
+
+    internal SearchPanel? BuscarNoConteudo()
+    {
+        if (!_temTextoDeArquivo)
+        {
+            FocarBusca();
+            return null;
+        }
+        if (_buscaDoConteudo is null)
+        {
+            _buscaDoConteudo = SearchPanel.Install(Conteudo);
+            _buscaDoConteudo.Localization = new BuscaNoEditorEmPortugues();
+            _buscaDoConteudo.SetResourceReference(SearchPanel.MarkerBrushProperty, "Tema.Amarelo");
+        }
+        _buscaDoConteudo.Open();
+        if (Conteudo.SelectedText is { Length: > 0 } selecao && !selecao.Contains('\n') && !selecao.Contains('\r'))
+            _buscaDoConteudo.SearchPattern = selecao;
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => { if (!_buscaDoConteudo.IsClosed) _buscaDoConteudo.Reactivate(); });
+        return _buscaDoConteudo;
+    }
+
+    sealed class BuscaNoEditorEmPortugues : Localization
+    {
+        public override string MatchCaseText => "Diferenciar maiúsculas e minúsculas";
+        public override string MatchWholeWordsText => "Palavras inteiras";
+        public override string UseRegexText => "Expressão regular";
+        public override string FindNextText => "Próxima ocorrência (Enter)";
+        public override string FindPreviousText => "Ocorrência anterior (Shift+Enter)";
+        public override string ErrorText => "Erro na busca";
+        public override string NoMatchesFoundText => "Nenhuma ocorrência encontrada";
     }
 
     void FocarBusca()

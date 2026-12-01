@@ -18,6 +18,7 @@ internal sealed class PreviaNoTemaDoEditor
     readonly Border _moldura;
     readonly ServicoDoTemaDoEditor? _servico;
     readonly Ligaduras _ligaduras = new();
+    int _zoom;
 
     public PreviaNoTemaDoEditor(TextEditor editor, Border moldura, ServicoDoTemaDoEditor? servico)
     {
@@ -36,6 +37,13 @@ internal sealed class PreviaNoTemaDoEditor
         ?? TemasDoEditor.Buscar(null).Paleta(new CatalogoDeTemas().BuscarOuPadrao(CatalogoDeTemas.IdEscuro));
 
     FonteDoEditor Fonte => _servico?.Fonte ?? FonteDoEditor.De(new PreferenciasDeAparencia());
+
+    public void AlterarZoom(int passo)
+    {
+        var tamanho = Fonte.Tamanho;
+        _zoom = passo == 0 ? 0 : Math.Clamp(tamanho + _zoom + passo, FonteDoEditor.TamanhoMinimo, FonteDoEditor.TamanhoMaximo) - tamanho;
+        _editor.FontSize = tamanho + _zoom;
+    }
 
     public void Desligar()
     {
@@ -60,7 +68,7 @@ internal sealed class PreviaNoTemaDoEditor
         _editor.TextArea.Caret.CaretBrush = Pincel(p.Texto);
         var fonte = Fonte;
         _editor.FontFamily = new FontFamily(string.Join(", ", fonte.ComAlternativas()));
-        _editor.FontSize = fonte.Tamanho;
+        _editor.FontSize = Math.Clamp(fonte.Tamanho + _zoom, FonteDoEditor.TamanhoMinimo, FonteDoEditor.TamanhoMaximo);
         _ligaduras.Ligadas = fonte.Ligaduras;
     }
 

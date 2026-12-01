@@ -172,6 +172,8 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
         familia = string.Join(", ", fonte.ComAlternativas().Select(f => $"'{f.Replace("'", "", StringComparison.Ordinal)}'").Append("monospace")),
         tamanho = fonte.Tamanho,
         ligaduras = fonte.Ligaduras,
+        minimo = FonteDoEditor.TamanhoMinimo,
+        maximo = FonteDoEditor.TamanhoMaximo,
     };
 
     static TemaMonaco TemaSemServico()

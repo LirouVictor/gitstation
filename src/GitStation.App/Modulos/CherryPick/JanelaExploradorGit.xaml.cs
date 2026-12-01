@@ -150,6 +150,8 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         {
             try
             {
+                _temTextoDeArquivo = false;
+                _buscaDoConteudo?.Close();
                 Imagem.Source = PainelPrevia.DecodificarPrevia(bytes);
                 AreaImagem.Visibility = Visibility.Visible;
                 Conteudo.Visibility = Visibility.Collapsed;
@@ -159,11 +161,14 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
                 MostrarTexto("Não foi possível exibir esta imagem.");
             }
         }
-        else MostrarTexto(Codificacoes.Binario(bytes) ? "Arquivo binário." : Codificacoes.Texto(bytes, Codificacoes.Detectar(bytes)), entrada.Nome);
+        else if (Codificacoes.Binario(bytes)) MostrarTexto("Arquivo binário.");
+        else MostrarTexto(Codificacoes.Texto(bytes, Codificacoes.Detectar(bytes)), entrada.Nome);
     }
 
     void MostrarTexto(string texto, string? arquivo = null)
     {
+        _temTextoDeArquivo = arquivo is not null;
+        if (!_temTextoDeArquivo) _buscaDoConteudo?.Close();
         AreaImagem.Visibility = Visibility.Collapsed;
         Imagem.Source = null;
         Conteudo.Visibility = Visibility.Visible;

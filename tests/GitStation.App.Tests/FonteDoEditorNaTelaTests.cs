@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.Messaging;
+using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.App.Modulos.Personalizacao;
 using GitStation.App.Tema;
@@ -16,6 +17,27 @@ namespace GitStation.App.Tests;
 /// <summary>Fonte do editor: lista de monoespaçadas, mensagem ao Monaco, aviso às janelas abertas e Descartar das Configurações.</summary>
 public sealed class FonteDoEditorNaTelaTests
 {
+    [Fact]
+    public void Zoom_do_explorador_e_local_e_volta_ao_tamanho_base()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var editor = new ICSharpCode.AvalonEdit.TextEditor();
+            var outroEditor = new ICSharpCode.AvalonEdit.TextEditor();
+            var previa = new PreviaNoTemaDoEditor(editor, new Border(), null);
+            _ = new PreviaNoTemaDoEditor(outroEditor, new Border(), null);
+            previa.AlterarZoom(1);
+            editor.FontSize.Should().Be(FonteDoEditor.TamanhoPadrao + 1);
+            outroEditor.FontSize.Should().Be(FonteDoEditor.TamanhoPadrao);
+            previa.AlterarZoom(100);
+            editor.FontSize.Should().Be(FonteDoEditor.TamanhoMaximo);
+            previa.AlterarZoom(-1);
+            editor.FontSize.Should().Be(FonteDoEditor.TamanhoMaximo - 1);
+            previa.AlterarZoom(0);
+            editor.FontSize.Should().Be(FonteDoEditor.TamanhoPadrao);
+        });
+    }
+
     [Fact]
     public void Reabrir_configuracoes_mantem_a_fonte_salva_selecionada()
     {

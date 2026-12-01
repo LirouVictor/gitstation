@@ -66,6 +66,9 @@ let mudancas = [];
 let atual = -1;
 let sujo = false;
 let textoSalvo = '';
+let fonteDoTema = { familia: comuns.fontFamily, tamanho: comuns.fontSize, ligaduras: false, minimo: 9, maximo: 24 };
+let zoom = 0;
+const passosDeZoom = new Map([['+', 1], ['=', 1], ['-', -1], ['_', -1], ['0', 0]]);
 
 // O tema vem pronto do C# (TemasDoEditor + MontadorDoTemaMonaco): regras de token, cores do editor e variáveis de CSS.
 function definirTema({ base, fundo, regras, cores, css }) {
@@ -77,8 +80,9 @@ function definirTema({ base, fundo, regras, cores, css }) {
 
 // Fonte escolhida na Personalização (família com alternativas em CSS, tamanho em px, ligaduras). Vale para os dois lados
 // do diff e para o resultado do conflito; remeasureFonts refaz as larguras guardadas da fonte anterior.
-function definirFonte({ familia, tamanho, ligaduras }) {
-    const fonte = { fontFamily: familia, fontSize: tamanho, fontLigatures: ligaduras };
+function aplicarFonte() {
+    const { familia, tamanho, ligaduras, minimo, maximo } = fonteDoTema;
+    const fonte = { fontFamily: familia, fontSize: Math.max(minimo, Math.min(maximo, tamanho + zoom)), fontLigatures: ligaduras };
     document.body.style.setProperty('--fonte-codigo', familia);
     Object.assign(comuns, fonte);
     editor.getOriginalEditor().updateOptions(fonte);
@@ -86,6 +90,14 @@ function definirFonte({ familia, tamanho, ligaduras }) {
     conflito.opcoes(fonte);
     blame.opcoes(fonte);
     monaco.editor.remeasureFonts();
+}
+
+function alterarZoom(passo) {
+    const { tamanho, minimo, maximo } = fonteDoTema;
+    const novo = passo === 0 ? 0 : Math.max(minimo, Math.min(maximo, comuns.fontSize + passo)) - tamanho;
+    if (novo === zoom) return;
+    zoom = novo;
+    aplicarFonte();
 }
 
 function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = false }) {
@@ -218,6 +230,13 @@ editor.getModifiedEditor().onDidChangeModelContent(() => {
 
 // Atalhos da janela: o WebView fica com o teclado, então devolve ao WPF o que é do GitStation.
 window.addEventListener('keydown', (e) => {
+    const passo = e.ctrlKey && !e.altKey ? passosDeZoom.get(e.key) : undefined;
+    if (passo !== undefined) {
+        e.preventDefault();
+        e.stopPropagation();
+        alterarZoom(passo);
+        return;
+    }
     let tecla = null;
     if (e.key === 'F7') tecla = e.shiftKey ? 'F7Anterior' : 'F7';
     else if (e.key === 'F5') tecla = 'F5';
@@ -236,10 +255,17 @@ window.addEventListener('keydown', (e) => {
     else enviar({ tipo: 'tecla', tecla });
 }, true);
 
+window.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey || e.altKey || !e.deltaY || !e.target.closest('#diff, #resultado, #blame')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    alterarZoom(-Math.sign(e.deltaY));
+}, { capture: true, passive: false });
+
 host?.addEventListener('message', ({ data }) => {
     switch (data.tipo) {
         case 'tema': definirTema(data); break;
-        case 'fonte': definirFonte(data); break;
+        case 'fonte': fonteDoTema = data; aplicarFonte(); break;
         case 'opcoes': opcoes(data); break;
         case 'mostrar': mostrar(data); break;
         case 'conflito': mostrarConflito(data); break;

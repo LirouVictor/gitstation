@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GitStation.App.Tests;
 
-/// <summary>Busca de arquivo do Explorador do repositório: sugestões por nome e caminho, Ctrl+P/Ctrl+F e Enter abre o arquivo.</summary>
+/// <summary>Busca no Explorador do repositório pelo caminho e pelo conteúdo da prévia.</summary>
 public sealed class BuscaDeArquivoNoExploradorTests
 {
     static readonly EntradaDaArvore[] Arquivos =
@@ -50,15 +50,25 @@ public sealed class BuscaDeArquivoNoExploradorTests
                 try
                 {
                     janela.InputBindings.OfType<KeyBinding>().Select(k => (k.Key, k.Modifiers))
-                        .Should().Contain([(Key.P, ModifierKeys.Control), (Key.F, ModifierKeys.Control)]);
+                        .Should().Contain((Key.P, ModifierKeys.Control));
                     for (var i = 0; i < 100 && janela.BuscaDeArquivo.ItemsSource is null; i++) await Task.Delay(50);
                     janela.BuscaDeArquivo.ItemsSource.Should().NotBeNull("a lista de arquivos da revisão carrega sozinha");
+                    janela.BuscarNoConteudo().Should().BeNull("ainda não existe uma prévia de texto");
 
                     await janela.AbrirArquivoAsync("pedido");
 
                     janela.Entradas.SelectedItem.Should().BeOfType<EntradaDaArvore>().Which.Caminho.Should().Be("src/app/Pedido.java");
                     for (var i = 0; i < 100 && janela.Conteudo.Text != "class Pedido {}\n"; i++) await Task.Delay(50);
                     janela.Conteudo.Text.Should().Be("class Pedido {}\n");
+                    var busca = janela.BuscarNoConteudo();
+                    busca.Should().NotBeNull();
+                    busca!.IsClosed.Should().BeFalse();
+                    busca.SearchPattern = "Pedido";
+                    busca.FindNext();
+                    janela.Conteudo.SelectedText.Should().Be("Pedido");
+
+                    await janela.RecarregarAsync();
+                    busca.IsClosed.Should().BeTrue();
                 }
                 finally
                 {
@@ -71,6 +81,15 @@ public sealed class BuscaDeArquivoNoExploradorTests
             dados.Delete(recursive: true);
         }
     }
+
+    [Theory]
+    [InlineData(Key.OemPlus, ModifierKeys.Control | ModifierKeys.Shift, 1)]
+    [InlineData(Key.Subtract, ModifierKeys.Control, -1)]
+    [InlineData(Key.D0, ModifierKeys.Control, 0)]
+    [InlineData(Key.OemPlus, ModifierKeys.None, null)]
+    [InlineData(Key.OemPlus, ModifierKeys.Control | ModifierKeys.Alt, null)]
+    public void Zoom_reconhece_os_atalhos_sem_interceptar_a_digitacao(Key tecla, ModifierKeys modificadores, int? passo) =>
+        JanelaExploradorGit.PassoDoZoom(tecla, modificadores).Should().Be(passo);
 
     [Fact]
     public void Revisao_invalida_limpa_a_busca_e_ignora_indice_atrasado_do_outro_repositorio()
