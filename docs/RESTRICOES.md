@@ -31,8 +31,8 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - O Velopack instala em `%LOCALAPPDATA%\GitStationApp` (id `GitStationApp`). A raiz tem um `GitStation.exe` de partida que lê o executável principal em `current\sq.version`. Até a v0.1.9 o executável principal se chamava `Menage.exe`; a partir da troca de nome é `GitStation.exe`. Antes da primeira release com o nome novo, teste a atualização a partir de uma instalação 0.1.9.
 - Os dados ficam em `%LOCALAPPDATA%\GitStation`, separados da instalação. Pode existir um `%LOCALAPPDATA%\Menage` na máquina, do Menage original: o GitStation não deve ler nem escrever nele.
 - Regras de checkout: `RegraDeCheckout.Alinhamentos` é a lista; `Origens`/`GrupoDestino` direto na regra são o formato antigo (uma regra só) e ainda valem como a primeira da lista (`RegraDeCheckout.Todos`). Use sempre `Todos`, `DaOrigem` e `UsaGrupo`; para gravar, `RegraDeCheckout.Com`.
-- Os perfis de uso foram removidos. Backup de configurações antigo com a seção `perfis` ainda é aceito e essa seção é ignorada; o `perfis.json` que sobrar na pasta de dados não é lido.
 - Destino individual de checkout é identificado pelo caminho do repositório, pois projetos em pastas diferentes podem ter o mesmo nome. Se o caminho mudar, selecione o projeto novamente na regra.
+- Os perfis de uso foram removidos. Backup de configurações antigo com a seção `perfis` ainda é aceito e essa seção é ignorada; o `perfis.json` que sobrar na pasta de dados não é lido.
 - `ApplyUpdatesAndRestart` do Velopack mostra a janela nativa de progresso (estilo Windows). O app aplica com `WaitExitThenApplyUpdates(silent: true)` e mostra o aviso dele antes de sair; o instalador usa `--splashImage` (`Recursos/instalador.png`).
 - `publicar.ps1` deve rodar sempre com a mesma pasta de saída entre versões: é dela que o `vpk` tira o pacote anterior para gerar o delta.
 
@@ -50,10 +50,10 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 ## Interface
 
-- DataGrid com uma coluna `*` e pouco espaço espreme as colunas de largura fixa até ~20 px em vez de rolar. Ponha `MinWidth` em todas as colunas (ver a grade de commits do histórico).
-- Monitor de notebook (1366×768, área útil ~728 px) é menor que vários tamanhos fixos do XAML. Toda janela passa por `CabeNaTela` (`JanelaBase` já liga, e uma `FluentWindow` avulsa precisa chamar `CabeNaTela.Ligar`). O ajuste usa a área útil e o DPI do monitor escolhido na abertura, preservando a maximização do Windows.
 - Um `Popup` WPF pode ficar na posição antiga quando a janela que contém o `PlacementTarget` se move. O `CampoComSugestoes` fecha a lista em `LocationChanged` da janela e solta a inscrição em `Unloaded`.
 
+- DataGrid com uma coluna `*` e pouco espaço espreme as colunas de largura fixa até ~20 px em vez de rolar. Ponha `MinWidth` em todas as colunas (ver a grade de commits do histórico).
+- Monitor de notebook (1366×768, área útil ~728 px) é menor que vários tamanhos fixos do XAML. Toda janela passa por `CabeNaTela` (`JanelaBase` já liga, e uma `FluentWindow` avulsa precisa chamar `CabeNaTela.Ligar`). O ajuste usa a área útil e o DPI do monitor escolhido na abertura, preservando a maximização do Windows.
 - Chave (`ui:ToggleSwitch`, `CheckBox`) que muda a tela: ligue em `Checked`/`Unchecked`, não em `Click`. O `Click` só vem do mouse e do teclado; pela automação (leitor de tela, UI Automation) ou por código a chave troca de estado e a tela fica com a vista antiga.
 - Aplicação parcial no diff: o Git emite primeiro as remoções e depois as adições de um bloco. Para preservar a posição de linhas selecionadas no meio de uma substituição, use o alinhamento da prévia e os bytes do patch do Git.
 - O Monaco compilado (`src/GitStation.App/Monaco/dist`) é versionado. Sem Node, o build usa esses arquivos. Com Node no PATH e fontes mais novos, o MSBuild roda `npm ci` e recompila o editor. O CI de pull requests e de `main` verifica se a recompilação bate com o `dist` versionado. O diff e o conflito dependem do WebView2 Runtime.
