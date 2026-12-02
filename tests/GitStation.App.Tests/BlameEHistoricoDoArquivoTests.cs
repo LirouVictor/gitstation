@@ -1,10 +1,13 @@
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Input;
 using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.Diff.Monaco;
+using GitStation.Core.Armazenamento;
 using GitStation.Core.Diff;
 using GitStation.Core.Historico;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GitStation.App.Tests;
 
@@ -111,6 +114,66 @@ public sealed class BlameEHistoricoDoArquivoTests
             pedido.Should().Be((new string('b', 40), "src/Pedido.java", true));
             janela.Close();
         });
+    }
+
+    [Fact]
+    public void Ctrl_f_abre_a_busca_no_blame_a_partir_da_janela_e_da_coluna_de_commits()
+    {
+        if (!AmbienteMonaco.ArquivosPresentes || AmbienteMonaco.VersaoDoRuntime() is null) return;
+        AmbienteMonaco.PastaDoNavegador ??= Path.Combine(Path.GetTempPath(), "gitstation-testes-webview2");
+        var dados = Directory.CreateTempSubdirectory("gitstation-busca-blame-");
+        try
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            WpfDeTeste.ExecutarAsync(async () =>
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                var janela = servicos.GetRequiredService<JanelaBlame>();
+                (janela.Left, janela.Top, janela.ShowActivated, janela.WindowStartupLocation) = (-3000, 0, false, WindowStartupLocation.Manual);
+                janela.Show();
+                try { await ConferirBuscaAsync(janela); }
+                finally { janela.Close(); }
+            });
+        }
+        finally { dados.Delete(recursive: true); }
+    }
+
+    static async Task ConferirBuscaAsync(JanelaBlame janela)
+    {
+        var painel = janela.Painel;
+        (await painel.IniciarAsync()).Should().BeTrue();
+        painel.Mostrar(Blame(), Codigo, agora: Agora);
+        await EsperarNoEditorAsync(painel, "!!document.querySelector('#blame .gs-bloco')");
+        var atalho = janela.InputBindings.OfType<KeyBinding>().Single(k => k.Key == Key.F && k.Modifiers == ModifierKeys.Control);
+        atalho.Command.Execute(null);
+
+        const string aberta = "!!document.querySelector('#blame-editor .find-widget.visible')";
+        await EsperarNoEditorAsync(painel, aberta);
+        await painel.AvaliarAsync("""
+            const campo = document.querySelector('#blame-editor .find-widget.visible .find-part :is(input, textarea)');
+            campo.value = 'total';
+            campo.dispatchEvent(new Event('input', { bubbles: true }));
+            """);
+        await EsperarNoEditorAsync(painel, "!!document.querySelector('#blame-editor .findMatch')");
+        await painel.AvaliarAsync("document.querySelector('#blame-editor .find-widget .codicon-widget-close').click()");
+        await EsperarNoEditorAsync(painel, "!" + aberta);
+
+        (await painel.AvaliarAsync("""
+            document.querySelector('#blame-coluna').dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'f', ctrlKey: true, bubbles: true, cancelable: true
+            }))
+            """)).Should().Be("false");
+        await EsperarNoEditorAsync(painel, aberta);
+    }
+
+    static async Task EsperarNoEditorAsync(PainelBlameMonaco painel, string condicao)
+    {
+        var limite = DateTime.UtcNow.AddSeconds(20);
+        while (await painel.AvaliarAsync(condicao) != "true")
+        {
+            if (DateTime.UtcNow > limite) throw new TimeoutException($"O Blame não chegou ao estado esperado: {condicao}");
+            await Task.Delay(50);
+        }
     }
 
     static async Task<string> AvaliarAsync(PainelBlameMonaco painel, string script)

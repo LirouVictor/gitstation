@@ -254,7 +254,9 @@ window.addEventListener('keydown', (e) => {
         return;
     }
     let tecla = null;
-    if (arquivo.ativo() && e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p') tecla = 'BuscarArquivo';
+    const ctrl = e.ctrlKey && !e.altKey && !e.shiftKey;
+    if (ctrl && blame.ativo() && e.key.toLowerCase() === 'f') tecla = 'BuscarNoBlame';
+    else if (ctrl && arquivo.ativo() && e.key.toLowerCase() === 'p') tecla = 'BuscarArquivo';
     else if (e.key === 'F7') tecla = e.shiftKey ? 'F7Anterior' : 'F7';
     else if (e.key === 'F5') tecla = 'F5';
     else if (e.ctrlKey && e.key === 'PageDown') tecla = 'ProximoArquivo';
@@ -268,6 +270,7 @@ window.addEventListener('keydown', (e) => {
     e.stopPropagation();
     if (tecla === 'F7') navegar(1);
     else if (tecla === 'F7Anterior') navegar(-1);
+    else if (tecla === 'BuscarNoBlame') blame.buscar();
     else if (tecla.startsWith('Escolher')) conflito.escolherNoAtual({ 1: 'atual', 2: 'entrando', 3: 'atualDepois' }[tecla.at(-1)]);
     else enviar({ tipo: 'tecla', tecla });
 }, true);
@@ -294,7 +297,7 @@ host?.addEventListener('message', ({ data: mensagem }) => {
             break;
         }
         case 'limparArquivo': arquivo.limpar(); break;
-        case 'buscarNoArquivo': arquivo.buscar(); break;
+        case 'buscarNoConteudo': if (blame.ativo()) blame.buscar(); else arquivo.buscar(); break;
         case 'zoom': alterarZoom(dados.passo); break;
         case 'desfazer': conflito.editar('undo'); break;
         case 'refazer': conflito.editar('redo'); break;

@@ -123,6 +123,22 @@ public static class MontadorDoTemaMonaco
             R("function", funcao), R("constant", constante, "bold"), R("string.key.json", s.Chave ?? s.Tipo), R("string.value.json", s.Texto),
             R("keyword.json", constante), R("number.json", s.Numero), R("type.yaml", s.Chave ?? s.Tipo), R("predefined.sql", funcao),
             R("operator.sql", s.PalavraChave), R("metatag.content", s.Atributo), R("delimiter.cdata", s.Comentario),
+            R("delimiter.xml", s.Delimitador), R("delimiter.html", s.Delimitador),
+            R("attribute.value.xml", s.Texto), R("attribute.value.html", s.Texto),
+            R("metatag.xml", s.Tag), R("metatag.html", s.Tag), R("metatag.content.html", s.Atributo),
+            R("attribute.value.number.css", s.Numero), R("attribute.value.unit.css", s.Numero), R("attribute.value.hex.css", s.Numero),
+            R("attribute.value.number.less", s.Numero), R("attribute.value.unit.less", s.Numero),
+            R("keyword.flow.scss", s.PalavraChave), R("meta.scss", s.Anotacao),
+            R("operator.scss", s.Delimitador), R("operator.swift", s.Delimitador),
+            R("string.sql", s.Texto), R("string.yaml", s.Texto), R("operators.yaml", s.Delimitador),
+            R("variable.predefined.php", s.Anotacao), R("variable.predefined.shell", s.Anotacao),
+            // Java mantém a cor de hexadecimal herdada do Monaco.
+            R("number.hex.bat", s.Numero), R("number.hex.cpp", s.Numero), R("number.hex.cs", s.Numero),
+            R("number.hex.go", s.Numero), R("number.hex.js", s.Numero), R("number.hex.kt", s.Numero),
+            R("number.hex.php", s.Numero), R("number.hex.ps1", s.Numero), R("number.hex.python", s.Numero),
+            R("number.hex.ruby", s.Numero), R("number.hex.scss", s.Numero), R("number.hex.shell", s.Numero),
+            R("number.hex.swift", s.Numero), R("number.hex.ts", s.Numero), R("number.hex.vb", s.Numero),
+            R("number.hex.yaml", s.Numero),
         ];
     }
 

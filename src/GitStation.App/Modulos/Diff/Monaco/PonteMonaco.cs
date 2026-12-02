@@ -97,6 +97,12 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
     /// <summary>Dá o teclado ao editor (depois de um clique na barra WPF, o foco ficava no botão).</summary>
     internal void Focar() => _web?.Focus();
 
+    internal void BuscarNoConteudo()
+    {
+        Focar();
+        Enviar("buscarNoConteudo");
+    }
+
     internal void DefinirVisibilidade(bool visivel)
     {
         _visivel = visivel;

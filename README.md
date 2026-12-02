@@ -108,7 +108,7 @@ A prévia de texto usa o Monaco em modo de leitura, com a mesma busca do diff. U
 No diff, no conflito, no blame e na prévia do Explorador, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+roda do mouse** ajustam a fonte da janela. **Ctrl+0** volta ao tamanho definido na Personalização.
 
 - **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. A tela mostra até 500 commits por vez. **Carregar anteriores** amplia a lista. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
-- **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Passe o mouse para ver a mensagem completa; clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).
+- **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Use **Ctrl+F** para buscar no código. Passe o mouse para ver a mensagem completa. Clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).
 - **Ver diff do arquivo** compara o arquivo com outra revisão, escolhida no campo ao lado.
 - **Reflog** mostra as entradas recentes de HEAD e permite abrir o diff ou criar uma branch no commit escolhido.
 

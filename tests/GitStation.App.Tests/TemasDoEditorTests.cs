@@ -106,6 +106,42 @@ public sealed partial class TemasDoEditorTests : IDisposable
     }
 
     [Fact]
+    public void Xml_e_html_sobrescrevem_as_cores_especificas_do_tema_base()
+    {
+        foreach (var app in new[] { CatalogoDeTemas.IdClaro, CatalogoDeTemas.IdEscuro })
+        {
+            var paleta = TemasDoEditor.Buscar(TemasDoEditor.IdPadrao).Paleta(_catalogo.Buscar(app)!);
+            var regras = MontadorDoTemaMonaco.Montar(paleta).Regras.ToDictionary(r => r.Token, r => r.Foreground);
+            foreach (var linguagem in new[] { "xml", "html" })
+            {
+                regras[$"delimiter.{linguagem}"].Should().Be(regras["delimiter"]);
+                regras[$"attribute.value.{linguagem}"].Should().Be(regras["string"]);
+                regras[$"metatag.{linguagem}"].Should().Be(regras["tag"]);
+            }
+            regras["metatag.content.html"].Should().Be(regras["attribute.name"]);
+        }
+    }
+
+    [Fact]
+    public void Tokens_especificos_usam_a_paleta_escolhida_e_preservam_o_Java()
+    {
+        foreach (var tema in TemasDoEditor.Todos)
+        {
+            var paleta = tema.Paleta(_catalogo.Buscar(CatalogoDeTemas.IdClaro)!);
+            var regras = MontadorDoTemaMonaco.Montar(paleta).Regras.ToDictionary(r => r.Token, r => r.Foreground);
+            regras["attribute.value.hex.css"].Should().Be(regras["number"]);
+            regras["attribute.value.unit.less"].Should().Be(regras["number"]);
+            regras["keyword.flow.scss"].Should().Be(regras["keyword"]);
+            regras["operator.swift"].Should().Be(regras["delimiter"]);
+            regras["string.sql"].Should().Be(regras["string"]);
+            regras["string.yaml"].Should().Be(regras["string"]);
+            regras["number.hex.js"].Should().Be(regras["number"]);
+            regras["variable.predefined.shell"].Should().Be(regras["variable"]);
+            regras.Should().NotContainKeys("number.hex", "number.hex.java");
+        }
+    }
+
+    [Fact]
     public void Tema_fixo_sem_cores_novas_herda_as_proximas()
     {
         var dracula = MontadorDoTemaMonaco.Montar(TemasDoEditor.Buscar("dracula").Paleta(_catalogo.Buscar(CatalogoDeTemas.IdEscuro)!));

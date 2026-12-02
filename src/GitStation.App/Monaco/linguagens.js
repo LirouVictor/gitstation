@@ -39,8 +39,8 @@ jsonDefaults.setModeConfiguration({
     documentSymbols: false, colors: false, foldingRanges: false, diagnostics: false, selectionRanges: false,
 });
 
-// Extensões que o Monaco não liga sozinho (Maven, JasperReports, JSP tags, .NET, Gradle wrapper).
-languages.register({ id: 'xml', extensions: ['.pom', '.jrxml', '.tld', '.wsdl', '.xmi', '.fxml', '.jnlp', '.nuspec', '.resx', '.vcxproj', '.vbproj', '.fsproj'] });
+// XHTML usa a gramática XML para reconhecer a declaração XML, CDATA e atributos com namespace.
+languages.register({ id: 'xml', extensions: ['.xhtml', '.pom', '.jrxml', '.tld', '.wsdl', '.xmi', '.fxml', '.jnlp', '.nuspec', '.resx', '.vcxproj', '.vbproj', '.fsproj'] });
 languages.register({ id: 'json', extensions: ['.jsonc', '.json5', '.webmanifest', '.code-workspace'], filenames: ['.prettierrc', 'composer.lock'] });
 languages.register({ id: 'ini', extensions: ['.cfg', '.conf'], filenames: ['.npmrc', '.env'] });
 languages.register({ id: 'shell', extensions: ['.zsh', '.ksh'], filenames: ['gradlew', 'mvnw'] });

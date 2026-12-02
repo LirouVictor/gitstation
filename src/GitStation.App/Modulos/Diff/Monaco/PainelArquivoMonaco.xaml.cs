@@ -42,11 +42,7 @@ public partial class PainelArquivoMonaco : UserControl
         _ponte?.Enviar("limparArquivo");
     }
 
-    internal void BuscarNoConteudo()
-    {
-        _ponte?.Focar();
-        _ponte?.Enviar("buscarNoArquivo");
-    }
+    internal void BuscarNoConteudo() => _ponte?.BuscarNoConteudo();
 
     internal void AlterarZoom(int passo) => _ponte?.Enviar("zoom", new { Passo = passo });
 

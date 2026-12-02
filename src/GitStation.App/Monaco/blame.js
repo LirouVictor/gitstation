@@ -3,7 +3,7 @@
 // mouse num bloco mostra a mensagem inteira e realça as linhas dele; clicar pede ao C# o diff do arquivo naquele commit
 // (Ctrl+clique: o commit inteiro). A coluna é desenhada só para os blocos visíveis, a cada rolagem.
 
-import { criarEditorDeLeitura } from './arquivo.js';
+import { buscarNoEditor, criarEditorDeLeitura } from './arquivo.js';
 
 export function ligarBlame(monaco, enviar, opcoesDoEditor) {
     const raiz = document.getElementById('blame');
@@ -157,6 +157,7 @@ export function ligarBlame(monaco, enviar, opcoesDoEditor) {
         },
         ativo: () => document.body.classList.contains('blame'),
         focar: () => editor?.focus(),
+        buscar: () => buscarNoEditor(editor),
         // Testes: o que a coluna desenhou.
         blocosNaTela: () => [...coluna.children].map((d) => ({ hash: d.children[1].textContent, autor: d.children[2].textContent, top: parseFloat(d.style.top), altura: parseFloat(d.style.height) })),
     };

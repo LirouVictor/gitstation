@@ -46,6 +46,8 @@ public partial class PainelBlameMonaco : UserControl
 
     internal void Focar() => Ponte.Focar();
 
+    internal void BuscarNoConteudo() => _ponte?.BuscarNoConteudo();
+
     internal void Mostrar(BlameDoArquivo blame, string texto, int linha = 0, DateTimeOffset? agora = null) =>
         Ponte.Enviar("blame", Mensagem(blame, texto, agora ?? DateTimeOffset.Now, ++_carga, linha));
 

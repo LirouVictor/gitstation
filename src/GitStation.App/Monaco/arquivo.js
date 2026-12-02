@@ -12,6 +12,12 @@ export function criarEditorDeLeitura(monaco, area, comuns, opcoes = {}) {
     });
 }
 
+export function buscarNoEditor(editor) {
+    if (!editor?.getModel()) return;
+    editor.focus();
+    editor.getAction('editor.actions.findWithArgs')?.run();
+}
+
 export function ligarArquivo(monaco, comuns) {
     const area = document.getElementById('arquivo');
     let editor;
@@ -38,10 +44,6 @@ export function ligarArquivo(monaco, comuns) {
         ativo: () => !!editor?.getModel(),
         opcoes: (opcoes) => editor?.updateOptions(opcoes),
         focar: () => editor?.focus(),
-        buscar() {
-            if (!editor?.getModel()) return;
-            editor.focus();
-            editor.getAction('editor.actions.findWithArgs')?.run();
-        },
+        buscar: () => buscarNoEditor(editor),
     };
 }
