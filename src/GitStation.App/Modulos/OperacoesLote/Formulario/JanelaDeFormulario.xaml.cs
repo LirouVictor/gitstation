@@ -84,6 +84,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
     void AdicionarEscolha(CampoEscolha campo)
     {
         var combo = new CampoComSugestoes { ItemsSource = campo.Opcoes, Text = campo.Valor };
+        AutomationProperties.SetName(combo, campo.Rotulo);
         _escolhas.Add((campo, combo));
         Corpo.Children.Add(combo);
     }

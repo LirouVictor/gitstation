@@ -11,7 +11,10 @@
       <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
       <Border Style="{StaticResource Cartao.Padrao}" Padding="10" Margin="0,0,8,0">
         <DockPanel>
-          <TextBlock x:Name="TituloDosStashes" Text="Stashes" Style="{StaticResource Texto.Subtitulo}" DockPanel.Dock="Top" Margin="0,0,0,8"/>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <c:Pilula x:Name="Atualizar" DockPanel.Dock="Right" Texto="Atualizar lista" Icone="ArrowSync24" Click="AoAtualizar"/>
+            <TextBlock x:Name="TituloDosStashes" Text="Stashes" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center"/>
+          </DockPanel>
           <ListBox x:Name="Lista" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar">
             <ListBox.ItemTemplate>
@@ -21,10 +24,11 @@
                   <CheckBox IsChecked="{Binding Marcado}" Click="AoMarcar" VerticalAlignment="Center" Margin="0,0,8,0"
                             AutomationProperties.Name="{Binding Entrada.Mensagem}"/>
                   <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding Entrada.Projeto.Nome}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Entrada.Mensagem}" ToolTip="{Binding Entrada.Mensagem}" TextWrapping="Wrap"
-                               MaxHeight="48" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                    <TextBlock Text="{Binding Entrada.Data}" Style="{StaticResource Texto.Legenda}" Margin="0,2,0,0"/>
+                    <TextBlock Text="{Binding Entrada.Mensagem}" ToolTip="{Binding Entrada.Mensagem}" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Style="{StaticResource Texto.Legenda}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                      <Run Text="{Binding Entrada.Projeto.Nome, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Entrada.Data, Mode=OneWay}"/>
+                    </TextBlock>
                   </StackPanel>
                 </Grid>
               </DataTemplate>
@@ -34,9 +38,19 @@
       </Border>
       <Border Grid.Column="1" Style="{StaticResource Cartao.Padrao}" Padding="10">
         <DockPanel>
-          <TextBlock x:Name="EstadoDosArquivos" DockPanel.Dock="Top" Margin="0,0,0,8" Style="{StaticResource Texto.Subtitulo}" TextWrapping="Wrap"/>
-          <Button x:Name="VerDiff" DockPanel.Dock="Bottom" Content="Ver diff do arquivo" Click="AoVerDiff"
-                  HorizontalAlignment="Left" IsEnabled="False" Margin="0,8,0,0"/>
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="{Binding SelectedItem.Entrada.Mensagem, ElementName=Lista}" Style="{StaticResource Texto.Subtitulo}"
+                       TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedItem.Entrada.Mensagem, ElementName=Lista}"/>
+            <TextBlock x:Name="EstadoDosArquivos" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,3,0,6"/>
+            <WrapPanel>
+              <c:Pilula x:Name="AplicarSelecionado" Texto="Aplicar selecionado" Icone="Checkmark24" Tom="Verde"
+                        Click="AoAplicarSelecionado" IsEnabled="False" Margin="0,0,6,4"/>
+              <c:Pilula x:Name="VerDiff" Texto="Ver diff do arquivo" Icone="DocumentSplitHint24" Tom="Azul"
+                        Click="AoVerDiff" IsEnabled="False" Margin="0,0,6,4"/>
+              <c:Pilula x:Name="Excluir" Texto="Excluir stash…" Icone="Delete24" Tom="Vermelho" Click="AoExcluir" IsEnabled="False"
+                        Margin="0,0,0,4" ToolTip="Remove o stash selecionado sem aplicar as alterações"/>
+            </WrapPanel>
+          </StackPanel>
           <ListBox x:Name="Arquivos" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionarArquivo"
                    MouseDoubleClick="AoDuploCliqueArquivo" KeyDown="AoTeclaNoArquivo">
@@ -59,9 +73,6 @@
     </Grid>
     <DockPanel Grid.Row="2" Margin="0,8,0,0">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-        <Button x:Name="Atualizar" Content="Atualizar lista" Click="AoAtualizar" Margin="0,0,8,0"/>
-        <Button x:Name="Excluir" Content="Excluir stash…" Click="AoExcluir" IsEnabled="False" Margin="0,0,8,0"
-                ToolTip="Remove o stash selecionado sem aplicar as alterações"/>
         <Button Content="Fechar" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>
         <ui:Button x:Name="Confirmar" Appearance="Primary" IsEnabled="False" MinWidth="90" Click="AoConfirmar"/>
       </StackPanel>

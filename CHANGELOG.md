@@ -1,5 +1,20 @@
 # Histórico de versões do GitStation
 
+## 0.2.22 - 2026-12-02
+
+### Melhorado
+
+- O rebase interativo pode começar no histórico. O plano tem controles para reordenar commits, escolher ações, ver diffs e conferir quais commits serão combinados.
+- O bisect mantém o commit em teste, o diff, as respostas e o resultado em um painel que pode ficar aberto enquanto você testa.
+- Worktrees permite abrir, bloquear, desbloquear e remover a pasta selecionada na própria lista.
+- O reflog tem busca por mensagem, branch ou hash e filtros por tipo de operação e data.
+- Stashes permite aplicar a entrada selecionada ou os itens marcados em lote. Os arquivos são consultados ao selecionar um stash, e o diff é carregado sob demanda.
+
+### Corrigido
+
+- Os editores Monaco preservam a posição de leitura ao redimensionar e ao mudar a quebra de linhas no diff.
+- O botão **Navegar nesta revisão** no Explorador usa a seta de navegação alinhada ao texto.
+
 ## 0.2.21 - 2026-12-02
 
 ### Adicionado

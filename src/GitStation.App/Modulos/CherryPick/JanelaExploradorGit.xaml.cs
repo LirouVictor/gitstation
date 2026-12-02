@@ -64,6 +64,8 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         Title = $"{(pedido.Reflog ? "Reflog" : "Explorador do repositório")} · {pedido.Projeto.Nome}";
         BarraArvore.Visibility = pedido.Reflog ? Visibility.Collapsed : Visibility.Visible;
         BarraReflog.Visibility = pedido.Reflog ? Visibility.Visible : Visibility.Collapsed;
+        PainelReflog.Visibility = BarraReflog.Visibility;
+        FiltrosReflog.Visibility = BarraReflog.Visibility;
         BuscaDeArquivo.Visibility = pedido.Reflog ? Visibility.Collapsed : Visibility.Visible;
         if (!pedido.Reflog) _ = CarregarSugestoesAsync(pedido);
         if (IsLoaded) _ = RecarregarAsync();
@@ -78,6 +80,11 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     internal async Task RecarregarAsync()
     {
         if (_pedido is not { } pedido) return;
+        if (pedido.Reflog)
+        {
+            await LerReflogAsync(pedido);
+            return;
+        }
         var versaoDaRevisao = ++_versaoDaRevisao;
         _commit = _revisaoAberta = "";
         LimparBusca();
@@ -87,15 +94,6 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         MostrarTexto("");
         Status.Text = "Carregando…";
         var repo = pedido.Projeto.Caminho;
-        if (pedido.Reflog)
-        {
-            var reflog = await _git.ReflogAsync(repo);
-            if (leitura != _leitura) return;
-            if (reflog.EhOk) Entradas.ItemsSource = reflog.Valor;
-            Status.Text = reflog.EhOk ? $"{reflog.Valor.Count} entradas recentes de HEAD" : reflog.Erro.ToString();
-            return;
-        }
-
         var revisao = Revisao.Text.Trim();
         if (string.IsNullOrWhiteSpace(revisao)) revisao = "HEAD";
         var commit = await _git.ResolverAsync(repo, revisao);
@@ -133,13 +131,15 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     {
         _leituraDoArquivo.Cancelar();
         AcoesDoArquivo.IsEnabled = Entradas.SelectedItem is EntradaDaArvore { Arquivo: true };
-        if (_pedido is not { } pedido || Entradas.SelectedItem is null) return;
-        var leitura = ++_leitura;
-        if (Entradas.SelectedItem is EntradaDoReflog evento)
+        if (_pedido is { Reflog: true })
         {
-            MostrarTexto($"{evento.Hash}\n{evento.Seletor}\n\n{evento.Descricao}");
+            DetalhesReflog.DataContext = Entradas.SelectedItem;
+            DetalhesReflog.Visibility = Entradas.SelectedItem is null ? Visibility.Collapsed : Visibility.Visible;
+            InstrucaoReflog.Visibility = Entradas.SelectedItem is null ? Visibility.Visible : Visibility.Collapsed;
             return;
         }
+        if (_pedido is not { } pedido || Entradas.SelectedItem is null) return;
+        var leitura = ++_leitura;
         var entrada = (EntradaDaArvore)Entradas.SelectedItem;
         MostrarTexto(entrada.Caminho);
         if (!entrada.Arquivo) return;

@@ -1,0 +1,199 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using GitStation.App.Controles;
+using GitStation.App.Modulos.CherryPick;
+using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core.Armazenamento;
+using GitStation.Core.Historico;
+using GitStation.Core.Operacoes;
+using GitStation.Core.Operacoes.Stash;
+using GitStation.TestKit;
+using Microsoft.Extensions.DependencyInjection;
+using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
+
+namespace GitStation.App.Tests;
+
+public sealed class JanelasGitAvancadoTests
+{
+    [Fact]
+    public void Reflog_exibe_as_acoes_do_commit_selecionado_e_o_explorador_usa_seta_para_navegar()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("pedido.txt", "ajuste\n", "Ajustar pedido");
+
+        ComServicos(async servicos =>
+        {
+            var explorador = servicos.GetRequiredService<JanelaExploradorGit>();
+            explorador.Receber(new PedidoExploradorGit(repo.ComoProjeto()));
+            var navegar = (Pilula)explorador.FindName("NavegarRevisao");
+            navegar.Icone.Should().Be(SymbolRegular.ArrowRight24);
+
+            explorador.Receber(new PedidoExploradorGit(repo.ComoProjeto(), Reflog: true));
+            await ComJanela(explorador, async () =>
+            {
+                var entradas = (ListBox)explorador.FindName("Entradas");
+                var detalhes = (FrameworkElement)explorador.FindName("DetalhesReflog");
+                for (var i = 0; i < 100 && entradas.Items.Count == 0; i++) await Task.Delay(25);
+                entradas.Items.Count.Should().BeGreaterThan(0);
+                detalhes.IsVisible.Should().BeFalse();
+                entradas.SelectedIndex = 0;
+                detalhes.IsVisible.Should().BeTrue();
+                var selecionada = detalhes.DataContext.Should().BeOfType<EntradaDoReflog>().Subject;
+                selecionada.Descricao.Should().Contain("Ajustar pedido");
+                selecionada.Data.Should().NotBeNull("a data vem da movimentação do reflog");
+                var busca = (TextBox)explorador.FindName("BuscaReflog");
+                busca.Text = selecionada.Hash;
+                entradas.Items.Cast<EntradaDoReflog>().Should().OnlyContain(e => e.Hash == selecionada.Hash);
+                ((DatePicker)explorador.FindName("DataReflog")).SelectedDate = selecionada.Data!.Value.Date.AddDays(1);
+                entradas.Items.Count.Should().Be(0);
+                detalhes.IsVisible.Should().BeFalse();
+            });
+        });
+    }
+
+    [Fact]
+    public void Bisect_registra_teste_e_exibe_o_primeiro_commit_ruim_no_mesmo_painel()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        var bom = repo.Rodar("rev-parse", "HEAD");
+        repo.Commitar("a.txt", "a\n", "Ainda funciona");
+        repo.Commitar("b.txt", "b\n", "Introduz problema");
+        ComServicos(async servicos =>
+        {
+            var janela = servicos.GetRequiredService<JanelaDeBisect>();
+            janela.Receber(repo.ComoProjeto());
+            await ComJanela(janela, async () =>
+            {
+                var iniciar = (Button)janela.FindName("Comecar");
+                await EsperarAsync(() => iniciar.IsVisible && iniciar.IsEnabled);
+                ((CampoComSugestoes)janela.FindName("Boa")).Text = bom;
+                iniciar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var etapa = (TextBlock)janela.FindName("Etapa");
+                var funcionou = Visuais.Descendentes(janela).OfType<Pilula>().Single(b => b.Texto == "Funcionou");
+                await EsperarAsync(() => etapa.IsVisible && funcionou.IsEnabled && funcionou.IsVisible);
+                ((TextBlock)janela.FindName("Assunto")).Text.Should().Be("Ainda funciona");
+                funcionou.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await EsperarAsync(() => etapa.Text == "Primeiro commit com o problema");
+                ((TextBlock)janela.FindName("Assunto")).Text.Should().Be("Introduz problema");
+                funcionou.IsVisible.Should().BeFalse();
+            });
+        });
+    }
+
+    [Fact]
+    public void Worktrees_aplicam_o_bloqueio_a_pasta_selecionada_e_atualizam_as_acoes()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        var vinculada = Path.Combine(repo.Raiz, "worktree vinculada");
+        repo.Rodar("worktree", "add", "-b", "feature/worktree", vinculada);
+        ComServicos(async servicos =>
+        {
+            var janela = servicos.GetRequiredService<JanelaDeWorktrees>();
+            janela.Receber(repo.ComoProjeto());
+            await ComJanela(janela, async () =>
+            {
+                var lista = (ListBox)janela.FindName("Pastas");
+                var bloquear = (Pilula)janela.FindName("Bloquear");
+                var remover = (Pilula)janela.FindName("Remover");
+                await EsperarAsync(() => lista.Items.Count == 2 && ((Pilula)janela.FindName("Atualizar")).IsEnabled);
+                bloquear.IsEnabled.Should().BeFalse("a worktree principal é selecionada inicialmente");
+                lista.SelectedItem = lista.Items.Cast<WorktreeGit>().Single(w => !w.Principal);
+                bloquear.IsEnabled.Should().BeTrue();
+                remover.IsEnabled.Should().BeTrue();
+                bloquear.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await EsperarAsync(() => bloquear.Texto == "Desbloquear" && bloquear.IsEnabled);
+                remover.IsEnabled.Should().BeFalse();
+                lista.SelectedItem.Should().BeOfType<WorktreeGit>().Which.Branch.Should().Be("feature/worktree");
+            });
+        });
+    }
+
+    [Fact]
+    public void Rebase_visual_reordena_commits_e_mostra_destino_da_combinacao()
+    {
+        ComServicos(async servicos =>
+        {
+            var janela = servicos.GetRequiredService<JanelaDeRebaseInterativo>();
+            PlanoDoRebaseInterativo plano = new("base", "c", "main",
+                [new("a", "a", "", "", "Primeiro"), new("b", "b", "", "", "Segundo"), new("c", "c", "", "", "Terceiro")]);
+            janela.Receber(new PedidoDeRebaseVisual(new("Projeto", @"C:\repo"), plano));
+            await ComJanela(janela, () =>
+            {
+                var lista = (ListBox)janela.FindName("Commits");
+                var revisar = (Button)janela.FindName("Revisar");
+                var segundo = (LinhaDeRebase)lista.Items[1];
+                segundo.Opcao = LinhaDeRebase.Opcoes.Single(o => o.Acao == AcaoDoRebaseInterativo.Fixup);
+                segundo.Efeito.Should().Contain("Primeiro");
+                lista.SelectedIndex = 1;
+                ((Pilula)janela.FindName("Subir")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                lista.Items[0].Should().BeSameAs(segundo);
+                revisar.IsEnabled.Should().BeFalse();
+                ((Pilula)janela.FindName("Descer")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                revisar.IsEnabled.Should().BeTrue();
+                return Task.CompletedTask;
+            });
+        });
+    }
+
+    [Fact]
+    public void Stash_aplica_so_a_entrada_selecionada_independente_das_caixas_marcadas()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        File.WriteAllText(Path.Combine(repo.Caminho, "local.txt"), "mudança");
+        repo.Rodar("stash", "push", "-u", "-m", "Mudança");
+        var projeto = repo.ComoProjeto();
+        var real = new EntradaDeStash(projeto, "stash@{0}", repo.Rodar("rev-parse", "stash@{0}"), "", "Mudança");
+        ComServicos(async servicos =>
+        {
+            var janela = servicos.GetRequiredService<JanelaDeStashPop>();
+            janela.Receber(new PedidoDeStashPop([real, real with { Hash = "outro" }], true, [projeto]));
+            await ComJanela(janela, () =>
+            {
+                var lista = (ListBox)janela.FindName("Lista");
+                ((LinhaDeStashPop)lista.Items[1]).Marcado = true;
+                ((Pilula)janela.FindName("AplicarSelecionado")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var resultado = janela.Resultado.Should().BeOfType<OpcoesDeStashPop>().Subject;
+                resultado.Itens.Should().Equal(real);
+                resultado.Manter.Should().BeTrue();
+                return Task.CompletedTask;
+            });
+        });
+    }
+
+    static async Task EsperarAsync(Func<bool> condicao)
+    {
+        for (var i = 0; i < 200 && !condicao(); i++) await Task.Delay(25);
+        condicao().Should().BeTrue();
+    }
+
+    static void ComServicos(Func<IServiceProvider, Task> verificar)
+    {
+        var dados = Directory.CreateTempSubdirectory("gitstation-janelas-git-");
+        try
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            WpfDeTeste.ExecutarAsync(async () =>
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                await verificar(servicos);
+            });
+        }
+        finally { dados.Delete(recursive: true); }
+    }
+
+    static async Task ComJanela(Window janela, Func<Task> verificar)
+    {
+        janela.ShowActivated = janela.ShowInTaskbar = false;
+        janela.WindowStartupLocation = WindowStartupLocation.Manual;
+        janela.Left = -3000;
+        janela.Show();
+        try
+        {
+            await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            await verificar();
+        }
+        finally { if (janela.IsVisible) janela.Close(); }
+    }
+}

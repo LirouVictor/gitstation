@@ -10,8 +10,20 @@ public enum AcaoDoRebaseInterativo { Pick, Edit, Squash, Fixup, Drop }
 public sealed record PassoDoRebaseInterativo(AcaoDoRebaseInterativo Acao, string Hash);
 public sealed record PlanoDoRebaseInterativo(string Base, string Head, string Branch, IReadOnlyList<CommitResumido> Commits);
 
-public sealed class GitAvancado(IGit git, ConsultasGit consultas, ExploradorGit explorador)
+public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, ExploradorGit explorador)
 {
+    public async Task<IReadOnlyList<CommitResumido>> PrimeirosCommitsDoRebaseAsync(string repo, CancellationToken ct = default)
+    {
+        var args = Git.Em(repo).Comando("log").Opcao("--first-parent").Opcao("-100").Opcao("--format=%H%x1f%h%x1f%P%x1f%s")
+            .Argumento("HEAD").Opcao("--");
+        var log = await git.ExecutarAsync(args, ct);
+        if (!log.EhOk) return [];
+        // A interface usa o pai como base. O Core aceita apenas intervalos lineares.
+        return [.. log.Valor.Linhas().Select(l => l.Split('\x1f', 4))
+            .TakeWhile(p => p.Length == 4 && p[2].Length > 0 && !p[2].Contains(' '))
+            .Select(p => new CommitResumido(p[0], p[1], "", "", p[3]))];
+    }
+
     public async Task<Resultado<PlanoDoRebaseInterativo>> PlanejarRebaseAsync(string repo, string revisao, CancellationToken ct = default)
     {
         var branch = await consultas.BranchAtualAsync(repo, ct);
@@ -90,7 +102,8 @@ public sealed class GitAvancado(IGit git, ConsultasGit consultas, ExploradorGit 
         return caminho.Sucesso && File.Exists(Path.GetFullPath(caminho.Texto.TrimEnd('\r', '\n'), repo));
     }
 
-    public async Task<Resultado<SaidaProcesso>> BisectAsync(string repo, PassoDoBisect passo, string bom, string ruim, CancellationToken ct)
+    public async Task<Resultado<SaidaProcesso>> BisectAsync(string repo, PassoDoBisect passo, string bom, string ruim, CancellationToken ct,
+        string? revisaoEsperada = null)
     {
         var ativo = await BisectAtivoAsync(repo, ct);
         var args = Git.Em(repo).Comando("bisect");
@@ -112,6 +125,13 @@ public sealed class GitAvancado(IGit git, ConsultasGit consultas, ExploradorGit 
         else
         {
             if (!ativo) return Resultado.Falha<SaidaProcesso>("Nenhum bisect está em andamento.");
+            if (revisaoEsperada is not null && passo != PassoDoBisect.Encerrar)
+            {
+                var revisao = await explorador.ResolverAsync(repo, "HEAD");
+                if (!revisao.EhOk) return Resultado.Falha<SaidaProcesso>(revisao.Erro);
+                if (revisao.Valor != revisaoEsperada)
+                    return Resultado.Falha<SaidaProcesso>("A revisão em teste mudou. Confira o commit atual antes de registrar o resultado.");
+            }
             args = args.Argumento(passo switch
             {
                 PassoDoBisect.Bom => "good",
@@ -156,13 +176,21 @@ public sealed class GitAvancado(IGit git, ConsultasGit consultas, ExploradorGit 
         return await git.ExecutarAsync(args.Opcao("--").Argumento(caminho).Argumento(revisao), ct);
     }
 
-    public async Task<Resultado<SaidaProcesso>> RemoverWorktreeAsync(string repo, string caminho, CancellationToken ct)
+    public Task<Resultado<SaidaProcesso>> RemoverWorktreeAsync(string repo, string caminho, CancellationToken ct) =>
+        RemoverWorktreeAsync(repo, caminho, null, ct);
+
+    public Task<Resultado<SaidaProcesso>> RemoverWorktreeAsync(string repo, WorktreeGit selecionada, CancellationToken ct) =>
+        RemoverWorktreeAsync(repo, selecionada.Caminho, selecionada, ct);
+
+    async Task<Resultado<SaidaProcesso>> RemoverWorktreeAsync(string repo, string caminho, WorktreeGit? selecionada, CancellationToken ct)
     {
         var worktrees = await WorktreesAsync(repo, ct);
         if (!worktrees.EhOk) return Resultado.Falha<SaidaProcesso>(worktrees.Erro);
         var alvo = worktrees.Valor.FirstOrDefault(w => !w.Principal && !w.Bloqueada
             && string.Equals(Path.GetFullPath(w.Caminho), Path.GetFullPath(caminho), StringComparison.OrdinalIgnoreCase));
         if (alvo is null) return Resultado.Falha<SaidaProcesso>("Escolha uma worktree vinculada e desbloqueada.");
+        if (selecionada is not null && (alvo.Hash != selecionada.Hash || alvo.Branch != selecionada.Branch))
+            return Resultado.Falha<SaidaProcesso>("A revisão da worktree mudou. Confirme novamente após atualizar a lista.");
         var status = await git.ExecutarAsync(Git.Em(alvo.Caminho).Comando("status").Opcao("--porcelain").Opcao("--untracked-files=all").Opcao("--ignored=matching"), ct);
         if (!status.EhOk) return Resultado.Falha<SaidaProcesso>(status.Erro);
         if (status.Valor.Texto.Length != 0)

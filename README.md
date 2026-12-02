@@ -109,22 +109,24 @@ A prévia de texto usa o Monaco em modo de leitura, com a mesma busca do diff. U
 
 No diff, no conflito, no blame e na prévia do Explorador, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+roda do mouse** ajustam a fonte da janela. **Ctrl+0** volta ao tamanho definido na Personalização.
 
+Os editores preservam a posição de leitura ao mudar de tamanho. No diff, isso também vale ao alternar **Quebrar linhas**.
+
 - **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. A tela mostra até 500 commits por vez. **Carregar anteriores** amplia a lista. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
 - **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Use **Ctrl+F** para buscar no código. Passe o mouse para ver a mensagem completa. Clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).
 - **Ver diff do arquivo** compara o arquivo com outra revisão, escolhida no campo ao lado.
-- **Reflog** mostra as entradas recentes de HEAD e permite abrir o diff ou criar uma branch no commit escolhido.
+- **Reflog** mostra as movimentações recentes de HEAD com data e hora. Use a busca e os filtros de operação e data para encontrar a entrada e, a partir dela, ver o diff ou criar uma branch.
 
 ### Operações em andamento, branches e stash
 
 Quando um merge, rebase, cherry-pick ou revert para no meio, o menu do projeto mostra no topo **Resolver conflitos**, **Continuar**, **Pular este commit** e **Abortar** (os mesmos comandos estão na paleta Ctrl+K). **Resolver depois** deixa um pull com rebase pausado para continuar pelo menu.
 
-**Branches locais…** lista as branches com upstream, situação e último commit; o botão direito faz checkout, merge, renomear, excluir, ver o histórico ou copiar o nome. **Stash → Ver stashes / aplicar e manter** mostra os arquivos de cada stash, com diff, **Aplicar e manter**, **Stash pop** e **Excluir stash**.
+**Branches locais…** lista as branches com upstream, situação e último commit; o botão direito faz checkout, merge, renomear, excluir, ver o histórico ou copiar o nome. **Stash → Ver stashes / aplicar e manter** mostra os arquivos do stash selecionado e abre diffs sob demanda. Aplique a entrada selecionada ou marque as caixas para aplicar várias de uma vez. O modo de abertura da lista define se o stash aplicado é mantido ou removido.
 
 As prévias de push, exclusão e limpeza identificam as referências confirmadas. Se a ponta mudar, abra a prévia novamente. Quando uma operação guarda pendências automaticamente, a restauração tenta recuperar o staging junto com as alterações locais.
 
 Na prévia do Push, cada projeto mostra a branch local, o destino no origin e a situação do envio. Os motivos para ignorar um projeto aparecem na própria lista.
 
-**Git avançado** reúne rebase interativo (`pick`, `edit`, `squash`, `fixup`, `drop`), bisect e worktrees.
+**Git avançado** reúne três ferramentas. No **rebase interativo**, escolha ações por commit, ajuste a ordem e revise o plano. Você também pode começar em **Rebase a partir deste commit…** no histórico da branch atual. O painel do **bisect** acompanha o commit em teste e permite registrar o resultado enquanto permanece aberto. Em **Worktrees**, selecione uma pasta para abrir, bloquear, desbloquear ou remover conforme o estado dela.
 
 ### Aparência, atalhos e SSH
 

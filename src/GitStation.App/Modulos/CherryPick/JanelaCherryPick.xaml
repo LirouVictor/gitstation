@@ -239,6 +239,16 @@
                           ToolTip="{Binding DicaDoIntervalo}" ToolTipService.ShowOnDisabled="True"
                           AutomationProperties.HelpText="{Binding DicaDoIntervalo}"/>
                 <c:Pilula Texto="Explorar commit" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
+                <c:Pilula Texto="Rebase a partir deste commit…" Icone="ArrowRepeatAll24" Tom="Roxo" Click="AoRebaseDoCommit"
+                          ToolTip="Monta o plano na branch atual, incluindo este commit.">
+                  <c:Pilula.Style>
+                    <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </c:Pilula.Style>
+                </c:Pilula>
                 <c:Pilula Texto="Reset para este commit…" Icone="ArrowReset24" Tom="Vermelho" Click="AoReset">
                   <c:Pilula.Style>
                     <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">

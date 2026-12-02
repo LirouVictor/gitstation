@@ -1,0 +1,45 @@
+<c:JanelaBase x:Class="GitStation.App.Modulos.JanelaPrincipal.JanelaDeBisect"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:c="clr-namespace:GitStation.App.Controles"
+              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+              Title="Bisect" Width="720" Height="440" MinWidth="540" MinHeight="345">
+  <DockPanel Margin="20,8,20,16">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button DockPanel.Dock="Right" Content="Fechar painel" MinWidth="100" Click="AoFechar" Margin="8,0,0,0"/>
+      <TextBlock x:Name="Status" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <StackPanel x:Name="Inicio">
+          <TextBlock Text="Defina o intervalo do teste" Style="{StaticResource Texto.Subtitulo}"/>
+          <TextBlock Text="O Git vai trocar temporariamente a revisão desta pasta a cada teste." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,5,0,12"/>
+          <Label Content="Revisão que funcionava" Target="{Binding ElementName=Boa}" Padding="0,0,0,4"/>
+          <c:CampoComSugestoes x:Name="Boa" Placeholder="Branch, tag ou hash" AutomationProperties.Name="Revisão que funcionava"/>
+          <Label Content="Revisão com o problema" Target="{Binding ElementName=Ruim}" Padding="0,10,0,4"/>
+          <c:CampoComSugestoes x:Name="Ruim" Placeholder="Branch, tag ou hash" Text="HEAD" AutomationProperties.Name="Revisão com o problema"/>
+          <ui:Button x:Name="Comecar" Content="Iniciar bisect" Appearance="Primary" HorizontalAlignment="Left" Click="AoIniciar" Margin="0,12,0,0"/>
+        </StackPanel>
+        <StackPanel x:Name="EmTeste" Visibility="Collapsed">
+          <Border Style="{StaticResource Cartao.Padrao}" Padding="12">
+            <StackPanel>
+              <TextBlock x:Name="Etapa" Style="{StaticResource Texto.Legenda}"/>
+              <TextBlock x:Name="Assunto" Style="{StaticResource Texto.Subtitulo}" TextWrapping="Wrap" Margin="0,4,0,2"/>
+              <TextBlock x:Name="Hash" Style="{StaticResource Texto.Legenda}" FontFamily="{StaticResource Fonte.Mono}"/>
+              <c:Pilula x:Name="VerDiff" Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul"
+                        Click="AoVerDiff" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+            </StackPanel>
+          </Border>
+          <WrapPanel x:Name="Resultados" Margin="0,12,0,0">
+            <c:Pilula Texto="Funcionou" Icone="Checkmark24" Tom="Verde" Click="AoBom" Margin="0,0,6,6"/>
+            <c:Pilula Texto="Apresentou o problema" Icone="Dismiss24" Tom="Vermelho" Click="AoRuim" Margin="0,0,6,6"/>
+            <c:Pilula Texto="Pular revisão" Icone="ArrowRight24" Click="AoPular" Margin="0,0,0,6"/>
+          </WrapPanel>
+          <Separator Margin="0,7"/>
+          <c:Pilula x:Name="Encerrar" Texto="Encerrar e voltar à revisão inicial…" Icone="ArrowUndo24"
+                    HorizontalAlignment="Left" Click="AoEncerrar"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</c:JanelaBase>

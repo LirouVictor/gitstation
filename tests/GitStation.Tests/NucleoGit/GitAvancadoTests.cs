@@ -16,6 +16,10 @@ public sealed class GitAvancadoTests : NucleoGitBase
         Repo.Commitar("b.txt", "b\n", "Segundo");
         Repo.Commitar("c.txt", "c\n", "Terceiro");
         var operacoes = Operacoes;
+        var recentes = await operacoes.PrimeirosCommitsDoRebaseAsync(Repo.Caminho);
+        recentes.Take(3).Select(c => c.Assunto).Should().Equal("Terceiro", "Segundo", "Primeiro");
+        (await operacoes.PlanejarRebaseAsync(Repo.Caminho, recentes[1].Hash + "^")).Valor.Commits
+            .Select(c => c.Assunto).Should().Equal("Segundo", "Terceiro");
         var plano = (await operacoes.PlanejarRebaseAsync(Repo.Caminho, baseDoRebase)).Valor;
         var (a, b, c) = (plano.Commits[0], plano.Commits[1], plano.Commits[2]);
         GitAvancado.InterpretarPlano($"exec {a.Hash}", plano).EhOk.Should().BeFalse();
@@ -40,6 +44,10 @@ public sealed class GitAvancadoTests : NucleoGitBase
 
         (await operacoes.BisectAsync(Repo.Caminho, PassoDoBisect.Iniciar, bom, ruim, default)).EhOk.Should().BeTrue();
         (await operacoes.BisectAtivoAsync(Repo.Caminho)).Should().BeTrue();
+        var emTeste = (await operacoes.LerBisectAsync(Repo.Caminho)).Valor!;
+        emTeste.Candidatos.Should().Be(3);
+        emTeste.PrimeiroRuim.Should().BeNull();
+        (await operacoes.BisectAsync(Repo.Caminho, PassoDoBisect.Bom, "", "", default, bom)).EhOk.Should().BeFalse();
         Repo.BranchAtual.Should().Be("HEAD");
         for (var i = 0; i < 2 && Repo.Rodar("rev-parse", "--verify", "refs/bisect/bad") != Repo.Rodar("rev-parse", "HEAD"); i++)
         {
@@ -47,6 +55,9 @@ public sealed class GitAvancadoTests : NucleoGitBase
             (await operacoes.BisectAsync(Repo.Caminho, passo, "", "", default)).EhOk.Should().BeTrue();
         }
         Repo.Rodar("show", "-s", "--format=%s", "refs/bisect/bad").Should().Be("Primeiro ruim");
+        var encontrado = (await operacoes.LerBisectAsync(Repo.Caminho)).Valor!;
+        encontrado.PrimeiroRuim.Should().Be(Repo.Rodar("rev-parse", "refs/bisect/bad"));
+        encontrado.Assunto.Should().Be("Primeiro ruim");
         (await operacoes.BisectAsync(Repo.Caminho, PassoDoBisect.Encerrar, "", "", default)).EhOk.Should().BeTrue();
         Repo.BranchAtual.Should().Be("main");
         Repo.Rodar("rev-parse", "HEAD").Should().Be(ruim);
@@ -64,6 +75,8 @@ public sealed class GitAvancadoTests : NucleoGitBase
         lista.Should().Contain(w => w.Branch == "feature/worktree" && !w.Principal);
         Repo.BranchAtual.Should().Be("main");
         var caminhoGit = lista.Single(w => !w.Principal).Caminho;
+        var selecaoAntiga = lista.Single(w => !w.Principal) with { Hash = "sha-anterior" };
+        (await operacoes.RemoverWorktreeAsync(Repo.Caminho, selecaoAntiga, default)).EhOk.Should().BeFalse();
         (await operacoes.BloquearWorktreeAsync(Repo.Caminho, caminhoGit, true, default)).EhOk.Should().BeTrue();
         (await operacoes.RemoverWorktreeAsync(Repo.Caminho, pasta, default)).EhOk.Should().BeFalse();
         (await operacoes.BloquearWorktreeAsync(Repo.Caminho, caminhoGit, false, default)).EhOk.Should().BeTrue();

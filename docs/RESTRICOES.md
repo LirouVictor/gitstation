@@ -10,6 +10,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - Clone morto no meio deixa a pasta pela metade, e os objetos do Git são somente leitura no Windows. `ClonagemDeRepositorio` esvazia a pasta (só quando ela estava vazia antes).
 - Valor digitado pelo usuário (hash, branch, URL, caminho) vai depois de `--end-of-options` ou de `Caminhos(...)`. Nome de branch novo: valide com `ConsultasGit.NomeDeBranchValidoAsync`.
 - `git status --porcelain` inclui arquivos não rastreados: usar isso como "pasta limpa" bloqueia também por arquivo novo (é o comportamento atual do bisect e do alinhamento de checkout).
+- No reflog, a data do commit pode ser anterior ao movimento de HEAD. Use a data do seletor (`%gd` com `--date=iso-strict`) para filtrar por horário da operação. Esse formato substitui o índice no seletor, então o número exibido vem da ordem original do reflog, antes do filtro.
 - Revert de commit de merge precisa de `-m`, que ainda não é oferecido. Em conflito, o revert é abortado automaticamente.
 - Push e exclusão remota usam lease com o SHA da prévia. Um lease implícito aceitaria uma ponta diferente após um fetch. Para exclusão local, confira o tipo da referência e use o SHA esperado no `update-ref -d`.
 - Stash automático identifica a entrada criada e reaplica pelo hash com `--index`. O Git só remove um stash pelo seletor do reflog. Revalide o hash no seletor antes de remover e mantenha a entrada se a identidade estiver ambígua.
@@ -42,6 +43,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - Testes do App que criam controles WPF rodam em `WpfDeTeste.Executar`, num único dispatcher STA compartilhado. Criar outra thread STA por teste quebrava recursos compartilhados da aplicação. `WpfDeTeste.CarregarRecursosDoApp` cria o `Application` sempre nessa thread: criado em outra, ele aparece em `Application.Current` antes dos dicionários e outro teste falha às vezes com "Texto.Legenda não encontrado".
 - Testes de Git usam `GitDeTeste.Criar()`, isolado do `~/.gitconfig`: a configuração global da máquina muda o comportamento do git (autocrlf, editor, SSH).
 - O WebView2 pode inicializar o controle e falhar ao iniciar GPU ou renderizador em processos isolados pelo sandbox. Se todos os testes do Monaco expirarem, confira `ProcessFailed` e repita em um processo Windows normal com dados de teste antes de atribuir a falha ao bundle.
+- No Monaco, o mesmo deslocamento vertical em pixels pode referir-se a outra linha após a quebra do texto ou o redimensionamento. Capture a posição lógica antes do layout, recalcule a altura depois e descarte a âncora se o modelo mudou.
 
 ## Ambiente
 

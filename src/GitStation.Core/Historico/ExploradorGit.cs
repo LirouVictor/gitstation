@@ -9,9 +9,10 @@ public sealed record EntradaDaArvore(string Nome, string Caminho, string Objeto,
     public string Rotulo => Pasta ? Nome + "/" : Tipo == "commit" ? Nome + " (submódulo)" : Nome;
 }
 
-public sealed record EntradaDoReflog(string Hash, string Seletor, string Descricao)
+public sealed record EntradaDoReflog(string Hash, string Seletor, string Descricao, DateTimeOffset? Data = null)
 {
     public string Rotulo => $"{Seletor}  {Hash[..Math.Min(10, Hash.Length)]}  {Descricao}";
+    public string Tipo => Descricao.Split([':', '('], 2)[0].Trim();
 }
 
 public sealed partial class ExploradorGit(IGit git)
@@ -66,13 +67,21 @@ public sealed partial class ExploradorGit(IGit git)
 
     public async Task<Resultado<IReadOnlyList<EntradaDoReflog>>> ReflogAsync(string repo)
     {
-        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("reflog").Opcao("-200").Opcao("-z").Opcao("--format=%H%x00%gd%x00%gs"));
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("reflog").Opcao("-200").Opcao("-z")
+            .Opcao("--date=iso-strict").Opcao("--format=%H%x00%gd%x00%gs"));
         return saida.Mapear<IReadOnlyList<EntradaDoReflog>>(s =>
         {
             var campos = s.Texto.Split('\0');
             var entradas = new List<EntradaDoReflog>();
             for (var i = 0; i + 2 < campos.Length; i += 3)
-                entradas.Add(new(campos[i], campos[i + 1], campos[i + 2]));
+            {
+                var seletorComData = campos[i + 1];
+                var inicio = seletorComData.IndexOf('@') + 2;
+                var data = inicio < seletorComData.Length && DateTimeOffset.TryParse(
+                    seletorComData.AsSpan(inicio, seletorComData.Length - inicio - 1),
+                    System.Globalization.CultureInfo.InvariantCulture, out var instante) ? instante : (DateTimeOffset?)null;
+                entradas.Add(new(campos[i], $"HEAD@{{{entradas.Count}}}", campos[i + 2], data));
+            }
             return entradas;
         });
     }

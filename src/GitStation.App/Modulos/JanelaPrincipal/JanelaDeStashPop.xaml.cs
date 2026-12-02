@@ -22,18 +22,18 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
     List<LinhaDeStashPop> _linhas = [];
     readonly StashPopEmLote _stash;
     readonly JanelaDiff.Fabrica _diff;
+    readonly LeituraDePrevia _leitura = new();
     bool _manter;
     bool _excluindo;
     bool _atualizando;
     IReadOnlyList<Projeto> _projetos = [];
-    int _leitura;
 
     public JanelaDeStashPop(ContextoDeJanela contexto, StashPopEmLote stash, JanelaDiff.Fabrica diff) : base(contexto)
     {
         _stash = stash;
         _diff = diff;
         InitializeComponent();
-        Closed += (_, _) => _leitura++;
+        Closed += (_, _) => _leitura.Cancelar();
     }
 
     void AoSelecionarArquivo(object sender, SelectionChangedEventArgs e) => VerDiff.IsEnabled = Arquivos.SelectedItem is ArquivoAlterado;
@@ -69,9 +69,10 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
         _projetos = pedido.Projetos;
         Title = _manter ? "Stashes · aplicar e manter" : "Stashes · aplicar e remover";
         Instrucao.Text = _manter
-            ? "Selecione um stash para ver os arquivos. Marque os que deseja aplicar mantendo uma cópia no stash."
-            : "Selecione um stash para ver os arquivos. As entradas aplicadas com sucesso serão removidas.";
-        Confirmar.Content = _manter ? "Aplicar e manter" : "Aplicar e remover";
+            ? "Clique na linha para ver os arquivos. Marque as caixas dos stashes que deseja aplicar e manter."
+            : "Clique na linha para ver os arquivos. Marque as caixas dos stashes que deseja aplicar e remover.";
+        Confirmar.Content = _manter ? "Aplicar e manter marcados" : "Aplicar e remover marcados";
+        AplicarSelecionado.ToolTip = _manter ? "Aplica e mantém o stash selecionado." : "Aplica e remove o stash selecionado.";
         Exibir(pedido.Entradas);
     }
 
@@ -84,6 +85,7 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
         Lista.ItemsSource = _linhas;
         Lista.SelectedIndex = atual >= 0 ? atual : Math.Min(indice, _linhas.Count - 1);
         TituloDosStashes.Text = $"Stashes ({_linhas.Count})";
+        if (_linhas.Count == 0) EstadoDosArquivos.Text = "Nenhum stash disponível.";
         AtualizarMarcacao();
     }
 
@@ -115,7 +117,7 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
 
     async void AoSelecionar(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        var leitura = ++_leitura;
+        _leitura.Cancelar();
         AtualizarMarcacao();
         Arquivos.ItemsSource = null;
         if (Lista.SelectedItem is not LinhaDeStashPop linha)
@@ -124,10 +126,13 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
             return;
         }
         EstadoDosArquivos.Text = "Carregando arquivos…";
-        var resultado = await _stash.VerArquivosAsync(linha.Entrada);
-        if (leitura != _leitura) return;
-        EstadoDosArquivos.Text = resultado.EhOk ? $"Arquivos alterados ({resultado.Valor.Count})" : resultado.Erro.ToString();
-        if (resultado.EhOk) Arquivos.ItemsSource = resultado.Valor;
+        await _leitura.LerAsync(async cancelar =>
+        {
+            var resultado = await _stash.VerArquivosAsync(linha.Entrada, cancelar);
+            if (cancelar.IsCancellationRequested) return;
+            EstadoDosArquivos.Text = resultado.EhOk ? $"Arquivos alterados ({resultado.Valor.Count})" : resultado.Erro.ToString();
+            if (resultado.EhOk) Arquivos.ItemsSource = resultado.Valor;
+        });
     }
 
     void AoMarcar(object sender, RoutedEventArgs e)
@@ -142,6 +147,7 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
     {
         var total = _linhas.Count(l => l.Marcado);
         Confirmar.IsEnabled = PodeFechar() && total > 0;
+        AplicarSelecionado.IsEnabled = PodeFechar() && Lista.SelectedItem is LinhaDeStashPop;
         Excluir.IsEnabled = PodeFechar() && Lista.SelectedItem is LinhaDeStashPop;
         Atualizar.IsEnabled = PodeFechar();
         Marcacao.Text = total == 1 ? "1 stash marcado" : $"{total} stashes marcados";
@@ -178,7 +184,18 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
     {
         var escolhidas = _linhas.Where(l => l.Marcado).Select(l => l.Entrada).ToList();
         if (escolhidas.Count == 0) return;
-        Resultado = new OpcoesDeStashPop(escolhidas, _manter);
+        Aplicar(escolhidas);
+    }
+
+    void AoAplicarSelecionado(object sender, RoutedEventArgs e)
+    {
+        if (Lista.SelectedItem is LinhaDeStashPop linha) Aplicar([linha.Entrada]);
+    }
+
+    void Aplicar(IReadOnlyList<EntradaDeStash> entradas)
+    {
+        if (!PodeFechar()) return;
+        Resultado = new OpcoesDeStashPop(entradas, _manter);
         Close();
     }
 }

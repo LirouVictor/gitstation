@@ -22,16 +22,19 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     readonly JanelaDiff.Fabrica _diff;
     readonly ServicoDiff _servicoDiff;
     readonly PreferenciasDaJanelaServico _preferencias;
+    readonly AcoesGitAvancadas _avancadas;
     bool _soConsulta;
 
     public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff,
-        GitStation.Core.Interacao.IServicoDeJanelas janelas, ServicoDiff servicoDiff, PreferenciasDaJanelaServico preferencias) : base(contexto)
+        GitStation.Core.Interacao.IServicoDeJanelas janelas, ServicoDiff servicoDiff, PreferenciasDaJanelaServico preferencias,
+        AcoesGitAvancadas avancadas) : base(contexto)
     {
         _modelo = modelo;
         _reset = reset;
         _diff = diff;
         _servicoDiff = servicoDiff;
         _preferencias = preferencias;
+        _avancadas = avancadas;
         _janelas = janelas;
         DataContext = modelo;
         InitializeComponent();
@@ -75,6 +78,12 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         if (!_soConsulta) return;
         if (sender is FrameworkElement { DataContext: PainelDeHistorico { Selecionada: { } linha } painel })
             _janelas.Abrir(JanelaExploradorGit.Id, new PedidoExploradorGit(painel.Projeto, linha.Commit.Hash));
+    }
+
+    async void AoRebaseDoCommit(object sender, RoutedEventArgs e)
+    {
+        if (_soConsulta && sender is FrameworkElement { DataContext: PainelDeHistorico { Selecionada: { } linha } painel })
+            await _avancadas.RebaseAsync(painel.Projeto, linha.Commit.Hash);
     }
 
     public void Receber(object? parametro)
