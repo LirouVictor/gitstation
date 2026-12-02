@@ -68,6 +68,7 @@ public sealed class ServicoConflito(IGit git)
         var atual = await EstagioAsync(repo, 2, arquivo, cancelar) ?? [];
         var entrando = await EstagioAsync(repo, 3, arquivo, cancelar) ?? [];
         var origem = await EstagioAsync(repo, 1, arquivo, cancelar) ?? [];
+        if (cancelar.IsCancellationRequested) return Resultado.Falha<ArquivoEmConflito>(Erro.Cancelado);
         var (a, e, b) = (ArquivoTexto.De(atual), ArquivoTexto.De(entrando), ArquivoTexto.De(origem));
         var juncao = await JuntarAsync(a, b, e, cancelar);
         var lados = await _lados.LerAsync(repo, cancelar);
@@ -97,6 +98,7 @@ public sealed class ServicoConflito(IGit git)
         if (!antes.EhOk) return Resultado.Falha<EscolhaDeConflito>(antes.Erro);
 
         var forma = await ClassificarAsync(repo, arquivo, cancelar);
+        if (cancelar.IsCancellationRequested) return Resultado.Falha<EscolhaDeConflito>(Erro.Cancelado);
         var lados = await _lados.LerAsync(repo, cancelar);
         var erro = await RevalidarAsync(repo, arquivo.Caminho, antes.Valor, cancelar);
         return erro is not null ? Resultado.Falha<EscolhaDeConflito>(erro)
@@ -166,6 +168,7 @@ public sealed class ServicoConflito(IGit git)
 
     async Task<byte[]?> EstagioAsync(string repo, int estagio, string arquivo, CancellationToken cancelar)
     {
+        if (cancelar.IsCancellationRequested) return null;
         var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("show").Argumento($":{estagio}:{arquivo}"), cancelar);
         return saida.Sucesso ? saida.Saida : null;
     }
@@ -187,6 +190,7 @@ public sealed class ServicoConflito(IGit git)
                 .Opcao("-L", "atual").Opcao("-L", "base").Opcao("-L", "entrando")
                 .Argumento("atual").Argumento("base").Argumento("entrando");
             var saida = await git.ExecutarBrutoAsync(args, cancelar);
+            if (cancelar.IsCancellationRequested) return Resultado.Falha<JuncaoConflito>(Erro.Cancelado);
             // merge-file devolve o número de conflitos; só código negativo (ou 255) é erro de verdade.
             if (saida.FalhaAoIniciar is not null || saida.CodigoDeSaida is < 0 or >= 127)
                 return Resultado.Falha<JuncaoConflito>("Não foi possível juntar as versões do arquivo.", saida.TextoErro);

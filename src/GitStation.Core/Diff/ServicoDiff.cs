@@ -114,8 +114,10 @@ public sealed partial class ServicoDiff(IGit git)
         if (!baseDoDiff.EhOk) return Resultado.Falha<ModeloDiff>(baseDoDiff.Erro);
         var antes = arquivo.Tipo == TipoAlteracao.Adicionado ? null
             : await LerObjetoAsync(repo, baseDoDiff.Valor ?? revisoes.Depois + "^1", arquivo.Antigo ?? arquivo.Caminho, cancelar);
+        cancelar.ThrowIfCancellationRequested();
         var depois = arquivo.Tipo == TipoAlteracao.Excluido ? null
             : await LerObjetoAsync(repo, revisoes.Depois, arquivo.Caminho, cancelar);
+        cancelar.ThrowIfCancellationRequested();
         if (revisoes.Stash && arquivo.Tipo == TipoAlteracao.Adicionado && depois is { EhOk: false })
             depois = await LerObjetoAsync(repo, revisoes.Depois + "^3", arquivo.Caminho, cancelar);
         if (antes is { EhOk: false }) return Resultado.Falha<ModeloDiff>(antes.Erro);
@@ -264,6 +266,7 @@ public sealed partial class ServicoDiff(IGit git)
         var antes = escopo == EscopoDoDiff.AreaDeTrabalho
             ? await LerVersaoFiltradaAsync(repo, ":" + nomeNoIndice, cancelar)
             : await LerVersaoFiltradaAsync(repo, "HEAD:" + nomeNoHead, cancelar);
+        cancelar.ThrowIfCancellationRequested();
         if (escopo == EscopoDoDiff.Staging)
         {
             var indice = await LerVersaoFiltradaAsync(repo, ":" + nomeNoIndice, cancelar);
@@ -273,13 +276,14 @@ public sealed partial class ServicoDiff(IGit git)
         if (TamanhoDe(caminho) > LimiteDeBytes || antes?.LongLength > LimiteDeBytes)
             return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
 
-        var atual = LerSeExistir(caminho, out var erro);
+        var (atual, erro) = await LerSeExistirAsync(caminho, cancelar);
         if (erro is not null) return Resultado.Falha<ModeloDiff>($"Não foi possível ler {arquivo.Nome}.", erro);
         return (await MontarConteudoAsync(antes, atual, cancelar)).Mapear(m => m with { ReferenciaLocal = referencia });
     }
 
     async Task<Resultado<ModeloDiff>> MontarConteudoAsync(byte[]? antes, byte[]? atual, CancellationToken cancelar)
     {
+        cancelar.ThrowIfCancellationRequested();
         if (antes?.LongLength > LimiteDeBytes || atual?.LongLength > LimiteDeBytes)
             return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
         var (novo, excluido) = (antes is null && atual is not null, atual is null && antes is not null);
@@ -318,21 +322,20 @@ public sealed partial class ServicoDiff(IGit git)
 
     static long TamanhoDe(string caminho) => File.Exists(caminho) ? new FileInfo(caminho).Length : 0;
 
-    static byte[]? LerSeExistir(string caminho, out string? erro)
+    static async Task<(byte[]? Bytes, string? Erro)> LerSeExistirAsync(string caminho, CancellationToken cancelar)
     {
-        erro = null;
-        if (!File.Exists(caminho)) return null;
+        if (!File.Exists(caminho)) return (null, null);
         try
         {
-            using var arquivo = new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var arquivo = new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
+                bufferSize: 4096, useAsync: true);
             var bytes = new byte[arquivo.Length];
-            arquivo.ReadExactly(bytes);
-            return bytes;
+            await arquivo.ReadExactlyAsync(bytes, cancelar);
+            return (bytes, null);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            erro = e.Message;
-            return null;
+            return (null, e.Message);
         }
     }
 }

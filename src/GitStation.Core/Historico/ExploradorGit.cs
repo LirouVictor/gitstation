@@ -53,14 +53,15 @@ public sealed partial class ExploradorGit(IGit git)
             .Where(e => e.Arquivo)]);
     }
 
-    public async Task<Resultado<byte[]>> LerArquivoAsync(string repo, EntradaDaArvore arquivo)
+    public async Task<Resultado<byte[]>> LerArquivoAsync(string repo, EntradaDaArvore arquivo, CancellationToken cancelar = default)
     {
         var comando = Git.Em(repo).Comando("cat-file");
-        var tamanho = await git.ExecutarAsync(comando.Opcao("-s").Argumento(arquivo.Objeto));
+        var tamanho = await git.ExecutarAsync(comando.Opcao("-s").Argumento(arquivo.Objeto), cancelar);
         if (!tamanho.EhOk) return Resultado.Falha<byte[]>(tamanho.Erro);
         if (!long.TryParse(tamanho.Valor.Texto, out var bytes) || bytes > 8 * 1024 * 1024)
             return Resultado.Falha<byte[]>("Arquivo grande demais para prévia.");
-        return (await git.ExecutarAsync(comando.Argumento("blob").Argumento(arquivo.Objeto))).Mapear(s => s.Saida);
+        cancelar.ThrowIfCancellationRequested();
+        return (await git.ExecutarAsync(comando.Argumento("blob").Argumento(arquivo.Objeto), cancelar)).Mapear(s => s.Saida);
     }
 
     public async Task<Resultado<IReadOnlyList<EntradaDoReflog>>> ReflogAsync(string repo)

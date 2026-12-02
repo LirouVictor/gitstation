@@ -15,11 +15,14 @@ public sealed partial class ExploradorGit
     {
         var conteudo = await LerNaRevisaoAsync(repo, revisao, caminho, cancelar);
         if (!conteudo.EhOk) return Resultado.Falha<BlameDoArquivo>(conteudo.Erro);
+        cancelar.ThrowIfCancellationRequested();
         var saida = await git.ExecutarAsync(Git.Em(repo).Comando("blame").Opcao("--incremental").Opcao("--root")
             .Argumento(revisao).Caminhos([caminho]), cancelar);
         if (!saida.EhOk) return Resultado.Falha<BlameDoArquivo>(saida.Erro);
+        cancelar.ThrowIfCancellationRequested();
         var blocos = LeitorDeBlame.Ler(saida.Valor.Texto);
         var mensagens = await MensagensAsync(repo, blocos.Select(b => b.Commit.Hash).Distinct(), cancelar);
+        cancelar.ThrowIfCancellationRequested();
         return Resultado.Ok(new BlameDoArquivo(caminho, revisao, conteudo.Valor, blocos, mensagens));
     }
 
@@ -41,6 +44,7 @@ public sealed partial class ExploradorGit
         if (!tamanho.EhOk) return Resultado.Falha<byte[]>(tamanho.Erro);
         if (!long.TryParse(tamanho.Valor.Texto.Trim(), out var bytes) || bytes > LimiteDoBlame)
             return Resultado.Falha<byte[]>("Arquivo grande demais para o blame.");
+        cancelar.ThrowIfCancellationRequested();
         return (await git.ExecutarAsync(comando.Argumento("blob").Argumento(objeto), cancelar)).Mapear(s => s.Saida);
     }
 
