@@ -9,6 +9,7 @@ Responda em **português**, direto, dizendo o que foi feito e o que **não** foi
 1. Leia `docs/INDEX.md`. O mapa de onde fica cada coisa está em `docs/MAPA.md`, os contratos em `docs/ARQUITETURA.md` e as armadilhas conhecidas em `docs/RESTRICOES.md`. Varredura ampla do código é último recurso.
 2. Antes de criar uma funcionalidade, ache a análoga e siga o mesmo molde. Operação Git nova: `src/GitStation.Core/Operacoes/Reset/ResetEmProjeto.cs` (um projeto) ou `Operacoes/Fetch/FetchEmLote.cs` (lote).
 3. `git branch --show-current` e `git status` antes de assumir qualquer coisa.
+4. Para criar, ajustar ou auditar uma interface WPF, use a skill `gitstation-ui-ux` e consulte `docs/UI-UX.md`.
 
 ## Compilar e testar
 
