@@ -101,7 +101,9 @@ O diff usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado; binários e 
 
 ### Explorador do repositório, histórico do arquivo e blame
 
-Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar**: os arquivos mudam sem checkout. **Buscar arquivo** (Ctrl+P) sugere arquivos pelo nome ou por partes do caminho (ex.: `cherry/janela`). Cada sugestão mostra o nome acima da pasta. Passe o mouse para ver o caminho completo. Com um arquivo de texto aberto, use **Ctrl+F** para buscar no conteúdo, **Enter** para a próxima ocorrência e **Shift+Enter** para a anterior.
+Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar**: os arquivos mudam sem checkout. **Buscar arquivo** (Ctrl+P) sugere arquivos pelo nome ou por partes do caminho (ex.: `cherry/janela`). Cada sugestão mostra o nome acima da pasta. Passe o mouse para ver o caminho completo.
+
+A prévia de texto usa o Monaco em modo de leitura, com a mesma busca do diff. Use **Ctrl+F** para buscar no conteúdo, **Enter** para a próxima ocorrência e **Shift+Enter** para a anterior.
 
 No diff, no conflito, no blame e na prévia do Explorador, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+roda do mouse** ajustam a fonte da janela. **Ctrl+0** volta ao tamanho definido na Personalização.
 
