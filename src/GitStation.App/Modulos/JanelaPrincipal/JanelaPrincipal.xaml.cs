@@ -13,6 +13,7 @@ using GitStation.Core.Comandos;
 using GitStation.Core.CherryPick;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
+using GitStation.Core.Personalizacao;
 using Wpf.Ui.Controls;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
@@ -39,11 +40,17 @@ public partial class JanelaPrincipal : JanelaBase
     public JanelaPrincipal(
         ContextoDeJanela contexto, JanelaPrincipalViewModel modelo, AcoesGit acoes, PedidosDaJanela pedidos,
         DialogosComResumoNaSaida dialogos, IServicoDeJanelas janelas, GitStation.Core.CherryPick.ServicoDaFila fila,
-        AcoesDoProjeto doProjeto, PreferenciasDaJanelaServico preferencias, GitStation.Core.Configuracoes.ServicoDeConfiguracoes configuracoes) : base(contexto)
+        AcoesDoProjeto doProjeto, PreferenciasDaJanelaServico preferencias, GitStation.Core.Configuracoes.ServicoDeConfiguracoes configuracoes,
+        IPreferenciasDeAparencia aparencia) : base(contexto)
     {
         (_modelo, _pedidos, _janelas, _fila, _doProjeto, _preferencias) = (modelo, pedidos, janelas, fila, doProjeto, preferencias);
         _configuracoes = configuracoes;
         InitializeComponent();
+        Cabecalho.Configurar(TituloProjetos, BotaoAtualizarStatus, AcoesDosProjetos, ResumoDosProjetos, BarraDePilulas);
+        void AplicarCabecalho(PreferenciasDeAparencia p) => Cabecalho.PreferirUmaLinha(p.CabecalhoDeProjetos == ModeloDoCabecalhoDeProjetos.EmUmaLinha);
+        AplicarCabecalho(aparencia.Valor);
+        aparencia.Alterado += AplicarCabecalho;
+        Closed += (_, _) => aparencia.Alterado -= AplicarCabecalho;
         Grade.LayoutDasColunas = new(Grade, preferencias, GradeComLayout.Projetos, fixas: 2);
         AncoraDaPaleta = CampoDeComandos;
         AtualizarRegraDeCheckout();
@@ -77,6 +84,8 @@ public partial class JanelaPrincipal : JanelaBase
     void AoMudarGrade(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(GradeDeProjetosViewModel.TemFonteDeVersao)) AtualizarColunaVersao();
+        if (e.PropertyName is nameof(GradeDeProjetosViewModel.QuantidadeMarcada) or nameof(GradeDeProjetosViewModel.Total)
+            or nameof(GradeDeProjetosViewModel.TextoForaDaBusca)) Cabecalho.InvalidateMeasure();
     }
 
     void AtualizarColunaVersao() =>
@@ -112,6 +121,7 @@ public partial class JanelaPrincipal : JanelaBase
         {
             RetomarLote.Tag = resumo.CaminhosParaRetomar;
             RetomarLote.Visibility = resumo.CaminhosParaRetomar.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            Cabecalho.InvalidateMeasure();
             if (ServicoDeDialogos.JanelaAtiva() is not { } janela) return;
             var aviso = AvisoDeFimDeLote.De(resumo);
             janela.Avisar(aviso.Titulo, aviso.Texto, aviso.Aparencia);

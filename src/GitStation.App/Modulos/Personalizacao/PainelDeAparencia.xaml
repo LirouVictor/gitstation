@@ -74,6 +74,13 @@
       </StackPanel>
     </Grid>
 
+    <TextBlock Text="Cabeçalho de projetos" Style="{StaticResource Rotulo}"/>
+    <WrapPanel>
+      <RadioButton x:Name="CabecalhoPadrao" Content="Padrão" GroupName="CabecalhoDeProjetos" Style="{StaticResource Opcao}" IsChecked="{Binding CabecalhoDeProjetos, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Padrao}"/>
+      <RadioButton x:Name="CabecalhoEmUmaLinha" Content="Em uma linha" GroupName="CabecalhoDeProjetos" Style="{StaticResource Opcao}" IsChecked="{Binding CabecalhoDeProjetos, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=EmUmaLinha}"/>
+    </WrapPanel>
+    <TextBlock Text="Reúne título, ações e busca em uma linha quando há espaço." Style="{StaticResource Ajuda}"/>
+
     <TextBlock Text="Barra lateral" Style="{StaticResource Rotulo}"/>
     <WrapPanel>
       <RadioButton Content="Modelo A: cartões" GroupName="Barra" Style="{StaticResource Opcao}" IsChecked="{Binding Barra, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=A}"/>

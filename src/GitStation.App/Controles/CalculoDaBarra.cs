@@ -22,7 +22,7 @@ public static class CalculoDaBarra
         return EmLinhas(compactas, disponivel, alturaDoItem, espaco);
     }
 
-    static double Total(IReadOnlyList<double> larguras, double espaco) =>
+    internal static double Total(IReadOnlyList<double> larguras, double espaco) =>
         larguras.Sum() + (espaco * Math.Max(0, larguras.Count - 1));
 
     static LayoutDaBarra EmLinha(ModoDaBarra modo, IReadOnlyList<double> larguras, double disponivel, double altura, double espaco)

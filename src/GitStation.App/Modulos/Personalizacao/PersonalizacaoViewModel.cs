@@ -199,6 +199,12 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set => _aparencia.Alterar(p => p with { Barra = value });
     }
 
+    public ModeloDoCabecalhoDeProjetos CabecalhoDeProjetos
+    {
+        get => Preferencias.CabecalhoDeProjetos;
+        set => _aparencia.Alterar(p => p with { CabecalhoDeProjetos = value });
+    }
+
     public bool LateralClara
     {
         get => Preferencias.LateralClara;

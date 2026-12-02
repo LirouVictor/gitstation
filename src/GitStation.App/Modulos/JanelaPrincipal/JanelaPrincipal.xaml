@@ -308,7 +308,7 @@
     <!-- Centro: fundo opaco, por cima da barra durante a animação. -->
     <Grid x:Name="Centro" Grid.Column="1" Background="{DynamicResource Tema.Fundo}" Margin="0,0,0,0">
       <Grid.RowDefinitions>
-        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
@@ -333,42 +333,67 @@
         </Border>
       </StackPanel>
 
-      <!-- Título, busca e Atualizar na mesma faixa: a linha própria da busca deixava o lado direito vazio e tirava altura da grade. -->
-      <Grid Grid.Row="1" Margin="16,12,16,8">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <vm:CabecalhoDeProjetos x:Name="Cabecalho" Grid.Row="1" Margin="16,12,16,8" KeyboardNavigation.TabNavigation="Local">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="0"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <!-- Traço da cor principal antes do título: a marca do GitStation na área de trabalho. -->
-        <StackPanel Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center">
+        <StackPanel x:Name="TituloProjetos" Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center">
           <Border Width="4" Height="20" CornerRadius="2" Background="{DynamicResource Tema.Destaque}" VerticalAlignment="Center" Margin="0,1,9,0"/>
           <TextBlock Text="Projetos" Style="{StaticResource Texto.Titulo}" VerticalAlignment="Center"/>
         </StackPanel>
-        <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="1" Width="{Binding ActualWidth, ElementName=EspacoDaBusca}" MaxWidth="280" HorizontalAlignment="Right" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
-        <Border x:Name="EspacoDaBusca" Grid.Column="1" IsHitTestVisible="False"/>
-        <ui:Button x:Name="BotaoAtualizarStatus" Grid.Column="2" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar status" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}"/>
-      </Grid>
+        <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="2" Width="{Binding ActualWidth, ElementName=EspacoDaBusca}" MaxWidth="280" HorizontalAlignment="Right" VerticalAlignment="Center" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="Buscar projeto" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
+        <Border x:Name="EspacoDaBusca" Grid.Column="2" IsHitTestVisible="False"/>
+        <ui:Button x:Name="BotaoAtualizarStatus" Grid.Column="3" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Atualizar status" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}"/>
 
-      <Border Grid.Row="2" Style="{StaticResource Cartao.Padrao}" Margin="16,0,16,8" Padding="8">
-        <StackPanel>
-          <WrapPanel Margin="2,0,2,6">
-            <TextBlock Style="{StaticResource Texto.Legenda}" ToolTip="{Binding Grade.DicaDoLote}">
-              <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Tema.Destaque}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/> projetos marcados
-            </TextBlock>
-            <Button x:Name="RetomarLote" Margin="8,0" Content="Marcar falhos e não executados" Click="AoRetomarLote" Visibility="Collapsed"/>
-            <TextBlock Margin="12,0,0,0" Text="{Binding Grade.TextoForaDaBusca}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Amarelo}"
-                       Visibility="{Binding Grade.TemMarcadosForaDaBusca, Converter={x:Static c:Conversores.VisivelSe}}" ToolTip="{Binding Grade.DicaDoLote}"/>
-          </WrapPanel>
-          <c:BarraDePilulas x:Name="BarraDePilulas" Espaco="6"/>
-        </StackPanel>
-      </Border>
+        <Border x:Name="AcoesDosProjetos" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,8,0,0" KeyboardNavigation.TabNavigation="Local">
+          <Border.Style>
+            <Style TargetType="Border" BasedOn="{StaticResource Cartao.Padrao}">
+              <Setter Property="Padding" Value="8"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding EmUmaLinha, ElementName=Cabecalho}" Value="True">
+                  <Setter Property="Padding" Value="0"/>
+                  <Setter Property="BorderThickness" Value="0"/>
+                  <Setter Property="Background" Value="Transparent"/>
+                  <Setter Property="VerticalAlignment" Value="Center"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <WrapPanel x:Name="ResumoDosProjetos" Grid.ColumnSpan="2" VerticalAlignment="Center">
+              <WrapPanel.Style>
+                <Style TargetType="WrapPanel">
+                  <Setter Property="Margin" Value="2,0,2,6"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ResumoAoLadoDasAcoes, ElementName=Cabecalho}" Value="True">
+                      <Setter Property="Margin" Value="2,0,2,0"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </WrapPanel.Style>
+              <TextBlock Style="{StaticResource Texto.Legenda}" ToolTip="{Binding Grade.DicaDoLote}">
+                <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Tema.Destaque}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/> projetos marcados
+              </TextBlock>
+              <Button x:Name="RetomarLote" Margin="8,0" Content="Marcar falhos e não executados" Click="AoRetomarLote" Visibility="Collapsed"/>
+              <TextBlock Margin="12,0,0,0" Text="{Binding Grade.TextoForaDaBusca}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Amarelo}"
+                         Visibility="{Binding Grade.TemMarcadosForaDaBusca, Converter={x:Static c:Conversores.VisivelSe}}" ToolTip="{Binding Grade.DicaDoLote}"/>
+            </WrapPanel>
+            <c:BarraDePilulas x:Name="BarraDePilulas" Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center"/>
+          </Grid>
+        </Border>
+      </vm:CabecalhoDeProjetos>
 
-      <WrapPanel Grid.Row="3" Margin="16,0,16,8" Visibility="{Binding Grade.SemProjetos, Converter={x:Static c:Conversores.VisivelSe}}">
+      <WrapPanel Grid.Row="2" Margin="16,0,16,8" Visibility="{Binding Grade.SemProjetos, Converter={x:Static c:Conversores.VisivelSe}}">
         <ui:Button Icon="{ui:SymbolIcon FolderAdd24}" Appearance="Primary" Content="Adicionar pasta" Click="AoAdicionarPasta" Margin="0,0,8,0"/>
         <ui:Button Icon="{ui:SymbolIcon ArrowDownload24}" Content="Clonar repositório" Click="AoClonarRepositorio"/>
       </WrapPanel>
 
       <!-- Mede o espaço da linha sem depender do conteúdo: a AreaDeGrade tem linhas em pixels e, medida nela mesma, a altura
            só crescia (encolher a janela deixava a Saída cortada abaixo da barra de status). -->
-      <Border x:Name="EspacoDaGrade" Grid.Row="4" IsHitTestVisible="False"/>
-      <Grid x:Name="AreaDeGrade" Grid.Row="4" Margin="16,0,16,0">
+      <Border x:Name="EspacoDaGrade" Grid.Row="3" IsHitTestVisible="False"/>
+      <Grid x:Name="AreaDeGrade" Grid.Row="3" Margin="16,0,16,0">
         <Grid.RowDefinitions>
           <RowDefinition x:Name="LinhaDaGrade" Height="*"/>
           <RowDefinition Height="8"/>
@@ -502,7 +527,7 @@
       </Grid>
 
       <!-- Barra de status: faixa de ponta a ponta, levemente tingida, com um ponto verde-água (pronto) ou amarelo (operando). -->
-      <Border Grid.Row="5" Margin="0,6,0,0" Padding="16,5,16,6" Background="{DynamicResource Fundo.Status}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="0,1,0,0">
+      <Border Grid.Row="4" Margin="0,6,0,0" Padding="16,5,16,6" Background="{DynamicResource Fundo.Status}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="0,1,0,0">
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <!-- DockPanel, não StackPanel: a mensagem precisa de largura limitada para cortar com reticências em vez de passar por

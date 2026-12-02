@@ -52,8 +52,7 @@ public sealed class BarraDePilulas : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var filhos = InternalChildren.Cast<UIElement>().ToList();
-        foreach (var filho in filhos.Where(f => !_medidas.ContainsKey(f))) _medidas[filho] = MedirNatural(filho);
+        var filhos = MedirFilhos();
 
         _altura = filhos.Count == 0 ? 0 : filhos.Max(f => _medidas[f].Altura);
         var layout = CalculoDaBarra.Calcular(
@@ -70,6 +69,16 @@ public sealed class BarraDePilulas : Panel
         }
 
         return new Size(layout.Largura, layout.Altura);
+    }
+
+    internal double LarguraCompacta(double espaco) =>
+        CalculoDaBarra.Total(MedirFilhos().Select(filho => _medidas[filho].Compacta).ToArray(), espaco);
+
+    List<UIElement> MedirFilhos()
+    {
+        var filhos = InternalChildren.Cast<UIElement>().ToList();
+        foreach (var filho in filhos.Where(f => !_medidas.ContainsKey(f))) _medidas[filho] = MedirNatural(filho);
+        return filhos;
     }
 
     protected override Size ArrangeOverride(Size finalSize)

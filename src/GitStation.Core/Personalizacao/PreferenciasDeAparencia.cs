@@ -15,6 +15,9 @@ public enum TamanhoDeFonte { Pequeno, Normal, Grande }
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ModeloDaBarra { A, B, C, D }
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum ModeloDoCabecalhoDeProjetos { Padrao, EmUmaLinha }
+
 /// <summary>
 /// Tudo o que o usuário personaliza, em <c>aparencia.json</c>. <see cref="Modo"/> nulo = ainda não escolhido:
 /// vale o lado (claro/escuro) do tema salvo em <c>tema.json</c>. <see cref="CorDeDestaque"/> nula = a do tema.
@@ -33,6 +36,8 @@ public sealed record PreferenciasDeAparencia
     public TamanhoDeFonte Fonte { get; init; } = TamanhoDeFonte.Normal;
 
     public ModeloDaBarra Barra { get; init; } = ModeloDaBarra.A;
+
+    public ModeloDoCabecalhoDeProjetos CabecalhoDeProjetos { get; init; } = ModeloDoCabecalhoDeProjetos.Padrao;
 
     public bool ReduzirMovimento { get; init; }
 
