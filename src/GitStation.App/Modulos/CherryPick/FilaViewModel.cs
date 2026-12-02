@@ -181,6 +181,10 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
 
     public async Task TentarDeNovoAsync()
     {
+        if (PausadoEm is not { } passo) return;
+        if (passo.Estado == EstadoDoItem.Conflito && !await _dialogos.ConfirmarAsync(new Previa(
+                "Recomeçar este commit", "A resolução em andamento deste commit será descartada antes de tentar aplicá-lo novamente.", [passo.Titulo]))) return;
+        if (!ReferenceEquals(_servico.Fila.ItemAtual, passo.Item) || _servico.Fila.Estado != EstadoDaFila.Pausada) return;
         Mensagem = await _controle.TentarDeNovoAsync() ?? "";
         if (Mensagem.Length == 0) await IniciarAsync();
     }

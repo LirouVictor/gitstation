@@ -164,14 +164,21 @@
                 <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
                 <c:GradePadrao.Columns>
                   <DataGridCheckBoxColumn Binding="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Width="34" MinWidth="34" CanUserSort="False"/>
-                  <DataGridTemplateColumn Header="Grafo" c:PreferenciasDeColunas.Id="grafo" Width="80" MinWidth="64" IsReadOnly="True">
+                  <DataGridTemplateColumn Header="Grafo" c:PreferenciasDeColunas.Id="grafo" Width="64" MinWidth="64" IsReadOnly="True">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate><h:DesenhoDoGrafo Linha="{Binding Grafo}" Height="28"/></DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="Commit" c:PreferenciasDeColunas.Id="commit" Binding="{Binding Curto}" Width="96" MinWidth="88" IsReadOnly="True" SortMemberPath="Indice"/>
-                  <DataGridTextColumn Header="Data" c:PreferenciasDeColunas.Id="data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="140" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
-                  <DataGridTextColumn Header="Autor" c:PreferenciasDeColunas.Id="autor" Binding="{Binding Autor}" Width="130" MinWidth="100" IsReadOnly="True"/>
+                  <DataGridTextColumn Header="Commit" c:PreferenciasDeColunas.Id="commit" Binding="{Binding Curto}" Width="88" MinWidth="88" IsReadOnly="True" SortMemberPath="Indice"/>
+                  <DataGridTextColumn Header="Data" c:PreferenciasDeColunas.Id="data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="132" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
+                  <DataGridTextColumn Header="Autor" c:PreferenciasDeColunas.Id="autor" Binding="{Binding Autor}" Width="102" MinWidth="100" IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                        <Setter Property="ToolTip" Value="{Binding Autor}"/>
+                      </Style>
+                    </DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
                   <DataGridTextColumn Header="Branches que contêm" c:PreferenciasDeColunas.Id="branches" Binding="{Binding ResumoDasBranches}" Width="202" MinWidth="120" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                       <Style TargetType="TextBlock">
@@ -189,7 +196,14 @@
                       </Style>
                     </DataGridTextColumn.ElementStyle>
                   </DataGridTextColumn>
-                  <DataGridTextColumn Header="Mensagem" c:PreferenciasDeColunas.Id="mensagem" Binding="{Binding Assunto}" Width="*" MinWidth="160" IsReadOnly="True"/>
+                  <DataGridTextColumn Header="Mensagem" c:PreferenciasDeColunas.Id="mensagem" Binding="{Binding Assunto}" Width="*" MinWidth="160" IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                        <Setter Property="ToolTip" Value="{Binding Assunto}"/>
+                      </Style>
+                    </DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
               <WrapPanel Grid.Row="2" Margin="0,6">
@@ -289,16 +303,25 @@
     </ItemsControl>
     </ScrollViewer>
 
-    <DockPanel x:Name="AcoesCherryPick" Grid.Row="3" Margin="0,10,0,0" LastChildFill="False">
-      <TextBlock Text="Destino:" VerticalAlignment="Center" Margin="0,0,6,0" DockPanel.Dock="Left"/>
-      <c:CampoComSugestoes Width="190" DockPanel.Dock="Left" ItemsSource="{Binding Sugestoes}" Text="{Binding Destino, UpdateSourceTrigger=PropertyChanged}"
-                ToolTip="Vazio: a branch atual de cada projeto"/>
-      <c:Pilula Texto="Fila de cherry-pick" Icone="TaskListSquareLtr24" Tom="Neutro" DockPanel.Dock="Left" Margin="12,0,0,0" Click="AoAbrirFila"/>
-      <c:Pilula Texto="{Binding TextoFila}" Icone="Add24" Tom="Roxo" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoAdicionarFila"/>
-      <c:Pilula Texto="{Binding TextoCherry}" Icone="ArrowSplit24" Tom="Roxo" Preenchida="True" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoCherryPick" ToolTip="Aplica agora, em sequência (Ctrl+Enter)"/>
-      <c:Pilula Texto="{Binding TextoStash}" Icone="Box24" Tom="Amarelo" IsEnabled="{Binding PodeAgir}" DockPanel.Dock="Right" Click="AoStash"
+    <WrapPanel x:Name="AcoesCherryPick" Grid.Row="3" Margin="0,10,0,0">
+      <Border Style="{StaticResource Cartao.Padrao}" Padding="8,4" Margin="0,0,12,4">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="Destino:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          <c:CampoComSugestoes Width="210" ItemsSource="{Binding Sugestoes}" Text="{Binding Destino, UpdateSourceTrigger=PropertyChanged}"
+                    Placeholder="Branch atual de cada projeto" ToolTip="Destino da aplicação imediata. Vazio: a branch atual de cada projeto."
+                    AutomationProperties.Name="Destino para aplicar agora"/>
+          <c:Pilula Texto="{Binding TextoCherry}" Icone="ArrowSplit24" Tom="Roxo" Preenchida="True" IsEnabled="{Binding PodeAgir}" Margin="8,0,0,0"
+                    Click="AoCherryPick" ToolTip="Aplica os commits agora, em sequência (Ctrl+Enter)"/>
+        </StackPanel>
+      </Border>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,4">
+        <c:Pilula Texto="{Binding TextoFila}" Icone="Add24" Tom="Roxo" IsEnabled="{Binding PodeAgir}" Margin="0,0,8,0" Click="AoAdicionarFila"
+                  ToolTip="Adiciona os commits à fila. Configure o destino na janela da fila."/>
+        <c:Pilula Texto="Abrir fila" Icone="TaskListSquareLtr24" Tom="Neutro" Click="AoAbrirFila"/>
+      </StackPanel>
+      <c:Pilula Texto="{Binding TextoStash}" Icone="Box24" Tom="Amarelo" IsEnabled="{Binding PodeAgir}" VerticalAlignment="Center" Margin="0,0,0,4" Click="AoStash"
               ToolTip="Cada commit marcado vira um stash próprio, sem mexer na pasta nem na branch"/>
-    </DockPanel>
+    </WrapPanel>
     <Border Grid.Row="4" Margin="0,8,0,0" Padding="10,6" Background="{DynamicResource Tema.Painel}"
             CornerRadius="{StaticResource Raio.Controle}" BorderThickness="1" BorderBrush="{DynamicResource Tema.Borda}"
             Visibility="{Binding TemResultadoDireto, Converter={x:Static c:Conversores.VisivelSe}}">

@@ -139,7 +139,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     public bool PodeAgir => TotalMarcados > 0 && !Ocupado;
 
-    public string TextoCherry => $"Cherry-pick ({TotalMarcados})";
+    public string TextoCherry => $"Aplicar agora ({TotalMarcados})";
 
     public string TextoStash => $"Stash ({TotalMarcados})";
 
