@@ -24,7 +24,7 @@ As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de ca
 - **Branches.** Lista de branches locais com upstream e situação; checkout, merge, renomear e excluir pelo botão direito. Exclusão de branches e tags em massa, com sugestões enquanto você digita.
 - **Histórico com grafo.** Commits da branch atual ou de todas as referências, com o grafo nas cores do logo, filtros por texto, autor, período e branch, branches que contêm cada commit e a comparação entre dois commits.
 - **Diff e conflito no Monaco** (o editor do VS Code). Diff lado a lado ou em uma coluna, edição e staging por trecho, e resolução de conflito em 3 painéis: o seu lado e o que vem em cima, o resultado editável embaixo.
-- **Cherry-pick.** Escolha commits de qualquer branch, aplique na hora ou monte uma fila que sobrevive ao fechamento do app. Ao terminar, o GitStation mostra um aviso com o resultado na janela ativa. A aplicação direta e o stash dos commits marcados também mantêm o resultado no rodapé. A fila mostra o estado e as contagens na sua própria janela.
+- **Cherry-pick.** Escolha commits de qualquer branch. Em **Aplicar agora**, deixe o destino vazio para usar a branch atual de cada projeto. Se usar **Adicionar à fila**, configure o destino na própria fila. A fila sobrevive ao fechamento do app e mostra o estado e as contagens. Se houver conflito, **Recomeçar este commit** pede confirmação antes de descartar a resolução em andamento. A aplicação direta e o stash dos commits marcados mantêm o resultado no rodapé.
 - **Explorador do repositório.** Navegue pelos arquivos de qualquer branch, tag ou commit sem fazer checkout, busque arquivos pelo nome ou por partes do caminho (Ctrl+P), veja o histórico do arquivo (seguindo renomes) e o blame.
 - **Proteção de branches** e convenção de mensagem de commit, para não fazer push direto na branch errada.
 - **Regras de checkout.** Depois de um checkout, alinha as dependências de outros projetos pela versão registrada no commit (por exemplo, a `framework.version` do `pom.xml`).
@@ -127,6 +127,8 @@ Na prévia do Push, cada projeto mostra a branch local, o destino no origin e a 
 ### Aparência, atalhos e SSH
 
 Em **Configurações → Aparência e interface** (Ctrl+,) escolha tema, família de cor, destaque, densidade e o editor de código (tema, fonte, tamanho e ligaduras). A prévia do editor passa para baixo das opções em janelas estreitas. As janelas abertas trocam na hora. **Atalhos** e **Ícones** ficam nas seções seguintes.
+
+Em **Cabeçalho de projetos**, escolha **Padrão** ou **Em uma linha**. O modo **Em uma linha** reúne o título, a seleção, as ações e a busca quando há espaço. Se a janela ficar estreita, as ações passam para baixo do título e da busca.
 
 Para remotos HTTPS no GitHub, use o Git Credential Manager do Git for Windows. Em **Configurações → SSH**, **Configuração do Git** usa o cliente e as chaves que o próprio Git selecionaria. **OpenSSH** e **Plink (PuTTY / Pageant)** escolhem explicitamente o cliente para o GitStation. A escolha vale para todos os projetos. Use **Testar acesso SSH** com a URL de um repositório.
 
