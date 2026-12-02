@@ -3,7 +3,10 @@ using Velopack.Sources;
 
 namespace GitStation.Core.Atualizacao;
 
-/// <summary>Origem: pasta local/UNC, URL http(s) ou "github:dono/repo" (token só pela variável de ambiente).</summary>
+/// <summary>
+/// Origem: pasta local/UNC, URL http(s) ou "github:dono/repo" (token só pela variável de ambiente). GitHub sem token
+/// usa os links de download (<see cref="OrigemGithubPorDownload"/>), não a API.
+/// </summary>
 public static class FabricaDeOrigem
 {
     const string PrefixoGithub = "github:";
@@ -18,7 +21,11 @@ public static class FabricaDeOrigem
                 ? new SimpleWebSource(origem)
                 : new SimpleFileSource(new DirectoryInfo(origem));
 
-        return new GithubSource($"https://github.com/{origem[PrefixoGithub.Length..]}", token, considerarPreReleases);
+        // Sem token e sem pre-releases, os links de download bastam; a API só fica para repositório privado ou canal com pre-releases.
+        var repositorio = origem[PrefixoGithub.Length..];
+        return string.IsNullOrWhiteSpace(token) && !considerarPreReleases
+            ? new OrigemGithubPorDownload(repositorio)
+            : new GithubSource($"https://github.com/{repositorio}", token, considerarPreReleases);
     }
 }
 
