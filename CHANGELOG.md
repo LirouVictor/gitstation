@@ -1,0 +1,336 @@
+# Histórico de versões do GitStation
+
+## 0.2.21 - 2026-12-02
+
+### Adicionado
+
+- Histórico de versões em Configurações → Atualizações, com as mudanças de cada versão e acesso offline.
+
+### Melhorado
+
+- As notas de cada nova versão são publicadas no GitHub e acompanham o pacote de atualização.
+
+## 0.2.20 - 2026-12-02
+
+### Corrigido
+
+- A atualização pública estável passou a usar os links diretos de download do GitHub, sem depender da lista de releases ou da cota da API.
+
+## 0.2.19 - 2026-12-02
+
+### Publicação
+
+- Nova publicação com as funcionalidades da 0.2.18 e registro da checagem do atualizador no procedimento de release.
+
+## 0.2.18 - 2026-12-02
+
+### Adicionado
+
+- Opção de colocar o cabeçalho de projetos em uma linha quando houver espaço.
+- Guia e skill de UI/UX do GitStation para Codex e Claude Code.
+
+### Melhorado
+
+- O cherry-pick separa o destino da aplicação imediata do destino configurado na fila e dá mais espaço à mensagem dos commits.
+- A fila destaca a resolução de conflitos e reúne os contadores e o progresso numa faixa compacta.
+
+### Corrigido
+
+- Recomeçar um commit em conflito pede confirmação antes de descartar a resolução em andamento.
+
+## 0.2.17 - 2026-12-02
+
+### Corrigido
+
+- A busca no Blame e as cores de sintaxe nos editores Monaco foram corrigidas.
+
+## 0.2.16 - 2026-12-01
+
+### Melhorado
+
+- O Explorador passou a usar a prévia Monaco unificada, com leitura de arquivos mais responsiva e cancelamento de prévias obsoletas.
+
+## 0.2.15 - 2026-12-01
+
+### Adicionado
+
+- Busca no conteúdo e zoom nos editores.
+- Reordenação de projetos por arraste na grade principal.
+
+### Melhorado
+
+- A operação antes chamada Sync passou a se chamar Pull com stash.
+
+## 0.2.14 - 2026-12-01
+
+### Adicionado
+
+- O layout das grades e a ordem dos projetos são salvos.
+
+### Melhorado
+
+- A prévia de arquivos do Commit, a apresentação dos destinos do Push e a distinção de conflitos no editor ficaram mais claras.
+
+### Corrigido
+
+- O estado das janelas do diff passou a ser preservado corretamente.
+
+## 0.2.13 - 2026-12-01
+
+### Adicionado
+
+- Busca de texto em todas as abas do histórico e destinos individuais nas regras de checkout, que também podem ser desativadas.
+
+### Melhorado
+
+- As operações mostram o resultado na janela ativa. O grafo e o mapa de branches ficaram mais compactos.
+
+### Corrigido
+
+- Sugestões no checkout e na busca de arquivos.
+
+## 0.2.12 - 2026-11-30
+
+### Adicionado
+
+- Publicação e atualização pelo repositório oficial do GitStation.
+- Descoberta de repositórios pela pasta raiz, sem exigir nomes fixos de projeto.
+
+## 0.2.11 - 2026-11-30
+
+### Manutenção
+
+- O teste de seleção da fonte do editor passou a funcionar independentemente das fontes instaladas no Windows.
+
+## 0.2.10 - 2026-11-30
+
+### Melhorado
+
+- Ajustes no menu de contexto e nas colunas da grade de projetos. A ação de abrir o diff no editor externo foi removida das linhas do diff.
+
+### Corrigido
+
+- Fechamento de janelas com animação do Windows, exclusão responsiva de arquivos novos no diff e preservação da fonte selecionada nas configurações.
+
+## 0.2.9 - 2026-11-30
+
+### Melhorado
+
+- Janelas se adaptam à área útil do monitor em que abrem. A busca de comandos foi centralizada e o botão de limpar seleção foi padronizado.
+
+## 0.2.8 - 2026-11-30
+
+### Melhorado
+
+- Cherry-pick e stash mostram o resultado nas próprias janelas. A Saída, as cores dos grupos e a amostra do editor ficaram mais legíveis.
+- O guia de SSH passou a explicar como configurar e testar a conexão no GitStation.
+
+## 0.2.7 - 2026-11-29
+
+### Melhorado
+
+- O histórico de arquivos pode ser ampliado sob demanda. A busca, o rastreamento e a retomada de projetos do lote receberam ajustes.
+- A transferência de configurações preserva o editor externo e os emblemas locais.
+
+### Corrigido
+
+- O descarte revalida o conteúdo e o diff preserva edições pendentes. Arquivos de configuração danificados são preservados.
+
+## 0.2.6 - 2026-11-29
+
+### Manutenção
+
+- A validação do bundle Monaco ficou consistente no Windows e o teste do Blame deixou de depender do horário da execução.
+
+## 0.2.5 - 2026-11-29
+
+### Melhorado
+
+- Ajustes nos fluxos Git, no histórico e na interface. O CI passou a verificar compilação, testes e o bundle Monaco.
+
+## 0.2.4 - 2026-11-29
+
+### Melhorado
+
+- O roxo do logo ficou consistente no app e no instalador, nos temas claro e escuro.
+
+### Corrigido
+
+- A comparação inclusiva de dois commits passou a incluir as mudanças do commit mais antigo e do mais novo.
+
+## 0.2.3 - 2026-11-28
+
+### Melhorado
+
+- Blame e histórico de arquivos usam Monaco e acompanham a fonte e o tema do editor.
+- O histórico só oferece a comparação de dois commits quando há exatamente dois selecionados.
+- O azul do logo foi padronizado no app, no ícone e no instalador.
+
+## 0.2.2 - 2026-11-28
+
+### Adicionado
+
+- Busca de arquivos com sugestões no Explorador e personalização da fonte, tamanho e ligaduras no editor.
+
+### Melhorado
+
+- Aparência, atalhos e ícones foram reunidos nas Configurações. Janelas avulsas e botões receberam ajustes de integração com o Windows.
+
+## 0.2.1 - 2026-11-28
+
+### Melhorado
+
+- Ícone do GitStation nas janelas e na barra de tarefas, ações em pílulas e acabamento dos painéis de diff e conflito.
+- O tema Monaco passou a realçar métodos, constantes, JSON e colchetes.
+
+## 0.2.0 - 2026-11-28
+
+### Adicionado
+
+- Identidade visual do GitStation com logo hexagonal, famílias de cores, faixa de marca e opção de lateral clara.
+- Seleção de tema para o editor de diff e conflitos.
+
+### Melhorado
+
+- Barra de título integrada, ajustes de contraste e cores consistentes nos botões, no grafo e nas configurações.
+
+## 0.1.18 - 2026-11-27
+
+### Corrigido
+
+- A Saída permanece visível ao encolher a janela. A janela maximizada preenche a tela e a barra de status corta textos longos com reticências.
+
+## 0.1.17 - 2026-11-27
+
+### Melhorado
+
+- O Monaco consome menos memória com o diff minimizado. A visualização antiga do diff foi retirada.
+
+### Corrigido
+
+- Refazer no editor de conflito voltou a acompanhar a seleção de trechos.
+
+## 0.1.16 - 2026-11-27
+
+### Adicionado
+
+- Monaco no diff e no editor interno de conflitos. A ferramenta externa de diff e conflito pode ser escolhida nas Configurações.
+
+### Melhorado
+
+- O editor de conflito identifica os lados pelo nome das branches.
+
+## 0.1.15 - 2026-11-27
+
+### Adicionado
+
+- Diff lado a lado ou unificado, quebra de linhas, contexto ajustável, navegação por teclado e edição da cópia de trabalho.
+- Aplicação, retirada e descarte por trecho ou linha, além de consulta de autoria, histórico e cópia do patch.
+
+### Corrigido
+
+- A busca inclui linhas removidas e revela os resultados nas visualizações do diff. Operações por linha revalidam a branch e o HEAD.
+
+## 0.1.14 - 2026-11-27
+
+### Adicionado
+
+- Gestão de branches locais e ações para continuar ou abortar operações Git que ficaram pela metade.
+- Seleção de todos os arquivos de alterações locais no diff.
+
+## 0.1.13 - 2026-11-27
+
+### Adicionado
+
+- Várias regras de alinhamento de checkout, cada uma com suas origens e seu grupo de destino.
+
+## 0.1.12 - 2026-11-26
+
+### Melhorado
+
+- Realce de sintaxe no Explorador e no diff, paleta sobre o campo de busca e menu de projeto menor, com submenus.
+- Atualização e instalação com a apresentação do GitStation.
+
+### Corrigido
+
+- Navegação e rolagem entre mudanças no diff.
+
+## 0.1.11 - 2026-11-26
+
+### Melhorado
+
+- Grade e histórico mais compactos, janelas ajustadas à área útil e botões de diálogo com hierarquia mais clara.
+- A regra de checkout virou um interruptor na lateral. Os perfis de uso foram removidos.
+
+## 0.1.10 - 2026-11-26
+
+### Melhorado
+
+- O aplicativo passou a se chamar GitStation.
+
+### Corrigido
+
+- Ajustes nos fluxos de cherry-pick e clone.
+
+## 0.1.9 - 2026-11-26
+
+### Adicionado
+
+- Backup de configurações, com refinamentos nos fluxos do aplicativo.
+
+## 0.1.8 - 2026-11-26
+
+### Melhorado
+
+- Revisão de arquivos e navegação no Explorador, histórico e fila de cherry-pick.
+- Ações avançadas para trabalhar com alterações e operações Git.
+
+## 0.1.7 - 2026-11-26
+
+### Manutenção
+
+- Testes de interface passaram a compartilhar o mesmo dispatcher WPF.
+
+## 0.1.6 - 2026-11-26
+
+### Melhorado
+
+- Ampliação dos fluxos Git, da consulta de histórico e da organização de projetos.
+
+## 0.1.5 - 2026-11-26
+
+### Melhorado
+
+- Ajustes no diff, no histórico de commits e na navegação do aplicativo.
+
+## 0.1.4 - 2026-11-26
+
+### Adicionado
+
+- Alinhamento das dependências por tag ao trocar de branch.
+
+### Melhorado
+
+- Reorganização dos controles da interface.
+
+## 0.1.3 - 2026-11-25
+
+### Melhorado
+
+- Ajustes no histórico, no diff, no SSH e no fluxo de atualização.
+
+## 0.1.2 - 2026-11-25
+
+### Adicionado
+
+- Importação de repositórios a partir de uma pasta.
+
+### Melhorado
+
+- Histórico e fluxo de descarte de alterações aprimorados.
+
+## 0.1.1 - 2026-11-25
+
+### Adicionado
+
+- Primeira versão do cliente Git para Windows, com painel de projetos, clone, inicialização de repositórios, merge, revert, histórico e reset.

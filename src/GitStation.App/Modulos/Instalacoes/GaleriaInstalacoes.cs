@@ -11,11 +11,11 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GitStation.App.Modulos.Instalacoes;
 
 /// <summary>Feed de mentira da galeria: nada de rede, instalador ou arquivo real.</summary>
-sealed class GerenteDeExemplo : IGerenteDeInstalacao
+sealed class GerenteDeExemplo(string versaoAtual = "1.1.0") : IGerenteDeInstalacao
 {
     public bool Instalado => true;
 
-    public string? VersaoAtual => "1.1.0";
+    public string? VersaoAtual => versaoAtual;
 
     public Task<IReadOnlyList<LancamentoDaVersao>> ListarAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<LancamentoDaVersao>>([
@@ -83,6 +83,7 @@ public static class GaleriaInstalacoes
             verificacoes.Add(Conferir($"confirmação de voltar: {modelo.TextoDaConfirmacao}", modelo.Confirmando));
             await Capturar(janela, servicos, saida, "sobre-voltar-confirmacao");
             janela.Close();
+            await CapturarHistoricoAsync(servicos, raiz, saida, verificacoes);
         }
         catch (Exception ex)
         {
@@ -97,9 +98,24 @@ public static class GaleriaInstalacoes
         return verificacoes.Exists(v => v.StartsWith("FALHOU", StringComparison.Ordinal)) ? 1 : 0;
     }
 
-    sealed class FabricaDeExemplo : IFabricaDeGerente
+    static async Task CapturarHistoricoAsync(ServiceProvider servicos, string raiz, string saida, List<string> verificacoes)
     {
-        public IGerenteDeInstalacao? Criar(string? origem, string? canal) => string.IsNullOrWhiteSpace(origem) ? null : new GerenteDeExemplo();
+        var servico = new ServicoDeInstalacoes(new FabricaDeExemplo("0.2.20"), new("github:LirouVictor/gitstation", null),
+            Path.Combine(raiz, "atualizacao.json"), "0.2.20");
+        var modelo = new SobreViewModel(servico, new DetectorDoAppAntigo(raiz), ModoDeInicio.Ler([]));
+        var janela = new JanelaSobre(servicos.GetRequiredService<ContextoDeJanela>(), modelo);
+        Mostrar(janela);
+        verificacoes.Add(Conferir("histórico disponível antes de verificar", modelo.SelecionadaNoHistorico is { EhAtual: true, SemNotas: false }));
+        await Capturar(janela, servicos, saida, "historico-de-versoes");
+        modelo.SelecionadaNoHistorico = modelo.Historico.Single(v => v.Entrada.Versao == "0.2.18");
+        verificacoes.Add(Conferir("versão anterior tem notas agrupadas", modelo.SelecionadaNoHistorico.Entrada.Secoes.Count > 1));
+        await Capturar(janela, servicos, saida, "historico-de-versoes-anterior");
+        janela.Close();
+    }
+
+    sealed class FabricaDeExemplo(string versaoAtual = "1.1.0") : IFabricaDeGerente
+    {
+        public IGerenteDeInstalacao? Criar(string? origem, string? canal) => string.IsNullOrWhiteSpace(origem) ? null : new GerenteDeExemplo(versaoAtual);
     }
 
     static async Task Capturar(Window janela, ServiceProvider servicos, string saida, string nome)

@@ -47,6 +47,8 @@ As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de ca
 1. Baixe `GitStationApp-win-Setup.exe` na página de [releases](https://github.com/LirouVictor/gitstation/releases) e execute.
 2. Nas versões seguintes, clique em **Atualizar** no aviso da tela principal. Para procurar à mão: **Configurações → Atualizações → Verificar atualizações**.
 
+O **Histórico de versões**, na mesma tela, mostra as mudanças de cada versão e pode ser consultado offline. As notas também estão no [CHANGELOG.md](CHANGELOG.md).
+
 Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitStation`, separados da instalação.
 
 ### Requisitos
@@ -176,3 +178,5 @@ Onde fica cada tela e cada operação: [`docs/MAPA.md`](docs/MAPA.md). Contratos
 ## Releases
 
 `./publicar.ps1 -Versao X.Y.Z` gera os pacotes em `artifacts/releases`. Uma tag `vX.Y.Z` dispara o workflow `.github/workflows/release.yml`, que compila, testa e publica o instalador e o feed de atualização nas releases deste repositório, com o `GITHUB_TOKEN` do próprio workflow.
+
+Antes de criar a tag, mova as notas de **Em desenvolvimento** para uma seção `## X.Y.Z - AAAA-MM-DD` no [CHANGELOG.md](CHANGELOG.md). Use subtítulos `###` como **Adicionado**, **Melhorado** e **Corrigido**, com itens iniciados por `- `. O workflow usa a seção da tag para preencher as notas do GitHub e do pacote, e o GitStation inclui o histórico completo.

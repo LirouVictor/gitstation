@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="GitStation.Tests" />
+    <EmbeddedResource Include="../../CHANGELOG.md" LogicalName="GitStation.Changelog" />
   </ItemGroup>
 
   <ItemGroup>

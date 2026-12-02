@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,6 +16,13 @@ public sealed partial class PainelDeProgresso : ObservableObject
 {
     [ObservableProperty] int _percentual;
     [ObservableProperty] string _texto = "";
+}
+
+public sealed record LinhaDoHistoricoDeVersoes(NotasDaVersao Entrada, bool EhAtual, bool EhMaisNova)
+{
+    public string DataFormatada => Entrada.Data?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "";
+
+    public bool SemNotas => Entrada.Secoes.Count == 0;
 }
 
 /// <summary>Tela Sobre / Atualizações. Só liga o <see cref="ServicoDeInstalacoes"/> à tela; as regras moram no Core.</summary>
@@ -36,6 +44,7 @@ public sealed partial class SobreViewModel : ObservableObject
         GitStation = modo is not null;
         _painel = _repouso;
         Recarregar();
+        AtualizarHistorico([]);
     }
 
     public ObservableCollection<VersaoDoFeed> Versoes { get; } = [];
@@ -55,6 +64,8 @@ public sealed partial class SobreViewModel : ObservableObject
     [ObservableProperty] string _notas = "";
     [ObservableProperty] string _antigo = "";
     [ObservableProperty] VersaoDoFeed? _selecionada;
+    [ObservableProperty] IReadOnlyList<LinhaDoHistoricoDeVersoes> _historico = [];
+    [ObservableProperty] LinhaDoHistoricoDeVersoes? _selecionadaNoHistorico;
     [ObservableProperty] bool _ocupado;
     [ObservableProperty] bool _confirmando;
     [ObservableProperty] string _textoDaConfirmacao = "";
@@ -142,6 +153,24 @@ public sealed partial class SobreViewModel : ObservableObject
         foreach (var v in lista.Valor) Versoes.Add(v);
         _versaoAnterior = _servico.VersaoAnterior(lista.Valor);
         Selecionada = lista.Valor.Count == 0 ? null : lista.Valor.FirstOrDefault(v => v.EhAtual) ?? lista.Valor[0];
+        AtualizarHistorico(lista.Valor);
+    }
+
+    void AtualizarHistorico(IReadOnlyList<VersaoDoFeed> disponiveis)
+    {
+        if (!GitStation) return;
+        var selecionada = SelecionadaNoHistorico?.Entrada.Versao;
+        var maisNova = disponiveis.FirstOrDefault(v => v.EhMaisNova)?.Versao;
+        var notas = HistoricoDeVersoes.Incorporado.ToDictionary(v => v.Versao, StringComparer.Ordinal);
+        notas.TryAdd(VersaoAtual, new(VersaoAtual, null, []));
+        foreach (var v in disponiveis)
+            if (!notas.TryGetValue(v.Versao, out var entrada) || entrada.Secoes.Count == 0)
+                notas[v.Versao] = HistoricoDeVersoes.DoFeed(v.Versao, v.Notas);
+
+        Historico = [.. notas.Values.OrderByDescending(v => v.Versao, VersaoSemantica.Comparador)
+            .Select(v => new LinhaDoHistoricoDeVersoes(v, v.Versao == VersaoAtual, v.Versao == maisNova))];
+        SelecionadaNoHistorico = Historico.FirstOrDefault(v => v.Entrada.Versao == selecionada)
+            ?? Historico.FirstOrDefault(v => v.EhAtual) ?? Historico[0];
     }
 
     [RelayCommand]

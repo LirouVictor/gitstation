@@ -8,6 +8,7 @@ Comece por aqui. As regras gerais para agentes estão em `AGENTS.md`, na raiz.
 | [ARQUITETURA.md](ARQUITETURA.md) | Para entender os contratos (`Resultado`, `GitArgs`, `OperacaoEmLote`, catálogo de comandos) e como criar uma operação ou um módulo. |
 | [RESTRICOES.md](RESTRICOES.md) | Antes de mexer em Git, empacotamento, testes WPF ou arquivos: armadilhas que já custaram tempo. |
 | [UI-UX.md](UI-UX.md) | Para criar, ajustar ou auditar telas WPF e usar as galerias de captura. |
+| [CHANGELOG.md](../CHANGELOG.md) | Para consultar ou registrar as mudanças de cada versão. |
 | [README.md](../README.md) | Como o usuário usa cada tela. Atualize quando o comportamento visível mudar. |
 
 Como esta pasta cresce: um documento por assunto, não por funcionalidade entregue. Descreva o sistema como ele é hoje, sem histórico de tarefas. Uma descoberta que não vira linha aqui custa o mesmo tempo na próxima vez.

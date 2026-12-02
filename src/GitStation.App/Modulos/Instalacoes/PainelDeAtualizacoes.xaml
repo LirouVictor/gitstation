@@ -62,7 +62,60 @@
         </StackPanel>
       </Border>
 
-      <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0">
+      <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0" Visibility="{Binding GitStation, Converter={x:Static c:Conversores.VisivelSe}}">
+        <StackPanel>
+          <TextBlock Text="Histórico de versões" Style="{StaticResource Texto.Secao}"/>
+          <Grid Margin="0,8,0,0" Height="250">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="152"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <ListBox ItemsSource="{Binding Historico}" SelectedItem="{Binding SelecionadaNoHistorico}" Style="{StaticResource Lista.Virtualizada}"
+                     SelectionChanged="AoSelecionarVersao" AutomationProperties.Name="Histórico de versões" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <WrapPanel>
+                    <TextBlock Text="{Binding Entrada.Versao}" Foreground="{DynamicResource Tema.TextoForte}"/>
+                    <TextBlock Text="Instalada" Margin="6,0,0,0" Foreground="{DynamicResource Tema.Verde}"
+                               Visibility="{Binding EhAtual, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                    <TextBlock Text="Mais nova" Margin="6,0,0,0" Foreground="{DynamicResource Tema.Azul}"
+                               Visibility="{Binding EhMaisNova, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                  </WrapPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <ScrollViewer x:Name="RolagemDasNotas" Grid.Column="1" Margin="16,0,0,0" VerticalScrollBarVisibility="Auto">
+              <StackPanel DataContext="{Binding SelecionadaNoHistorico}" Margin="0,0,14,0">
+                <WrapPanel Margin="0,0,0,8">
+                  <TextBlock Style="{StaticResource Texto.Subtitulo}"><Run Text="Versão "/><Run Text="{Binding Entrada.Versao, Mode=OneWay}"/></TextBlock>
+                  <TextBlock Text="{Binding DataFormatada}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </WrapPanel>
+                <TextBlock Text="Sem notas para esta versão." Style="{StaticResource Texto.Legenda}"
+                           Visibility="{Binding SemNotas, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                <ItemsControl ItemsSource="{Binding Entrada.Secoes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Titulo}" Style="{StaticResource Texto.Secao}" Margin="0,0,0,4"/>
+                        <ItemsControl ItemsSource="{Binding Itens}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="0,2,0,2">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="•" Style="{StaticResource Texto.Legenda}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding}" Style="{StaticResource Texto.Corpo}" TextWrapping="Wrap"/>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0" Visibility="{Binding ExibirOpcoesDeOrigem, Converter={x:Static c:Conversores.VisivelSe}}">
         <StackPanel>
           <TextBlock Text="Versões na origem" Style="{StaticResource Texto.Secao}"/>
           <Grid Margin="0,8,0,0" Height="170">

@@ -25,11 +25,24 @@ jobs:
             throw 'Use uma tag vMAJOR.MINOR.PATCH, por exemplo v0.1.0.'
           }
           "GITSTATION_RELEASE_VERSION=$($env:GITHUB_REF_NAME.Substring(1))" >> $env:GITHUB_ENV
+      - name: Preparar as notas da versão
+        shell: pwsh
+        run: |
+          $versao = [regex]::Escape($env:GITSTATION_RELEASE_VERSION)
+          $changelog = Get-Content -Raw -Encoding UTF8 -LiteralPath 'CHANGELOG.md'
+          $secoes = [regex]::Matches($changelog, "(?ms)^## $versao - (?<data>\d{4}-\d{2}-\d{2})\r?\n(?<notas>.*?)(?=^## |\z)")
+          if ($secoes.Count -ne 1 -or $secoes[0].Groups['notas'].Value -notmatch '(?m)^- \S') {
+            throw "Inclua uma seção com notas para a versão $env:GITSTATION_RELEASE_VERSION em CHANGELOG.md."
+          }
+          [void][DateOnly]::ParseExact($secoes[0].Groups['data'].Value, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
+          $arquivo = Join-Path $env:RUNNER_TEMP 'notas-gitstation.md'
+          Set-Content -LiteralPath $arquivo -Value $secoes[0].Value.TrimEnd() -Encoding utf8
+          "GITSTATION_RELEASE_NOTES=$arquivo" >> $env:GITHUB_ENV
       - name: Testar
         run: dotnet test GitStation.sln -c Release
       - name: Gerar os pacotes Windows x64
         shell: pwsh
-        run: ./publicar.ps1 -Versao $env:GITSTATION_RELEASE_VERSION
+        run: ./publicar.ps1 -Versao $env:GITSTATION_RELEASE_VERSION -Notas $env:GITSTATION_RELEASE_NOTES
       - name: Publicar a release
         shell: pwsh
         env:
@@ -46,6 +59,5 @@ jobs:
             if (-not (Test-Path -LiteralPath $arquivo -PathType Leaf)) { throw "Pacote ausente: $arquivo" }
           }
           $titulo = "GitStation $env:GITSTATION_RELEASE_VERSION"
-          $notas = "GitStation $env:GITSTATION_RELEASE_VERSION para Windows x64."
-          gh release create $env:GITHUB_REF_NAME @arquivos --repo $env:GITHUB_REPOSITORY --title $titulo --notes $notas
+          gh release create $env:GITHUB_REF_NAME @arquivos --repo $env:GITHUB_REPOSITORY --title $titulo --notes-file $env:GITSTATION_RELEASE_NOTES
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
