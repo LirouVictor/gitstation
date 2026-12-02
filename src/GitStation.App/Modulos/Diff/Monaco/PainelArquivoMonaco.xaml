@@ -1,0 +1,9 @@
+<UserControl x:Class="GitStation.App.Modulos.Diff.Monaco.PainelArquivoMonaco"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <Grid x:Name="Area">
+        <TextBlock x:Name="Estado" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="20"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+    </Grid>
+</UserControl>

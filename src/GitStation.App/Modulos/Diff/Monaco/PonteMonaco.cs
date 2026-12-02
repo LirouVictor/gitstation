@@ -13,12 +13,12 @@ namespace GitStation.App.Modulos.Diff.Monaco;
 
 /// <summary>
 /// O WebView com o Monaco (<c>Monaco/diff.js</c>) e a troca de mensagens JSON com <c>tipo</c>. O que sai antes do
-/// "pronto" fica na fila; de "mostrar"/"limpar"/"conflito"/"blame" só vale o último.
+/// "pronto" fica na fila; das mensagens que trocam o conteúdo do editor só vale a última.
 /// </summary>
 internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement dono)
 {
     static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-    static readonly string[] SoOUltimo = ["mostrar", "limpar", "conflito", "blame"];
+    static readonly string[] SoOUltimo = ["mostrar", "limpar", "conflito", "blame", "arquivo", "limparArquivo"];
     readonly List<(string Tipo, string Json)> _fila = [];
     WebView2? _web;
     bool _pronto;
@@ -112,6 +112,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
         ApplicationThemeManager.Changed -= AoMudarTema;
         if (TemaDoEditor is { } tema) tema.Mudou -= AoMudarTemaDoEditor;
         _pronto = false;
+        _fila.Clear();
         if (_web is not { } web) return;
         _web = null;
         area.Children.Remove(web);
@@ -120,9 +121,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
 
     internal void Enviar(string tipo, object? dados = null)
     {
-        var no = dados is null ? new System.Text.Json.Nodes.JsonObject() : JsonSerializer.SerializeToNode(dados, Json)!.AsObject();
-        no["tipo"] = tipo;
-        var json = no.ToJsonString();
+        var json = SerializarMensagem(tipo, dados);
         if (_pronto && _web?.CoreWebView2 is { } core)
         {
             core.PostWebMessageAsJson(json);
@@ -131,6 +130,8 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
         if (SoOUltimo.Contains(tipo)) _fila.RemoveAll(m => SoOUltimo.Contains(m.Tipo));
         _fila.Add((tipo, json));
     }
+
+    internal static string SerializarMensagem(string tipo, object? dados) => JsonSerializer.Serialize(new { tipo, dados }, Json);
 
     void AoReceber(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {

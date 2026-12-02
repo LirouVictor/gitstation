@@ -55,6 +55,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     readonly ServicoDiff _servicoDiff;
     readonly JanelaDiff.Fabrica _diff;
     readonly IServicoDeJanelas _janelas;
+    readonly LeituraDePrevia _leituraDaPrevia = new();
     PedidoDeArquivoGit? _pedido;
     const int Pagina = 500;
     int _limite = Pagina;
@@ -65,8 +66,6 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         _limite += Pagina;
         await CarregarAsync();
     }
-    int _carga;
-
     public JanelaHistoricoDoArquivo(ContextoDeJanela contexto, ExploradorGit git, ServicoDiff servicoDiff, JanelaDiff.Fabrica diff,
         IServicoDeJanelas janelas, PreferenciasDaJanelaServico? preferencias = null, Diff.Monaco.ServicoDoTemaDoEditor? temaDoEditor = null)
         : base(contexto)
@@ -77,7 +76,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         Monaco.LigarPreferencias(preferencias);
         Monaco.PermiteEditar = false;
         Loaded += async (_, _) => await CarregarAsync();
-        Closed += (_, _) => _leitura++;
+        Closed += (_, _) => { _leitura++; _leituraDaPrevia.Cancelar(); };
     }
 
     internal IReadOnlyList<LinhaDoHistoricoDoArquivo> Linhas => Commits.ItemsSource as IReadOnlyList<LinhaDoHistoricoDoArquivo> ?? [];
@@ -97,6 +96,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     internal async Task CarregarAsync()
     {
         if (_pedido is not { } pedido) return;
+        _leituraDaPrevia.Cancelar();
         var leitura = ++_leitura;
         Ficha.Text = "Carregando…";
         var selecionado = Selecionada?.Commit.Hash;
@@ -130,17 +130,19 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     {
         AcoesDoCommit.IsEnabled = Commits.SelectedItem is LinhaDoHistoricoDoArquivo;
         if (Commits.SelectedItem is LinhaDoHistoricoDoArquivo linha) await MostrarDiffAsync(linha);
+        else _leituraDaPrevia.Cancelar();
     }
 
-    internal async Task MostrarDiffAsync(LinhaDoHistoricoDoArquivo linha)
+    internal Task MostrarDiffAsync(LinhaDoHistoricoDoArquivo linha) => _pedido is { } pedido
+        ? _leituraDaPrevia.LerAsync(cancelar => MostrarDiffAsync(pedido, linha, cancelar)) : Task.CompletedTask;
+
+    async Task MostrarDiffAsync(PedidoDeArquivoGit pedido, LinhaDoHistoricoDoArquivo linha, CancellationToken cancelar)
     {
-        if (_pedido is not { } pedido) return;
-        var carga = ++_carga;
         var revisoes = new RevisoesDoDiff(linha.Commit.Hash);
         Monaco.Configurar(_servicoDiff, pedido.Projeto.Caminho);
         Monaco.ConfigurarRevisoes(revisoes);
-        var modelo = await _servicoDiff.MontarRevisoesAsync(pedido.Projeto.Caminho, linha.Arquivo, revisoes);
-        if (carga != _carga || !IsLoaded) return;
+        var modelo = await _servicoDiff.MontarRevisoesAsync(pedido.Projeto.Caminho, linha.Arquivo, revisoes, cancelar);
+        if (cancelar.IsCancellationRequested || !IsLoaded) return;
         if (!modelo.EhOk)
         {
             MostrarMensagem($"Não foi possível abrir o diff deste commit: {modelo.Erro}");
@@ -154,12 +156,14 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         // O WebView2 só inicia com o controle na tela.
         Monaco.Visibility = Visibility.Visible;
         Mensagem.Visibility = Visibility.Collapsed;
-        if (!await Monaco.IniciarAsync())
+        var iniciou = await Monaco.IniciarAsync();
+        if (cancelar.IsCancellationRequested) return;
+        if (!iniciou)
         {
             MostrarMensagem(JanelaDiff.SemMonaco);
             return;
         }
-        if (carga == _carga) Monaco.Mostrar(linha.Arquivo, modelo.Valor);
+        Monaco.Mostrar(linha.Arquivo, modelo.Valor);
     }
 
     void MostrarMensagem(string texto)

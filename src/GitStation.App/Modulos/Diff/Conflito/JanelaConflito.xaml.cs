@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using GitStation.App.Controles;
 using GitStation.Core.Diff;
 using GitStation.Core.Interacao;
 using Wpf.Ui.Controls;
@@ -14,6 +15,7 @@ public partial class JanelaConflito : FluentWindow
     readonly ServicoConflito _servico;
     readonly DialogosDiff _dialogos;
     readonly string _repo;
+    readonly LeituraDePrevia _leituraDaPrevia = new();
     bool _podeFechar;
     bool _confirmandoFechamento;
     string? _mostrado;
@@ -31,6 +33,7 @@ public partial class JanelaConflito : FluentWindow
         Monaco.PediuSalvar += () => _ = SalvarAsync();
         Lista.PediuAtualizar += () => _ = AtualizarAsync();
         Lista.PediuRecolher += Animador.Alternar;
+        Closed += (_, _) => _leituraDaPrevia.Cancelar();
         Loaded += async (_, _) =>
         {
             Title = Barra.Title = $"Resolver conflito - {Path.GetFileName(repo.TrimEnd('\\', '/'))}   •   {(await _servico.LerLadosAsync(repo)).Operacao} em andamento";
@@ -112,6 +115,7 @@ public partial class JanelaConflito : FluentWindow
 
     public async Task RecarregarAsync()
     {
+        _leituraDaPrevia.Cancelar();
         var lista = await _servico.ListarAsync(_repo);
         if (!lista.EhOk)
         {
@@ -130,6 +134,7 @@ public partial class JanelaConflito : FluentWindow
     public async Task SalvarAsync()
     {
         if (Monaco.Arquivo is not { } arquivo) return;
+        _leituraDaPrevia.Cancelar();
         var linhas = await Monaco.LinhasDoResultadoAsync();
         var resultado = await _servico.GravarAsync(_repo, arquivo, linhas);
         if (!resultado.EhOk)
@@ -152,15 +157,23 @@ public partial class JanelaConflito : FluentWindow
         _ = Dispatcher.InvokeAsync(ConfirmarFechamentoAsync);
     }
 
-    async Task AbrirAsync(ArquivoAlterado arquivo)
+    Task AbrirAsync(ArquivoAlterado arquivo) => _leituraDaPrevia.LerAsync(cancelar => AbrirAsync(arquivo, cancelar));
+
+    async Task AbrirAsync(ArquivoAlterado arquivo, CancellationToken cancelar)
     {
         if (arquivo.Caminho == _mostrado) return;
-        if (TemAlteracao && !await ConfirmarDescarteAsync())
+        if (TemAlteracao)
         {
-            Lista.VoltarPara(_mostrado);
-            return;
+            var confirmou = await ConfirmarDescarteAsync();
+            if (cancelar.IsCancellationRequested) return;
+            if (!confirmou)
+            {
+                Lista.VoltarPara(_mostrado);
+                return;
+            }
         }
-        var previa = await _servico.PrepararEscolhaAsync(_repo, arquivo);
+        var previa = await _servico.PrepararEscolhaAsync(_repo, arquivo, cancelar);
+        if (cancelar.IsCancellationRequested) return;
         if (!previa.EhOk)
         {
             await _dialogos.MostrarErroAsync(previa.Erro);
@@ -168,14 +181,14 @@ public partial class JanelaConflito : FluentWindow
         }
         if (previa.Valor.Forma == FormaDeResolver.Texto)
         {
-            var carga = await _servico.CarregarAsync(_repo, arquivo.Caminho);
+            var carga = await _servico.CarregarAsync(_repo, arquivo.Caminho, cancelar);
+            if (cancelar.IsCancellationRequested) return;
             if (!carga.EhOk)
             {
                 await _dialogos.MostrarErroAsync(carga.Erro);
                 return;
             }
-            _mostrado = arquivo.Caminho;
-            await MostrarTextoAsync(carga.Valor);
+            await MostrarTextoAsync(carga.Valor, cancelar);
             return;
         }
         await ResolverSemTextoAsync(previa.Valor);
@@ -203,12 +216,15 @@ public partial class JanelaConflito : FluentWindow
     bool TemAlteracao => Monaco.TemAlteracao;
 
     /// <summary>Resolve no Monaco (três painéis). Sem WebView2 Runtime, explica como seguir com uma ferramenta externa.</summary>
-    async Task MostrarTextoAsync(ArquivoEmConflito arquivo)
+    async Task MostrarTextoAsync(ArquivoEmConflito arquivo, CancellationToken cancelar)
     {
         Monaco.Visibility = Visibility.Visible;
-        if (await Monaco.IniciarAsync())
+        var iniciou = await Monaco.IniciarAsync();
+        if (cancelar.IsCancellationRequested) return;
+        if (iniciou)
         {
             Monaco.Mostrar(arquivo);
+            _mostrado = arquivo.Caminho;
             return;
         }
         Monaco.Visibility = Visibility.Collapsed;

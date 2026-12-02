@@ -23,6 +23,7 @@ public partial class JanelaExploradorGit
         var focar = new CommunityToolkit.Mvvm.Input.RelayCommand(FocarBusca);
         InputBindings.Add(new KeyBinding(focar, Key.P, ModifierKeys.Control));
         BuscaDeArquivo.Confirmou += texto => _ = AbrirArquivoAsync(texto);
+        ArquivoMonaco.PediuBuscaDeArquivo += FocarBusca;
         PreviewKeyDown += AoTeclaDoEditor;
         Conteudo.PreviewMouseWheel += AoRolarEditor;
         Closed += (_, _) => _buscaDoConteudo?.Uninstall();
@@ -35,9 +36,11 @@ public partial class JanelaExploradorGit
             BuscarNoConteudo();
             e.Handled = true;
         }
-        else if (_temTextoDeArquivo && PassoDoZoom(e.Key, Keyboard.Modifiers) is { } passo)
+        else if (PassoDoZoom(e.Key, Keyboard.Modifiers) is { } passo)
         {
-            _previa.AlterarZoom(passo);
+            if (ArquivoMonaco.IsVisible) ArquivoMonaco.AlterarZoom(passo);
+            else if (_temTextoDeArquivo) _previa.AlterarZoom(passo);
+            else return;
             e.Handled = true;
         }
     }
@@ -63,6 +66,11 @@ public partial class JanelaExploradorGit
 
     internal SearchPanel? BuscarNoConteudo()
     {
+        if (ArquivoMonaco.IsVisible)
+        {
+            ArquivoMonaco.BuscarNoConteudo();
+            return null;
+        }
         if (!_temTextoDeArquivo)
         {
             FocarBusca();
@@ -134,6 +142,13 @@ public partial class JanelaExploradorGit
             return;
         }
 
+        if (_pastas.TryPeek(out var pastaAberta) && EntradaNaPastaAberta(arquivo.Caminho) is { } visivel)
+        {
+            Status.Text = RotuloDaPasta(pastaAberta.Pasta);
+            SelecionarEntrada(visivel);
+            return;
+        }
+
         // Refaz a pilha de pastas até a do arquivo: "Subir pasta" continua voltando uma de cada vez.
         _pastas.Clear();
         _pastas.Push((_commit, ""));
@@ -146,8 +161,14 @@ public partial class JanelaExploradorGit
 
         var leitura = _leitura + 1;
         await ListarAsync();
-        if (leitura != _leitura || Entradas.ItemsSource is not IEnumerable<EntradaDaArvore> entradas
-            || entradas.FirstOrDefault(e => e.Caminho == arquivo.Caminho) is not { } entrada) return;
+        if (leitura == _leitura && EntradaNaPastaAberta(arquivo.Caminho) is { } entrada) SelecionarEntrada(entrada);
+    }
+
+    EntradaDaArvore? EntradaNaPastaAberta(string caminho) =>
+        (Entradas.ItemsSource as IEnumerable<EntradaDaArvore>)?.FirstOrDefault(e => e.Caminho == caminho);
+
+    void SelecionarEntrada(EntradaDaArvore entrada)
+    {
         Entradas.SelectedItem = entrada;
         Entradas.ScrollIntoView(entrada);
         BuscaDeArquivo.Limpar();

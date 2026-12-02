@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using GitStation.App.Controles;
 using GitStation.Core.Diff;
 
 namespace GitStation.App.Modulos.Diff;
@@ -11,6 +12,7 @@ namespace GitStation.App.Modulos.Diff;
 public partial class JanelaDiff
 {
     bool _fechando;
+    readonly LeituraDePrevia _leituraDaPrevia = new();
 
     void LigarMonaco(ServicoDiff servico, string repo, bool permiteEditar)
     {
@@ -19,11 +21,13 @@ public partial class JanelaDiff
         Monaco.AlterouArquivo += () => _ = RecarregarAsync();
         Monaco.PediuTecla += AoTeclaDoMonaco;
         Closing += AoFecharComEdicao;
+        Closed += (_, _) => _leituraDaPrevia.Cancelar();
     }
 
     async Task MostrarArquivoAsync(ArquivoAlterado arquivo)
     {
         var carga = ++_cargaDoArquivo;
+        _leituraDaPrevia.Cancelar();
         var podeMostrar = await ResolverEdicaoAsync();
         if (carga != _cargaDoArquivo || !IsLoaded) return;
         if (!podeMostrar)
@@ -36,10 +40,15 @@ public partial class JanelaDiff
             MostrarMensagem("Arquivo em conflito: resolva pelo menu do projeto, em \"Resolver conflitos\".");
             return;
         }
+        await _leituraDaPrevia.LerAsync(cancelar => CarregarPreviaAsync(arquivo, cancelar));
+    }
+
+    async Task CarregarPreviaAsync(ArquivoAlterado arquivo, CancellationToken cancelar)
+    {
         var resultado = _revisoes is null
-            ? await _servico.MontarLocalAsync(_repo, arquivo, _escopo)
-            : await _servico.MontarRevisoesAsync(_repo, arquivo, _revisoes);
-        if (carga != _cargaDoArquivo || !IsLoaded) return;
+            ? await _servico.MontarLocalAsync(_repo, arquivo, _escopo, cancelar)
+            : await _servico.MontarRevisoesAsync(_repo, arquivo, _revisoes, cancelar);
+        if (cancelar.IsCancellationRequested || !IsLoaded) return;
         if (!resultado.EhOk)
         {
             MostrarMensagem($"Não foi possível abrir o diff de {arquivo.Nome}: {resultado.Erro}");
@@ -55,7 +64,7 @@ public partial class JanelaDiff
         Monaco.Visibility = Visibility.Visible;
         Previa.Visibility = Visibility.Hidden;
         var iniciou = await Monaco.IniciarAsync();
-        if (carga != _cargaDoArquivo || !IsLoaded) return;
+        if (cancelar.IsCancellationRequested || !IsLoaded) return;
         if (!iniciou)
         {
             MostrarMensagem(SemMonaco);
@@ -72,6 +81,7 @@ public partial class JanelaDiff
     void MostrarPrevia()
     {
         _cargaDoArquivo++;
+        _leituraDaPrevia.Cancelar();
         Monaco.Limpar();
         Monaco.Visibility = Visibility.Collapsed;
         Previa.Visibility = Visibility.Visible;

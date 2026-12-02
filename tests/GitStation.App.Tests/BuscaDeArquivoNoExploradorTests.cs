@@ -1,7 +1,9 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using GitStation.App.Controles;
 using GitStation.App.Modulos.CherryPick;
+using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.Core;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Historico;
@@ -9,6 +11,7 @@ using GitStation.Core.Processos;
 using GitStation.Core.Repos;
 using GitStation.TestKit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Web.WebView2.Wpf;
 
 namespace GitStation.App.Tests;
 
@@ -36,12 +39,14 @@ public sealed class BuscaDeArquivoNoExploradorTests
     {
         using var repo = RepositorioDescartavel.Criar();
         repo.Commitar("src/app/Pedido.java", "class Pedido {}\n", "Pedido");
+        repo.Commitar("src/app/Resumo.java", "class Resumo {}\n", "Resumo");
         var dados = Directory.CreateTempSubdirectory("gitstation-busca-");
         try
         {
             WpfDeTeste.ExecutarAsync(async () =>
             {
                 WpfDeTeste.CarregarRecursosDoApp();
+                AmbienteMonaco.PastaDoNavegador ??= Path.Combine(Path.GetTempPath(), "gitstation-testes-webview2");
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
                 var janela = servicos.GetRequiredService<JanelaExploradorGit>();
                 janela.Receber(new PedidoExploradorGit(repo.ComoProjeto()));
@@ -54,21 +59,15 @@ public sealed class BuscaDeArquivoNoExploradorTests
                     for (var i = 0; i < 100 && janela.BuscaDeArquivo.ItemsSource is null; i++) await Task.Delay(50);
                     janela.BuscaDeArquivo.ItemsSource.Should().NotBeNull("a lista de arquivos da revisão carrega sozinha");
                     janela.BuscarNoConteudo().Should().BeNull("ainda não existe uma prévia de texto");
+                    Visuais.Descendentes(janela.ArquivoMonaco).OfType<WebView2>().Should().BeEmpty();
 
                     await janela.AbrirArquivoAsync("pedido");
 
                     janela.Entradas.SelectedItem.Should().BeOfType<EntradaDaArvore>().Which.Caminho.Should().Be("src/app/Pedido.java");
-                    for (var i = 0; i < 100 && janela.Conteudo.Text != "class Pedido {}\n"; i++) await Task.Delay(50);
-                    janela.Conteudo.Text.Should().Be("class Pedido {}\n");
-                    var busca = janela.BuscarNoConteudo();
-                    busca.Should().NotBeNull();
-                    busca!.IsClosed.Should().BeFalse();
-                    busca.SearchPattern = "Pedido";
-                    busca.FindNext();
-                    janela.Conteudo.SelectedText.Should().Be("Pedido");
-
-                    await janela.RecarregarAsync();
-                    busca.IsClosed.Should().BeTrue();
+                    if (AmbienteMonaco.ArquivosPresentes && AmbienteMonaco.VersaoDoRuntime() is not null)
+                        await ConfirmarMonacoAsync(janela);
+                    else
+                        await ConfirmarPreviaClassicaAsync(janela);
                 }
                 finally
                 {
@@ -80,6 +79,61 @@ public sealed class BuscaDeArquivoNoExploradorTests
         {
             dados.Delete(recursive: true);
         }
+    }
+
+    static async Task ConfirmarMonacoAsync(JanelaExploradorGit janela)
+    {
+        var painel = janela.ArquivoMonaco;
+        await EsperarMonacoAsync(painel, "document.querySelector('#arquivo .view-lines')?.textContent.includes('Pedido') === true");
+        await EsperarMonacoAsync(painel, "document.querySelectorAll('.monaco-editor').length === 1 && document.querySelector('#diff .monaco-diff-editor') === null");
+        var web = Visuais.Descendentes(painel).OfType<WebView2>().Single();
+        painel.IsVisible.Should().BeTrue();
+        janela.BuscarNoConteudo();
+        await EsperarMonacoAsync(painel, "!!document.querySelector('#arquivo .find-widget.visible .find-part :is(input, textarea)')");
+        await painel.AvaliarAsync("""
+            const campo = document.querySelector('#arquivo .find-widget.visible .find-part :is(input, textarea)');
+            campo.value = 'Pedido';
+            campo.dispatchEvent(new Event('input', { bubbles: true }));
+            """);
+        await EsperarMonacoAsync(painel, "!!document.querySelector('#arquivo .currentFindMatch, #arquivo .findMatch')");
+
+        var pediuBusca = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        painel.PediuBuscaDeArquivo += () => pediuBusca.TrySetResult();
+        await painel.AvaliarAsync("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', ctrlKey: true, cancelable: true }))");
+        await pediuBusca.Task.WaitAsync(TimeSpan.FromSeconds(8));
+
+        await janela.AbrirArquivoAsync("zzzzzz");
+        janela.Status.Text.Should().StartWith("Nenhum arquivo");
+        await janela.AbrirArquivoAsync("Resumo");
+        janela.Status.Text.Should().StartWith("Visualizando");
+        await EsperarMonacoAsync(painel, "document.querySelector('#arquivo .view-lines')?.textContent.includes('Resumo') === true");
+        Visuais.Descendentes(painel).OfType<WebView2>().Should().ContainSingle().Which.Should().BeSameAs(web);
+        await janela.RecarregarAsync();
+        painel.IsVisible.Should().BeFalse();
+        await EsperarMonacoAsync(painel, "!document.body.classList.contains('arquivo')");
+    }
+
+    static async Task EsperarMonacoAsync(PainelArquivoMonaco painel, string expressao)
+    {
+        var limite = DateTime.UtcNow.AddSeconds(20);
+        while (await painel.AvaliarAsync(expressao) != "true")
+        {
+            if (DateTime.UtcNow > limite) throw new TimeoutException($"A prévia do Monaco não chegou ao estado esperado: {expressao}");
+            await Task.Delay(50);
+        }
+    }
+
+    static async Task ConfirmarPreviaClassicaAsync(JanelaExploradorGit janela)
+    {
+        for (var i = 0; i < 100 && janela.Conteudo.Text != "class Pedido {}\n"; i++) await Task.Delay(50);
+        janela.Conteudo.Text.Should().Be("class Pedido {}\n");
+        var busca = janela.BuscarNoConteudo();
+        busca.Should().NotBeNull();
+        busca!.SearchPattern = "Pedido";
+        busca.FindNext();
+        janela.Conteudo.SelectedText.Should().Be("Pedido");
+        await janela.RecarregarAsync();
+        busca.IsClosed.Should().BeTrue();
     }
 
     [Theory]
@@ -138,6 +192,77 @@ public sealed class BuscaDeArquivoNoExploradorTests
         finally
         {
             dados.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Trocar_arquivo_cancela_a_leitura_anterior_antes_de_pedir_o_blob()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("antigo.txt", "prévia antiga\n", "Antigo");
+        repo.Commitar("novo.txt", "prévia nova\n", "Novo");
+        var objetoAntigo = repo.Rodar("rev-parse", "HEAD:antigo.txt");
+        var pasta = Directory.CreateTempSubdirectory("gitstation-cancelar-previa-");
+        try
+        {
+            WpfDeTeste.ExecutarAsync(async () =>
+            {
+                WpfDeTeste.CarregarRecursosDoApp();
+                AmbienteMonaco.PastaDoNavegador ??= Path.Combine(Path.GetTempPath(), "gitstation-testes-webview2");
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(pasta.FullName));
+                var git = new GitComTamanhoAtrasado(GitDeTeste.Criar(), objetoAntigo);
+                var janela = ActivatorUtilities.CreateInstance<JanelaExploradorGit>(servicos, new ExploradorGit(git));
+                janela.Receber(new PedidoExploradorGit(repo.ComoProjeto()));
+                (janela.Left, janela.ShowActivated, janela.WindowStartupLocation) = (-3000, false, WindowStartupLocation.Manual);
+                janela.Show();
+                try
+                {
+                    for (var i = 0; i < 100 && !janela.BuscaDeArquivo.IsEnabled; i++) await Task.Delay(50);
+                    await janela.AbrirArquivoAsync("antigo.txt");
+                    await git.TamanhoLido.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                    var listagens = git.ListagensDaPasta;
+                    await janela.AbrirArquivoAsync("novo.txt");
+                    await git.Cancelou.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+                    if (AmbienteMonaco.ArquivosPresentes && AmbienteMonaco.VersaoDoRuntime() is not null)
+                        await EsperarMonacoAsync(janela.ArquivoMonaco, "document.querySelector('#arquivo .view-lines')?.textContent.includes('nova') === true");
+                    else
+                    {
+                        for (var i = 0; i < 100 && janela.Conteudo.Text != "prévia nova\n"; i++) await Task.Delay(50);
+                        janela.Conteudo.Text.Should().Be("prévia nova\n");
+                    }
+                    git.PediuBlobAntigo.Should().BeFalse();
+                    git.ListagensDaPasta.Should().Be(listagens);
+                }
+                finally { janela.Close(); }
+            });
+        }
+        finally { pasta.Delete(recursive: true); }
+    }
+
+    sealed class GitComTamanhoAtrasado(IGit git, string objeto) : IGit
+    {
+        public TaskCompletionSource TamanhoLido { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Cancelou { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public bool PediuBlobAntigo { get; private set; }
+        public int ListagensDaPasta { get; private set; }
+
+        public Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default) =>
+            git.ExecutarBrutoAsync(args, cancelar);
+
+        public async Task<Resultado<SaidaProcesso>> ExecutarAsync(GitArgs args, CancellationToken cancelar = default)
+        {
+            if (args.Argumentos.Contains("ls-tree") && !args.Argumentos.Contains("--full-tree")) ListagensDaPasta++;
+            var desteArquivo = args.Argumentos.Contains("cat-file") && args.Argumentos[^1] == objeto;
+            if (desteArquivo && args.Argumentos.Contains("blob")) PediuBlobAntigo = true;
+            var resultado = await git.ExecutarAsync(args, cancelar);
+            if (desteArquivo && args.Argumentos.Contains("-s"))
+            {
+                using var registro = cancelar.Register(() => Cancelou.TrySetResult());
+                TamanhoLido.TrySetResult();
+                await Cancelou.Task.WaitAsync(TimeSpan.FromSeconds(20), CancellationToken.None);
+            }
+            return resultado;
         }
     }
 

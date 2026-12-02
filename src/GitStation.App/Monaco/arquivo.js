@@ -1,0 +1,47 @@
+export function criarEditorDeLeitura(monaco, area, comuns, opcoes = {}) {
+    return monaco.editor.create(area, {
+        ...comuns,
+        model: null,
+        readOnly: true,
+        domReadOnly: true,
+        glyphMargin: false,
+        lineDecorationsWidth: 6,
+        renderLineHighlight: 'line',
+        scrollbar: { ...comuns.scrollbar, alwaysConsumeMouseWheel: false },
+        ...opcoes,
+    });
+}
+
+export function ligarArquivo(monaco, comuns) {
+    const area = document.getElementById('arquivo');
+    let editor;
+
+    function limparModelo() {
+        const anterior = editor?.getModel();
+        editor?.setModel(null);
+        anterior?.dispose();
+    }
+
+    return {
+        mostrar({ caminho, texto }, uri) {
+            document.body.classList.add('arquivo');
+            editor ??= criarEditorDeLeitura(monaco, area, comuns);
+            limparModelo();
+            editor.updateOptions({ ariaLabel: caminho + ' (somente leitura)' });
+            editor.setModel(monaco.editor.createModel(texto, undefined, uri));
+            editor.layout();
+        },
+        limpar() {
+            limparModelo();
+            document.body.classList.remove('arquivo');
+        },
+        ativo: () => !!editor?.getModel(),
+        opcoes: (opcoes) => editor?.updateOptions(opcoes),
+        focar: () => editor?.focus(),
+        buscar() {
+            if (!editor?.getModel()) return;
+            editor.focus();
+            editor.getAction('editor.actions.findWithArgs')?.run();
+        },
+    };
+}

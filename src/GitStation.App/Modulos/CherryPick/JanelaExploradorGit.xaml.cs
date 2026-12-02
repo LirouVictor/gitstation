@@ -30,6 +30,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     readonly CoordenadorDeOperacoes _coordenador;
     readonly SugestoesDeBranches _sugestoes;
     readonly Stack<(string Objeto, string Pasta)> _pastas = new();
+    readonly LeituraDePrevia _leituraDoArquivo = new();
     PedidoExploradorGit? _pedido;
     string _commit = "";
     string _revisaoAberta = "";
@@ -43,11 +44,12 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         _janelas = janelas;
         _sugestoes = sugestoes;
         InitializeComponent();
+        ArquivoMonaco.TemaDoEditor = temaDoEditor;
         _previa = new PreviaNoTemaDoEditor(Conteudo, MolduraDoConteudo, temaDoEditor);
         _previa.Mudou += () => { if (_realce is not null) _realce.Sintaxe = _previa.Sintaxe; };
         LigarBusca();
         Loaded += async (_, _) => await RecarregarAsync();
-        Closed += (_, _) => { _leitura++; _versaoDaRevisao++; _previa.Desligar(); };
+        Closed += (_, _) => { _leitura++; _versaoDaRevisao++; _leituraDoArquivo.Cancelar(); _previa.Desligar(); };
     }
 
     readonly PreviaNoTemaDoEditor _previa;
@@ -122,11 +124,14 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         var lista = await _git.ListarAsync(pedido.Projeto.Caminho, pasta.Objeto, pasta.Pasta);
         if (leitura != _leitura) return;
         if (lista.EhOk) Entradas.ItemsSource = lista.Valor;
-        Status.Text = lista.EhOk ? $"Visualizando {_revisaoAberta} ({_commit[..10]}) · /{pasta.Pasta}" : lista.Erro.ToString();
+        Status.Text = lista.EhOk ? RotuloDaPasta(pasta.Pasta) : lista.Erro.ToString();
     }
+
+    string RotuloDaPasta(string pasta) => $"Visualizando {_revisaoAberta} ({_commit[..10]}) · /{pasta}";
 
     async void AoSelecionar(object sender, SelectionChangedEventArgs e)
     {
+        _leituraDoArquivo.Cancelar();
         AcoesDoArquivo.IsEnabled = Entradas.SelectedItem is EntradaDaArvore { Arquivo: true };
         if (_pedido is not { } pedido || Entradas.SelectedItem is null) return;
         var leitura = ++_leitura;
@@ -138,35 +143,47 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         var entrada = (EntradaDaArvore)Entradas.SelectedItem;
         MostrarTexto(entrada.Caminho);
         if (!entrada.Arquivo) return;
-        var conteudo = await _git.LerArquivoAsync(pedido.Projeto.Caminho, entrada);
-        if (leitura != _leitura) return;
-        if (!conteudo.EhOk) MostrarTexto(conteudo.Erro.ToString());
-        else MostrarArquivo(entrada, conteudo.Valor);
+        await _leituraDoArquivo.LerAsync(async cancelar =>
+        {
+            var conteudo = await _git.LerArquivoAsync(pedido.Projeto.Caminho, entrada, cancelar);
+            if (cancelar.IsCancellationRequested || leitura != _leitura) return;
+            if (!conteudo.EhOk) MostrarTexto(conteudo.Erro.ToString());
+            else await MostrarArquivoAsync(entrada, conteudo.Valor, cancelar);
+        });
     }
 
-    void MostrarArquivo(EntradaDaArvore entrada, byte[] bytes)
+    async Task MostrarArquivoAsync(EntradaDaArvore entrada, byte[] bytes, CancellationToken cancelar)
     {
         if (Path.GetExtension(entrada.Nome).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".bmp")
         {
             try
             {
-                _temTextoDeArquivo = false;
-                _buscaDoConteudo?.Close();
                 Imagem.Source = PainelPrevia.DecodificarPrevia(bytes);
                 AreaImagem.Visibility = Visibility.Visible;
-                Conteudo.Visibility = Visibility.Collapsed;
+                MolduraDoConteudo.Visibility = Visibility.Collapsed;
             }
             catch (Exception ex) when (ex is IOException or NotSupportedException or FileFormatException or ArgumentException)
             {
                 MostrarTexto("Não foi possível exibir esta imagem.");
             }
+            return;
         }
-        else if (Codificacoes.Binario(bytes)) MostrarTexto("Arquivo binário.");
-        else MostrarTexto(Codificacoes.Texto(bytes, Codificacoes.Detectar(bytes)), entrada.Nome);
+
+        if (Codificacoes.Binario(bytes)) { MostrarTexto("Arquivo binário."); return; }
+        var texto = Codificacoes.Texto(bytes, Codificacoes.Detectar(bytes));
+        ArquivoMonaco.Visibility = Visibility.Visible;
+        Conteudo.Visibility = Visibility.Collapsed;
+        var iniciou = await ArquivoMonaco.IniciarAsync();
+        if (cancelar.IsCancellationRequested) return;
+        if (iniciou) ArquivoMonaco.Mostrar(entrada.Caminho, texto);
+        else MostrarTexto(texto, entrada.Nome);
     }
 
     void MostrarTexto(string texto, string? arquivo = null)
     {
+        ArquivoMonaco.Limpar();
+        ArquivoMonaco.Visibility = Visibility.Collapsed;
+        MolduraDoConteudo.Visibility = Visibility.Visible;
         _temTextoDeArquivo = arquivo is not null;
         if (!_temTextoDeArquivo) _buscaDoConteudo?.Close();
         AreaImagem.Visibility = Visibility.Collapsed;

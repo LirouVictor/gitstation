@@ -1,7 +1,9 @@
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { background: #202020; }
 #diff { position: absolute; inset: 0; }
-#resultado, #divisoria-conflito { display: none; }
+#resultado, #divisoria-conflito, #arquivo { display: none; }
+body.arquivo #arquivo { display: block; position: absolute; inset: 0; }
+body.arquivo #diff { display: none; }
 body.conflito #diff { bottom: var(--altura-resultado, 52%); }
 body.conflito #resultado { display: block; position: absolute; left: 0; right: 0; bottom: 0; top: calc(100% - var(--altura-resultado, 52%) + 26px); border-top: 1px solid var(--borda, rgba(128, 128, 128, 0.45)); }
 body.conflito #divisoria-conflito {

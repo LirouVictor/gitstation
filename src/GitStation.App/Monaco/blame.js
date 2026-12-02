@@ -3,6 +3,8 @@
 // mouse num bloco mostra a mensagem inteira e realça as linhas dele; clicar pede ao C# o diff do arquivo naquele commit
 // (Ctrl+clique: o commit inteiro). A coluna é desenhada só para os blocos visíveis, a cada rolagem.
 
+import { criarEditorDeLeitura } from './arquivo.js';
+
 export function ligarBlame(monaco, enviar, opcoesDoEditor) {
     const raiz = document.getElementById('blame');
     const coluna = document.getElementById('blame-coluna');
@@ -17,17 +19,7 @@ export function ligarBlame(monaco, enviar, opcoesDoEditor) {
 
     function criar() {
         if (editor) return;
-        editor = monaco.editor.create(area, {
-            ...opcoesDoEditor,
-            readOnly: true,
-            domReadOnly: true,
-            folding: false,
-            glyphMargin: false,
-            lineDecorationsWidth: 6,
-            renderLineHighlight: 'line',
-            contextmenu: false,
-            scrollbar: { ...opcoesDoEditor.scrollbar, alwaysConsumeMouseWheel: false },
-        });
+        editor = criarEditorDeLeitura(monaco, area, opcoesDoEditor, { folding: false, contextmenu: false });
         realce = editor.createDecorationsCollection();
         editor.onDidScrollChange(agendar);
         editor.onDidLayoutChange(agendar);

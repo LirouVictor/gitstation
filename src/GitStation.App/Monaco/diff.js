@@ -6,6 +6,7 @@ import './contribuicoes.js';
 import './linguagens.js';
 import { ligarConflito } from './conflito.js';
 import { ligarBlame } from './blame.js';
+import { ligarArquivo } from './arquivo.js';
 import { OverviewRulerFeature } from './node_modules/monaco-editor/esm/vs/editor/browser/widget/diffEditor/features/overviewRulerFeature.js';
 
 // Um só scroll à direita: a régua de alterações do diff (5 px de remoções + 5 px de inserções) também é a barra de rolagem
@@ -40,26 +41,10 @@ const comuns = {
     scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, useShadows: false, verticalHasArrows: false },
 };
 
-const editor = monaco.editor.createDiffEditor(raiz, {
-    ...comuns,
-    scrollbar: { ...comuns.scrollbar, vertical: 'hidden', verticalScrollbarSize: 0 },
-    overviewRulerLanes: 0,
-    hideCursorInOverviewRuler: true,
-    originalEditable: false,
-    readOnly: true,
-    renderMarginRevertIcon: false,
-    diffCodeLens: true,
-    renderOverviewRuler: true,
-    ignoreTrimWhitespace: true,
-    hideUnchangedRegions: { enabled: true, contextLineCount: 3, minimumLineCount: 3, revealLineCount: 20 },
-    experimental: { showMoves: true, showEmptyDecorations: true },
-    maxComputationTime: 0,
-    maxFileSize: 100,
-    accessibilityVerbose: true,
-});
-
-const conflito = ligarConflito(monaco, editor, enviar, comuns);
+let editor;
+let conflito;
 const blame = ligarBlame(monaco, enviar, comuns);
+const arquivo = ligarArquivo(monaco, comuns);
 let modelos;
 let carga = 0;
 let mudancas = [];
@@ -69,6 +54,29 @@ let textoSalvo = '';
 let fonteDoTema = { familia: comuns.fontFamily, tamanho: comuns.fontSize, ligaduras: false, minimo: 9, maximo: 24 };
 let zoom = 0;
 const passosDeZoom = new Map([['+', 1], ['=', 1], ['-', -1], ['_', -1], ['0', 0]]);
+
+function criarDiff() {
+    if (editor) return;
+    editor = monaco.editor.createDiffEditor(raiz, {
+        ...comuns,
+        scrollbar: { ...comuns.scrollbar, vertical: 'hidden', verticalScrollbarSize: 0 },
+        overviewRulerLanes: 0,
+        hideCursorInOverviewRuler: true,
+        originalEditable: false,
+        readOnly: true,
+        renderMarginRevertIcon: false,
+        diffCodeLens: true,
+        renderOverviewRuler: true,
+        ignoreTrimWhitespace: true,
+        hideUnchangedRegions: { enabled: true, contextLineCount: 3, minimumLineCount: 3, revealLineCount: 20 },
+        experimental: { showMoves: true, showEmptyDecorations: true },
+        maxComputationTime: 0,
+        maxFileSize: 100,
+        accessibilityVerbose: true,
+    });
+    conflito = ligarConflito(monaco, editor, enviar, comuns);
+    ligarEventosDoDiff();
+}
 
 // O tema vem pronto do C# (TemasDoEditor + MontadorDoTemaMonaco): regras de token, cores do editor e variáveis de CSS.
 function definirTema({ base, fundo, regras, cores, css }) {
@@ -85,10 +93,11 @@ function aplicarFonte() {
     const fonte = { fontFamily: familia, fontSize: Math.max(minimo, Math.min(maximo, tamanho + zoom)), fontLigatures: ligaduras };
     document.body.style.setProperty('--fonte-codigo', familia);
     Object.assign(comuns, fonte);
-    editor.getOriginalEditor().updateOptions(fonte);
-    editor.getModifiedEditor().updateOptions(fonte);
-    conflito.opcoes(fonte);
+    editor?.getOriginalEditor().updateOptions(fonte);
+    editor?.getModifiedEditor().updateOptions(fonte);
+    conflito?.opcoes(fonte);
     blame.opcoes(fonte);
+    arquivo.opcoes(fonte);
     monaco.editor.remeasureFonts();
 }
 
@@ -101,6 +110,7 @@ function alterarZoom(passo) {
 }
 
 function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = false }) {
+    criarDiff();
     editor.updateOptions({
         hideUnchangedRegions: { enabled: recolher && !soConflitos },
         ignoreTrimWhitespace: ignorarEspacos,
@@ -114,6 +124,7 @@ function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = fa
 }
 
 function mostrar(dados) {
+    criarDiff();
     conflito.limpar();
     const anteriores = modelos;
     carga = dados.carga;
@@ -150,6 +161,7 @@ function mostrarBlame(dados) {
 }
 
 function limpar() {
+    if (!editor) return;
     conflito.limpar();
     const anteriores = modelos;
     modelos = undefined;
@@ -163,7 +175,7 @@ function limpar() {
 }
 
 function navegar(passo) {
-    if (conflito.ativo()) {
+    if (conflito?.ativo()) {
         conflito.navegar(passo);
         return;
     }
@@ -198,7 +210,7 @@ function intervalo(editorDoLado) {
     return [s.startLineNumber, fim];
 }
 
-editor.onDidUpdateDiff(() => {
+function diferencasAtualizadas() {
     conflito.diferencasAtualizadas();
     const lista = editor.getLineChanges() ?? [];
     mudancas = lista;
@@ -214,19 +226,23 @@ editor.onDidUpdateDiff(() => {
         atual = 0;
         revelar(0);
     }
-});
-
-for (const [nome, lado] of [['esq', editor.getOriginalEditor()], ['dir', editor.getModifiedEditor()]]) {
-    lado.onDidChangeCursorSelection(() => enviar({
-        tipo: 'selecao', lado: nome, linha: lado.getPosition()?.lineNumber ?? 1, intervalo: intervalo(lado),
-    }));
 }
 
-editor.getModifiedEditor().onDidChangeModelContent(() => {
+function mudouTexto() {
     if (conflito.ativo()) return;
     const agora = modelos?.modified.getValue() !== textoSalvo;
     if (agora !== sujo) enviar({ tipo: 'alterado', sujo: (sujo = agora) });
-});
+}
+
+function ligarEventosDoDiff() {
+    editor.onDidUpdateDiff(diferencasAtualizadas);
+    for (const [nome, lado] of [['esq', editor.getOriginalEditor()], ['dir', editor.getModifiedEditor()]]) {
+        lado.onDidChangeCursorSelection(() => enviar({
+            tipo: 'selecao', lado: nome, linha: lado.getPosition()?.lineNumber ?? 1, intervalo: intervalo(lado),
+        }));
+    }
+    editor.getModifiedEditor().onDidChangeModelContent(mudouTexto);
+}
 
 // Atalhos da janela: o WebView fica com o teclado, então devolve ao WPF o que é do GitStation.
 window.addEventListener('keydown', (e) => {
@@ -238,14 +254,15 @@ window.addEventListener('keydown', (e) => {
         return;
     }
     let tecla = null;
-    if (e.key === 'F7') tecla = e.shiftKey ? 'F7Anterior' : 'F7';
+    if (arquivo.ativo() && e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p') tecla = 'BuscarArquivo';
+    else if (e.key === 'F7') tecla = e.shiftKey ? 'F7Anterior' : 'F7';
     else if (e.key === 'F5') tecla = 'F5';
     else if (e.ctrlKey && e.key === 'PageDown') tecla = 'ProximoArquivo';
     else if (e.ctrlKey && e.key === 'PageUp') tecla = 'ArquivoAnterior';
     else if (e.ctrlKey && !e.shiftKey && (e.key === 's' || e.key === 'S')) tecla = 'Salvar';
     else if (e.altKey && e.key === 'ArrowDown') tecla = 'F7';
     else if (e.altKey && e.key === 'ArrowUp') tecla = 'F7Anterior';
-    else if (e.altKey && conflito.ativo() && ['1', '2', '3'].includes(e.key)) tecla = 'Escolher' + e.key;
+    else if (e.altKey && conflito?.ativo() && ['1', '2', '3'].includes(e.key)) tecla = 'Escolher' + e.key;
     if (!tecla) return;
     e.preventDefault();
     e.stopPropagation();
@@ -256,28 +273,37 @@ window.addEventListener('keydown', (e) => {
 }, true);
 
 window.addEventListener('wheel', (e) => {
-    if (!e.ctrlKey || e.altKey || !e.deltaY || !e.target.closest('#diff, #resultado, #blame')) return;
+    if (!e.ctrlKey || e.altKey || !e.deltaY || !e.target.closest('#diff, #resultado, #blame, #arquivo')) return;
     e.preventDefault();
     e.stopPropagation();
     alterarZoom(-Math.sign(e.deltaY));
 }, { capture: true, passive: false });
 
-host?.addEventListener('message', ({ data }) => {
-    switch (data.tipo) {
-        case 'tema': definirTema(data); break;
-        case 'fonte': fonteDoTema = data; aplicarFonte(); break;
-        case 'opcoes': opcoes(data); break;
-        case 'mostrar': mostrar(data); break;
-        case 'conflito': mostrarConflito(data); break;
-        case 'blame': mostrarBlame(data); break;
+host?.addEventListener('message', ({ data: mensagem }) => {
+    const { tipo, dados } = mensagem;
+    switch (tipo) {
+        case 'tema': definirTema(dados); break;
+        case 'fonte': fonteDoTema = dados; aplicarFonte(); break;
+        case 'opcoes': opcoes(dados); break;
+        case 'mostrar': mostrar(dados); break;
+        case 'conflito': mostrarConflito(dados); break;
+        case 'blame': mostrarBlame(dados); break;
+        case 'arquivo': {
+            const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');
+            arquivo.mostrar(dados, monaco.Uri.parse(`gitstation://arquivo/${dados.carga}/${caminho}`));
+            break;
+        }
+        case 'limparArquivo': arquivo.limpar(); break;
+        case 'buscarNoArquivo': arquivo.buscar(); break;
+        case 'zoom': alterarZoom(dados.passo); break;
         case 'desfazer': conflito.editar('undo'); break;
         case 'refazer': conflito.editar('redo'); break;
-        case 'escolher': conflito.escolherNoAtual(data.escolha); break;
+        case 'escolher': conflito.escolherNoAtual(dados.escolha); break;
         case 'limpar': limpar(); break;
-        case 'navegar': navegar(data.passo); break;
+        case 'navegar': navegar(dados.passo); break;
         case 'salvo': conflito.salvo(); textoSalvo = modelos?.modified.getValue() ?? ''; sujo = false; enviar({ tipo: 'alterado', sujo: false }); break;
-        case 'pedirTexto': enviar({ tipo: 'texto', pedido: data.pedido, texto: conflito.ativo() ? conflito.texto() : modelos?.modified.getValue() ?? '' }); break;
-        case 'focar': if (blame.ativo()) blame.focar(); else editor.getModifiedEditor().focus(); break;
+        case 'pedirTexto': enviar({ tipo: 'texto', pedido: dados.pedido, texto: conflito?.ativo() ? conflito.texto() : modelos?.modified.getValue() ?? '' }); break;
+        case 'focar': if (arquivo.ativo()) arquivo.focar(); else if (blame.ativo()) blame.focar(); else editor?.getModifiedEditor().focus(); break;
     }
 });
 enviar({ tipo: 'pronto' });

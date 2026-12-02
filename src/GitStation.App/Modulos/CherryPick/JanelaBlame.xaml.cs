@@ -20,8 +20,8 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
     readonly ExploradorGit _git;
     readonly JanelaDiff.Fabrica _diff;
     readonly IServicoDeJanelas _janelas;
+    readonly LeituraDePrevia _leituraDaPrevia = new();
     PedidoDeArquivoGit? _pedido;
-    int _leitura;
     string _resumo = "";
 
     public JanelaBlame(ContextoDeJanela contexto, ExploradorGit git, JanelaDiff.Fabrica diff, IServicoDeJanelas janelas,
@@ -33,7 +33,7 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         Painel.PediuCommit += AoPedirCommit;
         Painel.Carregou += blocos => Ficha.Text = $"{_resumo}   •   {(blocos == 1 ? "1 bloco" : $"{blocos} blocos")}";
         Loaded += async (_, _) => await CarregarAsync();
-        Closed += (_, _) => _leitura++;
+        Closed += (_, _) => _leituraDaPrevia.Cancelar();
     }
 
     internal PedidoDeArquivoGit? Pedido => _pedido;
@@ -49,14 +49,15 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         if (IsLoaded) _ = CarregarAsync();
     }
 
-    internal async Task CarregarAsync()
+    internal Task CarregarAsync() => _pedido is { } pedido
+        ? _leituraDaPrevia.LerAsync(cancelar => CarregarAsync(pedido, cancelar)) : Task.CompletedTask;
+
+    async Task CarregarAsync(PedidoDeArquivoGit pedido, CancellationToken cancelar)
     {
-        if (_pedido is not { } pedido) return;
-        var leitura = ++_leitura;
         Ficha.Text = "Carregando…";
         MostrarStatus(null);
-        var blame = await _git.BlameAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho);
-        if (leitura != _leitura) return;
+        var blame = await _git.BlameAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho, cancelar);
+        if (cancelar.IsCancellationRequested) return;
         if (!blame.EhOk)
         {
             Ficha.Text = "Sem blame";
@@ -72,12 +73,14 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
             MostrarStatus("Arquivo binário: não há linhas para o blame.");
             return;
         }
-        if (!await Painel.IniciarAsync())
+        var iniciou = await Painel.IniciarAsync();
+        if (cancelar.IsCancellationRequested) return;
+        if (!iniciou)
         {
             MostrarStatus(JanelaDiff.SemMonaco);
             return;
         }
-        if (leitura == _leitura) Painel.Mostrar(blame.Valor, texto, pedido.Linha);
+        Painel.Mostrar(blame.Valor, texto, pedido.Linha);
     }
 
     void MostrarStatus(string? texto)
