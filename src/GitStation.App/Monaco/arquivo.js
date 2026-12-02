@@ -1,5 +1,7 @@
+import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
+
 export function criarEditorDeLeitura(monaco, area, comuns, opcoes = {}) {
-    return monaco.editor.create(area, {
+    const editor = monaco.editor.create(area, {
         ...comuns,
         model: null,
         readOnly: true,
@@ -10,6 +12,8 @@ export function criarEditorDeLeitura(monaco, area, comuns, opcoes = {}) {
         scrollbar: { ...comuns.scrollbar, alwaysConsumeMouseWheel: false },
         ...opcoes,
     });
+    observarTamanho(area, editor);
+    return editor;
 }
 
 export function buscarNoEditor(editor) {
@@ -42,7 +46,7 @@ export function ligarArquivo(monaco, comuns) {
             document.body.classList.remove('arquivo');
         },
         ativo: () => !!editor?.getModel(),
-        opcoes: (opcoes) => editor?.updateOptions(opcoes),
+        opcoes: (opcoes) => manterPosicaoVisual(editor, () => editor?.updateOptions(opcoes)),
         focar: () => editor?.focus(),
         buscar: () => buscarNoEditor(editor),
     };

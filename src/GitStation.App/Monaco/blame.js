@@ -152,7 +152,7 @@ export function ligarBlame(monaco, enviar, opcoesDoEditor) {
             enviar({ tipo: 'blameCarregado', blocos: novos.blocos.length });
         },
         opcoes(opcoes) {
-            editor?.updateOptions(opcoes);
+            manterPosicaoVisual(editor, () => editor?.updateOptions(opcoes));
             agendar();
         },
         ativo: () => document.body.classList.contains('blame'),
@@ -162,3 +162,4 @@ export function ligarBlame(monaco, enviar, opcoesDoEditor) {
         blocosNaTela: () => [...coluna.children].map((d) => ({ hash: d.children[1].textContent, autor: d.children[2].textContent, top: parseFloat(d.style.top), altura: parseFloat(d.style.height) })),
     };
 }
+import { manterPosicaoVisual } from './posicao-visual.js';

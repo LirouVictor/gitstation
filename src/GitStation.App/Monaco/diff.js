@@ -7,6 +7,7 @@ import './linguagens.js';
 import { ligarConflito } from './conflito.js';
 import { ligarBlame } from './blame.js';
 import { ligarArquivo } from './arquivo.js';
+import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
 import { OverviewRulerFeature } from './node_modules/monaco-editor/esm/vs/editor/browser/widget/diffEditor/features/overviewRulerFeature.js';
 
 // Um só scroll à direita: a régua de alterações do diff (5 px de remoções + 5 px de inserções) também é a barra de rolagem
@@ -27,7 +28,6 @@ const raiz = document.getElementById('diff');
 
 // Comum ao diff e ao resultado do conflito: colchetes coloridos (cores do tema), palavras iguais realçadas e barras finas.
 const comuns = {
-    automaticLayout: true,
     scrollBeyondLastLine: false,
     minimap: { enabled: false },
     fontFamily: 'Cascadia Mono, Consolas, monospace',
@@ -74,6 +74,7 @@ function criarDiff() {
         maxFileSize: 100,
         accessibilityVerbose: true,
     });
+    observarTamanho(raiz, editor, editor.getModifiedEditor());
     conflito = ligarConflito(monaco, editor, enviar, comuns);
     ligarEventosDoDiff();
 }
@@ -93,12 +94,14 @@ function aplicarFonte() {
     const fonte = { fontFamily: familia, fontSize: Math.max(minimo, Math.min(maximo, tamanho + zoom)), fontLigatures: ligaduras };
     document.body.style.setProperty('--fonte-codigo', familia);
     Object.assign(comuns, fonte);
-    editor?.getOriginalEditor().updateOptions(fonte);
-    editor?.getModifiedEditor().updateOptions(fonte);
+    manterPosicaoVisual(editor?.getModifiedEditor(), () => {
+        editor?.getOriginalEditor().updateOptions(fonte);
+        editor?.getModifiedEditor().updateOptions(fonte);
+        monaco.editor.remeasureFonts();
+    });
     conflito?.opcoes(fonte);
     blame.opcoes(fonte);
     arquivo.opcoes(fonte);
-    monaco.editor.remeasureFonts();
 }
 
 function alterarZoom(passo) {
@@ -111,14 +114,14 @@ function alterarZoom(passo) {
 
 function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = false }) {
     criarDiff();
-    editor.updateOptions({
+    manterPosicaoVisual(editor.getModifiedEditor(), () => editor.updateOptions({
         hideUnchangedRegions: { enabled: recolher && !soConflitos },
         ignoreTrimWhitespace: ignorarEspacos,
         renderSideBySide: !umaColuna,
         useInlineViewWhenSpaceIsLimited: false,
         diffWordWrap: quebrar ? 'on' : 'off',
         wordWrap: quebrar ? 'on' : 'off',
-    });
+    }));
     conflito.opcoes({ wordWrap: quebrar ? 'on' : 'off' });
     conflito.filtrar(soConflitos);
 }

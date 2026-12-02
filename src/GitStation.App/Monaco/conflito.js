@@ -59,7 +59,9 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
 
     function criarResultado() {
         if (resultado) return;
-        resultado = monaco.editor.create(document.getElementById('resultado'), { ...opcoesDoEditor, readOnly: false, codeLens: true });
+        const area = document.getElementById('resultado');
+        resultado = monaco.editor.create(area, { ...opcoesDoEditor, readOnly: false, codeLens: true });
+        observarTamanho(area, resultado);
         avisos = resultado.createDecorationsCollection();
         const comando = resultado.addCommand(0, (_, numero, escolha) => escolher(numero, escolha));
         const selecionar = resultado.addCommand(0, (_, numero) => definirAtual(numero, true));
@@ -333,7 +335,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
             atualizarExibicao(pendentes(), true);
             if (soConflitos && !pendentes().has(atual)) navegar(1);
         },
-        opcoes: (o) => resultado?.updateOptions(o),
+        opcoes: (o) => manterPosicaoVisual(resultado, () => resultado?.updateOptions(o)),
         editar(acao) {
             resultado?.focus();
             resultado?.trigger('gitstation', acao, null);
@@ -349,3 +351,4 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
         },
     };
 }
+import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
