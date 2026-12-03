@@ -40,6 +40,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Funcionalidade | App | Core |
 |---|---|---|
 | Histórico de commits (consulta) e janela de cherry-pick: a mesma tela em dois modos | `Modulos/CherryPick/JanelaCherryPick*`, `PainelDeHistorico` | `Historico/LeitorDeHistorico`, `IndiceCommits`, `MapaBranches` |
+| Busca de alterações por arquivo e conteúdo no histórico | `Modulos/CherryPick/JanelaBuscaDeAlteracoes` | `Historico/BuscaDeAlteracoes` |
 | Coluna Grafo (faixas nas cinco cores do logo) | `CherryPick/DesenhoDoGrafo` | `Historico/GrafoDeCommits` |
 | Detalhes e arquivos do commit | `PainelDeHistorico` | `CherryPick/DetalhesDoCommit` |
 | Comparar estados de dois commits ou o saldo do intervalo inclusivo | `CherryPick/PainelDeHistorico`, `Diff/JanelaDiff` | `Diff/ServicoDiff`, `Diff/RoteadorDeDiff` |

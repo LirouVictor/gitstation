@@ -13,6 +13,7 @@ public partial class JanelaDiff
 {
     bool _fechando;
     readonly LeituraDePrevia _leituraDaPrevia = new();
+    (string? Caminho, string? Texto) _buscaNoDiff;
 
     void LigarMonaco(ServicoDiff servico, string repo, bool permiteEditar)
     {
@@ -70,7 +71,9 @@ public partial class JanelaDiff
             MostrarMensagem(SemMonaco);
             return;
         }
-        Monaco.Mostrar(arquivo, resultado.Valor);
+        var termo = _buscaNoDiff.Caminho is { } caminho && (arquivo.Caminho == caminho || arquivo.Antigo == caminho)
+            ? _buscaNoDiff.Texto : null;
+        Monaco.Mostrar(arquivo, resultado.Valor, termo);
     }
 
     internal const string SemMonaco = "O diff precisa do Microsoft Edge WebView2 Runtime, que não foi encontrado.\n" +

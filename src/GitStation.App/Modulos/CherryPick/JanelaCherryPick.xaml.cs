@@ -86,6 +86,11 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
             await _avancadas.RebaseAsync(painel.Projeto, linha.Commit.Hash);
     }
 
+    void AoBuscarAlteracoes(object sender, RoutedEventArgs e)
+    {
+        if (_soConsulta) _janelas.Abrir(JanelaBuscaDeAlteracoes.Id, _modelo.Paineis.Select(p => p.Projeto).ToArray());
+    }
+
     public void Receber(object? parametro)
     {
         var projetos = parametro switch
@@ -99,6 +104,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         _soConsulta = true;
         Title = projetos.Count == 1 ? $"Histórico de commits · {projetos[0].Nome}" : "Histórico dos projetos marcados";
         AcoesCherryPick.Visibility = Visibility.Collapsed;
+        BarraDeBuscaNoHistorico.Visibility = Visibility.Visible;
         BotaoLayout.Visibility = projetos.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         _modelo.ConsultarProjetos(projetos);
         if (IsLoaded) _ = _modelo.CarregarAsync();

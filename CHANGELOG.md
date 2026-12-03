@@ -1,5 +1,12 @@
 # Histórico de versões do GitStation
 
+## 0.2.23 - 2026-12-03
+
+### Adicionado
+
+- Busca por arquivo e texto nas linhas alteradas dos projetos do histórico, com filtros de período e escopo, resultados progressivos e realce no diff integrado.
+- Sugestões de caminhos de arquivo, intervalo de datas personalizado e busca nas branches que contêm um trecho do nome.
+
 ## 0.2.22 - 2026-12-02
 
 ### Melhorado

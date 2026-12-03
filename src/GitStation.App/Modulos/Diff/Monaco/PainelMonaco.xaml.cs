@@ -66,8 +66,20 @@ public partial class PainelMonaco : UserControl
         EnviarOpcoes();
     }
 
+    /// <summary>Configura esta janela para exibir os dois lados da ocorrência encontrada.</summary>
+    internal void PrepararRealceDaBusca()
+    {
+        // A área de remoções em uma coluna é desenhada à parte e não recebe as decorações do editor original.
+        // A busca também considera alterações só de espaço. Essas opções valem apenas para esta janela.
+        _preferencias = null;
+        _definindoChaves = true;
+        ChaveEspacos.IsChecked = ChaveUmaColuna.IsChecked = false;
+        _definindoChaves = false;
+        EnviarOpcoes();
+    }
+
     /// <summary>Mostra um arquivo de texto (o modelo já veio do Core, com <c>Motivo == SemTexto.Nao</c>).</summary>
-    internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo)
+    internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo, string? textoParaRealcar = null)
     {
         (_arquivo, _modelo) = (arquivo, modelo);
         Sujo = false;
@@ -86,7 +98,11 @@ public partial class PainelMonaco : UserControl
         ConfigurarTrechos(arquivo);
         DefinirFicha("Comparando…");
         var crlf = (modelo.Direita ?? modelo.Esquerda)?.FimDominante == "CRLF";
-        Enviar("mostrar", new { Carga = ++_carga, Caminho = arquivo.Caminho, Antes = Texto(modelo.Esquerda), Depois = Texto(modelo.Direita), Crlf = crlf, Editavel = editavel });
+        Enviar("mostrar", new
+        {
+            Carga = ++_carga, Caminho = arquivo.Caminho, Antes = Texto(modelo.Esquerda), Depois = Texto(modelo.Direita),
+            Crlf = crlf, Editavel = editavel, TextoParaRealcar = textoParaRealcar,
+        });
         Ponte.DefinirVisibilidade(true);
     }
 

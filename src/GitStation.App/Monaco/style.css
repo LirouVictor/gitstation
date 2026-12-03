@@ -24,6 +24,7 @@ body.conflito #diff .diffOverviewRuler { visibility: hidden; }
 .gs-diff-palavra { background: color-mix(in srgb, var(--alteracao, #ffcc43) 38%, transparent); }
 .gs-diff-removido { background: color-mix(in srgb, var(--exclusao, #ff9e4a) 25%, transparent); }
 .gs-diff-adicionado { background: color-mix(in srgb, var(--adicao, #49c98d) 25%, transparent); }
+.gs-busca-no-diff { background: color-mix(in srgb, var(--aviso, #ffcc43) 36%, transparent); border-bottom: 1px solid var(--aviso, #ffcc43); }
 .gs-conflito-lado { background: color-mix(in srgb, var(--conflito, #ff5f70) 27%, transparent); }
 .gs-conflito-margem { box-sizing: border-box; border-left: 3px solid var(--conflito, #ff5f70); }
 .gs-conflito-escolhido { background: var(--escolhido, rgba(0, 150, 255, 0.10)); }

@@ -134,12 +134,19 @@ public partial class JanelaDiff : FluentWindow
             MostrarMensagem($"Não foi possível ler as alterações: {lista.Erro}");
             return;
         }
-        var arquivos = _somenteArquivo ? lista.Valor.Where(a => a.Caminho == _arquivoInicial).ToArray() : lista.Valor;
+        var arquivos = _somenteArquivo ? SelecionarArquivoDaRevisao(lista.Valor, _arquivoInicial) : lista.Valor;
         if (arquivos.Count == 0) MostrarMensagem(_somenteArquivo && _revisoes is not null
             ? "Nenhuma diferença neste arquivo entre as revisões selecionadas."
             : "Nenhum arquivo alterado neste escopo.");
         MostrarResumoDasRevisoes(arquivos.Count);
         Lista.Definir(arquivos, escolher);
+    }
+
+    internal static IReadOnlyList<ArquivoAlterado> SelecionarArquivoDaRevisao(IReadOnlyList<ArquivoAlterado> arquivos, string? caminho)
+    {
+        var alvo = arquivos.FirstOrDefault(a => a.Caminho == caminho)
+            ?? arquivos.FirstOrDefault(a => a.Antigo is not null && a.Antigo == caminho);
+        return alvo is null ? [] : [alvo];
     }
 
     void MostrarResumoDasRevisoes(int? arquivos)

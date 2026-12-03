@@ -37,6 +37,12 @@ public sealed class CherryPickModulo(IServicoDeJanelas janelas, IProjetos projet
             return Task.CompletedTask;
         }, "Mais", "History", Habilitado: () => projetos.Marcados.Count > 0));
 
+        catalogo.Adicionar(new Comando(JanelaBuscaDeAlteracoes.Id, "Buscar alterações no histórico dos marcados", _ =>
+        {
+            janelas.Abrir(JanelaBuscaDeAlteracoes.Id, projetos.Marcados.ToArray());
+            return Task.CompletedTask;
+        }, "Mais", "Search", Habilitado: () => projetos.Marcados.Count > 0));
+
         catalogo.Adicionar(new Comando(IdDaFila, "Fila de cherry-pick", _ =>
         {
             janelas.Abrir(JanelaCherryPickViewModel.IdDaFila);
@@ -62,6 +68,8 @@ public static class CherryPickExtensoes
         servicos.AddSingleton(new RegistroDeJanela(JanelaExploradorGit.IdReflog, typeof(JanelaExploradorGit)));
         servicos.AddJanela<JanelaBlame>(JanelaBlame.Id);
         servicos.AddJanela<JanelaHistoricoDoArquivo>(JanelaHistoricoDoArquivo.Id);
+        servicos.AddSingleton<BuscaDeAlteracoes>();
+        servicos.AddJanela<JanelaBuscaDeAlteracoes>(JanelaBuscaDeAlteracoes.Id);
         return servicos.AddModulo<CherryPickModulo>();
     }
 }

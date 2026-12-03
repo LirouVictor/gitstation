@@ -104,6 +104,13 @@ public sealed class CampoComSugestoes : Grid
     /// <summary>Foco no campo de texto (a janela chama ao abrir).</summary>
     public new bool Focus() => _caixa.Focus();
 
+    internal void DefinirSugestoesPreparadas(string[] caminhos, IndiceDeSugestoes indice)
+    {
+        ItemsSource = caminhos;
+        _indice = indice;
+        if (_caixa.IsKeyboardFocusWithin && _caixa.Text.Length > 0) Mostrar();
+    }
+
     void AoMudarTextoExterno(string valor)
     {
         if (_caixa.Text == valor) return;

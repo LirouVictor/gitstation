@@ -40,9 +40,9 @@ public sealed partial class ExploradorGit(IGit git)
     /// Todos os arquivos do commit, com o caminho inteiro (busca de arquivo do Explorador). Só arquivos: pastas e submódulos
     /// ficam de fora. Em ordem de caminho, como o git devolve.
     /// </summary>
-    public async Task<Resultado<IReadOnlyList<EntradaDaArvore>>> ListarArquivosAsync(string repo, string commit)
+    public async Task<Resultado<IReadOnlyList<EntradaDaArvore>>> ListarArquivosAsync(string repo, string commit, CancellationToken cancelar = default)
     {
-        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("ls-tree").Opcao("-r").Opcao("-z").Opcao("--full-tree").Opcao("--end-of-options").Argumento(commit));
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("ls-tree").Opcao("-r").Opcao("-z").Opcao("--full-tree").Opcao("--end-of-options").Argumento(commit), cancelar);
         return saida.Mapear<IReadOnlyList<EntradaDaArvore>>(s => [.. s.Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries)
             .Select(linha =>
             {

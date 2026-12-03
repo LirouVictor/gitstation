@@ -82,6 +82,12 @@ No menu **⋯** ou no botão direito de cada projeto, **Ver histórico de commit
 
 Marque **Pesquisar em todos os projetos** para aplicar o texto da busca a todas as abas, respeitando o escopo e os demais filtros de cada projeto. Ao desmarcar, cada aba recupera seu texto de busca anterior.
 
+**Buscar arquivo ou conteúdo…** consulta os projetos abertos no histórico. Use o nome do arquivo (inclusive sem extensão), o caminho a partir da raiz do repositório ou um texto nas linhas adicionadas ou removidas. Os dois filtros podem ser combinados, por exemplo `PedidoService.java` e `CalculaVerba`. O campo sugere os caminhos das revisões atuais dos projetos quando você começa a digitar. Arquivos antigos podem ser informados manualmente.
+
+O padrão é **Branch atual** e **Últimos 90 dias**. **Todo o histórico** remove o limite de data e mantém o escopo escolhido. Em **Intervalo personalizado**, **De** e **Até** incluem os dias informados e qualquer uma das pontas pode ficar em branco. **Branches pelo nome** procura um trecho como `VENDAS` em branches locais e remotas já conhecidas, sem diferenciar maiúsculas de minúsculas. O GitStation consulta o histórico alcançável por essas branches.
+
+Os resultados aparecem à medida que cada projeto termina. Cada projeto mostra até 100 commits ou 500 ocorrências de arquivo. Se atingir o limite, refine a consulta. **Ver diff do arquivo** carrega só o resultado escolhido e realça o texto nas linhas alteradas quando o diff usa o Monaco.
+
 - **Branches que contêm** lista as branches locais e remotas que alcançam o commit; **Referências na ponta** mostra branches e tags que apontam para ele. **Filtrar por branch** mostra o histórico da referência escolhida.
 - A coluna **Grafo** liga cada commit aos pais. O ponto maior marca um merge, e a linha pontilhada indica um pai fora da vista.
 - **Ver diff do commit** abre todos os arquivos do commit; dois cliques num arquivo abrem só o dele.

@@ -51,6 +51,7 @@ let mudancas = [];
 let atual = -1;
 let sujo = false;
 let textoSalvo = '';
+let textoParaRealcar;
 let fonteDoTema = { familia: comuns.fontFamily, tamanho: comuns.fontSize, ligaduras: false, minimo: 9, maximo: 24 };
 let zoom = 0;
 const passosDeZoom = new Map([['+', 1], ['=', 1], ['-', -1], ['_', -1], ['0', 0]]);
@@ -131,6 +132,7 @@ function mostrar(dados) {
     conflito.limpar();
     const anteriores = modelos;
     carga = dados.carga;
+    textoParaRealcar = dados.textoParaRealcar;
     const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');
     const uri = (lado) => monaco.Uri.parse(`gitstation://diff/${lado}/${dados.carga}/${caminho}`);
     modelos = {
@@ -172,6 +174,7 @@ function limpar() {
     atual = -1;
     textoSalvo = '';
     sujo = false;
+    textoParaRealcar = undefined;
     editor.setModel(null);
     anteriores?.original.dispose();
     anteriores?.modified.dispose();
@@ -213,6 +216,42 @@ function intervalo(editorDoLado) {
     return [s.startLineNumber, fim];
 }
 
+function realcarNasMudancas(texto, lado, ladoOriginal) {
+    const modelo = lado.getModel();
+    const faixas = mudancas.map(m => ladoOriginal
+        ? [m.originalStartLineNumber, m.originalEndLineNumber]
+        : [m.modifiedStartLineNumber, m.modifiedEndLineNumber])
+        .filter(([a, b]) => a > 0 && b >= a);
+    const intervalos = faixas.map(([a, b]) => new monaco.Range(a, 1, b, modelo.getLineMaxColumn(b)));
+    if (intervalos.length === 0) return undefined;
+    const achados = modelo.findMatches(texto, intervalos, false, false, null, false, 500);
+    lado.createDecorationsCollection(achados.map(({ range }) => ({ range, options: { inlineClassName: 'gs-busca-no-diff' } })));
+    const faixa = achados[0]?.range;
+    if (!faixa) return undefined;
+    return { faixa, ladoOriginal };
+}
+
+function revelarBusca(texto) {
+    if (!texto) return false;
+    const direita = editor.getModifiedEditor();
+    const esquerda = editor.getOriginalEditor();
+    const modificado = realcarNasMudancas(texto, direita, false);
+    const original = realcarNasMudancas(texto, esquerda, true);
+    const alvo = modificado ?? original;
+    if (!alvo) return false;
+    const linha = alvo.faixa.startLineNumber;
+    atual = mudancas.findIndex(m => alvo.ladoOriginal
+        ? linha >= m.originalStartLineNumber && linha <= m.originalEndLineNumber : dentro(m, linha));
+    if (atual < 0) return false;
+    if (alvo.ladoOriginal) revelar(atual);
+    else {
+        direita.setPosition(alvo.faixa.getStartPosition());
+        direita.revealRangeInCenterIfOutsideViewport(alvo.faixa);
+        enviar({ tipo: 'mudancaAtual', indice: atual, total: mudancas.length });
+    }
+    return true;
+}
+
 function diferencasAtualizadas() {
     conflito.diferencasAtualizadas();
     const lista = editor.getLineChanges() ?? [];
@@ -226,6 +265,9 @@ function diferencasAtualizadas() {
         })),
     });
     if (atual < 0 && lista.length > 0 && !conflito.ativo()) {
+        const texto = textoParaRealcar;
+        textoParaRealcar = undefined;
+        if (revelarBusca(texto)) return;
         atual = 0;
         revelar(0);
     }

@@ -16,7 +16,8 @@ public partial class JanelaDiff
         /// Abre o diff na ferramenta escolhida em Configurações > Git. Sem revisões e com arquivo, é a prévia só leitura de um
         /// arquivo local. O interno também é o caminho quando a ferramenta externa não tem o que comparar.
         /// </summary>
-        public async Task AbrirAsync(AlvoDoDiff alvo, Window dona, bool modal = false, EscopoDoDiff escopoInicial = EscopoDoDiff.Todas)
+        public async Task AbrirAsync(AlvoDoDiff alvo, Window dona, bool modal = false, EscopoDoDiff escopoInicial = EscopoDoDiff.Todas,
+            string? textoParaRealcar = null)
         {
             var abertura = escopoInicial == EscopoDoDiff.Todas
                 ? await DecidirAsync(alvo)
@@ -35,7 +36,7 @@ public partial class JanelaDiff
                     RodarDiffTool(difftool, alvo);
                     break;
                 default:
-                    MostrarInterno(alvo, dona, modal, escopoInicial);
+                    MostrarInterno(alvo, dona, modal, escopoInicial, textoParaRealcar);
                     break;
             }
         }
@@ -50,7 +51,7 @@ public partial class JanelaDiff
             return await roteador.DecidirAsync(alvo, ferramenta, tortoise, winMerge);
         }
 
-        void MostrarInterno(AlvoDoDiff alvo, Window dona, bool modal, EscopoDoDiff escopoInicial)
+        void MostrarInterno(AlvoDoDiff alvo, Window dona, bool modal, EscopoDoDiff escopoInicial, string? textoParaRealcar)
         {
             var janela = (alvo.Revisoes, alvo.Arquivo) switch
             {
@@ -59,6 +60,8 @@ public partial class JanelaDiff
                 ({ } revisoes, null) => CriarRevisoes(alvo.Repo, revisoes),
                 ({ } revisoes, { } arquivo) => CriarDiffDeArquivo(alvo.Repo, revisoes, arquivo),
             };
+            janela._buscaNoDiff = (alvo.Arquivo, textoParaRealcar);
+            if (!string.IsNullOrEmpty(textoParaRealcar)) janela.Monaco.PrepararRealceDaBusca();
             ServicoDeJanelas.CentralizarNaDona(janela, dona, modal);
             if (modal) janela.ShowDialog();
             else janela.Show();
