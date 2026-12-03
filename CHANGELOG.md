@@ -1,5 +1,17 @@
 # Histórico de versões do GitStation
 
+## 0.2.25 - 2026-12-03
+
+### Adicionado
+
+- Histórico das linhas selecionadas no lado do último commit no diff local.
+
+### Corrigido
+
+- O menu de contexto do editor integrado carrega os comandos em português.
+- A publicação de branches novas começa desmarcada no formulário de Push.
+- O push usa um destino temporário com uma única URL quando o Git não tem suporte a limpar a lista de endereços do remoto.
+
 ## 0.2.24 - 2026-12-03
 
 ### Adicionado

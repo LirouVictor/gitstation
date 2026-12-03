@@ -120,7 +120,7 @@ No diff, no conflito, no blame e na prévia do Explorador, **Ctrl+Mais**, **Ctrl
 Os editores preservam a posição de leitura ao mudar de tamanho. No diff, isso também vale ao alternar **Quebrar linhas**.
 
 - **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. A tela mostra até 500 commits por vez. **Carregar anteriores** amplia a lista. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
-- **Ver histórico das linhas selecionadas** fica no menu de contexto do texto no Explorador e no diff de revisões. Selecione um trecho e use a ação para acompanhar essas linhas a partir da revisão exibida no lado selecionado. Clique em um resultado para abrir o diff na alteração do trecho. Funciona com arquivos de texto em qualquer linguagem.
+- **Ver histórico das linhas selecionadas** fica no menu de contexto do texto no Explorador, nos diffs de revisões e no lado do último commit no diff local. Selecione um trecho e use a ação para acompanhar essas linhas a partir da revisão exibida no lado selecionado. Clique em um resultado para abrir o diff na alteração do trecho. Funciona com arquivos de texto em qualquer linguagem.
 - **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Use **Ctrl+F** para buscar no código. Passe o mouse para ver a mensagem completa. Clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).
 - **Ver diff do arquivo** compara o arquivo com outra revisão, escolhida no campo ao lado.
 - **Reflog** mostra as movimentações recentes de HEAD com data e hora. Use a busca e os filtros de operação e data para encontrar a entrada e, a partir dela, ver o diff ou criar uma branch.
@@ -133,7 +133,7 @@ Quando um merge, rebase, cherry-pick ou revert para no meio, o menu do projeto m
 
 As prévias de push, exclusão e limpeza identificam as referências confirmadas. Se a ponta mudar, abra a prévia novamente. Quando uma operação guarda pendências automaticamente, a restauração tenta recuperar o staging junto com as alterações locais.
 
-Na prévia do Push, cada projeto mostra a branch local, o destino no origin e a situação do envio. Os motivos para ignorar um projeto aparecem na própria lista.
+Na prévia do Push, cada projeto mostra a branch local, o destino no origin e a situação do envio. Os motivos para ignorar um projeto aparecem na própria lista. Marque **Publicar branches novas no origin** para incluir branches que ainda não existem no remoto. A opção **Forçar com --force-with-lease** permite reescrever a branch após confirmação. O push comum usa a ponta vista na prévia como trava e exige que ela seja ancestral do commit enviado.
 
 **Git avançado** reúne três ferramentas. No **rebase interativo**, escolha ações por commit, ajuste a ordem e revise o plano. Você também pode começar em **Rebase a partir deste commit…** no histórico da branch atual. O painel do **bisect** acompanha o commit em teste e permite registrar o resultado enquanto permanece aberto. Em **Worktrees**, selecione uma pasta para abrir, bloquear, desbloquear ou remover conforme o estado dela.
 
