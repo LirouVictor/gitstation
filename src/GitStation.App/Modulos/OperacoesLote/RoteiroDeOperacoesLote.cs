@@ -5,6 +5,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.App.Tema;
+using GitStation.Core.Operacoes.Commit;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GitStation.App.Modulos.OperacoesLote;
@@ -50,7 +51,7 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
                 "loja-web (feature/VENDAS-123-tela): 5 versionados, 0 novos",
                 "loja-dados: ignorado - detached HEAD - faça checkout de uma branch",
             ]),
-            new CampoTexto("mensagem", "Mensagem do commit", "VENDAS-123: ", VariasLinhas: true, Obrigatorio: true),
+            new CampoTexto("mensagem", "Mensagem do commit", SugestaoDeTicket.DaBranch("feature/VENDAS-123-tela") ?? "", VariasLinhas: true, Obrigatorio: true),
             new CampoCaixa("novos", "Incluir arquivos novos (não versionados)"),
             new CampoCaixa("push", "Fazer push em seguida", true),
         ], "Commit", Altura: 620));

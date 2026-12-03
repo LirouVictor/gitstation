@@ -164,7 +164,7 @@ public sealed class CommitEPushTests : NucleoGitBase
     [Fact]
     public void Ticket_e_sugerido_a_partir_da_branch()
     {
-        SugestaoDeTicket.DaBranch("feature/vendas-123-tela").Should().Be("VENDAS-123: ");
+        SugestaoDeTicket.DaBranch("feature/vendas-123-tela").Should().Be("VENDAS-123 ");
         SugestaoDeTicket.DaBranch("main").Should().BeNull();
     }
 
