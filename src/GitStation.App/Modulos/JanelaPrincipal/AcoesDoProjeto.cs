@@ -79,6 +79,13 @@ public sealed class AcoesDoProjeto(
 
     public Task ResetAsync(Projeto projeto) => reset.AbrirAsync(projeto);
 
+    public Task VerDiffDosMarcadosAsync() => acoes.Proteger(() =>
+    {
+        var marcados = projetos.Marcados.ToArray();
+        if (marcados.Length > 0) diff.AbrirDosProjetosMarcados(marcados, Application.Current.MainWindow);
+        return Task.CompletedTask;
+    });
+
     public void AbrirHistorico(Projeto projeto) =>
         janelas.Abrir(GitStation.App.Modulos.CherryPick.CherryPickModulo.JanelaDeConsulta, projeto);
 

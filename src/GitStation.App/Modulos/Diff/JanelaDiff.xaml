@@ -15,6 +15,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <!-- Mesma faixa e barra das outras janelas (JanelaBase): sem isso a barra fica no cinza padrão do WPF UI. -->
@@ -22,7 +23,15 @@
             <gs:FaixaDoLogo/>
             <ui:TitleBar x:Name="Barra" Background="{DynamicResource Tema.Fundo}" ButtonsForeground="{DynamicResource Tema.Texto}"/>
         </StackPanel>
-        <DockPanel x:Name="EscopoLocal" Grid.Row="1" Margin="10,0,10,0" LastChildFill="False">
+        <ListBox x:Name="AbasDosProjetos" Grid.Row="1" Margin="10,0,10,8" Visibility="Collapsed"
+                 Style="{StaticResource Lista.Virtualizada}" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="Projetos marcados" SelectionChanged="AoTrocarProjeto">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate><DataTemplate>
+                <TextBlock Text="{Binding Nome}" ToolTip="{Binding Caminho}" Margin="8,2" FontWeight="SemiBold"/>
+            </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <DockPanel x:Name="EscopoLocal" Grid.Row="2" Margin="10,0,10,0" LastChildFill="False">
             <ComboBox x:Name="EscolhaDeEscopo" MinWidth="210" AutomationProperties.Name="Escopo da comparação"
                       SelectionChanged="AoTrocarEscopo">
                 <ComboBoxItem Content="Todas as alterações"/>
@@ -40,9 +49,9 @@
             </StackPanel>
         </DockPanel>
         <!-- Comparar dois commits: deixa claro que a lista é de tudo o que mudou entre eles (não um commit só). -->
-        <TextBlock x:Name="ResumoDasRevisoes" Grid.Row="1" Margin="12,0,12,0" Visibility="Collapsed" TextWrapping="Wrap"
+        <TextBlock x:Name="ResumoDasRevisoes" Grid.Row="2" Margin="12,0,12,0" Visibility="Collapsed" TextWrapping="Wrap"
                    Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold"/>
-        <Grid Grid.Row="2" Margin="10,10,10,10">
+        <Grid Grid.Row="3" Margin="10,10,10,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColunaLista" Width="240"/>
                 <ColumnDefinition Width="10"/>

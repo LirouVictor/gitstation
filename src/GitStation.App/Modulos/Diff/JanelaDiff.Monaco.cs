@@ -22,7 +22,11 @@ public partial class JanelaDiff
         Monaco.AlterouArquivo += () => _ = RecarregarAsync();
         Monaco.PediuTecla += AoTeclaDoMonaco;
         Closing += AoFecharComEdicao;
-        Closed += (_, _) => _leituraDaPrevia.Cancelar();
+        Closed += (_, _) =>
+        {
+            _carregamento++;
+            _leituraDaPrevia.Cancelar();
+        };
     }
 
     async Task MostrarArquivoAsync(ArquivoAlterado arquivo)

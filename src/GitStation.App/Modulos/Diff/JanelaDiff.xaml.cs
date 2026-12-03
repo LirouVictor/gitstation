@@ -19,7 +19,7 @@ public partial class JanelaDiff : FluentWindow
     const double LarguraRecolhida = 54;
 
     readonly ServicoDiff _servico;
-    readonly string _repo;
+    string _repo;
     readonly string? _arquivoInicial;
     readonly RevisoesDoDiff? _revisoes;
     readonly DialogosDiff _dialogos;
@@ -97,9 +97,8 @@ public partial class JanelaDiff : FluentWindow
             janela.Monaco.LigarPreferencias(preferencias);
             if (janelas is not null)
             {
-                var projeto = new Projeto(Path.GetFileName(janela._repo.TrimEnd('\\', '/')), janela._repo);
                 janela.Monaco.PediuHistoricoDeLinhas += (revisao, caminho, trecho) =>
-                    janelas.Abrir(JanelaHistoricoDoArquivo.IdDasLinhas, new PedidoDeArquivoGit(projeto, revisao, caminho, Trecho: trecho));
+                    janelas.Abrir(JanelaHistoricoDoArquivo.IdDasLinhas, new PedidoDeArquivoGit(janela.ProjetoAtual(), revisao, caminho, Trecho: trecho));
             }
             janela.LigarLarguraDaLista(preferencias);
             return janela;
@@ -107,6 +106,8 @@ public partial class JanelaDiff : FluentWindow
     }
 
     public ListaArquivos ListaDeArquivos => Lista;
+
+    Projeto ProjetoAtual() => AbasDosProjetos.SelectedItem as Projeto ?? new(Path.GetFileName(_repo.TrimEnd('\\', '/')), _repo);
 
     PreferenciasDaJanelaServico? _preferencias;
 

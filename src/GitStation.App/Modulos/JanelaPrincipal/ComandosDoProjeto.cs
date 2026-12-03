@@ -13,6 +13,8 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 /// </summary>
 public sealed class ComandosDoProjetoModulo(IServiceProvider servicos, IProjetos projetos, CoordenadorDeOperacoes coordenador) : IModulo
 {
+    public const string IdDoDiffDosMarcados = "git.diff-marcados";
+
     public string Nome => "Projeto marcado";
 
     public void Registrar(ICatalogoDeComandos catalogo)
@@ -25,6 +27,8 @@ public sealed class ComandosDoProjetoModulo(IServiceProvider servicos, IProjetos
 
         Projeto("projeto.branches", "Branches locais do projeto marcado…", "BranchFork", (a, p) => Sincrono(() => a.AbrirBranches(p)));
         Projeto("projeto.diff", "Ver diff das alterações do projeto marcado", "DocumentSplitHint", (a, p) => a.VerDiffAsync(p));
+        catalogo.Adicionar(new Comando(IdDoDiffDosMarcados, "Diff dos projetos marcados", _ => Acoes().VerDiffDosMarcadosAsync(),
+            "Mais", "DocumentSplitHint", Habilitado: () => projetos.Marcados.Count > 0));
         Projeto("projeto.explorar", "Explorar o repositório do projeto marcado", "FolderSearch", (a, p) => Sincrono(() => a.Explorar(p)));
         Projeto("projeto.reflog", "Reflog do projeto marcado", "Timeline", (a, p) => Sincrono(() => a.Explorar(p, reflog: true)));
         Projeto("projeto.reset", "Reset do projeto marcado para um commit…", "ArrowReset", (a, p) => a.ResetAsync(p));
