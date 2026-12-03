@@ -1,6 +1,7 @@
 using GitStation.Core.Estado;
 using GitStation.Core.Operacoes.Decoradores;
 using GitStation.Core.Operacoes.Push;
+using GitStation.Core.Repos;
 using GitStation.TestKit;
 using GitStation.Tests.NucleoGit;
 
@@ -44,12 +45,34 @@ public sealed class PushComPreviaTests : NucleoGitBase
         var push = Push();
         var previa = await push.ListarAsync([Projeto]);
 
-        var item = Unico(await push.ExecutarAsync(new OpcoesDePush(Previa: previa)));
+        var item = Unico(await push.ExecutarAsync(new OpcoesDePush(PublicarNova: true, Previa: previa)));
 
         item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
         Repo.Rodar("ls-remote", destino, "refs/heads/feat/novo").Should().StartWith(Repo.Rodar("rev-parse", "HEAD"));
         Repo.Rodar("ls-remote", "origin", "refs/heads/feat/novo").Should().BeEmpty();
         Repo.Rodar("rev-parse", "--abbrev-ref", "feat/novo@{upstream}").Should().Be("origin/feat/novo");
+    }
+
+    [Fact]
+    public async Task Push_funciona_com_o_separador_e_a_trava_em_git_legado_e_atual()
+    {
+        Repo.Commitar("local.txt", "alteração\n", "commit local");
+        var head = Repo.Rodar("rev-parse", "HEAD");
+        var ponta = Repo.Rodar("rev-parse", "origin/main");
+        var args = Git.Em(Repo.Caminho).Config("remote.origin.pushurl", "").Config("remote.origin.pushurl", Repo.Origin);
+        var urls = await GitExec.ExecutarBrutoAsync(args.Comando("remote").Argumento("get-url").Opcao("--push").Opcao("--all").Caminhos(["origin"]));
+        if (urls.Texto.StartsWith('\n') || urls.Texto.StartsWith('\r'))
+        {
+            var formatoAntigo = await GitExec.ExecutarBrutoAsync(args.Comando("push").Opcao("--dry-run")
+                .Opcao($"--force-with-lease=refs/heads/main:{ponta}").Caminhos(["origin", $"{head}:refs/heads/main"]));
+            formatoAntigo.CodigoDeSaida.Should().Be(128);
+            formatoAntigo.TextoErro.Should().Contain("no path specified");
+        }
+
+        var item = Unico(await Push().ExecutarAsync(new OpcoesDePush()));
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Repo.Rodar("ls-remote", "origin", "refs/heads/main").Should().StartWith(head);
+        Repo.Rodar("remote").Should().Be("origin");
     }
 
     [Fact]

@@ -65,13 +65,15 @@ public sealed class PreviaDoPushTests
     {
         var elementos = Visuais.Descendentes(janela).ToArray();
         var forcar = elementos.OfType<CheckBox>().Single(c => Equals(c.Content, "Forçar com --force-with-lease"));
+        var publicar = elementos.OfType<CheckBox>().Single(c => Equals(c.Content, "Publicar branches novas no origin"));
         forcar.IsChecked.Should().BeFalse();
+        publicar.IsChecked.Should().BeFalse();
         forcar.ToolTip.Should().BeNull();
         elementos.OfType<TextBlock>().Should().ContainSingle(t => t.Text == "Use após rebase ou amend. O push forçado pede confirmação.");
         var confirmar = elementos.OfType<Button>().Single(b => Equals(b.Content, "Push"));
         confirmar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         var resposta = janela.Resultado.Should().BeOfType<RespostaDeFormulario>().Subject;
-        resposta.Caixa("publicar").Should().BeTrue();
+        resposta.Caixa("publicar").Should().BeFalse();
         resposta.Caixa("forcar").Should().BeFalse();
     }
 }

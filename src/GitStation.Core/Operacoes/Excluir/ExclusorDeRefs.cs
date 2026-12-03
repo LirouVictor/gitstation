@@ -107,8 +107,10 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
         if (alvo.ExcluirRemoto)
         {
             if (!await IrParaMesmoDestinoAsync(repo, alvo, cancelar)) return new([], backups, true, "O endereço de push do origin mudou depois da prévia.");
-            var args = DestinoRemoto.ComandoPush(repo, "origin", alvo.UrlRemota!).Opcao($"--force-with-lease={alvo.Ref}:{alvo.ShaRemoto}")
-                .Caminhos(["origin", ":" + alvo.Ref]);
+            var destino = await DestinoRemoto.ComandoPushAsync(git, repo, "origin", alvo.UrlRemota!, cancelar);
+            if (!destino.EhOk) return new([], backups, true, destino.Erro.Causa);
+            var args = destino.Valor.Args.Opcao($"--force-with-lease={alvo.Ref}:{alvo.ShaRemoto}")
+                .Caminhos([destino.Valor.Nome, ":" + alvo.Ref]);
             var push = await git.ExecutarBrutoAsync(args, cancelar);
             if (!push.Sucesso) return new([], backups, true, $"o origin recusou a exclusão de {alvo.Rotulo}. A referência pode ter mudado depois da prévia.");
             feito.Add("remoto");
@@ -199,7 +201,7 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
         var nomeBase = opcoes.Prefixo.Trim() + (ehTag ? "tag-" : "") + alvo.Nome.Replace('/', '-') + "-" + opcoes.Data.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
         string shaLocal = alvo.ExcluirLocal ? alvo.ShaLocal : "", shaRemoto = alvo.ExcluirRemoto ? alvo.ShaRemoto : "";
         if (shaRemoto.Length > 0 && !(await git.ExecutarBrutoAsync(Git.Em(repo).Comando("cat-file").Opcao("-e").Argumento(shaRemoto + "^{commit}"), cancelar)).Sucesso)
-            await git.ExecutarBrutoAsync(DestinoRemoto.BuscarRef(repo, "origin", alvo.UrlRemota!, alvo.Ref), cancelar);
+            await DestinoRemoto.BuscarRefAsync(git, repo, "origin", alvo.UrlRemota!, alvo.Ref, cancelar);
 
         var copias = new List<(string Nome, string Sha)>();
         if (shaLocal.Length > 0) copias.Add((nomeBase, shaLocal));
@@ -220,10 +222,12 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
     async Task<string?> EnviarBackupsAsync(string repo, AlvoDeExclusao alvo, List<string> backups, CancellationToken cancelar)
     {
         if (!await IrParaMesmoDestinoAsync(repo, alvo, cancelar)) return "O endereço de push do origin mudou depois da prévia.";
+        var destino = await DestinoRemoto.ComandoPushAsync(git, repo, "origin", alvo.UrlRemota!, cancelar);
+        if (!destino.EhOk) return destino.Erro.Causa;
         foreach (var nome in backups)
         {
-            var args = DestinoRemoto.ComandoPush(repo, "origin", alvo.UrlRemota!).Opcao($"--force-with-lease=refs/heads/{nome}:")
-                .Caminhos(["origin", $"refs/heads/{nome}:refs/heads/{nome}"]);
+            var args = destino.Valor.Args.Opcao($"--force-with-lease=refs/heads/{nome}:")
+                .Caminhos([destino.Valor.Nome, $"refs/heads/{nome}:refs/heads/{nome}"]);
             var push = await git.ExecutarBrutoAsync(args, cancelar);
             if (!push.Sucesso) return "não foi possível enviar o backup ao origin; nada foi excluído";
         }

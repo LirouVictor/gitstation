@@ -77,7 +77,7 @@ public sealed class AcoesDeCommitEPush(
         new("Push", "Confira a branch e a ponta atual de cada destino no origin.",
         [
             new CampoPreviaDePush(previa),
-            new CampoCaixa("publicar", "Publicar branches novas no origin", true),
+            new CampoCaixa("publicar", "Publicar branches novas no origin"),
             new CampoCaixa("forcar", "Forçar com --force-with-lease", Ajuda: "Use após rebase ou amend. O push forçado pede confirmação."),
         ], "Push");
 

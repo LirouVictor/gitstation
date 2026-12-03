@@ -48,8 +48,10 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
             return Resultado.Falha<string>($"o {plano.Remoto} tem {Plural.De(plano.Behind, "commit")} que você não tem", acao: "Faça pull ou rebase antes.");
 
         // O lease explícito também vincula um push comum à ponta da prévia. O teste de ancestralidade acima impede que ele force uma atualização.
-        var args = DestinoRemoto.ComandoPush(repo, plano.Remoto, plano.Url).Opcao($"--force-with-lease={plano.Ref}:{plano.ShaRemoto}");
-        var saida = await git.ExecutarBrutoAsync(args.Caminhos([plano.Remoto, $"{plano.Head}:{plano.Ref}", .. tags]), cancelar);
+        var destino = await DestinoRemoto.ComandoPushAsync(git, repo, plano.Remoto, plano.Url, cancelar);
+        if (!destino.EhOk) return Resultado.Falha<string>(destino.Erro);
+        var args = destino.Valor.Args.Opcao($"--force-with-lease={plano.Ref}:{plano.ShaRemoto}");
+        var saida = await git.ExecutarBrutoAsync(args.Caminhos([destino.Valor.Nome, $"{plano.Head}:{plano.Ref}", .. tags]), cancelar);
         if (!saida.Sucesso) return Resultado.Falha<string>(Traduzir(saida.TextoErro + "\n" + saida.Texto, plano.Remoto));
         return await ConcluirAsync(repo, plano, cancelar);
     }
@@ -92,8 +94,8 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
         var saida = await git.ExecutarBrutoAsync(args, cancelar);
         if (!saida.Sucesso)
         {
-            var fetch = DestinoRemoto.BuscarRef(repo, remoto, url, referencia);
-            if ((await git.ExecutarBrutoAsync(fetch, cancelar)).Sucesso) saida = await git.ExecutarBrutoAsync(args, cancelar);
+            if (await DestinoRemoto.BuscarRefAsync(git, repo, remoto, url, referencia, cancelar))
+                saida = await git.ExecutarBrutoAsync(args, cancelar);
         }
         var partes = saida.PrimeiraLinha().Split('\t');
         return saida.Sucesso && partes.Length == 2 && int.TryParse(partes[0], out var ahead) && int.TryParse(partes[1], out var behind)

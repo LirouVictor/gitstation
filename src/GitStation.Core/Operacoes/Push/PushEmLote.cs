@@ -3,7 +3,7 @@ using GitStation.Core.Operacoes.Decoradores;
 
 namespace GitStation.Core.Operacoes.Push;
 
-public sealed record OpcoesDePush(bool Forcar = false, bool PublicarNova = true, IReadOnlyList<PreviaDePush>? Previa = null);
+public sealed record OpcoesDePush(bool Forcar = false, bool PublicarNova = false, IReadOnlyList<PreviaDePush>? Previa = null);
 
 public sealed record ResultadoDePush(int Enviados, bool Publicada);
 
@@ -44,6 +44,8 @@ public sealed class PushEmLote(
         var previa = opcoes.Previa!.FirstOrDefault(p => string.Equals(p.Projeto.Caminho, projeto.Caminho, StringComparison.OrdinalIgnoreCase));
         if (previa is null) return ResultadoDoProjeto<ResultadoDePush>.Aviso("projeto ausente da prévia");
         if (previa.Plano is not { } plano) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"ignorado - {previa.Aviso}");
+        if (plano.Nova && !opcoes.PublicarNova)
+            return ResultadoDoProjeto<ResultadoDePush>.Aviso($"{previa.Branch} - marque a opção para publicar a branch nova");
         var estado = await estados.LerAsync(projeto, cancelar);
         if (estado.Operacao.Length > 0) return ResultadoDoProjeto<ResultadoDePush>.Aviso($"ignorado - {estado.Operacao}");
         if (estado.Falha.Length > 0) return ResultadoDoProjeto<ResultadoDePush>.Falha(estado.Falha);
@@ -68,7 +70,7 @@ public sealed class PushEmLote(
         var resultado = await envio.PrepararAsync(projeto.Caminho, e.Branch, "origin", usarUpstream: true, cancelar);
         if (!resultado.EhOk) return previa with { Aviso = resultado.Erro.Causa };
         var plano = resultado.Valor;
-        var aviso = plano.Nova ? "será publicada" : plano.Behind > 0 ? $"o origin tem {Plural.De(plano.Behind, "commit")} que você não tem"
+        var aviso = plano.Nova ? "marque a opção para publicar" : plano.Behind > 0 ? $"o origin tem {Plural.De(plano.Behind, "commit")} que você não tem"
             : plano.Ahead == 0 && !plano.DefinirUpstream ? "nada para enviar" : "";
         return previa with { Ahead = plano.Ahead, Behind = plano.Behind, Ignorado = false, Aviso = aviso, Plano = plano };
     }

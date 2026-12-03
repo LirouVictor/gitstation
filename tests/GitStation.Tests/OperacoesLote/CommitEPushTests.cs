@@ -174,7 +174,11 @@ public sealed class CommitEPushTests : NucleoGitBase
         Repo.Rodar("checkout", "-b", "feat/p");
         Repo.Commitar("p.txt", "p\n", "feat: p");
 
-        var item = Unico(await Push().ExecutarAsync(new OpcoesDePush()));
+        var ignorado = Unico(await Push().ExecutarAsync(new OpcoesDePush()));
+        ignorado.Situacao.Should().Be(Situacao.Aviso);
+        Repo.Rodar("ls-remote", "--heads", "origin", "feat/p").Should().BeEmpty();
+
+        var item = Unico(await Push().ExecutarAsync(new OpcoesDePush(PublicarNova: true)));
 
         item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
         item.Dados!.Publicada.Should().BeTrue();
