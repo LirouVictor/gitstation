@@ -1,7 +1,5 @@
 using System.IO;
 using System.Windows;
-using System.Windows.Input;
-using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
 using GitStation.Core.Diff;
@@ -32,7 +30,6 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         (_git, _diff, _janelas) = (git, diff, janelas);
         InitializeComponent();
         Painel.LigarTemaDoEditor(temaDoEditor);
-        InputBindings.Add(new KeyBinding(new RelayCommand(Painel.BuscarNoConteudo), Key.F, ModifierKeys.Control));
         Painel.PediuCommit += AoPedirCommit;
         Painel.Carregou += blocos => Ficha.Text = $"{_resumo}   •   {(blocos == 1 ? "1 bloco" : $"{blocos} blocos")}";
         Loaded += async (_, _) => await CarregarAsync();

@@ -88,7 +88,9 @@ public sealed class BuscaDeArquivoNoExploradorTests
         await EsperarMonacoAsync(painel, "document.querySelectorAll('.monaco-editor').length === 1 && document.querySelector('#diff .monaco-diff-editor') === null");
         var web = Visuais.Descendentes(painel).OfType<WebView2>().Single();
         painel.IsVisible.Should().BeTrue();
-        janela.BuscarNoConteudo();
+        var atalho = janela.InputBindings.OfType<KeyBinding>().Single(k => k.Key == Key.F && k.Modifiers == ModifierKeys.Control);
+        atalho.Command.CanExecute(null).Should().BeTrue();
+        atalho.Command.Execute(null);
         await EsperarMonacoAsync(painel, "!!document.querySelector('#arquivo .find-widget.visible .find-part :is(input, textarea)')");
         await painel.AvaliarAsync("""
             const campo = document.querySelector('#arquivo .find-widget.visible .find-part :is(input, textarea)');
@@ -96,6 +98,7 @@ public sealed class BuscaDeArquivoNoExploradorTests
             campo.dispatchEvent(new Event('input', { bubbles: true }));
             """);
         await EsperarMonacoAsync(painel, "!!document.querySelector('#arquivo .currentFindMatch, #arquivo .findMatch')");
+        await MonacoNoNavegadorTests.ConferirFonteCompartilhadaAsync(janela, painel.AvaliarAsync, "#arquivo");
 
         var pediuBusca = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         painel.PediuBuscaDeArquivo += () => pediuBusca.TrySetResult();
@@ -143,7 +146,7 @@ public sealed class BuscaDeArquivoNoExploradorTests
     [InlineData(Key.OemPlus, ModifierKeys.None, null)]
     [InlineData(Key.OemPlus, ModifierKeys.Control | ModifierKeys.Alt, null)]
     public void Zoom_reconhece_os_atalhos_sem_interceptar_a_digitacao(Key tecla, ModifierKeys modificadores, int? passo) =>
-        JanelaExploradorGit.PassoDoZoom(tecla, modificadores).Should().Be(passo);
+        PonteMonaco.PassoDoZoom(tecla, modificadores).Should().Be(passo);
 
     [Fact]
     public void Revisao_invalida_limpa_a_busca_e_ignora_indice_atrasado_do_outro_repositorio()

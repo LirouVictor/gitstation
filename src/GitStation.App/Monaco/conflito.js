@@ -43,7 +43,7 @@ function ligarDivisoria() {
     });
 }
 
-export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
+export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco) {
     ligarDivisoria();
     let dados = null;
     let resultado = null;
@@ -61,6 +61,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
         if (resultado) return;
         const area = document.getElementById('resultado');
         resultado = monaco.editor.create(area, { ...opcoesDoEditor, readOnly: false, codeLens: true });
+        lembrarFoco(resultado);
         observarTamanho(area, resultado);
         avisos = resultado.createDecorationsCollection();
         const comando = resultado.addCommand(0, (_, numero, escolha) => escolher(numero, escolha));
@@ -328,6 +329,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor) {
             mudou.fire();
         },
         ativo: () => dados !== null,
+        editorDoResultado: () => dados ? resultado : null,
         diferencasAtualizadas() { atualizarExibicao(pendentes(), true); },
         filtrar(valor) {
             if (soConflitos === valor) return;

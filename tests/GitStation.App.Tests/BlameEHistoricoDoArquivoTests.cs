@@ -164,6 +164,7 @@ public sealed class BlameEHistoricoDoArquivoTests
             }))
             """)).Should().Be("false");
         await EsperarNoEditorAsync(painel, aberta);
+        await MonacoNoNavegadorTests.ConferirFonteCompartilhadaAsync(janela, painel.AvaliarAsync, "#blame-editor");
     }
 
     static async Task EsperarNoEditorAsync(PainelBlameMonaco painel, string condicao)

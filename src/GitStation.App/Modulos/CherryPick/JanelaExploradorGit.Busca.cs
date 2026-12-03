@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using System.Windows.Threading;
+using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.Core.Busca;
 using GitStation.Core.Historico;
 using ICSharpCode.AvalonEdit.Search;
@@ -31,30 +32,17 @@ public partial class JanelaExploradorGit
 
     void AoTeclaDoEditor(object sender, KeyEventArgs e)
     {
+        if (ArquivoMonaco.IsVisible) return;
         if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
         {
             BuscarNoConteudo();
             e.Handled = true;
         }
-        else if (PassoDoZoom(e.Key, Keyboard.Modifiers) is { } passo)
+        else if (_temTextoDeArquivo && PonteMonaco.PassoDoZoom(e.Key, Keyboard.Modifiers) is { } passo)
         {
-            if (ArquivoMonaco.IsVisible) ArquivoMonaco.AlterarZoom(passo);
-            else if (_temTextoDeArquivo) _previa.AlterarZoom(passo);
-            else return;
+            _previa.AlterarZoom(passo);
             e.Handled = true;
         }
-    }
-
-    internal static int? PassoDoZoom(Key tecla, ModifierKeys modificadores)
-    {
-        if (modificadores is not (ModifierKeys.Control or (ModifierKeys.Control | ModifierKeys.Shift))) return null;
-        return tecla switch
-        {
-            Key.Add or Key.OemPlus => 1,
-            Key.Subtract or Key.OemMinus => -1,
-            Key.D0 or Key.NumPad0 when modificadores == ModifierKeys.Control => 0,
-            _ => null,
-        };
     }
 
     void AoRolarEditor(object sender, MouseWheelEventArgs e)

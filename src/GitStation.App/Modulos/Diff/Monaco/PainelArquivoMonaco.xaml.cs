@@ -49,7 +49,5 @@ public partial class PainelArquivoMonaco : UserControl
 
     internal void BuscarNoConteudo() => _ponte?.BuscarNoConteudo();
 
-    internal void AlterarZoom(int passo) => _ponte?.Enviar("zoom", new { Passo = passo });
-
     internal Task<string> AvaliarAsync(string script) => _ponte?.AvaliarAsync(script) ?? Task.FromResult("null");
 }

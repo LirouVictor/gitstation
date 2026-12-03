@@ -4,7 +4,7 @@ import './contribuicoes.js';
 import './linguagens.js';
 import { ligarConflito } from './conflito.js';
 import { ligarBlame } from './blame.js';
-import { ligarArquivo } from './arquivo.js';
+import { buscarNoEditor, ligarArquivo } from './arquivo.js';
 import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
 import { criarNavegacaoDeOcorrencias } from './ocorrencias-do-diff.js';
 import { intervaloSelecionado, ligarHistoricoDeLinhas } from './historico-de-linhas.js';
@@ -53,6 +53,7 @@ let sujo = false;
 let textoSalvo = '';
 let buscaNoDiff;
 let duasColunas = true;
+let editorComFoco;
 let historicoEsq, historicoDir;
 let linhasIniciais;
 let fonteDoTema = { familia: comuns.fontFamily, tamanho: comuns.fontSize, ligaduras: false, minimo: 9, maximo: 24 };
@@ -82,8 +83,23 @@ function criarDiff() {
     buscaNoDiff = criarNavegacaoDeOcorrencias(monaco, editor);
     historicoEsq = ligarHistoricoDeLinhas(editor.getOriginalEditor(), intervalo => enviar({ tipo: 'historicoDeLinhas', carga, intervalo, lado: 'esq' }));
     historicoDir = ligarHistoricoDeLinhas(editor.getModifiedEditor(), intervalo => enviar({ tipo: 'historicoDeLinhas', carga, intervalo, lado: 'dir' }));
-    conflito = ligarConflito(monaco, editor, enviar, comuns);
+    conflito = ligarConflito(monaco, editor, enviar, comuns, lembrarFoco);
     ligarEventosDoDiff();
+}
+
+function lembrarFoco(lado) {
+    lado.onDidFocusEditorWidget(() => { editorComFoco = lado; });
+}
+
+function buscarNoConteudo() {
+    if (blame.ativo()) return blame.buscar();
+    if (arquivo.ativo()) return arquivo.buscar();
+    if (!modelos) return;
+    const original = editor.getOriginalEditor();
+    const modificado = editor.getModifiedEditor();
+    const resultado = conflito?.editorDoResultado();
+    const ladosVisiveis = [modificado, ...(duasColunas ? [original] : []), ...(resultado ? [resultado] : [])];
+    buscarNoEditor(ladosVisiveis.includes(editorComFoco) ? editorComFoco : resultado ?? modificado);
 }
 
 // O tema vem pronto do C# (TemasDoEditor + MontadorDoTemaMonaco): regras de token, cores do editor e variáveis de CSS.
@@ -186,6 +202,7 @@ function limpar() {
     sujo = false;
     buscaNoDiff.redefinir();
     linhasIniciais = null;
+    editorComFoco = null;
     editor.setModel(null);
     anteriores?.original.dispose();
     anteriores?.modified.dispose();
@@ -296,6 +313,7 @@ function mudouTexto() {
 function ligarEventosDoDiff() {
     editor.onDidUpdateDiff(diferencasAtualizadas);
     for (const [nome, lado] of [['esq', editor.getOriginalEditor()], ['dir', editor.getModifiedEditor()]]) {
+        lembrarFoco(lado);
         lado.onDidChangeCursorSelection(() => enviar({
             tipo: 'selecao', lado: nome, linha: lado.getPosition()?.lineNumber ?? 1, intervalo: intervaloSelecionado(lado),
         }));
@@ -314,7 +332,7 @@ window.addEventListener('keydown', (e) => {
     }
     let tecla = null;
     const ctrl = e.ctrlKey && !e.altKey && !e.shiftKey;
-    if (ctrl && blame.ativo() && e.key.toLowerCase() === 'f') tecla = 'BuscarNoBlame';
+    if (ctrl && e.key.toLowerCase() === 'f') tecla = 'BuscarNoConteudo';
     else if (ctrl && arquivo.ativo() && e.key.toLowerCase() === 'p') tecla = 'BuscarArquivo';
     else if (e.key === 'F7') tecla = e.shiftKey ? 'F7Anterior' : 'F7';
     else if (e.key === 'F5') tecla = 'F5';
@@ -329,7 +347,7 @@ window.addEventListener('keydown', (e) => {
     e.stopPropagation();
     if (tecla === 'F7') navegar(1);
     else if (tecla === 'F7Anterior') navegar(-1);
-    else if (tecla === 'BuscarNoBlame') blame.buscar();
+    else if (tecla === 'BuscarNoConteudo') buscarNoConteudo();
     else if (tecla.startsWith('Escolher')) conflito.escolherNoAtual({ 1: 'atual', 2: 'entrando', 3: 'atualDepois' }[tecla.at(-1)]);
     else enviar({ tipo: 'tecla', tecla });
 }, true);
@@ -356,7 +374,7 @@ host?.addEventListener('message', ({ data: mensagem }) => {
             break;
         }
         case 'limparArquivo': arquivo.limpar(); break;
-        case 'buscarNoConteudo': if (blame.ativo()) blame.buscar(); else arquivo.buscar(); break;
+        case 'buscarNoConteudo': buscarNoConteudo(); break;
         case 'zoom': alterarZoom(dados.passo); break;
         case 'desfazer': conflito.editar('undo'); break;
         case 'refazer': conflito.editar('redo'); break;

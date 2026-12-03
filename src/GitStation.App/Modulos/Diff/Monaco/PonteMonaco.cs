@@ -2,12 +2,16 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
+using CommunityToolkit.Mvvm.Input;
+using GitStation.App.Controles;
 using GitStation.App.Tema;
 using GitStation.Core.Personalizacao;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using Wpf.Ui.Appearance;
+using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
@@ -15,12 +19,19 @@ namespace GitStation.App.Modulos.Diff.Monaco;
 /// O WebView com o Monaco (<c>Monaco/diff.js</c>) e a troca de mensagens JSON com <c>tipo</c>. O que sai antes do
 /// "pronto" fica na fila; das mensagens que trocam o conteúdo do editor só vale a última.
 /// </summary>
-internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement dono)
+internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement dono)
 {
     static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     static readonly string[] SoOUltimo = ["mostrar", "limpar", "conflito", "blame", "arquivo", "limparArquivo"];
+    static readonly Dictionary<Key, int> PassosDaFonte = new()
+    {
+        [Key.Add] = 1, [Key.OemPlus] = 1, [Key.Subtract] = -1, [Key.OemMinus] = -1, [Key.D0] = 0, [Key.NumPad0] = 0,
+    };
     readonly List<(string Tipo, string Json)> _fila = [];
+    readonly List<KeyBinding> _atalhos = [];
     WebView2? _web;
+    StackPanel? _barra;
+    Window? _janela;
     bool _pronto;
     bool _visivel = true;
     Task<bool>? _iniciando;
@@ -42,7 +53,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
         if (!AmbienteMonaco.ArquivosPresentes || AmbienteMonaco.VersaoDoRuntime() is null) return false;
         var web = new WebView2 { Visibility = Visibility.Hidden, DefaultBackgroundColor = System.Drawing.Color.Transparent };
         _web = web;
-        area.Children.Add(web);
+        MontarAreaDoEditor(web);
         estado.Text = "Abrindo o editor…";
         try
         {
@@ -76,6 +87,57 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
         }
     }
 
+    void MontarAreaDoEditor(WebView2 web)
+    {
+        _barra = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 0, 0, 4), Visibility = Visibility.Collapsed,
+        };
+        _barra.Children.Add(Botao("Buscar no texto", "Ctrl+F", SymbolRegular.Search24, BuscarNoConteudo));
+        _barra.Children.Add(Botao("Diminuir fonte", "Ctrl+Menos", SymbolRegular.Subtract24, () => AlterarFonte(-1), compacto: true));
+        _barra.Children.Add(Botao("Aumentar fonte", "Ctrl+Mais", SymbolRegular.Add24, () => AlterarFonte(1), compacto: true));
+        _barra.Children.Add(Botao("Restaurar tamanho da fonte", "Ctrl+0", SymbolRegular.ArrowReset24, () => AlterarFonte(0), compacto: true));
+        area.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        area.RowDefinitions.Add(new RowDefinition());
+        Grid.SetRow(estado, 1);
+        Grid.SetRow(web, 1);
+        area.Children.Add(_barra);
+        area.Children.Add(web);
+
+        _janela = Window.GetWindow(dono);
+        AdicionarAtalho(Key.F, ModifierKeys.Control, BuscarNoConteudo);
+        foreach (var (tecla, passo) in PassosDaFonte)
+        {
+            AdicionarAtalho(tecla, ModifierKeys.Control, () => AlterarFonte(passo));
+            if (passo != 0) AdicionarAtalho(tecla, ModifierKeys.Control | ModifierKeys.Shift, () => AlterarFonte(passo));
+        }
+    }
+
+    static Pilula Botao(string texto, string atalho, SymbolRegular icone, Action executar, bool compacto = false)
+    {
+        var botao = new Pilula { Texto = texto, Icone = icone, ToolTip = $"{texto} ({atalho})", Compacta = compacto, Margin = new Thickness(4, 0, 0, 0) };
+        System.Windows.Automation.AutomationProperties.SetName(botao, texto);
+        botao.Click += (_, _) => executar();
+        return botao;
+    }
+
+    void AdicionarAtalho(Key tecla, ModifierKeys modificadores, Action executar)
+    {
+        var atalho = new KeyBinding(new RelayCommand(executar, () => _web?.IsVisible == true), tecla, modificadores);
+        _atalhos.Add(atalho);
+        _janela?.InputBindings.Add(atalho);
+    }
+
+    internal static int? PassoDoZoom(Key tecla, ModifierKeys modificadores) => modificadores switch
+    {
+        ModifierKeys.Control when PassosDaFonte.TryGetValue(tecla, out var passo) => passo,
+        (ModifierKeys.Control | ModifierKeys.Shift) when PassosDaFonte.TryGetValue(tecla, out var passo) && passo != 0 => passo,
+        _ => null,
+    };
+
+    void AlterarFonte(int passo) => Enviar("zoom", new { Passo = passo });
+
     /// <summary>
     /// Janela minimizada pede ao WebView2 para soltar memória (nível Low; volta ao normal ao restaurar). Cada janela de diff
     /// aberta custa ~150 MB além do navegador compartilhado; minimizada, boa parte disso volta para o Windows.
@@ -107,6 +169,7 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
     {
         _visivel = visivel;
         if (_web is { } web) web.Visibility = _pronto && visivel ? Visibility.Visible : Visibility.Hidden;
+        if (_barra is { } barra) barra.Visibility = _pronto && visivel ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Roda um script na página e devolve o resultado em JSON (testes que conferem o que o Monaco desenhou).</summary>
@@ -122,6 +185,11 @@ internal sealed class PonteMonaco(Panel area, TextBlock estado, FrameworkElement
         if (_web is not { } web) return;
         _web = null;
         area.Children.Remove(web);
+        if (_barra is { } barra) area.Children.Remove(barra);
+        foreach (var atalho in _atalhos) _janela?.InputBindings.Remove(atalho);
+        _atalhos.Clear();
+        _barra = null;
+        _janela = null;
         web.Dispose();
     }
 
