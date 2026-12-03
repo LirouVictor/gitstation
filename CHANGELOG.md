@@ -1,5 +1,19 @@
 # Histórico de versões do GitStation
 
+## 0.2.24 - 2026-12-03
+
+### Adicionado
+
+- Histórico das linhas selecionadas em arquivos de texto no Explorador e nos diffs de revisões, com o diff posicionado na mudança ao escolher um commit.
+
+### Melhorado
+
+- O diff aberto pela busca no histórico tem contador e setas para percorrer as ocorrências do texto nas linhas alteradas.
+
+### Corrigido
+
+- O fechamento do diff e do Explorador devolve o foco ao GitStation antes de fechar a janela para evitar que outro aplicativo apareça por um instante.
+
 ## 0.2.23 - 2026-12-03
 
 ### Adicionado
