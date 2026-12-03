@@ -76,7 +76,14 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
         janela.Owner = dona;
         janela.ShowInTaskbar = !modal;
         janela.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        if (modal) janela.StateChanged += (_, _) => MinimizarJuntoComADona(janela, dona);
+        if (!modal)
+        {
+            if (janela is JanelaBase janelaBase) janelaBase.TransferirFocoAoFechar = true;
+            else janela.Closing += (_, e) => { if (!e.Cancel) PrepararFechamentoVisual(janela, transferirFoco: true); };
+            return;
+        }
+
+        janela.StateChanged += (_, _) => MinimizarJuntoComADona(janela, dona);
 
         var fechouEmPrimeiroPlano = false;
         janela.Closing += (_, e) =>
@@ -97,13 +104,27 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
     }
 
     // Evita que a animação nativa de saída se sobreponha ao fechamento do conteúdo WPF ou WebView2.
-    internal static void PrepararFechamentoVisual(Window janela)
+    internal static void PrepararFechamentoVisual(Window janela, bool transferirFoco = false)
     {
         var handle = new WindowInteropHelper(janela).Handle;
         if (handle == IntPtr.Zero) return;
         const int transicoesDesativadas = 3; // DWMWA_TRANSITIONS_FORCEDISABLED
         var habilitado = 1;
         _ = DwmSetWindowAttribute(handle, transicoesDesativadas, in habilitado, sizeof(int));
+
+        // Enquanto a filha ainda tem o foco, a dona pode assumir sem o Windows ativar outro app no intervalo.
+        if (transferirFoco && janela.IsActive && janela.WindowState != WindowState.Minimized && !janela.Dispatcher.HasShutdownStarted)
+            DonaDisponivel(janela.Owner)?.Activate();
+    }
+
+    internal static Window? DonaDisponivel(Window? dona)
+    {
+        for (; dona is not null; dona = dona.Owner)
+        {
+            if (dona is not JanelaBase { Fechando: true } && PodeReativarDona(dona.IsVisible, dona.IsEnabled, dona.WindowState, false))
+                return dona;
+        }
+        return null;
     }
 
     [DllImport("dwmapi.dll", ExactSpelling = true)]

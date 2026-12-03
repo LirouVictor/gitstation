@@ -223,6 +223,8 @@ public class JanelaBase : FluentWindow
     /// <summary>Verdadeiro desde o pedido de fechar até a janela sumir; quem reabre o mesmo id deve criar outra.</summary>
     public bool Fechando { get; private set; }
 
+    internal bool TransferirFocoAoFechar { get; set; }
+
     /// <summary>Gancho para vetar o fechamento (ex.: alterações não salvas). Roda antes da animação de saída.</summary>
     protected virtual bool PodeFechar() => true;
 
@@ -241,7 +243,7 @@ public class JanelaBase : FluentWindow
         if (e.Cancel) return;
         if (_saidaConcluida)
         {
-            ServicoDeJanelas.PrepararFechamentoVisual(this);
+            ServicoDeJanelas.PrepararFechamentoVisual(this, TransferirFocoAoFechar);
             return;
         }
         if (Fechando) { e.Cancel = true; return; }
@@ -249,7 +251,7 @@ public class JanelaBase : FluentWindow
         if (_animador is null || _contexto.Transicao.Nivel == NivelDeMovimento.Nenhum || !IsVisible
             || Application.Current?.Dispatcher.HasShutdownStarted != false)
         {
-            ServicoDeJanelas.PrepararFechamentoVisual(this);
+            ServicoDeJanelas.PrepararFechamentoVisual(this, TransferirFocoAoFechar);
             return;
         }
 

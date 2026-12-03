@@ -72,4 +72,37 @@ public sealed class PosicaoDeJanelasTests
     {
         ServicoDeJanelas.PodeReativarDona(visivel, habilitada, estado, outraAtiva).Should().Be(esperado);
     }
+
+    [Fact]
+    public void Fechar_janela_avulsa_escolhe_a_dona_visivel_mais_proxima_e_pula_o_diff_minimizado()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            Window Fora() => new() { Style = new Style(typeof(Window)), Width = 200, Height = 150, Left = -3000,
+                ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual };
+            var projetos = Fora();
+            var diff = Fora();
+            var explorador = Fora();
+            try
+            {
+                projetos.Show();
+                diff.Owner = projetos;
+                diff.Show();
+                explorador.Owner = diff;
+                ServicoDeJanelas.DonaDisponivel(explorador.Owner).Should().BeSameAs(diff);
+
+                diff.WindowState = WindowState.Minimized;
+                ServicoDeJanelas.DonaDisponivel(explorador.Owner).Should().BeSameAs(projetos);
+
+                projetos.IsEnabled = false;
+                ServicoDeJanelas.DonaDisponivel(explorador.Owner).Should().BeNull();
+            }
+            finally
+            {
+                explorador.Close();
+                diff.Close();
+                projetos.Close();
+            }
+        });
+    }
 }
