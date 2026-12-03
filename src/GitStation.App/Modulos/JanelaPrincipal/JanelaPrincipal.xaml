@@ -6,7 +6,6 @@
               xmlns:ic="clr-namespace:GitStation.App.Icones"
               xmlns:t="clr-namespace:GitStation.App.Tema"
               xmlns:vm="clr-namespace:GitStation.App.Modulos.JanelaPrincipal"
-              xmlns:sa="clr-namespace:GitStation.Core.Saida;assembly=GitStation.Core"
               xmlns:es="clr-namespace:GitStation.Core.Estado;assembly=GitStation.Core"
               Title="GitStation" Width="1280" Height="780" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterScreen" TituloIntegrado="True">
   <c:JanelaBase.Resources>
@@ -131,21 +130,6 @@
     <DataTemplate x:Key="Etiquetas" DataType="{x:Type vm:EtiquetaVisual}">
       <c:Etiqueta Texto="{Binding Texto}" Tom="{Binding Tom}" Margin="0,0,4,0"/>
     </DataTemplate>
-
-    <Style x:Key="LinhaDaSaida" TargetType="TextBlock">
-      <Setter Property="FontFamily" Value="{StaticResource Fonte.Mono}"/>
-      <Setter Property="FontSize" Value="12"/>
-      <Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleTexto}"/>
-      <Setter Property="Text" Value="{Binding Texto}"/>
-      <Style.Triggers>
-        <DataTrigger Binding="{Binding Tipo}" Value="Ok"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleOk}"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Aviso"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleAviso}"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Erro"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleErro}"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Comando"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleComando}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Titulo"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleTitulo}"/><Setter Property="FontWeight" Value="Bold"/></DataTrigger>
-        <DataTrigger Binding="{Binding Tipo}" Value="Fraco"><Setter Property="Foreground" Value="{DynamicResource Tema.ConsoleTextoFraco}"/></DataTrigger>
-      </Style.Triggers>
-    </Style>
 
     <!-- Botões da Saída: altura fixa abaixo da faixa de 30 px do cabeçalho, conteúdo centralizado nos dois eixos.
          Sem altura fixa, o estilo implícito do WPF UI deixava o botão mais alto que a faixa e o texto colado no topo. -->
@@ -512,16 +496,9 @@
                 </Button>
               </StackPanel>
             </Grid>
-            <ListBox x:Name="ListaDaSaida" Grid.Row="1" ItemsSource="{Binding Saida.Linhas}" Background="Transparent" BorderThickness="0" Focusable="False"
-                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Auto" Padding="4,0">
-              <ListBox.ItemContainerStyle>
-                <Style TargetType="ListBoxItem">
-                  <Setter Property="Focusable" Value="False"/>
-                  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter Margin="6,0"/></ControlTemplate></Setter.Value></Setter>
-                </Style>
-              </ListBox.ItemContainerStyle>
-              <ListBox.ItemTemplate><DataTemplate DataType="{x:Type sa:LinhaDeSaida}"><TextBlock Style="{StaticResource LinhaDaSaida}"/></DataTemplate></ListBox.ItemTemplate>
-            </ListBox>
+            <vm:TextoDaSaida x:Name="CampoDaSaida" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="10,0"
+                             Style="{x:Null}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12" VerticalScrollBarVisibility="Auto"
+                             Foreground="{DynamicResource Tema.ConsoleTexto}" AutomationProperties.Name="Texto da Saída"/>
           </Grid>
         </Border>
       </Grid>

@@ -55,7 +55,7 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
         _recolhida = preferencias.Valor.SaidaRecolhida;
         _alturaPreferida = preferencias.Valor.AlturaDaSaida;
         _detalhada = _saida.DetalharGit = preferencias.Valor.SaidaDetalhada;
-        foreach (var linha in saida.Linhas) Linhas.Add(linha);
+        foreach (var linha in saida.Linhas.TakeLast(MaximoDeLinhas)) Linhas.Add(linha);
         UltimaLinha = Linhas.LastOrDefault();
         saida.Adicionada += AoAdicionar;
         saida.Limpa += AoLimpar;
@@ -71,8 +71,6 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
 
     /// <summary>Texto da Saída para o botão Copiar; a tela entrega à área de transferência.</summary>
     public event Action<string>? Copiar;
-
-    public event Action? Rolar;
 
     public void Dispose()
     {
@@ -114,7 +112,6 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
         while (Linhas.Count > MaximoDeLinhas) Linhas.RemoveAt(0);
         UltimaLinha = linha;
         if (linha.Tipo == TipoDeLinha.Erro && Recolhida) Alternar();
-        Rolar?.Invoke();
     });
 
     void AoLimpar() => NaTela(() =>

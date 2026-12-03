@@ -132,10 +132,8 @@ public partial class JanelaPrincipal : JanelaBase
         {
             try { Clipboard.SetText(texto); } catch (System.Runtime.InteropServices.ExternalException) { Notificar("Copiar", "A área de transferência está ocupada.", true); }
         };
-        _modelo.Saida.Rolar += () => Dispatcher.BeginInvoke(() =>
-        {
-            if (ListaDaSaida.Items.Count > 0) ListaDaSaida.ScrollIntoView(ListaDaSaida.Items[^1]);
-        });
+        CampoDaSaida.Ligar(_modelo.Saida.Linhas);
+        Closed += (_, _) => CampoDaSaida.Desligar();
         _modelo.Saida.PropertyChanged += AoMudarSaida;
         EspacoDaGrade.SizeChanged += (_, e) => _modelo.Saida.AlturaDisponivel = e.NewSize.Height;
         SizeChanged += (_, _) => AtualizarColunaPasta();
@@ -398,7 +396,7 @@ public partial class JanelaPrincipal : JanelaBase
         if (saida.AlturaDisponivel <= 0) return;
         LinhaDaGrade.Height = new GridLength(saida.AlturaDaGrade);
         LinhaDaSaida.Height = new GridLength(saida.AlturaDaSaida);
-        ListaDaSaida.Visibility = saida.Recolhida ? Visibility.Collapsed : Visibility.Visible;
+        CampoDaSaida.Visibility = saida.Recolhida ? Visibility.Collapsed : Visibility.Visible;
         IconeDaSaida.Symbol = saida.Recolhida ? SymbolRegular.ChevronUp24 : SymbolRegular.ChevronDown24;
         BotaoSaida.ToolTip = saida.Recolhida ? "Abrir a Saída" : "Recolher a Saída";
     }
