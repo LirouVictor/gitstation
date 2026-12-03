@@ -74,6 +74,8 @@ Na mesma tela, selecione um ou mais repositórios com Ctrl ou Shift, digite ou e
 
 Na barra lateral, os grupos personalizados têm pontos coloridos conforme a paleta do tema. O ponto de **Sem grupo** é neutro. A **Saída** usa a cor de destaque nos comandos e cores de estado para sucessos, avisos e erros.
 
+Na **Saída**, arraste para selecionar um trecho do log e copie com **Ctrl+C**. O botão **Copiar toda a Saída** copia o log completo.
+
 Para mostrar a coluna **Versão**, selecione os projetos em **Configurações → Projetos** e abra **Fonte da versão**: `pom.xml` com `version` ou `properties/framework.version`, `package.json` com `version`, ou `VERSION` com a propriedade em branco para usar a primeira linha.
 
 ### Histórico de commits
@@ -98,12 +100,16 @@ O diff da busca abre em duas colunas para realçar também o texto removido. Se 
 
 ### Diff e conflito
 
-O diff usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado; binários e arquivos acima de 32 MB mostram o motivo. Em **Configurações → Git** você pode escolher **TortoiseGit** ou **WinMerge** para todos os diffs e conflitos.
+O diff integrado usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado. Binários e arquivos acima de 32 MB mostram o motivo. Em **Configurações → Git** você pode escolher **TortoiseGit** ou **WinMerge** para diffs individuais e conflitos.
+
+Em qualquer tela que exiba texto no Monaco, use **Buscar no texto** ou **Ctrl+F**, inclusive com foco na lista de arquivos ou de commits. Em comparações com vários painéis, a busca abre no último painel de texto usado.
+
+Marque os projetos na grade e use **Mais → Diff dos projetos marcados** para consultar as alterações locais em uma janela integrada de leitura, com uma aba por projeto. Cada aba lembra o arquivo selecionado enquanto a janela está aberta.
 
 - **F7**/**Shift+F7** (ou Alt+setas) passam entre as mudanças e **Ctrl+Page Down**/**Ctrl+Page Up** entre os arquivos. Em **Exibir**: recolher trechos iguais, ignorar espaços, uma coluna e quebrar linhas.
 - Na área de trabalho o lado direito é editável: **Ctrl+S** grava mantendo a codificação e o BOM. Em **Somente staging** ou **Somente área de trabalho**, **Adicionar à staging**, **Retirar da staging** e **Descartar trecho** agem nas linhas selecionadas ou na mudança atual.
 - O diff local alterna entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O botão direito num arquivo descarta as alterações dele; arquivo novo vai para a Lixeira.
-- No formulário de commit, escolha **Somente staging** para commitar apenas o que já foi preparado, inclusive trechos de um arquivo. **Todos os versionados** prepara também suas alterações locais. **Incluir arquivos novos** inclui ainda os arquivos não rastreados. A lista da prévia acompanha a escolha.
+- Quando a branch tem uma chave de ticket, o formulário de commit preenche a mensagem com a chave seguida de um espaço, como em `VENDAS-123 Ajusta a tela`. Escolha **Somente staging** para commitar apenas o que já foi preparado, inclusive trechos de um arquivo. **Todos os versionados** prepara também suas alterações locais. **Incluir arquivos novos** inclui ainda os arquivos não rastreados. A lista da prévia acompanha a escolha.
 - A prévia do commit mostra os nomes dos arquivos acima das pastas e agrupa a lista quando há arquivos de vários projetos. Selecione uma linha para **Ver diff**. Use as caixas de seleção para indicar os arquivos de **Ações dos marcados**.
 - Em **Resolver conflitos**, o seu código fica em cima à esquerda, o que vem (branch mesclada, cherry-pick ou stash) à direita e o resultado editável embaixo. Os botões acima de cada conflito e na barra (**Alt+1**, **Alt+2**, **Os dois**) escolhem o lado. **Salvar e marcar resolvido** (Ctrl+S) confere o estado do arquivo e do repositório antes de gravar e fazer o `git add`. Se houver mudanças externas, recarregue o conflito antes de salvar.
 - Arraste a divisória **Resultado** para mudar a altura dos painéis de conflito. Com a divisória em foco, as setas para cima e para baixo também ajustam a altura. Os painéis superiores comparam as duas versões do arquivo. O painel **Resultado** mostra o que será gravado.
@@ -115,7 +121,7 @@ Use **Explorar repositório** no menu do projeto ou **Explorar commit** no hist�
 
 A prévia de texto usa o Monaco em modo de leitura, com a mesma busca do diff. Use **Ctrl+F** para buscar no conteúdo, **Enter** para a próxima ocorrência e **Shift+Enter** para a anterior.
 
-No diff, no conflito, no blame e na prévia do Explorador, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+roda do mouse** ajustam a fonte da janela. **Ctrl+0** volta ao tamanho definido na Personalização.
+Nas telas do Monaco, os botões **+** e **−** e os atalhos **Ctrl+Mais** e **Ctrl+Menos** ajustam a fonte, inclusive com foco na lista de arquivos ou de commits. **Ctrl+roda do mouse** também ajusta a fonte sobre o editor. O botão **Restaurar tamanho da fonte** e **Ctrl+0** voltam ao tamanho definido na Personalização.
 
 Os editores preservam a posição de leitura ao mudar de tamanho. No diff, isso também vale ao alternar **Quebrar linhas**.
 

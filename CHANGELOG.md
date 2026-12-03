@@ -1,5 +1,21 @@
 # Histórico de versões do GitStation
 
+## 0.2.26 - 2026-12-03
+
+### Adicionado
+
+- **Diff dos projetos marcados** no menu **Mais**, com uma aba por projeto e seleção de arquivo lembrada em cada aba.
+- Busca no texto e controles de tamanho da fonte na barra compartilhada do Monaco, incluindo as prévias do histórico do arquivo e das linhas.
+
+### Melhorado
+
+- O painel **Saída** permite selecionar e copiar trechos do log com **Ctrl+C**.
+- **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+0** ajustam a fonte do Monaco mesmo quando o foco está na lista de arquivos ou de commits.
+
+### Corrigido
+
+- O formulário de commit sugere a chave do ticket da branch seguida de um espaço.
+
 ## 0.2.25 - 2026-12-03
 
 ### Adicionado

@@ -55,12 +55,27 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Funcionalidade | App | Core |
 |---|---|---|
 | Diff local (todas, staging, área de trabalho), diff de commit e entre commits | `Modulos/Diff/JanelaDiff`, `ListaArquivos`, `Diff/Monaco/PainelMonaco` | `Diff/ServicoDiff`, `ConstrutorDiff`, `Codificacoes` |
+| Diff local dos projetos marcados em abas | `Modulos/Diff/JanelaDiff.Projetos`, `JanelaPrincipal/ComandosDoProjeto` | `Diff/ServicoDiff` |
 | Editor Monaco (WebView2 compartilhado, ponte C# ↔ JS, textos em português) | `Diff/Monaco/` (`AmbienteMonaco`, `PonteMonaco`), `GitStation.App/Monaco/` (`diff.js`, `conflito.js`, `blame.js`, `dist/`) | — |
 | Prévia de imagem e avisos (binário, grande, sem WebView2) | `Diff/PainelPrevia` | `Diff/ServicoDiff` |
 | Descartar alterações e excluir arquivo novo | `Diff/AcoesEmArquivosLocais` | `Diff/ServicoDiff` |
 | Edição da área de trabalho e aplicação parcial (por trecho ou linhas) | `Diff/Monaco/PainelMonaco.Acoes`, `Diff/Monaco/MudancaMonaco` | `Diff/EdicaoDaPasta`, `Diff/ServicoDiff.Trechos` |
 | Editor de conflito (três painéis) | `Diff/Conflito/JanelaConflito`, `Diff/Monaco/PainelConflitoMonaco` | `Diff/ServicoConflito`, `AnaliseConflito`, `ConflitoTexto`, `LadosConflito` |
 | WinMerge e TortoiseGit externos (todas as entradas de diff) | `Diff/JanelaDiff.Abertura`, `JanelaPrincipal/AcoesDoProjeto` | `Diff/RoteadorDeDiff`, `Diff/FerramentasExternasDeDiff` |
+
+### Telas que usam o Monaco
+
+`PonteMonaco` instala a barra comum de busca e tamanho da fonte e os atalhos **Ctrl+F**, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+0** na janela. `Monaco/diff.js` oferece as mesmas ações com o foco no editor e trata **Ctrl+roda do mouse**. A busca usa o painel de texto usado por último. Novas telas que hospedem o editor herdam esses controles, tema e sintaxe pela mesma ponte.
+
+| Tela e pontos de entrada | Painel | Recursos do fluxo |
+|---|---|---|
+| Diff local, projetos em abas, prévia do commit, revisão, comparação, stash e **Ver diff do arquivo** na busca do histórico | `JanelaDiff` → `PainelMonaco` | Navegação por mudanças, opções de visualização, histórico de linhas quando existe revisão; edição e staging conforme o escopo. Resultados da busca de alterações também têm navegação pelas ocorrências nas mudanças. |
+| Histórico do arquivo e histórico das linhas selecionadas | `JanelaHistoricoDoArquivo` → `PainelMonaco` | Diff da revisão em leitura e histórico de linhas. |
+| **Explorar repositório**, inclusive arquivo aberto por **Ctrl+P** | `JanelaExploradorGit` → `PainelArquivoMonaco` | Arquivo em leitura, busca de arquivos e histórico de linhas. |
+| Blame | `JanelaBlame` → `PainelBlameMonaco` | Coluna de commits e acesso ao diff. |
+| Resolver conflitos | `JanelaConflito` → `PainelConflitoMonaco` | Navegação por conflitos e edição do resultado. |
+
+Os testes de busca rodam com WebView2 em `MonacoNoNavegadorTests.BuscaCompartilhada`, `BuscaDeArquivoNoExploradorTests` e `BlameEHistoricoDoArquivoTests`.
 
 ## Configurações, aparência e atualização
 
