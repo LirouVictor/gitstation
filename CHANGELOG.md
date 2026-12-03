@@ -1,5 +1,12 @@
 # Histórico de versões do GitStation
 
+## 0.2.27 - 2026-12-03
+
+### Corrigido
+
+- Com foco no código do Monaco, **Ctrl+A** seleciona todo o texto do painel ativo, inclusive no Explorador do repositório.
+- Removida a barra de busca e tamanho da fonte do Monaco. **Ctrl+F**, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+0** continuam disponíveis pelo teclado.
+
 ## 0.2.26 - 2026-12-03
 
 ### Adicionado
