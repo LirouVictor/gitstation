@@ -149,15 +149,17 @@ public sealed class JanelasGitAvancadoTests
         {
             var janela = servicos.GetRequiredService<JanelaDeStashPop>();
             janela.Receber(new PedidoDeStashPop([real, real with { Hash = "outro" }], true, [projeto]));
-            await ComJanela(janela, () =>
+            await ComJanela(janela, async () =>
             {
                 var lista = (ListBox)janela.FindName("Lista");
+                var arquivos = (ListBox)janela.FindName("Arquivos");
+                await EsperarAsync(() => arquivos.Items.Count > 0);
                 ((LinhaDeStashPop)lista.Items[1]).Marcado = true;
                 ((Pilula)janela.FindName("AplicarSelecionado")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 var resultado = janela.Resultado.Should().BeOfType<OpcoesDeStashPop>().Subject;
                 resultado.Itens.Should().Equal(real);
                 resultado.Manter.Should().BeTrue();
-                return Task.CompletedTask;
+                await EsperarAsync(() => !janela.IsVisible);
             });
         });
     }
