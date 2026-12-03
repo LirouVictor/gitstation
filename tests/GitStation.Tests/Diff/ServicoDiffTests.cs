@@ -66,6 +66,28 @@ public sealed class ServicoDiffTests : IDisposable
         resposta.Valor.Should().Contain("origem da linha");
     }
 
+    [Fact]
+    public async Task Diff_local_fixa_o_commit_do_lado_esquerdo_e_deixa_o_indice_e_o_arquivo_local_sem_revisao()
+    {
+        _repo.Rodar("config", "core.autocrlf", "true");
+        _repo.Commitar("a.txt", "primeira\r\n", "origem da linha");
+        var head = _repo.Rodar("rev-parse", "HEAD");
+        Gravar("a.txt", "editada\r\n");
+        _repo.Rodar("add", "--", "a.txt");
+        Gravar("a.txt", "local\r\n");
+        var arquivo = await Status("a.txt");
+        var todas = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, EscopoDoDiff.Todas)).Valor;
+        var staging = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, EscopoDoDiff.Staging)).Valor;
+        var trabalho = (await _servico.MontarLocalAsync(_repo.Caminho, arquivo, EscopoDoDiff.AreaDeTrabalho)).Valor;
+        _repo.Commitar("a.txt", "outro commit\r\n", "HEAD avançou");
+
+        (todas.RevisaoEsquerda, todas.RevisaoDireita).Should().Be((head, null));
+        (staging.RevisaoEsquerda, staging.RevisaoDireita).Should().Be((head, null));
+        (trabalho.RevisaoEsquerda, trabalho.RevisaoDireita).Should().Be((null, null));
+        (await _servico.LinhasLocaisCorrespondemAoCommitAsync(_repo.Caminho, head, "a.txt", todas.Esquerda!)).Should().BeTrue();
+        (await _servico.LinhasLocaisCorrespondemAoCommitAsync(_repo.Caminho, head, "a.txt", trabalho.Esquerda!)).Should().BeFalse();
+    }
+
     [Theory]
     [InlineData(AcaoTrecho.Adicionar)]
     [InlineData(AcaoTrecho.Retirar)]

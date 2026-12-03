@@ -3,12 +3,36 @@ using System.Windows;
 using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.Core.Diff;
 using GitStation.Core.Historico;
+using GitStation.TestKit;
 using Microsoft.Web.WebView2.Wpf;
 
 namespace GitStation.App.Tests;
 
 public sealed partial class MonacoNoNavegadorTests
 {
+    [Fact]
+    public void Menu_do_diff_local_registra_os_comandos_em_portugues()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelMonaco { PermiteEditar = true });
+            try
+            {
+                var antes = ArquivoTexto.DeTexto("cabecalho\nantigo\nfim\n");
+                var depois = ArquivoTexto.DeTexto("cabecalho\nnovo\nfim\n");
+                painel.Mostrar(new ArquivoAlterado("arquivo.txt", TipoAlteracao.Modificado), new ConstrutorDiff().Construir(antes, depois));
+                var web = painel.Area.Children.OfType<WebView2>().Single();
+                await ClicarAsync(web, painel.AvaliarAsync, "document.querySelectorAll('.modified-in-monaco-diff-editor .view-line')[1].querySelector('span span')", "right");
+                var itens = JsonSerializer.Deserialize<string[]>(await painel.AvaliarAsync($$"""
+                    {{RaizesDosMenus}}.flatMap(r => [...r.querySelectorAll('.context-view .action-label')].map(l => l.textContent.trim()))
+                    """));
+                itens.Should().Contain(["Recortar", "Copiar", "Colar", "Alterar todas as ocorrências"]);
+            }
+            finally { janela.Close(); }
+        });
+    }
+
     [Fact]
     public void Menu_do_diff_usa_a_revisao_e_o_caminho_do_lado_selecionado()
     {
@@ -33,6 +57,34 @@ public sealed partial class MonacoNoNavegadorTests
                 await SelecionarELerHistoricoAsync(web, painel.AvaliarAsync, ".modified-in-monaco-diff-editor");
                 await EsperarAsync(() => pedidos.Count == 2);
                 pedidos[1].Should().Be(("posterior", "novo.sql", new IntervaloDeLinhas(2, 2)));
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    [Fact]
+    public void Menu_do_diff_local_abre_o_historico_da_base_commitada()
+    {
+        if (SemNavegador()) return;
+        using var repo = RepositorioDescartavel.Criar();
+        const string caminho = "arquivo.txt";
+        repo.Commitar(caminho, "cabecalho\nantigo\nfim\n", "base");
+        var head = repo.Rodar("rev-parse", "HEAD");
+        System.IO.File.WriteAllText(System.IO.Path.Combine(repo.Caminho, caminho), "cabecalho\nnovo\nfim\n");
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelMonaco());
+            try
+            {
+                var servico = new ServicoDiff(GitDeTeste.Criar());
+                var arquivo = new ArquivoAlterado(caminho, TipoAlteracao.Modificado);
+                painel.Configurar(servico, repo.Caminho);
+                (string, string, IntervaloDeLinhas)? pedido = null;
+                painel.PediuHistoricoDeLinhas += (revisao, nome, intervalo) => pedido = (revisao, nome, intervalo);
+                painel.Mostrar(arquivo, (await servico.MontarLocalAsync(repo.Caminho, arquivo, EscopoDoDiff.Todas)).Valor);
+                await SelecionarELerHistoricoAsync(painel.Area.Children.OfType<WebView2>().Single(), painel.AvaliarAsync, ".original-in-monaco-diff-editor");
+                await EsperarAsync(() => pedido.HasValue);
+                pedido.Should().Be((head, caminho, new IntervaloDeLinhas(2, 2)));
             }
             finally { janela.Close(); }
         });
@@ -87,9 +139,8 @@ public sealed partial class MonacoNoNavegadorTests
     {
         var numero = $"[...document.querySelectorAll('{editor} .line-numbers')].find(l => l.textContent.trim() === '2')";
         var texto = $"document.querySelectorAll('{editor} .view-line')[1].querySelector('span span')";
-        const string Menu = """
-            [document, ...[...document.querySelectorAll('.shadow-root-host')].map(h => h.shadowRoot)]
-                .flatMap(r => [...r.querySelectorAll('.action-label')])
+        const string Menu = $$"""
+            {{RaizesDosMenus}}.flatMap(r => [...r.querySelectorAll('.action-label')])
                 .find(l => l.textContent.trim() === 'Ver histórico das linhas selecionadas' && l.offsetWidth > 0)
             """;
         await ClicarAsync(web, avaliar, numero, "left");
@@ -98,6 +149,8 @@ public sealed partial class MonacoNoNavegadorTests
         await Task.Delay(175);
         await ClicarAsync(web, avaliar, Menu, "left");
     }
+
+    const string RaizesDosMenus = "[document, ...[...document.querySelectorAll('.shadow-root-host')].map(h => h.shadowRoot)]";
 
     static async Task ClicarAsync(WebView2 web, Func<string, Task<string>> avaliar, string elemento, string botao)
     {

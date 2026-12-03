@@ -1,6 +1,4 @@
 // Ponte do diff Monaco com o GitStation (WebView2). O C# manda {tipo: ...} e recebe {tipo: ...}: ver PainelMonaco.Ponte.cs.
-// Textos do editor em português; precisa vir antes do editor.
-import './textos.js';
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 import './contribuicoes.js';
 import './linguagens.js';

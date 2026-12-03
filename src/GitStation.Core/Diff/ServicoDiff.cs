@@ -282,14 +282,16 @@ public sealed partial class ServicoDiff(IGit git)
         }
         var nomeNoHead = arquivo.Antigo ?? arquivo.Caminho;
         var nomeNoIndice = arquivo.CodigoStatus.EndsWith('R') ? nomeNoHead : arquivo.Caminho;
+        var temBaseCommitada = escopo != EscopoDoDiff.AreaDeTrabalho && arquivo.Tipo != TipoAlteracao.Novo;
+        var revisao = temBaseCommitada ? await FixarHeadLocalAsync(repo, referencia, cancelar) : null;
         var antes = escopo == EscopoDoDiff.AreaDeTrabalho
             ? await LerVersaoFiltradaAsync(repo, ":" + nomeNoIndice, cancelar)
-            : await LerVersaoFiltradaAsync(repo, "HEAD:" + nomeNoHead, cancelar);
+            : revisao is null ? null : await LerVersaoFiltradaAsync(repo, $"{revisao}:{nomeNoHead}", cancelar);
         cancelar.ThrowIfCancellationRequested();
         if (escopo == EscopoDoDiff.Staging)
         {
             var indice = await LerVersaoFiltradaAsync(repo, ":" + nomeNoIndice, cancelar);
-            return (await MontarConteudoAsync(antes, indice, cancelar)).Mapear(m => m with { ReferenciaLocal = referencia });
+            return (await MontarConteudoAsync(antes, indice, cancelar)).Mapear(m => ComOrigemLocal(m, referencia, revisao));
         }
         var caminho = Path.Combine(repo, arquivo.Caminho.Replace('/', Path.DirectorySeparatorChar));
         if (TamanhoDe(caminho) > LimiteDeBytes || antes?.LongLength > LimiteDeBytes)
@@ -297,7 +299,19 @@ public sealed partial class ServicoDiff(IGit git)
 
         var (atual, erro) = await LerSeExistirAsync(caminho, cancelar);
         if (erro is not null) return Resultado.Falha<ModeloDiff>($"Não foi possível ler {arquivo.Nome}.", erro);
-        return (await MontarConteudoAsync(antes, atual, cancelar)).Mapear(m => m with { ReferenciaLocal = referencia });
+        return (await MontarConteudoAsync(antes, atual, cancelar)).Mapear(m => ComOrigemLocal(m, referencia, revisao));
+    }
+
+    static ModeloDiff ComOrigemLocal(ModeloDiff modelo, string? referencia, string? revisao) =>
+        modelo with { ReferenciaLocal = referencia, RevisaoEsquerda = modelo.Esquerda is null ? null : revisao };
+
+    async Task<string?> FixarHeadLocalAsync(string repo, string? referencia, CancellationToken cancelar)
+    {
+        const string chave = "# branch.oid ";
+        var status = referencia?.Split('\n').FirstOrDefault(l => l.StartsWith(chave, StringComparison.Ordinal));
+        if (status?[chave.Length..] is { } hash) return hash is "(initial)" ? null : hash;
+        var head = await new ExploradorGit(git).ResolverComCancelamentoAsync(repo, "HEAD", cancelar);
+        return head.EhOk ? head.Valor : null;
     }
 
     async Task<Resultado<ModeloDiff>> MontarConteudoAsync(byte[]? antes, byte[]? atual, CancellationToken cancelar)

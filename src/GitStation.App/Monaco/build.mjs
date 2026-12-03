@@ -18,7 +18,7 @@ await build({
     loader: { '.ttf': 'file' },
     legalComments: 'eof',
 });
-for (const file of ['index.html', 'style.css']) await copyFile(file, outdir + '/' + file);
+for (const file of ['index.html', 'style.css', 'textos.js']) await copyFile(file, outdir + '/' + file);
 for (const file of ['LICENSE', 'ThirdPartyNotices.txt']) {
     await copyFile('node_modules/monaco-editor/' + file, outdir + '/' + file);
 }

@@ -1,6 +1,6 @@
 // Textos do editor em português. O pacote pt-br do monaco-editor 0.58 vem vazio, então traduzimos os textos que aparecem
 // no diff, no conflito e na busca. Os números são os índices do NLS do monaco-editor 0.58.0: ao atualizar a versão, confira
-// com `localize(N, '...')` em node_modules/monaco-editor/esm/vs. Precisa ser importado antes do editor.
+// com `localize(N, '...')` em node_modules/monaco-editor/esm/vs. O HTML carrega este script antes dos módulos.
 const textos = {
     112: 'Ir para a próxima diferença',
     113: 'Ir para a diferença anterior',
@@ -26,9 +26,18 @@ const textos = {
     153: 'Código movido para as linhas {0}-{1}',
     154: 'Código movido das linhas {0}-{1}',
     844: 'Ir para a linha/coluna...',
+    847: 'Paleta de comandos',
+    872: 'Recortar',
     873: 'Recortar',
+    874: 'Recortar',
+    876: 'Copiar',
     877: 'Copiar',
+    878: 'Copiar',
+    880: 'Colar',
     881: 'Colar',
+    882: 'Colar',
+    884: 'Copiar como',
+    885: 'Compartilhar',
     1004: 'Nada encontrado.',
     1009: 'Buscar',
     1017: 'Substituir',
@@ -46,6 +55,7 @@ const textos = {
     1038: '{0} de {1}',
     1039: 'Nenhum resultado',
     1040: '{0} encontrados',
+    1383: 'Alterar todas as ocorrências',
 };
 
 const mensagens = [];
