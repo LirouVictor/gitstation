@@ -62,7 +62,7 @@
             </Style>
           </DataGridTextColumn.ElementStyle>
         </DataGridTextColumn>
-        <DataGridTemplateColumn Header="+/−" Width="110" MinWidth="96">
+        <DataGridTemplateColumn x:Name="ColunaDeContagem" Header="+/−" Width="110" MinWidth="96">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding DicaDasLinhas}">

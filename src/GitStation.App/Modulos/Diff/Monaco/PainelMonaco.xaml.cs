@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.Core.Diff;
+using GitStation.Core.Historico;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
@@ -79,7 +80,7 @@ public partial class PainelMonaco : UserControl
     }
 
     /// <summary>Mostra um arquivo de texto (o modelo já veio do Core, com <c>Motivo == SemTexto.Nao</c>).</summary>
-    internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo, string? textoParaRealcar = null)
+    internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo, string? textoParaRealcar = null, CommitDasLinhas? trecho = null)
     {
         (_arquivo, _modelo) = (arquivo, modelo);
         Sujo = false;
@@ -87,6 +88,7 @@ public partial class PainelMonaco : UserControl
         _mudancas = [];
         _atual = -1;
         _selecao = null;
+        AtualizarOcorrencias(0, 0, false);
         var editavel = PodeEditar(modelo);
         CabecalhoEsq.Text = $"{RotuloEsquerdo()}   •   {Detalhe(modelo.Esquerda, modelo.Novo ? "não existia" : null)}";
         CabecalhoDir.Text = $"{RotuloDireito()}   •   {Detalhe(modelo.Direita, modelo.Excluido ? "excluído" : null)}" + (editavel ? "   •   editável" : "");
@@ -102,6 +104,9 @@ public partial class PainelMonaco : UserControl
         {
             Carga = ++_carga, Caminho = arquivo.Caminho, Antes = Texto(modelo.Esquerda), Depois = Texto(modelo.Direita),
             Crlf = crlf, Editavel = editavel, TextoParaRealcar = textoParaRealcar,
+            HistoricoEsquerda = PediuHistoricoDeLinhas is not null && modelo.RevisaoEsquerda is not null,
+            HistoricoDireita = PediuHistoricoDeLinhas is not null && modelo.RevisaoDireita is not null,
+            LinhasIniciais = trecho is null ? null : new { Anterior = trecho.LinhaAnterior, Posterior = trecho.LinhaPosterior },
         });
         Ponte.DefinirVisibilidade(true);
     }
@@ -114,6 +119,7 @@ public partial class PainelMonaco : UserControl
         _mudancas = [];
         _atual = -1;
         _selecao = null;
+        AtualizarOcorrencias(0, 0, false);
         _carga++;
         _ponte?.DefinirVisibilidade(false);
         _ponte?.Enviar("limpar");
@@ -148,6 +154,18 @@ public partial class PainelMonaco : UserControl
     void AoAnterior(object sender, RoutedEventArgs e) => Navegar(-1);
 
     void AoProxima(object sender, RoutedEventArgs e) => Navegar(1);
+
+    void AoOcorrenciaAnterior(object sender, RoutedEventArgs e) => Enviar("navegarOcorrencia", new { Passo = -1 });
+
+    void AoProximaOcorrencia(object sender, RoutedEventArgs e) => Enviar("navegarOcorrencia", new { Passo = 1 });
+
+    void AtualizarOcorrencias(int indice, int total, bool limitada)
+    {
+        NavegacaoDaBusca.Visibility = total > 0 ? Visibility.Visible : Visibility.Collapsed;
+        OcorrenciaAnterior.IsEnabled = ProximaOcorrencia.IsEnabled = total > 1;
+        FichaDaBusca.Text = total > 0 ? $"Ocorrência {indice + 1} de {total}{(limitada ? "+" : "")}" : "";
+        FichaDaBusca.ToolTip = limitada ? "Até 500 ocorrências por lado do diff." : null;
+    }
 
     void AoChave(object sender, RoutedEventArgs e)
     {

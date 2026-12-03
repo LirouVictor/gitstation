@@ -75,7 +75,14 @@
         <Border x:Name="MolduraDoConteudo" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1" CornerRadius="{StaticResource Raio.Controle}">
           <Grid>
             <ae:TextEditor x:Name="Conteudo" IsReadOnly="True" ShowLineNumbers="True" Background="Transparent"
-                           VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="6,4"/>
+                           VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="6,4">
+              <ae:TextEditor.ContextMenu>
+                <ContextMenu Opened="AoAbrirMenuDeTexto">
+                  <MenuItem Header="Copiar" Command="ApplicationCommands.Copy" CommandTarget="{Binding PlacementTarget.TextArea, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                  <MenuItem x:Name="HistoricoDasLinhas" Header="Ver histórico das linhas selecionadas" Click="AoHistoricoDoTexto"/>
+                </ContextMenu>
+              </ae:TextEditor.ContextMenu>
+            </ae:TextEditor>
             <m:PainelArquivoMonaco x:Name="ArquivoMonaco" Visibility="Collapsed"/>
           </Grid>
         </Border>

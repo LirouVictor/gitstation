@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using GitStation.Core.Historico;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
@@ -17,6 +18,7 @@ public partial class PainelArquivoMonaco : UserControl
     internal ServicoDoTemaDoEditor? TemaDoEditor { get; set; }
 
     internal event Action? PediuBuscaDeArquivo;
+    internal event Action<IntervaloDeLinhas>? PediuHistoricoDeLinhas;
 
     PonteMonaco CriarPonte()
     {
@@ -24,6 +26,8 @@ public partial class PainelArquivoMonaco : UserControl
         ponte.Recebeu += (tipo, dados) =>
         {
             if (tipo == "tecla" && dados.GetProperty("tecla").GetString() == "BuscarArquivo") PediuBuscaDeArquivo?.Invoke();
+            if (tipo == "historicoDeLinhas" && dados.GetProperty("carga").GetInt32() == _carga)
+                PediuHistoricoDeLinhas?.Invoke(PainelMonaco.LerIntervalo(dados));
         };
         return ponte;
     }
@@ -38,6 +42,7 @@ public partial class PainelArquivoMonaco : UserControl
 
     internal void Limpar()
     {
+        _carga++;
         _ponte?.DefinirVisibilidade(false);
         _ponte?.Enviar("limparArquivo");
     }

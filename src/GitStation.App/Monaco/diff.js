@@ -8,6 +8,8 @@ import { ligarConflito } from './conflito.js';
 import { ligarBlame } from './blame.js';
 import { ligarArquivo } from './arquivo.js';
 import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
+import { criarNavegacaoDeOcorrencias } from './ocorrencias-do-diff.js';
+import { intervaloSelecionado, ligarHistoricoDeLinhas } from './historico-de-linhas.js';
 import { OverviewRulerFeature } from './node_modules/monaco-editor/esm/vs/editor/browser/widget/diffEditor/features/overviewRulerFeature.js';
 
 // Um só scroll à direita: a régua de alterações do diff (5 px de remoções + 5 px de inserções) também é a barra de rolagem
@@ -44,14 +46,17 @@ const comuns = {
 let editor;
 let conflito;
 const blame = ligarBlame(monaco, enviar, comuns);
-const arquivo = ligarArquivo(monaco, comuns);
+const arquivo = ligarArquivo(monaco, comuns, (carga, intervalo) => enviar({ tipo: 'historicoDeLinhas', carga, intervalo }));
 let modelos;
 let carga = 0;
 let mudancas = [];
 let atual = -1;
 let sujo = false;
 let textoSalvo = '';
-let textoParaRealcar;
+let buscaNoDiff;
+let duasColunas = true;
+let historicoEsq, historicoDir;
+let linhasIniciais;
 let fonteDoTema = { familia: comuns.fontFamily, tamanho: comuns.fontSize, ligaduras: false, minimo: 9, maximo: 24 };
 let zoom = 0;
 const passosDeZoom = new Map([['+', 1], ['=', 1], ['-', -1], ['_', -1], ['0', 0]]);
@@ -76,6 +81,9 @@ function criarDiff() {
         accessibilityVerbose: true,
     });
     observarTamanho(raiz, editor, editor.getModifiedEditor());
+    buscaNoDiff = criarNavegacaoDeOcorrencias(monaco, editor);
+    historicoEsq = ligarHistoricoDeLinhas(editor.getOriginalEditor(), intervalo => enviar({ tipo: 'historicoDeLinhas', carga, intervalo, lado: 'esq' }));
+    historicoDir = ligarHistoricoDeLinhas(editor.getModifiedEditor(), intervalo => enviar({ tipo: 'historicoDeLinhas', carga, intervalo, lado: 'dir' }));
     conflito = ligarConflito(monaco, editor, enviar, comuns);
     ligarEventosDoDiff();
 }
@@ -115,10 +123,11 @@ function alterarZoom(passo) {
 
 function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = false }) {
     criarDiff();
+    duasColunas = !umaColuna;
     manterPosicaoVisual(editor.getModifiedEditor(), () => editor.updateOptions({
         hideUnchangedRegions: { enabled: recolher && !soConflitos },
         ignoreTrimWhitespace: ignorarEspacos,
-        renderSideBySide: !umaColuna,
+        renderSideBySide: duasColunas,
         useInlineViewWhenSpaceIsLimited: false,
         diffWordWrap: quebrar ? 'on' : 'off',
         wordWrap: quebrar ? 'on' : 'off',
@@ -132,7 +141,10 @@ function mostrar(dados) {
     conflito.limpar();
     const anteriores = modelos;
     carga = dados.carga;
-    textoParaRealcar = dados.textoParaRealcar;
+    historicoEsq.set(!!dados.historicoEsquerda);
+    historicoDir.set(!!dados.historicoDireita);
+    linhasIniciais = dados.linhasIniciais;
+    buscaNoDiff.redefinir(dados.textoParaRealcar);
     const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');
     const uri = (lado) => monaco.Uri.parse(`gitstation://diff/${lado}/${dados.carga}/${caminho}`);
     modelos = {
@@ -142,12 +154,12 @@ function mostrar(dados) {
     const fim = dados.crlf ? monaco.editor.EndOfLineSequence.CRLF : monaco.editor.EndOfLineSequence.LF;
     modelos.original.setEOL(fim);
     modelos.modified.setEOL(fim);
+    atual = -1;
+    mudancas = [];
     editor.setModel(modelos);
     editor.getModifiedEditor().updateOptions({ readOnly: !dados.editavel });
     textoSalvo = modelos.modified.getValue();
     sujo = false;
-    atual = -1;
-    mudancas = [];
     anteriores?.original.dispose();
     anteriores?.modified.dispose();
 }
@@ -174,7 +186,8 @@ function limpar() {
     atual = -1;
     textoSalvo = '';
     sujo = false;
-    textoParaRealcar = undefined;
+    buscaNoDiff.redefinir();
+    linhasIniciais = null;
     editor.setModel(null);
     anteriores?.original.dispose();
     anteriores?.modified.dispose();
@@ -209,45 +222,47 @@ function revelar(indice) {
     enviar({ tipo: 'mudancaAtual', indice, total: mudancas.length });
 }
 
-function intervalo(editorDoLado) {
-    const s = editorDoLado.getSelection();
-    if (!s || s.isEmpty()) return null;
-    const fim = s.endColumn === 1 && s.endLineNumber > s.startLineNumber ? s.endLineNumber - 1 : s.endLineNumber;
-    return [s.startLineNumber, fim];
+function publicarOcorrencias() {
+    const estado = buscaNoDiff.estado();
+    if (estado) enviar({ tipo: 'ocorrenciaBusca', carga, ...estado });
 }
 
-function realcarNasMudancas(texto, lado, ladoOriginal) {
-    const modelo = lado.getModel();
-    const faixas = mudancas.map(m => ladoOriginal
-        ? [m.originalStartLineNumber, m.originalEndLineNumber]
-        : [m.modifiedStartLineNumber, m.modifiedEndLineNumber])
-        .filter(([a, b]) => a > 0 && b >= a);
-    const intervalos = faixas.map(([a, b]) => new monaco.Range(a, 1, b, modelo.getLineMaxColumn(b)));
-    if (intervalos.length === 0) return undefined;
-    const achados = modelo.findMatches(texto, intervalos, false, false, null, false, 500);
-    lado.createDecorationsCollection(achados.map(({ range }) => ({ range, options: { inlineClassName: 'gs-busca-no-diff' } })));
-    const faixa = achados[0]?.range;
-    if (!faixa) return undefined;
-    return { faixa, ladoOriginal };
+function revelarOcorrencia(alvo) {
+    atual = alvo.mudanca;
+    const lado = alvo.lado.editor;
+    // Em uma coluna o Monaco desenha o texto removido fora do editor original.
+    if (alvo.original && !duasColunas) {
+        revelar(atual);
+        return;
+    }
+    if (alvo.original) editor.getModifiedEditor().setPosition({ lineNumber: inicio(mudancas[atual]), column: 1 });
+    lado.setPosition(alvo.faixa.getStartPosition());
+    lado.revealRangeInCenterIfOutsideViewport(alvo.faixa);
+    enviar({ tipo: 'mudancaAtual', indice: atual, total: mudancas.length });
 }
 
-function revelarBusca(texto) {
-    if (!texto) return false;
-    const direita = editor.getModifiedEditor();
-    const esquerda = editor.getOriginalEditor();
-    const modificado = realcarNasMudancas(texto, direita, false);
-    const original = realcarNasMudancas(texto, esquerda, true);
-    const alvo = modificado ?? original;
-    if (!alvo) return false;
-    const linha = alvo.faixa.startLineNumber;
-    atual = mudancas.findIndex(m => alvo.ladoOriginal
-        ? linha >= m.originalStartLineNumber && linha <= m.originalEndLineNumber : dentro(m, linha));
-    if (atual < 0) return false;
-    if (alvo.ladoOriginal) revelar(atual);
-    else {
-        direita.setPosition(alvo.faixa.getStartPosition());
-        direita.revealRangeInCenterIfOutsideViewport(alvo.faixa);
-        enviar({ tipo: 'mudancaAtual', indice: atual, total: mudancas.length });
+function navegarOcorrencia(passo) {
+    const alvo = buscaNoDiff?.mover(passo);
+    if (!alvo) return;
+    revelarOcorrencia(alvo);
+    publicarOcorrencias();
+}
+
+function revelarLinhasDoHistorico() {
+    const { anterior, posterior } = linhasIniciais;
+    linhasIniciais = null;
+    const original = posterior == null;
+    const linha = posterior ?? anterior;
+    const indice = mudancas.findIndex(m => original
+        ? linha >= m.originalStartLineNumber && linha <= m.originalEndLineNumber
+        : dentro(m, linha));
+    if (indice < 0) return false;
+    atual = indice;
+    revelar(atual);
+    if (!original || duasColunas) {
+        const lado = original ? editor.getOriginalEditor() : editor.getModifiedEditor();
+        lado.setPosition({ lineNumber: linha, column: 1 });
+        lado.revealLineInCenterIfOutsideViewport(linha);
     }
     return true;
 }
@@ -264,10 +279,11 @@ function diferencasAtualizadas() {
             dIni: m.modifiedStartLineNumber, dFim: m.modifiedEndLineNumber,
         })),
     });
-    if (atual < 0 && lista.length > 0 && !conflito.ativo()) {
-        const texto = textoParaRealcar;
-        textoParaRealcar = undefined;
-        if (revelarBusca(texto)) return;
+    const primeiraOcorrencia = buscaNoDiff.atualizar(lista);
+    publicarOcorrencias();
+    if (primeiraOcorrencia) revelarOcorrencia(primeiraOcorrencia);
+    else if (lista.length > 0 && linhasIniciais && revelarLinhasDoHistorico()) return;
+    else if (atual < 0 && lista.length > 0 && !conflito.ativo()) {
         atual = 0;
         revelar(0);
     }
@@ -283,7 +299,7 @@ function ligarEventosDoDiff() {
     editor.onDidUpdateDiff(diferencasAtualizadas);
     for (const [nome, lado] of [['esq', editor.getOriginalEditor()], ['dir', editor.getModifiedEditor()]]) {
         lado.onDidChangeCursorSelection(() => enviar({
-            tipo: 'selecao', lado: nome, linha: lado.getPosition()?.lineNumber ?? 1, intervalo: intervalo(lado),
+            tipo: 'selecao', lado: nome, linha: lado.getPosition()?.lineNumber ?? 1, intervalo: intervaloSelecionado(lado),
         }));
     }
     editor.getModifiedEditor().onDidChangeModelContent(mudouTexto);
@@ -349,6 +365,7 @@ host?.addEventListener('message', ({ data: mensagem }) => {
         case 'escolher': conflito.escolherNoAtual(dados.escolha); break;
         case 'limpar': limpar(); break;
         case 'navegar': navegar(dados.passo); break;
+        case 'navegarOcorrencia': navegarOcorrencia(dados.passo); break;
         case 'salvo': conflito.salvo(); textoSalvo = modelos?.modified.getValue() ?? ''; sujo = false; enviar({ tipo: 'alterado', sujo: false }); break;
         case 'pedirTexto': enviar({ tipo: 'texto', pedido: dados.pedido, texto: conflito?.ativo() ? conflito.texto() : modelos?.modified.getValue() ?? '' }); break;
         case 'focar': if (arquivo.ativo()) arquivo.focar(); else if (blame.ativo()) blame.focar(); else editor?.getModifiedEditor().focus(); break;

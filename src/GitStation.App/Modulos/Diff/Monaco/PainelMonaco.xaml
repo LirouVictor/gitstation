@@ -29,6 +29,16 @@
                 </Border>
                 <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="Mudança anterior" ToolTip="Mudança anterior (Shift+F7 ou Alt+↑)" Icone="ChevronUp24" Click="AoAnterior"/>
                 <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="Próxima mudança" ToolTip="Próxima mudança (F7 ou Alt+↓)" Icone="ChevronDown24" Click="AoProxima" Margin="0,0,12,4"/>
+                <StackPanel x:Name="NavegacaoDaBusca" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,8,0">
+                    <Border Style="{StaticResource FichaDiff}" VerticalAlignment="Center" Margin="0,0,6,4">
+                        <TextBlock x:Name="FichaDaBusca" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </Border>
+                    <c:Pilula x:Name="OcorrenciaAnterior" Style="{StaticResource NavegacaoDiff}" Texto="Ocorrência anterior"
+                              ToolTip="Ocorrência anterior do texto buscado" Tom="Amarelo" Icone="ChevronUp24" Click="AoOcorrenciaAnterior"/>
+                    <c:Pilula x:Name="ProximaOcorrencia" Style="{StaticResource NavegacaoDiff}" Texto="Próxima ocorrência"
+                              ToolTip="Próxima ocorrência do texto buscado" Tom="Amarelo" Icone="ChevronDown24" Click="AoProximaOcorrencia"/>
+                </StackPanel>
                 <StackPanel x:Name="AcoesTrecho" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,4">
                     <c:Pilula x:Name="AcaoIndice" Style="{StaticResource AcaoDiff}" Icone="Checkmark24" Tom="Verde" Click="AoAplicarTrecho"/>
                     <c:Pilula x:Name="DescartarTrecho" Style="{StaticResource AcaoDiff}" Texto="Descartar trecho" Icone="ArrowUndo24" Tom="Vermelho" Click="AoAplicarTrecho"

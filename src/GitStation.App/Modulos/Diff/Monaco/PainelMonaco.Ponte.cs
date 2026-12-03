@@ -36,7 +36,11 @@ public partial class PainelMonaco
         {
             case "carregado": AoCarregar(m); break;
             case "mudancaAtual": AoMudancaAtual(m.GetProperty("indice").GetInt32(), m.GetProperty("total").GetInt32()); break;
+            case "ocorrenciaBusca" when m.GetProperty("carga").GetInt32() == _carga:
+                AtualizarOcorrencias(m.GetProperty("indice").GetInt32(), m.GetProperty("total").GetInt32(), m.GetProperty("limitada").GetBoolean());
+                break;
             case "selecao": AoSelecionar(m); break;
+            case "historicoDeLinhas": AoPedirHistorico(m); break;
             case "alterado": AoAlterar(m.GetProperty("sujo").GetBoolean()); break;
             case "texto": AoReceberTexto(m.GetProperty("pedido").GetInt32(), m.GetProperty("texto").GetString() ?? ""); break;
             case "tecla": AoTecla(m.GetProperty("tecla").GetString() ?? ""); break;

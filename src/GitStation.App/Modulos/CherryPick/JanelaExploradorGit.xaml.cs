@@ -45,6 +45,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         _sugestoes = sugestoes;
         InitializeComponent();
         ArquivoMonaco.TemaDoEditor = temaDoEditor;
+        ArquivoMonaco.PediuHistoricoDeLinhas += AbrirHistoricoDasLinhas;
         _previa = new PreviaNoTemaDoEditor(Conteudo, MolduraDoConteudo, temaDoEditor);
         _previa.Mudou += () => { if (_realce is not null) _realce.Sintaxe = _previa.Sintaxe; };
         LigarBusca();
@@ -239,6 +240,24 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
     async void AoAtualizarReflog(object sender, RoutedEventArgs e) => await RecarregarAsync();
     void AoHistorico(object sender, RoutedEventArgs e) => AbrirConsulta(JanelaHistoricoDoArquivo.Id);
     void AoBlame(object sender, RoutedEventArgs e) => AbrirConsulta(JanelaBlame.Id);
+
+    IntervaloDeLinhas SelecaoDaPrevia()
+    {
+        if (!_temTextoDeArquivo || Conteudo.SelectionLength == 0) return default;
+        var inicio = Conteudo.Document.GetLineByOffset(Conteudo.SelectionStart).LineNumber;
+        var fim = Conteudo.Document.GetLineByOffset(Conteudo.SelectionStart + Conteudo.SelectionLength - 1).LineNumber;
+        return new(inicio, fim);
+    }
+
+    void AoAbrirMenuDeTexto(object sender, RoutedEventArgs e) => HistoricoDasLinhas.IsEnabled = SelecaoDaPrevia().Valido;
+
+    void AoHistoricoDoTexto(object sender, RoutedEventArgs e) => AbrirHistoricoDasLinhas(SelecaoDaPrevia());
+
+    void AbrirHistoricoDasLinhas(IntervaloDeLinhas trecho)
+    {
+        if (trecho.Valido && _commit.Length > 0 && _pedido is { } pedido && Entradas.SelectedItem is EntradaDaArvore { Arquivo: true } arquivo)
+            _janelas.Abrir(JanelaHistoricoDoArquivo.IdDasLinhas, new PedidoDeArquivoGit(pedido.Projeto, _commit, arquivo.Caminho, Trecho: trecho));
+    }
 
     // Histórico e blame abrem numa janela própria (Monaco, no tema do editor), na revisão aberta aqui.
     void AbrirConsulta(string janela)

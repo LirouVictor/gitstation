@@ -1,4 +1,5 @@
 import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
+import { ligarHistoricoDeLinhas } from './historico-de-linhas.js';
 
 export function criarEditorDeLeitura(monaco, area, comuns, opcoes = {}) {
     const editor = monaco.editor.create(area, {
@@ -22,9 +23,10 @@ export function buscarNoEditor(editor) {
     editor.getAction('editor.actions.findWithArgs')?.run();
 }
 
-export function ligarArquivo(monaco, comuns) {
+export function ligarArquivo(monaco, comuns, pedirHistorico) {
     const area = document.getElementById('arquivo');
     let editor;
+    let carga;
 
     function limparModelo() {
         const anterior = editor?.getModel();
@@ -33,10 +35,14 @@ export function ligarArquivo(monaco, comuns) {
     }
 
     return {
-        mostrar({ caminho, texto }, uri) {
+        mostrar({ caminho, texto, carga: cargaDoArquivo }, uri) {
             document.body.classList.add('arquivo');
-            editor ??= criarEditorDeLeitura(monaco, area, comuns);
+            if (!editor) {
+                editor = criarEditorDeLeitura(monaco, area, comuns);
+                ligarHistoricoDeLinhas(editor, intervalo => pedirHistorico(carga, intervalo)).set(true);
+            }
             limparModelo();
+            carga = cargaDoArquivo;
             editor.updateOptions({ ariaLabel: caminho + ' (somente leitura)' });
             editor.setModel(monaco.editor.createModel(texto, undefined, uri));
             editor.layout();

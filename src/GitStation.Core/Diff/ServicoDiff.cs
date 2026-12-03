@@ -1,3 +1,5 @@
+using GitStation.Core.Historico;
+
 namespace GitStation.Core.Diff;
 
 /// <summary>Revisões do diff. Quando Antes é informado, compara os dois estados por padrão.</summary>
@@ -112,18 +114,35 @@ public sealed partial class ServicoDiff(IGit git)
     {
         var baseDoDiff = await BaseAsync(repo, revisoes, cancelar);
         if (!baseDoDiff.EhOk) return Resultado.Falha<ModeloDiff>(baseDoDiff.Erro);
+        var destino = await FixarRevisaoAsync(repo, revisoes.Depois, cancelar);
+        if (!destino.EhOk) return Resultado.Falha<ModeloDiff>(destino.Erro);
+        var origem = baseDoDiff.Valor is { } baseExplicita && arquivo.Tipo != TipoAlteracao.Adicionado
+            ? await FixarRevisaoAsync(repo, baseExplicita, cancelar) : Resultado.Ok(destino.Valor + "^1");
+        if (!origem.EhOk) return Resultado.Falha<ModeloDiff>(origem.Erro);
         var antes = arquivo.Tipo == TipoAlteracao.Adicionado ? null
-            : await LerObjetoAsync(repo, baseDoDiff.Valor ?? revisoes.Depois + "^1", arquivo.Antigo ?? arquivo.Caminho, cancelar);
+            : await LerObjetoAsync(repo, origem.Valor, arquivo.Antigo ?? arquivo.Caminho, cancelar);
         cancelar.ThrowIfCancellationRequested();
+        var revisaoDireita = destino.Valor;
         var depois = arquivo.Tipo == TipoAlteracao.Excluido ? null
-            : await LerObjetoAsync(repo, revisoes.Depois, arquivo.Caminho, cancelar);
+            : await LerObjetoAsync(repo, revisaoDireita, arquivo.Caminho, cancelar);
         cancelar.ThrowIfCancellationRequested();
         if (revisoes.Stash && arquivo.Tipo == TipoAlteracao.Adicionado && depois is { EhOk: false })
-            depois = await LerObjetoAsync(repo, revisoes.Depois + "^3", arquivo.Caminho, cancelar);
+        {
+            revisaoDireita += "^3";
+            depois = await LerObjetoAsync(repo, revisaoDireita, arquivo.Caminho, cancelar);
+        }
         if (antes is { EhOk: false }) return Resultado.Falha<ModeloDiff>(antes.Erro);
         if (depois is { EhOk: false }) return Resultado.Falha<ModeloDiff>(depois.Erro);
-        return await MontarConteudoAsync(antes?.Valor, depois?.Valor, cancelar);
+        return (await MontarConteudoAsync(antes?.Valor, depois?.Valor, cancelar)).Mapear(m => m with
+        {
+            RevisaoEsquerda = m.Esquerda is null ? null : origem.Valor,
+            RevisaoDireita = m.Direita is null ? null : revisaoDireita,
+        });
     }
+
+    Task<Resultado<string>> FixarRevisaoAsync(string repo, string revisao, CancellationToken cancelar) =>
+        (revisao.Length is 40 or 64) && revisao.All(Uri.IsHexDigit)
+            ? Task.FromResult(Resultado.Ok(revisao)) : new ExploradorGit(git).ResolverComCancelamentoAsync(repo, revisao, cancelar);
 
     Task<Resultado<byte[]>> LerObjetoAsync(string repo, string revisao, string arquivo, CancellationToken cancelar) =>
         LerBlobAsync(Git.Em(repo).Comando("cat-file").Argumento("blob").Argumento($"{revisao}:{arquivo}"), cancelar);

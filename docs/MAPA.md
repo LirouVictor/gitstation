@@ -47,6 +47,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Explorar revisão (Ctrl+P para buscar arquivo e Ctrl+F para buscar no conteúdo, `PedidoExploradorGit.Arquivo` abre já num arquivo), reflog | `CherryPick/JanelaExploradorGit` (`.Busca`), `Diff/Monaco/PainelArquivoMonaco`, `Monaco/arquivo.js` | `Historico/ExploradorGit` (`ListarArquivosAsync`), `Busca/IndiceDeSugestoes` (modo caminho) |
 | Blame no Monaco (coluna com um bloco por commit, cor da idade, dica com a mensagem, clique abre o diff) | `CherryPick/JanelaBlame`, `Diff/Monaco/PainelBlameMonaco`, `Monaco/blame.js` | `Historico/ExploradorGit.Arquivo` (`BlameAsync`), `Historico/ConsultasDeArquivo` (`LeitorDeBlame`, `DataRelativa`) |
 | Histórico do arquivo (segue renomes, +/−, diff do arquivo no commit, abrir na revisão e blame na revisão) | `CherryPick/JanelaHistoricoDoArquivo` (com `Diff/Monaco/PainelMonaco`) | `Historico/ExploradorGit.Arquivo` (`HistoricoDoArquivoAsync`), `Historico/ConsultasDeArquivo` (`LeitorDoHistoricoDoArquivo`) |
+| Histórico das linhas selecionadas no Explorador e em diffs de revisões | `CherryPick/JanelaHistoricoDoArquivo`, `Monaco/historico-de-linhas.js` | `Historico/HistoricoDeLinhas` (`HistoricoDeLinhasAsync`) |
 | Cherry-pick imediato, stash de commits e fila persistente | `CherryPick/JanelaFila`, `FilaViewModel` | `Operacoes/CherryPick`, `CherryPick/` (`ServicoDaFila`, `ControleDaFila`, `AplicadorDaFila`) |
 
 ## Diff e conflitos

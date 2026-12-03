@@ -3,6 +3,9 @@ using System.Windows;
 using System.Windows.Input;
 using GitStation.Core.Configuracoes;
 using GitStation.Core.Diff;
+using GitStation.Core.Interacao;
+using GitStation.Core.Projetos;
+using GitStation.App.Modulos.CherryPick;
 using GitStation.Core.Repos;
 using GitStation.Core.Saida;
 using Wpf.Ui.Controls;
@@ -79,7 +82,7 @@ public partial class JanelaDiff : FluentWindow
 
     public sealed partial class Fabrica(ServicoDiff servico, PreferenciasDaJanelaServico? preferencias = null,
         ServicoDeConfiguracoes? configuracoes = null, RoteadorDeDiff? roteador = null, IGit? git = null, SaidaDeOperacoes? saida = null,
-        Monaco.ServicoDoTemaDoEditor? temaDoEditor = null)
+        Monaco.ServicoDoTemaDoEditor? temaDoEditor = null, IServicoDeJanelas? janelas = null)
     {
         public JanelaDiff Criar(string repo, string? arquivo = null) => Ligar(new(servico, repo, arquivo));
         public JanelaDiff CriarPrevia(string repo, string arquivo, EscopoDoDiff escopo = EscopoDoDiff.Todas) =>
@@ -92,6 +95,12 @@ public partial class JanelaDiff : FluentWindow
         {
             janela.Monaco.LigarTemaDoEditor(temaDoEditor);
             janela.Monaco.LigarPreferencias(preferencias);
+            if (janelas is not null)
+            {
+                var projeto = new Projeto(Path.GetFileName(janela._repo.TrimEnd('\\', '/')), janela._repo);
+                janela.Monaco.PediuHistoricoDeLinhas += (revisao, caminho, trecho) =>
+                    janelas.Abrir(JanelaHistoricoDoArquivo.IdDasLinhas, new PedidoDeArquivoGit(projeto, revisao, caminho, Trecho: trecho));
+            }
             janela.LigarLarguraDaLista(preferencias);
             return janela;
         }

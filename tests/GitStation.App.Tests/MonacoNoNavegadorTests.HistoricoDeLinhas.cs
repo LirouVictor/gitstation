@@ -1,0 +1,118 @@
+using System.Text.Json;
+using System.Windows;
+using GitStation.App.Modulos.Diff.Monaco;
+using GitStation.Core.Diff;
+using GitStation.Core.Historico;
+using Microsoft.Web.WebView2.Wpf;
+
+namespace GitStation.App.Tests;
+
+public sealed partial class MonacoNoNavegadorTests
+{
+    [Fact]
+    public void Menu_do_diff_usa_a_revisao_e_o_caminho_do_lado_selecionado()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelMonaco());
+            try
+            {
+                var antes = ArquivoTexto.DeTexto("cabecalho\nremovido\nfim\n");
+                var depois = ArquivoTexto.DeTexto("cabecalho\nadicionado\nfim\n");
+                var modelo = new ConstrutorDiff().Construir(antes, depois) with { RevisaoEsquerda = "anterior", RevisaoDireita = "posterior" };
+                var pedidos = new List<(string, string, IntervaloDeLinhas)>();
+                painel.PediuHistoricoDeLinhas += (rev, caminho, linhas) => pedidos.Add((rev, caminho, linhas));
+                painel.Mostrar(new ArquivoAlterado("novo.sql", TipoAlteracao.Renomeado, "antigo.sql"), modelo);
+                var web = painel.Area.Children.OfType<WebView2>().Single();
+
+                await SelecionarELerHistoricoAsync(web, painel.AvaliarAsync, ".original-in-monaco-diff-editor");
+                await EsperarAsync(() => pedidos.Count == 1);
+                pedidos[0].Should().Be(("anterior", "antigo.sql", new IntervaloDeLinhas(2, 2)));
+
+                await SelecionarELerHistoricoAsync(web, painel.AvaliarAsync, ".modified-in-monaco-diff-editor");
+                await EsperarAsync(() => pedidos.Count == 2);
+                pedidos[1].Should().Be(("posterior", "novo.sql", new IntervaloDeLinhas(2, 2)));
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    [Fact]
+    public void Menu_da_previa_pede_as_linhas_selecionadas()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var painel = new PainelArquivoMonaco();
+            var janela = new Window { Content = painel, Width = 1000, Height = 600, Left = -3000, ShowActivated = false, WindowStyle = WindowStyle.None };
+            janela.Show();
+            try
+            {
+                (await painel.IniciarAsync()).Should().BeTrue();
+                IntervaloDeLinhas? pedido = null;
+                painel.PediuHistoricoDeLinhas += intervalo => pedido = intervalo;
+                painel.Mostrar("consulta.sql", "cabecalho\nSELECT nome\nfim\n");
+                await SelecionarELerHistoricoAsync(painel.Area.Children.OfType<WebView2>().Single(), painel.AvaliarAsync, "#arquivo");
+                await EsperarAsync(() => pedido.HasValue);
+                pedido.Should().Be(new IntervaloDeLinhas(2, 2));
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    [Fact]
+    public void Diff_do_historico_abre_no_trecho_removido_em_vez_da_primeira_mudanca()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelMonaco());
+            try
+            {
+                var contexto = string.Join('\n', Enumerable.Range(0, 50).Select(i => $"contexto {i}"));
+                var antes = ArquivoTexto.DeTexto($"anterior\n{contexto}\nlinha removida\nfim\n");
+                var depois = ArquivoTexto.DeTexto($"posterior\n{contexto}\nfim\n");
+                var modelo = new ConstrutorDiff().Construir(antes, depois);
+                var commit = new CommitDoArquivo("abc", "Ana", "", DateTimeOffset.Now, "Remove", "arquivo.txt", null, 'M', null, null);
+
+                painel.Mostrar(new ArquivoAlterado(commit.Caminho, TipoAlteracao.Modificado), modelo, trecho: new(commit, 52, null));
+                await EsperarAsync(() => painel.TextoFicha.Text == "Mudança 2 de 2");
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    static async Task SelecionarELerHistoricoAsync(WebView2 web, Func<string, Task<string>> avaliar, string editor)
+    {
+        var numero = $"[...document.querySelectorAll('{editor} .line-numbers')].find(l => l.textContent.trim() === '2')";
+        var texto = $"document.querySelectorAll('{editor} .view-line')[1].querySelector('span span')";
+        const string Menu = """
+            [document, ...[...document.querySelectorAll('.shadow-root-host')].map(h => h.shadowRoot)]
+                .flatMap(r => [...r.querySelectorAll('.action-label')])
+                .find(l => l.textContent.trim() === 'Ver histórico das linhas selecionadas' && l.offsetWidth > 0)
+            """;
+        await ClicarAsync(web, avaliar, numero, "left");
+        await ClicarAsync(web, avaliar, texto, "right");
+        // O Monaco arma o clique do menu só depois de 100 ms, para ignorar cliques acidentais na abertura.
+        await Task.Delay(175);
+        await ClicarAsync(web, avaliar, Menu, "left");
+    }
+
+    static async Task ClicarAsync(WebView2 web, Func<string, Task<string>> avaliar, string elemento, string botao)
+    {
+        var localizar = $"(() => {{ const r = ({elemento})?.getBoundingClientRect(); return r?.width > 0 ? [r.left + 4, r.top + r.height / 2] : null; }})()";
+        double[]? ponto = null;
+        for (var i = 0; i < 100 && ponto is null; i++)
+        {
+            ponto = JsonSerializer.Deserialize<double[]>(await avaliar(localizar));
+            if (ponto is null) await Task.Delay(50);
+        }
+        if (ponto is null) throw new InvalidOperationException($"Elemento indisponível: {elemento}");
+        foreach (var tipo in new[] { "mousePressed", "mouseReleased" })
+        {
+            var json = JsonSerializer.Serialize(new { type = tipo, x = ponto[0], y = ponto[1], button = botao, clickCount = 1 });
+            await web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent", json);
+        }
+    }
+}

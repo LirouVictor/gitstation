@@ -86,7 +86,9 @@ Marque **Pesquisar em todos os projetos** para aplicar o texto da busca a todas 
 
 O padrão é **Branch atual** e **Últimos 90 dias**. **Todo o histórico** remove o limite de data e mantém o escopo escolhido. Em **Intervalo personalizado**, **De** e **Até** incluem os dias informados e qualquer uma das pontas pode ficar em branco. **Branches pelo nome** procura um trecho como `VENDAS` em branches locais e remotas já conhecidas, sem diferenciar maiúsculas de minúsculas. O GitStation consulta o histórico alcançável por essas branches.
 
-Os resultados aparecem à medida que cada projeto termina. Cada projeto mostra até 100 commits ou 500 ocorrências de arquivo. Se atingir o limite, refine a consulta. **Ver diff do arquivo** carrega só o resultado escolhido e realça o texto nas linhas alteradas quando o diff usa o Monaco.
+Os resultados aparecem à medida que cada projeto termina. Cada projeto mostra até 100 commits ou 500 ocorrências de arquivo. Se atingir o limite, refine a consulta. **Ver diff do arquivo** carrega só o resultado escolhido e realça o texto nas linhas alteradas quando o diff usa o Monaco. As setas ao lado de **Ocorrência** percorrem as correspondências nos dois lados do diff, inclusive quando o texto aparece mais de uma vez na mesma linha.
+
+O diff da busca abre em duas colunas para realçar também o texto removido. Se você mudar para uma coluna, as setas ainda levam ao trecho que contém a remoção.
 
 - **Branches que contêm** lista as branches locais e remotas que alcançam o commit; **Referências na ponta** mostra branches e tags que apontam para ele. **Filtrar por branch** mostra o histórico da referência escolhida.
 - A coluna **Grafo** liga cada commit aos pais. O ponto maior marca um merge, e a linha pontilhada indica um pai fora da vista.
@@ -118,6 +120,7 @@ No diff, no conflito, no blame e na prévia do Explorador, **Ctrl+Mais**, **Ctrl
 Os editores preservam a posição de leitura ao mudar de tamanho. No diff, isso também vale ao alternar **Quebrar linhas**.
 
 - **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. A tela mostra até 500 commits por vez. **Carregar anteriores** amplia a lista. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
+- **Ver histórico das linhas selecionadas** fica no menu de contexto do texto no Explorador e no diff de revisões. Selecione um trecho e use a ação para acompanhar essas linhas a partir da revisão exibida no lado selecionado. Clique em um resultado para abrir o diff na alteração do trecho. Funciona com arquivos de texto em qualquer linguagem.
 - **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Use **Ctrl+F** para buscar no código. Passe o mouse para ver a mensagem completa. Clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).
 - **Ver diff do arquivo** compara o arquivo com outra revisão, escolhida no campo ao lado.
 - **Reflog** mostra as movimentações recentes de HEAD com data e hora. Use a busca e os filtros de operação e data para encontrar a entrada e, a partir dela, ver o diff ou criar uma branch.

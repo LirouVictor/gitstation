@@ -17,9 +17,11 @@ public sealed record EntradaDoReflog(string Hash, string Seletor, string Descric
 
 public sealed partial class ExploradorGit(IGit git)
 {
-    public async Task<Resultado<string>> ResolverAsync(string repo, string revisao)
+    public Task<Resultado<string>> ResolverAsync(string repo, string revisao) => ResolverComCancelamentoAsync(repo, revisao, CancellationToken.None);
+
+    internal async Task<Resultado<string>> ResolverComCancelamentoAsync(string repo, string revisao, CancellationToken cancelar)
     {
-        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("rev-parse").Opcao("--verify").Opcao("--end-of-options").Argumento(revisao + "^{commit}"));
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("rev-parse").Opcao("--verify").Opcao("--end-of-options").Argumento(revisao + "^{commit}"), cancelar);
         return saida.Mapear(s => s.Texto.Trim());
     }
 

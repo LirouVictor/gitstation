@@ -25,6 +25,8 @@ public sealed record LinhaDoHistoricoDoArquivo(CommitDoArquivo Commit, string Qu
     /// <summary>Vazio quando o nome é o de hoje; "renomeado de X" no commit do renome; o nome antigo nos commits de antes dele.</summary>
     public string Renome { get; init; } = "";
 
+    public CommitDasLinhas? Trecho { get; init; }
+
     public static IReadOnlyList<LinhaDoHistoricoDoArquivo> Montar(IReadOnlyList<CommitDoArquivo> commits, string caminhoAtual, DateTimeOffset agora) =>
         [.. commits.Select(c => new LinhaDoHistoricoDoArquivo(c, DataRelativa.Texto(c.Data, agora),
             c.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture))
@@ -50,12 +52,14 @@ public sealed record LinhaDoHistoricoDoArquivo(CommitDoArquivo Commit, string Qu
 public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
 {
     public const string Id = "git.historico-do-arquivo";
+    public const string IdDasLinhas = "git.historico-das-linhas";
 
     readonly ExploradorGit _git;
     readonly ServicoDiff _servicoDiff;
     readonly JanelaDiff.Fabrica _diff;
     readonly IServicoDeJanelas _janelas;
     readonly LeituraDePrevia _leituraDaPrevia = new();
+    readonly LeituraDePrevia _leituraDoHistorico = new();
     PedidoDeArquivoGit? _pedido;
     const int Pagina = 500;
     int _limite = Pagina;
@@ -75,8 +79,13 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         Monaco.LigarTemaDoEditor(temaDoEditor);
         Monaco.LigarPreferencias(preferencias);
         Monaco.PermiteEditar = false;
+        Monaco.PediuHistoricoDeLinhas += (revisao, caminho, trecho) =>
+        {
+            if (_pedido is { } pedido)
+                _janelas.Abrir(IdDasLinhas, new PedidoDeArquivoGit(pedido.Projeto, revisao, caminho, Trecho: trecho));
+        };
         Loaded += async (_, _) => await CarregarAsync();
-        Closed += (_, _) => { _leitura++; _leituraDaPrevia.Cancelar(); };
+        Closed += (_, _) => { _leitura++; _leituraDoHistorico.Cancelar(); _leituraDaPrevia.Cancelar(); };
     }
 
     internal IReadOnlyList<LinhaDoHistoricoDoArquivo> Linhas => Commits.ItemsSource as IReadOnlyList<LinhaDoHistoricoDoArquivo> ?? [];
@@ -87,13 +96,22 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         _limite = Pagina;
         _pedido = pedido;
         var nome = Path.GetFileName(pedido.Caminho);
-        Title = $"Histórico do arquivo · {nome} · {pedido.Projeto.Nome}";
+        Title = $"{(pedido.Trecho is null ? "Histórico do arquivo" : "Histórico das linhas")} · {nome} · {pedido.Projeto.Nome}";
         NomeDoArquivo.Text = nome;
         CaminhoDoArquivo.Text = $"{pedido.Caminho}   •   {pedido.Projeto.Nome}   •   até {Curta(pedido.Revisao)}";
+        ColunaDeContagem.Visibility = pedido.Trecho is null ? Visibility.Visible : Visibility.Collapsed;
+        if (pedido.Trecho is { } trecho)
+        {
+            CaminhoDoArquivo.Text += $"   •   {trecho.Rotulo}";
+            Monaco.PrepararRealceDaBusca();
+        }
+        Commits.DescricaoVazia = pedido.Trecho is null ? "O arquivo não aparece no histórico desta revisão." : "Nenhum commit encontrado para as linhas selecionadas.";
         if (IsLoaded) _ = CarregarAsync();
     }
 
-    internal async Task CarregarAsync()
+    internal Task CarregarAsync() => _leituraDoHistorico.LerAsync(CarregarAsync);
+
+    async Task CarregarAsync(CancellationToken cancelar)
     {
         if (_pedido is not { } pedido) return;
         _leituraDaPrevia.Cancelar();
@@ -102,9 +120,9 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         var selecionado = Selecionada?.Commit.Hash;
         Anteriores.Visibility = Visibility.Collapsed;
         Commits.ItemsSource = null;
-        MostrarMensagem("Lendo o histórico do arquivo…");
-        var historico = await _git.HistoricoDoArquivoAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho, _limite + 1);
-        if (leitura != _leitura) return;
+        MostrarMensagem(pedido.Trecho is null ? "Lendo o histórico do arquivo…" : "Rastreando as linhas selecionadas…");
+        var historico = await LerHistoricoAsync(pedido, cancelar);
+        if (cancelar.IsCancellationRequested || leitura != _leitura) return;
         if (!historico.EhOk)
         {
             Ficha.Text = "Sem histórico";
@@ -113,17 +131,31 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         }
         var temMais = historico.Valor.Count > _limite;
         Anteriores.Visibility = temMais ? Visibility.Visible : Visibility.Collapsed;
-        var linhas = LinhaDoHistoricoDoArquivo.Montar(historico.Valor.Take(_limite).ToArray(), pedido.Caminho, DateTimeOffset.Now);
+        var linhas = historico.Valor.Take(_limite).ToArray();
         var renomes = linhas.Count(l => l.Commit.Renomeou);
-        Ficha.Text = (temMais ? $"{_limite} mais recentes" : linhas.Count == 1 ? "1 commit" : $"{linhas.Count} commits")
+        Ficha.Text = (temMais ? $"{_limite} mais recentes" : linhas.Length == 1 ? "1 commit" : $"{linhas.Length} commits")
             + (renomes == 0 ? "" : renomes == 1 ? "   •   1 renome" : $"   •   {renomes} renomes");
         Commits.ItemsSource = linhas;
-        if (linhas.Count == 0)
+        if (linhas.Length == 0)
         {
-            MostrarMensagem("O arquivo não aparece no histórico desta revisão.");
+            MostrarMensagem(Commits.DescricaoVazia ?? "Nenhum commit encontrado.");
             return;
         }
         Commits.SelectedItem = linhas.FirstOrDefault(l => l.Commit.Hash == selecionado) ?? linhas[0];
+    }
+
+    async Task<Core.Resultado<IReadOnlyList<LinhaDoHistoricoDoArquivo>>> LerHistoricoAsync(PedidoDeArquivoGit pedido, CancellationToken cancelar)
+    {
+        var agora = DateTimeOffset.Now;
+        if (pedido.Trecho is not { } trecho)
+        {
+            var historico = await _git.HistoricoDoArquivoAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho, _limite + 1, cancelar);
+            return historico.Mapear(itens => LinhaDoHistoricoDoArquivo.Montar(itens, pedido.Caminho, agora));
+        }
+        var linhas = await _git.HistoricoDeLinhasAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho, trecho, _limite + 1, cancelar);
+        return linhas.Mapear<IReadOnlyList<LinhaDoHistoricoDoArquivo>>(itens =>
+            [.. LinhaDoHistoricoDoArquivo.Montar([.. itens.Select(i => i.Commit)], pedido.Caminho, agora)
+                .Zip(itens, (linha, item) => linha with { Trecho = item })]);
     }
 
     async void AoSelecionar(object sender, SelectionChangedEventArgs e)
@@ -163,11 +195,12 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
             MostrarMensagem(JanelaDiff.SemMonaco);
             return;
         }
-        Monaco.Mostrar(linha.Arquivo, modelo.Valor);
+        Monaco.Mostrar(linha.Arquivo, modelo.Valor, trecho: linha.Trecho);
     }
 
     void MostrarMensagem(string texto)
     {
+        Monaco.Limpar();
         Mensagem.Text = texto;
         Mensagem.Visibility = Visibility.Visible;
         Monaco.Visibility = Visibility.Collapsed;
