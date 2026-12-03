@@ -102,7 +102,7 @@ O diff da busca abre em duas colunas para realçar também o texto removido. Se 
 
 O diff integrado usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado. Binários e arquivos acima de 32 MB mostram o motivo. Em **Configurações → Git** você pode escolher **TortoiseGit** ou **WinMerge** para diffs individuais e conflitos.
 
-Em qualquer tela que exiba texto no Monaco, use **Buscar no texto** ou **Ctrl+F**, inclusive com foco na lista de arquivos ou de commits. Em comparações com vários painéis, a busca abre no último painel de texto usado.
+Em qualquer tela que exiba texto no Monaco, use **Ctrl+F**, inclusive com foco na lista de arquivos ou de commits. Em comparações com vários painéis, a busca abre no último painel de texto usado. Com foco no código, **Ctrl+A** seleciona o texto do editor atual.
 
 Marque os projetos na grade e use **Mais → Diff dos projetos marcados** para consultar as alterações locais em uma janela integrada de leitura, com uma aba por projeto. Cada aba lembra o arquivo selecionado enquanto a janela está aberta.
 
@@ -121,7 +121,7 @@ Use **Explorar repositório** no menu do projeto ou **Explorar commit** no hist�
 
 A prévia de texto usa o Monaco em modo de leitura, com a mesma busca do diff. Use **Ctrl+F** para buscar no conteúdo, **Enter** para a próxima ocorrência e **Shift+Enter** para a anterior.
 
-Nas telas do Monaco, os botões **+** e **−** e os atalhos **Ctrl+Mais** e **Ctrl+Menos** ajustam a fonte, inclusive com foco na lista de arquivos ou de commits. **Ctrl+roda do mouse** também ajusta a fonte sobre o editor. O botão **Restaurar tamanho da fonte** e **Ctrl+0** voltam ao tamanho definido na Personalização.
+Nas telas do Monaco, **Ctrl+Mais** e **Ctrl+Menos** ajustam a fonte, inclusive com foco na lista de arquivos ou de commits. **Ctrl+roda do mouse** também ajusta a fonte sobre o editor. **Ctrl+0** volta ao tamanho definido na Personalização.
 
 Os editores preservam a posição de leitura ao mudar de tamanho. No diff, isso também vale ao alternar **Quebrar linhas**.
 

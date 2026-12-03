@@ -65,7 +65,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 
 ### Telas que usam o Monaco
 
-`PonteMonaco` instala a barra comum de busca e tamanho da fonte e os atalhos **Ctrl+F**, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+0** na janela. `Monaco/diff.js` oferece as mesmas ações com o foco no editor e trata **Ctrl+roda do mouse**. A busca usa o painel de texto usado por último. Novas telas que hospedem o editor herdam esses controles, tema e sintaxe pela mesma ponte.
+`PonteMonaco` instala os atalhos **Ctrl+F**, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+0** na janela. `Monaco/diff.js` oferece as mesmas ações com o foco no editor e trata **Ctrl+roda do mouse**. A busca usa o painel de texto usado por último. Com o foco no código, o Monaco recebe seus comandos de edição e seleção, como **Ctrl+A**. Novas telas que hospedem o editor herdam atalhos, tema e sintaxe pela mesma ponte.
 
 | Tela e pontos de entrada | Painel | Recursos do fluxo |
 |---|---|---|

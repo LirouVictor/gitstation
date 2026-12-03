@@ -38,7 +38,8 @@ public sealed class BuscaDeArquivoNoExploradorTests
     public void Enter_numa_sugestao_abre_a_pasta_do_arquivo_e_mostra_o_arquivo()
     {
         using var repo = RepositorioDescartavel.Criar();
-        repo.Commitar("src/app/Pedido.java", "class Pedido {}\n", "Pedido");
+        const string codigo = "class Pedido {\n    int quantidade;\n}\n";
+        repo.Commitar("src/app/Pedido.java", codigo, "Pedido");
         repo.Commitar("src/app/Resumo.java", "class Resumo {}\n", "Resumo");
         var dados = Directory.CreateTempSubdirectory("gitstation-busca-");
         try
@@ -65,9 +66,9 @@ public sealed class BuscaDeArquivoNoExploradorTests
 
                     janela.Entradas.SelectedItem.Should().BeOfType<EntradaDaArvore>().Which.Caminho.Should().Be("src/app/Pedido.java");
                     if (AmbienteMonaco.ArquivosPresentes && AmbienteMonaco.VersaoDoRuntime() is not null)
-                        await ConfirmarMonacoAsync(janela);
+                        await ConfirmarMonacoAsync(janela, codigo);
                     else
-                        await ConfirmarPreviaClassicaAsync(janela);
+                        await ConfirmarPreviaClassicaAsync(janela, codigo);
                 }
                 finally
                 {
@@ -81,13 +82,16 @@ public sealed class BuscaDeArquivoNoExploradorTests
         }
     }
 
-    static async Task ConfirmarMonacoAsync(JanelaExploradorGit janela)
+    static async Task ConfirmarMonacoAsync(JanelaExploradorGit janela, string codigo)
     {
         var painel = janela.ArquivoMonaco;
         await EsperarMonacoAsync(painel, "document.querySelector('#arquivo .view-lines')?.textContent.includes('Pedido') === true");
         await EsperarMonacoAsync(painel, "document.querySelectorAll('.monaco-editor').length === 1 && document.querySelector('#diff .monaco-diff-editor') === null");
         var web = Visuais.Descendentes(painel).OfType<WebView2>().Single();
         painel.IsVisible.Should().BeTrue();
+        Visuais.Descendentes(painel).OfType<Pilula>().Should().BeEmpty();
+        JanelaBase.PermiteAtalhoGlobal(janela.Entradas).Should().BeTrue();
+        await MonacoNoNavegadorTests.ConferirSelecaoECopiaCompartilhadasAsync(web, painel.AvaliarAsync, "#arquivo", codigo);
         var atalho = janela.InputBindings.OfType<KeyBinding>().Single(k => k.Key == Key.F && k.Modifiers == ModifierKeys.Control);
         atalho.Command.CanExecute(null).Should().BeTrue();
         atalho.Command.Execute(null);
@@ -126,10 +130,10 @@ public sealed class BuscaDeArquivoNoExploradorTests
         }
     }
 
-    static async Task ConfirmarPreviaClassicaAsync(JanelaExploradorGit janela)
+    static async Task ConfirmarPreviaClassicaAsync(JanelaExploradorGit janela, string codigo)
     {
-        for (var i = 0; i < 100 && janela.Conteudo.Text != "class Pedido {}\n"; i++) await Task.Delay(50);
-        janela.Conteudo.Text.Should().Be("class Pedido {}\n");
+        for (var i = 0; i < 100 && janela.Conteudo.Text != codigo; i++) await Task.Delay(50);
+        janela.Conteudo.Text.Should().Be(codigo);
         var busca = janela.BuscarNoConteudo();
         busca.Should().NotBeNull();
         busca!.SearchPattern = "Pedido";

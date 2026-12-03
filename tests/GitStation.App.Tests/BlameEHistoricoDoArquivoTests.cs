@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
+using GitStation.App.Controles;
 using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.Core.Armazenamento;
@@ -144,6 +145,8 @@ public sealed class BlameEHistoricoDoArquivoTests
         (await painel.IniciarAsync()).Should().BeTrue();
         painel.Mostrar(Blame(), Codigo, agora: Agora);
         await EsperarNoEditorAsync(painel, "!!document.querySelector('#blame .gs-bloco')");
+        var web = Visuais.Descendentes(painel).OfType<Microsoft.Web.WebView2.Wpf.WebView2>().Single();
+        await MonacoNoNavegadorTests.ConferirSelecaoECopiaCompartilhadasAsync(web, painel.AvaliarAsync, "#blame-editor", Codigo);
         var atalho = janela.InputBindings.OfType<KeyBinding>().Single(k => k.Key == Key.F && k.Modifiers == ModifierKeys.Control);
         atalho.Command.Execute(null);
 

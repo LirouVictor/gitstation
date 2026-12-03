@@ -332,6 +332,17 @@ window.addEventListener('keydown', (e) => {
     }
     let tecla = null;
     const ctrl = e.ctrlKey && !e.altKey && !e.shiftKey;
+    if (ctrl && e.key.toLowerCase() === 'a') {
+        const codigo = monaco.editor.getEditors().find(lado => lado.hasTextFocus());
+        const modelo = codigo?.getModel();
+        // Campos do próprio Monaco, como o de busca, conservam a seleção nativa do campo.
+        if (modelo) {
+            e.preventDefault();
+            e.stopPropagation();
+            codigo.setSelection(modelo.getFullModelRange());
+        }
+        return;
+    }
     if (ctrl && e.key.toLowerCase() === 'f') tecla = 'BuscarNoConteudo';
     else if (ctrl && arquivo.ativo() && e.key.toLowerCase() === 'p') tecla = 'BuscarArquivo';
     else if (e.key === 'F7') tecla = e.shiftKey ? 'F7Anterior' : 'F7';

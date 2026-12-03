@@ -181,12 +181,14 @@ public class JanelaBase : FluentWindow
         camada.BeginAnimation(OpacityProperty, dissolver);
     }
 
-    // Atalhos configuráveis (Ctrl+K, Ctrl+T…): depois dos controles, para Ctrl+A num campo de texto continuar selecionando o texto.
+    // O WebView2 oferece os aceleradores ao WPF antes de enviá-los ao editor. Os comandos globais não devem consumi-los.
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (_contexto.Atalhos.Tratar(e)) e.Handled = true;
+        if (PermiteAtalhoGlobal(e.OriginalSource) && _contexto.Atalhos.Tratar(e)) e.Handled = true;
     }
+
+    internal static bool PermiteAtalhoGlobal(object origem) => origem is not Microsoft.Web.WebView2.Wpf.WebView2;
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {

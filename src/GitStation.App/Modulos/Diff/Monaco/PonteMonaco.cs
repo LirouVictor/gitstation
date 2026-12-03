@@ -5,13 +5,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.Input;
-using GitStation.App.Controles;
 using GitStation.App.Tema;
 using GitStation.Core.Personalizacao;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using Wpf.Ui.Appearance;
-using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
@@ -30,7 +28,6 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     readonly List<(string Tipo, string Json)> _fila = [];
     readonly List<KeyBinding> _atalhos = [];
     WebView2? _web;
-    StackPanel? _barra;
     Window? _janela;
     bool _pronto;
     bool _visivel = true;
@@ -89,20 +86,6 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
 
     void MontarAreaDoEditor(WebView2 web)
     {
-        _barra = new StackPanel
-        {
-            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 0, 0, 4), Visibility = Visibility.Collapsed,
-        };
-        _barra.Children.Add(Botao("Buscar no texto", "Ctrl+F", SymbolRegular.Search24, BuscarNoConteudo));
-        _barra.Children.Add(Botao("Diminuir fonte", "Ctrl+Menos", SymbolRegular.Subtract24, () => AlterarFonte(-1), compacto: true));
-        _barra.Children.Add(Botao("Aumentar fonte", "Ctrl+Mais", SymbolRegular.Add24, () => AlterarFonte(1), compacto: true));
-        _barra.Children.Add(Botao("Restaurar tamanho da fonte", "Ctrl+0", SymbolRegular.ArrowReset24, () => AlterarFonte(0), compacto: true));
-        area.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        area.RowDefinitions.Add(new RowDefinition());
-        Grid.SetRow(estado, 1);
-        Grid.SetRow(web, 1);
-        area.Children.Add(_barra);
         area.Children.Add(web);
 
         _janela = Window.GetWindow(dono);
@@ -112,14 +95,6 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
             AdicionarAtalho(tecla, ModifierKeys.Control, () => AlterarFonte(passo));
             if (passo != 0) AdicionarAtalho(tecla, ModifierKeys.Control | ModifierKeys.Shift, () => AlterarFonte(passo));
         }
-    }
-
-    static Pilula Botao(string texto, string atalho, SymbolRegular icone, Action executar, bool compacto = false)
-    {
-        var botao = new Pilula { Texto = texto, Icone = icone, ToolTip = $"{texto} ({atalho})", Compacta = compacto, Margin = new Thickness(4, 0, 0, 0) };
-        System.Windows.Automation.AutomationProperties.SetName(botao, texto);
-        botao.Click += (_, _) => executar();
-        return botao;
     }
 
     void AdicionarAtalho(Key tecla, ModifierKeys modificadores, Action executar)
@@ -169,7 +144,6 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     {
         _visivel = visivel;
         if (_web is { } web) web.Visibility = _pronto && visivel ? Visibility.Visible : Visibility.Hidden;
-        if (_barra is { } barra) barra.Visibility = _pronto && visivel ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Roda um script na página e devolve o resultado em JSON (testes que conferem o que o Monaco desenhou).</summary>
@@ -185,10 +159,8 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         if (_web is not { } web) return;
         _web = null;
         area.Children.Remove(web);
-        if (_barra is { } barra) area.Children.Remove(barra);
         foreach (var atalho in _atalhos) _janela?.InputBindings.Remove(atalho);
         _atalhos.Clear();
-        _barra = null;
         _janela = null;
         web.Dispose();
     }
