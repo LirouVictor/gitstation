@@ -1,7 +1,10 @@
 using System.IO;
 using GitStation.App.Modulos.Diff;
 using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core.Armazenamento;
 using GitStation.Core.Comandos;
+using GitStation.Core.Configuracoes;
+using GitStation.Core.Repos;
 using GitStation.Core.Diff;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
@@ -27,6 +30,37 @@ public sealed class DiffDosProjetosMarcadosTests
         comando.PodeExecutar().Should().BeFalse();
         foreach (var projeto in projetos.Todos) projetos.Marcar(projeto.Caminho, true);
         comando.PodeExecutar().Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task WinMerge_verifica_as_alteracoes_de_cada_projeto_marcado()
+    {
+        using var core = RepositorioDescartavel.Criar();
+        using var web = RepositorioDescartavel.Criar();
+        var projetos = new ProjetosEmMemoria([core.ComoProjeto("Core"), web.ComoProjeto("Web"), new Projeto("Outro", "C:/outro")]);
+        projetos.Marcar(core.Caminho, true);
+        projetos.Marcar(web.Caminho, true);
+        var pasta = new PastaDeDados(Path.Combine(core.Raiz, "dados"));
+        using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), pasta);
+        var config = servicos.GetRequiredService<ServicoDeConfiguracoes>();
+        var exe = Path.Combine(core.Raiz, "WinMergeU.exe");
+        File.WriteAllText(exe, "");
+        config.Salvar(config.Atual with
+        {
+            Git = config.Atual.Git with { FerramentaDeDiff = FerramentasDeDiff.WinMerge },
+            Caminhos = config.Atual.Caminhos with { WinMerge = exe },
+        }).EhOk.Should().BeTrue();
+
+        var acoes = servicos.GetRequiredService<AcoesGit>();
+        var avisos = new List<string>();
+        acoes.Aviso += (titulo, mensagem, _) => avisos.Add($"{titulo}: {mensagem}");
+        var doProjeto = new AcoesDoProjeto(projetos, servicos.GetRequiredService<CoordenadorDeOperacoes>(), new CatalogoDeComandos(),
+            acoes, new(), new DialogosFalsos(), config, null!, null!, servicos.GetRequiredService<IGit>(),
+            null!, null!, null!, null!, null!, null!);
+
+        await doProjeto.VerDiffDosMarcadosAsync();
+
+        avisos.Should().BeEquivalentTo("Ver diff: Core: nenhum arquivo versionado alterado.", "Ver diff: Web: nenhum arquivo versionado alterado.");
     }
 
     [Fact]

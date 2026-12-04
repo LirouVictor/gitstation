@@ -41,7 +41,9 @@ public sealed class AcoesDoProjeto(
 
     public string? MotivoParaMarcar => coordenador.EmAndamento ? "Aguarde a operação terminar" : null;
 
-    public string NomeDaFerramentaDeDiff => FerramentasDeDiff.Nome(FerramentasDeDiff.Normalizar(configuracoes.Atual.Git.FerramentaDeDiff));
+    string FerramentaDeDiff => FerramentasDeDiff.Normalizar(configuracoes.Atual.Git.FerramentaDeDiff);
+
+    public string NomeDaFerramentaDeDiff => FerramentasDeDiff.Nome(FerramentaDeDiff);
 
     /// <summary>Ícone do comando no catálogo, o mesmo da pílula e da paleta.</summary>
     public string IconeDoComando(string id) => catalogo.Obter(id)?.Icone ?? "ArrowRight";
@@ -71,20 +73,28 @@ public sealed class AcoesDoProjeto(
 
     public Task VerDiffAsync(Projeto projeto) => acoes.Proteger(async () =>
     {
-        var ferramenta = FerramentasDeDiff.Normalizar(configuracoes.Atual.Git.FerramentaDeDiff);
+        var ferramenta = FerramentaDeDiff;
         if (ferramenta == FerramentasDeDiff.Interno) AbrirDiffInterno(projeto);
-        else if (ferramenta == FerramentasDeDiff.Tortoise) await AbrirTortoiseAsync(projeto, "repostatus");
-        else await AbrirWinMergeAsync(projeto);
+        else await AbrirDiffExternoAsync(projeto, ferramenta);
     });
 
     public Task ResetAsync(Projeto projeto) => reset.AbrirAsync(projeto);
 
-    public Task VerDiffDosMarcadosAsync() => acoes.Proteger(() =>
+    public Task VerDiffDosMarcadosAsync() => acoes.Proteger(async () =>
     {
         var marcados = projetos.Marcados.ToArray();
-        if (marcados.Length > 0) diff.AbrirDosProjetosMarcados(marcados, Application.Current.MainWindow);
-        return Task.CompletedTask;
+        if (marcados.Length == 0) return;
+
+        var ferramenta = FerramentaDeDiff;
+        if (ferramenta == FerramentasDeDiff.Interno)
+            diff.AbrirDosProjetosMarcados(marcados, Application.Current.MainWindow);
+        else
+            foreach (var projeto in marcados)
+                await AbrirDiffExternoAsync(projeto, ferramenta);
     });
+
+    Task AbrirDiffExternoAsync(Projeto projeto, string ferramenta) =>
+        ferramenta == FerramentasDeDiff.Tortoise ? AbrirTortoiseAsync(projeto, "repostatus") : AbrirWinMergeAsync(projeto);
 
     public void AbrirHistorico(Projeto projeto) =>
         janelas.Abrir(GitStation.App.Modulos.CherryPick.CherryPickModulo.JanelaDeConsulta, projeto);

@@ -104,7 +104,7 @@ O diff integrado usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado. Bi
 
 Em qualquer tela que exiba texto no Monaco, use **Ctrl+F**, inclusive com foco na lista de arquivos ou de commits. Em comparações com vários painéis, a busca abre no último painel de texto usado. Com foco no código, **Ctrl+A** seleciona o texto do editor atual.
 
-Marque os projetos na grade e use **Mais → Diff dos projetos marcados** para consultar as alterações locais em uma janela integrada de leitura, com uma aba por projeto. Cada aba lembra o arquivo selecionado enquanto a janela está aberta.
+Marque os projetos na grade e use **Mais → Diff dos projetos marcados** para consultar as alterações locais com a ferramenta escolhida em **Configurações → Git**. O diff integrado exibe uma aba de leitura por projeto e lembra o arquivo selecionado em cada aba. Com TortoiseGit ou WinMerge, o GitStation abre a ferramenta para cada projeto marcado.
 
 - **F7**/**Shift+F7** (ou Alt+setas) passam entre as mudanças e **Ctrl+Page Down**/**Ctrl+Page Up** entre os arquivos. Em **Exibir**: recolher trechos iguais, ignorar espaços, uma coluna e quebrar linhas.
 - Na área de trabalho o lado direito é editável: **Ctrl+S** grava mantendo a codificação e o BOM. Em **Somente staging** ou **Somente área de trabalho**, **Adicionar à staging**, **Retirar da staging** e **Descartar trecho** agem nas linhas selecionadas ou na mudança atual.
