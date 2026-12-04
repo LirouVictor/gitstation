@@ -1,5 +1,20 @@
 # Histórico de versões do GitStation
 
+## 0.2.28 - 2026-12-03
+
+### Corrigido
+
+- **Diff dos projetos marcados** respeita a ferramenta escolhida em Configurações. Com TortoiseGit ou WinMerge, abre o diff de cada projeto marcado.
+- **Commit** com push só publica branches novas quando **Publicar branch nova no origin** estiver marcada. Sem essa autorização, mantém o commit local e explica por que pulou o push.
+- A busca de alterações com período exato avisa quando a versão do Git é anterior à 2.37.
+- O Monaco aceita mensagens de desfazer, refazer, escolher e salvar antes da criação do diff.
+
+### Melhorado
+
+- A tela **Sobre / Atualizações** usa o termo **Instalações anteriores** ao informar o resultado da detecção.
+- A documentação descreve o nome temporário e a URL que o hook `pre-push` recebe no Git antigo.
+- A release executa as mesmas conferências do CI de `main`, incluindo o bundle do Monaco, as cópias da skill e os testes. O teste de histórico de linhas aguarda a abertura do menu do editor.
+
 ## 0.2.27 - 2026-12-03
 
 ### Corrigido
