@@ -169,6 +169,45 @@ public sealed partial class MonacoNoNavegadorTests
     }
 
     [Fact]
+    public void Mensagens_de_conflito_antes_de_criar_o_diff_nao_lancam_erro()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelMonaco());
+            try
+            {
+                await painel.AvaliarAsync("""
+                    window.errosDaPonte = [];
+                    window.mensagensDaPonte = [];
+                    window.addEventListener('error', e => window.errosDaPonte.push(e.message));
+                    window.chrome.webview.addEventListener('message', e => window.mensagensDaPonte.push(e.data.tipo));
+                    """);
+                (await painel.AvaliarAsync("document.querySelector('.monaco-diff-editor') === null")).Should().Be("true");
+                var web = Visuais.Descendentes(painel).OfType<WebView2>().Single();
+                string[] tipos = ["desfazer", "refazer", "escolher", "salvo"];
+                foreach (var tipo in tipos)
+                    web.CoreWebView2.PostWebMessageAsJson(PonteMonaco.SerializarMensagem(tipo, new { escolha = "atual" }));
+
+                for (var i = 0; i < 100; i++)
+                {
+                    var recebidas = JsonSerializer.Deserialize<string[]>(await painel.AvaliarAsync("window.mensagensDaPonte"))!;
+                    if (tipos.All(recebidas.Contains))
+                    {
+                        (await painel.AvaliarAsync("window.errosDaPonte")).Should().Be("[]");
+                        return;
+                    }
+
+                    await Task.Delay(50);
+                }
+
+                throw new TimeoutException("A ponte do Monaco não recebeu todas as mensagens.");
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    [Fact]
     public void Conflito_escolhe_troca_desfaz_e_refaz_por_conflito()
     {
         if (SemNavegador()) return;

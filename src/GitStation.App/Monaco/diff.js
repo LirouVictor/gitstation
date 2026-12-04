@@ -387,13 +387,13 @@ host?.addEventListener('message', ({ data: mensagem }) => {
         case 'limparArquivo': arquivo.limpar(); break;
         case 'buscarNoConteudo': buscarNoConteudo(); break;
         case 'zoom': alterarZoom(dados.passo); break;
-        case 'desfazer': conflito.editar('undo'); break;
-        case 'refazer': conflito.editar('redo'); break;
-        case 'escolher': conflito.escolherNoAtual(dados.escolha); break;
+        case 'desfazer': conflito?.editar('undo'); break;
+        case 'refazer': conflito?.editar('redo'); break;
+        case 'escolher': conflito?.escolherNoAtual(dados.escolha); break;
         case 'limpar': limpar(); break;
         case 'navegar': navegar(dados.passo); break;
         case 'navegarOcorrencia': navegarOcorrencia(dados.passo); break;
-        case 'salvo': conflito.salvo(); textoSalvo = modelos?.modified.getValue() ?? ''; sujo = false; enviar({ tipo: 'alterado', sujo: false }); break;
+        case 'salvo': conflito?.salvo(); textoSalvo = modelos?.modified.getValue() ?? ''; sujo = false; enviar({ tipo: 'alterado', sujo: false }); break;
         case 'pedirTexto': enviar({ tipo: 'texto', pedido: dados.pedido, texto: conflito?.ativo() ? conflito.texto() : modelos?.modified.getValue() ?? '' }); break;
         case 'focar': if (arquivo.ativo()) arquivo.focar(); else if (blame.ativo()) blame.focar(); else editor?.getModifiedEditor().focus(); break;
     }
