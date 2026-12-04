@@ -138,6 +138,7 @@
   <data name="DiffArquivosDemais" xml:space="preserve"><value>… and {0} more.</value></data>
   <data name="DiffArquivosDiferentes" xml:space="preserve"><value>{0} changed files.</value></data>
   <data name="DiffArquivosMarcados" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="DiffLixeiraFalhou" xml:space="preserve"><value>Windows could not move every file to the Recycle Bin (code {0}). The remaining files stay in the list.</value></data>
   <data name="DiffArquivosNaoAlterados" xml:space="preserve"><value>Some files could not be changed</value></data>
   <data name="DiffAtualizarLista" xml:space="preserve"><value>Refresh changed files (F5)</value></data>
   <data name="DiffBaseStash" xml:space="preserve"><value>Stash base</value></data>

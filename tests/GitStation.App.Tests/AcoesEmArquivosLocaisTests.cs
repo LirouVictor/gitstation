@@ -20,7 +20,12 @@ public sealed class AcoesEmArquivosLocaisTests
         repo.Rodar("add", "mudou.png");
         var dialogos = new DialogosFalsos { RespostaDaConfirmacao = false };
         var movidos = new List<string>();
-        void Mover(string caminho) { movidos.Add(Path.GetFileName(caminho)); File.Delete(caminho); }
+        var chamadas = 0;
+        void Mover(IReadOnlyList<string> caminhos)
+        {
+            chamadas++;
+            foreach (var caminho in caminhos) { movidos.Add(Path.GetFileName(caminho)); File.Delete(caminho); }
+        }
 
         (await alvos.ExecutarAsync(marcados, true, dialogos, Mover)).Should().BeFalse();
         movidos.Should().BeEmpty();
@@ -28,6 +33,7 @@ public sealed class AcoesEmArquivosLocaisTests
         (await alvos.ExecutarAsync(marcados, true, dialogos, Mover)).Should().BeTrue();
 
         movidos.Should().BeEquivalentTo(["um.png", "dois.png"]);
+        chamadas.Should().Be(1, "a Lixeira recebe todos os arquivos numa única operação");
         File.ReadAllText(Path.Combine(repo.Caminho, "README.md")).Should().Be("editado");
         File.Exists(Path.Combine(repo.Caminho, "mudou.png")).Should().BeTrue();
         dialogos.Informacoes.Should().ContainSingle().Which.Mensagem.Should().Contain("mudou.png");
@@ -35,7 +41,7 @@ public sealed class AcoesEmArquivosLocaisTests
     }
 
     [Fact]
-    public void Exclusao_envia_para_lixeira_fora_da_tela_e_conclui_apos_cancelamento_parcial()
+    public void Exclusao_envia_para_lixeira_fora_da_tela_e_conclui_apos_cancelamento()
     {
         using var repo = RepositorioDescartavel.Criar();
         WpfDeTeste.ExecutarAsync(async () =>
@@ -48,15 +54,18 @@ public sealed class AcoesEmArquivosLocaisTests
             var dialogos = new DialogosFalsos { RespostaDaConfirmacao = true };
             var tela = System.Windows.Threading.Dispatcher.CurrentDispatcher;
 
-            void Mover(string caminho)
+            // O Windows cancela no meio: o que já foi para a Lixeira sai da lista e o resto fica.
+            void Mover(IReadOnlyList<string> caminhos)
             {
                 tela.CheckAccess().Should().BeFalse();
-                if (Path.GetFileName(caminho) == "b.txt") throw new OperationCanceledException();
-                File.Delete(caminho);
+                caminhos.Select(Path.GetFileName).Should().Equal("a.txt", "b.txt", "c.txt");
+                File.Delete(caminhos[0]);
+                throw new OperationCanceledException();
             }
 
             (await new AcoesEmArquivosLocais(diffs).ExecutarAsync(marcados, true, dialogos, Mover)).Should().BeTrue();
             (await diffs.ListarAsync(repo.Caminho)).Valor.Select(a => a.Caminho).Should().Equal("b.txt", "c.txt");
+            dialogos.Informacoes.Should().BeEmpty();
         });
     }
 

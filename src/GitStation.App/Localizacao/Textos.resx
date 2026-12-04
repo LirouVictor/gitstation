@@ -138,6 +138,7 @@
   <data name="DiffArquivosDemais" xml:space="preserve"><value>… e mais {0}.</value></data>
   <data name="DiffArquivosDiferentes" xml:space="preserve"><value>{0} arquivos diferentes.</value></data>
   <data name="DiffArquivosMarcados" xml:space="preserve"><value>{0} marcados</value></data>
+  <data name="DiffLixeiraFalhou" xml:space="preserve"><value>O Windows não conseguiu mover todos os arquivos para a Lixeira (código {0}). Os que restaram continuam na lista.</value></data>
   <data name="DiffArquivosNaoAlterados" xml:space="preserve"><value>Alguns arquivos não foram alterados</value></data>
   <data name="DiffAtualizarLista" xml:space="preserve"><value>Lê de novo os arquivos alterados (F5)</value></data>
   <data name="DiffBaseStash" xml:space="preserve"><value>Base do stash</value></data>

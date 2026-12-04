@@ -153,7 +153,8 @@ public sealed partial class ServicoDiff(IGit git)
     public Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarAsync(string repo, CancellationToken cancelar = default) =>
         ListarEstadoAsync(repo, null, cancelar);
 
-    async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarEstadoAsync(string repo, string? conferir, CancellationToken cancelar)
+    // conferir: arquivos rastreados que recebem a assinatura com o hash do conteúdo; nulo confere todos.
+    async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarEstadoAsync(string repo, Func<string, bool>? conferir, CancellationToken cancelar)
     {
         var saida = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain=v2").Opcao("-z").Opcao("-uall"), cancelar);
         if (!saida.EhOk) return Resultado.Falha<IReadOnlyList<ArquivoAlterado>>(saida.Erro);
@@ -169,7 +170,7 @@ public sealed partial class ServicoDiff(IGit git)
             var antigo = registro[0] == '2' ? registros[++i] : null;
             var tipo = ArquivoAlterado.Classificar(codigo);
             var arquivo = new ArquivoAlterado(nome, tipo, tipo == TipoAlteracao.Renomeado ? antigo : null, codigo);
-            if (registro[0] is '1' or '2' && (conferir is null || conferir == nome))
+            if (registro[0] is '1' or '2' && (conferir is null || conferir(nome)))
             {
                 var hash = await HashLocalAsync(repo, nome, cancelar);
                 if (hash is not null) arquivo = arquivo with { Assinatura = registro[..(registro.Length - nome.Length)] + hash };
@@ -206,11 +207,22 @@ public sealed partial class ServicoDiff(IGit git)
         });
     }
 
-    public async Task<Resultado<string>> LocalizarArquivoNovoAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
+    public async Task<Resultado<string>> LocalizarArquivoNovoAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default) =>
+        (await LocalizarArquivosNovosAsync(repo, [arquivo], cancelar))[0];
+
+    /// <summary>Confere vários arquivos novos com um único status; devolve o caminho de cada um, na mesma ordem.</summary>
+    public async Task<IReadOnlyList<Resultado<string>>> LocalizarArquivosNovosAsync(
+        string repo, IReadOnlyList<ArquivoAlterado> arquivos, CancellationToken cancelar = default)
     {
-        var lista = await ListarEstadoAsync(repo, arquivo.Caminho, cancelar);
-        if (!lista.EhOk) return Resultado.Falha<string>(lista.Erro);
-        if (arquivo.Tipo != TipoAlteracao.Novo || !lista.Valor.Contains(arquivo))
+        var lista = await ListarEstadoAsync(repo, _ => false, cancelar);
+        if (!lista.EhOk) return [.. arquivos.Select(_ => Resultado.Falha<string>(lista.Erro))];
+        var atuais = lista.Valor.ToHashSet();
+        return [.. arquivos.Select(a => ValidarArquivoNovo(repo, a, atuais))];
+    }
+
+    static Resultado<string> ValidarArquivoNovo(string repo, ArquivoAlterado arquivo, HashSet<ArquivoAlterado> atuais)
+    {
+        if (arquivo.Tipo != TipoAlteracao.Novo || !atuais.Contains(arquivo))
             return Resultado.Falha<string>("O arquivo já não está na lista de arquivos novos. Atualize o diff.");
 
         try
@@ -236,33 +248,84 @@ public sealed partial class ServicoDiff(IGit git)
         }
     }
 
-    public async Task<Resultado<Nada>> DescartarAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
+    public async Task<Resultado<Nada>> DescartarAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default) =>
+        (await DescartarAsync(repo, [arquivo], cancelar))[0];
+
+    /// <summary>
+    /// Descarta vários arquivos com um único status e poucos <c>git restore</c> (agrupados pelo tamanho da linha de comando).
+    /// Se um grupo falhar, os arquivos dele são restaurados um a um, para dizer qual falhou. Resultados na mesma ordem.
+    /// </summary>
+    public async Task<IReadOnlyList<Resultado<Nada>>> DescartarAsync(string repo, IReadOnlyList<ArquivoAlterado> arquivos, CancellationToken cancelar = default)
     {
         var andamento = await new ConsultasGit(git).OperacaoEmAndamentoAsync(repo, cancelar);
-        if (andamento.Length > 0) return Resultado.Falha<Nada>(andamento, "Conclua ou aborte a operação antes de descartar alterações.");
+        if (andamento.Length > 0)
+            return [.. arquivos.Select(_ => Resultado.Falha<Nada>(andamento, "Conclua ou aborte a operação antes de descartar alterações."))];
 
-        var lista = await ListarEstadoAsync(repo, arquivo.Caminho, cancelar);
-        if (!lista.EhOk) return Resultado.Falha<Nada>(lista.Erro);
-        if (arquivo.Assinatura is null || !lista.Valor.Contains(arquivo)) return Resultado.Falha<Nada>("O conteúdo ou o status do arquivo mudou. Atualize a lista e tente novamente.");
-        if (arquivo.Tipo is TipoAlteracao.Novo or TipoAlteracao.EmConflito)
-            return Resultado.Falha<Nada>("Escolha um arquivo rastreado e sem conflito.");
-        if (Directory.Exists(Path.Combine(repo, arquivo.Caminho)))
-            return Resultado.Falha<Nada>("A ação aceita apenas arquivos.");
+        var nomes = arquivos.Select(a => a.Caminho).ToHashSet(StringComparer.Ordinal);
+        var lista = await ListarEstadoAsync(repo, nomes.Contains, cancelar);
+        if (!lista.EhOk) return [.. arquivos.Select(_ => Resultado.Falha<Nada>(lista.Erro))];
+        var atuais = lista.Valor.ToHashSet();
 
-        var caminhos = new List<string> { arquivo.Caminho };
-        if (arquivo.Antigo is { } antigo)
+        var resultados = new Resultado<Nada>[arquivos.Count];
+        var grupos = new List<List<(int Indice, IReadOnlyList<string> Caminhos)>> { new() };
+        var tamanho = 0;
+        for (var i = 0; i < arquivos.Count; i++)
         {
-            var caminhoAntigo = Path.Combine(repo, antigo);
-            if (!antigo.Equals(arquivo.Caminho, StringComparison.OrdinalIgnoreCase)
-                && (File.Exists(caminhoAntigo) || Directory.Exists(caminhoAntigo)))
-                return Resultado.Falha<Nada>("O caminho anterior ao rename está ocupado.");
-            caminhos.Add(antigo);
+            var caminhos = ValidarDescarte(repo, arquivos[i], atuais);
+            if (!caminhos.EhOk)
+            {
+                resultados[i] = Resultado.Falha<Nada>(caminhos.Erro);
+                continue;
+            }
+            var custo = caminhos.Valor.Sum(c => c.Length + 3);
+            if (tamanho + custo > LimiteDaLinhaDeComando && grupos[^1].Count > 0)
+            {
+                grupos.Add([]);
+                tamanho = 0;
+            }
+            grupos[^1].Add((i, caminhos.Valor));
+            tamanho += custo;
         }
 
+        foreach (var grupo in grupos.Where(g => g.Count > 0))
+        {
+            var todos = await RestaurarAsync(repo, grupo.SelectMany(g => g.Caminhos), cancelar);
+            if (todos.EhOk || grupo.Count == 1)
+            {
+                foreach (var (indice, _) in grupo) resultados[indice] = todos;
+                continue;
+            }
+            foreach (var (indice, caminhos) in grupo) resultados[indice] = await RestaurarAsync(repo, caminhos, cancelar);
+        }
+        return resultados;
+    }
+
+    // Folga para o limite de 32 mil caracteres do Windows, já contando o executável e as opções.
+    const int LimiteDaLinhaDeComando = 24_000;
+
+    async Task<Resultado<Nada>> RestaurarAsync(string repo, IEnumerable<string> caminhos, CancellationToken cancelar)
+    {
         var comando = Git.Em(repo).Opcao("--literal-pathspecs").Comando("restore")
             .Opcao("--source=HEAD").Opcao("--staged").Opcao("--worktree").Caminhos(caminhos);
         var resultado = await git.ExecutarAsync(comando, cancelar);
         return resultado.EhOk ? Resultado.Ok() : Resultado.Falha<Nada>(resultado.Erro);
+    }
+
+    static Resultado<IReadOnlyList<string>> ValidarDescarte(string repo, ArquivoAlterado arquivo, HashSet<ArquivoAlterado> atuais)
+    {
+        if (arquivo.Assinatura is null || !atuais.Contains(arquivo))
+            return Resultado.Falha<IReadOnlyList<string>>("O conteúdo ou o status do arquivo mudou. Atualize a lista e tente novamente.");
+        if (arquivo.Tipo is TipoAlteracao.Novo or TipoAlteracao.EmConflito)
+            return Resultado.Falha<IReadOnlyList<string>>("Escolha um arquivo rastreado e sem conflito.");
+        if (Directory.Exists(Path.Combine(repo, arquivo.Caminho)))
+            return Resultado.Falha<IReadOnlyList<string>>("A ação aceita apenas arquivos.");
+
+        if (arquivo.Antigo is not { } antigo) return Resultado.Ok<IReadOnlyList<string>>([arquivo.Caminho]);
+        var caminhoAntigo = Path.Combine(repo, antigo);
+        if (!antigo.Equals(arquivo.Caminho, StringComparison.OrdinalIgnoreCase)
+            && (File.Exists(caminhoAntigo) || Directory.Exists(caminhoAntigo)))
+            return Resultado.Falha<IReadOnlyList<string>>("O caminho anterior ao rename está ocupado.");
+        return Resultado.Ok<IReadOnlyList<string>>([arquivo.Caminho, antigo]);
     }
 
     /// <summary>Diff do arquivo inteiro. Novo ou excluído: um dos lados vazio. Renomeado: o lado esquerdo é o caminho antigo no HEAD.</summary>

@@ -70,11 +70,12 @@ public sealed class ConsultasGit(IGit git)
     }
 
     /// <summary>Branches e tags do remoto. Falha é ignorada: sem rede, a operação segue com o que já tem.</summary>
-    public async Task AtualizarRefsAsync(string repo, CancellationToken cancelar = default)
-    {
-        await Bruto(Git.Em(repo).Comando("fetch").Opcao("--all").Opcao("--prune").Opcao("--quiet").ComTimeout(TempoLongo), cancelar);
-        await Bruto(Git.Em(repo).Comando("fetch").Opcao("--all").Opcao("--tags").Opcao("--quiet").ComTimeout(TempoLongo), cancelar);
-    }
+    /// <summary>
+    /// Um fetch só, com branches e tags: eram dois, e cada um abria nova conexão SSH com o servidor. O <c>--prune</c> não
+    /// apaga tags locais quando elas vêm por <c>--tags</c> (só com <c>--prune-tags</c>), então o efeito é o mesmo.
+    /// </summary>
+    public async Task AtualizarRefsAsync(string repo, CancellationToken cancelar = default) =>
+        await Bruto(Git.Em(repo).Comando("fetch").Opcao("--all").Opcao("--prune").Opcao("--tags").Opcao("--quiet").ComTimeout(TempoLongo), cancelar);
 
     public async Task<bool> NomeDeBranchValidoAsync(string nome, CancellationToken cancelar = default) =>
         !string.IsNullOrWhiteSpace(nome) &&

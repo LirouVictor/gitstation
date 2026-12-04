@@ -288,6 +288,40 @@ public sealed class ServicoDiffTests : IDisposable
     }
 
     [Fact]
+    public async Task Descarte_em_lote_restaura_validos_e_aponta_cada_recusa_na_ordem()
+    {
+        _repo.Commitar("a.txt", "a\n", "a");
+        _repo.Commitar("b.txt", "b\n", "b");
+        _repo.Commitar("c.txt", "c\n", "c");
+        Gravar("a.txt", "editado\n");
+        Gravar("b.txt", "editado\n");
+        Gravar("c.txt", "prévia\n");
+        Gravar("novo.txt", "rascunho\n");
+        var arquivos = (await _servico.ListarAsync(_repo.Caminho)).Valor;
+        Gravar("c.txt", "edição posterior\n");
+
+        var resultados = await _servico.DescartarAsync(_repo.Caminho,
+            [.. new[] { "a.txt", "novo.txt", "c.txt", "b.txt" }.Select(n => arquivos.Single(a => a.Caminho == n))]);
+
+        resultados.Select(r => r.EhOk).Should().Equal(true, false, false, true);
+        _repo.Rodar("status", "--porcelain").Should().Be(" M c.txt\n?? novo.txt");
+    }
+
+    [Fact]
+    public async Task Arquivos_novos_em_lote_sao_conferidos_com_um_status()
+    {
+        Gravar("um.txt", "1");
+        Gravar("dois.txt", "2");
+        var novos = (await _servico.ListarAsync(_repo.Caminho)).Valor.Where(a => a.Tipo == TipoAlteracao.Novo).ToArray();
+        File.Delete(Path.Combine(_repo.Caminho, "dois.txt"));
+
+        var caminhos = await _servico.LocalizarArquivosNovosAsync(_repo.Caminho, novos);
+
+        caminhos.Should().HaveCount(2);
+        caminhos.Single(c => c.EhOk).Valor.Should().EndWith("um.txt");
+    }
+
+    [Fact]
     public async Task Descartar_preserva_arquivo_nao_rastreado()
     {
         Gravar("local.txt", "rascunho\n");

@@ -35,21 +35,16 @@ public sealed class CommitEmLote(
 
     public override string Nome => "Commit";
 
-    public async Task<IReadOnlyList<PreviaDeCommit>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default)
-    {
-        var lista = new List<PreviaDeCommit>();
-        foreach (var projeto in alvo)
+    public Task<IReadOnlyList<PreviaDeCommit>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default) =>
+        EmParalelo.MapearAsync(alvo, async (projeto, c) =>
         {
-            var e = await estados.LerAsync(projeto, cancelar);
+            var e = await estados.LerAsync(projeto, c);
             var motivo = MotivoParaIgnorar(e);
             var arquivos = motivo is null && e.Alteracoes + e.NaoVersionados > 0
-                ? await LerArquivosAsync(projeto.Caminho, cancelar)
+                ? await LerArquivosAsync(projeto.Caminho, c)
                 : [];
-            lista.Add(new(projeto, e.Detached ? "" : e.Branch, e.Alteracoes, e.NaoVersionados, motivo is not null, motivo ?? "", arquivos));
-        }
-
-        return lista;
-    }
+            return new PreviaDeCommit(projeto, e.Detached ? "" : e.Branch, e.Alteracoes, e.NaoVersionados, motivo is not null, motivo ?? "", arquivos);
+        }, cancelar);
 
     protected override Erro? Validar(OpcoesDeCommit opcoes, IReadOnlyList<Projeto> alvo) =>
         string.IsNullOrWhiteSpace(opcoes.Mensagem) ? new Erro("Informe a mensagem do commit")

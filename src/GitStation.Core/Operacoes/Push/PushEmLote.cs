@@ -23,12 +23,9 @@ public sealed class PushEmLote(
 
     public override string Nome => "Push";
 
-    public async Task<IReadOnlyList<PreviaDePush>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default)
-    {
-        var lista = new List<PreviaDePush>();
-        foreach (var projeto in alvo) lista.Add(await AvaliarAsync(projeto, cancelar));
-        return lista;
-    }
+    /// <summary>Projetos em paralelo: cada prévia consulta o servidor (ls-remote), e em fila o tempo somava.</summary>
+    public Task<IReadOnlyList<PreviaDePush>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default) =>
+        EmParalelo.MapearAsync(alvo, AvaliarAsync, cancelar);
 
     protected override async Task<OpcoesDePush> PrepararOpcoesAsync(OpcoesDePush opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         opcoes.Previa is null ? opcoes with { Previa = await ListarAsync(alvo, cancelar) } : opcoes;

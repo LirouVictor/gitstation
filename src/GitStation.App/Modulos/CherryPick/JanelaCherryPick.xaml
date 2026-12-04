@@ -13,7 +13,12 @@
       <Style x:Key="Acao" TargetType="c:Pilula" BasedOn="{StaticResource {x:Type c:Pilula}}">
         <Setter Property="Margin" Value="0,0,6,0"/>
       </Style>
-      <Style x:Key="AcaoSoNoHistorico" TargetType="c:Pilula" BasedOn="{StaticResource Acao}">
+      <!-- Pílulas da barra de ações do commit: a barra quebra em mais de uma linha em janelas estreitas, então cada
+           pílula leva também 6 de margem embaixo (mesmo padrão da galeria) para as linhas não encostarem. -->
+      <Style x:Key="AcaoDaBarra" TargetType="c:Pilula" BasedOn="{StaticResource Acao}">
+        <Setter Property="Margin" Value="0,0,6,6"/>
+      </Style>
+      <Style x:Key="AcaoSoNoHistorico" TargetType="c:Pilula" BasedOn="{StaticResource AcaoDaBarra}">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers>
           <DataTrigger Binding="{Binding SomenteConsulta}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
@@ -209,10 +214,10 @@
                   </DataGridTextColumn>
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
-              <WrapPanel Grid.Row="2" Margin="0,6">
+              <WrapPanel Grid.Row="2" Margin="0,6,0,0">
                 <c:Pilula Icone="BranchFork24" Tom="Roxo" Click="AoVerBranches">
                   <c:Pilula.Style>
-                    <Style TargetType="c:Pilula" BasedOn="{StaticResource Acao}">
+                    <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoDaBarra}">
                       <Setter Property="Texto" Value="Ver branches que contêm"/>
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Texto" Value="Ocultar branches"/></DataTrigger>
@@ -221,7 +226,7 @@
                     </Style>
                   </c:Pilula.Style>
                 </c:Pilula>
-                <c:Pilula Texto="{loc:Texto InterfaceVerDiffDoCommit}" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource Acao}" Click="AoDiffDoCommit"/>
+                <c:Pilula Texto="{loc:Texto InterfaceVerDiffDoCommit}" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource AcaoDaBarra}" Click="AoDiffDoCommit"/>
                 <c:Pilula Texto="{loc:Texto InterfaceCompararEstados}" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
                           ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DicaDoIntervalo}">
                   <c:Pilula.Style>
