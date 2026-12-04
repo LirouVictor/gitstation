@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using GitStation.App.Controles;
+using GitStation.App.Localizacao;
+using GitStation.Core.Operacoes.EmAndamento;
 using GitStation.Core.Projetos;
 using GitStation.Core.Estado;
 
@@ -8,7 +10,7 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 /// <summary>Etiqueta pronta para a célula: texto e tom do tema.</summary>
 public sealed record EtiquetaVisual(string Texto, TomDeCor Tom)
 {
-    public static EtiquetaVisual De(EtiquetaDoEstado etiqueta) => new(etiqueta.Texto, etiqueta.Tom switch
+    public static EtiquetaVisual De(EtiquetaDoEstado etiqueta) => new(Localizar(etiqueta), etiqueta.Tom switch
     {
         TomDaEtiqueta.Amarelo => TomDeCor.Amarelo,
         TomDaEtiqueta.Vermelho => TomDeCor.Vermelho,
@@ -16,6 +18,19 @@ public sealed record EtiquetaVisual(string Texto, TomDeCor Tom)
         TomDaEtiqueta.Verde => TomDeCor.Verde,
         _ => TomDeCor.Neutro,
     });
+
+    static string Localizar(EtiquetaDoEstado etiqueta) => etiqueta.Tipo switch
+    {
+        TipoDeEtiquetaDoEstado.Alterado => Textos.Formatar(etiqueta.Quantidade == 1 ? "GradeAlterado" : "GradeAlterados", etiqueta.Quantidade),
+        TipoDeEtiquetaDoEstado.NaoVersionado => Textos.Formatar(etiqueta.Quantidade == 1 ? "GradeNaoVersionado" : "GradeNaoVersionados", etiqueta.Quantidade),
+        TipoDeEtiquetaDoEstado.Limpo => Textos.Ler("GradeLimpo"),
+        TipoDeEtiquetaDoEstado.SemUpstream => Textos.Ler("GradeSemUpstream"),
+        TipoDeEtiquetaDoEstado.UpstreamIndisponivel => Textos.Ler("GradeUpstreamIndisponivel"),
+        TipoDeEtiquetaDoEstado.EmDia => Textos.Ler("GradeEmDia"),
+        TipoDeEtiquetaDoEstado.Operacao when OperacoesEmAndamento.Tipo(etiqueta.Texto) is var tipo && tipo != TipoEmAndamento.Nenhuma
+            => Textos.Formatar("GradeOperacaoEmAndamento", OperacoesEmAndamento.Nome(tipo).ToLowerInvariant()),
+        _ => etiqueta.Texto,
+    };
 
     /// <summary>As primeiras <paramref name="maximo"/> etiquetas e, se sobrar, uma "+N" neutra no lugar das outras.</summary>
     public static IReadOnlyList<EtiquetaVisual> Resumir(IReadOnlyList<EtiquetaVisual> etiquetas, int maximo) =>
@@ -72,7 +87,7 @@ public sealed partial class ItemDeProjeto(Projeto projeto, TomDeCor tomDoGrupo, 
     public string ArquivosTexto => Arquivos > 0 ? Arquivos.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
 
     public string ArquivosDica => Situacao is { } s
-        ? $"{s.Estado.Alteracoes} versionados alterados + {s.Estado.NaoVersionados} não versionados = {Arquivos}"
+        ? Textos.Formatar("GradeArquivosDica", s.Estado.Alteracoes, s.Estado.NaoVersionados, Arquivos)
         : "";
 
     public string Dica => Caminho;

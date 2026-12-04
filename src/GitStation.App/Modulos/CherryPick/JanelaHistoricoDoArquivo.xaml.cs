@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -19,7 +20,7 @@ public sealed record LinhaDoHistoricoDoArquivo(CommitDoArquivo Commit, string Qu
 
     public string Menos => Commit.Removidas is { } n ? $"−{n}" : "";
 
-    public string DicaDasLinhas => Commit.Adicionadas is null ? "Sem contagem de linhas (binário ou merge)"
+    public string DicaDasLinhas => Commit.Adicionadas is null ? Textos.Ler("HistoricoArquivoSemContagem")
         : $"{Commit.Adicionadas} linhas adicionadas, {Commit.Removidas} removidas";
 
     /// <summary>Vazio quando o nome é o de hoje; "renomeado de X" no commit do renome; o nome antigo nos commits de antes dele.</summary>
@@ -96,16 +97,16 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         _limite = Pagina;
         _pedido = pedido;
         var nome = Path.GetFileName(pedido.Caminho);
-        Title = $"{(pedido.Trecho is null ? "Histórico do arquivo" : "Histórico das linhas")} · {nome} · {pedido.Projeto.Nome}";
+        Title = $"{(pedido.Trecho is null ? Textos.Ler("InterfaceHistoricoDoArquivo") : Textos.Ler("HistoricoDasLinhas"))} · {nome} · {pedido.Projeto.Nome}";
         NomeDoArquivo.Text = nome;
-        CaminhoDoArquivo.Text = $"{pedido.Caminho}   •   {pedido.Projeto.Nome}   •   até {Curta(pedido.Revisao)}";
+        CaminhoDoArquivo.Text = Textos.Formatar("HistoricoArquivoAteRevisao", pedido.Caminho, pedido.Projeto.Nome, Curta(pedido.Revisao));
         ColunaDeContagem.Visibility = pedido.Trecho is null ? Visibility.Visible : Visibility.Collapsed;
         if (pedido.Trecho is { } trecho)
         {
             CaminhoDoArquivo.Text += $"   •   {trecho.Rotulo}";
             Monaco.PrepararRealceDaBusca();
         }
-        Commits.DescricaoVazia = pedido.Trecho is null ? "O arquivo não aparece no histórico desta revisão." : "Nenhum commit encontrado para as linhas selecionadas.";
+        Commits.DescricaoVazia = pedido.Trecho is null ? Textos.Ler("HistoricoArquivoForaDaRevisao") : Textos.Ler("HistoricoSemCommitsDasLinhas");
         if (IsLoaded) _ = CarregarAsync();
     }
 
@@ -120,13 +121,13 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         var selecionado = Selecionada?.Commit.Hash;
         Anteriores.Visibility = Visibility.Collapsed;
         Commits.ItemsSource = null;
-        MostrarMensagem(pedido.Trecho is null ? "Lendo o histórico do arquivo…" : "Rastreando as linhas selecionadas…");
+        MostrarMensagem(pedido.Trecho is null ? Textos.Ler("HistoricoArquivoLendo") : Textos.Ler("HistoricoLinhasRastreando"));
         var historico = await LerHistoricoAsync(pedido, cancelar);
         if (cancelar.IsCancellationRequested || leitura != _leitura) return;
         if (!historico.EhOk)
         {
-            Ficha.Text = "Sem histórico";
-            MostrarMensagem($"Não foi possível ler o histórico: {historico.Erro}");
+            Ficha.Text = Textos.Ler("HistoricoArquivoSemHistorico");
+            MostrarMensagem(Textos.Formatar("HistoricoArquivoErro", historico.Erro));
             return;
         }
         var temMais = historico.Valor.Count > _limite;
@@ -177,12 +178,12 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         if (cancelar.IsCancellationRequested || !IsLoaded) return;
         if (!modelo.EhOk)
         {
-            MostrarMensagem($"Não foi possível abrir o diff deste commit: {modelo.Erro}");
+            MostrarMensagem(Textos.Formatar("HistoricoArquivoErroDiff", modelo.Erro));
             return;
         }
         if (modelo.Valor.Motivo != SemTexto.Nao)
         {
-            MostrarMensagem("Sem diff de texto neste commit (binário, imagem ou arquivo grande). Use \"Ver commit inteiro\".");
+            MostrarMensagem(Textos.Ler("HistoricoArquivoSemDiffDeTexto"));
             return;
         }
         // O WebView2 só inicia com o controle na tela.

@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.IO;
+using System.Resources;
+using System.Collections;
 using System.Text.Json;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -16,6 +18,16 @@ namespace GitStation.App.Tests;
 
 public sealed class LocalizacaoTests
 {
+    [Fact]
+    public void Ingles_tem_os_mesmos_recursos_da_interface_em_portugues()
+    {
+        var catalogo = new ResourceManager("GitStation.App.Localizacao.Textos", typeof(Textos).Assembly);
+        var portugues = catalogo.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+        var ingles = catalogo.GetResourceSet(CultureInfo.GetCultureInfo("en"), true, false)!;
+        var chaves = portugues.Cast<DictionaryEntry>().Select(entrada => (string)entrada.Key);
+        ingles.Cast<DictionaryEntry>().Select(entrada => (string)entrada.Key).Should().BeEquivalentTo(chaves);
+    }
+
     [Theory]
     [InlineData("pt-BR", "Configurações", "3 de 10 commits")]
     [InlineData("en", "Settings", "3 of 10 commits")]

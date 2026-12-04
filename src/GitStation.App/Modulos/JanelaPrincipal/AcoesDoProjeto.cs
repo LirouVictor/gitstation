@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Diagnostics;
 using GitStation.App.Modulos.OperacoesLote;
 using System.IO;
@@ -35,11 +36,11 @@ public sealed class AcoesDoProjeto(
     /// <summary>Ações do dia a dia oferecidas "só neste projeto" na ordem do menu (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
     [
-        ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.pull-rebase", "Pull com rebase"), (SyncEmLote.IdDaAcao, SyncEmLote.NomeDaAcao),
+        ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.pull-rebase", Textos.Ler("ComandoPullComRebase")), (SyncEmLote.IdDaAcao, Textos.Ler("ComandoPullComStash")),
         ("git.commit", "Commit"), ("git.push", "Push"), ("git.merge", "Merge"),
     ];
 
-    public string? MotivoParaMarcar => coordenador.EmAndamento ? "Aguarde a operação terminar" : null;
+    public string? MotivoParaMarcar => coordenador.EmAndamento ? Textos.Ler("ComandoAguardeAOperacaoTerminar") : null;
 
     string FerramentaDeDiff => FerramentasDeDiff.Normalizar(configuracoes.Atual.Git.FerramentaDeDiff);
 
@@ -51,8 +52,8 @@ public sealed class AcoesDoProjeto(
     /// <summary>Por que a ação não pode rodar agora (nulo se pode): operação em curso ou comando que o catálogo ainda não tem.</summary>
     public string? MotivoDoComando(string id)
     {
-        if (catalogo.Obter(id) is not { } comando) return "Em breve";
-        return coordenador.EmAndamento ? "Aguarde a operação terminar" : null;
+        if (catalogo.Obter(id) is not { } comando) return Textos.Ler("ComandoEmBreve");
+        return coordenador.EmAndamento ? Textos.Ler("ComandoAguardeAOperacaoTerminar") : null;
     }
 
     /// <summary>Roda o comando só neste projeto: marca só ele, executa e devolve as marcações como estavam.</summary>

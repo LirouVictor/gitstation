@@ -1,8 +1,9 @@
 <c:JanelaBase x:Class="GitStation.App.Modulos.Instalacoes.JanelaSobre"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:m="clr-namespace:GitStation.App.Modulos.Instalacoes"
-              Title="Sobre / Atualizações" Width="760" Height="860" MinWidth="620" MinHeight="560" WindowStartupLocation="CenterOwner">
+              Title="{loc:Texto InterfaceSobreAtualizacoes}" Width="760" Height="860" MinWidth="620" MinHeight="560" WindowStartupLocation="CenterOwner">
   <m:PainelDeAtualizacoes Margin="20,0,12,4"/>
 </c:JanelaBase>

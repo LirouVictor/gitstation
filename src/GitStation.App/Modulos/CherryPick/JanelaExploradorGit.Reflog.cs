@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows;
 using GitStation.Core.Historico;
 
@@ -17,7 +18,7 @@ public partial class JanelaExploradorGit
         Entradas.ItemsSource = null;
         MostrarTexto("");
         MolduraDoConteudo.Visibility = Visibility.Collapsed;
-        Status.Text = "Carregando…";
+        Status.Text = Textos.Ler("Carregando");
         var resultado = await _git.ReflogAsync(pedido.Projeto.Caminho);
         if (leitura != _leitura) return;
         if (!resultado.EhOk)
@@ -44,7 +45,7 @@ public partial class JanelaExploradorGit
         if (selecionada is not null)
             Entradas.SelectedItem = filtradas.FirstOrDefault(e => e.Hash == selecionada.Hash
                 && e.Data == selecionada.Data && e.Descricao == selecionada.Descricao);
-        Status.Text = filtradas.Count == 0 ? "Nenhuma movimentação encontrada." : $"{filtradas.Count} de {_reflog.Count} registros";
+        Status.Text = filtradas.Count == 0 ? Textos.Ler("ReflogNenhumaMovimentacao") : Textos.Formatar("ReflogContagem", filtradas.Count, _reflog.Count);
     }
 
     internal static IReadOnlyList<EntradaDoReflog> FiltrarReflog(IEnumerable<EntradaDoReflog> entradas, string busca, string? tipo, DateTime? desde)

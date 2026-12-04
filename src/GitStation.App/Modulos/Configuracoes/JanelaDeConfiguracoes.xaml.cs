@@ -107,8 +107,8 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
     {
         if (_atualizacoes.IndicePainel == 1 || _projetos.Ocupado || _grupos.Ocupado) return false;
         if (!_grupos.TemEdicaoPendente)
-            return !_modelo.TemAlteracoesPendentes || MessageBox.Show(this, "Fechar e descartar as configurações ainda não salvas?",
-                "Configurações pendentes", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+            return !_modelo.TemAlteracoesPendentes || MessageBox.Show(this, Textos.Ler("ConfigFecharSemSalvar"),
+                Textos.Ler("ConfigPendentes"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
         Receber(SecaoGrupos);
         _grupos.AvisarEdicaoPendente();
         return false;
@@ -129,7 +129,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 
     void AoEscolherWinMerge(object sender, RoutedEventArgs e)
     {
-        var caixa = new OpenFileDialog { Title = "WinMergeU.exe", Filter = "WinMerge (WinMergeU.exe)|WinMergeU.exe|Executáveis (*.exe)|*.exe" };
+        var caixa = new OpenFileDialog { Title = "WinMergeU.exe", Filter = Textos.Ler("ConfigFiltroExecutaveis") };
         if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).WinMerge = caixa.FileName;
     }
 

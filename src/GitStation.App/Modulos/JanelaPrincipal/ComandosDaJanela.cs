@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using GitStation.Core.Comandos;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.Sync;
@@ -31,24 +32,24 @@ public sealed class ComandosDaJanelaModulo(AcoesGit acoes, PedidosDaJanela pedid
         void Git(string id, string texto, Func<Task> acao, string icone, string? atalho = null) =>
             catalogo.Adicionar(new Comando(id, texto, _ => acao(), "Git", icone, atalho, Habilitado: PodeOperar));
 
-        Git("git.fetch", "Fetch dos projetos marcados", acoes.FetchAsync, "ArrowSync");
-        Git("git.pull", "Pull dos projetos marcados", acoes.PullAsync, "ArrowDownload");
-        Git("git.pull-rebase", "Pull com rebase", acoes.PullComRebaseAsync, "ArrowSortDownLines");
-        Git(SyncEmLote.IdDaAcao, $"{SyncEmLote.NomeDaAcao} (guardar e restaurar alterações locais)", acoes.SyncAsync, "ArrowSyncCircle");
-        Git("git.checkout", "Checkout de branch ou tag", acoes.CheckoutAsync, "ArrowSwap");
-        Git("git.stash", "Stash com nome por projeto", acoes.StashAsync, "Box");
+        Git("git.fetch", Textos.Ler("ComandoFetchDosProjetosMarcados"), acoes.FetchAsync, "ArrowSync");
+        Git("git.pull", Textos.Ler("ComandoPullDosProjetosMarcados"), acoes.PullAsync, "ArrowDownload");
+        Git("git.pull-rebase", Textos.Ler("ComandoPullComRebase"), acoes.PullComRebaseAsync, "ArrowSortDownLines");
+        Git(SyncEmLote.IdDaAcao, Textos.Formatar("ComandoSyncComDescricao", Textos.Ler("ComandoPullComStash")), acoes.SyncAsync, "ArrowSyncCircle");
+        Git("git.checkout", Textos.Ler("ComandoCheckoutDeBranchOuTag"), acoes.CheckoutAsync, "ArrowSwap");
+        Git("git.stash", Textos.Ler("ComandoStashComNomePorProjeto"), acoes.StashAsync, "Box");
         Git("git.stash-pop", "Stash pop", acoes.StashPopAsync, "BoxArrowUp");
-        Git("git.stash-apply", "Ver stashes / aplicar e manter", acoes.StashApplyAsync, "BoxArrowUp");
+        Git("git.stash-apply", Textos.Ler("ComandoVerStashesAplicarEManter"), acoes.StashApplyAsync, "BoxArrowUp");
 
-        Janela(catalogo, "janela.atualizar", "Atualizar situação dos projetos", "ArrowClockwise", "F5");
-        Janela(catalogo, "janela.buscar-projetos", "Buscar projetos", "Search", "Ctrl+F");
-        Janela(catalogo, "janela.barra-lateral", "Recolher ou expandir a barra lateral", "PanelLeft", "Ctrl+B");
-        Janela(catalogo, "janela.saida", "Mostrar ou recolher a Saída", "WindowConsole");
-        Janela(catalogo, "janela.marcar-todos", "Marcar todos os projetos", "CheckboxChecked", "Ctrl+A");
-        Janela(catalogo, "janela.limpar-selecao", "Limpar a seleção de projetos", "Dismiss");
-        Janela(catalogo, "projetos.gerenciar", "Gerenciar projetos (adicionar ou remover)", "FolderAdd");
-        Janela(catalogo, "janela.fetch-automatico", "Ligar ou desligar o fetch automático", "ArrowSync");
-        Janela(catalogo, "janela.regra-checkout", "Ligar ou desligar a regra de checkout", "BranchCompare");
+        Janela(catalogo, "janela.atualizar", Textos.Ler("ComandoAtualizarSituacaoDosProjetos"), "ArrowClockwise", "F5");
+        Janela(catalogo, "janela.buscar-projetos", Textos.Ler("ComandoBuscarProjetos"), "Search", "Ctrl+F");
+        Janela(catalogo, "janela.barra-lateral", Textos.Ler("AlternarBarra"), "PanelLeft", "Ctrl+B");
+        Janela(catalogo, "janela.saida", Textos.Ler("ComandoMostrarOuRecolherASaida"), "WindowConsole");
+        Janela(catalogo, "janela.marcar-todos", Textos.Ler("ComandoMarcarTodosOsProjetos"), "CheckboxChecked", "Ctrl+A");
+        Janela(catalogo, "janela.limpar-selecao", Textos.Ler("ComandoLimparASelecaoDeProjetos"), "Dismiss");
+        Janela(catalogo, "projetos.gerenciar", Textos.Ler("ComandoGerenciarProjetosAdicionarOuRemover"), "FolderAdd");
+        Janela(catalogo, "janela.fetch-automatico", Textos.Ler("ComandoLigarOuDesligarOFetchAutomatico"), "ArrowSync");
+        Janela(catalogo, "janela.regra-checkout", Textos.Ler("ComandoLigarOuDesligarARegraDeCheckout"), "BranchCompare");
     }
 
     void Janela(ICatalogoDeComandos catalogo, string id, string texto, string icone, string? atalho = null) =>

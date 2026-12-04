@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows;
 using System.Windows.Controls;
 using GitStation.Core.Interacao;
@@ -7,14 +8,24 @@ namespace GitStation.App.Modulos.Configuracoes;
 
 public partial class PainelTransferencia : UserControl
 {
-    sealed record Opcao(string Nome)
+    sealed record Opcao(string Nome, string Rotulo)
     {
         public bool Marcada { get; set; } = true;
     }
 
     readonly TransferenciaDeConfiguracoes _transferencia;
     readonly IServicoDeDialogos _dialogos;
-    readonly Opcao[] _opcoes = [.. TransferenciaDeConfiguracoes.Secoes.Select(nome => new Opcao(nome))];
+    readonly Opcao[] _opcoes = [.. TransferenciaDeConfiguracoes.Secoes.Select(nome => new Opcao(nome, NomeDaSecao(nome)))];
+
+    static string NomeDaSecao(string nome) => nome switch
+    {
+        TransferenciaDeConfiguracoes.Projetos => Textos.Ler("TransferenciaSecaoProjetos"),
+        TransferenciaDeConfiguracoes.Git => Textos.Ler("TransferenciaSecaoGit"),
+        TransferenciaDeConfiguracoes.Protecao => Textos.Ler("TransferenciaSecaoProtecao"),
+        TransferenciaDeConfiguracoes.Aparencia => Textos.Ler("TransferenciaSecaoAparencia"),
+        TransferenciaDeConfiguracoes.Janela => Textos.Ler("TransferenciaSecaoJanela"),
+        _ => nome,
+    };
 
     public PainelTransferencia(TransferenciaDeConfiguracoes transferencia, IServicoDeDialogos dialogos)
     {
@@ -32,18 +43,18 @@ public partial class PainelTransferencia : UserControl
         var marcadas = Marcadas();
         if (marcadas.Length == 0)
         {
-            MostrarEstado("Marque ao menos uma seção.");
+            MostrarEstado(Textos.Ler("TransferenciaMarcarAoMenosUmaSecao"));
             return;
         }
         var caixa = new SaveFileDialog
         {
-            Filter = "Configurações do GitStation (*.json)|*.json",
+            Filter = Textos.Ler("TransferenciaFiltroArquivo"),
             DefaultExt = ".json",
             FileName = "gitstation-configuracoes.json",
         };
         if (caixa.ShowDialog(Window.GetWindow(this)) != true) return;
         var resultado = _transferencia.Exportar(caixa.FileName, marcadas);
-        MostrarEstado(resultado.EhOk ? $"Configurações exportadas para {caixa.FileName}." : resultado.Erro.ToString());
+        MostrarEstado(resultado.EhOk ? Textos.Formatar("TransferenciaExportada", caixa.FileName) : resultado.Erro.ToString());
     }
 
     async void AoImportar(object sender, RoutedEventArgs e)
@@ -51,10 +62,10 @@ public partial class PainelTransferencia : UserControl
         var marcadas = Marcadas();
         if (marcadas.Length == 0)
         {
-            MostrarEstado("Marque ao menos uma seção.");
+            MostrarEstado(Textos.Ler("TransferenciaMarcarAoMenosUmaSecao"));
             return;
         }
-        var caixa = new OpenFileDialog { Filter = "Configurações do GitStation (*.json)|*.json" };
+        var caixa = new OpenFileDialog { Filter = Textos.Ler("TransferenciaFiltroArquivo") };
         if (caixa.ShowDialog(Window.GetWindow(this)) != true) return;
         var pacote = TransferenciaDeConfiguracoes.Ler(caixa.FileName);
         if (!pacote.EhOk)
@@ -65,12 +76,12 @@ public partial class PainelTransferencia : UserControl
         var disponiveis = marcadas.Intersect(TransferenciaDeConfiguracoes.Disponiveis(pacote.Valor)).ToArray();
         if (disponiveis.Length == 0)
         {
-            MostrarEstado("O arquivo não contém nenhuma das seções marcadas.");
+            MostrarEstado(Textos.Ler("TransferenciaArquivoSemSecoesMarcadas"));
             return;
         }
-        var mensagem = "Ao reabrir o GitStation, as seções abaixo serão substituídas. O app guardará uma cópia das configurações anteriores.";
-        if (_transferencia.TemPendente) mensagem += " Esta importação substituirá a que está pendente.";
-        if (!await _dialogos.ConfirmarAsync(new Previa("Importar configurações?", mensagem, disponiveis))) return;
+        var mensagem = Textos.Ler("TransferenciaImportacaoSubstituiSecoes");
+        if (_transferencia.TemPendente) mensagem += Textos.Ler("TransferenciaSubstituirImportacaoPendente");
+        if (!await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("TransferenciaConfirmarImportacao"), mensagem, [.. disponiveis.Select(NomeDaSecao)]))) return;
         var resultado = _transferencia.Agendar(pacote.Valor, disponiveis);
         MostrarEstado(resultado.EhOk ? null : resultado.Erro.ToString());
     }
@@ -78,13 +89,13 @@ public partial class PainelTransferencia : UserControl
     void AoCancelar(object sender, RoutedEventArgs e)
     {
         var resultado = _transferencia.CancelarPendente();
-        MostrarEstado(resultado.EhOk ? "Importação cancelada." : resultado.Erro.ToString());
+        MostrarEstado(resultado.EhOk ? Textos.Ler("TransferenciaImportacaoCancelada") : resultado.Erro.ToString());
     }
 
     void MostrarEstado(string? mensagem = null)
     {
         var pendente = _transferencia.TemPendente;
         Cancelar.Visibility = pendente ? Visibility.Visible : Visibility.Collapsed;
-        Estado.Text = mensagem ?? (pendente ? "Importação pendente. Feche e reabra o GitStation para aplicar." : "");
+        Estado.Text = mensagem ?? (pendente ? Textos.Ler("TransferenciaImportacaoPendente") : "");
     }
 }

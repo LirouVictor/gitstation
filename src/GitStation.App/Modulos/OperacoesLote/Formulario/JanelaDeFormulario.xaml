@@ -4,17 +4,17 @@
               xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:GitStation.App.Controles"
-              Title="Operação" Width="640" SizeToContent="Height" MinHeight="260" MaxHeight="760" WindowStartupLocation="CenterOwner" MostrarMinimizar="False" MostrarMaximizar="False">
+              Title="{loc:Texto InterfaceOperacao}" Width="640" SizeToContent="Height" MinHeight="260" MaxHeight="760" WindowStartupLocation="CenterOwner" MostrarMinimizar="False" MostrarMaximizar="False">
   <c:JanelaBase.Resources>
     <DataTemplate x:Key="ProjetoDaPreviaDePush">
       <Border Style="{StaticResource Cartao.Padrao}" Padding="10,7">
         <StackPanel>
           <TextBlock Text="{Binding Projeto.Nome}" TextWrapping="Wrap" FontWeight="SemiBold"/>
           <TextBlock x:Name="Branch" Text="{Binding Branch, StringFormat='Branch · {0}'}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
-          <TextBlock x:Name="Destino" Text="{Binding Destino, StringFormat='Destino · {0}'}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Destino" Text="{Binding Destino, StringFormat={loc:Texto FormularioDestinoFormato}}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
           <WrapPanel x:Name="Divergencia" Margin="0,3,0,0">
-            <TextBlock Text="{Binding Ahead, StringFormat='↑ {0} à frente'}" Style="{StaticResource Texto.Legenda}" Margin="0,0,12,0"/>
-            <TextBlock Text="{Binding Behind, StringFormat='↓ {0} atrás'}" Style="{StaticResource Texto.Legenda}"/>
+            <TextBlock Text="{Binding Ahead, StringFormat={loc:Texto FormularioAheadFormato}}" Style="{StaticResource Texto.Legenda}" Margin="0,0,12,0"/>
+            <TextBlock Text="{Binding Behind, StringFormat={loc:Texto FormularioBehindFormato}}" Style="{StaticResource Texto.Legenda}"/>
           </WrapPanel>
           <TextBlock x:Name="Situacao" Text="{Binding Aviso}" Style="{StaticResource Texto.Legenda}"
                      Margin="0,3,0,0" TextWrapping="Wrap"/>
@@ -32,7 +32,7 @@
         </DataTrigger>
         <DataTrigger Binding="{Binding Ignorado}" Value="True">
           <Setter TargetName="Divergencia" Property="Visibility" Value="Collapsed"/>
-          <Setter TargetName="Situacao" Property="TextBlock.Text" Value="{Binding Aviso, StringFormat='Ignorado · {0}'}"/>
+          <Setter TargetName="Situacao" Property="TextBlock.Text" Value="{Binding Aviso, StringFormat={loc:Texto FormularioIgnoradoFormato}}"/>
           <Setter TargetName="Situacao" Property="TextBlock.Foreground" Value="{DynamicResource Tema.Laranja}"/>
         </DataTrigger>
       </DataTemplate.Triggers>
@@ -51,7 +51,7 @@
         </Grid.ColumnDefinitions>
         <CheckBox IsChecked="{Binding Marcado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                   IsEnabled="{Binding PodeMarcar}" VerticalAlignment="Center"
-                  AutomationProperties.Name="{Binding Alvo.Arquivo.Nome, StringFormat='Marcar {0} para ações de arquivo'}"/>
+                  AutomationProperties.Name="{Binding Alvo.Arquivo.Nome, StringFormat={loc:Texto FormularioMarcarArquivoFormato}}"/>
         <StackPanel Grid.Column="1">
           <DockPanel>
             <TextBlock DockPanel.Dock="Right" Text="{Binding Alvo.Arquivo.Descricao}" Style="{StaticResource Texto.Legenda}"
@@ -67,7 +67,7 @@
         <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0">
           <TextBlock.Style>
             <Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Legenda}">
-              <Setter Property="Text" Value="{Binding ItemCount, StringFormat='{}{0} arquivos'}"/>
+              <Setter Property="Text" Value="{Binding ItemCount, StringFormat={loc:Texto FormularioContagemArquivoFormato}}"/>
               <Style.Triggers>
                 <DataTrigger Binding="{Binding ItemCount}" Value="1">
                   <Setter Property="Text" Value="1 arquivo"/>

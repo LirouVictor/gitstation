@@ -1,9 +1,10 @@
 <c:JanelaBase x:Class="GitStation.App.Modulos.CherryPick.JanelaFila"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:GitStation.App.Controles"
-              Title="Fila de cherry-pick" Width="980" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterOwner">
+              Title="{loc:Texto InterfaceFilaDeCherryPick}" Width="980" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterOwner">
   <Grid Margin="16,4,16,12">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
@@ -13,17 +14,17 @@
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <WrapPanel IsEnabled="{Binding PodeEditar}">
-          <TextBlock Text="Destino:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          <TextBlock Text="{loc:Texto DestinoComDoisPontos}" VerticalAlignment="Center" Margin="0,0,6,0"/>
           <c:CampoComSugestoes Width="200" Margin="0,0,16,0" ItemsSource="{Binding Sugestoes}" Text="{Binding Destino, UpdateSourceTrigger=PropertyChanged}"/>
-          <CheckBox Content="Criar branch de backup antes de aplicar" IsChecked="{Binding Backup}" Margin="0,0,16,0"
-                    ToolTip="Guarda o HEAD do destino em backup/cherry-&lt;destino&gt;-&lt;data e hora&gt; antes do primeiro commit"/>
-          <CheckBox Content="Avançar o destino pelo origin" IsChecked="{Binding AtualizarDestino}"
-                    ToolTip="Fast-forward da branch destino com a do origin antes de começar (nada é enviado)"/>
+          <CheckBox Content="{loc:Texto InterfaceCriarBranchDeBackupAntesDe}" IsChecked="{Binding Backup}" Margin="0,0,16,0"
+                    ToolTip="{loc:Texto InterfaceGuardaOHEADDoDestinoEm}"/>
+          <CheckBox Content="{loc:Texto InterfaceAvancarODestinoPeloOrigin}" IsChecked="{Binding AtualizarDestino}"
+                    ToolTip="{loc:Texto InterfaceFastForwardDaBranchDestinoCom}"/>
         </WrapPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal">
-          <ui:Button Content="Iniciar / continuar" Appearance="Primary" Click="AoIniciar" IsEnabled="{Binding PodeIniciar}" Margin="8,0,0,0"/>
-          <Button Content="Parar após o atual" Click="AoParar" Margin="8,0,0,0" Visibility="{Binding Rodando, Converter={x:Static c:Conversores.VisivelSe}}"/>
-          <Button Content="Limpar fila" Click="AoLimpar" IsEnabled="{Binding PodeLimpar}" Margin="8,0,0,0"/>
+          <ui:Button Content="{loc:Texto InterfaceIniciarContinuar}" Appearance="Primary" Click="AoIniciar" IsEnabled="{Binding PodeIniciar}" Margin="8,0,0,0"/>
+          <Button Content="{loc:Texto InterfacePararAposOAtual}" Click="AoParar" Margin="8,0,0,0" Visibility="{Binding Rodando, Converter={x:Static c:Conversores.VisivelSe}}"/>
+          <Button Content="{loc:Texto InterfaceLimparFila}" Click="AoLimpar" IsEnabled="{Binding PodeLimpar}" Margin="8,0,0,0"/>
         </StackPanel>
       </Grid>
     </Border>
@@ -50,7 +51,7 @@
           </TextBlock>
           <TextBlock Text="{Binding TextoDoEstado}" Style="{StaticResource Texto.Legenda}" Margin="0,0,0,4"/>
         </WrapPanel>
-        <ProgressBar Value="{Binding Progresso}" Minimum="0" Maximum="100" Height="6" AutomationProperties.Name="Progresso da fila"/>
+        <ProgressBar Value="{Binding Progresso}" Minimum="0" Maximum="100" Height="6" AutomationProperties.Name="{loc:Texto InterfaceProgressoDaFila}"/>
       </StackPanel>
     </Border>
 
@@ -58,22 +59,22 @@
             Visibility="{Binding Pausada, Converter={x:Static c:Conversores.VisivelSe}}">
       <StackPanel>
         <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" FontSize="15" TextWrapping="Wrap">
-          <Run Text="Fila pausada em"/> <Run Text="{Binding PausadoEm.Projeto, Mode=OneWay}"/><Run Text=":"/> <Run Text="{Binding PausadoEm.Titulo, Mode=OneWay}"/>
+          <Run Text="{loc:Texto InterfaceFilaPausadaEm}"/> <Run Text="{Binding PausadoEm.Projeto, Mode=OneWay}"/><Run Text=":"/> <Run Text="{Binding PausadoEm.Titulo, Mode=OneWay}"/>
         </TextBlock>
         <TextBlock Text="{Binding PausadoEm.Situacao}" Style="{StaticResource Texto.Corpo}" Margin="0,2,0,0" TextWrapping="Wrap"/>
         <TextBlock Text="{Binding ListaDeArquivos}" FontFamily="Consolas" Margin="0,6,0,0" Foreground="{DynamicResource Tema.Laranja}"/>
         <TextBlock Text="{Binding Mensagem}" Margin="0,6,0,0" Foreground="{DynamicResource Tema.Vermelho}" TextWrapping="Wrap"/>
         <WrapPanel Margin="0,10,0,0">
-          <ui:Button Content="Resolver aqui" Appearance="Primary" Click="AoResolverAqui" Margin="0,0,8,4" Visibility="{Binding EhErro, Converter={x:Static c:Conversores.OcultoSe}}"/>
-          <Button Content="Já resolvi: continuar" Click="AoJaResolvi" Margin="0,0,8,4"/>
-          <Button Content="Pular commit" Click="AoPular" Margin="0,0,8,4"/>
-          <Button Content="Recomeçar este commit" Click="AoTentarDeNovo" Margin="0,0,8,4"
-                  ToolTip="Descarta a resolução em andamento deste commit e tenta aplicá-lo novamente."/>
+          <ui:Button Content="{loc:Texto InterfaceResolverAqui}" Appearance="Primary" Click="AoResolverAqui" Margin="0,0,8,4" Visibility="{Binding EhErro, Converter={x:Static c:Conversores.OcultoSe}}"/>
+          <Button Content="{loc:Texto InterfaceJaResolviContinuar}" Click="AoJaResolvi" Margin="0,0,8,4"/>
+          <Button Content="{loc:Texto InterfacePularCommit}" Click="AoPular" Margin="0,0,8,4"/>
+          <Button Content="{loc:Texto InterfaceRecomecarEsteCommit}" Click="AoTentarDeNovo" Margin="0,0,8,4"
+                  ToolTip="{loc:Texto InterfaceDescartaAResolucaoEmAndamentoDeste}"/>
         </WrapPanel>
         <Border BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="0,1,0,0" Margin="0,4,0,0" Padding="0,8,0,0">
           <WrapPanel>
-            <Button Content="Abortar fila" Foreground="{DynamicResource Tema.Vermelho}" Click="AoAbortar" Margin="0,0,8,4"/>
-            <CheckBox Content="Voltar cada projeto ao HEAD de antes" IsChecked="{Binding VoltarAoAbortar}" VerticalAlignment="Center" Margin="0,0,0,4"/>
+            <Button Content="{loc:Texto InterfaceAbortarFila}" Foreground="{DynamicResource Tema.Vermelho}" Click="AoAbortar" Margin="0,0,8,4"/>
+            <CheckBox Content="{loc:Texto InterfaceVoltarCadaProjetoAoHEADDe}" IsChecked="{Binding VoltarAoAbortar}" VerticalAlignment="Center" Margin="0,0,0,4"/>
           </WrapPanel>
         </Border>
       </StackPanel>
@@ -97,11 +98,11 @@
               <TextBlock x:Name="Situacao" Text="{Binding Situacao}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal">
-              <Button Content="Ver diff" Padding="8,2" Margin="4,0" ToolTip="Ver diff do commit" Click="AoVerDiff"/>
+              <Button Content="{loc:Texto InterfaceVerDiff}" Padding="8,2" Margin="4,0" ToolTip="{loc:Texto InterfaceVerDiffDoCommit}" Click="AoVerDiff"/>
               <StackPanel Orientation="Horizontal" Visibility="{Binding Pendente, Converter={x:Static c:Conversores.VisivelSe}}">
-                <Button Content="▲" Padding="6,2" ToolTip="Subir (Alt+↑)" Click="AoSubir"/>
-                <Button Content="▼" Padding="6,2" Margin="4,0" ToolTip="Descer (Alt+↓)" Click="AoDescer"/>
-                <Button Content="✕" Padding="6,2" ToolTip="Remover (Delete)" Click="AoRemover"/>
+                <Button Content="▲" Padding="6,2" ToolTip="{loc:Texto InterfaceSubirAlt}" Click="AoSubir"/>
+                <Button Content="▼" Padding="6,2" Margin="4,0" ToolTip="{loc:Texto InterfaceDescerAlt}" Click="AoDescer"/>
+                <Button Content="✕" Padding="6,2" ToolTip="{loc:Texto InterfaceRemoverDelete}" Click="AoRemover"/>
               </StackPanel>
             </StackPanel>
           </Grid>

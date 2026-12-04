@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Modulos.JanelaPrincipal;
@@ -60,7 +61,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     public IReadOnlyList<OpcaoDeLista> ClientesSsh { get; } =
     [
-        new(nameof(ClienteSsh.DoGit), "Configuração do Git"),
+        new(nameof(ClienteSsh.DoGit), Textos.Ler("SshConfiguracaoGit")),
         new(nameof(ClienteSsh.OpenSsh), "OpenSSH"),
         new(nameof(ClienteSsh.Plink), "Plink (PuTTY / Pageant)"),
     ];
@@ -73,9 +74,9 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     public string AjudaDoClienteSsh => SshSelecionado?.Id switch
     {
-        nameof(ClienteSsh.Plink) => "Use este modo para reaproveitar a chave .ppk do TortoiseGit. Se necessário, localize o plink.exe do PuTTY.",
-        nameof(ClienteSsh.OpenSsh) => "Use este modo para escolher explicitamente o OpenSSH. Carregue a chave privada no ssh-agent ou indique o arquivo em ~/.ssh/config.",
-        _ => "Use este modo se o Git já acessa seus repositórios por SSH. O GitStation deixa o próprio Git escolher o cliente e a chave conforme a configuração do repositório, do usuário e do ambiente.",
+        nameof(ClienteSsh.Plink) => Textos.Ler("SshAjudaPlink"),
+        nameof(ClienteSsh.OpenSsh) => Textos.Ler("SshAjudaOpenSsh"),
+        _ => Textos.Ler("SshAjudaConfiguracaoGit"),
     };
 
     [ObservableProperty]
@@ -95,21 +96,21 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
             || System.Text.RegularExpressions.Regex.IsMatch(url, @"^[\w.-]+@[\w.-]+:.+$");
         if (!temFormatoSsh)
         {
-            Avisar("Informe uma URL SSH, por exemplo git@github.com:conta/repositorio.git.", true);
+            Avisar(Textos.Ler("SshInformeUrl"), true);
             return;
         }
 
         if (MontarSsh() != _configuracoes.Atual.Ssh)
         {
-            Avisar("Salve a configuração SSH para testá-la.", true);
+            Avisar(Textos.Ler("SshSalvarAntesDoTeste"), true);
             return;
         }
 
-        Avisar("Consultando as referências do remoto…");
+        Avisar(Textos.Ler("SshConsultando"));
         var resultado = await _git.ExecutarAsync(Git.Em(System.IO.Path.GetTempPath())
             .Config("protocol.allow", "never").Config("protocol.ssh.allow", "always")
             .Comando("ls-remote").Caminhos([url]).ComTimeout(TimeSpan.FromSeconds(20)));
-        if (resultado.EhOk) Avisar("Acesso SSH confirmado.");
+        if (resultado.EhOk) Avisar(Textos.Ler("SshConfirmado"));
         else Avisar(resultado.Erro.ToString(), true);
     }
 
@@ -178,7 +179,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         BranchesProtegidas = string.Join(Environment.NewLine, ConfigDeProtecao.BranchesPadrao);
         TiposDeCommit = string.Join(", ", ConfigDeProtecao.TiposPadrao);
         ValidarCommit = false;
-        Avisar("Proteção com os valores padrão. Salve para valer.");
+        Avisar(Textos.Ler("ConfigProtecaoPadrao"));
     }
 
     [RelayCommand]
@@ -186,13 +187,13 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     {
         Carregar();
         Aparencia.Descartar();
-        Avisar("Alterações descartadas.");
+        Avisar(Textos.Ler("ConfigAlteracoesDescartadas"));
     }
 
     [RelayCommand]
     void Salvar()
     {
-        if (!int.TryParse(FetchMinutos.Trim(), out var minutos)) { Avisar("O intervalo do fetch deve ser um número de minutos (1 a 240).", true); return; }
+        if (!int.TryParse(FetchMinutos.Trim(), out var minutos)) { Avisar(Textos.Ler("ConfigIntervaloDoFetchInvalido"), true); return; }
         var geral = MontarGerais(minutos);
         var protecao = MontarProtecao();
         if (geral.Validar() is { } invalida) { Avisar(invalida.ToString(), true); return; }
@@ -208,7 +209,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         {
             _estadoSalvo = EstadoEditado();
             Aparencia.MarcarComoSalvo();
-            Avisar("Configurações salvas.");
+            Avisar(Textos.Ler("ConfigSalvas"));
             _ = CarregarAmbienteAsync();
         }
         else Avisar(string.Join(" | ", falhas), true);

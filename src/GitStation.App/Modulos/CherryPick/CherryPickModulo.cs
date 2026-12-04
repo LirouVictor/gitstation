@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using GitStation.Core;
 using GitStation.Core.Comandos;
 using GitStation.Core.Interacao;
@@ -13,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace GitStation.App.Modulos.CherryPick;
 
-/// <summary>Comandos do módulo: a pílula Cherry-pick (histórico dos marcados) e o item "Fila de cherry-pick" do menu Mais.</summary>
+/// <summary>Comandos do módulo: a pílula Cherry-pick (histórico dos marcados) e a fila no menu Mais.</summary>
 public sealed class CherryPickModulo(IServicoDeJanelas janelas, IProjetos projetos) : IModulo
 {
     public const string IdDoHistorico = "git.cherry-pick";
@@ -25,25 +26,25 @@ public sealed class CherryPickModulo(IServicoDeJanelas janelas, IProjetos projet
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {
-        catalogo.Adicionar(new Comando(IdDoHistorico, "Cherry-pick (histórico dos projetos marcados)", _ =>
+        catalogo.Adicionar(new Comando(IdDoHistorico, Textos.Ler("ComandoCherryPickHistoricoDosProjetosMarcados"), _ =>
         {
             janelas.Abrir(JanelaDoHistorico);
             return Task.CompletedTask;
         }, "Git", "ArrowSplit", Habilitado: () => projetos.Marcados.Count > 0));
 
-        catalogo.Adicionar(new Comando("git.historico-marcados", "Histórico dos projetos marcados", _ =>
+        catalogo.Adicionar(new Comando("git.historico-marcados", Textos.Ler("ComandoHistoricoDosProjetosMarcados"), _ =>
         {
             janelas.Abrir(JanelaDeConsulta, projetos.Marcados.ToArray());
             return Task.CompletedTask;
         }, "Mais", "History", Habilitado: () => projetos.Marcados.Count > 0));
 
-        catalogo.Adicionar(new Comando(JanelaBuscaDeAlteracoes.Id, "Buscar alterações no histórico dos marcados", _ =>
+        catalogo.Adicionar(new Comando(JanelaBuscaDeAlteracoes.Id, Textos.Ler("ComandoBuscarAlteracoesNoHistoricoDosMarcados"), _ =>
         {
             janelas.Abrir(JanelaBuscaDeAlteracoes.Id, projetos.Marcados.ToArray());
             return Task.CompletedTask;
         }, "Mais", "Search", Habilitado: () => projetos.Marcados.Count > 0));
 
-        catalogo.Adicionar(new Comando(IdDaFila, "Fila de cherry-pick", _ =>
+        catalogo.Adicionar(new Comando(IdDaFila, Textos.Ler("InterfaceFilaDeCherryPick"), _ =>
         {
             janelas.Abrir(JanelaCherryPickViewModel.IdDaFila);
             return Task.CompletedTask;

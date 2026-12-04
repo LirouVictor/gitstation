@@ -1,4 +1,5 @@
 using System.Windows;
+using GitStation.App.Localizacao;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
 using GitStation.Core;
@@ -63,7 +64,7 @@ public partial class JanelaDeBisect : JanelaBase, IJanelaComParametro
     {
         if (string.IsNullOrWhiteSpace(Boa.Text) || string.IsNullOrWhiteSpace(Ruim.Text))
         {
-            Status.Text = "Informe as duas revisões para começar.";
+            Status.Text = Textos.Ler("BisectInformeRevisoes");
             return;
         }
         await AplicarAsync(PassoDoBisect.Iniciar);
@@ -72,8 +73,8 @@ public partial class JanelaDeBisect : JanelaBase, IJanelaComParametro
     async void AoEncerrar(object sender, RoutedEventArgs e)
     {
         var projeto = _projeto;
-        if (!_ocupada && await _dialogos.ConfirmarAsync(new("Encerrar bisect?",
-            "O Git vai voltar à revisão em que a investigação começou.", [])) && _projeto == projeto)
+        if (!_ocupada && await _dialogos.ConfirmarAsync(new(Textos.Ler("BisectConfirmarEncerramento"),
+            Textos.Ler("BisectVoltarAoInicio"), [])) && _projeto == projeto)
             await AplicarAsync(PassoDoBisect.Encerrar);
     }
 
@@ -94,7 +95,7 @@ public partial class JanelaDeBisect : JanelaBase, IJanelaComParametro
         if (_ocupada || _projeto is not { } projeto) return;
         _ocupada = true;
         Inicio.IsEnabled = EmTeste.IsEnabled = false;
-        Status.Text = acao is null ? "Consultando revisão atual…" : "Atualizando o bisect…";
+        Status.Text = acao is null ? Textos.Ler("BisectConsultandoRevisao") : Textos.Ler("BisectAtualizando");
         try
         {
             await _protecao.Proteger(async () =>
@@ -134,12 +135,12 @@ public partial class JanelaDeBisect : JanelaBase, IJanelaComParametro
             Status.Text = "";
             return;
         }
-        Etapa.Text = estado.PrimeiroRuim is null ? "Commit em teste" : "Primeiro commit com o problema";
+        Etapa.Text = estado.PrimeiroRuim is null ? Textos.Ler("BisectCommitEmTeste") : Textos.Ler("BisectPrimeiroCommitRuim");
         Assunto.Text = estado.Assunto;
         Hash.Text = estado.PrimeiroRuim ?? estado.Hash;
         Resultados.Visibility = estado.PrimeiroRuim is null ? Visibility.Visible : Visibility.Collapsed;
-        Status.Text = estado.PrimeiroRuim is not null ? "Abra o diff para revisar o resultado ou encerre para voltar à revisão inicial."
-            : estado.Candidatos is { } total ? $"{total} commits no intervalo ainda em investigação."
-            : "A investigação continua na pasta do projeto.";
+        Status.Text = estado.PrimeiroRuim is not null ? Textos.Ler("BisectRevisarResultado")
+            : estado.Candidatos is { } total ? Textos.Formatar("BisectCommitsNoIntervalo", total)
+            : Textos.Ler("BisectInvestigacaoContinua");
     }
 }

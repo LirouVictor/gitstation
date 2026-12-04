@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using GitStation.Core;
 using GitStation.Core.Interacao;
 using GitStation.Core.Configuracoes;
@@ -67,8 +68,8 @@ public sealed class AcoesGit(
         var pendencias = await stash.ListarPendenciasAsync(projetos.Marcados);
         if (pendencias.Count == 0)
         {
-            saida.Escrever("Stash: os projetos marcados não têm alterações para guardar.", TipoDeLinha.Aviso);
-            Aviso?.Invoke("Stash", "Os projetos marcados não têm alterações para guardar.", false);
+            saida.Escrever(Textos.Ler("OperacaoStashOsProjetosMarcadosNaoTem"), TipoDeLinha.Aviso);
+            Aviso?.Invoke("Stash", Textos.Ler("OperacaoOsProjetosMarcadosNaoTemAlteracoes"), false);
             return;
         }
 
@@ -86,8 +87,8 @@ public sealed class AcoesGit(
         var entradas = await stashPop.ListarAsync(selecionados);
         if (entradas.Count == 0)
         {
-            saida.Escrever("Stash: os projetos marcados não têm stash guardado.", TipoDeLinha.Aviso);
-            Aviso?.Invoke("Stash", "Os projetos marcados não têm stash guardado.", false);
+            saida.Escrever(Textos.Ler("OperacaoStashOsProjetosMarcadosNaoTem2"), TipoDeLinha.Aviso);
+            Aviso?.Invoke("Stash", Textos.Ler("OperacaoOsProjetosMarcadosNaoTemStash"), false);
             return;
         }
 
@@ -98,7 +99,7 @@ public sealed class AcoesGit(
     public async Task Rodar<TOpcoes, TResultado>(OperacaoEmLote<TOpcoes, TResultado> operacao, TOpcoes opcoes)
     {
         var resultado = await coordenador.ExecutarAsync(operacao, opcoes);
-        if (resultado is null) Aviso?.Invoke(operacao.Nome, "Já há uma operação em andamento.", false);
+        if (resultado is null) Aviso?.Invoke(operacao.Nome, Textos.Ler("OperacaoJaHaUmaOperacaoEmAndamento"), false);
         else if (!resultado.EhOk && resultado.Erro != Erro.Cancelado) Aviso?.Invoke(operacao.Nome, resultado.Erro.ToString(), true);
     }
 
@@ -111,8 +112,8 @@ public sealed class AcoesGit(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            saida.Escrever($"Falha inesperada: {ex.Message}", TipoDeLinha.Erro);
-            Aviso?.Invoke("Falha inesperada", ex.Message, true);
+            saida.Escrever(Textos.Formatar("OperacaoFalhaInesperadaDetalhe", ex.Message), TipoDeLinha.Erro);
+            Aviso?.Invoke(Textos.Ler("OperacaoFalhaInesperada"), ex.Message, true);
         }
     }
 }

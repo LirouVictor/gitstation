@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Controles;
+using GitStation.App.Localizacao;
 using GitStation.App.Modulos.Configuracoes;
 using GitStation.App.Modulos.Instalacoes;
 using GitStation.App.Modulos.OperacoesLote;
@@ -130,7 +131,7 @@ public partial class JanelaPrincipal : JanelaBase
         Closed += (_, _) => dialogos.ResumoPronto -= AoReceberResumo;
         _modelo.Saida.Copiar += texto =>
         {
-            try { Clipboard.SetText(texto); } catch (System.Runtime.InteropServices.ExternalException) { Notificar("Copiar", "A área de transferência está ocupada.", true); }
+            try { Clipboard.SetText(texto); } catch (System.Runtime.InteropServices.ExternalException) { Notificar("Copiar", Textos.Ler("CopiaAreaDeTransferenciaOcupada"), true); }
         };
         CampoDaSaida.Ligar(_modelo.Saida.Linhas);
         Closed += (_, _) => CampoDaSaida.Desligar();
@@ -146,7 +147,7 @@ public partial class JanelaPrincipal : JanelaBase
     void PreencherMenuDoCabecalho(System.Windows.Controls.ContextMenu menu)
     {
         var pasta = new Wpf.Ui.Controls.MenuItem { Header = "Mostrar a coluna Pasta", IsCheckable = true, IsChecked = _preferencias.Valor.MostrarPasta };
-        if (ActualWidth < PreferenciasDaJanela.LarguraMinimaParaPasta) pasta.ToolTip = "A coluna só aparece com a janela mais larga.";
+        if (ActualWidth < PreferenciasDaJanela.LarguraMinimaParaPasta) pasta.ToolTip = Textos.Ler("GradeColunaJanelaMaisLarga");
         pasta.Click += (_, _) =>
         {
             _preferencias.Alterar(p => p with { MostrarPasta = pasta.IsChecked });
@@ -162,7 +163,9 @@ public partial class JanelaPrincipal : JanelaBase
     void AvisarFilaPendente()
     {
         if (!_fila.TemFilaPendente) return;
-        Notificar("Fila de cherry-pick", $"Há uma fila pendente ({Core.Plural.De(_fila.Fila.Pendentes, "commit")}). Abra \"Fila de cherry-pick\" no menu Mais para retomar.", false, aviso: true);
+        var pendentes = _fila.Fila.Pendentes;
+        Notificar(Textos.Ler("InterfaceFilaDeCherryPick"),
+            Textos.Formatar(pendentes == 1 ? "FilaPendenteUmCommit" : "FilaPendenteCommits", pendentes), false, aviso: true);
     }
 
     void Notificar(string titulo, string texto, bool grave, bool aviso = false)
@@ -173,8 +176,9 @@ public partial class JanelaPrincipal : JanelaBase
 
     internal void InformarVersaoDisponivel(string versao)
     {
+        if (_versaoDisponivel == versao) return;
         _versaoDisponivel = versao;
-        TextoDoAvisoDeAtualizacao.Text = $"GitStation {versao} disponível.";
+        TextoDoAvisoDeAtualizacao.Text = Textos.Formatar("AtualizacaoVersaoDisponivel", versao);
         AvisoDeAtualizacao.Visibility = Visibility.Visible;
     }
 
@@ -398,6 +402,6 @@ public partial class JanelaPrincipal : JanelaBase
         LinhaDaSaida.Height = new GridLength(saida.AlturaDaSaida);
         CampoDaSaida.Visibility = saida.Recolhida ? Visibility.Collapsed : Visibility.Visible;
         IconeDaSaida.Symbol = saida.Recolhida ? SymbolRegular.ChevronUp24 : SymbolRegular.ChevronDown24;
-        BotaoSaida.ToolTip = saida.Recolhida ? "Abrir a Saída" : "Recolher a Saída";
+        BotaoSaida.ToolTip = saida.Recolhida ? Textos.Ler("SaidaAbrir") : Textos.Ler("SaidaRecolher");
     }
 }

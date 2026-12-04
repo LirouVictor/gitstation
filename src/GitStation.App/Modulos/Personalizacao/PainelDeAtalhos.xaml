@@ -1,17 +1,18 @@
 <UserControl x:Class="GitStation.App.Modulos.Personalizacao.PainelDeAtalhos"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:c="clr-namespace:GitStation.App.Controles"
              xmlns:p="clr-namespace:GitStation.App.Modulos.Personalizacao">
   <!-- Seção "Atalhos" das Configurações (era a aba Atalhos da Personalização). DataContext: PersonalizacaoViewModel. -->
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <TextBlock Text="Atalhos" Style="{StaticResource Texto.Secao}" Margin="0,0,0,12"/>
+    <TextBlock Text="{loc:Texto Atalhos}" Style="{StaticResource Texto.Secao}" Margin="0,0,0,12"/>
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <c:CampoDeBusca PlaceholderText="Buscar comando ou atalho" Text="{Binding FiltroDeAtalhos, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar comando ou atalho"/>
-      <Button Grid.Column="1" Content="Restaurar todos" Command="{Binding RestaurarTodosOsAtalhosCommand}" Margin="8,0,0,0"/>
+      <c:CampoDeBusca PlaceholderText="{loc:Texto InterfaceBuscarComandoOuAtalho}" Text="{Binding FiltroDeAtalhos, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Texto InterfaceBuscarComandoOuAtalho}"/>
+      <Button Grid.Column="1" Content="{loc:Texto InterfaceRestaurarTodos}" Command="{Binding RestaurarTodosOsAtalhosCommand}" Margin="8,0,0,0"/>
     </Grid>
     <ListBox Grid.Row="2" x:Name="ListaDeAtalhos" Margin="0,8,0,8" ItemsSource="{Binding Atalhos}" SelectedItem="{Binding Selecionada, Mode=TwoWay}"
              Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -23,7 +24,7 @@
             <TextBlock Grid.Column="1" Text="{Binding Grupo}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
             <StackPanel Grid.Column="2" Orientation="Horizontal">
               <c:Etiqueta Texto="{Binding AtalhoTexto}" Tom="Destaque" Visibility="{Binding TemAtalho, Converter={x:Static c:Conversores.VisivelSe}}"/>
-              <c:Etiqueta Texto="trocado" Tom="Amarelo" Margin="6,0,0,0" Visibility="{Binding Personalizado, Converter={x:Static c:Conversores.VisivelSe}}"/>
+              <c:Etiqueta Texto="{loc:Texto InterfaceTrocado}" Tom="Amarelo" Margin="6,0,0,0" Visibility="{Binding Personalizado, Converter={x:Static c:Conversores.VisivelSe}}"/>
             </StackPanel>
           </Grid>
         </DataTemplate>
@@ -32,10 +33,10 @@
     <StackPanel Grid.Row="3">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <ui:TextBox x:Name="Captura" IsReadOnly="True" PlaceholderText="Clique aqui e digite o novo atalho (ex.: Ctrl+Shift+T)" PreviewKeyDown="AoCapturar"
-                    IsEnabled="{Binding Selecionada, Converter={x:Static p:ConversorDeNulo.Instancia}}" AutomationProperties.Name="Novo atalho"/>
-        <Button Grid.Column="1" Content="Sem atalho" Command="{Binding RemoverAtalhoCommand}" Margin="8,0,0,0"/>
-        <Button Grid.Column="2" Content="Padrão" Command="{Binding RestaurarAtalhoCommand}" Margin="8,0,0,0"/>
+        <ui:TextBox x:Name="Captura" IsReadOnly="True" PlaceholderText="{loc:Texto InterfaceCliqueAquiEDigiteONovo}" PreviewKeyDown="AoCapturar"
+                    IsEnabled="{Binding Selecionada, Converter={x:Static p:ConversorDeNulo.Instancia}}" AutomationProperties.Name="{loc:Texto InterfaceNovoAtalho}"/>
+        <Button Grid.Column="1" Content="{loc:Texto InterfaceSemAtalho}" Command="{Binding RemoverAtalhoCommand}" Margin="8,0,0,0"/>
+        <Button Grid.Column="2" Content="{loc:Texto Padrao}" Command="{Binding RestaurarAtalhoCommand}" Margin="8,0,0,0"/>
       </Grid>
       <TextBlock Text="{Binding MensagemDeAtalho}" Style="{StaticResource Texto.Legenda}" Margin="0,6,0,0"/>
     </StackPanel>

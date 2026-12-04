@@ -1,9 +1,10 @@
 <c:JanelaBase x:Class="GitStation.App.Modulos.CherryPick.JanelaBuscaDeAlteracoes"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-              Title="Buscar alterações no histórico" Width="940" Height="620" MinWidth="680" MinHeight="440">
+              Title="{loc:Texto InterfaceBuscarAlteracoesNoHistorico}" Width="940" Height="620" MinWidth="680" MinHeight="440">
   <DockPanel Margin="20,8,20,16">
     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
       <TextBlock x:Name="Projetos" Style="{StaticResource Texto.Subtitulo}" TextTrimming="CharacterEllipsis"
@@ -11,55 +12,55 @@
       <Grid Margin="0,10,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
         <StackPanel Margin="0,0,10,0">
-          <Label Content="Arquivo ou caminho no repositório" Target="{Binding ElementName=Arquivo}" Padding="0,0,0,4"/>
-          <c:CampoComSugestoes x:Name="Arquivo" Placeholder="Ex. PedidoService.java" BuscaPorCaminho="True" SugerirAoFocar="False"
+          <Label Content="{loc:Texto InterfaceArquivoOuCaminhoNoRepositorio}" Target="{Binding ElementName=Arquivo}" Padding="0,0,0,4"/>
+          <c:CampoComSugestoes x:Name="Arquivo" Placeholder="{loc:Texto BuscaArquivoExemplo}" BuscaPorCaminho="True" SugerirAoFocar="False"
                                TextBoxBase.TextChanged="AoEditarArquivo" GotKeyboardFocus="AoFocarArquivo"
-                               ToolTip="Sugestões dos arquivos atuais. Você também pode digitar um nome antigo."/>
+                               ToolTip="{loc:Texto InterfaceSugestoesDosArquivosAtuaisVoceTambem}"/>
         </StackPanel>
         <StackPanel Grid.Column="1">
-          <Label Content="Texto nas linhas alteradas" Target="{Binding ElementName=Texto}" Padding="0,0,0,4"/>
-          <ui:TextBox x:Name="Texto" PlaceholderText="Ex. CalculaVerba" TextChanged="AoEditar"/>
+          <Label Content="{loc:Texto InterfaceTextoNasLinhasAlteradas}" Target="{Binding ElementName=Texto}" Padding="0,0,0,4"/>
+          <ui:TextBox x:Name="Texto" PlaceholderText="{loc:Texto InterfaceExCalculaVerba}" TextChanged="AoEditar"/>
         </StackPanel>
       </Grid>
-      <TextBlock Text="Use um ou os dois campos. O texto precisa estar numa linha adicionada ou removida."
+      <TextBlock Text="{loc:Texto InterfaceUseUmOuOsDoisCampos}"
                  Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,6,0,10"/>
       <WrapPanel>
-        <ComboBox x:Name="Escopo" Width="205" SelectedIndex="0" SelectionChanged="AoMudarFiltro" Margin="0,0,8,4" AutomationProperties.Name="Escopo da busca">
-          <ComboBoxItem Content="Branch atual"/>
-          <ComboBoxItem Content="Todas as referências"/>
-          <ComboBoxItem Content="Branches pelo nome"/>
+        <ComboBox x:Name="Escopo" Width="205" SelectedIndex="0" SelectionChanged="AoMudarFiltro" Margin="0,0,8,4" AutomationProperties.Name="{loc:Texto InterfaceEscopoDaBusca}">
+          <ComboBoxItem Content="{loc:Texto BranchAtual}"/>
+          <ComboBoxItem Content="{loc:Texto TodasReferencias}"/>
+          <ComboBoxItem Content="{loc:Texto InterfaceBranchesPeloNome}"/>
         </ComboBox>
-        <ComboBox x:Name="Periodo" Width="175" SelectedIndex="0" SelectionChanged="AoMudarFiltro" Margin="0,0,8,4" AutomationProperties.Name="Período da busca">
-          <ComboBoxItem Content="Últimos 90 dias"/>
-          <ComboBoxItem Content="Último ano"/>
-          <ComboBoxItem Content="Todo o histórico"/>
-          <ComboBoxItem Content="Intervalo personalizado"/>
+        <ComboBox x:Name="Periodo" Width="175" SelectedIndex="0" SelectionChanged="AoMudarFiltro" Margin="0,0,8,4" AutomationProperties.Name="{loc:Texto InterfacePeriodoDaBusca}">
+          <ComboBoxItem Content="{loc:Texto InterfaceUltimos90Dias}"/>
+          <ComboBoxItem Content="{loc:Texto InterfaceUltimoAno}"/>
+          <ComboBoxItem Content="{loc:Texto InterfaceTodoOHistorico}"/>
+          <ComboBoxItem Content="{loc:Texto InterfaceIntervaloPersonalizado}"/>
         </ComboBox>
-        <ui:Button x:Name="Buscar" Content="Buscar" Appearance="Primary" IsDefault="True" Click="AoBuscar" Margin="0,0,8,4"/>
-        <Button x:Name="Cancelar" Content="Cancelar busca" Click="AoCancelar" Margin="0,0,0,4" IsEnabled="False"/>
+        <ui:Button x:Name="Buscar" Content="{loc:Texto InterfaceBuscar}" Appearance="Primary" IsDefault="True" Click="AoBuscar" Margin="0,0,8,4"/>
+        <Button x:Name="Cancelar" Content="{loc:Texto InterfaceCancelarBusca}" Click="AoCancelar" Margin="0,0,0,4" IsEnabled="False"/>
       </WrapPanel>
       <WrapPanel Margin="0,4,0,0">
         <DockPanel x:Name="FiltroDeBranch" Visibility="Collapsed" Margin="0,0,12,4">
-          <Label Content="Branch contém" Target="{Binding ElementName=NomeDaBranch}" VerticalAlignment="Center" Padding="0,0,8,0"/>
-          <ui:TextBox x:Name="NomeDaBranch" Width="200" PlaceholderText="Ex. VENDAS" TextChanged="AoEditar"/>
+          <Label Content="{loc:Texto InterfaceBranchContem}" Target="{Binding ElementName=NomeDaBranch}" VerticalAlignment="Center" Padding="0,0,8,0"/>
+          <ui:TextBox x:Name="NomeDaBranch" Width="200" PlaceholderText="{loc:Texto InterfaceExVENDAS}" TextChanged="AoEditar"/>
         </DockPanel>
         <DockPanel x:Name="FiltroDeDatas" Visibility="Collapsed" Margin="0,0,0,4">
-          <Label Content="De" Target="{Binding ElementName=DataInicial}" VerticalAlignment="Center" Padding="0,0,6,0"/>
-          <DatePicker x:Name="DataInicial" Width="130" Margin="0,0,10,0" SelectedDateChanged="AoMudarFiltro" AutomationProperties.Name="Data inicial da busca"/>
-          <Label Content="Até" Target="{Binding ElementName=DataFinal}" VerticalAlignment="Center" Padding="0,0,6,0"/>
-          <DatePicker x:Name="DataFinal" Width="130" SelectedDateChanged="AoMudarFiltro" AutomationProperties.Name="Data final da busca"/>
+          <Label Content="{loc:Texto De}" Target="{Binding ElementName=DataInicial}" VerticalAlignment="Center" Padding="0,0,6,0"/>
+          <DatePicker x:Name="DataInicial" Width="130" Margin="0,0,10,0" SelectedDateChanged="AoMudarFiltro" AutomationProperties.Name="{loc:Texto InterfaceDataInicialDaBusca}"/>
+          <Label Content="{loc:Texto Ate}" Target="{Binding ElementName=DataFinal}" VerticalAlignment="Center" Padding="0,0,6,0"/>
+          <DatePicker x:Name="DataFinal" Width="130" SelectedDateChanged="AoMudarFiltro" AutomationProperties.Name="{loc:Texto InterfaceDataFinalDaBusca}"/>
         </DockPanel>
       </WrapPanel>
     </StackPanel>
     <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-      <c:Pilula x:Name="VerDiff" DockPanel.Dock="Right" Texto="Ver diff do arquivo" Icone="DocumentSplitHint24" Tom="Azul" Click="AoVerDiff"
+      <c:Pilula x:Name="VerDiff" DockPanel.Dock="Right" Texto="{loc:Texto InterfaceVerDiffDoArquivo}" Icone="DocumentSplitHint24" Tom="Azul" Click="AoVerDiff"
                 Margin="8,0,0,0" IsEnabled="False"/>
       <TextBlock x:Name="Estado" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" TextWrapping="Wrap"
                  AutomationProperties.LiveSetting="Polite"/>
     </DockPanel>
     <ListBox x:Name="Resultados" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
              ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar"
-             MouseDoubleClick="AoDuploClique" PreviewKeyDown="AoTeclaNaLista" AutomationProperties.Name="Alterações encontradas">
+             MouseDoubleClick="AoDuploClique" PreviewKeyDown="AoTeclaNaLista" AutomationProperties.Name="{loc:Texto InterfaceAlteracoesEncontradas}">
       <ListBox.ItemTemplate>
         <DataTemplate>
           <StackPanel Margin="4,4" ToolTip="{Binding Detalhe}">

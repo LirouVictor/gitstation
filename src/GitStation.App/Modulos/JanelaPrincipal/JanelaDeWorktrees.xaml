@@ -1,30 +1,31 @@
 <c:JanelaBase x:Class="GitStation.App.Modulos.JanelaPrincipal.JanelaDeWorktrees"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               Title="Worktrees" Width="820" Height="500" MinWidth="610" MinHeight="350">
   <DockPanel Margin="20,8,20,16">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
       <WrapPanel DockPanel.Dock="Right">
-        <c:Pilula x:Name="Atualizar" Texto="Atualizar" Icone="ArrowSync24" Click="AoAtualizar" Margin="0,0,6,0"/>
-        <c:Pilula x:Name="Adicionar" Texto="Adicionar worktree" Icone="Add24" Tom="Verde" Click="AoAdicionar"/>
+        <c:Pilula x:Name="Atualizar" Texto="{loc:Texto Atualizar}" Icone="ArrowSync24" Click="AoAtualizar" Margin="0,0,6,0"/>
+        <c:Pilula x:Name="Adicionar" Texto="{loc:Texto InterfaceAdicionarWorktree}" Icone="Add24" Tom="Verde" Click="AoAdicionar"/>
       </WrapPanel>
-      <TextBlock Text="Pastas de trabalho" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center"/>
+      <TextBlock Text="{loc:Texto InterfacePastasDeTrabalho}" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center"/>
     </DockPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
       <TextBlock x:Name="Caminho" TextWrapping="Wrap" Style="{StaticResource Texto.Legenda}" Margin="0,0,0,8"/>
       <WrapPanel>
-        <c:Pilula x:Name="Abrir" Texto="Abrir pasta" Icone="ArrowRight24" Click="AoAbrir" Margin="0,0,6,4"/>
+        <c:Pilula x:Name="Abrir" Texto="{loc:Texto InterfaceAbrirPasta}" Icone="ArrowRight24" Click="AoAbrir" Margin="0,0,6,4"/>
         <c:Pilula x:Name="Bloquear" Icone="LockClosed24" Click="AoBloquear" Margin="0,0,6,4"/>
-        <c:Pilula x:Name="Remover" Texto="Remover worktree…" Icone="Delete24" Tom="Vermelho" Click="AoRemover" Margin="0,0,6,4"
-                  ToolTip="Disponível para uma worktree vinculada e desbloqueada."/>
+        <c:Pilula x:Name="Remover" Texto="{loc:Texto InterfaceRemoverWorktree}" Icone="Delete24" Tom="Vermelho" Click="AoRemover" Margin="0,0,6,4"
+                  ToolTip="{loc:Texto InterfaceDisponivelParaUmaWorktreeVinculadaE}"/>
       </WrapPanel>
       <TextBlock x:Name="Estado" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
     </StackPanel>
     <Border Style="{StaticResource Cartao.Padrao}" Padding="4">
       <ListBox x:Name="Pastas" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
                ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar"
-               AutomationProperties.Name="Worktrees do projeto">
+               AutomationProperties.Name="{loc:Texto InterfaceWorktreesDoProjeto}">
         <ListBox.ItemTemplate>
           <DataTemplate>
             <StackPanel Margin="4,5" ToolTip="{Binding Caminho}">
@@ -36,7 +37,7 @@
             </StackPanel>
             <DataTemplate.Triggers>
               <DataTrigger Binding="{Binding Branch}" Value="">
-                <Setter TargetName="Revisao" Property="TextBlock.Text" Value="{Binding Hash, StringFormat='HEAD destacado · {0}'}"/>
+                <Setter TargetName="Revisao" Property="TextBlock.Text" Value="{Binding Hash, StringFormat={loc:Texto WorktreeDetachedFormato}}"/>
               </DataTrigger>
               <DataTrigger Binding="{Binding Principal}" Value="True">
                 <Setter TargetName="Indicador" Property="TextBlock.Text" Value="Principal"/>

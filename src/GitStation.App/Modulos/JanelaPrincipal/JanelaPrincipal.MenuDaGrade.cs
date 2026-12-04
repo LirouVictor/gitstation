@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -107,50 +108,50 @@ public partial class JanelaPrincipal
             menu.Items.Add(new Separator());
         }
 
-        menu.Items.Add(Entrada($"Ver diff das alterações ({_doProjeto.NomeDaFerramentaDeDiff})", "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
+        menu.Items.Add(Entrada(Textos.Formatar("GradeVerDiffComFerramenta", _doProjeto.NomeDaFerramentaDeDiff), "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
         menu.Items.Add(Entrada(Localizacao.Textos.Ler("VerHistorico"), "History", () => _doProjeto.AbrirHistorico(projeto)));
         menu.Items.Add(Entrada(Localizacao.Textos.Ler("ExplorarRepositorio"), "FolderSearch", () => _doProjeto.Explorar(projeto)));
         menu.Items.Add(Entrada("Reflog", "Timeline", () => _doProjeto.Explorar(projeto, reflog: true)));
         menu.Items.Add(Entrada(Localizacao.Textos.Ler("BranchesLocais"), "BranchFork", () => _doProjeto.AbrirBranches(projeto)));
-        var ordem = Submenu("Posição na lista", "ArrowSort");
-        ordem.Items.Add(Entrada("Mover para o início", "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Inicio)));
-        ordem.Items.Add(Entrada("Subir uma posição", "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Cima)));
-        ordem.Items.Add(Entrada("Descer uma posição", "ArrowDown", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Baixo)));
-        ordem.Items.Add(Entrada("Mover para o fim", "ArrowDown", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Fim)));
+        var ordem = Submenu(Textos.Ler("ComandoPosicaoNaLista"), "ArrowSort");
+        ordem.Items.Add(Entrada(Textos.Ler("ComandoMoverParaOInicio"), "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Inicio)));
+        ordem.Items.Add(Entrada(Textos.Ler("ComandoSubirUmaPosicao"), "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Cima)));
+        ordem.Items.Add(Entrada(Textos.Ler("ComandoDescerUmaPosicao"), "ArrowDown", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Baixo)));
+        ordem.Items.Add(Entrada(Textos.Ler("ComandoMoverParaOFim"), "ArrowDown", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Fim)));
         menu.Items.Add(ordem);
         menu.Items.Add(new Separator());
 
-        // Submenus: o menu inteiro passava da altura de uma tela de notebook e cortava o "Copiar" no fim.
-        var git = Submenu("Fetch, pull, commit, push…", "ArrowSync");
+        // Submenus: o menu inteiro passava da altura de uma tela de notebook e cortava o submenu Copiar.
+        var git = Submenu(Textos.Ler("ComandoFetchPullCommitPush"), "ArrowSync");
         foreach (var (id, nome) in AcoesDoProjeto.SoNeste) git.Items.Add(Comando(id, nome));
         git.Items.Add(Comando("git.amend", Localizacao.Textos.Ler("AmendMenu")));
         git.Items.Add(Comando("git.remotos", Localizacao.Textos.Ler("RemotosMenu")));
         menu.Items.Add(git);
 
-        var desfazer = Submenu("Desfazer e descartar", "ArrowUndo");
+        var desfazer = Submenu(Textos.Ler("ComandoDesfazerEDescartar"), "ArrowUndo");
         desfazer.Items.Add(Comando("git.revert", Localizacao.Textos.Ler("ReverterMenu")));
-        desfazer.Items.Add(Entrada("Reset para um commit…", "ArrowReset", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
-        desfazer.Items.Add(Comando("ferramentas.git-doctor", "Git Doctor: descartar alterações locais"));
+        desfazer.Items.Add(Entrada(Textos.Ler("ComandoResetParaUmCommit"), "ArrowReset", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
+        desfazer.Items.Add(Comando("ferramentas.git-doctor", Textos.Ler("ComandoGitDoctorDescartarAlteracoesLocais")));
         menu.Items.Add(desfazer);
 
-        var avancado = Entrada("Git avançado", "WindowDevTools", () => { }, _doProjeto.MotivoParaMarcar);
-        avancado.Items.Add(Entrada("Rebase interativo…", "ArrowRepeatAll", () => _ = _doProjeto.Avancadas.RebaseAsync(projeto)));
+        var avancado = Entrada(Textos.Ler("ComandoGitAvancado"), "WindowDevTools", () => { }, _doProjeto.MotivoParaMarcar);
+        avancado.Items.Add(Entrada(Textos.Ler("ComandoRebaseInterativo"), "ArrowRepeatAll", () => _ = _doProjeto.Avancadas.RebaseAsync(projeto)));
         avancado.Items.Add(Entrada("Bisect…", "Search", () => _ = _doProjeto.Avancadas.BisectAsync(projeto)));
         avancado.Items.Add(Entrada("Worktrees…", "FolderLink", () => _ = _doProjeto.Avancadas.WorktreesAsync(projeto)));
         menu.Items.Add(avancado);
 
         menu.Items.Add(new Separator());
-        menu.Items.Add(Entrada("Marcar só este projeto", "CheckboxChecked", () => _doProjeto.MarcarSo(projeto), _doProjeto.MotivoParaMarcar));
-        menu.Items.Add(Entrada("Abrir pasta", "FolderOpen", () => _ = _doProjeto.AbrirPastaAsync(projeto)));
-        menu.Items.Add(Entrada("Abrir terminal", "WindowConsole", () => _ = _doProjeto.AbrirTerminalAsync(projeto)));
-        menu.Items.Add(Entrada("Definir o origin desta branch…", "Link", () => _ = _doProjeto.DefinirOriginAsync(projeto), _doProjeto.MotivoDoComando("ferramentas.definir-origin")));
+        menu.Items.Add(Entrada(Textos.Ler("ComandoMarcarSoEsteProjeto"), "CheckboxChecked", () => _doProjeto.MarcarSo(projeto), _doProjeto.MotivoParaMarcar));
+        menu.Items.Add(Entrada(Textos.Ler("InterfaceAbrirPasta"), "FolderOpen", () => _ = _doProjeto.AbrirPastaAsync(projeto)));
+        menu.Items.Add(Entrada(Textos.Ler("ComandoAbrirTerminal"), "WindowConsole", () => _ = _doProjeto.AbrirTerminalAsync(projeto)));
+        menu.Items.Add(Entrada(Textos.Ler("ComandoDefinirOOriginDestaBranch"), "Link", () => _ = _doProjeto.DefinirOriginAsync(projeto), _doProjeto.MotivoDoComando("ferramentas.definir-origin")));
 
-        var copiar = Submenu("Copiar", "Copy");
-        copiar.Items.Add(Entrada("Caminho", "Copy", () => _doProjeto.CopiarCaminho(projeto)));
-        copiar.Items.Add(Entrada("Nome da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Branches)));
-        copiar.Items.Add(Entrada("Hash do commit atual", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Hashes)));
-        copiar.Items.Add(Entrada("Link para abrir o PR da branch", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.LinksDePr)));
-        copiar.Items.Add(Entrada("URL do repositório", "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.UrlsDosRepositorios)));
+        var copiar = Submenu(Textos.Ler("Copiar"), "Copy");
+        copiar.Items.Add(Entrada(Textos.Ler("ComandoCaminho"), "Copy", () => _doProjeto.CopiarCaminho(projeto)));
+        copiar.Items.Add(Entrada(Textos.Ler("ComandoNomeDaBranch"), "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Branches)));
+        copiar.Items.Add(Entrada(Textos.Ler("ComandoHashDoCommitAtual"), "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.Hashes)));
+        copiar.Items.Add(Entrada(Textos.Ler("ComandoLinkParaAbrirOPRDaBranch"), "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.LinksDePr)));
+        copiar.Items.Add(Entrada(Textos.Ler("ComandoURLDoRepositorio"), "Copy", () => _ = _doProjeto.CopiarAsync(projeto, TipoDeCopia.UrlsDosRepositorios)));
         menu.Items.Add(copiar);
     }
 
@@ -163,13 +164,13 @@ public partial class JanelaPrincipal
         var tipo = OperacoesEmAndamento.Tipo(OperacaoEmAndamento.Detectar(projeto.Caminho));
         if (tipo == TipoEmAndamento.Nenhuma) return null;
         var nome = OperacoesEmAndamento.Nome(tipo);
-        var menu = Submenu($"{nome} em andamento", "Warning");
-        menu.Items.Add(Entrada("Resolver conflitos", "DocumentSplitHint", () => _doProjeto.ResolverConflitos(projeto)));
-        menu.Items.Add(Entrada(OperacoesEmAndamento.TextoDeContinuar(tipo), "Play",
+        var menu = Submenu(Textos.Formatar("GradeOperacaoEmAndamento", nome), "Warning");
+        menu.Items.Add(Entrada(Textos.Ler("ComandoResolverConflitos"), "DocumentSplitHint", () => _doProjeto.ResolverConflitos(projeto)));
+        menu.Items.Add(Entrada(tipo == TipoEmAndamento.Merge ? Textos.Ler("GradeConcluirMerge") : Textos.Formatar("GradeContinuarOperacao", nome.ToLowerInvariant()), "Play",
             () => _ = _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Continuar), _doProjeto.MotivoParaMarcar));
         if (OperacoesEmAndamento.PodePular(tipo))
-            menu.Items.Add(Entrada("Pular este commit", "Next", () => _ = _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Pular), _doProjeto.MotivoParaMarcar));
-        menu.Items.Add(Entrada($"Abortar o {nome.ToLowerInvariant()}", "DismissCircle",
+            menu.Items.Add(Entrada(Textos.Ler("ComandoPularEsteCommit"), "Next", () => _ = _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Pular), _doProjeto.MotivoParaMarcar));
+        menu.Items.Add(Entrada(Textos.Formatar("GradeAbortarOperacao", nome.ToLowerInvariant()), "DismissCircle",
             () => _ = _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Abortar), _doProjeto.MotivoParaMarcar));
         return menu;
     }

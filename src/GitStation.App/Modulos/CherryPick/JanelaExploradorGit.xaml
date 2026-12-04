@@ -1,6 +1,7 @@
 <c:JanelaBase x:Class="GitStation.App.Modulos.CherryPick.JanelaExploradorGit"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:m="clr-namespace:GitStation.App.Modulos.Diff.Monaco"
               xmlns:h="clr-namespace:GitStation.Core.Historico;assembly=GitStation.Core"
@@ -8,41 +9,41 @@
               Width="1080" Height="680" MinWidth="680" MinHeight="420">
   <DockPanel Margin="16">
     <StackPanel x:Name="BarraArvore" DockPanel.Dock="Top" Margin="0,0,0,8">
-      <TextBlock Text="Revisão para navegar" FontWeight="SemiBold" Margin="0,0,0,4"/>
+      <TextBlock Text="{loc:Texto InterfaceRevisaoParaNavegar}" FontWeight="SemiBold" Margin="0,0,0,4"/>
       <WrapPanel>
-        <c:CampoComSugestoes x:Name="Revisao" Text="HEAD" Width="280" Margin="0,0,6,0" Placeholder="Branch, tag ou hash"
-                             KeyDown="AoTeclaNaRevisao" AutomationProperties.Name="Revisão para navegar"/>
-        <c:Pilula x:Name="NavegarRevisao" Texto="Navegar nesta revisão" Icone="ArrowRight24" Tom="Verde" Click="AoAbrirRevisao" Margin="0,0,6,0"/>
-        <c:Pilula Texto="Subir pasta" Icone="ArrowUp24" Tom="Neutro" Click="AoSubir"/>
+        <c:CampoComSugestoes x:Name="Revisao" Text="HEAD" Width="280" Margin="0,0,6,0" Placeholder="{loc:Texto RevisaoPlaceholder}"
+                             KeyDown="AoTeclaNaRevisao" AutomationProperties.Name="{loc:Texto InterfaceRevisaoParaNavegar}"/>
+        <c:Pilula x:Name="NavegarRevisao" Texto="{loc:Texto InterfaceNavegarNestaRevisao}" Icone="ArrowRight24" Tom="Verde" Click="AoAbrirRevisao" Margin="0,0,6,0"/>
+        <c:Pilula Texto="{loc:Texto InterfaceSubirPasta}" Icone="ArrowUp24" Tom="Neutro" Click="AoSubir"/>
       </WrapPanel>
-      <TextBlock Text="A navegação só muda os arquivos exibidos. Seu checkout permanece onde está."
+      <TextBlock Text="{loc:Texto InterfaceANavegacaoSoMudaOsArquivos}"
                  Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,3,0,8"/>
       <WrapPanel x:Name="AcoesDoArquivo" IsEnabled="False">
-        <c:Pilula Texto="Histórico do arquivo" Icone="History24" Tom="Roxo" Click="AoHistorico" Margin="0,0,6,4"
-                  ToolTip="Commits que mexeram no arquivo (seguindo renomes), com o diff de cada um"/>
+        <c:Pilula Texto="{loc:Texto InterfaceHistoricoDoArquivo}" Icone="History24" Tom="Roxo" Click="AoHistorico" Margin="0,0,6,4"
+                  ToolTip="{loc:Texto InterfaceCommitsQueMexeramNoArquivoSeguindo}"/>
         <c:Pilula Texto="Blame" Icone="PersonNote24" Tom="Amarelo" Click="AoBlame" Margin="0,0,10,4"
-                  ToolTip="Quem escreveu cada linha, agrupado por commit"/>
+                  ToolTip="{loc:Texto InterfaceQuemEscreveuCadaLinhaAgrupadoPor}"/>
         <c:CampoComSugestoes x:Name="RevisaoComparada" Width="235" Margin="0,0,6,4"
-                             Placeholder="Comparar com…" ToolTip="Branch, tag ou hash para comparar com o arquivo" AutomationProperties.Name="Revisão para comparar com o arquivo"/>
-        <c:Pilula Texto="Ver diff do arquivo" Icone="DocumentSplitHint24" Tom="Azul" Click="AoComparar" Margin="0,0,0,4"/>
+                             Placeholder="{loc:Texto CompararPlaceholder}" ToolTip="{loc:Texto InterfaceBranchTagOuHashParaComparar}" AutomationProperties.Name="{loc:Texto InterfaceRevisaoParaCompararComOArquivo}"/>
+        <c:Pilula Texto="{loc:Texto InterfaceVerDiffDoArquivo}" Icone="DocumentSplitHint24" Tom="Azul" Click="AoComparar" Margin="0,0,0,4"/>
       </WrapPanel>
     </StackPanel>
     <DockPanel x:Name="BarraReflog" DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="Collapsed">
-      <c:Pilula DockPanel.Dock="Right" Texto="Atualizar" Icone="ArrowSync24" Click="AoAtualizarReflog"/>
-      <TextBlock Text="Movimentações de HEAD" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center"/>
+      <c:Pilula DockPanel.Dock="Right" Texto="{loc:Texto Atualizar}" Icone="ArrowSync24" Click="AoAtualizarReflog"/>
+      <TextBlock Text="{loc:Texto InterfaceMovimentacoesDeHEAD}" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center"/>
     </DockPanel>
     <WrapPanel x:Name="FiltrosReflog" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,4">
       <StackPanel Margin="0,0,8,4">
-        <Label Content="Buscar no reflog" Target="{Binding ElementName=BuscaReflog}" Padding="0,0,0,4"/>
+        <Label Content="{loc:Texto InterfaceBuscarNoReflog}" Target="{Binding ElementName=BuscaReflog}" Padding="0,0,0,4"/>
         <TextBox x:Name="BuscaReflog" Width="250" TextChanged="AoFiltrarReflog"
-                 ToolTip="Mensagem, branch, seletor ou hash" AutomationProperties.Name="Buscar no reflog"/>
+                 ToolTip="{loc:Texto InterfaceMensagemBranchSeletorOuHash}" AutomationProperties.Name="{loc:Texto InterfaceBuscarNoReflog}"/>
       </StackPanel>
       <StackPanel Margin="0,0,8,4">
-        <Label Content="Tipo de operação" Target="{Binding ElementName=TipoReflog}" Padding="0,0,0,4"/>
+        <Label Content="{loc:Texto InterfaceTipoDeOperacao}" Target="{Binding ElementName=TipoReflog}" Padding="0,0,0,4"/>
         <ComboBox x:Name="TipoReflog" Width="160" SelectionChanged="AoFiltrarReflog"/>
       </StackPanel>
       <StackPanel Margin="0,0,8,4">
-        <Label Content="Desde" Target="{Binding ElementName=DataReflog}" Padding="0,0,0,4"/>
+        <Label Content="{loc:Texto InterfaceDesde}" Target="{Binding ElementName=DataReflog}" Padding="0,0,0,4"/>
         <DatePicker x:Name="DataReflog" Width="150" SelectedDateChanged="AoFiltrarReflog"/>
       </StackPanel>
     </WrapPanel>
@@ -52,8 +53,8 @@
       <DockPanel Margin="0,0,8,0">
         <!-- Busca de arquivo em toda a revisão (nome e caminho, partes do caminho valem), como as sugestões de branch. -->
         <c:CampoComSugestoes x:Name="BuscaDeArquivo" DockPanel.Dock="Top" Margin="0,0,0,8" BuscaPorCaminho="True" SugerirAoFocar="False"
-                             Placeholder="Buscar arquivo (Ctrl+P)" ToolTip="Nome ou partes do caminho (ex.: cherry/janela). Enter abre o arquivo."
-                             AutomationProperties.Name="Buscar arquivo na revisão"/>
+                             Placeholder="{loc:Texto BuscaArquivoAtalho}" ToolTip="{loc:Texto InterfaceNomeOuPartesDoCaminhoEx}"
+                             AutomationProperties.Name="{loc:Texto InterfaceBuscarArquivoNaRevisao}"/>
         <ListBox x:Name="Entradas" Style="{StaticResource Lista.Virtualizada}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  SelectionChanged="AoSelecionar" MouseDoubleClick="AoAbrirEntrada" KeyDown="AoTeclaNaLista">
           <ListBox.Resources>
@@ -78,8 +79,8 @@
                            VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="6,4">
               <ae:TextEditor.ContextMenu>
                 <ContextMenu Opened="AoAbrirMenuDeTexto">
-                  <MenuItem Header="Copiar" Command="ApplicationCommands.Copy" CommandTarget="{Binding PlacementTarget.TextArea, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                  <MenuItem x:Name="HistoricoDasLinhas" Header="Ver histórico das linhas selecionadas" Click="AoHistoricoDoTexto"/>
+                  <MenuItem Header="{loc:Texto Copiar}" Command="ApplicationCommands.Copy" CommandTarget="{Binding PlacementTarget.TextArea, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                  <MenuItem x:Name="HistoricoDasLinhas" Header="{loc:Texto MonacoHistoricoLinhas}" Click="AoHistoricoDoTexto"/>
                 </ContextMenu>
               </ae:TextEditor.ContextMenu>
             </ae:TextEditor>
@@ -90,22 +91,22 @@
         <Border x:Name="PainelReflog" Style="{StaticResource Cartao.Padrao}" Padding="16" Visibility="Collapsed">
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
-              <TextBlock x:Name="InstrucaoReflog" Text="Selecione uma movimentação para ver o commit." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
+              <TextBlock x:Name="InstrucaoReflog" Text="{loc:Texto InterfaceSelecioneUmaMovimentacaoParaVerO}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
               <StackPanel x:Name="DetalhesReflog" Visibility="Collapsed">
                 <TextBlock Text="{Binding Descricao}" Style="{StaticResource Texto.Subtitulo}" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding Seletor}" Style="{StaticResource Texto.Legenda}" FontFamily="{StaticResource Fonte.Mono}" Margin="0,6,0,0"/>
                 <TextBox Text="{Binding Hash, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
                          Padding="0" FontFamily="{StaticResource Fonte.Mono}" TextWrapping="Wrap" Margin="0,2,0,10"
-                         AutomationProperties.Name="Hash do commit"/>
+                         AutomationProperties.Name="{loc:Texto InterfaceHashDoCommit}"/>
                 <WrapPanel>
-                  <c:Pilula Texto="Explorar commit" Icone="ArrowRight24" Tom="Verde" Click="AoExplorarCommit" Margin="0,0,6,6"/>
-                  <c:Pilula Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul" Click="AoDiffDoReflog" Margin="0,0,0,6"/>
+                  <c:Pilula Texto="{loc:Texto InterfaceExplorarCommit}" Icone="ArrowRight24" Tom="Verde" Click="AoExplorarCommit" Margin="0,0,6,6"/>
+                  <c:Pilula Texto="{loc:Texto InterfaceVerDiffDoCommit}" Icone="DocumentSplitHint24" Tom="Azul" Click="AoDiffDoReflog" Margin="0,0,0,6"/>
                 </WrapPanel>
                 <Separator Margin="0,8"/>
-                <Label Content="Branch de recuperação" Target="{Binding ElementName=NovaBranch}" Padding="0" Margin="0,0,0,4"/>
+                <Label Content="{loc:Texto InterfaceBranchDeRecuperacao}" Target="{Binding ElementName=NovaBranch}" Padding="0" Margin="0,0,0,4"/>
                 <WrapPanel>
-                  <TextBox x:Name="NovaBranch" Width="200" Margin="0,0,6,6" AutomationProperties.Name="Nome da branch de recuperação"/>
-                  <c:Pilula Texto="Criar branch neste commit" Icone="BranchFork24" Tom="Roxo" Click="AoRecuperar" Margin="0,0,0,6"/>
+                  <TextBox x:Name="NovaBranch" Width="200" Margin="0,0,6,6" AutomationProperties.Name="{loc:Texto InterfaceNomeDaBranchDeRecuperacao}"/>
+                  <c:Pilula Texto="{loc:Texto InterfaceCriarBranchNesteCommit}" Icone="BranchFork24" Tom="Roxo" Click="AoRecuperar" Margin="0,0,0,6"/>
                 </WrapPanel>
               </StackPanel>
             </StackPanel>

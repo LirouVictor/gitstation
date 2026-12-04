@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows;
 using GitStation.App.Controles;
 using GitStation.Core.Comandos;
@@ -18,15 +19,15 @@ public sealed class PersonalizacaoModulo(IServicoDeJanelas janelas, ServicoDeApa
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {
-        catalogo.Adicionar(Comando("paleta.abrir", "Abrir a paleta de comandos", "Geral", "Search", () =>
+        catalogo.Adicionar(Comando("paleta.abrir", Textos.Ler("AbrirPaleta"), "Geral", "Search", () =>
             Application.Current.Windows.OfType<JanelaBase>().FirstOrDefault(j => j.IsActive)?.AbrirPaleta(), "Ctrl+K"));
         // Mesmo id de antes (o atalho trocado pelo usuário continua valendo): abre as Configurações na seção Aparência.
-        catalogo.Adicionar(Comando(IdAbrir, "Personalização (tema, destaque, fontes, atalhos)", "Aparência", "Color",
+        catalogo.Adicionar(Comando(IdAbrir, Textos.Ler("ComandoPersonalizacaoTemaDestaqueFontesAtalhos"), "Aparência", "Color",
             () => janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id, Configuracoes.JanelaDeConfiguracoes.SecaoAparencia), "Ctrl+,"));
-        catalogo.Adicionar(Comando("aparencia.sistema", "Tema: seguir o Windows (claro ou escuro)", "Tema", "Desktop", () => Modo(ModoDeTema.Sistema)));
-        catalogo.Adicionar(Comando("aparencia.claro", "Tema: sempre claro", "Tema", "WeatherSunny", () => Modo(ModoDeTema.Claro)));
-        catalogo.Adicionar(Comando("aparencia.escuro", "Tema: sempre escuro", "Tema", "WeatherMoon", () => Modo(ModoDeTema.Escuro)));
-        catalogo.Adicionar(Comando("aparencia.reduzir-movimento", "Alternar \"reduzir movimento\"", "Aparência", "Flash",
+        catalogo.Adicionar(Comando("aparencia.sistema", Textos.Ler("ComandoTemaSeguirOWindowsClaroOuEscuro"), "Tema", "Desktop", () => Modo(ModoDeTema.Sistema)));
+        catalogo.Adicionar(Comando("aparencia.claro", Textos.Ler("ComandoTemaSempreClaro"), "Tema", "WeatherSunny", () => Modo(ModoDeTema.Claro)));
+        catalogo.Adicionar(Comando("aparencia.escuro", Textos.Ler("ComandoTemaSempreEscuro"), "Tema", "WeatherMoon", () => Modo(ModoDeTema.Escuro)));
+        catalogo.Adicionar(Comando("aparencia.reduzir-movimento", Textos.Ler("ComandoAlternarReduzirMovimento"), "Aparência", "Flash",
             () => aparencia.Alterar(p => p with { ReduzirMovimento = !p.ReduzirMovimento })));
     }
 

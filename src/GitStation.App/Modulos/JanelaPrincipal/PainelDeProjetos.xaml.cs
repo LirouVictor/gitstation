@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.IO;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using System.Windows;
@@ -80,7 +81,7 @@ public partial class PainelDeProjetos : UserControl
                 valores[i] = await ArquivoDeVersao.LerDoHeadAsync(_git, linhas[i].Projeto, ct));
         if (leitura != _leituraDeVersoes) return;
         for (var i = 0; i < linhas.Length; i++)
-            linhas[i].Versao = valores[i].Length == 0 ? "Indisponível" : valores[i];
+            linhas[i].Versao = valores[i].Length == 0 ? Textos.Ler("ProjetoVersaoIndisponivel") : valores[i];
     });
 
     void AtualizarGrupos(string grupo)
@@ -99,7 +100,7 @@ public partial class PainelDeProjetos : UserControl
 
     internal Task AdicionarAsync() => _acoes.Proteger(async () =>
     {
-        var dialogo = new OpenFolderDialog { Title = "Escolha um repositório ou uma pasta com repositórios" };
+        var dialogo = new OpenFolderDialog { Title = Textos.Ler("ProjetoEscolherPastaDeRepositorios") };
         if (dialogo.ShowDialog(Window.GetWindow(this)) != true) return;
         var pasta = dialogo.FolderName;
         if (ConsultasGit.EhRepositorio(pasta))
@@ -113,15 +114,17 @@ public partial class PainelDeProjetos : UserControl
             var (caminhos, avisos) = await Task.Run(() => ResolvedorDeProjetos.DescobrirRepositorios(pasta));
             if (caminhos.Count == 0)
             {
-                await _dialogos.InformarAsync("Nenhum repositório encontrado",
-                    avisos.Count == 0 ? "Nenhuma subpasta contém um repositório Git." : avisos[0]);
+                await _dialogos.InformarAsync(Textos.Ler("ProjetoNenhumRepositorioEncontrado"),
+                    avisos.Count == 0 ? Textos.Ler("ProjetoNenhumaSubpastaGit") : avisos[0]);
                 return;
             }
 
-            var mensagem = $"Adicionar {Core.Plural.De(caminhos.Count, "repositório")} ao dashboard?";
-            if (avisos.Count > 0) mensagem += $" Não foi possível ler {Core.Plural.De(avisos.Count, "pasta")}.";
-            if (await _dialogos.ConfirmarAsync(new Previa("Adicionar repositórios da pasta", mensagem,
-                [.. caminhos.Take(12), .. caminhos.Count > 12 ? [$"Mais {Core.Plural.De(caminhos.Count - 12, "repositório")}."] : Array.Empty<string>()])))
+            var mensagem = Textos.Formatar(caminhos.Count == 1 ? "ProjetoAdicionarRepositorio" : "ProjetoAdicionarRepositorios", caminhos.Count);
+            if (avisos.Count > 0) mensagem += Textos.Formatar(avisos.Count == 1 ? "ProjetoErroAoLerPasta" : "ProjetoErroAoLerPastas", avisos.Count);
+            var linhas = caminhos.Take(12).ToList();
+            var restantes = caminhos.Count - 12;
+            if (restantes > 0) linhas.Add(Textos.Formatar(restantes == 1 ? "ProjetoMaisRepositorio" : "ProjetoMaisRepositorios", restantes));
+            if (await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("ProjetoAdicionarDaPasta"), mensagem, linhas)))
                 await CadastrarAsync(caminhos);
         });
     });
@@ -130,19 +133,19 @@ public partial class PainelDeProjetos : UserControl
 
     internal Task ClonarAsync() => _acoes.Proteger(async () =>
     {
-        var pedido = new PedidoDeFormulario("Clonar repositório", "Informe a origem e escolha uma pasta vazia.",
-            [new CampoTexto("origem", "URL SSH ou HTTPS, ou caminho local", Obrigatorio: true)], "Escolher pasta");
+        var pedido = new PedidoDeFormulario(Textos.Ler("ProjetoClonarTitulo"), Textos.Ler("ProjetoClonarInformeOrigem"),
+            [new CampoTexto("origem", Textos.Ler("ProjetoClonarOrigemCampo"), Obrigatorio: true)], Textos.Ler("ProjetoClonarEscolherPasta"));
         if (await _janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario resposta) return;
 
         var origem = resposta.Texto("origem").Trim();
         if (Uri.TryCreate(origem, UriKind.Absolute, out var url)
             && url.Scheme is "http" or "https" && url.UserInfo.Length != 0)
         {
-            await _dialogos.InformarAsync("Origem inválida", "Use uma URL HTTPS sem credenciais embutidas.");
+            await _dialogos.InformarAsync(Textos.Ler("ProjetoClonarOrigemInvalida"), Textos.Ler("ProjetoClonarUsarUrlSemCredenciais"));
             return;
         }
 
-        var pasta = new OpenFolderDialog { Title = "Escolha a pasta vazia de destino" };
+        var pasta = new OpenFolderDialog { Title = Textos.Ler("ProjetoClonarEscolherDestino") };
         if (pasta.ShowDialog(Window.GetWindow(this)) != true) return;
         var destino = pasta.FolderName;
         await CriarAsync(destino, () => new ClonagemDeRepositorio(_git).ClonarAsync(origem, destino), exigePastaVazia: true);
@@ -150,10 +153,10 @@ public partial class PainelDeProjetos : UserControl
 
     async void AoInicializar(object sender, RoutedEventArgs e) => await _acoes.Proteger(async () =>
     {
-        var pasta = new OpenFolderDialog { Title = "Escolha a pasta para inicializar com Git" };
+        var pasta = new OpenFolderDialog { Title = Textos.Ler("ProjetoInicializarEscolherPasta") };
         if (pasta.ShowDialog(Window.GetWindow(this)) != true) return;
         var destino = pasta.FolderName;
-        if (!await _dialogos.ConfirmarAsync(new Previa("Inicializar repositório", "Criar um repositório Git local nesta pasta?", [destino]))) return;
+        if (!await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("ProjetoInicializarTitulo"), Textos.Ler("ProjetoInicializarConfirmacao"), [destino]))) return;
         await CriarAsync(destino, () => _git.ExecutarAsync(Git.Em(destino).Comando("init")), exigePastaVazia: false);
     });
 
@@ -162,12 +165,12 @@ public partial class PainelDeProjetos : UserControl
         for (var pasta = new DirectoryInfo(destino); pasta is not null; pasta = pasta.Parent)
         {
             if (!ConsultasGit.EhRepositorio(pasta.FullName)) continue;
-            await _dialogos.InformarAsync("Pasta dentro de um repositório Git", "Escolha uma pasta fora dos repositórios existentes.");
+            await _dialogos.InformarAsync(Textos.Ler("ProjetoPastaDentroDoRepositorio"), Textos.Ler("ProjetoPastaForaDoRepositorio"));
             return;
         }
         if (exigePastaVazia && Directory.EnumerateFileSystemEntries(destino).Any())
         {
-            await _dialogos.InformarAsync("Pasta de destino ocupada", "Escolha uma pasta vazia para clonar.");
+            await _dialogos.InformarAsync(Textos.Ler("ProjetoPastaDeDestinoOcupada"), Textos.Ler("ProjetoEscolherPastaVazia"));
             return;
         }
 
@@ -220,18 +223,18 @@ public partial class PainelDeProjetos : UserControl
         var caminhos = linhas.Select(l => l.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var fontes = _configuracao.Projetos.Where(p => caminhos.Contains(p.Caminho)).Select(p => p.FonteDaVersao).Distinct().ToArray();
         var atual = fontes.Length == 1 ? fontes[0] : null;
-        var pedido = new PedidoDeFormulario("Fonte da versão", "A configuração vale para todos os projetos abaixo. A leitura usa a revisão atual. Deixe o arquivo vazio para remover a fonte.",
+        var pedido = new PedidoDeFormulario(Textos.Ler("ProjetoFonteDaVersao"), Textos.Ler("ProjetoFonteDaVersaoDescricao"),
         [
-            new CampoInformacao("projetos", "Projetos selecionados", [.. linhas.Select(l => l.Nome)]),
-            new CampoTexto("arquivo", "Arquivo relativo ao repositório", atual?.Arquivo ?? "", Dica: "Exemplos: pom.xml, package.json, VERSION"),
-            new CampoTexto("propriedade", "Caminho da propriedade", atual?.Propriedade ?? "",
-                Dica: "Exemplos: version ou properties/framework.version. Para texto simples, deixe vazio."),
+            new CampoInformacao("projetos", Textos.Ler("ProjetoFonteDaVersaoProjetos"), [.. linhas.Select(l => l.Nome)]),
+            new CampoTexto("arquivo", Textos.Ler("ProjetoFonteDaVersaoArquivo"), atual?.Arquivo ?? "", Dica: Textos.Ler("ProjetoFonteDaVersaoExemplos")),
+            new CampoTexto("propriedade", Textos.Ler("ProjetoFonteDaVersaoPropriedade"), atual?.Propriedade ?? "",
+                Dica: Textos.Ler("ProjetoFonteDaVersaoExemplosPropriedade")),
         ], "Salvar", Altura: 580);
         if (await _janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario resposta) return;
         var arquivo = resposta.Texto("arquivo");
         if (arquivo.Length > 0 && !GitStation.Core.Estado.ArquivoDeVersao.Valido(arquivo))
         {
-            await _dialogos.InformarAsync("Arquivo inválido", "Informe um caminho relativo dentro do repositório.");
+            await _dialogos.InformarAsync(Textos.Ler("ProjetoFonteDaVersaoArquivoInvalido"), Textos.Ler("ProjetoFonteDaVersaoInformeCaminho"));
             return;
         }
         await Salvar(_configuracao.Catalogo.DefinirFontesDaVersao(caminhos,
@@ -244,7 +247,7 @@ public partial class PainelDeProjetos : UserControl
         var (catalogo, nome) = ComGrupo(caminhos);
         if (nome == SemGrupo)
         {
-            await _dialogos.InformarAsync("Escolha um grupo", "Digite o nome de um novo grupo ou selecione um grupo existente.");
+            await _dialogos.InformarAsync(Textos.Ler("ProjetoEscolherGrupo"), Textos.Ler("ProjetoEscolherGrupoDescricao"));
             return;
         }
 

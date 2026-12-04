@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using GitStation.Core.Comandos;
 
 namespace GitStation.App.Tema;
@@ -9,7 +10,7 @@ public sealed class AparenciaModulo(IServicoDeTema tema, ICatalogoDeTemas temas)
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {
-        catalogo.Adicionar(new Comando("tema.alternar", "Alternar tema claro/escuro", Executar(tema.AlternarPar),
+        catalogo.Adicionar(new Comando("tema.alternar", Textos.Ler("ComandoAlternarTemaClaroEscuro"), Executar(tema.AlternarPar),
             Grupo: "Tema", Icone: "DarkTheme", Atalho: "Ctrl+T"));
 
         foreach (var item in temas.Todos)

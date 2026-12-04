@@ -1,6 +1,7 @@
 <c:JanelaBase x:Class="GitStation.App.Modulos.CherryPick.JanelaBlame"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:m="clr-namespace:GitStation.App.Modulos.Diff.Monaco"
               Title="Blame" Width="1240" Height="720" MinWidth="720" MinHeight="420">
@@ -15,15 +16,15 @@
     </StackPanel>
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
       <Border Style="{StaticResource FichaDiff}" Margin="0,0,6,4">
-        <TextBlock x:Name="Ficha" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold" Text="Carregando…"/>
+        <TextBlock x:Name="Ficha" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold" Text="{loc:Texto Carregando}"/>
       </Border>
-      <c:Pilula Texto="Histórico do arquivo" Icone="History24" Tom="Roxo" Style="{StaticResource AcaoDiff}" Click="AoHistorico"
-                ToolTip="Commits que mexeram neste arquivo, com o diff de cada um"/>
-      <c:Pilula Texto="Abrir no Explorador" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoDiff}" Click="AoExplorador"
-                ToolTip="Abre o arquivo nesta revisão no Explorador do repositório"/>
+      <c:Pilula Texto="{loc:Texto InterfaceHistoricoDoArquivo}" Icone="History24" Tom="Roxo" Style="{StaticResource AcaoDiff}" Click="AoHistorico"
+                ToolTip="{loc:Texto InterfaceCommitsQueMexeramNesteArquivoCom}"/>
+      <c:Pilula Texto="{loc:Texto InterfaceAbrirNoExplorador}" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoDiff}" Click="AoExplorador"
+                ToolTip="{loc:Texto InterfaceAbreOArquivoNestaRevisaoNo}"/>
     </WrapPanel>
     <TextBlock DockPanel.Dock="Bottom" Margin="2,6,0,0" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"
-               Text="Cada bloco à esquerda é um trecho do mesmo commit; a cor vai do mais novo (quente) ao mais velho. Passe o mouse para ver a mensagem; clique para ver o diff do arquivo naquele commit (Ctrl+clique: o commit inteiro)."/>
+               Text="{loc:Texto InterfaceCadaBlocoAEsquerdaEUm}"/>
     <TextBlock x:Name="Status" DockPanel.Dock="Top" Margin="2,0,0,6" TextWrapping="Wrap" Visibility="Collapsed"
                Foreground="{DynamicResource SystemFillColorCautionBrush}"/>
     <Border Style="{StaticResource CartaoDiff}" Padding="0,6,4,6">

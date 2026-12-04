@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GitStation.App.Localizacao;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.Fetch;
@@ -57,7 +58,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         (Grade, BarraLateral, Saida, Acoes) = (grade, barraLateral, saida, acoes);
         (_coordenador, _projetos, _fetchSilencioso, _preferencias) = (coordenador, projetos, fetchSilencioso, preferencias);
         _relogio = relogio ?? TimeProvider.System;
-        OrigemDosProjetos = origem.Texto ?? (configuracao.Catalogo.Raiz.Length > 0 ? $"Projetos: raiz {configuracao.Catalogo.Raiz}" : "Projetos: lista própria");
+        OrigemDosProjetos = origem.Texto ?? (configuracao.Catalogo.Raiz.Length > 0 ? Textos.Formatar("OrigemProjetosRaiz", configuracao.Catalogo.Raiz) : Textos.Ler("OrigemProjetosLista"));
         FetchAutomatico = preferencias.Valor.FetchAutomatico;
         _coordenador.Alterado += AoMudarOperacao;
         _projetos.Alterado += AoMudarSelecao;
@@ -107,10 +108,16 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     public async Task FetchAutomaticoAgoraAsync()
     {
         if (_coordenador.EmAndamento || _projetos.Todos.Count == 0) return;
-        Mensagem = "Fetch automático…";
+        Mensagem = Textos.Ler("FetchAutomaticoConsultando");
         var falhas = await _fetchSilencioso.ExecutarAsync(_projetos.Todos);
         await Grade.LerAsync();
-        Mensagem = falhas == 0 ? $"Fetch automático às {_relogio.GetLocalNow():HH:mm}" : $"Fetch automático às {_relogio.GetLocalNow():HH:mm}: {Core.Plural.De(falhas, "projeto falhou", "projetos falharam")}";
+        var hora = _relogio.GetLocalNow();
+        Mensagem = falhas switch
+        {
+            0 => Textos.Formatar("FetchAutomaticoHorario", hora),
+            1 => Textos.Formatar("FetchAutomaticoFalhouUm", hora, falhas),
+            _ => Textos.Formatar("FetchAutomaticoFalharam", hora, falhas),
+        };
     }
 
     void AoMudarOperacao() => NaTela(() =>
@@ -120,7 +127,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         var passo = _coordenador.Passo;
         FracaoDoProgresso = passo is null || passo.Total == 0 ? 0 : (double)(passo.Fase == FaseDoProjeto.Terminou ? passo.Indice : passo.Indice - 1) / passo.Total;
         TextoDoProgresso = passo is null ? _coordenador.Operacao : $"{_coordenador.Operacao}: {passo.Indice}/{passo.Total} {passo.Projeto}";
-        if (EmOperacao) Mensagem = PararSolicitado ? $"{_coordenador.Operacao}: parando após o projeto atual…" : TextoDoProgresso;
+        if (EmOperacao) Mensagem = PararSolicitado ? Textos.Formatar("OperacaoParandoAposAtual", _coordenador.Operacao) : TextoDoProgresso;
         else if (_emOperacaoAnterior) _ = TerminouAsync();
         _emOperacaoAnterior = EmOperacao;
     });

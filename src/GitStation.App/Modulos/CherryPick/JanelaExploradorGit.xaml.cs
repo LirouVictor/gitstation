@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -62,7 +63,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         Revisao.Text = pedido.Revisao;
         RevisaoComparada.Text = "";
         Revisao.ItemsSource = RevisaoComparada.ItemsSource = null;
-        Title = $"{(pedido.Reflog ? "Reflog" : "Explorador do repositório")} · {pedido.Projeto.Nome}";
+        Title = $"{(pedido.Reflog ? "Reflog" : Textos.Ler("ExploradorTitulo"))} · {pedido.Projeto.Nome}";
         BarraArvore.Visibility = pedido.Reflog ? Visibility.Collapsed : Visibility.Visible;
         BarraReflog.Visibility = pedido.Reflog ? Visibility.Visible : Visibility.Collapsed;
         PainelReflog.Visibility = BarraReflog.Visibility;
@@ -93,7 +94,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         _pastas.Clear();
         var leitura = ++_leitura;
         MostrarTexto("");
-        Status.Text = "Carregando…";
+        Status.Text = Textos.Ler("Carregando");
         var repo = pedido.Projeto.Caminho;
         var revisao = Revisao.Text.Trim();
         if (string.IsNullOrWhiteSpace(revisao)) revisao = "HEAD";
@@ -272,7 +273,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         var alvo = RevisaoComparada.Text.Trim();
         if (alvo.Length == 0)
         {
-            Status.Text = "Escolha uma branch, tag ou commit no campo de comparação.";
+            Status.Text = Textos.Ler("ExploradorEscolhaComparacao");
             RevisaoComparada.Focus();
             return;
         }
@@ -286,7 +287,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         }
         if (commit.Valor == _commit)
         {
-            Status.Text = "A revisão de comparação aponta para o commit que já está aberto. Escolha outra revisão.";
+            Status.Text = Textos.Ler("ExploradorRevisaoIgual");
             return;
         }
         AbrirDiff(new(pedido.Projeto.Caminho, arquivo.Caminho, new(commit.Valor, _commit)));
@@ -317,7 +318,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
             if (!await _dialogos.ConfirmarAsync(new Previa("Criar branch de recuperação", $"Criar {nome} em {evento.Hash}?", [pedido.Projeto.Nome]))) return;
             if (_coordenador.EmAndamento || _pedido != pedido) return;
             var resultado = await _git.CriarBranchAsync(pedido.Projeto.Caminho, nome, evento.Hash);
-            if (_pedido == pedido) Status.Text = resultado.EhOk ? $"Branch {nome} criada." : resultado.Erro.ToString();
+            if (_pedido == pedido) Status.Text = resultado.EhOk ? Textos.Formatar("ExploradorBranchCriada", nome) : resultado.Erro.ToString();
         }
         finally
         {

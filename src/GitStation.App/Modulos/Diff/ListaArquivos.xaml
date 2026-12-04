@@ -70,7 +70,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <CheckBox IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Click="AoMarcar"
-                                      Margin="0,0,5,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nome, StringFormat=Marcar {0}}">
+                                      Margin="0,0,5,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nome, StringFormat={loc:Texto ListaMarcarArquivoFormato}}">
                                 <CheckBox.Style>
                                     <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                                         <Setter Property="Visibility" Value="Collapsed"/>

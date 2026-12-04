@@ -422,9 +422,540 @@
   <data name="AtualizacaoBaixando" xml:space="preserve"><value>Downloading version {0}…</value></data>
   <data name="AtualizacaoBaixandoProgresso" xml:space="preserve"><value>Downloading version {0}… {1}%</value></data>
   <data name="AtualizacaoInstalando" xml:space="preserve"><value>Installing version {0}. GitStation will restart in a few seconds.</value></data>
+  <data name="InterfaceLerAsBranchesDeNovoF5" xml:space="preserve"><value>Reload branches (F5)</value></data>
+  <data name="InterfaceNovaBranch" xml:space="preserve"><value>New branch…</value></data>
+  <data name="InterfaceFiltrarPorNomeOuMensagem" xml:space="preserve"><value>Filter by name or message</value></data>
+  <data name="InterfaceFiltrarBranches" xml:space="preserve"><value>Filter branches</value></data>
+  <data name="InterfaceBranchesLocais" xml:space="preserve"><value>Local branches</value></data>
+  <data name="InterfaceCommitsQueMexeramNesteArquivoCom" xml:space="preserve"><value>Commits that changed this file, with a diff for each commit</value></data>
+  <data name="InterfaceAbrirNoExplorador" xml:space="preserve"><value>Open in Repository Explorer</value></data>
+  <data name="InterfaceAbreOArquivoNestaRevisaoNo" xml:space="preserve"><value>Open the file at this revision in Repository Explorer</value></data>
+  <data name="InterfaceCadaBlocoAEsquerdaEUm" xml:space="preserve"><value>Each block on the left groups lines from the same commit. Warmer colors mark newer commits. Hover to see the message, click for the file diff, or Ctrl+click for the full commit.</value></data>
+  <data name="InterfaceBuscarAlteracoesNoHistorico" xml:space="preserve"><value>Search changes in history</value></data>
+  <data name="InterfaceArquivoOuCaminhoNoRepositorio" xml:space="preserve"><value>File or path in repository</value></data>
+  <data name="InterfaceSugestoesDosArquivosAtuaisVoceTambem" xml:space="preserve"><value>Suggestions are based on current files. You can also enter a former name.</value></data>
+  <data name="InterfaceTextoNasLinhasAlteradas" xml:space="preserve"><value>Text in changed lines</value></data>
+  <data name="InterfaceExCalculaVerba" xml:space="preserve"><value>e.g. CalculateAmount</value></data>
+  <data name="InterfaceUseUmOuOsDoisCampos" xml:space="preserve"><value>Use either field or both. The text must appear on an added or removed line.</value></data>
+  <data name="InterfaceEscopoDaBusca" xml:space="preserve"><value>Search scope</value></data>
+  <data name="InterfaceBranchesPeloNome" xml:space="preserve"><value>Branches by name</value></data>
+  <data name="InterfacePeriodoDaBusca" xml:space="preserve"><value>Search period</value></data>
+  <data name="InterfaceUltimos90Dias" xml:space="preserve"><value>Last 90 days</value></data>
+  <data name="InterfaceUltimoAno" xml:space="preserve"><value>Past year</value></data>
+  <data name="InterfaceTodoOHistorico" xml:space="preserve"><value>All history</value></data>
+  <data name="InterfaceIntervaloPersonalizado" xml:space="preserve"><value>Custom range</value></data>
+  <data name="InterfaceCancelarBusca" xml:space="preserve"><value>Cancel search</value></data>
+  <data name="InterfaceBranchContem" xml:space="preserve"><value>Branch name contains</value></data>
+  <data name="InterfaceExVENDAS" xml:space="preserve"><value>e.g. SALES</value></data>
+  <data name="InterfaceDataInicialDaBusca" xml:space="preserve"><value>Search start date</value></data>
+  <data name="InterfaceDataFinalDaBusca" xml:space="preserve"><value>Search end date</value></data>
+  <data name="InterfaceAlteracoesEncontradas" xml:space="preserve"><value>Matching changes</value></data>
+  <data name="InterfaceFiltrarPorBranch" xml:space="preserve"><value>Filter by branch</value></data>
+  <data name="InterfaceBuscarArquivoOuConteudo" xml:space="preserve"><value>Search files or content…</value></data>
+  <data name="InterfaceCompararEstados" xml:space="preserve"><value>Compare snapshots</value></data>
+  <data name="InterfaceCompararIntervaloInclusivo" xml:space="preserve"><value>Compare inclusive range</value></data>
+  <data name="InterfaceExplorarCommit" xml:space="preserve"><value>Browse commit</value></data>
+  <data name="InterfaceRebaseAPartirDesteCommit" xml:space="preserve"><value>Rebase from this commit…</value></data>
+  <data name="InterfaceResetParaEsteCommit" xml:space="preserve"><value>Reset to this commit…</value></data>
+  <data name="InterfaceAbrirFila" xml:space="preserve"><value>Open queue</value></data>
+  <data name="InterfaceRevisaoParaNavegar" xml:space="preserve"><value>Revision to browse</value></data>
+  <data name="InterfaceNavegarNestaRevisao" xml:space="preserve"><value>Browse this revision</value></data>
+  <data name="InterfaceSubirPasta" xml:space="preserve"><value>Go up one folder</value></data>
+  <data name="InterfaceANavegacaoSoMudaOsArquivos" xml:space="preserve"><value>Browsing changes the files you see and keeps your checkout on its current revision.</value></data>
+  <data name="InterfaceCommitsQueMexeramNoArquivoSeguindo" xml:space="preserve"><value>Commits that changed the file, including renames, with a diff for each commit</value></data>
+  <data name="InterfaceQuemEscreveuCadaLinhaAgrupadoPor" xml:space="preserve"><value>Who wrote each line, grouped by commit</value></data>
+  <data name="InterfaceBranchTagOuHashParaComparar" xml:space="preserve"><value>Branch, tag, or hash to compare with the file</value></data>
+  <data name="InterfaceRevisaoParaCompararComOArquivo" xml:space="preserve"><value>Revision to compare with the file</value></data>
+  <data name="InterfaceMovimentacoesDeHEAD" xml:space="preserve"><value>HEAD changes</value></data>
+  <data name="InterfaceBuscarNoReflog" xml:space="preserve"><value>Search reflog</value></data>
+  <data name="InterfaceMensagemBranchSeletorOuHash" xml:space="preserve"><value>Message, branch, selector, or hash</value></data>
+  <data name="InterfaceTipoDeOperacao" xml:space="preserve"><value>Operation type</value></data>
+  <data name="InterfaceDesde" xml:space="preserve"><value>Since</value></data>
+  <data name="InterfaceNomeOuPartesDoCaminhoEx" xml:space="preserve"><value>Name or part of a path (e.g. cherry/window). Press Enter to open the file.</value></data>
+  <data name="InterfaceBuscarArquivoNaRevisao" xml:space="preserve"><value>Search for a file in this revision</value></data>
+  <data name="InterfaceSelecioneUmaMovimentacaoParaVerO" xml:space="preserve"><value>Select an entry to view its commit.</value></data>
+  <data name="InterfaceHashDoCommit" xml:space="preserve"><value>Commit hash</value></data>
+  <data name="InterfaceBranchDeRecuperacao" xml:space="preserve"><value>Recovery branch</value></data>
+  <data name="InterfaceNomeDaBranchDeRecuperacao" xml:space="preserve"><value>Recovery branch name</value></data>
+  <data name="InterfaceCriarBranchNesteCommit" xml:space="preserve"><value>Create branch at this commit</value></data>
+  <data name="InterfaceFilaDeCherryPick" xml:space="preserve"><value>Cherry-pick queue</value></data>
+  <data name="InterfaceCriarBranchDeBackupAntesDe" xml:space="preserve"><value>Create a backup branch before applying</value></data>
+  <data name="InterfaceGuardaOHEADDoDestinoEm" xml:space="preserve"><value>Saves the target HEAD to backup/cherry-&lt;target&gt;-&lt;timestamp&gt; before the first commit</value></data>
+  <data name="InterfaceAvancarODestinoPeloOrigin" xml:space="preserve"><value>Fast-forward target from origin</value></data>
+  <data name="InterfaceFastForwardDaBranchDestinoCom" xml:space="preserve"><value>Fast-forwards the target from origin before starting, without pushing</value></data>
+  <data name="InterfaceIniciarContinuar" xml:space="preserve"><value>Start / resume</value></data>
+  <data name="InterfacePararAposOAtual" xml:space="preserve"><value>Stop after current commit</value></data>
+  <data name="InterfaceLimparFila" xml:space="preserve"><value>Clear queue</value></data>
+  <data name="InterfaceProgressoDaFila" xml:space="preserve"><value>Queue progress</value></data>
+  <data name="InterfaceFilaPausadaEm" xml:space="preserve"><value>Queue paused at</value></data>
+  <data name="InterfaceResolverAqui" xml:space="preserve"><value>Resolve here</value></data>
+  <data name="InterfaceJaResolviContinuar" xml:space="preserve"><value>Mark resolved and continue</value></data>
+  <data name="InterfacePularCommit" xml:space="preserve"><value>Skip commit</value></data>
+  <data name="InterfaceRecomecarEsteCommit" xml:space="preserve"><value>Restart this commit</value></data>
+  <data name="InterfaceDescartaAResolucaoEmAndamentoDeste" xml:space="preserve"><value>Discards the current resolution and tries to apply this commit again.</value></data>
+  <data name="InterfaceAbortarFila" xml:space="preserve"><value>Abort queue</value></data>
+  <data name="InterfaceVoltarCadaProjetoAoHEADDe" xml:space="preserve"><value>Restore each repository to its previous HEAD</value></data>
+  <data name="InterfaceSubirAlt" xml:space="preserve"><value>Move up (Alt+↑)</value></data>
+  <data name="InterfaceDescerAlt" xml:space="preserve"><value>Move down (Alt+↓)</value></data>
+  <data name="InterfaceRemoverDelete" xml:space="preserve"><value>Remove (Delete)</value></data>
+  <data name="InterfaceCarregarAnteriores" xml:space="preserve"><value>Load older commits</value></data>
+  <data name="InterfaceAbrirArquivoNestaRevisao" xml:space="preserve"><value>Open file at this revision</value></data>
+  <data name="InterfaceAbreOArquivoComoEstavaNeste" xml:space="preserve"><value>Open the file at this commit in Repository Explorer</value></data>
+  <data name="InterfaceBlameNestaRevisao" xml:space="preserve"><value>Blame at this revision</value></data>
+  <data name="InterfaceQuemEscreveuCadaLinhaComoO" xml:space="preserve"><value>Who wrote each line of the file at this commit</value></data>
+  <data name="InterfaceVerCommitInteiro" xml:space="preserve"><value>View full commit</value></data>
+  <data name="InterfaceDiffDeTodosOsArquivosDeste" xml:space="preserve"><value>Diff for all files in this commit</value></data>
+  <data name="InterfaceNomeNoCommit" xml:space="preserve"><value>Name at commit</value></data>
+  <data name="InterfaceDivisoriaEntreAListaEO" xml:space="preserve"><value>Splitter between the list and the diff</value></data>
+  <data name="InterfaceSelecioneUmCommitParaVerO" xml:space="preserve"><value>Select a commit to view the file diff.</value></data>
+  <data name="InterfaceGruposDeProjetos" xml:space="preserve"><value>Project groups</value></data>
+  <data name="InterfaceNovoGrupo" xml:space="preserve"><value>New group</value></data>
+  <data name="InterfaceGruposCadastrados" xml:space="preserve"><value>Existing groups</value></data>
+  <data name="InterfaceSelecioneUmGrupoOuCliqueEm" xml:space="preserve"><value>Select a group or click New group.</value></data>
+  <data name="InterfaceNomeDoGrupo" xml:space="preserve"><value>Group name</value></data>
+  <data name="InterfaceProjetosDoGrupo" xml:space="preserve"><value>Projects in group</value></data>
+  <data name="InterfaceFiltrePorProjetoOuCaminho" xml:space="preserve"><value>Filter by project or path</value></data>
+  <data name="InterfaceFiltrarProjetos" xml:space="preserve"><value>Filter projects</value></data>
+  <data name="InterfaceSalvarGrupo" xml:space="preserve"><value>Save group</value></data>
+  <data name="InterfaceCancelarEdicao" xml:space="preserve"><value>Cancel editing</value></data>
+  <data name="InterfaceExcluirGrupo" xml:space="preserve"><value>Delete group…</value></data>
+  <data name="InterfaceProjetosDisponiveis" xml:space="preserve"><value>Available projects</value></data>
+  <data name="InterfaceMarqueAsConfiguracoesQueDesejaLevar" xml:space="preserve"><value>Select the settings to transfer to another computer or restore from a backup.</value></data>
+  <data name="InterfaceAImportacaoEAplicadaAoReabrir" xml:space="preserve"><value>GitStation applies the import when it restarts and keeps a backup of the previous settings. Repository paths must exist on the destination computer.</value></data>
+  <data name="InterfaceExportar" xml:space="preserve"><value>Export…</value></data>
+  <data name="InterfaceImportar" xml:space="preserve"><value>Import…</value></data>
+  <data name="InterfaceCancelarImportacaoPendente" xml:space="preserve"><value>Cancel pending import</value></data>
   <data name="InterfaceSobreAtualizacoes" xml:space="preserve"><value>About / Updates</value></data>
   <data name="InterfacePastaDeRedeServidorGitstationReleases" xml:space="preserve"><value>Network folder (\\server\gitstation\releases), HTTP(S) URL, or github:owner/repo. Set the GitHub token in the GITSTATION_TOKEN_ATUALIZACAO environment variable.</value></data>
   <data name="InterfaceVersoesNaOrigem" xml:space="preserve"><value>Versions in update source</value></data>
   <data name="InterfaceAtual" xml:space="preserve"><value>  (current)</value></data>
   <data name="InterfaceMaisNova" xml:space="preserve"><value>  (latest)</value></data>
+  <data name="InterfaceFecharPainel" xml:space="preserve"><value>Close panel</value></data>
+  <data name="InterfaceDefinaOIntervaloDoTeste" xml:space="preserve"><value>Set the test range</value></data>
+  <data name="InterfaceOGitVaiTrocarTemporariamenteA" xml:space="preserve"><value>Git temporarily checks out a different revision in this folder for each test.</value></data>
+  <data name="InterfaceRevisaoQueFuncionava" xml:space="preserve"><value>Known good revision</value></data>
+  <data name="InterfaceRevisaoComOProblema" xml:space="preserve"><value>Known bad revision</value></data>
+  <data name="InterfaceIniciarBisect" xml:space="preserve"><value>Start bisect</value></data>
+  <data name="InterfaceFuncionou" xml:space="preserve"><value>Good</value></data>
+  <data name="InterfaceApresentouOProblema" xml:space="preserve"><value>Bad</value></data>
+  <data name="InterfacePularRevisao" xml:space="preserve"><value>Skip revision</value></data>
+  <data name="InterfaceEncerrarEVoltarARevisaoInicial" xml:space="preserve"><value>End and return to the initial revision…</value></data>
+  <data name="InterfaceAlinhamentoPorTagAtivo" xml:space="preserve"><value>Tag alignment enabled</value></data>
+  <data name="InterfaceAposOCheckoutVocePoderaRevisar" xml:space="preserve"><value>After checkout, you can review and confirm the tag change for the target repository.</value></data>
+  <data name="InterfaceBranchOuTag" xml:space="preserve"><value>Branch or tag</value></data>
+  <data name="InterfaceGuardarERestaurarAlteracoesAutomaticamenteAuto" xml:space="preserve"><value>Automatically stash and restore changes</value></data>
+  <data name="InterfaceDescricaoDoConflito" xml:space="preserve"><value>Conflict description</value></data>
+  <data name="InterfaceArquivosGitStatusS" xml:space="preserve"><value>Files (git status -s):</value></data>
+  <data name="InterfaceArquivosEmConflito" xml:space="preserve"><value>Conflicting files</value></data>
+  <data name="InterfaceResolvaOsArquivosOEditorDo" xml:space="preserve"><value>Resolve the files and choose how to continue. The GitStation editor stages resolved files. Close the window or press Esc to abort and restore the repository.</value></data>
+  <data name="InterfaceResolverAqui2" xml:space="preserve"><value>Resolve here…</value></data>
+  <data name="InterfaceAbreOEditorDeConflitoDo" xml:space="preserve"><value>Open the GitStation conflict editor</value></data>
+  <data name="InterfaceResolverDepois" xml:space="preserve"><value>Resolve later</value></data>
+  <data name="InterfaceRebaseInterativo" xml:space="preserve"><value>Interactive rebase</value></data>
+  <data name="InterfaceOsCommitsSaoReaplicadosDeCima" xml:space="preserve"><value>Commits are reapplied from top to bottom.</value></data>
+  <data name="InterfaceSubirCommit" xml:space="preserve"><value>Move commit up</value></data>
+  <data name="InterfaceDescerCommit" xml:space="preserve"><value>Move commit down</value></data>
+  <data name="InterfaceRevisarPlano" xml:space="preserve"><value>Review plan</value></data>
+  <data name="InterfaceCommitsDoPlanoDeRebase" xml:space="preserve"><value>Commits in the rebase plan</value></data>
+  <data name="InterfaceDeUmNomeAoStashDe" xml:space="preserve"><value>Enter a stash name for each project. Leave a name blank to skip that project.</value></data>
+  <data name="InterfaceIncluirArquivosNaoVersionados" xml:space="preserve"><value>Include untracked files</value></data>
+  <data name="InterfaceGuardar" xml:space="preserve"><value>Stash</value></data>
+  <data name="InterfaceAtualizarLista" xml:space="preserve"><value>Refresh list</value></data>
+  <data name="InterfaceAplicarSelecionado" xml:space="preserve"><value>Apply selected stash</value></data>
+  <data name="InterfaceExcluirStash" xml:space="preserve"><value>Drop stash…</value></data>
+  <data name="InterfaceRemoveOStashSelecionadoSemAplicar" xml:space="preserve"><value>Remove the selected stash without applying its changes</value></data>
+  <data name="InterfaceAdicionarWorktree" xml:space="preserve"><value>Add worktree</value></data>
+  <data name="InterfacePastasDeTrabalho" xml:space="preserve"><value>Working trees</value></data>
+  <data name="InterfaceAbrirPasta" xml:space="preserve"><value>Open folder</value></data>
+  <data name="InterfaceRemoverWorktree" xml:space="preserve"><value>Remove worktree…</value></data>
+  <data name="InterfaceDisponivelParaUmaWorktreeVinculadaE" xml:space="preserve"><value>Available for unlocked linked worktrees.</value></data>
+  <data name="InterfaceWorktreesDoProjeto" xml:space="preserve"><value>Project worktrees</value></data>
+  <data name="InterfaceSelecioneOsProjetosDigiteOuEscolha" xml:space="preserve"><value>Select projects, enter or choose a group, and click Add to group. To group repositories during import, choose the group before adding the folder.</value></data>
+  <data name="InterfaceOperacaoGitEmAndamento" xml:space="preserve"><value>Git operation in progress</value></data>
+  <data name="InterfaceGrupo" xml:space="preserve"><value>Group</value></data>
+  <data name="InterfaceAdicionarAoGrupo" xml:space="preserve"><value>Add to group</value></data>
+  <data name="InterfaceFonteDaVersao" xml:space="preserve"><value>Version source…</value></data>
+  <data name="InterfaceAdicionarPasta" xml:space="preserve"><value>Add folder…</value></data>
+  <data name="InterfaceClonar" xml:space="preserve"><value>Clone…</value></data>
+  <data name="InterfaceInicializar" xml:space="preserve"><value>Initialize…</value></data>
+  <data name="InterfaceRemoverProjeto" xml:space="preserve"><value>Remove project</value></data>
+  <data name="InterfaceOperacao" xml:space="preserve"><value>Operation</value></data>
+  <data name="InterfaceImagemOuGIFPNGJPGBMP" xml:space="preserve"><value>Image or GIF (PNG, JPG, BMP, ICO, GIF). Each theme saves its own icon and zoom level.</value></data>
+  <data name="InterfaceIconePorComandoGrupoEProjeto" xml:space="preserve"><value>Icons per command, group, and project (advanced)</value></data>
+  <data name="InterfaceSoValemComAsCaixasDe" xml:space="preserve"><value>These icons apply where enabled under "Where it appears".</value></data>
+  <data name="InterfaceComandosMenuEPilulas" xml:space="preserve"><value>Commands (menu and quick actions)</value></data>
+  <data name="Interface1TEMA" xml:space="preserve"><value>1. THEME</value></data>
+  <data name="InterfaceBarraDeTarefasDoWindows" xml:space="preserve"><value>Windows taskbar</value></data>
+  <data name="Interface3ONDEAPARECE" xml:space="preserve"><value>3. WHERE IT APPEARS</value></data>
+  <data name="InterfaceSempre" xml:space="preserve"><value>always</value></data>
+  <data name="InterfaceJanelaEBarraDeTarefas" xml:space="preserve"><value>Window and taskbar</value></data>
+  <data name="InterfaceCabecalhoDaBarraLateralLogo" xml:space="preserve"><value>Sidebar header (logo)</value></data>
+  <data name="InterfaceMenuLateralEPilulasIconeDe" xml:space="preserve"><value>Sidebar and quick actions (command icons)</value></data>
+  <data name="InterfaceGruposIconeOuGIFPorGrupo" xml:space="preserve"><value>Groups (icon or GIF per group)</value></data>
+  <data name="InterfaceProjetosIconeOuGIFPorProjeto" xml:space="preserve"><value>Projects (icon or GIF per project)</value></data>
+  <data name="InterfaceBuscarComandoOuAtalho" xml:space="preserve"><value>Search commands or shortcuts</value></data>
+  <data name="InterfaceRestaurarTodos" xml:space="preserve"><value>Reset all</value></data>
+  <data name="InterfaceTrocado" xml:space="preserve"><value>custom</value></data>
+  <data name="InterfaceCliqueAquiEDigiteONovo" xml:space="preserve"><value>Click here and press the new shortcut (e.g. Ctrl+Shift+T)</value></data>
+  <data name="InterfaceNovoAtalho" xml:space="preserve"><value>New shortcut</value></data>
+  <data name="InterfaceSemAtalho" xml:space="preserve"><value>No shortcut</value></data>
+  <data name="Interface2IMAGEMOUGIF" xml:space="preserve"><value>2. IMAGE OR GIF</value></data>
+  <data name="InterfaceZoomDoIcone" xml:space="preserve"><value>Icon zoom</value></data>
+  <data name="InterfaceOuSolteUmArquivoAqui" xml:space="preserve"><value>or drop a file here</value></data>
+  <data name="InterfaceEscolherImagem" xml:space="preserve"><value>Choose image…</value></data>
+  <data name="InterfaceUsarEmTodosOsTemas" xml:space="preserve"><value>Use across all themes</value></data>
+  <data name="InterfaceCopiaEsteIconeEOZoom" xml:space="preserve"><value>Copy this icon and zoom level to every other theme</value></data>
+  <data name="ComandoFetchDosProjetosMarcados" xml:space="preserve"><value>Fetch selected projects</value></data>
+  <data name="ComandoPullDosProjetosMarcados" xml:space="preserve"><value>Pull selected projects</value></data>
+  <data name="ComandoPullComRebase" xml:space="preserve"><value>Pull with rebase</value></data>
+  <data name="ComandoCheckoutDeBranchOuTag" xml:space="preserve"><value>Check out a branch or tag</value></data>
+  <data name="ComandoStashComNomePorProjeto" xml:space="preserve"><value>Create a named stash per project</value></data>
+  <data name="ComandoVerStashesAplicarEManter" xml:space="preserve"><value>View or apply stashes</value></data>
+  <data name="ComandoAtualizarSituacaoDosProjetos" xml:space="preserve"><value>Refresh project status</value></data>
+  <data name="ComandoBuscarProjetos" xml:space="preserve"><value>Search projects</value></data>
+  <data name="ComandoMostrarOuRecolherASaida" xml:space="preserve"><value>Toggle output panel</value></data>
+  <data name="ComandoMarcarTodosOsProjetos" xml:space="preserve"><value>Select all projects</value></data>
+  <data name="ComandoLimparASelecaoDeProjetos" xml:space="preserve"><value>Clear project selection</value></data>
+  <data name="ComandoGerenciarProjetosAdicionarOuRemover" xml:space="preserve"><value>Manage projects (add or remove)</value></data>
+  <data name="ComandoLigarOuDesligarOFetchAutomatico" xml:space="preserve"><value>Toggle automatic fetch</value></data>
+  <data name="ComandoLigarOuDesligarARegraDeCheckout" xml:space="preserve"><value>Toggle checkout rule</value></data>
+  <data name="ComandoBranchesLocaisDoProjetoMarcado" xml:space="preserve"><value>Local branches for the selected project…</value></data>
+  <data name="ComandoVerDiffDasAlteracoesDoProjetoMarcado" xml:space="preserve"><value>View local diff for the selected project</value></data>
+  <data name="ComandoDiffDosProjetosMarcados" xml:space="preserve"><value>Diff selected projects</value></data>
+  <data name="ComandoExplorarORepositorioDoProjetoMarcado" xml:space="preserve"><value>Browse the selected repository</value></data>
+  <data name="ComandoReflogDoProjetoMarcado" xml:space="preserve"><value>Reflog for the selected project</value></data>
+  <data name="ComandoResetDoProjetoMarcadoParaUmCommit" xml:space="preserve"><value>Reset the selected project to a commit…</value></data>
+  <data name="ComandoRebaseInterativoNoProjetoMarcado" xml:space="preserve"><value>Interactive rebase in the selected project…</value></data>
+  <data name="ComandoBisectNoProjetoMarcado" xml:space="preserve"><value>Bisect in the selected project…</value></data>
+  <data name="ComandoWorktreesDoProjetoMarcado" xml:space="preserve"><value>Worktrees for the selected project…</value></data>
+  <data name="ComandoAbrirAPastaDoProjetoMarcado" xml:space="preserve"><value>Open the selected project's folder</value></data>
+  <data name="ComandoAbrirTerminalNoProjetoMarcado" xml:space="preserve"><value>Open a terminal in the selected project</value></data>
+  <data name="ComandoContinuarOuConcluirOMergeRebaseCherry" xml:space="preserve"><value>Continue or finish the current merge, rebase, or cherry-pick</value></data>
+  <data name="ComandoAbortarOMergeRebaseCherryPickEm" xml:space="preserve"><value>Abort the current merge, rebase, or cherry-pick</value></data>
+  <data name="ComandoCommitNosProjetosMarcados" xml:space="preserve"><value>Commit in selected projects</value></data>
+  <data name="ComandoPushDosProjetosMarcados" xml:space="preserve"><value>Push selected projects</value></data>
+  <data name="ComandoCriarBranch" xml:space="preserve"><value>Create branch</value></data>
+  <data name="ComandoRenomearBranch" xml:space="preserve"><value>Rename branch</value></data>
+  <data name="ComandoExcluirBranchesOuTags" xml:space="preserve"><value>Delete branches or tags</value></data>
+  <data name="ComandoRebaseSobreUmaBranch" xml:space="preserve"><value>Rebase onto a branch</value></data>
+  <data name="ComandoMesclarBranchLocal" xml:space="preserve"><value>Merge local branch</value></data>
+  <data name="ComandoLimpezaDeBranchesMescladasEInativas" xml:space="preserve"><value>Clean up merged and inactive branches</value></data>
+  <data name="ComandoDesfazerOUltimoCommit" xml:space="preserve"><value>Undo last commit</value></data>
+  <data name="ComandoBuscarCommitNosProjetos" xml:space="preserve"><value>Find a commit across projects</value></data>
+  <data name="ComandoDiagnosticoDivergenciaEArquivosAlterados" xml:space="preserve"><value>Diagnostics: divergence and changed files</value></data>
+  <data name="ComandoFerramentasTagEmMassaGitDoctorRemotos" xml:space="preserve"><value>Tools (batch tags, Git Doctor, remotes…)</value></data>
+  <data name="ComandoCriarTagEmMassa" xml:space="preserve"><value>Create tags in batch</value></data>
+  <data name="ComandoMudarABranchDeTODOSOsProjetos" xml:space="preserve"><value>Switch branch in ALL projects</value></data>
+  <data name="ComandoCommitsNaoEnviados" xml:space="preserve"><value>Unpushed commits</value></data>
+  <data name="ComandoGitDoctorDescartarAlteracoesLocais" xml:space="preserve"><value>Git Doctor: discard local changes</value></data>
+  <data name="ComandoPushEmVariosRemotos" xml:space="preserve"><value>Push to multiple remotes</value></data>
+  <data name="ComandoStatusDosProjetosMarcados" xml:space="preserve"><value>Status of selected projects</value></data>
+  <data name="ComandoDefinirOOriginDaBranchSemUpstream" xml:space="preserve"><value>Set branch origin (no upstream)</value></data>
+  <data name="ComandoCopiarDosMarcadosBranchesHashesPRURL" xml:space="preserve"><value>Copy from selected projects (branches, hashes, PR links, URLs)</value></data>
+  <data name="ComandoPosicaoNaLista" xml:space="preserve"><value>Position in list</value></data>
+  <data name="ComandoMoverParaOInicio" xml:space="preserve"><value>Move to top</value></data>
+  <data name="ComandoSubirUmaPosicao" xml:space="preserve"><value>Move up one position</value></data>
+  <data name="ComandoDescerUmaPosicao" xml:space="preserve"><value>Move down one position</value></data>
+  <data name="ComandoMoverParaOFim" xml:space="preserve"><value>Move to bottom</value></data>
+  <data name="ComandoFetchPullCommitPush" xml:space="preserve"><value>Fetch, pull, commit, push…</value></data>
+  <data name="ComandoDesfazerEDescartar" xml:space="preserve"><value>Undo and discard</value></data>
+  <data name="ComandoResetParaUmCommit" xml:space="preserve"><value>Reset to a commit…</value></data>
+  <data name="ComandoGitAvancado" xml:space="preserve"><value>Advanced Git</value></data>
+  <data name="ComandoRebaseInterativo" xml:space="preserve"><value>Interactive rebase…</value></data>
+  <data name="ComandoMarcarSoEsteProjeto" xml:space="preserve"><value>Select only this project</value></data>
+  <data name="ComandoAbrirTerminal" xml:space="preserve"><value>Open terminal</value></data>
+  <data name="ComandoDefinirOOriginDestaBranch" xml:space="preserve"><value>Set this branch's origin…</value></data>
+  <data name="ComandoCaminho" xml:space="preserve"><value>Path</value></data>
+  <data name="ComandoNomeDaBranch" xml:space="preserve"><value>Branch name</value></data>
+  <data name="ComandoHashDoCommitAtual" xml:space="preserve"><value>Current commit hash</value></data>
+  <data name="ComandoLinkParaAbrirOPRDaBranch" xml:space="preserve"><value>Link to open a PR for this branch</value></data>
+  <data name="ComandoURLDoRepositorio" xml:space="preserve"><value>Repository URL</value></data>
+  <data name="ComandoResolverConflitos" xml:space="preserve"><value>Resolve conflicts</value></data>
+  <data name="ComandoPularEsteCommit" xml:space="preserve"><value>Skip this commit</value></data>
+  <data name="ComandoAguardeAOperacaoTerminar" xml:space="preserve"><value>Wait for the current operation to finish</value></data>
+  <data name="ComandoEmBreve" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="ComandoCherryPickHistoricoDosProjetosMarcados" xml:space="preserve"><value>Cherry-pick (history of selected projects)</value></data>
+  <data name="ComandoHistoricoDosProjetosMarcados" xml:space="preserve"><value>History of selected projects</value></data>
+  <data name="ComandoBuscarAlteracoesNoHistoricoDosMarcados" xml:space="preserve"><value>Search history of selected projects</value></data>
+  <data name="ComandoPersonalizacaoTemaDestaqueFontesAtalhos" xml:space="preserve"><value>Personalize theme, accent, fonts, and shortcuts</value></data>
+  <data name="ComandoTemaSeguirOWindowsClaroOuEscuro" xml:space="preserve"><value>Theme: follow Windows (light or dark)</value></data>
+  <data name="ComandoTemaSempreClaro" xml:space="preserve"><value>Theme: always light</value></data>
+  <data name="ComandoTemaSempreEscuro" xml:space="preserve"><value>Theme: always dark</value></data>
+  <data name="ComandoAlternarReduzirMovimento" xml:space="preserve"><value>Toggle Reduce Motion</value></data>
+  <data name="ComandoAlternarTemaClaroEscuro" xml:space="preserve"><value>Toggle light and dark themes</value></data>
+  <data name="GradeResumoDe" xml:space="preserve"><value> of </value></data>
+  <data name="GradeResumoMarcados" xml:space="preserve"><value> projects selected</value></data>
+  <data name="GradeArquivosDica" xml:space="preserve"><value>{0} changed tracked files + {1} untracked = {2}</value></data>
+  <data name="GradeAlterado" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="GradeAlterados" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="GradeNaoVersionado" xml:space="preserve"><value>{0} untracked</value></data>
+  <data name="GradeNaoVersionados" xml:space="preserve"><value>{0} untracked</value></data>
+  <data name="GradeLimpo" xml:space="preserve"><value>clean</value></data>
+  <data name="GradeSemUpstream" xml:space="preserve"><value>no upstream</value></data>
+  <data name="GradeUpstreamIndisponivel" xml:space="preserve"><value>upstream unavailable</value></data>
+  <data name="GradeEmDia" xml:space="preserve"><value>up to date</value></data>
+  <data name="GradeOperacaoEmAndamento" xml:space="preserve"><value>{0} in progress</value></data>
+  <data name="GradeVerDiffComFerramenta" xml:space="preserve"><value>View local changes ({0})</value></data>
+  <data name="GradeContinuarOperacao" xml:space="preserve"><value>Continue {0}</value></data>
+  <data name="GradeConcluirMerge" xml:space="preserve"><value>Finish merge (commit)</value></data>
+  <data name="GradeAbortarOperacao" xml:space="preserve"><value>Abort {0}</value></data>
+  <data name="ComandoSyncComDescricao" xml:space="preserve"><value>{0} (stash and restore local changes)</value></data>
+  <data name="InterfaceHistoricoDoArquivo" xml:space="preserve"><value>File history</value></data>
+  <data name="InterfaceBuscar" xml:space="preserve"><value>Search</value></data>
+  <data name="InterfaceVerDiffDoArquivo" xml:space="preserve"><value>View file diff</value></data>
+  <data name="InterfaceAlteracoesLocais" xml:space="preserve"><value>Local changes</value></data>
+  <data name="InterfaceVerDiffDoCommit" xml:space="preserve"><value>View commit diff</value></data>
+  <data name="InterfaceVerDiff" xml:space="preserve"><value>View diff</value></data>
+  <data name="InterfaceConflito" xml:space="preserve"><value>Conflict</value></data>
+  <data name="InterfaceRemover" xml:space="preserve"><value>Remove</value></data>
+  <data name="InterfaceMais" xml:space="preserve"><value>More</value></data>
+  <data name="RevisaoPlaceholder" xml:space="preserve"><value>Branch, tag, or hash</value></data>
+  <data name="CompararPlaceholder" xml:space="preserve"><value>Compare with…</value></data>
+  <data name="BuscaArquivoAtalho" xml:space="preserve"><value>Find file (Ctrl+P)</value></data>
+  <data name="BuscaArquivoExemplo" xml:space="preserve"><value>e.g. OrderService.java</value></data>
+  <data name="BuscaBranchOuTag" xml:space="preserve"><value>Find branch or tag</value></data>
+  <data name="BranchAtualPorProjeto" xml:space="preserve"><value>Current branch of each project</value></data>
+  <data name="BisectInformeRevisoes" xml:space="preserve"><value>Enter both revisions to start.</value></data>
+  <data name="BisectConfirmarEncerramento" xml:space="preserve"><value>End bisect?</value></data>
+  <data name="BisectVoltarAoInicio" xml:space="preserve"><value>Git will return to the revision where the investigation started.</value></data>
+  <data name="BisectConsultandoRevisao" xml:space="preserve"><value>Reading current revision…</value></data>
+  <data name="BisectAtualizando" xml:space="preserve"><value>Updating bisect…</value></data>
+  <data name="BisectCommitEmTeste" xml:space="preserve"><value>Commit under test</value></data>
+  <data name="BisectPrimeiroCommitRuim" xml:space="preserve"><value>First bad commit</value></data>
+  <data name="BisectRevisarResultado" xml:space="preserve"><value>Open the diff to review the result or end bisect to return to the initial revision.</value></data>
+  <data name="BisectCommitsNoIntervalo" xml:space="preserve"><value>{0} commits remain in the test range.</value></data>
+  <data name="BisectInvestigacaoContinua" xml:space="preserve"><value>Bisect is still in progress in the project folder.</value></data>
+  <data name="ComandoPullComStash" xml:space="preserve"><value>Pull with stash</value></data>
+  <data name="SshConfiguracaoGit" xml:space="preserve"><value>Git configuration</value></data>
+  <data name="SshAjudaPlink" xml:space="preserve"><value>Use this mode to reuse your TortoiseGit .ppk key. Locate PuTTY's plink.exe if needed.</value></data>
+  <data name="SshAjudaOpenSsh" xml:space="preserve"><value>Choose this mode to use OpenSSH explicitly. Load your private key into ssh-agent or specify it in ~/.ssh/config.</value></data>
+  <data name="SshAjudaConfiguracaoGit" xml:space="preserve"><value>Use this mode if Git already accesses your repositories over SSH. Git chooses the client and key from the repository, user, and environment configuration.</value></data>
+  <data name="SshInformeUrl" xml:space="preserve"><value>Enter an SSH URL, for example git@github.com:account/repository.git.</value></data>
+  <data name="SshSalvarAntesDoTeste" xml:space="preserve"><value>Save the SSH settings before testing them.</value></data>
+  <data name="SshConsultando" xml:space="preserve"><value>Reading remote refs…</value></data>
+  <data name="SshConfirmado" xml:space="preserve"><value>SSH access confirmed.</value></data>
+  <data name="ConfigProtecaoPadrao" xml:space="preserve"><value>Branch protection restored to defaults. Save to apply.</value></data>
+  <data name="ConfigAlteracoesDescartadas" xml:space="preserve"><value>Changes discarded.</value></data>
+  <data name="ConfigIntervaloDoFetchInvalido" xml:space="preserve"><value>The fetch interval must be between 1 and 240 minutes.</value></data>
+  <data name="ConfigSalvas" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="ConfigFecharSemSalvar" xml:space="preserve"><value>Close and discard unsaved settings?</value></data>
+  <data name="ConfigPendentes" xml:space="preserve"><value>Unsaved settings</value></data>
+  <data name="ConfigFiltroExecutaveis" xml:space="preserve"><value>WinMerge (WinMergeU.exe)|WinMergeU.exe|Executables (*.exe)|*.exe</value></data>
+  <data name="ExploradorTitulo" xml:space="preserve"><value>Repository Explorer</value></data>
+  <data name="ExploradorEscolhaComparacao" xml:space="preserve"><value>Choose a branch, tag, or commit in the comparison field.</value></data>
+  <data name="ExploradorRevisaoIgual" xml:space="preserve"><value>The comparison revision points to the open commit. Choose another revision.</value></data>
+  <data name="ExploradorBranchCriada" xml:space="preserve"><value>Created branch {0}.</value></data>
+  <data name="ReflogNenhumaMovimentacao" xml:space="preserve"><value>No reflog entries found.</value></data>
+  <data name="ReflogContagem" xml:space="preserve"><value>{0} of {1} entries</value></data>
+  <data name="BuscaDiferenciarMaiusculas" xml:space="preserve"><value>Match case</value></data>
+  <data name="BuscaPalavrasInteiras" xml:space="preserve"><value>Match whole words</value></data>
+  <data name="BuscaExpressaoRegular" xml:space="preserve"><value>Regular expression</value></data>
+  <data name="BuscaProxima" xml:space="preserve"><value>Next match (Enter)</value></data>
+  <data name="BuscaAnterior" xml:space="preserve"><value>Previous match (Shift+Enter)</value></data>
+  <data name="BuscaErro" xml:space="preserve"><value>Search error</value></data>
+  <data name="BuscaNenhumaOcorrencia" xml:space="preserve"><value>No matches found</value></data>
+  <data name="BuscaNenhumArquivoNaRevisao" xml:space="preserve"><value>No file matching "{0}" in {1}.</value></data>
+  <data name="HistoricoArquivoSemContagem" xml:space="preserve"><value>No line counts (binary file or merge)</value></data>
+  <data name="HistoricoDasLinhas" xml:space="preserve"><value>Line history</value></data>
+  <data name="HistoricoArquivoForaDaRevisao" xml:space="preserve"><value>The file does not appear in this revision's history.</value></data>
+  <data name="HistoricoSemCommitsDasLinhas" xml:space="preserve"><value>No commits found for the selected lines.</value></data>
+  <data name="HistoricoArquivoLendo" xml:space="preserve"><value>Reading file history…</value></data>
+  <data name="HistoricoLinhasRastreando" xml:space="preserve"><value>Tracing selected lines…</value></data>
+  <data name="HistoricoArquivoSemHistorico" xml:space="preserve"><value>No history</value></data>
+  <data name="HistoricoArquivoErro" xml:space="preserve"><value>Could not read history: {0}</value></data>
+  <data name="HistoricoArquivoErroDiff" xml:space="preserve"><value>Could not open the diff for this commit: {0}</value></data>
+  <data name="HistoricoArquivoSemDiffDeTexto" xml:space="preserve"><value>This commit has no text diff for the file (binary, image, or large file). Use "View full commit".</value></data>
+  <data name="BlameErro" xml:space="preserve"><value>Could not run blame: {0}</value></data>
+  <data name="BlameArquivoBinario" xml:space="preserve"><value>Binary file: no lines to annotate.</value></data>
+  <data name="StashesAplicarManter" xml:space="preserve"><value>Stashes · apply and keep</value></data>
+  <data name="StashesAplicarRemover" xml:space="preserve"><value>Stashes · apply and remove</value></data>
+  <data name="ConflitoTituloDoProjeto" xml:space="preserve"><value>{0}: conflict in {1}</value></data>
+  <data name="CopiaAreaDeTransferenciaOcupada" xml:space="preserve"><value>The clipboard is busy.</value></data>
+  <data name="GradeColunaJanelaMaisLarga" xml:space="preserve"><value>Make the window wider to display this column.</value></data>
+  <data name="SaidaAbrir" xml:space="preserve"><value>Expand output</value></data>
+  <data name="SaidaRecolher" xml:space="preserve"><value>Collapse output</value></data>
+  <data name="OrigemProjetosRaiz" xml:space="preserve"><value>Projects: root {0}</value></data>
+  <data name="OrigemProjetosLista" xml:space="preserve"><value>Projects: custom list</value></data>
+  <data name="FetchAutomaticoConsultando" xml:space="preserve"><value>Fetching automatically…</value></data>
+  <data name="FetchAutomaticoHorario" xml:space="preserve"><value>Automatic fetch at {0:HH:mm}</value></data>
+  <data name="FetchAutomaticoFalhouUm" xml:space="preserve"><value>Automatic fetch at {0:HH:mm}: {1} project failed</value></data>
+  <data name="FetchAutomaticoFalharam" xml:space="preserve"><value>Automatic fetch at {0:HH:mm}: {1} projects failed</value></data>
+  <data name="OperacaoParandoAposAtual" xml:space="preserve"><value>{0}: stopping after the current project…</value></data>
+  <data name="FilaPendenteUmCommit" xml:space="preserve"><value>A queue is pending ({0} commit). Open "Cherry-pick queue" in the More menu to resume.</value></data>
+  <data name="FilaPendenteCommits" xml:space="preserve"><value>A queue is pending ({0} commits). Open "Cherry-pick queue" in the More menu to resume.</value></data>
+  <data name="HistoricoCommitsDoProjeto" xml:space="preserve"><value>Commit history · {0}</value></data>
+  <data name="HistoricoArquivoAteRevisao" xml:space="preserve"><value>{0}   •   {1}   •   through {2}</value></data>
+  <data name="FormularioDestinoFormato" xml:space="preserve"><value>Target · {0}</value></data>
+  <data name="FormularioAheadFormato" xml:space="preserve"><value>↑ {0} ahead</value></data>
+  <data name="FormularioBehindFormato" xml:space="preserve"><value>↓ {0} behind</value></data>
+  <data name="FormularioIgnoradoFormato" xml:space="preserve"><value>Skipped · {0}</value></data>
+  <data name="FormularioMarcarArquivoFormato" xml:space="preserve"><value>Select {0} for file actions</value></data>
+  <data name="FormularioContagemArquivoFormato" xml:space="preserve"><value>{0} files</value></data>
+  <data name="HistoricoVerDiffDeFormato" xml:space="preserve"><value>View diff for {0}</value></data>
+  <data name="ListaMarcarArquivoFormato" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="RebaseAcaoDoCommitFormato" xml:space="preserve"><value>Action for {0}</value></data>
+  <data name="WorktreeDetachedFormato" xml:space="preserve"><value>Detached HEAD · {0}</value></data>
+  <data name="OperacaoCommitNenhumProjetoMarcadoTemAlteracoes" xml:space="preserve"><value>Commit: no selected project has changes to commit.</value></data>
+  <data name="OperacaoNenhumProjetoMarcadoTemAlteracoesPara" xml:space="preserve"><value>No selected project has changes to commit.</value></data>
+  <data name="OperacaoSemBranchAtual" xml:space="preserve"><value>no current branch</value></data>
+  <data name="OperacaoAPrimeiraLinhaEOResumo" xml:space="preserve"><value>Use the first line as the summary and leave a blank line before the body.</value></data>
+  <data name="OperacaoCriarBranchNosProjetosSemBranch" xml:space="preserve"><value>Create a branch in projects without one</value></data>
+  <data name="OperacaoSeEsteCampoFicarVazioOs" xml:space="preserve"><value>Leave this field blank to skip projects with a detached HEAD.</value></data>
+  <data name="OperacaoIncluirArquivosNovos" xml:space="preserve"><value>Include untracked files</value></data>
+  <data name="OperacaoArquivosNoCommit" xml:space="preserve"><value>Files to commit</value></data>
+  <data name="OperacaoTodosOsVersionados" xml:space="preserve"><value>All tracked files</value></data>
+  <data name="OperacaoAMesmaMensagemSeraUsadaEm" xml:space="preserve"><value>The same message will be used in every selected project.</value></data>
+  <data name="OperacaoFazerPushEmSeguida" xml:space="preserve"><value>Push after committing</value></data>
+  <data name="OperacaoPublicarBranchNovaNoOrigin" xml:space="preserve"><value>Publish the new branch to origin</value></data>
+  <data name="OperacaoPushConsultandoOOriginDosProjetos" xml:space="preserve"><value>Push: checking origin for selected projects…</value></data>
+  <data name="OperacaoConfiraABranchEAPonta" xml:space="preserve"><value>Review the branch and current tip of each target on origin.</value></data>
+  <data name="OperacaoPublicarBranchesNovasNoOrigin" xml:space="preserve"><value>Publish new branches to origin</value></data>
+  <data name="OperacaoForcarComForceWithLease" xml:space="preserve"><value>Force push with --force-with-lease</value></data>
+  <data name="OperacaoUseAposRebaseOuAmendO" xml:space="preserve"><value>Use after a rebase or amend. Force pushing requires confirmation.</value></data>
+  <data name="OperacaoNovaBranch" xml:space="preserve"><value>New branch</value></data>
+  <data name="OperacaoCriaABranchEmCadaProjeto" xml:space="preserve"><value>Create a branch in every selected project without tracking its base.</value></data>
+  <data name="OperacaoNomeDaNovaBranch" xml:space="preserve"><value>New branch name</value></data>
+  <data name="OperacaoCriarAPartirDeVazioCommit" xml:space="preserve"><value>Start from (blank uses the current commit; checks origin, local branch, then tag)</value></data>
+  <data name="OperacaoPublicarNoOriginPushU" xml:space="preserve"><value>Publish to origin (push -u)</value></data>
+  <data name="OperacaoCriar" xml:space="preserve"><value>Create</value></data>
+  <data name="OperacaoRenomeiaABranchEmCadaProjeto" xml:space="preserve"><value>Rename the branch in every selected project.</value></data>
+  <data name="OperacaoNomeAtualVazioABranchAtual" xml:space="preserve"><value>Current name (blank uses the current branch in each project)</value></data>
+  <data name="OperacaoNomeNovo" xml:space="preserve"><value>New name</value></data>
+  <data name="OperacaoRenomearTambemNoOriginPublicaO" xml:space="preserve"><value>Also rename on origin (publish the new name, delete the old one, and update upstream)</value></data>
+  <data name="OperacaoRenomear" xml:space="preserve"><value>Rename</value></data>
+  <data name="OperacaoDigiteONomeEEscolhaNas" xml:space="preserve"><value>Type a name and choose a suggestion. Press Enter to add it. You can add multiple items.</value></data>
+  <data name="OperacaoBranchesOuTags" xml:space="preserve"><value>Branches or tags</value></data>
+  <data name="OperacaoBranchOriginBranchOuTag" xml:space="preserve"><value>Branch, origin/branch, or tag</value></data>
+  <data name="OperacaoExcluirNesteComputadorLocal" xml:space="preserve"><value>Delete locally</value></data>
+  <data name="OperacaoExcluirTambemNoOriginRemoto" xml:space="preserve"><value>Also delete from origin</value></data>
+  <data name="OperacaoCriarBackupBackupNomeDataAntes" xml:space="preserve"><value>Create a backup (backup/&lt;name&gt;-&lt;date&gt;) before deleting</value></data>
+  <data name="OperacaoEscolhaAoMenosUmaBranchOu" xml:space="preserve"><value>Choose at least one branch or tag.</value></data>
+  <data name="OperacaoHaBranchSensivelMainMasterDevelop" xml:space="preserve"><value>The list includes a sensitive branch (main, master, develop, or release*).</value></data>
+  <data name="OperacaoAExclusaoSeraFeitaSEMBackup" xml:space="preserve"><value>The selected refs will be deleted without a backup.</value></data>
+  <data name="OperacaoConfirmacaoReforcada" xml:space="preserve"><value>Additional confirmation</value></data>
+  <data name="OperacaoExcluirMesmoAssim" xml:space="preserve"><value> Delete anyway?</value></data>
+  <data name="OperacaoReescreveOHistoricoDaBranchAtual" xml:space="preserve"><value>Rebase each project's current branch onto the selected base. Local changes are stashed and restored afterward.</value></data>
+  <data name="OperacaoRebaseSobre" xml:space="preserve"><value>Rebase onto</value></data>
+  <data name="OperacaoMesclarBranch" xml:space="preserve"><value>Merge branch</value></data>
+  <data name="OperacaoMesclaUmaBranchLocalNaBranch" xml:space="preserve"><value>Merge a local branch into the current branch.</value></data>
+  <data name="OperacaoBranchLocalAMesclarNaAtual" xml:space="preserve"><value>Local branch to merge into the current branch</value></data>
+  <data name="OperacaoGuardarAlteracoesLocaisEmStashE" xml:space="preserve"><value>Stash local changes and restore them afterward</value></data>
+  <data name="OperacaoMesclar" xml:space="preserve"><value>Merge</value></data>
+  <data name="OperacaoStashOsProjetosMarcadosNaoTem" xml:space="preserve"><value>Stash: no selected project has changes to stash.</value></data>
+  <data name="OperacaoOsProjetosMarcadosNaoTemAlteracoes" xml:space="preserve"><value>No selected project has changes to stash.</value></data>
+  <data name="OperacaoStashOsProjetosMarcadosNaoTem2" xml:space="preserve"><value>Stash: no selected project has a stash.</value></data>
+  <data name="OperacaoOsProjetosMarcadosNaoTemStash" xml:space="preserve"><value>No selected project has a stash.</value></data>
+  <data name="OperacaoJaHaUmaOperacaoEmAndamento" xml:space="preserve"><value>An operation is already in progress.</value></data>
+  <data name="OperacaoFalhaInesperada" xml:space="preserve"><value>Unexpected error</value></data>
+  <data name="OperacaoEscolhaUmCommitQueFacaParte" xml:space="preserve"><value>Choose a commit that belongs to the current branch.</value></data>
+  <data name="OperacaoPrimeiroCommitAEditarOuRevisao" xml:space="preserve"><value>First commit to edit or base revision</value></data>
+  <data name="OperacaoMontarPlano" xml:space="preserve"><value>Build plan</value></data>
+  <data name="OperacaoBloquearWorktree" xml:space="preserve"><value>Lock worktree</value></data>
+  <data name="OperacaoDesbloquearWorktree" xml:space="preserve"><value>Unlock worktree</value></data>
+  <data name="OperacaoRemoverWorktree" xml:space="preserve"><value>Remove worktree?</value></data>
+  <data name="OperacaoOGitVaiRemoverAPasta" xml:space="preserve"><value>Git will remove the linked folder. Removal is refused if it contains files or local changes.</value></data>
+  <data name="OperacaoRemoverWorktree2" xml:space="preserve"><value>Remove worktree</value></data>
+  <data name="OperacaoUmaNovaPastaPermiteTrabalharEm" xml:space="preserve"><value>Use a new folder to work on another branch while keeping the current folder in place.</value></data>
+  <data name="OperacaoCaminhoAbsolutoDaNovaPasta" xml:space="preserve"><value>Absolute path of the new folder</value></data>
+  <data name="OperacaoBranchLocalOuRevisaoDeBase" xml:space="preserve"><value>Local branch or base revision for a new branch</value></data>
+  <data name="OperacaoNomeDaNovaBranchOpcional" xml:space="preserve"><value>New branch name (optional)</value></data>
+  <data name="OperacaoAdicionar" xml:space="preserve"><value>Add</value></data>
+  <data name="OperacaoLimpezaDeBranches" xml:space="preserve"><value>Branch cleanup</value></data>
+  <data name="OperacaoAchaBranchesJaMescladasNaBase" xml:space="preserve"><value>Find branches merged into the base or inactive for a long time. Review them before deleting.</value></data>
+  <data name="OperacaoBaseVazioBranchPadraoDoOrigin" xml:space="preserve"><value>Base (blank uses origin's default branch)</value></data>
+  <data name="OperacaoBranchesJaMescladasNaBase" xml:space="preserve"><value>Branches already merged into the base</value></data>
+  <data name="OperacaoBranchesInativasSemCommitsHaN" xml:space="preserve"><value>Inactive branches (no commits for N days)</value></data>
+  <data name="OperacaoNenhumaBranchEncontradaComEssesCriterios" xml:space="preserve"><value>No branches matched these criteria.</value></data>
+  <data name="OperacaoAvisos" xml:space="preserve"><value>Warnings</value></data>
+  <data name="OperacaoDesfazerUltimoCommit" xml:space="preserve"><value>Undo last commit</value></data>
+  <data name="OperacaoNenhumProjetoMarcadoPodeTerO" xml:space="preserve"><value>The last commit cannot be undone in any selected project.</value></data>
+  <data name="OperacaoCommitsQueJAEstaoNoOrigin" xml:space="preserve"><value>Commits already on origin (unselected commits are skipped; the next push requires force)</value></data>
+  <data name="OperacaoTirarAsAlteracoesDaStagingReset" xml:space="preserve"><value>Unstage changes (reset --mixed), or keep them staged (--soft)</value></data>
+  <data name="OperacaoResetHEAD1OCodigoFica" xml:space="preserve"><value>reset HEAD~1 removes the commit from branch history and keeps the code on your computer.</value></data>
+  <data name="OperacaoBuscarCommit" xml:space="preserve"><value>Find commit</value></data>
+  <data name="OperacaoNenhumCommitEncontrado" xml:space="preserve"><value>No commits found.</value></data>
+  <data name="OperacaoBranchesEncontradasMescladasVemMarcadasAs" xml:space="preserve"><value>Matching branches (merged ones are preselected)</value></data>
+  <data name="OperacaoFazerBackupDasQueNaoEstao" xml:space="preserve"><value>Back up unmerged branches (backup/&lt;name&gt;-&lt;date&gt;)</value></data>
+  <data name="OperacaoMarqueOQueDeveSerExcluido" xml:space="preserve"><value>Select branches to delete.</value></data>
+  <data name="OperacaoExcluirMarcadas" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="OperacaoExcluirSemBackup" xml:space="preserve"><value>Delete without backup</value></data>
+  <data name="OperacaoAsBranchesNaoMescladasSeraoApagadas" xml:space="preserve"><value>Unmerged branches will be deleted without a backup. Continue?</value></data>
+  <data name="CommitPreviaIgnorado" xml:space="preserve"><value>{0}: skipped - {1}</value></data>
+  <data name="CommitPreviaSemAlteracoes" xml:space="preserve"><value>{0} ({1}): no changes</value></data>
+  <data name="CommitPreviaSemBranchUno" xml:space="preserve"><value>{0}: no current branch · {1} file</value></data>
+  <data name="CommitPreviaSemBranchVarios" xml:space="preserve"><value>{0}: no current branch · {1} files</value></data>
+  <data name="CommitPreviaContagem" xml:space="preserve"><value>{0} ({1}): {2}, {3}</value></data>
+  <data name="CommitPreviaVersionado" xml:space="preserve"><value>{0} tracked</value></data>
+  <data name="CommitPreviaVersionados" xml:space="preserve"><value>{0} tracked</value></data>
+  <data name="CommitPreviaNovo" xml:space="preserve"><value>{0} new</value></data>
+  <data name="CommitPreviaNovos" xml:space="preserve"><value>{0} new</value></data>
+  <data name="OperacaoFalhaInesperadaDetalhe" xml:space="preserve"><value>Unexpected error: {0}</value></data>
+  <data name="RebaseEscolherPrimeiroCommit" xml:space="preserve"><value>Choose the first commit to edit in {0}. To use an explicit base, enter the revision before it.</value></data>
+  <data name="ProjetoVersaoIndisponivel" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="ProjetoEscolherPastaDeRepositorios" xml:space="preserve"><value>Choose a repository or a folder containing repositories</value></data>
+  <data name="ProjetoNenhumRepositorioEncontrado" xml:space="preserve"><value>No repository found</value></data>
+  <data name="ProjetoNenhumaSubpastaGit" xml:space="preserve"><value>No subfolder contains a Git repository.</value></data>
+  <data name="ProjetoAdicionarDaPasta" xml:space="preserve"><value>Add repositories from folder</value></data>
+  <data name="ProjetoClonarTitulo" xml:space="preserve"><value>Clone repository</value></data>
+  <data name="ProjetoClonarInformeOrigem" xml:space="preserve"><value>Enter the source and choose an empty folder.</value></data>
+  <data name="ProjetoClonarOrigemCampo" xml:space="preserve"><value>SSH or HTTPS URL, or local path</value></data>
+  <data name="ProjetoClonarEscolherPasta" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="ProjetoClonarOrigemInvalida" xml:space="preserve"><value>Invalid source</value></data>
+  <data name="ProjetoClonarUsarUrlSemCredenciais" xml:space="preserve"><value>Use an HTTPS URL without embedded credentials.</value></data>
+  <data name="ProjetoClonarEscolherDestino" xml:space="preserve"><value>Choose an empty destination folder</value></data>
+  <data name="ProjetoInicializarEscolherPasta" xml:space="preserve"><value>Choose a folder to initialize with Git</value></data>
+  <data name="ProjetoInicializarTitulo" xml:space="preserve"><value>Initialize repository</value></data>
+  <data name="ProjetoInicializarConfirmacao" xml:space="preserve"><value>Create a local Git repository in this folder?</value></data>
+  <data name="ProjetoPastaDentroDoRepositorio" xml:space="preserve"><value>Folder inside a Git repository</value></data>
+  <data name="ProjetoPastaForaDoRepositorio" xml:space="preserve"><value>Choose a folder outside existing repositories.</value></data>
+  <data name="ProjetoPastaDeDestinoOcupada" xml:space="preserve"><value>Destination folder is not empty</value></data>
+  <data name="ProjetoEscolherPastaVazia" xml:space="preserve"><value>Choose an empty folder to clone into.</value></data>
+  <data name="ProjetoFonteDaVersao" xml:space="preserve"><value>Version source</value></data>
+  <data name="ProjetoFonteDaVersaoDescricao" xml:space="preserve"><value>This applies to all projects listed below. GitStation reads the current revision. Leave the file field blank to remove the source.</value></data>
+  <data name="ProjetoFonteDaVersaoProjetos" xml:space="preserve"><value>Selected projects</value></data>
+  <data name="ProjetoFonteDaVersaoArquivo" xml:space="preserve"><value>Path relative to the repository</value></data>
+  <data name="ProjetoFonteDaVersaoExemplos" xml:space="preserve"><value>Examples: pom.xml, package.json, VERSION</value></data>
+  <data name="ProjetoFonteDaVersaoPropriedade" xml:space="preserve"><value>Property path</value></data>
+  <data name="ProjetoFonteDaVersaoExemplosPropriedade" xml:space="preserve"><value>Examples: version or properties/framework.version. Leave blank for plain text.</value></data>
+  <data name="ProjetoFonteDaVersaoArquivoInvalido" xml:space="preserve"><value>Invalid file</value></data>
+  <data name="ProjetoFonteDaVersaoInformeCaminho" xml:space="preserve"><value>Enter a path relative to the repository.</value></data>
+  <data name="ProjetoEscolherGrupo" xml:space="preserve"><value>Choose a group</value></data>
+  <data name="ProjetoEscolherGrupoDescricao" xml:space="preserve"><value>Enter a name for a new group or select an existing group.</value></data>
+  <data name="TransferenciaMarcarAoMenosUmaSecao" xml:space="preserve"><value>Select at least one section.</value></data>
+  <data name="TransferenciaFiltroArquivo" xml:space="preserve"><value>GitStation settings (*.json)|*.json</value></data>
+  <data name="TransferenciaArquivoSemSecoesMarcadas" xml:space="preserve"><value>The file contains none of the selected sections.</value></data>
+  <data name="TransferenciaImportacaoSubstituiSecoes" xml:space="preserve"><value>GitStation will replace the sections below on restart and back up the previous settings.</value></data>
+  <data name="TransferenciaSubstituirImportacaoPendente" xml:space="preserve"><value> This import replaces the pending import.</value></data>
+  <data name="TransferenciaConfirmarImportacao" xml:space="preserve"><value>Import settings?</value></data>
+  <data name="TransferenciaImportacaoCancelada" xml:space="preserve"><value>Import canceled.</value></data>
+  <data name="TransferenciaImportacaoPendente" xml:space="preserve"><value>Import pending. Close and reopen GitStation to apply it.</value></data>
+  <data name="FilaOutraOperacao" xml:space="preserve"><value>Another operation is in progress.</value></data>
+  <data name="FilaRecomecarCommitTitulo" xml:space="preserve"><value>Restart this commit</value></data>
+  <data name="FilaRecomecarCommitConfirmar" xml:space="preserve"><value>The current resolution will be discarded before retrying this commit.</value></data>
+  <data name="FilaAbortarComRollback" xml:space="preserve"><value>Undo queue commits only if the target branch is clean and its history is known.</value></data>
+  <data name="FilaAbortarSemRollback" xml:space="preserve"><value>Already applied commits stay in place.</value></data>
+  <data name="FilaAbortarTitulo" xml:space="preserve"><value>Abort queue</value></data>
+  <data name="FilaAbortarDescricao" xml:space="preserve"><value>End the active cherry-pick and discard its current conflict resolution.</value></data>
+  <data name="FilaVazia" xml:space="preserve"><value>Queue empty</value></data>
+  <data name="FilaPronta" xml:space="preserve"><value>Ready to run</value></data>
+  <data name="FilaRodando" xml:space="preserve"><value>Running</value></data>
+  <data name="FilaPausadaResolva" xml:space="preserve"><value>Paused: resolve the highlighted commit to continue</value></data>
+  <data name="FilaParada" xml:space="preserve"><value>Stopped: you can resume at any time</value></data>
+  <data name="FilaConcluida" xml:space="preserve"><value>Completed (nothing was pushed to origin)</value></data>
+  <data name="FilaAbortada" xml:space="preserve"><value>Aborted</value></data>
+  <data name="TransferenciaExportada" xml:space="preserve"><value>Settings exported to {0}.</value></data>
+  <data name="TransferenciaSecaoProjetos" xml:space="preserve"><value>Projects and groups</value></data>
+  <data name="TransferenciaSecaoGit" xml:space="preserve"><value>Git and checkout rules</value></data>
+  <data name="TransferenciaSecaoProtecao" xml:space="preserve"><value>Protection and commit conventions</value></data>
+  <data name="TransferenciaSecaoAparencia" xml:space="preserve"><value>Appearance, shortcuts, and themes</value></data>
+  <data name="TransferenciaSecaoJanela" xml:space="preserve"><value>Panels and action bar</value></data>
+  <data name="ProjetoAdicionarRepositorio" xml:space="preserve"><value>Add {0} repository to the dashboard?</value></data>
+  <data name="ProjetoAdicionarRepositorios" xml:space="preserve"><value>Add {0} repositories to the dashboard?</value></data>
+  <data name="ProjetoErroAoLerPasta" xml:space="preserve"><value> Could not read {0} folder.</value></data>
+  <data name="ProjetoErroAoLerPastas" xml:space="preserve"><value> Could not read {0} folders.</value></data>
+  <data name="ProjetoMaisRepositorio" xml:space="preserve"><value>{0} more repository.</value></data>
+  <data name="ProjetoMaisRepositorios" xml:space="preserve"><value>{0} more repositories.</value></data>
+  <data name="DialogoConfirmar" xml:space="preserve"><value>Confirm</value></data>
+  <data name="DialogoResumoContagem" xml:space="preserve"><value>{0} succeeded, {1} with warnings, {2} failed{3}.</value></data>
+  <data name="DialogoResumoInterrompido" xml:space="preserve"><value> (stopped)</value></data>
 </root>

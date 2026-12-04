@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using GitStation.App.Localizacao;
 using GitStation.Core;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
@@ -17,7 +18,7 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
     public async Task<bool> ConfirmarAsync(Previa previa)
     {
         var conteudo = () => new ConteudoDeMensagem(TipoDeSelo.Pergunta, previa.Titulo, previa.Mensagem, detalhes: previa.Detalhes);
-        return await MostrarAsync(conteudo, "Confirmar", "Cancelar") == ContentDialogResult.Primary;
+        return await MostrarAsync(conteudo, Textos.Ler("DialogoConfirmar"), Textos.Ler("Cancelar")) == ContentDialogResult.Primary;
     }
 
     public Task InformarAsync(string titulo, string mensagem) =>
@@ -29,8 +30,8 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
     public Task MostrarResumoAsync(IResumoDoLote resumo)
     {
         var tipo = resumo.Erros > 0 ? TipoDeSelo.Erro : resumo.Avisos > 0 || resumo.Interrompido ? TipoDeSelo.Aviso : TipoDeSelo.Informacao;
-        var fim = resumo.Interrompido ? " (interrompido)" : string.Empty;
-        var texto = $"{resumo.Oks} ok, {resumo.Avisos} com aviso, {resumo.Erros} com erro{fim}.";
+        var fim = resumo.Interrompido ? Textos.Ler("DialogoResumoInterrompido") : string.Empty;
+        var texto = Textos.Formatar("DialogoResumoContagem", resumo.Oks, resumo.Avisos, resumo.Erros, fim);
         var linhas = resumo.Linhas.Where(l => l.Situacao != Situacao.Ok).Select(l => $"{l.Projeto}: {l.Mensagem}").ToList();
         return MostrarAsync(() => new ConteudoDeMensagem(tipo, resumo.Operacao, texto, detalhes: linhas), "OK");
     }

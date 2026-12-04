@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using GitStation.App.Controles;
 using GitStation.Core;
 using GitStation.Core.Armazenamento;
@@ -16,7 +17,7 @@ public sealed class ConfiguracoesModulo(IServicoDeJanelas janelas) : IModulo
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {
-        catalogo.Adicionar(new Comando("config.abrir", "Configurações", Abrir(JanelaDeConfiguracoes.Id), "Configurações", "Settings"));
+        catalogo.Adicionar(new Comando("config.abrir", Textos.Ler("Configuracoes"), Abrir(JanelaDeConfiguracoes.Id), "Configurações", "Settings"));
     }
 
     Func<CancellationToken, Task> Abrir(string id, object? parametro = null) => _ =>

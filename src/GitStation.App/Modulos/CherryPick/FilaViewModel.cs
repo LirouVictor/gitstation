@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using GitStation.Core;
 using GitStation.Core.Comandos;
 using GitStation.Core.Interacao;
@@ -151,7 +152,7 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
         if (!PodeIniciar) return;
         Mensagem = "";
         var resultado = await _coordenador.ExecutarAsync(_operacao, new OpcoesDaFila(() => _coordenador.PararSolicitado));
-        if (resultado is null) Mensagem = "Há outra operação em andamento.";
+        if (resultado is null) Mensagem = Textos.Ler("FilaOutraOperacao");
         else if (!resultado.EhOk && resultado.Erro != Erro.Cancelado) await _dialogos.MostrarErroAsync(resultado.Erro);
         Sincronizar();
     }
@@ -183,7 +184,7 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
     {
         if (PausadoEm is not { } passo) return;
         if (passo.Estado == EstadoDoItem.Conflito && !await _dialogos.ConfirmarAsync(new Previa(
-                "Recomeçar este commit", "A resolução em andamento deste commit será descartada antes de tentar aplicá-lo novamente.", [passo.Titulo]))) return;
+                Textos.Ler("FilaRecomecarCommitTitulo"), Textos.Ler("FilaRecomecarCommitConfirmar"), [passo.Titulo]))) return;
         if (!ReferenceEquals(_servico.Fila.ItemAtual, passo.Item) || _servico.Fila.Estado != EstadoDaFila.Pausada) return;
         Mensagem = await _controle.TentarDeNovoAsync() ?? "";
         if (Mensagem.Length == 0) await IniciarAsync();
@@ -191,8 +192,8 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
 
     public async Task AbortarAsync()
     {
-        var detalhe = VoltarAoAbortar ? "Desfaz os commits da fila somente se a branch de destino estiver limpa e o histórico for conhecido." : "Os commits já aplicados ficam como estão.";
-        if (!await _dialogos.ConfirmarAsync(new Previa("Abortar a fila", "Encerra o cherry-pick em andamento da fila e descarta a resolução em curso desse item.", [detalhe]))) return;
+        var detalhe = VoltarAoAbortar ? Textos.Ler("FilaAbortarComRollback") : Textos.Ler("FilaAbortarSemRollback");
+        if (!await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("FilaAbortarTitulo"), Textos.Ler("FilaAbortarDescricao"), [detalhe]))) return;
         var relatorio = await _controle.AbortarAsync(VoltarAoAbortar);
         var titulo = _servico.Fila.Estado == EstadoDaFila.Abortada ? "Fila abortada" : "A fila continua pausada";
         await _dialogos.InformarAsync(titulo, string.Join("\n", relatorio));
@@ -259,12 +260,12 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
 
     static string Descrever(FilaDeCherryPick fila) => fila.Estado switch
     {
-        EstadoDaFila.Montando => fila.Itens.Count == 0 ? "Fila vazia" : "Pronta para rodar",
-        EstadoDaFila.Rodando => "Rodando",
-        EstadoDaFila.Pausada => "Pausada: resolva o commit destacado abaixo para continuar",
-        EstadoDaFila.Parada => "Parada: continue quando quiser",
-        EstadoDaFila.Concluida => "Concluída (nada foi enviado ao origin)",
-        _ => "Abortada",
+        EstadoDaFila.Montando => fila.Itens.Count == 0 ? Textos.Ler("FilaVazia") : Textos.Ler("FilaPronta"),
+        EstadoDaFila.Rodando => Textos.Ler("FilaRodando"),
+        EstadoDaFila.Pausada => Textos.Ler("FilaPausadaResolva"),
+        EstadoDaFila.Parada => Textos.Ler("FilaParada"),
+        EstadoDaFila.Concluida => Textos.Ler("FilaConcluida"),
+        _ => Textos.Ler("FilaAbortada"),
     };
 
     async Task CarregarSugestoesAsync()

@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows.Input;
 using System.Windows.Threading;
 using GitStation.App.Modulos.Diff.Monaco;
@@ -79,13 +80,13 @@ public partial class JanelaExploradorGit
 
     sealed class BuscaNoEditorEmPortugues : Localization
     {
-        public override string MatchCaseText => "Diferenciar maiúsculas e minúsculas";
-        public override string MatchWholeWordsText => "Palavras inteiras";
-        public override string UseRegexText => "Expressão regular";
-        public override string FindNextText => "Próxima ocorrência (Enter)";
-        public override string FindPreviousText => "Ocorrência anterior (Shift+Enter)";
-        public override string ErrorText => "Erro na busca";
-        public override string NoMatchesFoundText => "Nenhuma ocorrência encontrada";
+        public override string MatchCaseText => Textos.Ler("BuscaDiferenciarMaiusculas");
+        public override string MatchWholeWordsText => Textos.Ler("BuscaPalavrasInteiras");
+        public override string UseRegexText => Textos.Ler("BuscaExpressaoRegular");
+        public override string FindNextText => Textos.Ler("BuscaProxima");
+        public override string FindPreviousText => Textos.Ler("BuscaAnterior");
+        public override string ErrorText => Textos.Ler("BuscaErro");
+        public override string NoMatchesFoundText => Textos.Ler("BuscaNenhumaOcorrencia");
     }
 
     void FocarBusca()
@@ -126,7 +127,7 @@ public partial class JanelaExploradorGit
         if (!BuscaDeArquivo.IsEnabled) return;
         if (Encontrar(_arquivos, texto) is not { } arquivo)
         {
-            Status.Text = $"Nenhum arquivo com \"{texto}\" em {_revisaoAberta}.";
+            Status.Text = Textos.Formatar("BuscaNenhumArquivoNaRevisao", texto, _revisaoAberta);
             return;
         }
 

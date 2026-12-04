@@ -4,7 +4,13 @@ public enum TomDaEtiqueta { Discreto, Amarelo, Vermelho, Azul, Verde }
 
 public enum TipoDeBranch { Principal, Atividade, Detached, Desconhecida }
 
-public sealed record EtiquetaDoEstado(string Texto, TomDaEtiqueta Tom);
+public enum TipoDeEtiquetaDoEstado { Texto, Alterado, NaoVersionado, Limpo, SemUpstream, UpstreamIndisponivel, EmDia, Operacao }
+
+public sealed record EtiquetaDoEstado(string Texto, TomDaEtiqueta Tom)
+{
+    public TipoDeEtiquetaDoEstado Tipo { get; init; }
+    public int Quantidade { get; init; }
+}
 
 /// <summary>Regras de como a grade descreve o estado de um projeto. Texto e tom; a cor de verdade é do tema.</summary>
 public static class ApresentacaoDoEstado
@@ -33,22 +39,31 @@ public static class ApresentacaoDoEstado
         if (estado.Falha.Length > 0) return [new(estado.Falha, TomDaEtiqueta.Vermelho)];
 
         List<EtiquetaDoEstado> etiquetas = [];
-        if (estado.Operacao.Length > 0) etiquetas.Add(new(estado.Operacao, TomDaEtiqueta.Vermelho));
-        if (estado.Alteracoes > 0) etiquetas.Add(new(Plural.De(estado.Alteracoes, "alterado"), TomDaEtiqueta.Amarelo));
-        if (estado.NaoVersionados > 0) etiquetas.Add(new(Plural.De(estado.NaoVersionados, "não versionado"), TomDaEtiqueta.Amarelo));
-        if (etiquetas.Count == 0) etiquetas.Add(new("limpo", TomDaEtiqueta.Discreto));
+        if (estado.Operacao.Length > 0)
+            etiquetas.Add(new(estado.Operacao, TomDaEtiqueta.Vermelho) { Tipo = TipoDeEtiquetaDoEstado.Operacao });
+        if (estado.Alteracoes > 0)
+            etiquetas.Add(new(Plural.De(estado.Alteracoes, "alterado"), TomDaEtiqueta.Amarelo)
+                { Tipo = TipoDeEtiquetaDoEstado.Alterado, Quantidade = estado.Alteracoes });
+        if (estado.NaoVersionados > 0)
+            etiquetas.Add(new(Plural.De(estado.NaoVersionados, "não versionado"), TomDaEtiqueta.Amarelo)
+                { Tipo = TipoDeEtiquetaDoEstado.NaoVersionado, Quantidade = estado.NaoVersionados });
+        if (etiquetas.Count == 0)
+            etiquetas.Add(new("limpo", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.Limpo });
         return etiquetas;
     }
 
     public static IReadOnlyList<EtiquetaDoEstado> Origin(EstadoDoProjeto estado)
     {
         if (estado.Falha.Length > 0 || estado.Detached) return [];
-        if (!estado.TemUpstream) return [new(estado.Upstream.Length == 0 ? "sem upstream" : "upstream indisponível", TomDaEtiqueta.Discreto)];
+        if (!estado.TemUpstream)
+            return estado.Upstream.Length == 0
+                ? [new("sem upstream", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.SemUpstream }]
+                : [new("upstream indisponível", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.UpstreamIndisponivel }];
 
         List<EtiquetaDoEstado> etiquetas = [];
         if (estado.Ahead > 0) etiquetas.Add(new($"↑{estado.Ahead}", TomDaEtiqueta.Azul));
         if (estado.Behind > 0) etiquetas.Add(new($"↓{estado.Behind}", TomDaEtiqueta.Amarelo));
-        if (etiquetas.Count == 0) etiquetas.Add(new("em dia", TomDaEtiqueta.Discreto));
+        if (etiquetas.Count == 0) etiquetas.Add(new("em dia", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.EmDia });
         return etiquetas;
     }
 }

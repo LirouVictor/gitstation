@@ -1,9 +1,10 @@
 <UserControl x:Class="GitStation.App.Modulos.JanelaPrincipal.PainelDeProjetos"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao">
   <Grid Margin="0,4,8,0">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <TextBlock Text="Selecione os projetos, digite ou escolha um grupo e clique em Adicionar ao grupo. Para agrupar durante a importação, escolha o grupo antes de adicionar a pasta." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
+    <TextBlock Text="{loc:Texto InterfaceSelecioneOsProjetosDigiteOuEscolha}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
     <ListBox x:Name="Lista" Grid.Row="1" Margin="0,8" Style="{StaticResource Lista.Virtualizada}" SelectionMode="Extended"
              HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar">
       <ListBox.ItemTemplate>
@@ -25,19 +26,19 @@
       </ListBox.ItemTemplate>
     </ListBox>
     <StackPanel Grid.Row="2">
-      <ProgressBar x:Name="Andamento" Height="4" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,0,8" AutomationProperties.Name="Operação Git em andamento"/>
+      <ProgressBar x:Name="Andamento" Height="4" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,0,8" AutomationProperties.Name="{loc:Texto InterfaceOperacaoGitEmAndamento}"/>
       <StackPanel x:Name="Acoes">
         <WrapPanel Margin="0,0,0,8">
-          <TextBlock Text="Grupo" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <ComboBox x:Name="Grupos" Width="205" IsEditable="True" AutomationProperties.Name="Nome do grupo" Margin="0,0,8,0"/>
-          <Button x:Name="AdicionarAoGrupo" Content="Adicionar ao grupo" Click="AoAgrupar" IsEnabled="False"/>
-          <Button x:Name="ConfigurarVersao" Content="Fonte da versão…" Click="AoConfigurarVersao" IsEnabled="False" Margin="8,0,0,0"/>
+          <TextBlock Text="{loc:Texto InterfaceGrupo}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Grupos" Width="205" IsEditable="True" AutomationProperties.Name="{loc:Texto InterfaceNomeDoGrupo}" Margin="0,0,8,0"/>
+          <Button x:Name="AdicionarAoGrupo" Content="{loc:Texto InterfaceAdicionarAoGrupo}" Click="AoAgrupar" IsEnabled="False"/>
+          <Button x:Name="ConfigurarVersao" Content="{loc:Texto InterfaceFonteDaVersao}" Click="AoConfigurarVersao" IsEnabled="False" Margin="8,0,0,0"/>
         </WrapPanel>
         <DockPanel LastChildFill="False">
-          <Button Content="Adicionar pasta…" DockPanel.Dock="Left" Click="AoAdicionar"/>
-          <Button Content="Clonar…" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoClonar"/>
-          <Button Content="Inicializar…" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoInicializar"/>
-          <Button x:Name="Remover" Content="Remover projeto" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoRemover" IsEnabled="False"/>
+          <Button Content="{loc:Texto InterfaceAdicionarPasta}" DockPanel.Dock="Left" Click="AoAdicionar"/>
+          <Button Content="{loc:Texto InterfaceClonar}" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoClonar"/>
+          <Button Content="{loc:Texto InterfaceInicializar}" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoInicializar"/>
+          <Button x:Name="Remover" Content="{loc:Texto InterfaceRemoverProjeto}" DockPanel.Dock="Left" Margin="8,0,0,0" Click="AoRemover" IsEnabled="False"/>
         </DockPanel>
       </StackPanel>
     </StackPanel>

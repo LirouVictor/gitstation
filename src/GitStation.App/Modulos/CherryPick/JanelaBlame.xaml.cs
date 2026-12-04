@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.IO;
 using System.Windows;
 using GitStation.App.Controles;
@@ -61,7 +62,7 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         if (!blame.EhOk)
         {
             Ficha.Text = "Sem blame";
-            MostrarStatus($"Não foi possível fazer o blame: {blame.Erro}");
+            MostrarStatus(Textos.Formatar("BlameErro", blame.Erro));
             return;
         }
         var commits = blame.Valor.Blocos.Select(b => b.Commit.Hash).Distinct().Count();
@@ -70,7 +71,7 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         if (Diff.Monaco.PainelBlameMonaco.TextoDoArquivo(blame.Valor.Conteudo) is not { } texto)
         {
             Ficha.Text = Curta(pedido.Revisao);
-            MostrarStatus("Arquivo binário: não há linhas para o blame.");
+            MostrarStatus(Textos.Ler("BlameArquivoBinario"));
             return;
         }
         var iniciou = await Painel.IniciarAsync();

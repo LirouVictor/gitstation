@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff.Conflito;
@@ -27,7 +28,7 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
     {
         if (parametro is not ConflitoDoGit conflito) return;
         _repo = conflito.Projeto.Caminho;
-        Title = $"{conflito.Operacao}: conflito em {conflito.Projeto.Nome}";
+        Title = Textos.Formatar("ConflitoTituloDoProjeto", conflito.Operacao, conflito.Projeto.Nome);
         Descricao.Text = conflito.Descricao;
         Aviso.Text = conflito.Aviso ?? "";
         Aviso.Visibility = string.IsNullOrWhiteSpace(conflito.Aviso) ? Visibility.Collapsed : Visibility.Visible;

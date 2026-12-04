@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.Core.Interacao;
@@ -25,12 +26,12 @@ public sealed class AcoesDeBranch(
     {
         if (!Livre) return;
         var bases = await sugestoes.BasesAsync(projetos.Marcados);
-        if (await Perguntar(new("Nova branch", "Cria a branch em cada projeto marcado, sem acompanhar a base.",
+        if (await Perguntar(new(Textos.Ler("OperacaoNovaBranch"), Textos.Ler("OperacaoCriaABranchEmCadaProjeto"),
         [
-            new CampoTexto("nome", "Nome da nova branch", Obrigatorio: true),
-            new CampoEscolha("base", "Criar a partir de (vazio = commit atual; origin, depois local, depois tag)", bases),
-            new CampoCaixa("publicar", "Publicar no origin (push -u)"),
-        ], "Criar", Altura: 430)) is not RespostaDeFormulario r) return;
+            new CampoTexto("nome", Textos.Ler("OperacaoNomeDaNovaBranch"), Obrigatorio: true),
+            new CampoEscolha("base", Textos.Ler("OperacaoCriarAPartirDeVazioCommit"), bases),
+            new CampoCaixa("publicar", Textos.Ler("OperacaoPublicarNoOriginPushU")),
+        ], Textos.Ler("OperacaoCriar"), Altura: 430)) is not RespostaDeFormulario r) return;
         await acoes.Rodar(criar, new OpcoesDeCriarBranch(r.Texto("nome"), r.Texto("base"), r.Caixa("publicar")));
     });
 
@@ -39,12 +40,12 @@ public sealed class AcoesDeBranch(
     {
         if (!Livre) return;
         var locais = await sugestoes.LocaisAsync(projetos.Marcados);
-        if (await Perguntar(new("Renomear branch", "Renomeia a branch em cada projeto marcado.",
+        if (await Perguntar(new(Textos.Ler("ComandoRenomearBranch"), Textos.Ler("OperacaoRenomeiaABranchEmCadaProjeto"),
         [
-            new CampoEscolha("atual", "Nome atual (vazio = a branch atual de cada projeto)", locais, atual ?? ""),
-            new CampoTexto("novo", "Nome novo", Obrigatorio: true),
-            new CampoCaixa("origin", "Renomear também no origin (publica o novo, apaga o antigo, ajusta o upstream)"),
-        ], "Renomear", Altura: 430)) is not RespostaDeFormulario r) return;
+            new CampoEscolha("atual", Textos.Ler("OperacaoNomeAtualVazioABranchAtual"), locais, atual ?? ""),
+            new CampoTexto("novo", Textos.Ler("OperacaoNomeNovo"), Obrigatorio: true),
+            new CampoCaixa("origin", Textos.Ler("OperacaoRenomearTambemNoOriginPublicaO")),
+        ], Textos.Ler("OperacaoRenomear"), Altura: 430)) is not RespostaDeFormulario r) return;
         await acoes.Rodar(renomear, new OpcoesDeRenomear(r.Texto("novo"), r.Texto("atual"), r.Caixa("origin")));
     });
 
@@ -56,26 +57,26 @@ public sealed class AcoesDeBranch(
     {
         if (!Livre) return;
         var bases = await sugestoes.BasesAsync(projetos.Marcados);
-        if (await Perguntar(new("Excluir branches ou tags", "Digite o nome e escolha nas sugestões; Enter adiciona. Dá para juntar várias.",
+        if (await Perguntar(new(Textos.Ler("ComandoExcluirBranchesOuTags"), Textos.Ler("OperacaoDigiteONomeEEscolhaNas"),
         [
-            new CampoVarios("nomes", "Branches ou tags", bases, escolhidas ?? [], "Branch, origin/branch ou tag"),
-            new CampoCaixa("local", "Excluir neste computador (local)", true),
-            new CampoCaixa("remoto", "Excluir também no origin (remoto)"),
-            new CampoCaixa("backup", "Criar backup (backup/<nome>-<data>) antes de apagar", true),
-        ], "Ver prévia", Altura: 460)) is not RespostaDeFormulario r) return;
+            new CampoVarios("nomes", Textos.Ler("OperacaoBranchesOuTags"), bases, escolhidas ?? [], Textos.Ler("OperacaoBranchOriginBranchOuTag")),
+            new CampoCaixa("local", Textos.Ler("OperacaoExcluirNesteComputadorLocal"), true),
+            new CampoCaixa("remoto", Textos.Ler("OperacaoExcluirTambemNoOriginRemoto")),
+            new CampoCaixa("backup", Textos.Ler("OperacaoCriarBackupBackupNomeDataAntes"), true),
+        ], Textos.Ler("VerPrevia"), Altura: 460)) is not RespostaDeFormulario r) return;
 
         var nomes = r.Lista("nomes").SelectMany(ExcluirEmLote.SepararNomes).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (nomes.Count == 0)
         {
-            await dialogos.InformarAsync("Excluir branches ou tags", "Escolha ao menos uma branch ou tag.");
+            await dialogos.InformarAsync(Textos.Ler("ComandoExcluirBranchesOuTags"), Textos.Ler("OperacaoEscolhaAoMenosUmaBranchOu"));
             return;
         }
 
         var opcoes = new OpcoesDeExclusao(nomes, r.Caixa("local"), r.Caixa("remoto"), r.Caixa("backup"));
         if (ExcluirEmLote.ExigeConfirmacaoExtra(opcoes))
         {
-            var motivo = opcoes.Backup ? "Há branch sensível (main, master, develop ou release*) na lista." : "A exclusão será feita SEM backup.";
-            if (!await dialogos.ConfirmarAsync(new Previa("Confirmação reforçada", motivo + " Excluir mesmo assim?", [.. opcoes.Nomes]))) return;
+            var motivo = opcoes.Backup ? Textos.Ler("OperacaoHaBranchSensivelMainMasterDevelop") : Textos.Ler("OperacaoAExclusaoSeraFeitaSEMBackup");
+            if (!await dialogos.ConfirmarAsync(new Previa(Textos.Ler("OperacaoConfirmacaoReforcada"), motivo + Textos.Ler("OperacaoExcluirMesmoAssim"), [.. opcoes.Nomes]))) return;
             opcoes = opcoes with { ConfirmouExtra = true };
         }
 
@@ -86,9 +87,9 @@ public sealed class AcoesDeBranch(
     {
         if (!Livre) return;
         var bases = await sugestoes.BasesAsync(projetos.Marcados);
-        if (await Perguntar(new("Rebase", "Reescreve o histórico da branch atual de cada projeto sobre a base escolhida (alterações locais vão para o stash e voltam).",
+        if (await Perguntar(new("Rebase", Textos.Ler("OperacaoReescreveOHistoricoDaBranchAtual"),
         [
-            new CampoEscolha("base", "Rebase sobre", bases, "develop"),
+            new CampoEscolha("base", Textos.Ler("OperacaoRebaseSobre"), bases, "develop"),
         ], "Rebase", Altura: 330)) is not RespostaDeFormulario r || r.Texto("base").Length == 0) return;
         await acoes.Rodar(rebase, new OpcoesDeRebase(r.Texto("base")));
     });
@@ -99,16 +100,16 @@ public sealed class AcoesDeBranch(
         if (!Livre) return;
         if (projetos.Marcados.Count != 1)
         {
-            await dialogos.InformarAsync("Merge", "Selecione um único projeto.");
+            await dialogos.InformarAsync("Merge", Textos.Ler("SelecioneProjeto"));
             return;
         }
 
         var locais = await sugestoes.LocaisAsync(projetos.Marcados);
-        if (await Perguntar(new("Mesclar branch", "Mescla uma branch local na branch atual.",
+        if (await Perguntar(new(Textos.Ler("OperacaoMesclarBranch"), Textos.Ler("OperacaoMesclaUmaBranchLocalNaBranch"),
         [
-            new CampoEscolha("base", "Branch local a mesclar na atual", locais, branch ?? ""),
-            new CampoCaixa("stash", "Guardar alterações locais em stash e devolver no fim"),
-        ], "Mesclar", Altura: 360)) is not RespostaDeFormulario r || r.Texto("base").Length == 0) return;
+            new CampoEscolha("base", Textos.Ler("OperacaoBranchLocalAMesclarNaAtual"), locais, branch ?? ""),
+            new CampoCaixa("stash", Textos.Ler("OperacaoGuardarAlteracoesLocaisEmStashE")),
+        ], Textos.Ler("OperacaoMesclar"), Altura: 360)) is not RespostaDeFormulario r || r.Texto("base").Length == 0) return;
         await acoes.Rodar(merge, new OpcoesDeComDevelop(r.Texto("base"), r.Caixa("stash"), AtualizarDoOrigin: false));
     });
 }

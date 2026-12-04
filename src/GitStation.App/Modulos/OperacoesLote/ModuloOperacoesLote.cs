@@ -22,29 +22,29 @@ public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDe
         void Git(string id, string texto, Func<Task> acao, string icone, string grupo = "Git") =>
             catalogo.Adicionar(new Comando(id, texto, _ => acao(), grupo, icone, Habilitado: PodeOperar));
 
-        Git("git.commit", "Commit nos projetos marcados", commitEPush.CommitAsync, "Checkmark");
+        Git("git.commit", Textos.Ler("ComandoCommitNosProjetosMarcados"), commitEPush.CommitAsync, "Checkmark");
         Git("git.amend", Textos.Ler("ComandoAmend"), edicao.AmendAsync, "Edit");
         Git("git.remotos", Textos.Ler("GerenciarRemotos"), edicao.RemotosAsync, "Link");
-        Git("git.push", "Push dos projetos marcados", commitEPush.PushAsync, "ArrowUpload");
-        Git("git.branch-criar", "Criar branch", branch.CriarAsync, "BranchFork", "Branch");
-        Git("git.branch-renomear", "Renomear branch", () => branch.RenomearAsync(), "Rename", "Branch");
-        Git("git.branch-excluir", "Excluir branches ou tags", () => branch.ExcluirAsync(), "Delete", "Branch");
-        Git("git.rebase", "Rebase sobre uma branch", branch.RebaseAsync, "ArrowRepeatAll", "Branch");
+        Git("git.push", Textos.Ler("ComandoPushDosProjetosMarcados"), commitEPush.PushAsync, "ArrowUpload");
+        Git("git.branch-criar", Textos.Ler("ComandoCriarBranch"), branch.CriarAsync, "BranchFork", "Branch");
+        Git("git.branch-renomear", Textos.Ler("ComandoRenomearBranch"), () => branch.RenomearAsync(), "Rename", "Branch");
+        Git("git.branch-excluir", Textos.Ler("ComandoExcluirBranchesOuTags"), () => branch.ExcluirAsync(), "Delete", "Branch");
+        Git("git.rebase", Textos.Ler("ComandoRebaseSobreUmaBranch"), branch.RebaseAsync, "ArrowRepeatAll", "Branch");
         Git("git.revert", Textos.Ler("ReverterCommit"), edicao.RevertAsync, "ArrowUndo", "Branch");
-        Git("git.merge", "Mesclar branch local", () => branch.MergeAsync(), "Merge", "Branch");
-        Git("git.limpeza", "Limpeza de branches (mescladas e inativas)", manutencao.LimpezaAsync, "Broom", "Branch");
-        Git("git.desfazer-commit", "Desfazer o último commit", manutencao.DesfazerAsync, "ArrowUndo", "Mais");
-        Git("git.buscar-commit", "Buscar commit nos projetos", manutencao.BuscarAsync, "Search", "Mais");
-        Git("mais.diagnostico", "Diagnóstico: divergência e arquivos alterados", ferramentas.DiagnosticoAsync, "Stethoscope", "Mais");
-        Git("mais.ferramentas", "Ferramentas (tag em massa, Git Doctor, remotos…)", ferramentas.FerramentasAsync, "Wrench", "Mais");
-        Git("ferramentas.tag-em-massa", "Criar tag em massa", ferramentas.TagAsync, "Tag", "Ferramentas");
-        Git("ferramentas.branch-de-todos", "Mudar a branch de TODOS os projetos", ferramentas.MudarBranchDeTodosAsync, "BranchFork", "Ferramentas");
-        Git("ferramentas.nao-enviados", "Commits não enviados", ferramentas.NaoEnviadosAsync, "ArrowUpload", "Ferramentas");
-        Git("ferramentas.git-doctor", "Git Doctor: descartar alterações locais", ferramentas.GitDoctorAsync, "Wrench", "Ferramentas");
-        Git("ferramentas.push-multi", "Push em vários remotos", ferramentas.PushMultiAsync, "ArrowUpload", "Ferramentas");
-        Git("git.status", "Status dos projetos marcados", ferramentas.StatusAsync, "DocumentBulletList", "Mais");
-        Git("ferramentas.definir-origin", "Definir o origin da branch (sem upstream)", ferramentas.DefinirOriginAsync, "Link", "Ferramentas");
-        Git("ferramentas.copiar", "Copiar dos marcados (branches, hashes, PR, URL)", ferramentas.CopiarAsync, "Copy", "Ferramentas");
+        Git("git.merge", Textos.Ler("ComandoMesclarBranchLocal"), () => branch.MergeAsync(), "Merge", "Branch");
+        Git("git.limpeza", Textos.Ler("ComandoLimpezaDeBranchesMescladasEInativas"), manutencao.LimpezaAsync, "Broom", "Branch");
+        Git("git.desfazer-commit", Textos.Ler("ComandoDesfazerOUltimoCommit"), manutencao.DesfazerAsync, "ArrowUndo", "Mais");
+        Git("git.buscar-commit", Textos.Ler("ComandoBuscarCommitNosProjetos"), manutencao.BuscarAsync, "Search", "Mais");
+        Git("mais.diagnostico", Textos.Ler("ComandoDiagnosticoDivergenciaEArquivosAlterados"), ferramentas.DiagnosticoAsync, "Stethoscope", "Mais");
+        Git("mais.ferramentas", Textos.Ler("ComandoFerramentasTagEmMassaGitDoctorRemotos"), ferramentas.FerramentasAsync, "Wrench", "Mais");
+        Git("ferramentas.tag-em-massa", Textos.Ler("ComandoCriarTagEmMassa"), ferramentas.TagAsync, "Tag", "Ferramentas");
+        Git("ferramentas.branch-de-todos", Textos.Ler("ComandoMudarABranchDeTODOSOsProjetos"), ferramentas.MudarBranchDeTodosAsync, "BranchFork", "Ferramentas");
+        Git("ferramentas.nao-enviados", Textos.Ler("ComandoCommitsNaoEnviados"), ferramentas.NaoEnviadosAsync, "ArrowUpload", "Ferramentas");
+        Git("ferramentas.git-doctor", Textos.Ler("ComandoGitDoctorDescartarAlteracoesLocais"), ferramentas.GitDoctorAsync, "Wrench", "Ferramentas");
+        Git("ferramentas.push-multi", Textos.Ler("ComandoPushEmVariosRemotos"), ferramentas.PushMultiAsync, "ArrowUpload", "Ferramentas");
+        Git("git.status", Textos.Ler("ComandoStatusDosProjetosMarcados"), ferramentas.StatusAsync, "DocumentBulletList", "Mais");
+        Git("ferramentas.definir-origin", Textos.Ler("ComandoDefinirOOriginDaBranchSemUpstream"), ferramentas.DefinirOriginAsync, "Link", "Ferramentas");
+        Git("ferramentas.copiar", Textos.Ler("ComandoCopiarDosMarcadosBranchesHashesPRURL"), ferramentas.CopiarAsync, "Copy", "Ferramentas");
     }
 }
 

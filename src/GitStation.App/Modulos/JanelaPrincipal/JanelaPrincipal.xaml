@@ -359,7 +359,7 @@
                 </Style>
               </WrapPanel.Style>
               <TextBlock Style="{StaticResource Texto.Legenda}" ToolTip="{Binding Grade.DicaDoLote}">
-                <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Tema.Destaque}"/> de <Run Text="{Binding Grade.Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/> projetos marcados
+                <Run Text="{Binding Grade.QuantidadeMarcada, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Tema.Destaque}"/><Run Text="{loc:Texto GradeResumoDe}"/><Run Text="{Binding Grade.Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"/><Run Text="{loc:Texto GradeResumoMarcados}"/>
               </TextBlock>
               <Button x:Name="RetomarLote" Margin="8,0" Content="{loc:Texto MarcarFalhos}" Click="AoRetomarLote" Visibility="Collapsed"/>
               <TextBlock Margin="12,0,0,0" Text="{Binding Grade.TextoForaDaBusca}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Amarelo}"
