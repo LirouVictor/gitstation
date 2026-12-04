@@ -137,14 +137,6 @@
           </Grid>
         </StackPanel>
       </Border>
-
-      <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0" Visibility="{Binding ExibirOpcoesDeOrigem, Converter={x:Static c:Conversores.VisivelSe}}">
-        <StackPanel>
-          <TextBlock Text="Instalações anteriores" Style="{StaticResource Texto.Secao}"/>
-          <TextBlock Text="{Binding Antigo}" Style="{StaticResource Texto.Corpo}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-          <TextBlock Text="Os dois programas são independentes: o GitStation guarda seus dados em %LOCALAPPDATA%\GitStation e instala em %LOCALAPPDATA%\GitStationApp." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-        </StackPanel>
-      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

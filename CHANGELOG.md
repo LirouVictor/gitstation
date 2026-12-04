@@ -11,9 +11,12 @@
 
 ### Melhorado
 
-- A tela **Sobre / Atualizações** usa o termo **Instalações anteriores** ao informar o resultado da detecção.
 - A documentação descreve o nome temporário e a URL que o hook `pre-push` recebe no Git antigo.
 - A release executa as mesmas conferências do CI de `main`, incluindo o bundle do Monaco, as cópias da skill e os testes. O teste de histórico de linhas aguarda a abertura do menu do editor.
+
+### Removido
+
+- Removidos o cartão **Instalações anteriores** da tela **Sobre / Atualizações** e a detecção de instalações antigas.
 
 ## 0.2.27 - 2026-12-03
 

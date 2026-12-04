@@ -28,17 +28,15 @@ public sealed record LinhaDoHistoricoDeVersoes(NotasDaVersao Entrada, bool EhAtu
 public sealed partial class SobreViewModel : ObservableObject
 {
     readonly ServicoDeInstalacoes _servico;
-    readonly DetectorDoAppAntigo _detector;
     readonly CoordenadorDeOperacoes? _operacoes;
     readonly PainelDeRepouso _repouso = new();
     string? _alvo;
     string? _versaoAnterior;
     bool _recarregando;
 
-    public SobreViewModel(ServicoDeInstalacoes servico, DetectorDoAppAntigo detector,
-        ModoDeInicio? modo = null, CoordenadorDeOperacoes? operacoes = null)
+    public SobreViewModel(ServicoDeInstalacoes servico, ModoDeInicio? modo = null, CoordenadorDeOperacoes? operacoes = null)
     {
-        (_servico, _detector) = (servico, detector);
+        _servico = servico;
         _operacoes = operacoes;
         GitStation = modo is not null;
         _painel = _repouso;
@@ -61,7 +59,6 @@ public sealed partial class SobreViewModel : ObservableObject
     [ObservableProperty] bool _canalBeta;
     [ObservableProperty] string _status = "Ainda não verificado.";
     [ObservableProperty] string _notas = "";
-    [ObservableProperty] string _antigo = "";
     [ObservableProperty] VersaoDoFeed? _selecionada;
     [ObservableProperty] IReadOnlyList<LinhaDoHistoricoDeVersoes> _historico = [];
     [ObservableProperty] LinhaDoHistoricoDeVersoes? _selecionadaNoHistorico;
@@ -100,13 +97,6 @@ public sealed partial class SobreViewModel : ObservableObject
         Origem = s.Origem ?? "";
         AvisoDeOrigem = s.OrigemDoAmbiente is { } e ? $"A variável GITSTATION_ORIGEM_ATUALIZACAO está em uso e tem prioridade: {e}" : "";
         CanalBeta = s.Canal == CanalDeAtualizacao.Beta;
-        if (!GitStation)
-        {
-            var antigas = _detector.Detectar();
-            Antigo = antigas.Count == 0
-                ? "Nenhuma instalação anterior encontrada."
-                : $"Instalações anteriores encontradas: {antigas.Count}. O GitStation mantém essas instalações no computador.";
-        }
         _recarregando = false;
     }
 

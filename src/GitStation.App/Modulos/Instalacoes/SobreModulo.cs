@@ -39,7 +39,6 @@ public static class SobreExtensoes
             return new ServicoDeInstalacoes(sp.GetRequiredService<IFabricaDeGerente>(),
                 OpcoesDeAtualizacao.Carregar(caminho, usarOrigemDoAmbiente: !gitStation), caminho, VersaoDoApp.Atual, !gitStation);
         });
-        servicos.AddSingleton<DetectorDoAppAntigo>();
         servicos.AddTransient<SobreViewModel>();
         servicos.AddJanela<JanelaSobre>(JanelaSobre.Id);
         return servicos.AddModulo<SobreModulo>();

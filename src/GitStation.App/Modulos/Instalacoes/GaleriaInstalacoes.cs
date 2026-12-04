@@ -32,8 +32,7 @@ sealed class GerenteDeExemplo(string versaoAtual = "1.1.0") : IGerenteDeInstalac
 }
 
 /// <summary>
-/// <c>--galeria-instalacoes &lt;pasta&gt;</c>: abre a tela Sobre / Atualizações com feed falso e uma instalação anterior simulada
-/// (pasta vazia em %TEMP%), em segundo plano, e grava capturas claro/escuro de três estados. Não instala nem baixa nada.
+/// <c>--galeria-instalacoes &lt;pasta&gt;</c>: abre a tela Sobre / Atualizações com feed de exemplo e grava capturas nos temas claro e escuro.
 /// </summary>
 public static class GaleriaInstalacoes
 {
@@ -51,12 +50,11 @@ public static class GaleriaInstalacoes
 
     static async Task<int> ExecutarAsync(string saida)
     {
-        var raiz = Path.Combine(Path.GetTempPath(), "mgin" + Guid.NewGuid().ToString("N")[..4]);
+        var raiz = Directory.CreateTempSubdirectory("gitstation-sobre-").FullName;
         var verificacoes = new List<string>();
         try
         {
             Directory.CreateDirectory(saida);
-            Directory.CreateDirectory(Path.Combine(raiz, "GM10"));
             using var servicos = ComposicaoDoApp.Montar(new ModoDeInicio(true, null, raiz));
             servicos.GetRequiredService<CarregadorDeTemasPrivados>().Carregar();
             servicos.GetRequiredService<IServicoDeTema>().Iniciar();
@@ -64,7 +62,7 @@ public static class GaleriaInstalacoes
             var arquivo = Path.Combine(raiz, "atualizacao.json");
             var fabrica = new FabricaDeExemplo();
             var servico = new ServicoDeInstalacoes(fabrica, new OpcoesDeAtualizacao(@"\\servidor\gitstation\releases", null), arquivo, "1.1.0");
-            var modelo = new SobreViewModel(servico, new DetectorDoAppAntigo(raiz));
+            var modelo = new SobreViewModel(servico);
             var janela = new JanelaSobre(servicos.GetRequiredService<ContextoDeJanela>(), modelo);
             Mostrar(janela);
             await Esperar(1200);
@@ -75,7 +73,6 @@ public static class GaleriaInstalacoes
             await modelo.VerificarAsync();
             await Esperar(500);
             verificacoes.Add(Conferir($"verificou: {modelo.Status}", modelo.PodeAtualizar && modelo.Versoes.Count == 3 && modelo.PodeVoltar));
-            verificacoes.Add(Conferir("detectou o app antigo (só leitura)", modelo.Antigo.Contains("GM10", StringComparison.Ordinal)));
             await Capturar(janela, servicos, saida, "sobre-nova-versao");
 
             modelo.PedirVoltarCommand.Execute(null);
@@ -102,7 +99,7 @@ public static class GaleriaInstalacoes
     {
         var servico = new ServicoDeInstalacoes(new FabricaDeExemplo("0.2.20"), new("github:LirouVictor/gitstation", null),
             Path.Combine(raiz, "atualizacao.json"), "0.2.20");
-        var modelo = new SobreViewModel(servico, new DetectorDoAppAntigo(raiz), ModoDeInicio.Ler([]));
+        var modelo = new SobreViewModel(servico, ModoDeInicio.Ler([]));
         var janela = new JanelaSobre(servicos.GetRequiredService<ContextoDeJanela>(), modelo);
         Mostrar(janela);
         verificacoes.Add(Conferir("histórico disponível antes de verificar", modelo.SelecionadaNoHistorico is { EhAtual: true, SemNotas: false }));

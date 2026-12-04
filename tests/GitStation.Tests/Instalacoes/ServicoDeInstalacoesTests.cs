@@ -214,33 +214,3 @@ public sealed class VersaoSemanticaTests
     public void Compara(string a, string b, int esperado) =>
         Assert.Equal(esperado, Math.Sign(VersaoSemantica.Comparador.Compare(a, b)));
 }
-
-public sealed class DetectorDoAppAntigoTests : IDisposable
-{
-    readonly string _raiz = Path.Combine(Path.GetTempPath(), "mgd" + Guid.NewGuid().ToString("N")[..6]);
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_raiz)) Directory.Delete(_raiz, true);
-    }
-
-    [Fact]
-    public void Lista_pastas_GM_sem_alterar_nada()
-    {
-        Directory.CreateDirectory(Path.Combine(_raiz, "GM10"));
-        Directory.CreateDirectory(Path.Combine(_raiz, "GM9"));
-        Directory.CreateDirectory(Path.Combine(_raiz, "outra"));
-        File.WriteAllText(Path.Combine(_raiz, "GM10", "GitManager.exe"), "x");
-
-        var achadas = new DetectorDoAppAntigo(_raiz).Detectar();
-
-        Assert.Equal(["GM10", "GM9"], achadas.Select(a => Path.GetFileName(a.Pasta)));
-        Assert.Equal("GitManager.exe", achadas[0].Executavel);
-        Assert.Equal(2, Directory.GetDirectories(_raiz, "GM*").Length + 0);
-        Assert.True(File.Exists(Path.Combine(_raiz, "GM10", "GitManager.exe")));
-    }
-
-    [Fact]
-    public void Pasta_inexistente_nao_acha_nada() =>
-        Assert.Empty(new DetectorDoAppAntigo(Path.Combine(_raiz, "nao-existe")).Detectar());
-}

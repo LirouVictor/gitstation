@@ -140,7 +140,7 @@ public sealed class PaineisDeConfiguracaoTests
                 var atualizador = new ServicoDeInstalacoes(new SemInstalador(), new(null, null), Path.Combine(dados.FullName, "atualizacao.json"), "0.1.7");
                 var janela = new JanelaDeConfiguracoes(servicos.GetRequiredService<ContextoDeJanela>(),
                     servicos.GetRequiredService<ConfiguracoesViewModel>(), servicos.GetRequiredService<GitStation.App.Modulos.Personalizacao.IconesViewModel>(),
-                    new SobreViewModel(atualizador, new DetectorDoAppAntigo(), ModoDeInicio.Ler([])),
+                    new SobreViewModel(atualizador, ModoDeInicio.Ler([])),
                     servicos.GetRequiredService<PainelDeProjetos>(), servicos.GetRequiredService<PainelDeGrupos>(), servicos.GetRequiredService<PainelTransferencia>());
                 try
                 {

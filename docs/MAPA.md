@@ -94,4 +94,4 @@ Os testes de busca rodam com WebView2 em `MonacoNoNavegadorTests.BuscaCompartilh
 ## Herdado do Menage, sem uso no app
 
 - `Repos/AmbienteSsh` (Pageant + TortoiseGitPlink e chave `~/.ssh/id_ed25519`): é o padrão do `AddGitStationCore`, mas o app troca por `AmbienteSshConfigurado`.
-- `Atualizacao/DetectorDoAppAntigo` e o modo de atualização com origem própria (`ExibirOpcoesDeOrigem`, variáveis `GITSTATION_ORIGEM_ATUALIZACAO` e `GITSTATION_TOKEN_ATUALIZACAO`): o app sempre roda no modo GitStation, que usa o feed fixo de `distribuicao.json`.
+- Modo de atualização com origem própria (`ExibirOpcoesDeOrigem`, variáveis `GITSTATION_ORIGEM_ATUALIZACAO` e `GITSTATION_TOKEN_ATUALIZACAO`): o app sempre roda no modo GitStation, que usa o feed fixo de `distribuicao.json`.
