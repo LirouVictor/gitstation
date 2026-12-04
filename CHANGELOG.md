@@ -1,6 +1,6 @@
 # Histórico de versões do GitStation
 
-## 0.2.29 - 2026-12-04
+## 0.2.30 - 2026-12-04
 
 ### Adicionado
 
@@ -18,6 +18,7 @@
 
 - O histórico principal mostra os primeiros commits enquanto carrega o restante da consulta.
 - A grade atualiza primeiro os projetos que participaram da operação e depois confere os demais.
+- A prévia em inglês inclui os controles do diff e do editor de conflitos, além dos menus e avisos do Monaco.
 
 ## 0.2.28 - 2026-12-03
 

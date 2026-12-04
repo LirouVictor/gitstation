@@ -41,8 +41,8 @@ public sealed class PainelDeHistoricoTests
             finally
             {
                 git.LiberarLeituraCompleta.TrySetResult();
+                await carregando;
             }
-            await carregando;
             painel.Visao!.Cast<LinhaDeCommit>().Should().ContainSingle(l => l.Assunto == "fora-do-recorte");
             painel.Status.Should().Be("1 de 311 commits");
         });
