@@ -400,4 +400,31 @@
   <data name="VerPrevia" xml:space="preserve"><value>Preview</value></data>
   <data name="Versao" xml:space="preserve"><value>Version</value></data>
   <data name="WinMergeCaminho" xml:space="preserve"><value>WinMerge (WinMergeU.exe, leave blank to search default locations)</value></data>
+  <data name="AtualizacaoAutomatica" xml:space="preserve"><value>Check for updates automatically</value></data>
+  <data name="AtualizacaoAutomaticaDica" xml:space="preserve"><value>Checks when enabled, on startup, and every 6 hours while GitStation is open. You choose when to install.</value></data>
+  <data name="AtualizacaoErroPreferencia" xml:space="preserve"><value>Could not save the update preference. {0}</value></data>
+  <data name="AtualizacaoVersaoDisponivel" xml:space="preserve"><value>GitStation {0} is available.</value></data>
+  <data name="AtualizacaoNaoVerificada" xml:space="preserve"><value>Updates have not been checked yet.</value></data>
+  <data name="AtualizacaoParaVersao" xml:space="preserve"><value>Update to {0}</value></data>
+  <data name="AtualizacaoVoltarAnterior" xml:space="preserve"><value>Roll back to the previous version</value></data>
+  <data name="AtualizacaoVoltarVersao" xml:space="preserve"><value>Roll back to {0}</value></data>
+  <data name="AtualizacaoSemNotas" xml:space="preserve"><value>No release notes for this version.</value></data>
+  <data name="AtualizacaoModoInstalado" xml:space="preserve"><value>Installed using the installer</value></data>
+  <data name="AtualizacaoModoPortatil" xml:space="preserve"><value>Running outside an installation (updates unavailable)</value></data>
+  <data name="AtualizacaoOrigemAmbiente" xml:space="preserve"><value>The GITSTATION_ORIGEM_ATUALIZACAO variable takes precedence: {0}</value></data>
+  <data name="AtualizacaoSemOrigem" xml:space="preserve"><value>No update source. Enter the network folder, URL, or github:owner/repo below.</value></data>
+  <data name="AtualizacaoForaInstalador" xml:space="preserve"><value>Updates are unavailable when running outside an installation.</value></data>
+  <data name="AtualizacaoEmDia" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="AtualizacaoNovaVersao" xml:space="preserve"><value>New version available: {0}.</value></data>
+  <data name="AtualizacaoFalhou" xml:space="preserve"><value>Could not check for updates.</value></data>
+  <data name="AtualizacaoConfirmarVolta" xml:space="preserve"><value>Roll back from {0} to {1}? GitStation will download that version and restart.</value></data>
+  <data name="AtualizacaoAguardarGit" xml:space="preserve"><value>Wait for the current Git operation to finish before installing the update.</value></data>
+  <data name="AtualizacaoBaixando" xml:space="preserve"><value>Downloading version {0}…</value></data>
+  <data name="AtualizacaoBaixandoProgresso" xml:space="preserve"><value>Downloading version {0}… {1}%</value></data>
+  <data name="AtualizacaoInstalando" xml:space="preserve"><value>Installing version {0}. GitStation will restart in a few seconds.</value></data>
+  <data name="InterfaceSobreAtualizacoes" xml:space="preserve"><value>About / Updates</value></data>
+  <data name="InterfacePastaDeRedeServidorGitstationReleases" xml:space="preserve"><value>Network folder (\\server\gitstation\releases), HTTP(S) URL, or github:owner/repo. Set the GitHub token in the GITSTATION_TOKEN_ATUALIZACAO environment variable.</value></data>
+  <data name="InterfaceVersoesNaOrigem" xml:space="preserve"><value>Versions in update source</value></data>
+  <data name="InterfaceAtual" xml:space="preserve"><value>  (current)</value></data>
+  <data name="InterfaceMaisNova" xml:space="preserve"><value>  (latest)</value></data>
 </root>

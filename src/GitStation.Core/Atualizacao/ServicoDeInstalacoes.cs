@@ -34,6 +34,19 @@ public sealed class ServicoDeInstalacoes
     public SituacaoDaInstalacao Situacao => new(
         _gerente?.VersaoAtual ?? _versaoEmExecucao, _gerente?.Instalado ?? false, _opcoes.Origem, Canal, OrigemDoAmbiente);
 
+    public bool VerificarAutomaticamente => _opcoes.VerificarAutomaticamente;
+
+    public event EventHandler? VerificacaoAutomaticaMudou;
+
+    public void DefinirVerificacaoAutomatica(bool habilitada)
+    {
+        if (habilitada == VerificarAutomaticamente) return;
+        var novas = _opcoes with { VerificarAutomaticamente = habilitada };
+        novas.Salvar(_caminhoOpcoes);
+        _opcoes = novas;
+        VerificacaoAutomaticaMudou?.Invoke(this, EventArgs.Empty);
+    }
+
     public CanalDeAtualizacao Canal => string.Equals(_opcoes.Canal, "beta", StringComparison.OrdinalIgnoreCase) ? CanalDeAtualizacao.Beta : CanalDeAtualizacao.Estavel;
 
     string? OrigemDoAmbiente =>

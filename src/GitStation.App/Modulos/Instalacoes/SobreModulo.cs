@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.IO;
 using GitStation.App.Controles;
 using GitStation.Core.Atualizacao;
@@ -9,15 +10,15 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GitStation.App.Modulos.Instalacoes;
 
-/// <summary>Comando "Sobre / Atualizações" (menu Mais e paleta Ctrl+K).</summary>
+/// <summary>Comando Sobre / Atualizações no menu Mais e na paleta Ctrl+K.</summary>
 public sealed class SobreModulo(IServicoDeJanelas janelas) : IModulo
 {
     public const string IdDoComando = "app.sobre";
 
-    public string Nome => "Sobre / Atualizações";
+    public string Nome => Textos.Ler("InterfaceSobreAtualizacoes");
 
     public void Registrar(ICatalogoDeComandos catalogo) =>
-        catalogo.Adicionar(new Comando(IdDoComando, "Sobre / Atualizações", _ =>
+        catalogo.Adicionar(new Comando(IdDoComando, Textos.Ler("InterfaceSobreAtualizacoes"), _ =>
         {
             janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id, Configuracoes.JanelaDeConfiguracoes.SecaoAtualizacoes);
             return Task.CompletedTask;
@@ -31,7 +32,7 @@ public static class SobreExtensoes
         servicos.AddSingleton<IFabricaDeGerente>(_ => gitStation
             ? new FabricaDeGerenteVelopack(origem => FabricaDeOrigem.Criar(origem, token: null, considerarPreReleases: false))
             : new FabricaDeGerenteVelopack());
-        servicos.AddTransient(sp =>
+        servicos.AddSingleton(sp =>
         {
             var caminho = gitStation
                 ? Path.Combine(sp.GetRequiredService<PastaDeDados>().Caminho, "atualizacao.json")

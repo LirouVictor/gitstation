@@ -41,5 +41,6 @@ public class OpcoesDeAtualizacaoTests
     {
         var lida = OpcoesDeAtualizacao.Carregar(Path.Combine(Path.GetTempPath(), "nao-existe.json"));
         Assert.Null(lida.VersaoIgnorada);
+        Assert.False(lida.VerificarAutomaticamente);
     }
 }

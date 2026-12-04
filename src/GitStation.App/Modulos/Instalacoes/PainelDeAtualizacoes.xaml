@@ -27,6 +27,8 @@
           <TextBlock Text="GitStation" Style="{StaticResource Texto.Titulo}"/>
           <TextBlock Style="{StaticResource Texto.Subtitulo}" Margin="0,4,0,0"><Run Text="{loc:Texto SobreVersaoPrefixo}"/><Run Text="{Binding VersaoAtual, Mode=OneWay}"/></TextBlock>
           <TextBlock Text="{Binding Modo}" Style="{StaticResource Texto.Legenda}" Margin="0,2,0,0"/>
+          <CheckBox Content="{loc:Texto AtualizacaoAutomatica}" IsChecked="{Binding VerificarAutomaticamente}" Margin="0,10,0,0"/>
+          <TextBlock Text="{loc:Texto AtualizacaoAutomaticaDica}" TextWrapping="Wrap" Style="{StaticResource Texto.Legenda}" Margin="0,2,0,0"/>
           <TextBlock Text="{Binding Status}" Style="{StaticResource Texto.Corpo}" Margin="0,14,0,10" TextWrapping="Wrap"/>
           <a:HospedeDeTransicao Destino="{Binding Painel}" Indice="{Binding IndicePainel}" HorizontalContentAlignment="Left"/>
           <Border Visibility="{Binding Confirmando, Converter={x:Static c:Conversores.VisivelSe}}" Margin="0,10,0,0" Padding="10" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Tema.Amarelo}">
@@ -52,7 +54,7 @@
       <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0" Visibility="{Binding ExibirOpcoesDeOrigem, Converter={x:Static c:Conversores.VisivelSe}}">
         <StackPanel>
           <TextBlock Text="{loc:Texto SobreOrigemCanal}" Style="{StaticResource Texto.Secao}"/>
-          <TextBlock Text="Pasta de rede (\\servidor\gitstation\releases), URL http(s) ou github:dono/repo. O token do GitHub vem da variável GITSTATION_TOKEN_ATUALIZACAO, nunca daqui." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+          <TextBlock Text="{loc:Texto InterfacePastaDeRedeServidorGitstationReleases}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,4,0,8"/>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBox Text="{Binding Origem, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Texto SobreOrigemAtualizacao}"/>
@@ -118,7 +120,7 @@
 
       <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0" Visibility="{Binding ExibirOpcoesDeOrigem, Converter={x:Static c:Conversores.VisivelSe}}">
         <StackPanel>
-          <TextBlock Text="Versões na origem" Style="{StaticResource Texto.Secao}"/>
+          <TextBlock Text="{loc:Texto InterfaceVersoesNaOrigem}" Style="{StaticResource Texto.Secao}"/>
           <Grid Margin="0,8,0,0" Height="170">
             <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <ListBox ItemsSource="{Binding Versoes}" SelectedItem="{Binding Selecionada}" Style="{StaticResource Lista.Virtualizada}">
@@ -126,8 +128,8 @@
                 <DataTemplate>
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding Versao}" Foreground="{DynamicResource Tema.TextoForte}"/>
-                    <TextBlock Text="  (atual)" Foreground="{DynamicResource Tema.Verde}" Visibility="{Binding EhAtual, Converter={x:Static c:Conversores.VisivelSe}}"/>
-                    <TextBlock Text="  (mais nova)" Foreground="{DynamicResource Tema.Azul}" Visibility="{Binding EhMaisNova, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                    <TextBlock Text="{loc:Texto InterfaceAtual}" Foreground="{DynamicResource Tema.Verde}" Visibility="{Binding EhAtual, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                    <TextBlock Text="{loc:Texto InterfaceMaisNova}" Foreground="{DynamicResource Tema.Azul}" Visibility="{Binding EhMaisNova, Converter={x:Static c:Conversores.VisivelSe}}"/>
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>

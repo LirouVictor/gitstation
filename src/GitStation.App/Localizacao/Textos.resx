@@ -400,4 +400,31 @@
   <data name="VerPrevia" xml:space="preserve"><value>Ver prévia</value></data>
   <data name="Versao" xml:space="preserve"><value>Versão</value></data>
   <data name="WinMergeCaminho" xml:space="preserve"><value>WinMerge (WinMergeU.exe; vazio = procurar nos lugares de costume)</value></data>
+  <data name="AtualizacaoAutomatica" xml:space="preserve"><value>Verificar atualizações automaticamente</value></data>
+  <data name="AtualizacaoAutomaticaDica" xml:space="preserve"><value>Verifica ao ativar, ao abrir o GitStation e a cada 6 horas enquanto estiver aberto. Você escolhe quando instalar.</value></data>
+  <data name="AtualizacaoErroPreferencia" xml:space="preserve"><value>Não foi possível salvar a preferência de atualização. {0}</value></data>
+  <data name="AtualizacaoVersaoDisponivel" xml:space="preserve"><value>GitStation {0} disponível.</value></data>
+  <data name="AtualizacaoNaoVerificada" xml:space="preserve"><value>Ainda não verificado.</value></data>
+  <data name="AtualizacaoParaVersao" xml:space="preserve"><value>Atualizar para {0}</value></data>
+  <data name="AtualizacaoVoltarAnterior" xml:space="preserve"><value>Voltar para a versão anterior</value></data>
+  <data name="AtualizacaoVoltarVersao" xml:space="preserve"><value>Voltar para {0}</value></data>
+  <data name="AtualizacaoSemNotas" xml:space="preserve"><value>Sem notas para esta versão.</value></data>
+  <data name="AtualizacaoModoInstalado" xml:space="preserve"><value>Instalado pelo instalador</value></data>
+  <data name="AtualizacaoModoPortatil" xml:space="preserve"><value>Executando fora do instalador (sem atualização automática)</value></data>
+  <data name="AtualizacaoOrigemAmbiente" xml:space="preserve"><value>A variável GITSTATION_ORIGEM_ATUALIZACAO está em uso e tem prioridade: {0}</value></data>
+  <data name="AtualizacaoSemOrigem" xml:space="preserve"><value>Sem origem de atualização. Informe a pasta de rede, a URL ou github:dono/repo abaixo.</value></data>
+  <data name="AtualizacaoForaInstalador" xml:space="preserve"><value>Fora do instalador: não há o que atualizar.</value></data>
+  <data name="AtualizacaoEmDia" xml:space="preserve"><value>Você está na versão mais recente.</value></data>
+  <data name="AtualizacaoNovaVersao" xml:space="preserve"><value>Versão nova disponível: {0}.</value></data>
+  <data name="AtualizacaoFalhou" xml:space="preserve"><value>Não foi possível verificar.</value></data>
+  <data name="AtualizacaoConfirmarVolta" xml:space="preserve"><value>Voltar de {0} para {1}? O GitStation vai baixar essa versão e reiniciar.</value></data>
+  <data name="AtualizacaoAguardarGit" xml:space="preserve"><value>Aguarde a operação Git em andamento para instalar a atualização.</value></data>
+  <data name="AtualizacaoBaixando" xml:space="preserve"><value>Baixando a versão {0}…</value></data>
+  <data name="AtualizacaoBaixandoProgresso" xml:space="preserve"><value>Baixando a versão {0}… {1}%</value></data>
+  <data name="AtualizacaoInstalando" xml:space="preserve"><value>Instalando a versão {0}. O GitStation fecha e abre de novo sozinho em alguns segundos.</value></data>
+  <data name="InterfaceSobreAtualizacoes" xml:space="preserve"><value>Sobre / Atualizações</value></data>
+  <data name="InterfacePastaDeRedeServidorGitstationReleases" xml:space="preserve"><value>Pasta de rede (\\servidor\gitstation\releases), URL http(s) ou github:dono/repo. O token do GitHub vem da variável GITSTATION_TOKEN_ATUALIZACAO, nunca daqui.</value></data>
+  <data name="InterfaceVersoesNaOrigem" xml:space="preserve"><value>Versões na origem</value></data>
+  <data name="InterfaceAtual" xml:space="preserve"><value>  (atual)</value></data>
+  <data name="InterfaceMaisNova" xml:space="preserve"><value>  (mais nova)</value></data>
 </root>

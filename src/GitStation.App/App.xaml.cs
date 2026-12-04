@@ -1,7 +1,9 @@
 using System.IO;
 using System.Windows;
 using GitStation.App.Galeria;
+using GitStation.App.Modulos.Instalacoes;
 using GitStation.App.Tema;
+using GitStation.Core.Atualizacao;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -132,16 +134,11 @@ public partial class App : Application
         if (_argumentos.Minimizado) principal.WindowState = WindowState.Minimized;
         principal.Show();
         if (_argumentos.ArquivoDeMedicao is null)
-            _ = VerificarAtualizacaoAsync(servicos, principal);
-    }
-
-    static async Task VerificarAtualizacaoAsync(ServiceProvider servicos, Modulos.JanelaPrincipal.JanelaPrincipal principal)
-    {
-        var atualizacao = servicos.GetRequiredService<GitStation.Core.Atualizacao.ServicoDeInstalacoes>();
-        using var prazo = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-        var resultado = await atualizacao.VerificarAsync(prazo.Token);
-        if (resultado.Estado == GitStation.Core.Atualizacao.EstadoDaVerificacao.NovaVersao && principal.IsLoaded)
-            principal.InformarVersaoDisponivel(resultado.Versao!);
+        {
+            var verificacao = new VerificacaoAutomatica(servicos.GetRequiredService<ServicoDeInstalacoes>(), principal.Dispatcher,
+                principal.InformarVersaoDisponivel);
+            principal.Closed += (_, _) => verificacao.Dispose();
+        }
     }
 
     private void IniciarGaleriaPrincipal(ServiceProvider servicos, ModoDeInicio modo)

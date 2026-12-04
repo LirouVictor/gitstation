@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using GitStation.App.Localizacao;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.Core;
@@ -57,7 +59,7 @@ public sealed partial class SobreViewModel : ObservableObject
     [ObservableProperty] string _origem = "";
     [ObservableProperty] string _avisoDeOrigem = "";
     [ObservableProperty] bool _canalBeta;
-    [ObservableProperty] string _status = "Ainda não verificado.";
+    [ObservableProperty] string _status = Textos.Ler("AtualizacaoNaoVerificada");
     [ObservableProperty] string _notas = "";
     [ObservableProperty] VersaoDoFeed? _selecionada;
     [ObservableProperty] IReadOnlyList<LinhaDoHistoricoDeVersoes> _historico = [];
@@ -67,19 +69,34 @@ public sealed partial class SobreViewModel : ObservableObject
     [ObservableProperty] string _textoDaConfirmacao = "";
     [ObservableProperty] string _erro = "";
 
+    public bool VerificarAutomaticamente
+    {
+        get => _servico.VerificarAutomaticamente;
+        set
+        {
+            if (value == VerificarAutomaticamente) return;
+            try { _servico.DefinirVerificacaoAutomatica(value); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Erro = Textos.Formatar("AtualizacaoErroPreferencia", ex.Message);
+            }
+            OnPropertyChanged();
+        }
+    }
+
     public bool PodeVerificar => !Ocupado;
 
     public bool PodeAtualizar => !Ocupado && _alvo is not null;
 
     public bool PodeVoltar => !Ocupado && _versaoAnterior is not null;
 
-    public string TextoAtualizar => _alvo is null ? "Atualizar" : $"Atualizar para {_alvo}";
+    public string TextoAtualizar => _alvo is null ? Textos.Ler("Atualizar") : Textos.Formatar("AtualizacaoParaVersao", _alvo);
 
-    public string TextoVoltar => _versaoAnterior is null ? "Voltar para a versão anterior" : $"Voltar para {_versaoAnterior}";
+    public string TextoVoltar => _versaoAnterior is null ? Textos.Ler("AtualizacaoVoltarAnterior") : Textos.Formatar("AtualizacaoVoltarVersao", _versaoAnterior);
 
     partial void OnOcupadoChanged(bool value) => AtualizarBotoes();
 
-    partial void OnSelecionadaChanged(VersaoDoFeed? value) => Notas = value?.Notas ?? "Sem notas para esta versão.";
+    partial void OnSelecionadaChanged(VersaoDoFeed? value) => Notas = value?.Notas ?? Textos.Ler("AtualizacaoSemNotas");
 
     partial void OnCanalBetaChanged(bool value)
     {
@@ -93,9 +110,9 @@ public sealed partial class SobreViewModel : ObservableObject
         _recarregando = true;
         var s = _servico.Situacao;
         VersaoAtual = s.VersaoAtual;
-        Modo = s.Instalado ? "Instalado pelo instalador" : "Executando fora do instalador (sem atualização automática)";
+        Modo = s.Instalado ? Textos.Ler("AtualizacaoModoInstalado") : Textos.Ler("AtualizacaoModoPortatil");
         Origem = s.Origem ?? "";
-        AvisoDeOrigem = s.OrigemDoAmbiente is { } e ? $"A variável GITSTATION_ORIGEM_ATUALIZACAO está em uso e tem prioridade: {e}" : "";
+        AvisoDeOrigem = s.OrigemDoAmbiente is { } e ? Textos.Formatar("AtualizacaoOrigemAmbiente", e) : "";
         CanalBeta = s.Canal == CanalDeAtualizacao.Beta;
         _recarregando = false;
     }
@@ -111,11 +128,11 @@ public sealed partial class SobreViewModel : ObservableObject
             var r = await _servico.VerificarAsync();
             Status = r.Estado switch
             {
-                EstadoDaVerificacao.SemOrigem => "Sem origem de atualização. Informe a pasta de rede, a URL ou github:dono/repo abaixo.",
-                EstadoDaVerificacao.ForaDoInstalador => "Fora do instalador: não há o que atualizar.",
-                EstadoDaVerificacao.EmDia => "Você está na versão mais recente.",
-                EstadoDaVerificacao.NovaVersao => $"Versão nova disponível: {r.Versao}.",
-                _ => "Não foi possível verificar.",
+                EstadoDaVerificacao.SemOrigem => Textos.Ler("AtualizacaoSemOrigem"),
+                EstadoDaVerificacao.ForaDoInstalador => Textos.Ler("AtualizacaoForaInstalador"),
+                EstadoDaVerificacao.EmDia => Textos.Ler("AtualizacaoEmDia"),
+                EstadoDaVerificacao.NovaVersao => Textos.Formatar("AtualizacaoNovaVersao", r.Versao),
+                _ => Textos.Ler("AtualizacaoFalhou"),
             };
             if (r.Estado == EstadoDaVerificacao.Falhou) Erro = r.Mensagem ?? "";
             _alvo = r.Estado == EstadoDaVerificacao.NovaVersao ? r.Versao : null;
@@ -180,7 +197,7 @@ public sealed partial class SobreViewModel : ObservableObject
     {
         if (Ocupado) return Task.CompletedTask;
         _alvo = versao;
-        Status = $"Versão nova disponível: {versao}.";
+        Status = Textos.Formatar("AtualizacaoNovaVersao", versao);
         AtualizarBotoes();
         return InstalarAsync(versao);
     }
@@ -190,7 +207,7 @@ public sealed partial class SobreViewModel : ObservableObject
     void PedirVoltar()
     {
         if (_versaoAnterior is null) return;
-        TextoDaConfirmacao = $"Voltar de {VersaoAtual} para {_versaoAnterior}? O GitStation vai baixar essa versão e reiniciar.";
+        TextoDaConfirmacao = Textos.Formatar("AtualizacaoConfirmarVolta", VersaoAtual, _versaoAnterior);
         Confirmando = true;
     }
 
@@ -209,17 +226,17 @@ public sealed partial class SobreViewModel : ObservableObject
         if (Ocupado) return;
         if (_operacoes?.EmAndamento == true)
         {
-            Erro = "Aguarde a operação Git em andamento para instalar a atualização.";
+            Erro = Textos.Ler("AtualizacaoAguardarGit");
             return;
         }
         Ocupado = true;
         Erro = "";
         Progresso.Percentual = 0;
-        Progresso.Texto = $"Baixando a versão {versao}…";
+        Progresso.Texto = Textos.Formatar("AtualizacaoBaixando", versao);
         (Painel, IndicePainel) = (Progresso, 1);
         var progresso = new Progress<int>(p => (Progresso.Percentual, Progresso.Texto) = (p, p >= 100
-            ? $"Instalando a versão {versao}. O GitStation fecha e abre de novo sozinho em alguns segundos."
-            : $"Baixando a versão {versao}… {p}%"));
+            ? Textos.Formatar("AtualizacaoInstalando", versao)
+            : Textos.Formatar("AtualizacaoBaixandoProgresso", versao, p)));
         var r = await _servico.InstalarAsync(versao, progresso, podeReiniciar: () => _operacoes?.EmAndamento != true);
         if (!r.EhOk) Erro = r.Erro.ToString();
         (Painel, IndicePainel) = (_repouso, 0);
