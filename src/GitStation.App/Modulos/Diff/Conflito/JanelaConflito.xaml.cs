@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using GitStation.App.Controles;
+using GitStation.App.Localizacao;
 using GitStation.Core.Diff;
 using GitStation.Core.Interacao;
 using Wpf.Ui.Controls;
@@ -99,7 +100,7 @@ public partial class JanelaConflito : FluentWindow
             }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
             {
-                await new DialogosDiff(dona).InformarAsync("Não foi possível abrir a ferramenta de conflitos", ex.Message);
+                await new DialogosDiff(dona).InformarAsync(Textos.Ler("ConflitoFalhaFerramenta"), ex.Message);
             }
             finally { dona.IsEnabled = true; }
         }
@@ -124,7 +125,7 @@ public partial class JanelaConflito : FluentWindow
         }
         _mostrado = null;
         var vazio = lista.Valor.Count == 0;
-        Vazio.Text = vazio ? "Não há arquivos em conflito neste repositório." : "";
+        Vazio.Text = vazio ? Textos.Ler("ConflitoNenhumArquivo") : "";
         Vazio.Visibility = vazio ? Visibility.Visible : Visibility.Collapsed;
         Monaco.Visibility = vazio ? Visibility.Collapsed : Visibility.Visible;
         Lista.Definir(lista.Valor);
@@ -198,14 +199,14 @@ public partial class JanelaConflito : FluentWindow
     async Task ResolverSemTextoAsync(EscolhaDeConflito previa)
     {
         var (arquivo, forma, lados) = previa;
-        var titulo = $"Resolver conflito - {arquivo.Caminho}";
+        var titulo = $"{Textos.Ler("ConflitoResolver")} - {arquivo.Caminho}";
         LadoEscolhido? lado = forma switch
         {
             FormaDeResolver.Excluir => LadoEscolhido.Excluir,
-            FormaDeResolver.EscolherLado => await _dialogos.PerguntarAsync(titulo, $"{arquivo.Caminho} é binário: não dá para juntar as duas versões.",
+            FormaDeResolver.EscolherLado => await _dialogos.PerguntarAsync(titulo, Textos.Formatar("ConflitoBinario", arquivo.Caminho),
                 (lados.UsarEntrando, LadoEscolhido.Entrando), (lados.UsarAtual, LadoEscolhido.Atual)),
             _ => await _dialogos.PerguntarAsync(titulo, $"{arquivo.Caminho}: {ServicoConflito.Descricao(arquivo.CodigoStatus)}.",
-                ("Manter o arquivo", LadoEscolhido.Manter), ("Excluir o arquivo", LadoEscolhido.Excluir)),
+                (Textos.Ler("ConflitoManter"), LadoEscolhido.Manter), (Textos.Ler("ConflitoExcluir"), LadoEscolhido.Excluir)),
         };
         if (lado is not { } escolhido) return;
         var resultado = await _servico.ResolverAsync(_repo, previa, escolhido);
@@ -233,7 +234,7 @@ public partial class JanelaConflito : FluentWindow
         Vazio.Visibility = Visibility.Visible;
     }
     Task<bool> ConfirmarDescarteAsync() =>
-        _dialogos.ConfirmarAsync(new Previa("Resolver conflito", "Descartar as escolhas feitas neste arquivo?\n\nO arquivo continua em conflito, como estava.", []));
+        _dialogos.ConfirmarAsync(new Previa(Textos.Ler("ConflitoResolver"), Textos.Ler("ConflitoDescartarEscolhas"), []));
 
     async Task AtualizarAsync()
     {

@@ -1,4 +1,5 @@
 using GitStation.App.Localizacao;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
@@ -72,6 +73,8 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
             core.NewWindowRequested += (_, a) => a.Handled = true;
             core.WebMessageReceived += AoReceber;
             core.ProcessFailed += (_, _) => estado.Text = Textos.Ler("DiffEditorParou");
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(PrepararLocalizacao());
+            if (_web != web) return false;
             ApplicationThemeManager.Changed += AoMudarTema;
             if (TemaDoEditor is { } tema) tema.Mudou += AoMudarTemaDoEditor;
             LigarEconomia(web);
@@ -179,6 +182,22 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     }
 
     internal static string SerializarMensagem(string tipo, object? dados) => JsonSerializer.Serialize(new { tipo, dados }, Json);
+
+    internal static string PrepararLocalizacao()
+    {
+        string[] chaves =
+        [
+            "MonacoComparacao", "MonacoAlturaComparacao", "MonacoRedimensionar", "MonacoBarraResultado", "MonacoResultado",
+            "MonacoBlame", "MonacoCommitsPorTrecho", "MonacoHistoricoLinhas", "MonacoSomenteLeitura", "MonacoAcaoBlame",
+            "MonacoConflito", "MonacoPendente", "MonacoEditadoAMao", "MonacoUsando", "MonacoVazio",
+        ];
+        var dados = new
+        {
+            Idioma = CultureInfo.CurrentUICulture.Name,
+            Textos = chaves.ToDictionary(chave => chave, Textos.Ler, StringComparer.Ordinal),
+        };
+        return "globalThis.gitstationLocalizacao = " + JsonSerializer.Serialize(dados, Json) + ";";
+    }
 
     void AoReceber(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {

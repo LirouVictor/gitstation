@@ -58,7 +58,11 @@ const textos = {
     1383: 'Alterar todas as ocorrências',
 };
 
-const mensagens = [];
-for (const [indice, texto] of Object.entries(textos)) mensagens[Number(indice)] = texto;
-globalThis._VSCODE_NLS_MESSAGES = mensagens;
-globalThis._VSCODE_NLS_LANGUAGE = 'pt-br';
+const idiomaGitStation = globalThis.gitstationLocalizacao?.idioma || 'pt-BR';
+document.documentElement.lang = idiomaGitStation;
+if (idiomaGitStation.toLowerCase().startsWith('pt')) {
+    const mensagens = [];
+    for (const [indice, texto] of Object.entries(textos)) mensagens[Number(indice)] = texto;
+    globalThis._VSCODE_NLS_MESSAGES = mensagens;
+    globalThis._VSCODE_NLS_LANGUAGE = idiomaGitStation.toLowerCase();
+}

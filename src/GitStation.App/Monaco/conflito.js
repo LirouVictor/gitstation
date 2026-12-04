@@ -4,6 +4,7 @@
 // escolha pode ser trocada quantas vezes for preciso. Os botões agem no conflito atual (setas, F7, clique ou cursor).
 
 import { criarRealceDeConflito, filtrarLinhasDoConflito } from './realce-conflito.js';
+import { texto } from './localizacao.js';
 
 const MARCA = /^\s*⚠ {2}Conflito (\d+) de \d+/;
 
@@ -80,8 +81,10 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
                 for (const { numero, linha } of todos()) {
                     const range = { startLineNumber: linha, startColumn: 1, endLineNumber: linha, endColumn: 1 };
                     const escolha = escolhidos.get(numero)?.escolha;
-                    const estado = !escolha ? 'pendente' : escolha === 'editado' ? 'editado à mão' : `usando ${dados.opcoes.find(([, e]) => e === escolha)?.[2]}`;
-                    lenses.push({ range, command: { id: selecionar, title: `Conflito ${numero} · ${estado}`, arguments: [numero] } });
+                    const estado = !escolha ? texto('MonacoPendente', 'pendente')
+                        : escolha === 'editado' ? texto('MonacoEditadoAMao', 'editado à mão')
+                        : texto('MonacoUsando', 'usando {0}', dados.opcoes.find(([, e]) => e === escolha)?.[2] ?? '');
+                    lenses.push({ range, command: { id: selecionar, title: texto('MonacoConflito', 'Conflito {0} · {1}', numero, estado), arguments: [numero] } });
                     for (const [titulo, opcao] of dados.opcoes) {
                         if (opcao === escolha) continue;
                         lenses.push({ range, command: { id: comando, title: titulo, arguments: [numero, opcao] } });
@@ -96,7 +99,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
                 const numero = conflitoNaLinha(posicao.lineNumber);
                 const conflito = numero && dados.conflitos.find((c) => c.numero === numero);
                 if (!conflito) return null;
-                const bloco = (titulo, linhas) => ({ value: `**${titulo}**\n\n\`\`\`${m.getLanguageId()}\n${linhas.join('\n') || '(vazio)'}\n\`\`\`` });
+                const bloco = (titulo, linhas) => ({ value: `**${titulo}**\n\n\`\`\`${m.getLanguageId()}\n${linhas.join('\n') || texto('MonacoVazio', '(vazio)')}\n\`\`\`` });
                 return { contents: [bloco(dados.rotulos.atual, conflito.atual), bloco(dados.rotulos.entrando, conflito.entrando)] };
             },
         });

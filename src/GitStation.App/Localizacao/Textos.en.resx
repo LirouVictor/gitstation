@@ -77,6 +77,35 @@
   <data name="CommitsAlcancaveisDica" xml:space="preserve"><value>Show all commits reachable from the selected branch or tag</value></data>
   <data name="Compacta" xml:space="preserve"><value>Compact</value></data>
   <data name="Configuracoes" xml:space="preserve"><value>Settings</value></data>
+  <data name="ConflitoAmbos" xml:space="preserve"><value>Both</value></data>
+  <data name="ConflitoAmbosDica" xml:space="preserve"><value>Use both versions in the selected order</value></data>
+  <data name="ConflitoAmbosEstado" xml:space="preserve"><value>both ({0} first)</value></data>
+  <data name="ConflitoAmbosPrimeiro" xml:space="preserve"><value>Both ({0} first)</value></data>
+  <data name="ConflitoAnterior" xml:space="preserve"><value>Previous conflict</value></data>
+  <data name="ConflitoAnteriorDica" xml:space="preserve"><value>Previous conflict (Shift+F7 or Alt+↑)</value></data>
+  <data name="ConflitoBinario" xml:space="preserve"><value>{0} is a binary file. Its two versions cannot be combined.</value></data>
+  <data name="ConflitoContagem" xml:space="preserve"><value>Conflict {0} of {1}   ·   {2}</value></data>
+  <data name="ConflitoDescartarEscolhas" xml:space="preserve"><value>Discard your choices for this file?&#10;&#10;The file will remain conflicted.</value></data>
+  <data name="ConflitoDesfazer" xml:space="preserve"><value>Undo</value></data>
+  <data name="ConflitoDesfazerDica" xml:space="preserve"><value>Undo in the result (Ctrl+Z)</value></data>
+  <data name="ConflitoExcluir" xml:space="preserve"><value>Delete the file</value></data>
+  <data name="ConflitoFalhaFerramenta" xml:space="preserve"><value>Could not open the merge tool</value></data>
+  <data name="ConflitoFaltam" xml:space="preserve"><value>{0} remaining</value></data>
+  <data name="ConflitoFaltaUm" xml:space="preserve"><value>1 remaining</value></data>
+  <data name="ConflitoManter" xml:space="preserve"><value>Keep the file</value></data>
+  <data name="ConflitoNenhumArquivo" xml:space="preserve"><value>This repository has no conflicted files.</value></data>
+  <data name="ConflitoPrimeiro" xml:space="preserve"><value>{0} first</value></data>
+  <data name="ConflitoProximo" xml:space="preserve"><value>Next conflict</value></data>
+  <data name="ConflitoProximoDica" xml:space="preserve"><value>Next conflict (F7 or Alt+↓)</value></data>
+  <data name="ConflitoRefazer" xml:space="preserve"><value>Redo</value></data>
+  <data name="ConflitoRefazerDica" xml:space="preserve"><value>Redo in the result (Ctrl+Y)</value></data>
+  <data name="ConflitoResolver" xml:space="preserve"><value>Resolve conflict</value></data>
+  <data name="ConflitoSalvar" xml:space="preserve"><value>Save and mark resolved</value></data>
+  <data name="ConflitoSemConflitos" xml:space="preserve"><value>No conflicts</value></data>
+  <data name="ConflitoSoConflitos" xml:space="preserve"><value>Conflicts only</value></data>
+  <data name="ConflitoSoConflitosDica" xml:space="preserve"><value>Show unresolved conflicts and surrounding lines.</value></data>
+  <data name="ConflitoSomenteLeitura" xml:space="preserve"><value>read-only</value></data>
+  <data name="ConflitoTudoResolvido" xml:space="preserve"><value>all resolved</value></data>
   <data name="Confortavel" xml:space="preserve"><value>Comfortable</value></data>
   <data name="ConsultarCommit" xml:space="preserve"><value>Look up commit</value></data>
   <data name="ContagemCommits" xml:space="preserve"><value>{0} commits</value></data>
@@ -249,6 +278,21 @@
   <data name="ModeloBPainel" xml:space="preserve"><value>Layout B: Continuous panel</value></data>
   <data name="ModeloCCompacto" xml:space="preserve"><value>Layout C: Compact</value></data>
   <data name="ModeloDDestaque" xml:space="preserve"><value>Layout D: Highlighted cards</value></data>
+  <data name="MonacoAcaoBlame" xml:space="preserve"><value>Click: diff this file in the commit  ·  Ctrl+click: view the entire commit</value></data>
+  <data name="MonacoAlturaComparacao" xml:space="preserve"><value>Comparison panel height</value></data>
+  <data name="MonacoBarraResultado" xml:space="preserve"><value>Result   •   the file to be saved   •   editable</value></data>
+  <data name="MonacoBlame" xml:space="preserve"><value>File blame</value></data>
+  <data name="MonacoCommitsPorTrecho" xml:space="preserve"><value>Commits for each block</value></data>
+  <data name="MonacoComparacao" xml:space="preserve"><value>File comparison</value></data>
+  <data name="MonacoConflito" xml:space="preserve"><value>Conflict {0} · {1}</value></data>
+  <data name="MonacoEditadoAMao" xml:space="preserve"><value>edited manually</value></data>
+  <data name="MonacoHistoricoLinhas" xml:space="preserve"><value>View history of selected lines</value></data>
+  <data name="MonacoPendente" xml:space="preserve"><value>unresolved</value></data>
+  <data name="MonacoRedimensionar" xml:space="preserve"><value>Drag to resize or use the up and down arrow keys</value></data>
+  <data name="MonacoResultado" xml:space="preserve"><value>Editable conflict result</value></data>
+  <data name="MonacoSomenteLeitura" xml:space="preserve"><value>{0} (read-only)</value></data>
+  <data name="MonacoUsando" xml:space="preserve"><value>using {0}</value></data>
+  <data name="MonacoVazio" xml:space="preserve"><value>(empty)</value></data>
   <data name="MontarPlanoBranchDica" xml:space="preserve"><value>Prepare the plan for the current branch, including this commit.</value></data>
   <data name="MostrarMerges" xml:space="preserve"><value>Show merges</value></data>
   <data name="NenhumArquivo" xml:space="preserve"><value>No files</value></data>

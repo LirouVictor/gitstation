@@ -135,6 +135,30 @@ public sealed partial class MonacoNoNavegadorTests
         });
     }
 
+    [Fact]
+    public void Diff_em_ingles_carrega_os_rotulos_e_o_idioma_do_editor()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var anterior = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            try
+            {
+                var (janela, painel) = await AbrirAsync(new PainelMonaco());
+                using var tempo = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                try
+                {
+                    const string conferiu = "document.documentElement.lang === 'en' && !globalThis._VSCODE_NLS_MESSAGES && " +
+                        "document.getElementById('diff')?.getAttribute('aria-label') === 'File comparison'";
+                    while (await painel.AvaliarAsync(conferiu) != "true") await Task.Delay(50, tempo.Token);
+                }
+                finally { janela.Close(); }
+            }
+            finally { System.Globalization.CultureInfo.CurrentUICulture = anterior; }
+        });
+    }
+
     static async Task SelecionarELerHistoricoAsync(WebView2 web, Func<string, Task<string>> avaliar, string editor)
     {
         var numero = $"[...document.querySelectorAll('{editor} .line-numbers')].find(l => l.textContent.trim() === '2')";

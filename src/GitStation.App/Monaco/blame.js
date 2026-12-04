@@ -4,6 +4,7 @@
 // (Ctrl+clique: o commit inteiro). A coluna é desenhada só para os blocos visíveis, a cada rolagem.
 
 import { buscarNoEditor, criarEditorDeLeitura } from './arquivo.js';
+import { texto } from './localizacao.js';
 
 export function ligarBlame(monaco, enviar, opcoesDoEditor) {
     const raiz = document.getElementById('blame');
@@ -92,7 +93,7 @@ export function ligarBlame(monaco, enviar, opcoesDoEditor) {
         mensagem.textContent = c.mensagem;
         const acao = document.createElement('div');
         acao.className = 'acao';
-        acao.textContent = 'Clique: diff deste arquivo no commit  ·  Ctrl+clique: o commit inteiro';
+        acao.textContent = texto('MonacoAcaoBlame', 'Clique: diff deste arquivo no commit  ·  Ctrl+clique: o commit inteiro');
         dica.append(titulo, quando, mensagem, acao);
         dica.style.display = 'block';
         const maxY = window.innerHeight - dica.offsetHeight - 8;

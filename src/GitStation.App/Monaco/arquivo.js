@@ -1,5 +1,6 @@
 import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
 import { ligarHistoricoDeLinhas } from './historico-de-linhas.js';
+import { texto as traduzir } from './localizacao.js';
 
 export function criarEditorDeLeitura(monaco, area, comuns, opcoes = {}) {
     const editor = monaco.editor.create(area, {
@@ -43,7 +44,7 @@ export function ligarArquivo(monaco, comuns, pedirHistorico) {
             }
             limparModelo();
             carga = cargaDoArquivo;
-            editor.updateOptions({ ariaLabel: caminho + ' (somente leitura)' });
+            editor.updateOptions({ ariaLabel: traduzir('MonacoSomenteLeitura', '{0} (somente leitura)', caminho) });
             editor.setModel(monaco.editor.createModel(texto, undefined, uri));
             editor.layout();
         },

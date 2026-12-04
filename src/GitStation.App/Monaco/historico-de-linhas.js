@@ -1,3 +1,5 @@
+import { texto } from './localizacao.js';
+
 export function intervaloSelecionado(editor) {
     const selecao = editor.getSelection();
     if (!selecao || selecao.isEmpty()) return null;
@@ -10,7 +12,7 @@ export function ligarHistoricoDeLinhas(editor, pedirHistorico) {
     const disponivel = editor.createContextKey('gitstationHistoricoDeLinhas', false);
     editor.addAction({
         id: 'gitstation.historicoDeLinhas',
-        label: 'Ver histórico das linhas selecionadas',
+        label: texto('MonacoHistoricoLinhas', 'Ver histórico das linhas selecionadas'),
         contextMenuGroupId: 'navigation',
         precondition: 'gitstationHistoricoDeLinhas && editorHasSelection && !editorHasMultipleSelections',
         run: () => {

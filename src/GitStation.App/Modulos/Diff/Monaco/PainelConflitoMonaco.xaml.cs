@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using GitStation.App.Localizacao;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.Core.Diff;
 
@@ -48,18 +49,19 @@ public partial class PainelConflitoMonaco : UserControl
         Arquivo = arquivo;
         TemAlteracao = false;
         var lados = arquivo.Lados;
-        CabecalhoEntrando.Text = lados.TituloEntrando + (lados.DetalheEntrando.Length > 0 ? $"   •   {lados.DetalheEntrando}" : "") + "   •   só leitura";
+        var somenteLeitura = Textos.Ler("ConflitoSomenteLeitura");
+        CabecalhoEntrando.Text = lados.TituloEntrando + (lados.DetalheEntrando.Length > 0 ? $"   •   {lados.DetalheEntrando}" : "") + "   •   " + somenteLeitura;
         BotaoEntrando.Texto = lados.UsarEntrando;
         BotaoEntrando.ToolTip = "Alt+2";
         BotaoAtual.Texto = lados.UsarAtual;
         BotaoAtual.ToolTip = "Alt+1";
-        MenuDois.Header = $"{lados.TituloAtual} primeiro (Alt+3)";
-        MenuDoisInvertido.Header = $"{lados.TituloEntrando} primeiro";
+        MenuDois.Header = Textos.Formatar("ConflitoPrimeiro", lados.TituloAtual) + " (Alt+3)";
+        MenuDoisInvertido.Header = Textos.Formatar("ConflitoPrimeiro", lados.TituloEntrando);
         _pendentes = arquivo.Juncao.Conflitos.Count;
         _numero = 0;
         _total = arquivo.Juncao.Conflitos.Count;
         _escolha = null;
-        CabecalhoAtual.Text = lados.TituloAtual + (lados.DetalheAtual.Length > 0 ? $"   •   {lados.DetalheAtual}" : "") + "   •   só leitura";
+        CabecalhoAtual.Text = lados.TituloAtual + (lados.DetalheAtual.Length > 0 ? $"   •   {lados.DetalheAtual}" : "") + "   •   " + somenteLeitura;
         // Onde cada conflito está nos painéis de cima, para revelá-lo ao navegar no resultado.
         var posicoes = AnaliseConflito.Analisar(arquivo.Atual, arquivo.Entrando, arquivo.Juncao.Resultado, arquivo.Juncao.Conflitos)
             .Pendentes.ToDictionary(p => p.Numero);
@@ -79,8 +81,8 @@ public partial class PainelConflitoMonaco : UserControl
             Opcoes = new[]
             {
                 new[] { lados.UsarEntrando, "entrando", lados.CurtoEntrando }, new[] { lados.UsarAtual, "atual", lados.CurtoAtual },
-                new[] { $"Os dois ({lados.CurtoAtual} primeiro)", "atualDepois", $"os dois ({lados.CurtoAtual} primeiro)" },
-                new[] { $"Os dois ({lados.CurtoEntrando} primeiro)", "entrandoDepois", $"os dois ({lados.CurtoEntrando} primeiro)" },
+                new[] { Textos.Formatar("ConflitoAmbosPrimeiro", lados.CurtoAtual), "atualDepois", Textos.Formatar("ConflitoAmbosEstado", lados.CurtoAtual) },
+                new[] { Textos.Formatar("ConflitoAmbosPrimeiro", lados.CurtoEntrando), "entrandoDepois", Textos.Formatar("ConflitoAmbosEstado", lados.CurtoEntrando) },
             },
         });
     }
@@ -181,8 +183,13 @@ public partial class PainelConflitoMonaco : UserControl
     /// <summary>A ficha diz em qual conflito os botões vão agir; o botão da escolha atual fica desligado.</summary>
     void AtualizarFicha()
     {
-        var falta = _pendentes == 0 ? "tudo resolvido" : _pendentes == 1 ? "falta 1" : $"faltam {_pendentes}";
-        TextoFicha.Text = _numero == 0 ? "Sem conflitos" : $"Conflito {_numero} de {_total}   ·   {falta}";
+        var falta = _pendentes switch
+        {
+            0 => Textos.Ler("ConflitoTudoResolvido"),
+            1 => Textos.Ler("ConflitoFaltaUm"),
+            _ => Textos.Formatar("ConflitoFaltam", _pendentes),
+        };
+        TextoFicha.Text = _numero == 0 ? Textos.Ler("ConflitoSemConflitos") : Textos.Formatar("ConflitoContagem", _numero, _total, falta);
         BotaoEntrando.IsEnabled = _numero > 0 && _escolha != "entrando";
         BotaoAtual.IsEnabled = _numero > 0 && _escolha != "atual";
         BotaoDois.IsEnabled = _numero > 0;

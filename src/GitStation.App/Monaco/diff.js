@@ -7,6 +7,7 @@ import { ligarBlame } from './blame.js';
 import { buscarNoEditor, ligarArquivo } from './arquivo.js';
 import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
 import { criarNavegacaoDeOcorrencias } from './ocorrencias-do-diff.js';
+import { localizarPagina } from './localizacao.js';
 import { intervaloSelecionado, ligarHistoricoDeLinhas } from './historico-de-linhas.js';
 import { OverviewRulerFeature } from './node_modules/monaco-editor/esm/vs/editor/browser/widget/diffEditor/features/overviewRulerFeature.js';
 
@@ -25,6 +26,7 @@ self.MonacoEnvironment = {
 const host = window.chrome?.webview;
 const enviar = (mensagem) => host?.postMessage(mensagem);
 const raiz = document.getElementById('diff');
+localizarPagina();
 
 // Comum ao diff e ao resultado do conflito: colchetes coloridos (cores do tema), palavras iguais realçadas e barras finas.
 const comuns = {

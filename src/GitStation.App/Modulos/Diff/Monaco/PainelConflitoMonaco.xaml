@@ -1,6 +1,7 @@
 <UserControl x:Class="GitStation.App.Modulos.Diff.Monaco.PainelConflitoMonaco"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:c="clr-namespace:GitStation.App.Controles"
              Background="Transparent">
@@ -20,19 +21,19 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Pílulas como no diff: cada lado na cor do cabeçalho dele (atual em vermelho, o que vem em verde-água), "Os dois" em roxo,
+        <!-- Pílulas como no diff: cada lado na cor do cabeçalho dele (atual em vermelho, o que vem em verde-água), "{loc:Texto ConflitoAmbos}" em roxo,
              navegação em azul. A esquerda quebra linha quando falta largura, para nada ficar por baixo de "Exibir" e "Salvar". -->
         <Grid Margin="0,0,0,6">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <WrapPanel x:Name="FerramentasEsquerda" Orientation="Horizontal">
                 <Border Style="{StaticResource FichaDiff}" VerticalAlignment="Center" Margin="0,0,6,4">
-                    <TextBlock x:Name="TextoFicha" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold" Text="Carregando…"/>
+                    <TextBlock x:Name="TextoFicha" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold" Text="{loc:Texto Carregando}"/>
                 </Border>
-                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="Conflito anterior" ToolTip="Conflito anterior (Shift+F7 ou Alt+↑)" Icone="ChevronUp24" Click="AoAnterior"/>
-                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="Próximo conflito" ToolTip="Próximo conflito (F7 ou Alt+↓)" Icone="ChevronDown24" Click="AoProximo" Margin="0,0,12,4"/>
+                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto ConflitoAnterior}" ToolTip="{loc:Texto ConflitoAnteriorDica}" Icone="ChevronUp24" Click="AoAnterior"/>
+                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto ConflitoProximo}" ToolTip="{loc:Texto ConflitoProximoDica}" Icone="ChevronDown24" Click="AoProximo" Margin="0,0,12,4"/>
                 <c:Pilula x:Name="BotaoAtual" Style="{StaticResource AcaoDiff}" Icone="ArrowLeft24" Tom="Vermelho" Click="AoEscolher" Tag="atual"/>
                 <c:Pilula x:Name="BotaoEntrando" Style="{StaticResource AcaoDiff}" Icone="ArrowRight24" Tom="Verde" Click="AoEscolher" Tag="entrando"/>
-                <c:Pilula x:Name="BotaoDois" Style="{StaticResource AcaoDiff}" Texto="Os dois" Icone="Merge24" Tom="Roxo" Margin="0,0,12,4" ToolTip="Usar as duas versões, na ordem escolhida">
+                <c:Pilula x:Name="BotaoDois" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoAmbos}" Icone="Merge24" Tom="Roxo" Margin="0,0,12,4" ToolTip="{loc:Texto ConflitoAmbosDica}">
                     <c:Pilula.Menu>
                         <ContextMenu>
                             <MenuItem x:Name="MenuDois" Click="AoEscolher" Tag="atualDepois"/>
@@ -40,22 +41,22 @@
                         </ContextMenu>
                     </c:Pilula.Menu>
                 </c:Pilula>
-                <c:Pilula x:Name="BotaoDesfazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="Desfazer" Tom="Neutro" ToolTip="Desfazer no resultado (Ctrl+Z)" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,4,4"/>
-                <c:Pilula x:Name="BotaoRefazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="Refazer" Tom="Neutro" ToolTip="Refazer no resultado (Ctrl+Y)" Icone="ArrowRedo24" Click="AoRefazer"/>
+                <c:Pilula x:Name="BotaoDesfazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoDesfazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoDesfazerDica}" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,4,4"/>
+                <c:Pilula x:Name="BotaoRefazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoRefazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoRefazerDica}" Icone="ArrowRedo24" Click="AoRefazer"/>
             </WrapPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                <c:Pilula x:Name="BotaoExibir" Style="{StaticResource AcaoDiff}" Texto="Exibir" Icone="Eye24" Tom="Neutro">
+                <c:Pilula x:Name="BotaoExibir" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto DiffExibir}" Icone="Eye24" Tom="Neutro">
                     <c:Pilula.Menu>
                         <ContextMenu>
-                            <MenuItem x:Name="ChaveSoConflitos" Header="Só conflitos" IsCheckable="True" Checked="AoSoConflitos" Unchecked="AoSoConflitos"
-                                      ToolTip="Mostra os conflitos pendentes e as linhas ao redor."/>
-                            <MenuItem x:Name="ChaveRecolher" Header="Recolher trechos iguais" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
-                            <MenuItem x:Name="ChaveEspacos" Header="Ignorar espaços" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
-                            <MenuItem x:Name="ChaveQuebrar" Header="Quebrar linhas" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveSoConflitos" Header="{loc:Texto ConflitoSoConflitos}" IsCheckable="True" Checked="AoSoConflitos" Unchecked="AoSoConflitos"
+                                      ToolTip="{loc:Texto ConflitoSoConflitosDica}"/>
+                            <MenuItem x:Name="ChaveRecolher" Header="{loc:Texto DiffRecolherIguais}" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveEspacos" Header="{loc:Texto DiffIgnorarEspacos}" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveQuebrar" Header="{loc:Texto DiffQuebrarLinhas}" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>
                         </ContextMenu>
                     </c:Pilula.Menu>
                 </c:Pilula>
-                <c:Pilula x:Name="Salvar" Style="{StaticResource AcaoDiff}" Texto="Salvar e marcar resolvido" Icone="DocumentCheckmark24" Tom="Destaque" Preenchida="True"
+                <c:Pilula x:Name="Salvar" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoSalvar}" Icone="DocumentCheckmark24" Tom="Destaque" Preenchida="True"
                           ToolTip="Ctrl+S" Click="AoSalvar" Margin="0,0,0,4"/>
             </StackPanel>
         </Grid>

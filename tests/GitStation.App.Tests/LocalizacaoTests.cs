@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using GitStation.App.Localizacao;
+using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.App.Modulos.Personalizacao;
 using GitStation.App.Tema;
 using GitStation.Core.Armazenamento;
@@ -44,6 +45,28 @@ public sealed class LocalizacaoTests
         var exportada = JsonSerializer.Serialize(antiga with { IdiomaDaInterface = "en" });
         var nova = JsonSerializer.Deserialize<PreferenciasDeAparencia>(exportada)!;
         IdiomasDaInterface.Buscar(nova.IdiomaDaInterface).Codigo.Should().Be("en");
+    }
+
+    [Theory]
+    [InlineData("pt-BR", "Comparação de arquivos")]
+    [InlineData("en", "File comparison")]
+    public void Monaco_recebe_o_idioma_e_os_textos_do_app_antes_de_abrir_a_pagina(string cultura, string comparacao)
+    {
+        var anterior = CultureInfo.CurrentUICulture;
+        const string prefixo = "globalThis.gitstationLocalizacao = ";
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultura);
+            var script = PonteMonaco.PrepararLocalizacao();
+            script.Should().StartWith(prefixo).And.EndWith(";");
+            using var dados = JsonDocument.Parse(script[prefixo.Length..^1]);
+            dados.RootElement.GetProperty("idioma").GetString().Should().Be(cultura);
+            dados.RootElement.GetProperty("textos").GetProperty("MonacoComparacao").GetString().Should().Be(comparacao);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = anterior;
+        }
     }
 
     [Fact]
