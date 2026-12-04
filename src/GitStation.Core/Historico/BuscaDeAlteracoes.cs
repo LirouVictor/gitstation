@@ -19,6 +19,7 @@ public sealed class BuscaDeAlteracoes(IGit git)
 {
     internal const int MaximoDeCommits = 100;
     internal const int MaximoDeResultados = 500;
+    static readonly Version VersaoMinimaDoPeriodoExato = new(2, 37);
 
     public async Task<Resultado<AlteracoesEncontradas>> BuscarAsync(string repo, FiltroDeAlteracoes filtro, CancellationToken cancelar = default)
     {
@@ -30,6 +31,9 @@ public sealed class BuscaDeAlteracoes(IGit git)
             return Resultado.Falha<AlteracoesEncontradas>("Use um caminho válido e um texto de uma linha.");
         if (filtro.Desde > filtro.Ate)
             return Resultado.Falha<AlteracoesEncontradas>("A data inicial precisa ser anterior ou igual à data final.");
+
+        if (filtro is { PeriodoExato: true, Desde: not null } && await ValidarVersaoDoPeriodoExatoAsync(repo, cancelar) is { } erro)
+            return Resultado.Falha<AlteracoesEncontradas>(erro);
 
         var args = Git.Em(repo).Comando("log").Opcao("--date-order").Opcao("--name-only").Opcao("-z")
             .Opcao("--format=tformat:%x00%H%x00%ct%x00%s").Opcao($"--max-count={MaximoDeCommits + 1}")
@@ -56,6 +60,22 @@ public sealed class BuscaDeAlteracoes(IGit git)
         var bruto = await git.ExecutarAsync(args.ComTimeout(ConsultasGit.TempoLongo), cancelar);
         cancelar.ThrowIfCancellationRequested();
         return bruto.Mapear(s => Interpretar(s.Texto));
+    }
+
+    async Task<Erro?> ValidarVersaoDoPeriodoExatoAsync(string repo, CancellationToken cancelar)
+    {
+        var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Opcao("--version"), cancelar);
+        cancelar.ThrowIfCancellationRequested();
+        const string prefixo = "git version ";
+        var linha = saida.PrimeiraLinha();
+        if (!saida.Sucesso || !linha.StartsWith(prefixo, StringComparison.OrdinalIgnoreCase)
+            || !Version.TryParse(string.Join('.', linha[prefixo.Length..].Split('.').Take(2)), out var versao))
+            return new Erro("Não foi possível confirmar a versão do Git para usar o período exato.",
+                AcaoSugerida: "Verifique a instalação do Git ou selecione outro período.");
+
+        return versao >= VersaoMinimaDoPeriodoExato ? null
+            : new Erro($"O período exato exige Git 2.37 ou mais recente. Versão instalada: {linha[prefixo.Length..]}.",
+                AcaoSugerida: "Atualize o Git ou selecione outro período.");
     }
 
     async Task<Resultado<byte[]>> PontasPorNomeAsync(string repo, string trecho, CancellationToken cancelar)

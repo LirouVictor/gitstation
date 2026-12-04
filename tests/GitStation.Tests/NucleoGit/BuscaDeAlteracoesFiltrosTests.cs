@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
 using GitStation.Core.Historico;
+using GitStation.Core.Repos;
+using GitStation.TestKit;
 
 namespace GitStation.Tests.NucleoGit;
 
@@ -49,6 +51,25 @@ public sealed class BuscaDeAlteracoesFiltrosTests : NucleoGitBase
         (await busca.BuscarAsync(Repo.Caminho, filtro with { Desde = fim.AddDays(1) })).EhOk.Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData("git version 2.36.6.windows.1", true, false, "exige Git 2.37", "--version")]
+    [InlineData("git version 2.37.0.windows.1", true, true, "", "--since-as-filter=")]
+    [InlineData("git version 2.36.6.windows.1", false, true, "", "--since=")]
+    [InlineData("desconhecida", true, false, "confirmar a versão", "--version")]
+    public async Task Periodo_exato_verifica_a_versao_antes_do_log(string versao, bool exato, bool sucesso, string erro, string opcao)
+    {
+        var runner = new RunnerFalso(comando => comando.Argumentos.Contains("--version") ? RunnerFalso.Saida(0, versao) : RunnerFalso.Saida(0));
+        var busca = new BuscaDeAlteracoes(new GitExecutor(runner, new SshVazio()));
+        var filtro = new FiltroDeAlteracoes("PedidoService", "", DateTimeOffset.UnixEpoch, PeriodoExato: exato);
+
+        var resultado = await busca.BuscarAsync(Repo.Caminho, filtro);
+
+        resultado.EhOk.Should().Be(sucesso);
+        if (!sucesso) resultado.Erro.Causa.Should().Contain(erro);
+        runner.Comandos.Should().HaveCount(exato && sucesso ? 2 : 1);
+        runner.Comandos[^1].Argumentos.Should().Contain(a => a.StartsWith(opcao, StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task Centenas_de_branches_distintas_nao_estouram_a_linha_de_comando_e_preservam_o_limite()
     {
@@ -70,6 +91,12 @@ public sealed class BuscaDeAlteracoesFiltrosTests : NucleoGitBase
         amplo.EhOk.Should().BeTrue(amplo.ToString());
         amplo.Valor.Truncada.Should().BeTrue();
         amplo.Valor.Itens.Should().HaveCount(BuscaDeAlteracoes.MaximoDeCommits);
+    }
+
+    sealed class SshVazio : IAmbienteSsh
+    {
+        public Task<IReadOnlyDictionary<string, string?>> ObterAsync(CancellationToken cancelar = default) =>
+            Task.FromResult<IReadOnlyDictionary<string, string?>>(new Dictionary<string, string?>());
     }
 
     async Task ImportarAsync(StringBuilder entrada)
