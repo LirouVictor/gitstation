@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using GitStation.App.Animacoes;
 using GitStation.App.Controles;
+using GitStation.App.Localizacao;
 using GitStation.App.Tema;
 using GitStation.App.Modulos.Instalacoes;
 using GitStation.App.Modulos.JanelaPrincipal;
@@ -51,24 +52,29 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         // Na ordem de ConfiguracoesViewModel.Secoes.
         _paineis = [Painel1, Painel2, Painel4, Painel5, PainelAtalhos, PainelIcones, PainelProjetos, PainelGrupos, PainelAtualizacoes, PainelSsh, PainelCheckout, PainelTransferenciaConteudo];
         foreach (var painel in _paineis) painel.RenderTransform = new TranslateTransform();
-        Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes;
+        string[] titulos = ["Git", Textos.Ler("Caminhos"), Textos.Ler("ProtecaoBranches"), Textos.Ler("AparenciaInterface"),
+            Textos.Ler("Atalhos"), Textos.Ler("Icones"), Textos.Ler("Projetos"), Textos.Ler("Grupos"), Textos.Ler("Atualizacoes"),
+            "SSH", Textos.Ler("RegrasCheckout"), Textos.Ler("ImportacaoExportacao")];
+        Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes.Zip(titulos, (id, titulo) => new Secao(id, titulo)).ToArray();
         Navegacao.SelectedIndex = 0;
     }
 
     public void Receber(object? parametro)
     {
-        if (parametro is string secao && Navegacao.Items.Contains(secao)) Navegacao.SelectedItem = secao;
+        if (parametro is string secao && ConfiguracoesViewModel.Secoes.Contains(secao)) Navegacao.SelectedValue = secao;
         if (parametro is AcaoDeCadastro cadastro)
         {
-            Navegacao.SelectedItem = SecaoProjetos;
+            Navegacao.SelectedValue = SecaoProjetos;
             _ = Dispatcher.InvokeAsync(() => cadastro == AcaoDeCadastro.Adicionar ? _projetos.AdicionarAsync() : _projetos.ClonarAsync());
         }
         if (parametro is PedidoDeAtualizacao pedido)
         {
-            Navegacao.SelectedItem = SecaoAtualizacoes;
+            Navegacao.SelectedValue = SecaoAtualizacoes;
             _ = pedido.Versao is { } versao ? _atualizacoes.InstalarVersaoAsync(versao) : _atualizacoes.VerificarAsync();
         }
     }
+
+    sealed record Secao(string Id, string Titulo);
 
     void AoMudarSecao(object sender, SelectionChangedEventArgs e) => Mostrar(Navegacao.SelectedIndex);
 

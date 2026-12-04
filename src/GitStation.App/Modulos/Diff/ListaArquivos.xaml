@@ -1,6 +1,7 @@
 <UserControl x:Class="GitStation.App.Modulos.Diff.ListaArquivos"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
              xmlns:d="clr-namespace:GitStation.App.Modulos.Diff"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <UserControl.Resources>
@@ -22,11 +23,11 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <ui:Button x:Name="BotaoRecolher" Style="{StaticResource BotaoIconeDiff}" Margin="0" ToolTip="Recolhe a lista de arquivos para dar mais espaço ao diff (Ctrl+B)"
+                <ui:Button x:Name="BotaoRecolher" Style="{StaticResource BotaoIconeDiff}" Margin="0" ToolTip="{loc:Texto DiffRecolherLista}"
                            Icon="{ui:SymbolIcon PanelLeftContract24}" Click="AoRecolher"/>
                 <TextBlock x:Name="Titulo" Grid.Column="1" Margin="8,0" VerticalAlignment="Center" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
-                <ui:Button x:Name="BotaoAtualizar" Grid.Column="2" Style="{StaticResource BotaoIconeDiff}" ToolTip="Lê de novo os arquivos alterados (F5)"
+                <ui:Button x:Name="BotaoAtualizar" Grid.Column="2" Style="{StaticResource BotaoIconeDiff}" ToolTip="{loc:Texto DiffAtualizarLista}"
                            Icon="{ui:SymbolIcon ArrowSync24}" Click="AoAtualizar"/>
             </Grid>
             <ListBox x:Name="Lista" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch"

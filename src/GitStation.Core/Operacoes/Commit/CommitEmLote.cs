@@ -88,7 +88,7 @@ public sealed class CommitEmLote(
             if (!preparo.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(new Erro("Não foi possível preparar os arquivos (git add)", preparo.Erro.ToString()));
         }
 
-        var falha = await CommitarAsync(projeto.Caminho, opcoes.Mensagem, cancelar);
+        var falha = await CommitarAsync(git, projeto.Caminho, opcoes.Mensagem, cancelar);
         if (falha is not null) return ResultadoDoProjeto<ResultadoDeCommit>.Falha($"commit falhou - {falha}", null, "Hook ou configuração do git? Veja a Saída.");
 
         var hash = (await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("rev-parse").Opcao("--short").Argumento("HEAD"), cancelar)).PrimeiraLinha().Trim();
@@ -123,13 +123,15 @@ public sealed class CommitEmLote(
     }
 
     // Mensagem num arquivo temporário (várias linhas, sem problema de aspas); hook que recusa devolve o motivo.
-    async Task<string?> CommitarAsync(string repo, string mensagem, CancellationToken cancelar)
+    internal static async Task<string?> CommitarAsync(IGit git, string repo, string mensagem, CancellationToken cancelar, bool amend = false)
     {
         var arquivo = Path.Combine(Path.GetTempPath(), "gitstation-commit-" + Guid.NewGuid().ToString("N") + ".txt");
         await File.WriteAllTextAsync(arquivo, mensagem.Trim() + "\n", new UTF8Encoding(false), cancelar);
         try
         {
-            var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("commit").Opcao("-F").Argumento(arquivo), cancelar);
+            var args = Git.Em(repo).Comando("commit");
+            if (amend) args = args.Opcao("--amend");
+            var saida = await git.ExecutarBrutoAsync(args.Opcao("-F").Argumento(arquivo), cancelar);
             if (saida.Sucesso) return null;
             var texto = saida.TextoErro.Trim().Length > 0 ? saida.TextoErro : saida.Texto;
             return texto.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? "o git recusou o commit";

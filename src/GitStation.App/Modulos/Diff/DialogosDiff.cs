@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using GitStation.Core;
 using GitStation.Core.Diff;
 using GitStation.Core.Interacao;
@@ -17,8 +18,8 @@ public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoD
             Owner = dona,
             Title = previa.Titulo,
             Content = previa.Mensagem,
-            PrimaryButtonText = "Sim",
-            CloseButtonText = "Não",
+            PrimaryButtonText = Textos.Ler("DiffSim"),
+            CloseButtonText = Textos.Ler("DiffNao"),
         };
         return await caixa.ShowDialogAsync() == MessageBoxResult.Primary;
     }
@@ -27,9 +28,9 @@ public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoD
     {
         var caixa = new MessageBox
         {
-            Owner = dona, Title = "Edição não gravada", Content = $"Gravar as alterações de {arquivo}?",
-            PrimaryButtonText = "Salvar", SecondaryButtonText = "Descartar", IsSecondaryButtonEnabled = true,
-            CloseButtonText = "Continuar editando",
+            Owner = dona, Title = Textos.Ler("DiffEdicaoNaoGravada"), Content = Textos.Formatar("DiffConfirmarGravacao", arquivo),
+            PrimaryButtonText = Textos.Ler("Salvar"), SecondaryButtonText = Textos.Ler("Descartar"), IsSecondaryButtonEnabled = true,
+            CloseButtonText = Textos.Ler("DiffContinuarEditando"),
         };
         return await caixa.ShowDialogAsync() switch
         {
@@ -53,7 +54,7 @@ public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoD
             Content = mensagem,
             PrimaryButtonText = primeira.Texto,
             SecondaryButtonText = segunda.Texto,
-            CloseButtonText = "Decidir depois",
+            CloseButtonText = Textos.Ler("DiffDecidirDepois"),
             IsSecondaryButtonEnabled = true,
         };
         return await caixa.ShowDialogAsync() switch

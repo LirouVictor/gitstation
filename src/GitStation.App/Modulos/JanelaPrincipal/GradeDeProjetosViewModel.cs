@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Controles;
+using GitStation.App.Localizacao;
 using GitStation.Core.Estado;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
@@ -60,17 +61,17 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     public int MarcadosForaDaBusca => _todos.Count(i => i.Marcado && !Visiveis.Contains(i));
 
     public bool TemMarcadosForaDaBusca => MarcadosForaDaBusca > 0;
-    public string TextoForaDaBusca => $"Fora da busca: {MarcadosForaDaBusca}. Continuam no lote.";
+    public string TextoForaDaBusca => Textos.Formatar("ForaDaBusca", MarcadosForaDaBusca);
     public string DicaDoLote => string.Join(Environment.NewLine, _todos.Where(i => i.Marcado)
-        .Select(i => Visiveis.Contains(i) ? i.Nome : $"{i.Nome} (fora da busca)"));
+        .Select(i => Visiveis.Contains(i) ? i.Nome : Textos.Formatar("ProjetoForaDaBusca", i.Nome)));
 
     public bool SemLinhas => Visiveis.Count == 0;
 
-    public string TituloVazio => Busca.Trim().Length > 0 ? $"Nenhum projeto combina com \"{Busca.Trim()}\"" : "Nenhum projeto configurado";
+    public string TituloVazio => Busca.Trim().Length > 0 ? Textos.Formatar("NenhumResultadoProjeto", Busca.Trim()) : Textos.Ler("NenhumProjeto");
 
     public string DescricaoVazia => Busca.Trim().Length > 0
-        ? "Limpe a busca para ver todos os projetos."
-        : "Adicione uma pasta local ou clone um repositório para começar.";
+        ? Textos.Ler("LimparBusca")
+        : Textos.Ler("AdicionarPrimeiroProjeto");
 
     /// <summary>Verdadeiro se todos os visíveis estão marcados; nulo se só alguns; falso se nenhum.</summary>
     public bool? TodosMarcados
@@ -122,18 +123,25 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         _relogio.GetUtcNow() - _ultimaLeitura < IntervaloEntreLeituras ? Task.CompletedTask : LerAsync();
 
     /// <summary>Lê o estado de todos os projetos. Não faz nada durante uma operação (ela mesma pede a leitura ao terminar).</summary>
-    public async Task LerAsync()
+    public async Task LerAsync(IReadOnlyList<Projeto>? prioritarios = null)
     {
-        if (Lendo || _coordenador.EmAndamento) return;
+        if (_coordenador.EmAndamento) return;
+        if (Lendo)
+        {
+            if (prioritarios is not null) _reler = true;
+            return;
+        }
         Lendo = true;
         try
         {
-            foreach (var situacao in await _leitor.LerTodosAsync([.. _todos.Select(i => i.Projeto)]))
-                _lidas[situacao.Projeto.Caminho] = situacao;
-            foreach (var item in _todos)
-                if (_lidas.TryGetValue(item.Caminho, out var lida) && lida.Projeto.FonteDaVersao == item.Projeto.FonteDaVersao)
-                    item.Situacao = lida;
-            if (!string.IsNullOrWhiteSpace(Busca)) Filtrar();
+            var todos = _todos.Select(i => i.Projeto).ToArray();
+            if (prioritarios is { Count: > 0 })
+            {
+                var caminhos = prioritarios.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                await LerProjetosAsync([.. todos.Where(p => caminhos.Contains(p.Caminho))]);
+                todos = [.. todos.Where(p => !caminhos.Contains(p.Caminho))];
+            }
+            await LerProjetosAsync(todos);
             _ultimaLeitura = _relogio.GetUtcNow();
             Lida?.Invoke();
         }
@@ -146,6 +154,17 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
                 _ = LerAsync();
             }
         }
+    }
+
+    async Task LerProjetosAsync(Projeto[] projetos)
+    {
+        if (projetos.Length == 0) return;
+        var atuais = (await _leitor.LerTodosAsync(projetos)).ToDictionary(s => s.Projeto.Caminho, StringComparer.OrdinalIgnoreCase);
+        foreach (var (caminho, situacao) in atuais) _lidas[caminho] = situacao;
+        foreach (var item in _todos)
+            if (atuais.TryGetValue(item.Caminho, out var lida) && lida.Projeto.FonteDaVersao == item.Projeto.FonteDaVersao)
+                item.Situacao = lida;
+        if (!string.IsNullOrWhiteSpace(Busca)) Filtrar();
     }
 
     partial void OnBuscaChanged(string value) => Filtrar();

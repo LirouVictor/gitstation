@@ -1,4 +1,5 @@
 using GitStation.Core.Interacao;
+using GitStation.Core.Projetos;
 using GitStation.Core.Saida;
 
 namespace GitStation.Core.Operacoes;
@@ -20,6 +21,7 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
 
     /// <summary>Último passo do lote em curso (nulo fora de operação).</summary>
     public EventoDeProgresso? Passo { get; private set; }
+    public IReadOnlyList<Projeto> ProjetosDaOperacao { get; private set; } = [];
 
     public event Action? Alterado;
 
@@ -28,6 +30,7 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
         OperacaoEmLote<TOpcoes, TResultado> operacao, TOpcoes opcoes)
     {
         if (EmAndamento) return null;
+        ProjetosDaOperacao = [.. operacao.ProjetosAlvo(opcoes)];
         (EmAndamento, Operacao, Passo) = (true, operacao.Nome, null);
         _pararApos = new();
         _abortar = new();

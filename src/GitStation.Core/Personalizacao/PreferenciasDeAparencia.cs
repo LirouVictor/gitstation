@@ -28,6 +28,7 @@ public sealed record PreferenciasDeAparencia
     public const string Nome = "aparencia";
 
     public ModoDeTema? Modo { get; init; }
+    public string? IdiomaDaInterface { get; init; }
 
     public string? CorDeDestaque { get; init; }
 

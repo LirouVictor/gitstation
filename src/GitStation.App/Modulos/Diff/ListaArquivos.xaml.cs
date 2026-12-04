@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -12,7 +13,7 @@ public sealed record ItemArquivo(ArquivoAlterado Arquivo, Brush CorLetra, Brush 
     public bool Marcado { get; set; }
     public string Nome => Arquivo.Nome;
 
-    public string Pasta => Arquivo.Pasta.Length > 0 ? Arquivo.Pasta : "(raiz do projeto)";
+    public string Pasta => Arquivo.Pasta.Length > 0 ? Arquivo.Pasta : Textos.Ler("DiffRaiz");
 
     public string Letra => Arquivo.Letra.ToString();
 
@@ -21,8 +22,8 @@ public sealed record ItemArquivo(ArquivoAlterado Arquivo, Brush CorLetra, Brush 
     public string Descricao => char.ToUpperInvariant(Arquivo.Descricao[0]) + Arquivo.Descricao[1..];
 
     public string AcaoLocal => Arquivo.Tipo == TipoAlteracao.Novo
-        ? "Excluir arquivo novo…"
-        : "Descartar alterações deste arquivo…";
+        ? Textos.Ler("DiffExcluirArquivoNovo")
+        : Textos.Ler("DiffDescartarArquivo");
 
     public string LocalDaAlteracao => Arquivo.LocalDaAlteracao;
 
@@ -117,7 +118,7 @@ public partial class ListaArquivos : UserControl
         var marcados = Marcados.ToHashSet();
         var itens = arquivos.Select(Item).ToList();
         foreach (var item in itens) item.Marcado = marcados.Contains(item.Arquivo);
-        Titulo.Text = $"Arquivos  ({arquivos.Count})";
+        Titulo.Text = Textos.Formatar("DiffTotalArquivos", arquivos.Count);
         Lista.SelectionChanged -= AoSelecionar;
         Lista.ItemsSource = itens;
         Lista.SelectedItem = itens.Find(i => string.Equals(i.Arquivo.Caminho, antes, StringComparison.OrdinalIgnoreCase)) ?? itens.FirstOrDefault();

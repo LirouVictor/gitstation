@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows;
 using System.Windows.Controls;
 using GitStation.App.Modulos.JanelaPrincipal;
@@ -90,15 +91,16 @@ public partial class PainelMonaco : UserControl
         _selecao = null;
         AtualizarOcorrencias(0, 0, false);
         var editavel = PodeEditar(modelo);
-        CabecalhoEsq.Text = $"{RotuloEsquerdo()}   •   {Detalhe(modelo.Esquerda, modelo.Novo ? "não existia" : null)}";
-        CabecalhoDir.Text = $"{RotuloDireito()}   •   {Detalhe(modelo.Direita, modelo.Excluido ? "excluído" : null)}" + (editavel ? "   •   editável" : "");
+        CabecalhoEsq.Text = $"{RotuloEsquerdo()}   •   {Detalhe(modelo.Esquerda, modelo.Novo ? Textos.Ler("DiffNovoAntes") : null)}";
+        CabecalhoDir.Text = $"{RotuloDireito()}   •   {Detalhe(modelo.Direita, modelo.Excluido ? Textos.Ler("DiffExcluido") : null)}"
+            + (editavel ? "   •   " + Textos.Ler("DiffEditavel") : "");
         var aviso = NotasDiff.Aviso(modelo);
         if (modelo.Direita is { } dir && !editavel && PermiteEditarNaPasta && dir.FimDominante == "misto")
             aviso = ("Fins de linha misturados: para não trocá-los, edite este arquivo fora do diff.  " + aviso).TrimEnd();
         Aviso.Text = aviso;
         Aviso.Visibility = aviso.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ConfigurarTrechos(arquivo);
-        DefinirFicha("Comparando…");
+        DefinirFicha(Textos.Ler("DiffComparando"));
         var crlf = (modelo.Direita ?? modelo.Esquerda)?.FimDominante == "CRLF";
         Enviar("mostrar", new
         {
@@ -135,12 +137,12 @@ public partial class PainelMonaco : UserControl
         estado ?? (arquivo is null ? "" : $"{arquivo.NomeCodificacao} {arquivo.FimDominante}");
 
     internal string RotuloEsquerdo() => _revisoes is { } r
-        ? r.Stash ? "Base do stash" : r.Antes is null ? "Primeiro pai" : r.IncluirAntes ? $"Antes de {Encurtar(r.Antes)}" : Encurtar(r.Antes)
-        : _escopo == EscopoDoDiff.AreaDeTrabalho ? "Staging" : "Último commit";
+        ? r.Stash ? Textos.Ler("DiffBaseStash") : r.Antes is null ? Textos.Ler("DiffPrimeiroPai") : r.IncluirAntes ? Textos.Formatar("DiffAntesDe", Encurtar(r.Antes)) : Encurtar(r.Antes)
+        : _escopo == EscopoDoDiff.AreaDeTrabalho ? Textos.Ler("DiffStaging") : Textos.Ler("DiffUltimoCommit");
 
     internal string RotuloDireito() => _revisoes is { } r
         ? r.Stash ? $"Stash {Encurtar(r.Depois)}" : Encurtar(r.Depois)
-        : _escopo == EscopoDoDiff.Staging ? "Staging" : "Área de trabalho";
+        : _escopo == EscopoDoDiff.Staging ? Textos.Ler("DiffStaging") : Textos.Ler("DiffAreaTrabalho");
 
     static string Encurtar(string hash) => hash[..Math.Min(9, hash.Length)];
 

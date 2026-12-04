@@ -1,11 +1,30 @@
 # Histórico de versões do GitStation
 
+## 0.2.29 - 2026-12-04
+
+### Adicionado
+
+- Corrigir último commit (amend) para um projeto, com mensagem anterior, prévia do staging e aviso quando o commit aparece em referências remotas conhecidas.
+- Gerenciar remotos para adicionar, renomear e alterar o endereço de fetch de um remoto.
+- Reverter merge com escolha explícita do pai usado como base.
+- Seletor de idioma em Configurações, com português e uma prévia do inglês.
+
+### Corrigido
+
+- O diff local limpa a prévia ao descartar a última alteração e seleciona um arquivo restante quando houver.
+- O histórico de versões mostra as notas antigas sem os marcadores de negrito.
+
+### Melhorado
+
+- O histórico principal mostra os primeiros commits enquanto carrega o restante da consulta.
+- A grade atualiza primeiro os projetos que participaram da operação e depois confere os demais.
+
 ## 0.2.28 - 2026-12-03
 
 ### Corrigido
 
-- **Diff dos projetos marcados** respeita a ferramenta escolhida em Configurações. Com TortoiseGit ou WinMerge, abre o diff de cada projeto marcado.
-- **Commit** com push só publica branches novas quando **Publicar branch nova no origin** estiver marcada. Sem essa autorização, mantém o commit local e explica por que pulou o push.
+- Diff dos projetos marcados respeita a ferramenta escolhida em Configurações. Com TortoiseGit ou WinMerge, abre o diff de cada projeto marcado.
+- Commit com push só publica branches novas quando Publicar branch nova no origin estiver marcada. Sem essa autorização, mantém o commit local e explica por que pulou o push.
 - A busca de alterações com período exato avisa quando a versão do Git é anterior à 2.37.
 - O Monaco aceita mensagens de desfazer, refazer, escolher e salvar antes da criação do diff.
 
@@ -16,26 +35,26 @@
 
 ### Removido
 
-- Removidos o cartão **Instalações anteriores** da tela **Sobre / Atualizações** e a detecção de instalações antigas.
+- Removidos o cartão Instalações anteriores da tela Sobre / Atualizações e a detecção de instalações antigas.
 
 ## 0.2.27 - 2026-12-03
 
 ### Corrigido
 
-- Com foco no código do Monaco, **Ctrl+A** seleciona todo o texto do painel ativo, inclusive no Explorador do repositório.
-- Removida a barra de busca e tamanho da fonte do Monaco. **Ctrl+F**, **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+0** continuam disponíveis pelo teclado.
+- Com foco no código do Monaco, Ctrl+A seleciona todo o texto do painel ativo, inclusive no Explorador do repositório.
+- Removida a barra de busca e tamanho da fonte do Monaco. Ctrl+F, Ctrl+Mais, Ctrl+Menos e Ctrl+0 continuam disponíveis pelo teclado.
 
 ## 0.2.26 - 2026-12-03
 
 ### Adicionado
 
-- **Diff dos projetos marcados** no menu **Mais**, com uma aba por projeto e seleção de arquivo lembrada em cada aba.
+- Diff dos projetos marcados no menu Mais, com uma aba por projeto e seleção de arquivo lembrada em cada aba.
 - Busca no texto e controles de tamanho da fonte na barra compartilhada do Monaco, incluindo as prévias do histórico do arquivo e das linhas.
 
 ### Melhorado
 
-- O painel **Saída** permite selecionar e copiar trechos do log com **Ctrl+C**.
-- **Ctrl+Mais**, **Ctrl+Menos** e **Ctrl+0** ajustam a fonte do Monaco mesmo quando o foco está na lista de arquivos ou de commits.
+- O painel Saída permite selecionar e copiar trechos do log com Ctrl+C.
+- Ctrl+Mais, Ctrl+Menos e Ctrl+0 ajustam a fonte do Monaco mesmo quando o foco está na lista de arquivos ou de commits.
 
 ### Corrigido
 
@@ -87,7 +106,7 @@
 ### Corrigido
 
 - Os editores Monaco preservam a posição de leitura ao redimensionar e ao mudar a quebra de linhas no diff.
-- O botão **Navegar nesta revisão** no Explorador usa a seta de navegação alinhada ao texto.
+- O botão Navegar nesta revisão no Explorador usa a seta de navegação alinhada ao texto.
 
 ## 0.2.21 - 2026-12-02
 

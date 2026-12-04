@@ -1,4 +1,5 @@
 using GitStation.App.Controles;
+using GitStation.App.Localizacao;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.Core;
 using GitStation.Core.Comandos;
@@ -9,7 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GitStation.App.Modulos.OperacoesLote;
 
 /// <summary>Registra no catálogo os comandos das operações em lote (as pílulas, o menu e a paleta leem a mesma lista).</summary>
-public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDeBranch branch, AcoesDeManutencao manutencao, AcoesDeFerramentas ferramentas, CoordenadorDeOperacoes coordenador, IProjetos projetos) : IModulo
+public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDeBranch branch, AcoesDeManutencao manutencao, AcoesDeFerramentas ferramentas,
+    AcoesDeEdicaoGit edicao, CoordenadorDeOperacoes coordenador, IProjetos projetos) : IModulo
 {
     public string Nome => "Operações em lote";
 
@@ -21,12 +23,14 @@ public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDe
             catalogo.Adicionar(new Comando(id, texto, _ => acao(), grupo, icone, Habilitado: PodeOperar));
 
         Git("git.commit", "Commit nos projetos marcados", commitEPush.CommitAsync, "Checkmark");
+        Git("git.amend", Textos.Ler("ComandoAmend"), edicao.AmendAsync, "Edit");
+        Git("git.remotos", Textos.Ler("GerenciarRemotos"), edicao.RemotosAsync, "Link");
         Git("git.push", "Push dos projetos marcados", commitEPush.PushAsync, "ArrowUpload");
         Git("git.branch-criar", "Criar branch", branch.CriarAsync, "BranchFork", "Branch");
         Git("git.branch-renomear", "Renomear branch", () => branch.RenomearAsync(), "Rename", "Branch");
         Git("git.branch-excluir", "Excluir branches ou tags", () => branch.ExcluirAsync(), "Delete", "Branch");
         Git("git.rebase", "Rebase sobre uma branch", branch.RebaseAsync, "ArrowRepeatAll", "Branch");
-        Git("git.revert", "Reverter commit", branch.RevertAsync, "ArrowUndo", "Branch");
+        Git("git.revert", Textos.Ler("ReverterCommit"), edicao.RevertAsync, "ArrowUndo", "Branch");
         Git("git.merge", "Mesclar branch local", () => branch.MergeAsync(), "Merge", "Branch");
         Git("git.limpeza", "Limpeza de branches (mescladas e inativas)", manutencao.LimpezaAsync, "Broom", "Branch");
         Git("git.desfazer-commit", "Desfazer o último commit", manutencao.DesfazerAsync, "ArrowUndo", "Mais");
@@ -50,6 +54,7 @@ public static class ModuloOperacoesLoteExtensions
     public static IServiceCollection AddModuloOperacoesLote(this IServiceCollection servicos)
     {
         servicos.AddSingleton<AcoesDeCommitEPush>();
+        servicos.AddSingleton<AcoesDeEdicaoGit>();
         servicos.AddSingleton<AcoesDeBranch>();
         servicos.AddSingleton<AcoesDeReset>();
         servicos.AddSingleton<AcoesDeManutencao>();

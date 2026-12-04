@@ -80,6 +80,8 @@ Para mostrar a coluna **Versão**, selecione os projetos em **Configurações �
 
 ### Histórico de commits
 
+O histórico mostra até 300 commits enquanto carrega os demais. O rodapé indica quando a consulta ainda está parcial. Ao terminar, o histórico reaplica o filtro atual a todos os commits do escopo.
+
 No menu **⋯** ou no botão direito de cada projeto, **Ver histórico de commits** abre o histórico da branch atual com merges. Apague o escopo HEAD (ou use **Todas as referências**) para ver todas as branches. **Mais → Histórico dos projetos marcados** abre um histórico por projeto, em abas ou lado a lado.
 
 Marque **Pesquisar em todos os projetos** para aplicar o texto da busca a todas as abas, respeitando o escopo e os demais filtros de cada projeto. Ao desmarcar, cada aba recupera seu texto de busca anterior.
@@ -132,6 +134,10 @@ Os editores preservam a posição de leitura ao mudar de tamanho. No diff, isso 
 - **Reflog** mostra as movimentações recentes de HEAD com data e hora. Use a busca e os filtros de operação e data para encontrar a entrada e, a partir dela, ver o diff ou criar uma branch.
 
 ### Operações em andamento, branches e stash
+
+- No menu de um projeto ou na paleta Ctrl+K, **Corrigir último commit (amend)** abre a mensagem anterior e inclui as mudanças em staging. Se o commit aparece numa branch remota conhecida localmente, a prévia avisa sobre a reescrita. O amend fica no computador até você decidir publicar.
+- **Gerenciar remotos** adiciona um remoto, renomeia um existente ou troca o primeiro endereço de fetch. Endereços adicionais e a URL de push explícita são preservados.
+- **Reverter commit** pede o pai a preservar como base quando o commit é um merge. A prévia mostra o pai escolhido antes de criar o commit de reversão.
 
 Quando um merge, rebase, cherry-pick ou revert para no meio, o menu do projeto mostra no topo **Resolver conflitos**, **Continuar**, **Pular este commit** e **Abortar** (os mesmos comandos estão na paleta Ctrl+K). **Resolver depois** deixa um pull com rebase pausado para continuar pelo menu.
 

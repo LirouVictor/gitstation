@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
@@ -51,7 +52,7 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         var web = new WebView2 { Visibility = Visibility.Hidden, DefaultBackgroundColor = System.Drawing.Color.Transparent };
         _web = web;
         MontarAreaDoEditor(web);
-        estado.Text = "Abrindo o editor…";
+        estado.Text = Textos.Ler("DiffEditorAbrindo");
         try
         {
             await web.EnsureCoreWebView2Async(await AmbienteMonaco.ObterAsync());
@@ -70,7 +71,7 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
             core.NavigationStarting += (_, a) => a.Cancel = !string.Equals(a.Uri, AmbienteMonaco.Endereco, StringComparison.Ordinal);
             core.NewWindowRequested += (_, a) => a.Handled = true;
             core.WebMessageReceived += AoReceber;
-            core.ProcessFailed += (_, _) => estado.Text = "O editor parou. Feche e abra a janela de novo.";
+            core.ProcessFailed += (_, _) => estado.Text = Textos.Ler("DiffEditorParou");
             ApplicationThemeManager.Changed += AoMudarTema;
             if (TemaDoEditor is { } tema) tema.Mudou += AoMudarTemaDoEditor;
             LigarEconomia(web);

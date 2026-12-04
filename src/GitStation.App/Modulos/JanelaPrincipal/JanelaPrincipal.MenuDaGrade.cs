@@ -108,10 +108,10 @@ public partial class JanelaPrincipal
         }
 
         menu.Items.Add(Entrada($"Ver diff das alterações ({_doProjeto.NomeDaFerramentaDeDiff})", "DocumentSplitHint", () => _ = _doProjeto.VerDiffAsync(projeto)));
-        menu.Items.Add(Entrada("Ver histórico de commits", "History", () => _doProjeto.AbrirHistorico(projeto)));
-        menu.Items.Add(Entrada("Explorar repositório", "FolderSearch", () => _doProjeto.Explorar(projeto)));
+        menu.Items.Add(Entrada(Localizacao.Textos.Ler("VerHistorico"), "History", () => _doProjeto.AbrirHistorico(projeto)));
+        menu.Items.Add(Entrada(Localizacao.Textos.Ler("ExplorarRepositorio"), "FolderSearch", () => _doProjeto.Explorar(projeto)));
         menu.Items.Add(Entrada("Reflog", "Timeline", () => _doProjeto.Explorar(projeto, reflog: true)));
-        menu.Items.Add(Entrada("Branches locais…", "BranchFork", () => _doProjeto.AbrirBranches(projeto)));
+        menu.Items.Add(Entrada(Localizacao.Textos.Ler("BranchesLocais"), "BranchFork", () => _doProjeto.AbrirBranches(projeto)));
         var ordem = Submenu("Posição na lista", "ArrowSort");
         ordem.Items.Add(Entrada("Mover para o início", "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Inicio)));
         ordem.Items.Add(Entrada("Subir uma posição", "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Cima)));
@@ -123,10 +123,12 @@ public partial class JanelaPrincipal
         // Submenus: o menu inteiro passava da altura de uma tela de notebook e cortava o "Copiar" no fim.
         var git = Submenu("Fetch, pull, commit, push…", "ArrowSync");
         foreach (var (id, nome) in AcoesDoProjeto.SoNeste) git.Items.Add(Comando(id, nome));
+        git.Items.Add(Comando("git.amend", Localizacao.Textos.Ler("AmendMenu")));
+        git.Items.Add(Comando("git.remotos", Localizacao.Textos.Ler("RemotosMenu")));
         menu.Items.Add(git);
 
         var desfazer = Submenu("Desfazer e descartar", "ArrowUndo");
-        desfazer.Items.Add(Comando("git.revert", "Reverter commit…"));
+        desfazer.Items.Add(Comando("git.revert", Localizacao.Textos.Ler("ReverterMenu")));
         desfazer.Items.Add(Entrada("Reset para um commit…", "ArrowReset", () => _ = _doProjeto.ResetAsync(projeto), _doProjeto.MotivoParaMarcar));
         desfazer.Items.Add(Comando("ferramentas.git-doctor", "Git Doctor: descartar alterações locais"));
         menu.Items.Add(desfazer);

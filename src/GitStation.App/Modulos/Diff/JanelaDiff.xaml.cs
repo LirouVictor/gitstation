@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -42,7 +43,7 @@ public partial class JanelaDiff : FluentWindow
         InitializeComponent();
         Controles.CabeNaTela.Ligar(this);
         Icones.IconeDaJanela.Ligar(this);
-        Title = Barra.Title = $"Alterações locais - {Path.GetFileName(repo.TrimEnd('\\', '/'))}";
+        Title = Barra.Title = Textos.Formatar("DiffAlteracoesLocaisTitulo", Path.GetFileName(repo.TrimEnd('\\', '/')));
         Animador = new AnimadorLista(ColunaLista, LarguraRecolhida, LarguraDaLista.Padrao);
         Animador.Terminou += Lista.AoMudarEstado;
         Animador.Terminou += aberta => Divisoria.Visibility = aberta ? Visibility.Visible : Visibility.Collapsed;
@@ -59,9 +60,9 @@ public partial class JanelaDiff : FluentWindow
         {
             EscopoLocal.Visibility = Visibility.Collapsed;
             var tipo = revisoes is { Antes: not null, Stash: false } && !somenteArquivo
-                ? revisoes.IncluirAntes ? "Intervalo inclusivo de commits" : "Comparação de estados dos commits"
-                : "Diff de revisões";
-            Title = Barra.Title = $"{tipo} - {Path.GetFileName(repo)}";
+                ? revisoes.IncluirAntes ? Textos.Ler("DiffIntervaloInclusivo") : Textos.Ler("DiffComparacaoEstados")
+                : Textos.Ler("DiffRevisoes");
+            Title = Barra.Title = Textos.Formatar("DiffTituloRevisoes", tipo, Path.GetFileName(repo));
             MostrarResumoDasRevisoes(null);
             Lista.PermiteDescartar = false;
             Monaco.ConfigurarRevisoes(revisoes);
@@ -134,6 +135,7 @@ public partial class JanelaDiff : FluentWindow
     public async Task RecarregarAsync(string? escolher = null)
     {
         var carga = ++_carregamento;
+        InvalidarPrevia();
         var lista = _revisoes is null ? await _servico.ListarLocaisAsync(_repo, _escopo) : await _servico.ListarRevisoesAsync(_repo, _revisoes);
         if (carga != _carregamento) return;
         if (!await ResolverEdicaoAsync()) return;
@@ -141,15 +143,15 @@ public partial class JanelaDiff : FluentWindow
         if (!lista.EhOk)
         {
             Lista.Definir([]);
-            MostrarMensagem($"Não foi possível ler as alterações: {lista.Erro}");
+            MostrarMensagem(Textos.Formatar("DiffErroListar", lista.Erro));
             return;
         }
         var arquivos = _somenteArquivo ? SelecionarArquivoDaRevisao(lista.Valor, _arquivoInicial) : lista.Valor;
-        if (arquivos.Count == 0) MostrarMensagem(_somenteArquivo && _revisoes is not null
-            ? "Nenhuma diferença neste arquivo entre as revisões selecionadas."
-            : "Nenhum arquivo alterado neste escopo.");
         MostrarResumoDasRevisoes(arquivos.Count);
         Lista.Definir(arquivos, escolher);
+        if (arquivos.Count == 0) MostrarMensagem(_somenteArquivo && _revisoes is not null
+            ? Textos.Ler("DiffNenhumaDiferenca")
+            : Textos.Ler("DiffNenhumArquivo"));
     }
 
     internal static IReadOnlyList<ArquivoAlterado> SelecionarArquivoDaRevisao(IReadOnlyList<ArquivoAlterado> arquivos, string? caminho)
@@ -174,12 +176,12 @@ public partial class JanelaDiff : FluentWindow
         var para = revisoes.Depois[..Math.Min(9, revisoes.Depois.Length)];
         var quantos = arquivos switch
         {
-            null => "Lendo diferenças…",
-            0 => "Nenhum arquivo diferente.",
-            1 => "1 arquivo diferente.",
-            _ => $"{arquivos} arquivos diferentes.",
+            null => Textos.Ler("DiffLendoDiferencas"),
+            0 => Textos.Ler("DiffNenhumDiferente"),
+            1 => Textos.Ler("DiffUmDiferente"),
+            _ => Textos.Formatar("DiffArquivosDiferentes", arquivos),
         };
-        var origem = revisoes.IncluirAntes ? $"Saldo das mudanças de antes de {de} até {para}." : $"Estados em {de} e {para}.";
+        var origem = Textos.Formatar(revisoes.IncluirAntes ? "DiffSaldoMudancas" : "DiffEstados", de, para);
         return $"{origem} {quantos}";
     }
 
@@ -198,7 +200,7 @@ public partial class JanelaDiff : FluentWindow
         AjudaDoEscopo.Visibility = !_somenteLeitura && !Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         Monaco.ConfigurarEscopoLocal(_escopo);
-        MostrarMensagem("Carregando alterações…");
+        MostrarMensagem(Textos.Ler("DiffCarregandoAlteracoes"));
         await RecarregarAsync();
     }
 
@@ -207,10 +209,10 @@ public partial class JanelaDiff : FluentWindow
         var marcados = Lista.Marcados;
         MarcarNovos.IsEnabled = !_descartando && Lista.TemArquivosNovos;
         MarcarTodos.IsEnabled = !_descartando && Lista.Total > 0;
-        MarcarTodos.Texto = Lista.TodosMarcados ? "Desmarcar todos" : "Marcar todos";
+        MarcarTodos.Texto = Lista.TodosMarcados ? Textos.Ler("DiffDesmarcarTodos") : Textos.Ler("DiffMarcarTodos");
         ExcluirMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, true));
         DescartarMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, false));
-        if (!_descartando) TotalMarcados.Text = marcados.Count == 1 ? "1 marcado" : $"{marcados.Count} marcados";
+        if (!_descartando) TotalMarcados.Text = marcados.Count == 1 ? Textos.Ler("DiffUmMarcado") : Textos.Formatar("DiffArquivosMarcados", marcados.Count);
     }
 
     void AoMarcarNovos(object sender, RoutedEventArgs e) => Lista.MarcarArquivosNovos();
@@ -221,7 +223,7 @@ public partial class JanelaDiff : FluentWindow
 
     async void AoDescartarMarcados(object sender, RoutedEventArgs e) => await AlterarArquivosAsync(Lista.Marcados, excluir: false);
 
-    async Task AlterarArquivosAsync(IReadOnlyList<ArquivoAlterado> arquivos, bool excluir)
+    internal async Task AlterarArquivosAsync(IReadOnlyList<ArquivoAlterado> arquivos, bool excluir, IServicoDeDialogos? dialogos = null)
     {
         if (!Lista.PermiteDescartar || _descartando) return;
         _descartando = true;
@@ -229,11 +231,14 @@ public partial class JanelaDiff : FluentWindow
         try
         {
             if (!await ResolverEdicaoAsync()) return;
-            TotalMarcados.Text = excluir ? "Excluindo arquivos novos…" : "Descartando alterações…";
+            TotalMarcados.Text = excluir ? Textos.Ler("DiffExcluindoNovos") : Textos.Ler("DiffDescartandoAlteracoes");
             Monaco.IsEnabled = false;
             EscolhaDeEscopo.IsEnabled = false;
-            if (await _acoesLocais.ExecutarAsync([.. arquivos.Select(a => new AlvoDeArquivoLocal(_repo, a))], excluir, _dialogos))
+            if (await _acoesLocais.ExecutarAsync([.. arquivos.Select(a => new AlvoDeArquivoLocal(_repo, a))], excluir, dialogos ?? _dialogos))
+            {
+                MostrarMensagem(Textos.Ler("DiffCarregandoAlteracoes"));
                 await RecarregarAsync();
+            }
         }
         finally
         {

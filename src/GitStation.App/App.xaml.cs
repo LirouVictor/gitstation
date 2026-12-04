@@ -53,6 +53,8 @@ public partial class App : Application
             var saida = _servicos.GetRequiredService<GitStation.Core.Saida.SaidaDeOperacoes>();
             pasta.Recuperacao += copia => saida.Escrever($"Configuração inválida. Cópia preservada em {copia}.", GitStation.Core.Saida.TipoDeLinha.Aviso);
         }
+        var aparencia = _servicos.GetRequiredService<GitStation.Core.Personalizacao.IPreferenciasDeAparencia>();
+        Localizacao.IdiomasDaInterface.Aplicar(aparencia.Valor.IdiomaDaInterface);
         if (importacao is { EhOk: true, Valor: { } backup })
             _servicos.GetRequiredService<GitStation.Core.Saida.SaidaDeOperacoes>()
                 .Escrever($"Configurações importadas. Cópia anterior em {backup}.", GitStation.Core.Saida.TipoDeLinha.Ok);

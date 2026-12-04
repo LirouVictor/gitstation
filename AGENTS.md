@@ -60,4 +60,5 @@ dotnet test GitStation.sln -c Release
 - Um assunto por commit, com mensagem que diga o que mudou. Evite commits enormes misturando funcionalidades.
 - Release: `./publicar.ps1 -Versao X.Y.Z` gera os pacotes localmente em `artifacts/releases`. A tag `vX.Y.Z` no GitHub dispara `.github/workflows/release.yml`, que testa, empacota e publica nas releases do próprio repositório.
 - Antes de criar a tag, registre as mudanças em `CHANGELOG.md` na seção `## X.Y.Z - AAAA-MM-DD`. O workflow usa essa seção nas notas da release e no pacote de atualização.
+- Escreva as notas do changelog sem negrito. O histórico de versões do aplicativo usa texto simples.
 - Antes de anunciar uma release, confirme que `https://github.com/LirouVictor/gitstation/releases/latest/download/releases.win.json` lista o pacote `Full` de `GitStationApp` com a versão nova: é o que o atualizador lê (`OrigemGithubPorDownload`). Instalações até a 0.2.19 ainda usam a listagem da API (`/repos/LirouVictor/gitstation/releases?per_page=10&page=1`); se a versão não aparecer lá, veja a entrada do atualizador em `docs/RESTRICOES.md`.

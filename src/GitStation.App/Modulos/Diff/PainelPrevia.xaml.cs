@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -40,9 +41,9 @@ public partial class PainelPrevia : UserControl
 
     internal static string Motivo(SemTexto motivo) => motivo switch
     {
-        SemTexto.Binario => "Arquivo binário: o conteúdo não dá para comparar como texto.",
-        SemTexto.MuitoGrande => "Arquivo grande demais para comparar aqui (mais de 32 MB).",
-        _ => "Sem conteúdo para comparar (submódulo ou caminho que não é um arquivo).",
+        SemTexto.Binario => Textos.Ler("DiffArquivoBinario"),
+        SemTexto.MuitoGrande => Textos.Ler("DiffArquivoGrande"),
+        _ => Textos.Ler("DiffSemConteudo"),
     };
 
     static void PreencherImagem(Image imagem, TextBlock mensagem, byte[]? bytes)
@@ -51,7 +52,7 @@ public partial class PainelPrevia : UserControl
         imagem.Source = null;
         if (bytes is null)
         {
-            mensagem.Text = "Sem imagem nesta versão";
+            mensagem.Text = Textos.Ler("DiffSemImagem");
             return;
         }
         try
@@ -61,7 +62,7 @@ public partial class PainelPrevia : UserControl
         }
         catch (Exception ex) when (ex is NotSupportedException or FileFormatException or IOException or ArgumentException)
         {
-            mensagem.Text = "Prévia indisponível para este arquivo";
+            mensagem.Text = Textos.Ler("DiffFalhaImagem");
         }
     }
 

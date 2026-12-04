@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace GitStation.Core.Atualizacao;
 
@@ -8,7 +9,7 @@ public sealed record SecaoDasNotas(string Titulo, IReadOnlyList<string> Itens);
 public sealed record NotasDaVersao(string Versao, DateOnly? Data, IReadOnlyList<SecaoDasNotas> Secoes);
 
 /// <summary>Lê o formato do CHANGELOG.md incluído no aplicativo e das notas que acompanham o pacote.</summary>
-public static class HistoricoDeVersoes
+public static partial class HistoricoDeVersoes
 {
     static readonly Lazy<IReadOnlyList<NotasDaVersao>> _incorporado = new(Carregar);
 
@@ -77,9 +78,9 @@ public static class HistoricoDeVersoes
             if (linha.StartsWith("### ", StringComparison.Ordinal))
             {
                 Adicionar();
-                titulo = linha[4..];
+                titulo = SemNegrito(linha[4..]);
             }
-            else itens.Add(linha.StartsWith("- ", StringComparison.Ordinal) ? linha[2..] : linha);
+            else itens.Add(SemNegrito(linha.StartsWith("- ", StringComparison.Ordinal) ? linha[2..] : linha));
         }
         Adicionar();
         return secoes.AsReadOnly();
@@ -91,4 +92,10 @@ public static class HistoricoDeVersoes
             itens = [];
         }
     }
+
+    static string SemNegrito(string texto) => NegritoEmMarkdown().Replace(texto,
+        trecho => trecho.Groups["negrito"].Success ? trecho.Groups["negrito"].Value : trecho.Value);
+
+    [GeneratedRegex(@"`[^`]*`|\*\*(?<negrito>[^*]+)\*\*")]
+    private static partial Regex NegritoEmMarkdown();
 }

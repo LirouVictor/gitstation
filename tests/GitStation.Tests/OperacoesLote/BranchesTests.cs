@@ -223,7 +223,8 @@ public sealed class BranchesTests : NucleoGitBase
         var origem = Repo.Rodar("rev-parse", "HEAD");
         var revert = new GitStation.Core.Operacoes.Revert.RevertEmProjeto(Projetos, Dialogos, Progresso, GitExec, Consultas);
 
-        var item = Unico(await revert.ExecutarAsync(origem));
+        var plano = await revert.PrepararAsync(Projetos.Marcados[0], origem);
+        var item = Unico(await revert.ExecutarAsync(plano.Valor));
 
         item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
         Repo.Rodar("rev-parse", "HEAD~1").Should().Be(origem);
@@ -240,10 +241,31 @@ public sealed class BranchesTests : NucleoGitBase
         var anterior = Repo.Rodar("rev-parse", "HEAD");
         var revert = new GitStation.Core.Operacoes.Revert.RevertEmProjeto(Projetos, Dialogos, Progresso, GitExec, Consultas);
 
-        var item = Unico(await revert.ExecutarAsync(origem));
+        var plano = await revert.PrepararAsync(Projetos.Marcados[0], origem);
+        var item = Unico(await revert.ExecutarAsync(plano.Valor));
 
         item.Situacao.Should().Be(Situacao.Erro);
         Repo.Rodar("rev-parse", "HEAD").Should().Be(anterior);
         Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Revert_de_merge_desfaz_somente_o_lado_oposto_ao_pai(int pai)
+    {
+        Repo.Rodar("checkout", "develop");
+        Repo.Commitar("lado.txt", "lado\n", "Lado da branch develop");
+        Repo.Rodar("checkout", "main");
+        Repo.Commitar("base.txt", "base\n", "Lado da branch main");
+        Repo.Rodar("merge", "--no-ff", "--no-edit", "develop");
+        var revert = new GitStation.Core.Operacoes.Revert.RevertEmProjeto(Projetos, Dialogos, Progresso, GitExec, Consultas);
+        var plano = (await revert.PrepararAsync(Projetos.Marcados[0], "HEAD")).Valor;
+        plano.Pais.Should().HaveCount(2);
+        (await revert.ExecutarAsync(plano)).EhOk.Should().BeFalse();
+        var item = Unico(await revert.ExecutarAsync(plano with { Pai = pai }));
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        File.Exists(Arquivo("base.txt")).Should().Be(pai == 1);
+        File.Exists(Arquivo("lado.txt")).Should().Be(pai == 2);
     }
 }

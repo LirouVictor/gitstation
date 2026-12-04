@@ -19,6 +19,8 @@ public static class OperacoesDeLoteExtensions
         servicos
             .AddSingleton<EnvioParaOrigin>()
             .AddSingleton<CommitEmLote>()
+            .AddSingleton<AmendEmProjeto>()
+            .AddSingleton<Remotos.GerenciarRemotosEmProjeto>()
             .AddSingleton<PushEmLote>()
             .AddSingleton<ExclusorDeRefs>()
             .AddSingleton<ExcluirEmLote>()

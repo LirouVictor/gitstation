@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Text.Json;
 using System.Windows;
 using GitStation.Core.Diff;
@@ -19,7 +20,7 @@ public partial class PainelMonaco
         if (m.GetProperty("carga").GetInt32() != _carga) return;
         _mudancas = [.. m.GetProperty("mudancas").EnumerateArray().Select(c => new MudancaMonaco(
             c.GetProperty("eIni").GetInt32(), c.GetProperty("eFim").GetInt32(), c.GetProperty("dIni").GetInt32(), c.GetProperty("dFim").GetInt32()))];
-        if (_mudancas.Count == 0) DefinirFicha("Sem mudanças");
+        if (_mudancas.Count == 0) DefinirFicha(Textos.Ler("DiffSemMudancas"));
         else if (_atual < 0) DefinirFicha(_mudancas.Count == 1 ? "1 mudança" : $"{_mudancas.Count} mudanças");
     }
 

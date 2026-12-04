@@ -1,6 +1,7 @@
 <UserControl x:Class="GitStation.App.Modulos.Diff.Monaco.PainelMonaco"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:c="clr-namespace:GitStation.App.Controles"
              Background="Transparent">
@@ -27,39 +28,39 @@
                 <Border x:Name="Ficha" Style="{StaticResource FichaDiff}" VerticalAlignment="Center" Margin="0,0,6,4">
                     <TextBlock x:Name="TextoFicha" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold" Text="Carregando…"/>
                 </Border>
-                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="Mudança anterior" ToolTip="Mudança anterior (Shift+F7 ou Alt+↑)" Icone="ChevronUp24" Click="AoAnterior"/>
-                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="Próxima mudança" ToolTip="Próxima mudança (F7 ou Alt+↓)" Icone="ChevronDown24" Click="AoProxima" Margin="0,0,12,4"/>
+                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto DiffMudancaAnterior}" ToolTip="{loc:Texto DiffMudancaAnteriorDica}" Icone="ChevronUp24" Click="AoAnterior"/>
+                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto DiffProximaMudanca}" ToolTip="{loc:Texto DiffProximaMudancaDica}" Icone="ChevronDown24" Click="AoProxima" Margin="0,0,12,4"/>
                 <StackPanel x:Name="NavegacaoDaBusca" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,8,0">
                     <Border Style="{StaticResource FichaDiff}" VerticalAlignment="Center" Margin="0,0,6,4">
                         <TextBlock x:Name="FichaDaBusca" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold"
                                    AutomationProperties.LiveSetting="Polite"/>
                     </Border>
-                    <c:Pilula x:Name="OcorrenciaAnterior" Style="{StaticResource NavegacaoDiff}" Texto="Ocorrência anterior"
-                              ToolTip="Ocorrência anterior do texto buscado" Tom="Amarelo" Icone="ChevronUp24" Click="AoOcorrenciaAnterior"/>
-                    <c:Pilula x:Name="ProximaOcorrencia" Style="{StaticResource NavegacaoDiff}" Texto="Próxima ocorrência"
-                              ToolTip="Próxima ocorrência do texto buscado" Tom="Amarelo" Icone="ChevronDown24" Click="AoProximaOcorrencia"/>
+                    <c:Pilula x:Name="OcorrenciaAnterior" Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto DiffOcorrenciaAnterior}"
+                              ToolTip="{loc:Texto DiffOcorrenciaAnteriorDica}" Tom="Amarelo" Icone="ChevronUp24" Click="AoOcorrenciaAnterior"/>
+                    <c:Pilula x:Name="ProximaOcorrencia" Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto DiffProximaOcorrencia}"
+                              ToolTip="{loc:Texto DiffProximaOcorrenciaDica}" Tom="Amarelo" Icone="ChevronDown24" Click="AoProximaOcorrencia"/>
                 </StackPanel>
                 <StackPanel x:Name="AcoesTrecho" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,4">
                     <c:Pilula x:Name="AcaoIndice" Style="{StaticResource AcaoDiff}" Icone="Checkmark24" Tom="Verde" Click="AoAplicarTrecho"/>
-                    <c:Pilula x:Name="DescartarTrecho" Style="{StaticResource AcaoDiff}" Texto="Descartar trecho" Icone="ArrowUndo24" Tom="Vermelho" Click="AoAplicarTrecho"
-                              ToolTip="Descarta a seleção ou a mudança atual na área de trabalho"/>
+                    <c:Pilula x:Name="DescartarTrecho" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto DiffDescartarTrecho}" Icone="ArrowUndo24" Tom="Vermelho" Click="AoAplicarTrecho"
+                              ToolTip="{loc:Texto DiffDescartarTrechoDica}"/>
                 </StackPanel>
             </WrapPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                <c:Pilula x:Name="BotaoExibir" Style="{StaticResource AcaoDiff}" Texto="Exibir" Icone="Eye24" Tom="Neutro">
+                <c:Pilula x:Name="BotaoExibir" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto DiffExibir}" Icone="Eye24" Tom="Neutro">
                     <c:Pilula.Menu>
                         <ContextMenu>
-                            <MenuItem x:Name="ChaveRecolher" Header="Recolher trechos iguais" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
-                            <MenuItem x:Name="ChaveEspacos" Header="Ignorar espaços" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
-                            <MenuItem x:Name="ChaveUmaColuna" Header="Uma coluna" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>
-                            <MenuItem x:Name="ChaveQuebrar" Header="Quebrar linhas" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveRecolher" Header="{loc:Texto DiffRecolherIguais}" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveEspacos" Header="{loc:Texto DiffIgnorarEspacos}" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveUmaColuna" Header="{loc:Texto DiffUmaColuna}" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>
+                            <MenuItem x:Name="ChaveQuebrar" Header="{loc:Texto DiffQuebrarLinhas}" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>
                         </ContextMenu>
                     </c:Pilula.Menu>
                 </c:Pilula>
                 <c:Pilula Style="{StaticResource AcaoDiff}" Texto="Mais" Icone="MoreHorizontal24" Tom="Neutro">
                     <c:Pilula.Menu>
                         <ContextMenu>
-                            <MenuItem Header="Copiar patch" Click="AoCopiarPatch"/>
+                            <MenuItem Header="{loc:Texto DiffCopiarPatch}" Click="AoCopiarPatch"/>
                         </ContextMenu>
                     </c:Pilula.Menu>
                 </c:Pilula>

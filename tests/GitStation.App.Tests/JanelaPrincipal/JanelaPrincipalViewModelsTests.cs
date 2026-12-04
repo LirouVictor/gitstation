@@ -25,10 +25,12 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     sealed class LeitorContador(ILeitorDeSituacao interno) : ILeitorDeSituacao
     {
         public int Leituras { get; private set; }
+        public List<string[]> Lotes { get; } = [];
 
         public Task<IReadOnlyList<SituacaoDoProjeto>> LerTodosAsync(IReadOnlyList<Projeto> projetos, CancellationToken cancelar = default)
         {
             Leituras++;
+            Lotes.Add([.. projetos.Select(p => p.Caminho)]);
             return interno.LerTodosAsync(projetos, cancelar);
         }
     }
@@ -75,6 +77,21 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     }
 
     GradeDeProjetosViewModel Grade() => new(_projetos, _configuracao, _leitor, _coordenador, _relogio);
+
+    [Fact]
+    public async Task Atualizacao_apos_operacao_le_alvos_antes_dos_demais_e_atualizacao_manual_le_todos_juntos()
+    {
+        using var grade = Grade();
+        var todos = _projetos.Todos;
+        await grade.LerAsync([todos[^1]]);
+        await grade.AtualizarAsync();
+
+        _leitor.Lotes.Should().HaveCount(3);
+        _leitor.Lotes[0].Should().Equal(todos[^1].Caminho);
+        _leitor.Lotes[1].Should().Equal(todos.SkipLast(1).Select(p => p.Caminho));
+        _leitor.Lotes[2].Should().Equal(todos.Select(p => p.Caminho));
+        grade.Visiveis.Should().OnlyContain(item => item.Situacao != null);
+    }
 
     [Fact]
     public void Move_projeto_com_busca_ativa_e_recupera_a_ordem_ao_reabrir()

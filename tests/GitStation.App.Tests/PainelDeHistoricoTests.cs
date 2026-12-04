@@ -1,11 +1,72 @@
 using GitStation.App.Modulos.CherryPick;
+using GitStation.Core;
 using GitStation.Core.Historico;
 using GitStation.TestKit;
+using GitStation.Core.Processos;
+using GitStation.Core.Repos;
+using System.Globalization;
+using System.Text;
 
 namespace GitStation.App.Tests;
 
 public sealed class PainelDeHistoricoTests
 {
+    [Fact]
+    public void Mostra_recorte_antes_da_leitura_completa_e_reaplica_o_filtro()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            var git = new GitComHistoricoPausado(GitDeTeste.Criar());
+            var entrada = new StringBuilder();
+            for (var i = 0; i <= 310; i++)
+            {
+                var mensagem = i == 0 ? "fora-do-recorte" : "comum";
+                entrada.Append(CultureInfo.InvariantCulture,
+                    $"commit refs/heads/volume\ncommitter Teste <teste@example.test> {1700000000 + i} +0000\ndata {mensagem.Length + 1}\n{mensagem}\n\n");
+            }
+            var criado = await git.ExecutarAsync(Git.Em(repo.Caminho).Comando("fast-import").Opcao("--quiet")
+                .ComEntrada(Encoding.UTF8.GetBytes(entrada.ToString())));
+            criado.EhOk.Should().BeTrue();
+            using var painel = new PainelDeHistorico(repo.ComoProjeto(), new LeitorDeHistorico(git), null!, somenteConsulta: true);
+            var carregando = painel.CarregarAsync("volume", merges: true);
+            try
+            {
+                await git.ChegouNaLeituraCompleta.Task.WaitAsync(TimeSpan.FromSeconds(15));
+                painel.Visao!.Cast<LinhaDeCommit>().Should().HaveCount(300);
+                painel.Status.Should().Contain("recorte inicial");
+                painel.Filtrar(new(Texto: "fora-do-recorte"));
+                painel.Visao!.Cast<LinhaDeCommit>().Should().BeEmpty();
+            }
+            finally
+            {
+                git.LiberarLeituraCompleta.TrySetResult();
+            }
+            await carregando;
+            painel.Visao!.Cast<LinhaDeCommit>().Should().ContainSingle(l => l.Assunto == "fora-do-recorte");
+            painel.Status.Should().Be("1 de 311 commits");
+        });
+    }
+
+    sealed class GitComHistoricoPausado(IGit interno) : IGit
+    {
+        public TaskCompletionSource ChegouNaLeituraCompleta { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource LiberarLeituraCompleta { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default) =>
+            interno.ExecutarBrutoAsync(args, cancelar);
+
+        public async Task<Resultado<SaidaProcesso>> ExecutarAsync(GitArgs args, CancellationToken cancelar = default)
+        {
+            if (args.Argumentos[0] == "log" && !args.Argumentos.Contains("--max-count"))
+            {
+                ChegouNaLeituraCompleta.TrySetResult();
+                await LiberarLeituraCompleta.Task.WaitAsync(cancelar);
+            }
+            return await interno.ExecutarAsync(args, cancelar);
+        }
+    }
+
     [Fact]
     public void Reaproveita_grafo_completo_e_atualiza_linhas_ate_a_proxima_leitura()
     {

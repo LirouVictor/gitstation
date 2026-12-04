@@ -52,7 +52,7 @@ internal static partial class DetalhesDoGit
             console.Escrever($"[{contexto}] Mais {linhas.Length - MaximoDeLinhas} linhas omitidas.", tipo);
     }
 
-    static string OcultarCredenciais(string texto)
+    internal static string OcultarCredenciais(string texto)
     {
         var urls = Urls().Replace(texto, m =>
         {

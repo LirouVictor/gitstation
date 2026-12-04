@@ -58,21 +58,23 @@ public sealed class LeitorDeExemplo : ILeitorDeSituacao
 {
     public Task<IReadOnlyList<SituacaoDoProjeto>> LerTodosAsync(IReadOnlyList<Projeto> projetos, CancellationToken cancelar = default)
     {
+        var exemplos = new ConfiguracaoDeExemplo().Projetos;
         EstadoDoProjeto[] estados =
         [
-            Base(projetos, 0) with { Branch = "develop", TemUpstream = true },
-            Base(projetos, 1) with { Branch = "feature/TKT-1234-filtro", Alteracoes = 3, NaoVersionados = 1, TemUpstream = true, Ahead = 2, Behind = 1 },
-            Base(projetos, 2) with { Branch = "main", TemUpstream = true, Behind = 4 },
-            Base(projetos, 3) with { Branch = "", Detached = true, Head = "a1b2c3d", NaoVersionados = 2 },
-            Base(projetos, 4) with { Branch = "release-9.4", TemUpstream = true },
-            Base(projetos, 5) with { Branch = "feature/TKT-77", Operacao = "rebase em andamento", Alteracoes = 1, TemUpstream = true, Ahead = 1 },
-            Base(projetos, 6) with { Branch = "develop", TemUpstream = true },
-            Base(projetos, 7) with { Branch = "develop", Falha = "pasta não encontrada" },
-            Base(projetos, 8) with { Branch = "master" },
+            new(exemplos[0]) { Branch = "develop", TemUpstream = true },
+            new(exemplos[1]) { Branch = "feature/TKT-1234-filtro", Alteracoes = 3, NaoVersionados = 1, TemUpstream = true, Ahead = 2, Behind = 1 },
+            new(exemplos[2]) { Branch = "main", TemUpstream = true, Behind = 4 },
+            new(exemplos[3]) { Branch = "", Detached = true, Head = "a1b2c3d", NaoVersionados = 2 },
+            new(exemplos[4]) { Branch = "release-9.4", TemUpstream = true },
+            new(exemplos[5]) { Branch = "feature/TKT-77", Operacao = "rebase em andamento", Alteracoes = 1, TemUpstream = true, Ahead = 1 },
+            new(exemplos[6]) { Branch = "develop", TemUpstream = true },
+            new(exemplos[7]) { Branch = "develop", Falha = "pasta não encontrada" },
+            new(exemplos[8]) { Branch = "master" },
         ];
         string[] versoes = ["9.4.1", "9.4.1", "9.4.0", "9.3.8", "9.4.1", "9.4.1", "2.1.0", "", "1.0.0"];
-        return Task.FromResult<IReadOnlyList<SituacaoDoProjeto>>([.. estados.Select((e, i) => new SituacaoDoProjeto(e, versoes[i]))]);
+        var porNome = estados.Select((e, i) => new SituacaoDoProjeto(e, versoes[i])).ToDictionary(s => s.Projeto.Nome, StringComparer.Ordinal);
+        return Task.FromResult<IReadOnlyList<SituacaoDoProjeto>>([.. projetos.Select(p =>
+            porNome.TryGetValue(p.Nome, out var situacao) ? situacao with { Estado = situacao.Estado with { Projeto = p } }
+                : new SituacaoDoProjeto(new EstadoDoProjeto(p), ""))]);
     }
-
-    static EstadoDoProjeto Base(IReadOnlyList<Projeto> projetos, int i) => new(projetos[i]);
 }

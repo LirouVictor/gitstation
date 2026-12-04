@@ -12,10 +12,10 @@ using GitStation.Core.Repos;
 
 namespace GitStation.App.Modulos.OperacoesLote;
 
-/// <summary>Nova branch, Renomear, Excluir, Rebase, Revert e Merge: pergunta o que falta e entrega ao coordenador.</summary>
+/// <summary>Nova branch, Renomear, Excluir, Rebase e Merge: pergunta o que falta e entrega ao coordenador.</summary>
 public sealed class AcoesDeBranch(
     AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, IServicoDeDialogos dialogos,
-    SugestoesDeBranches sugestoes, CriarBranchEmLote criar, RenomearBranchEmLote renomear, ExcluirEmLote excluir, RebaseEmLote rebase, ComDevelopEmLote merge, GitStation.Core.Operacoes.Revert.RevertEmProjeto revert)
+    SugestoesDeBranches sugestoes, CriarBranchEmLote criar, RenomearBranchEmLote renomear, ExcluirEmLote excluir, RebaseEmLote rebase, ComDevelopEmLote merge)
 {
     bool Livre => projetos.Marcados.Count > 0 && !coordenador.EmAndamento;
 
@@ -91,20 +91,6 @@ public sealed class AcoesDeBranch(
             new CampoEscolha("base", "Rebase sobre", bases, "develop"),
         ], "Rebase", Altura: 330)) is not RespostaDeFormulario r || r.Texto("base").Length == 0) return;
         await acoes.Rodar(rebase, new OpcoesDeRebase(r.Texto("base")));
-    });
-
-    public Task RevertAsync() => acoes.Proteger(async () =>
-    {
-        if (!Livre) return;
-        if (projetos.Marcados.Count != 1)
-        {
-            await dialogos.InformarAsync("Reverter commit", "Selecione um único projeto.");
-            return;
-        }
-
-        if (await Perguntar(new("Reverter commit", "Informe o commit a reverter na branch atual.",
-            [new CampoTexto("commit", "Hash do commit", Obrigatorio: true)], "Ver prévia")) is not RespostaDeFormulario r) return;
-        await acoes.Rodar(revert, r.Texto("commit").Trim());
     });
 
     /// <param name="branch">Já escolhida (botão direito na tela de branches); vazio = o usuário escolhe.</param>

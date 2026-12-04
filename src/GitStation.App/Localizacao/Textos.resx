@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AbrirPaleta" xml:space="preserve"><value>Abrir a paleta de comandos</value></data>
+  <data name="ACada" xml:space="preserve"><value>A cada</value></data>
+  <data name="Acao" xml:space="preserve"><value>Ação</value></data>
+  <data name="AceitarTicket" xml:space="preserve"><value>Aceitar também chave de ticket (VENDAS-123: mensagem)</value></data>
+  <data name="AcoesProjeto" xml:space="preserve"><value>Ações deste projeto</value></data>
+  <data name="AdicionarPasta" xml:space="preserve"><value>Adicionar pasta</value></data>
+  <data name="AdicionarPrimeiroProjeto" xml:space="preserve"><value>Adicione uma pasta local ou clone um repositório para começar.</value></data>
+  <data name="AdicionarRegra" xml:space="preserve"><value>Adicionar regra</value></data>
+  <data name="AdicionarRemoto" xml:space="preserve"><value>Adicionar remoto</value></data>
+  <data name="Adicoes" xml:space="preserve"><value>Adições</value></data>
+  <data name="AgoraNao" xml:space="preserve"><value>Agora não</value></data>
+  <data name="AjusteOsFiltros" xml:space="preserve"><value>Ajuste os filtros ou espere a leitura do histórico.</value></data>
+  <data name="AlinharDependencias" xml:space="preserve"><value>Alinhar dependências após checkout</value></data>
+  <data name="AlinharDependenciasDica" xml:space="preserve"><value>Alinha as dependências por tag ao fazer checkout</value></data>
+  <data name="AlterarEnderecoFetch" xml:space="preserve"><value>Alterar endereço de fetch</value></data>
+  <data name="AlternarBarra" xml:space="preserve"><value>Recolher ou expandir a barra lateral</value></data>
+  <data name="AlternarSaida" xml:space="preserve"><value>Recolher ou abrir a Saída</value></data>
+  <data name="Amend" xml:space="preserve"><value>Corrigir último commit</value></data>
+  <data name="AmendContexto" xml:space="preserve"><value>Corrige o último commit de {0} ({1}). Inclui somente alterações em staging.</value></data>
+  <data name="AmendLocal" xml:space="preserve"><value>As referências remotas conhecidas localmente não contêm este commit.</value></data>
+  <data name="AmendMenu" xml:space="preserve"><value>Corrigir último commit…</value></data>
+  <data name="AmendPublicado" xml:space="preserve"><value>Este commit já aparece em branches remotas. A correção reescreve o histórico local.</value></data>
+  <data name="AparenciaInterface" xml:space="preserve"><value>Aparência e interface</value></data>
+  <data name="Aplicar" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="AplicarCommitsDica" xml:space="preserve"><value>Aplica os commits agora, em sequência (Ctrl+Enter)</value></data>
+  <data name="Arquivo" xml:space="preserve"><value>Arquivo</value></data>
+  <data name="Arquivos" xml:space="preserve"><value>Arquivos</value></data>
+  <data name="ArquivosAlteradosCommitDica" xml:space="preserve"><value>Selecione um commit para ver os arquivos alterados.</value></data>
+  <data name="ArquivoXmlRaiz" xml:space="preserve"><value>Arquivo XML relativo à raiz do projeto</value></data>
+  <data name="ArrastarAlturaSaida" xml:space="preserve"><value>Arraste para mudar a altura da Saída</value></data>
+  <data name="ArrastarPosicaoProjeto" xml:space="preserve"><value>Arraste para mudar a posição do projeto</value></data>
+  <data name="ArrastarProjeto" xml:space="preserve"><value>Arrastar projeto</value></data>
+  <data name="Assunto" xml:space="preserve"><value>Assunto</value></data>
+  <data name="Atalhos" xml:space="preserve"><value>Atalhos</value></data>
+  <data name="Ate" xml:space="preserve"><value>Até</value></data>
+  <data name="Atualizacoes" xml:space="preserve"><value>Atualizações</value></data>
+  <data name="AtualizandoSituacao" xml:space="preserve"><value>Atualizando situação dos projetos…</value></data>
+  <data name="Atualizar" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="AtualizarStatus" xml:space="preserve"><value>Atualizar status</value></data>
+  <data name="Autor" xml:space="preserve"><value>Autor</value></data>
+  <data name="BarraLateral" xml:space="preserve"><value>Barra lateral</value></data>
+  <data name="BloquearExclusao" xml:space="preserve"><value>Bloquear exclusão das branches protegidas</value></data>
+  <data name="BloquearPush" xml:space="preserve"><value>Bloquear push nas branches protegidas</value></data>
+  <data name="BranchAtual" xml:space="preserve"><value>Branch atual</value></data>
+  <data name="Branches" xml:space="preserve"><value>Branches</value></data>
+  <data name="BranchesIndisponiveis" xml:space="preserve"><value>Branches ainda não disponíveis.</value></data>
+  <data name="BranchesLocais" xml:space="preserve"><value>Branches locais…</value></data>
+  <data name="BranchesProtegidas" xml:space="preserve"><value>Branches protegidas (uma por linha; * vale como curinga, ex.: release*)</value></data>
+  <data name="BranchesQueContem" xml:space="preserve"><value>Branches que contêm</value></data>
+  <data name="BranchTagHistorico" xml:space="preserve"><value>Branch ou tag do histórico</value></data>
+  <data name="BuscarHistoricoDica" xml:space="preserve"><value>Mensagem, hash ou autor (Ctrl+F)</value></data>
+  <data name="BuscarProjeto" xml:space="preserve"><value>Buscar projeto</value></data>
+  <data name="BuscarSegundoPlano" xml:space="preserve"><value>Rodar git fetch --all em segundo plano</value></data>
+  <data name="BuscaTodasAbasDica" xml:space="preserve"><value>Aplica a busca por texto a todas as abas e mantém os demais filtros de cada projeto.</value></data>
+  <data name="CabecalhoProjetos" xml:space="preserve"><value>Cabeçalho de projetos</value></data>
+  <data name="CabecalhoProjetosDica" xml:space="preserve"><value>Reúne título, ações e busca em uma linha quando há espaço.</value></data>
+  <data name="CadastrarChaveSsh" xml:space="preserve"><value>No GitHub, confira se a chave pública correspondente está cadastrada na sua conta. Depois, clique em Salvar nesta janela.</value></data>
+  <data name="CaminhoChavePpk" xml:space="preserve"><value>Caminho da chave PPK</value></data>
+  <data name="CaminhoPlink" xml:space="preserve"><value>Caminho do Plink</value></data>
+  <data name="CaminhoPropriedadeXml" xml:space="preserve"><value>Caminho da propriedade XML</value></data>
+  <data name="Caminhos" xml:space="preserve"><value>Caminhos</value></data>
+  <data name="CaminhoXml" xml:space="preserve"><value>Caminho do XML</value></data>
+  <data name="Cancelar" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Carregando" xml:space="preserve"><value>Carregando…</value></data>
+  <data name="CarregandoRestanteHistorico" xml:space="preserve"><value>Carregando o restante do histórico…</value></data>
+  <data name="ChavePpk" xml:space="preserve"><value>Chave .ppk (opcional)</value></data>
+  <data name="Claro" xml:space="preserve"><value>Claro</value></data>
+  <data name="ClienteSsh" xml:space="preserve"><value>Cliente SSH</value></data>
+  <data name="ClonarRepositorio" xml:space="preserve"><value>Clonar repositório</value></data>
+  <data name="ComandoAmend" xml:space="preserve"><value>Corrigir último commit (amend)</value></data>
+  <data name="CommitsAlcancaveisDica" xml:space="preserve"><value>Mostra todos os commits alcançáveis pela branch ou tag indicada</value></data>
+  <data name="Compacta" xml:space="preserve"><value>Compacta</value></data>
+  <data name="Configuracoes" xml:space="preserve"><value>Configurações</value></data>
+  <data name="Confortavel" xml:space="preserve"><value>Confortável</value></data>
+  <data name="ConsultarCommit" xml:space="preserve"><value>Consultar commit</value></data>
+  <data name="ContagemCommits" xml:space="preserve"><value>{0} commits</value></data>
+  <data name="ContagemCommitsFiltrados" xml:space="preserve"><value>{0} de {1} commits</value></data>
+  <data name="Continuar" xml:space="preserve"><value>Continuar</value></data>
+  <data name="Copiar" xml:space="preserve"><value>Copiar</value></data>
+  <data name="CopiarSaida" xml:space="preserve"><value>Copiar toda a Saída</value></data>
+  <data name="CopiarUrlSsh" xml:space="preserve"><value>No GitHub, abra Code → SSH, copie a URL e cole abaixo. Exemplo: git@github.com:organizacao/repositorio.git.</value></data>
+  <data name="CorDestaque" xml:space="preserve"><value>Cor de destaque</value></data>
+  <data name="CorDestaqueHex" xml:space="preserve"><value>Cor de destaque em hexadecimal</value></data>
+  <data name="Data" xml:space="preserve"><value>Data</value></data>
+  <data name="DataFinal" xml:space="preserve"><value>Data final</value></data>
+  <data name="DataInicial" xml:space="preserve"><value>Data inicial</value></data>
+  <data name="De" xml:space="preserve"><value>De</value></data>
+  <data name="Densidade" xml:space="preserve"><value>Densidade</value></data>
+  <data name="DensidadeDica" xml:space="preserve"><value>Compacta reduz a altura de botões, pílulas e linhas das grades.</value></data>
+  <data name="Descartar" xml:space="preserve"><value>Descartar</value></data>
+  <data name="DescartarAlteracoes" xml:space="preserve"><value>Descartar alterações</value></data>
+  <data name="Destino" xml:space="preserve"><value>Destino</value></data>
+  <data name="DestinoAplicarAgora" xml:space="preserve"><value>Destino para aplicar agora</value></data>
+  <data name="DestinoComDoisPontos" xml:space="preserve"><value>Destino:</value></data>
+  <data name="DestinoDaRegra" xml:space="preserve"><value>Grupo ou projeto de destino</value></data>
+  <data name="DestinoImediatoDica" xml:space="preserve"><value>Destino da aplicação imediata. Vazio: a branch atual de cada projeto.</value></data>
+  <data name="DiffAlteracoesLocaisTitulo" xml:space="preserve"><value>Alterações locais - {0}</value></data>
+  <data name="DiffAntesDe" xml:space="preserve"><value>Antes de {0}</value></data>
+  <data name="DiffAreaTrabalho" xml:space="preserve"><value>Área de trabalho</value></data>
+  <data name="DiffArquivoBinario" xml:space="preserve"><value>Arquivo binário: o conteúdo não dá para comparar como texto.</value></data>
+  <data name="DiffArquivoEmConflito" xml:space="preserve"><value>Arquivo em conflito: resolva pelo menu do projeto, em &quot;Resolver conflitos&quot;.</value></data>
+  <data name="DiffArquivoGrande" xml:space="preserve"><value>Arquivo grande demais para comparar aqui (mais de 32 MB).</value></data>
+  <data name="DiffArquivosDemais" xml:space="preserve"><value>… e mais {0}.</value></data>
+  <data name="DiffArquivosDiferentes" xml:space="preserve"><value>{0} arquivos diferentes.</value></data>
+  <data name="DiffArquivosMarcados" xml:space="preserve"><value>{0} marcados</value></data>
+  <data name="DiffArquivosNaoAlterados" xml:space="preserve"><value>Alguns arquivos não foram alterados</value></data>
+  <data name="DiffAtualizarLista" xml:space="preserve"><value>Lê de novo os arquivos alterados (F5)</value></data>
+  <data name="DiffBaseStash" xml:space="preserve"><value>Base do stash</value></data>
+  <data name="DiffCarregandoAlteracoes" xml:space="preserve"><value>Carregando alterações…</value></data>
+  <data name="DiffComparacaoEstados" xml:space="preserve"><value>Comparação de estados dos commits</value></data>
+  <data name="DiffComparando" xml:space="preserve"><value>Comparando…</value></data>
+  <data name="DiffConfirmarDescartar" xml:space="preserve"><value>Descartar alterações locais?</value></data>
+  <data name="DiffConfirmarExcluir" xml:space="preserve"><value>Excluir arquivos novos?</value></data>
+  <data name="DiffConfirmarGravacao" xml:space="preserve"><value>Gravar as alterações de {0}?</value></data>
+  <data name="DiffContinuarEditando" xml:space="preserve"><value>Continuar editando</value></data>
+  <data name="DiffCopiarPatch" xml:space="preserve"><value>Copiar patch</value></data>
+  <data name="DiffDecidirDepois" xml:space="preserve"><value>Decidir depois</value></data>
+  <data name="DiffDescartandoAlteracoes" xml:space="preserve"><value>Descartando alterações…</value></data>
+  <data name="DiffDescartarAlteracoes" xml:space="preserve"><value>Descartar alterações…</value></data>
+  <data name="DiffDescartarArquivo" xml:space="preserve"><value>Descartar alterações deste arquivo…</value></data>
+  <data name="DiffDescartarTrecho" xml:space="preserve"><value>Descartar trecho</value></data>
+  <data name="DiffDescartarTrechoDica" xml:space="preserve"><value>Descarta a seleção ou a mudança atual na área de trabalho</value></data>
+  <data name="DiffDesmarcarTodos" xml:space="preserve"><value>Desmarcar todos</value></data>
+  <data name="DiffDivisoria" xml:space="preserve"><value>Divisória da lista de arquivos</value></data>
+  <data name="DiffEdicaoNaoGravada" xml:space="preserve"><value>Edição não gravada</value></data>
+  <data name="DiffEditavel" xml:space="preserve"><value>editável</value></data>
+  <data name="DiffEditorAbrindo" xml:space="preserve"><value>Abrindo o editor…</value></data>
+  <data name="DiffEditorParou" xml:space="preserve"><value>O editor parou. Feche e abra a janela de novo.</value></data>
+  <data name="DiffErroAbrir" xml:space="preserve"><value>Não foi possível abrir o diff de {0}: {1}</value></data>
+  <data name="DiffErroListar" xml:space="preserve"><value>Não foi possível ler as alterações: {0}</value></data>
+  <data name="DiffEscopo" xml:space="preserve"><value>Escopo da comparação</value></data>
+  <data name="DiffEscopoDescartar" xml:space="preserve"><value>Para descartar ou excluir um arquivo, selecione Todas as alterações.</value></data>
+  <data name="DiffEstados" xml:space="preserve"><value>Estados em {0} e {1}.</value></data>
+  <data name="DiffExcluido" xml:space="preserve"><value>excluído</value></data>
+  <data name="DiffExcluindoNovos" xml:space="preserve"><value>Excluindo arquivos novos…</value></data>
+  <data name="DiffExcluirArquivoNovo" xml:space="preserve"><value>Excluir arquivo novo…</value></data>
+  <data name="DiffExcluirNovos" xml:space="preserve"><value>Excluir novos…</value></data>
+  <data name="DiffExibir" xml:space="preserve"><value>Exibir</value></data>
+  <data name="DiffExplicarDescartar" xml:space="preserve"><value>Os arquivos abaixo voltarão ao último commit, inclusive na staging. Arquivos adicionados à staging serão removidos.</value></data>
+  <data name="DiffExplicarExcluir" xml:space="preserve"><value>Os arquivos abaixo serão enviados à Lixeira. Se o Windows oferecer exclusão permanente, você pode cancelar.</value></data>
+  <data name="DiffFalhaImagem" xml:space="preserve"><value>Prévia indisponível para este arquivo</value></data>
+  <data name="DiffIgnorarEspacos" xml:space="preserve"><value>Ignorar espaços</value></data>
+  <data name="DiffIntervaloInclusivo" xml:space="preserve"><value>Intervalo inclusivo de commits</value></data>
+  <data name="DiffLarguraDica" xml:space="preserve"><value>Arraste para mudar a largura da lista</value></data>
+  <data name="DiffLendoDiferencas" xml:space="preserve"><value>Lendo diferenças…</value></data>
+  <data name="DiffMarcarNovos" xml:space="preserve"><value>Marcar novos</value></data>
+  <data name="DiffMarcarTodos" xml:space="preserve"><value>Marcar todos</value></data>
+  <data name="DiffMarcarTodosDica" xml:space="preserve"><value>Marca todos os arquivos da lista (clique de novo para desmarcar)</value></data>
+  <data name="DiffMudancaAnterior" xml:space="preserve"><value>Mudança anterior</value></data>
+  <data name="DiffMudancaAnteriorDica" xml:space="preserve"><value>Mudança anterior (Shift+F7 ou Alt+↑)</value></data>
+  <data name="DiffNao" xml:space="preserve"><value>Não</value></data>
+  <data name="DiffNenhumaDiferenca" xml:space="preserve"><value>Nenhuma diferença neste arquivo entre as revisões selecionadas.</value></data>
+  <data name="DiffNenhumArquivo" xml:space="preserve"><value>Nenhum arquivo alterado neste escopo.</value></data>
+  <data name="DiffNenhumDiferente" xml:space="preserve"><value>Nenhum arquivo diferente.</value></data>
+  <data name="DiffNovoAntes" xml:space="preserve"><value>não existia</value></data>
+  <data name="DiffOcorrenciaAnterior" xml:space="preserve"><value>Ocorrência anterior</value></data>
+  <data name="DiffOcorrenciaAnteriorDica" xml:space="preserve"><value>Ocorrência anterior do texto buscado</value></data>
+  <data name="DiffPrimeiroPai" xml:space="preserve"><value>Primeiro pai</value></data>
+  <data name="DiffProjetosMarcados" xml:space="preserve"><value>Projetos marcados</value></data>
+  <data name="DiffProximaMudanca" xml:space="preserve"><value>Próxima mudança</value></data>
+  <data name="DiffProximaMudancaDica" xml:space="preserve"><value>Próxima mudança (F7 ou Alt+↓)</value></data>
+  <data name="DiffProximaOcorrencia" xml:space="preserve"><value>Próxima ocorrência</value></data>
+  <data name="DiffProximaOcorrenciaDica" xml:space="preserve"><value>Próxima ocorrência do texto buscado</value></data>
+  <data name="DiffQuebrarLinhas" xml:space="preserve"><value>Quebrar linhas</value></data>
+  <data name="DiffRaiz" xml:space="preserve"><value>(raiz do projeto)</value></data>
+  <data name="DiffRecolherIguais" xml:space="preserve"><value>Recolher trechos iguais</value></data>
+  <data name="DiffRecolherLista" xml:space="preserve"><value>Recolhe a lista de arquivos para dar mais espaço ao diff (Ctrl+B)</value></data>
+  <data name="DiffRevisoes" xml:space="preserve"><value>Diff de revisões</value></data>
+  <data name="DiffSaldoMudancas" xml:space="preserve"><value>Saldo das mudanças de antes de {0} até {1}.</value></data>
+  <data name="DiffSemConteudo" xml:space="preserve"><value>Sem conteúdo para comparar (submódulo ou caminho que não é um arquivo).</value></data>
+  <data name="DiffSemImagem" xml:space="preserve"><value>Sem imagem nesta versão</value></data>
+  <data name="DiffSemMudancas" xml:space="preserve"><value>Sem mudanças</value></data>
+  <data name="DiffSim" xml:space="preserve"><value>Sim</value></data>
+  <data name="DiffSomentePasta" xml:space="preserve"><value>Somente área de trabalho</value></data>
+  <data name="DiffSomenteStaging" xml:space="preserve"><value>Somente staging</value></data>
+  <data name="DiffStaging" xml:space="preserve"><value>Staging</value></data>
+  <data name="DiffTituloRevisoes" xml:space="preserve"><value>{0} - {1}</value></data>
+  <data name="DiffTodasAlteracoes" xml:space="preserve"><value>Todas as alterações</value></data>
+  <data name="DiffTotalArquivos" xml:space="preserve"><value>Arquivos  ({0})</value></data>
+  <data name="DiffUltimoCommit" xml:space="preserve"><value>Último commit</value></data>
+  <data name="DiffUmaColuna" xml:space="preserve"><value>Uma coluna</value></data>
+  <data name="DiffUmDiferente" xml:space="preserve"><value>1 arquivo diferente.</value></data>
+  <data name="DiffUmMarcado" xml:space="preserve"><value>1 marcado</value></data>
+  <data name="DiffZeroMarcados" xml:space="preserve"><value>0 marcados</value></data>
+  <data name="DivisoriaSaida" xml:space="preserve"><value>Divisória da Saída</value></data>
+  <data name="EditorCodigo" xml:space="preserve"><value>Editor de código</value></data>
+  <data name="EditorCodigoDica" xml:space="preserve"><value>Diff, conflito e prévia de arquivos do Explorador do repositório. As janelas abertas mudam na hora.</value></data>
+  <data name="EmUmaLinha" xml:space="preserve"><value>Em uma linha</value></data>
+  <data name="EmUso" xml:space="preserve"><value>Em uso: </value></data>
+  <data name="EnderecoRemoto" xml:space="preserve"><value>Endereço do remoto</value></data>
+  <data name="EnfileirarCommitsDica" xml:space="preserve"><value>Adiciona os commits à fila. Configure o destino na janela da fila.</value></data>
+  <data name="Escolher" xml:space="preserve"><value>Escolher…</value></data>
+  <data name="Escuro" xml:space="preserve"><value>Escuro</value></data>
+  <data name="ExecutavelPutty" xml:space="preserve"><value>Executável do PuTTY (opcional)</value></data>
+  <data name="ExpandirBarra" xml:space="preserve"><value>Expandir a barra lateral</value></data>
+  <data name="ExplorarRepositorio" xml:space="preserve"><value>Explorar repositório</value></data>
+  <data name="Extensao" xml:space="preserve"><value>Extensão</value></data>
+  <data name="FamiliaCores" xml:space="preserve"><value>Família de cores</value></data>
+  <data name="Fechar" xml:space="preserve"><value>Fechar</value></data>
+  <data name="FerramentaDiffDica" xml:space="preserve"><value>Ferramenta de diff (botão direito no projeto &gt; Ver diff)</value></data>
+  <data name="FetchAutomatico" xml:space="preserve"><value>Fetch automático</value></data>
+  <data name="FetchAutomaticoDica" xml:space="preserve"><value>Fetch dos projetos no intervalo configurado</value></data>
+  <data name="FetchComTags" xml:space="preserve"><value>Incluir tags no Fetch manual (lembra a última escolha)</value></data>
+  <data name="FiltrosHistorico" xml:space="preserve"><value>Autor, período e merges</value></data>
+  <data name="FonteEditor" xml:space="preserve"><value>Fonte do editor</value></data>
+  <data name="ForaDaBusca" xml:space="preserve"><value>Fora da busca: {0}. Continuam no lote.</value></data>
+  <data name="GerenciarRemotos" xml:space="preserve"><value>Gerenciar remotos</value></data>
+  <data name="Grafo" xml:space="preserve"><value>Grafo</value></data>
+  <data name="Grande" xml:space="preserve"><value>Grande</value></data>
+  <data name="Grupos" xml:space="preserve"><value>Grupos</value></data>
+  <data name="GruposMaiusculo" xml:space="preserve"><value>GRUPOS</value></data>
+  <data name="HashOuRef" xml:space="preserve"><value>Hash ou referência do commit</value></data>
+  <data name="HistoricoCherryPick" xml:space="preserve"><value>Cherry-pick - histórico</value></data>
+  <data name="HistoricoParcial" xml:space="preserve"><value>Histórico parcial. {0}</value></data>
+  <data name="HistoricoRecorte" xml:space="preserve"><value>{0} no recorte inicial · {1}</value></data>
+  <data name="Icones" xml:space="preserve"><value>Ícones</value></data>
+  <data name="IdiomaAoReiniciar" xml:space="preserve"><value>Salve e reinicie o GitStation para aplicar o idioma.</value></data>
+  <data name="IdiomaInterface" xml:space="preserve"><value>Idioma da interface</value></data>
+  <data name="ImportacaoExportacao" xml:space="preserve"><value>Importar e exportar</value></data>
+  <data name="JanelaPrincipal" xml:space="preserve"><value>Janela principal</value></data>
+  <data name="LadoALadoAbasDica" xml:space="preserve"><value>Lado a lado / abas (Ctrl+L)</value></data>
+  <data name="LateralClara" xml:space="preserve"><value>Lateral clara</value></data>
+  <data name="LateralClaraDescricao" xml:space="preserve"><value>Lateral clara: no tema Claro a barra lateral fica com as cores do centro (desligado, azul-marinho)</value></data>
+  <data name="Ligaduras" xml:space="preserve"><value>Ligaduras</value></data>
+  <data name="LigadurasDica" xml:space="preserve"><value>Ligaduras (=&gt;, !=, ===) aparecem em fontes compatíveis, como Cascadia Code. A lista mostra fontes monoespaçadas instaladas no Windows. GitStation e Acompanhar o app mudam com o tema do app; os outros temas ficam fixos.</value></data>
+  <data name="LigadurasNoEditor" xml:space="preserve"><value>Ligaduras no editor</value></data>
+  <data name="LimparBusca" xml:space="preserve"><value>Limpe a busca para ver todos os projetos.</value></data>
+  <data name="LimparFiltros" xml:space="preserve"><value>Limpar filtros</value></data>
+  <data name="LimparSaida" xml:space="preserve"><value>Limpar a Saída</value></data>
+  <data name="LimparSelecao" xml:space="preserve"><value>Limpar seleção</value></data>
+  <data name="ListaProjetosOrigem" xml:space="preserve"><value>Projetos de origem (um nome por linha)</value></data>
+  <data name="LogDetalhado" xml:space="preserve"><value>Log detalhado</value></data>
+  <data name="LogDetalhadoDica" xml:space="preserve"><value>Mostra comandos Git, mensagens e tempo das operações em lote. Vale para os próximos comandos.</value></data>
+  <data name="MaisFiltros" xml:space="preserve"><value>Mais filtros</value></data>
+  <data name="MarcarComoStashDica" xml:space="preserve"><value>Cada commit marcado vira um stash próprio, sem mexer na pasta nem na branch</value></data>
+  <data name="MarcarFalhos" xml:space="preserve"><value>Marcar falhos e não executados</value></data>
+  <data name="MarcarVisiveis" xml:space="preserve"><value>Marcar ou desmarcar os projetos visíveis</value></data>
+  <data name="Mensagem" xml:space="preserve"><value>Mensagem</value></data>
+  <data name="MensagemCommit" xml:space="preserve"><value>Mensagem do commit</value></data>
+  <data name="MinutosIntervalo" xml:space="preserve"><value>minutos (1 a 240)</value></data>
+  <data name="ModeloACartoes" xml:space="preserve"><value>Modelo A: cartões</value></data>
+  <data name="ModeloBarraDica" xml:space="preserve"><value>No modelo B os blocos da barra perdem a moldura e ficam separados por linhas finas.</value></data>
+  <data name="ModeloBPainel" xml:space="preserve"><value>Modelo B: painel contínuo</value></data>
+  <data name="ModeloCCompacto" xml:space="preserve"><value>Modelo C: compacto</value></data>
+  <data name="ModeloDDestaque" xml:space="preserve"><value>Modelo D: cartões em destaque</value></data>
+  <data name="MontarPlanoBranchDica" xml:space="preserve"><value>Monta o plano na branch atual, incluindo este commit.</value></data>
+  <data name="MostrarMerges" xml:space="preserve"><value>Mostrar merges</value></data>
+  <data name="NenhumArquivo" xml:space="preserve"><value>Nenhum arquivo</value></data>
+  <data name="NenhumCommit" xml:space="preserve"><value>Nenhum commit</value></data>
+  <data name="NenhumProjeto" xml:space="preserve"><value>Nenhum projeto configurado</value></data>
+  <data name="NenhumRemoto" xml:space="preserve"><value>Nenhum remoto configurado.</value></data>
+  <data name="NenhumResultadoProjeto" xml:space="preserve"><value>Nenhum projeto combina com "{0}"</value></data>
+  <data name="NomeRegra" xml:space="preserve"><value>Nome da regra</value></data>
+  <data name="NomeRegraDica" xml:space="preserve"><value>Nome da regra (aparece na confirmação do checkout)</value></data>
+  <data name="NomeRemoto" xml:space="preserve"><value>Nome do remoto</value></data>
+  <data name="Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="NovoNome" xml:space="preserve"><value>Novo nome</value></data>
+  <data name="Padrao" xml:space="preserve"><value>Padrão</value></data>
+  <data name="PadraoTema" xml:space="preserve"><value>Padrão do tema</value></data>
+  <data name="PageantChaveDica" xml:space="preserve"><value>Se a chave tem senha, carregue a .ppk no Pageant e deixe o campo da chave vazio. Para uma chave sem senha, você pode selecionar o arquivo aqui.</value></data>
+  <data name="PaiMerge" xml:space="preserve"><value>Pai {0} · {1} · {2}</value></data>
+  <data name="PararAposAtual" xml:space="preserve"><value>Parar após o projeto atual</value></data>
+  <data name="Pasta" xml:space="preserve"><value>Pasta</value></data>
+  <data name="Pequena" xml:space="preserve"><value>Pequena</value></data>
+  <data name="PesquisarTodosProjetos" xml:space="preserve"><value>Pesquisar em todos os projetos</value></data>
+  <data name="PreservarPai" xml:space="preserve"><value>Pai a preservar como base</value></data>
+  <data name="PreviaEditor" xml:space="preserve"><value>Prévia do editor</value></data>
+  <data name="Projeto" xml:space="preserve"><value>Projeto</value></data>
+  <data name="ProjetoForaDaBusca" xml:space="preserve"><value>{0} (fora da busca)</value></data>
+  <data name="ProjetoMarcado" xml:space="preserve"><value>1 projeto marcado</value></data>
+  <data name="Projetos" xml:space="preserve"><value>Projetos</value></data>
+  <data name="ProjetosMarcados" xml:space="preserve"><value>{0} projetos marcados</value></data>
+  <data name="ProjetosOrigem" xml:space="preserve"><value>Projetos de origem</value></data>
+  <data name="ProntoMarqueProjetos" xml:space="preserve"><value>Pronto. Marque os projetos para operar.</value></data>
+  <data name="PropriedadeXmlDica" xml:space="preserve"><value>Caminho da propriedade abaixo do elemento raiz</value></data>
+  <data name="ProtecaoBranches" xml:space="preserve"><value>Proteção de branches</value></data>
+  <data name="ProtecaoConvencao" xml:space="preserve"><value>Proteção de branches e convenção de commit</value></data>
+  <data name="ProtecaoEscopo" xml:space="preserve"><value>Vale só dentro do GitStation. Nenhum hook é instalado nos repositórios.</value></data>
+  <data name="Publicacao" xml:space="preserve"><value>Publicação</value></data>
+  <data name="Rastreamento" xml:space="preserve"><value>Rastreamento</value></data>
+  <data name="ReduzirMovimento" xml:space="preserve"><value>Reduzir movimento</value></data>
+  <data name="ReduzirMovimentoDescricao" xml:space="preserve"><value>Reduzir movimento: janelas e painéis só mudam a transparência, sem deslizar nem crescer</value></data>
+  <data name="ReferenciasNaPonta" xml:space="preserve"><value>Referências na ponta</value></data>
+  <data name="RegraCheckout" xml:space="preserve"><value>Regra de checkout</value></data>
+  <data name="RegrasCheckout" xml:space="preserve"><value>Regras de checkout</value></data>
+  <data name="RegrasCheckoutDica" xml:space="preserve"><value>A versão vira o nome da tag. O checkout do destino pede confirmação e deixa os repositórios em detached HEAD. Um projeto só pode ser origem de uma regra.</value></data>
+  <data name="RegrasCheckoutResumo" xml:space="preserve"><value>Cada regra liga projetos de origem a um grupo ou projeto de destino. Trocar um projeto de origem alinha o destino à tag da versão lida no XML.</value></data>
+  <data name="Remocoes" xml:space="preserve"><value>Remoções</value></data>
+  <data name="Remoto" xml:space="preserve"><value>Remoto</value></data>
+  <data name="Remotos" xml:space="preserve"><value>Remotos</value></data>
+  <data name="RemotosMenu" xml:space="preserve"><value>Gerenciar remotos…</value></data>
+  <data name="RemoverRegra" xml:space="preserve"><value>Remover regra</value></data>
+  <data name="RemoverRegraCheckout" xml:space="preserve"><value>Remover esta regra de checkout</value></data>
+  <data name="RenomearRemoto" xml:space="preserve"><value>Renomear remoto</value></data>
+  <data name="RepositoriosGit" xml:space="preserve"><value>Repositórios Git</value></data>
+  <data name="RestaurarPadrao" xml:space="preserve"><value>Restaurar padrão</value></data>
+  <data name="ReverterCommit" xml:space="preserve"><value>Reverter commit</value></data>
+  <data name="ReverterContexto" xml:space="preserve"><value>Informe o commit a reverter em {0}.</value></data>
+  <data name="ReverterExigePai" xml:space="preserve"><value>Selecione o pai a preservar antes de reverter um merge.</value></data>
+  <data name="ReverterMenu" xml:space="preserve"><value>Reverter commit…</value></data>
+  <data name="ReverterMerge" xml:space="preserve"><value>Reverter merge</value></data>
+  <data name="ReverterMergeDica" xml:space="preserve"><value>Escolha o pai que serve de base. A reversão desfaz as mudanças do merge em relação a esse pai.</value></data>
+  <data name="RevisarArquivosLocais" xml:space="preserve"><value>Revise, descarte ou exclua arquivos locais deste projeto</value></data>
+  <data name="Saida" xml:space="preserve"><value>Saída</value></data>
+  <data name="SaidaRecolhidaInicial" xml:space="preserve"><value>Começar com a Saída da janela principal recolhida</value></data>
+  <data name="Salvar" xml:space="preserve"><value>Salvar</value></data>
+  <data name="SalvoAutomaticamente" xml:space="preserve"><value>Salvo automaticamente</value></data>
+  <data name="SelecionarClienteSsh" xml:space="preserve"><value>1. Escolha o cliente SSH</value></data>
+  <data name="SelecionarProjetoFiltros" xml:space="preserve"><value>Selecione o projeto para editar seus filtros</value></data>
+  <data name="SelecioneDoisCommits" xml:space="preserve"><value>Selecione dois commits para comparar o intervalo.</value></data>
+  <data name="SelecionePai" xml:space="preserve"><value>Selecione um pai</value></data>
+  <data name="SelecioneProjeto" xml:space="preserve"><value>Selecione um único projeto.</value></data>
+  <data name="SemBranch" xml:space="preserve"><value>Sem branch</value></data>
+  <data name="SemStagingAmend" xml:space="preserve"><value>Sem arquivos preparados. A correção pode alterar apenas a mensagem.</value></data>
+  <data name="Sistema" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Situacao" xml:space="preserve"><value>Situação</value></data>
+  <data name="SoBranchAtualDica" xml:space="preserve"><value>Só o que a branch atual alcança (HEAD)</value></data>
+  <data name="SobreHistoricoVersoes" xml:space="preserve"><value>Histórico de versões</value></data>
+  <data name="SobreInstalada" xml:space="preserve"><value>Instalada</value></data>
+  <data name="SobreMaisNova" xml:space="preserve"><value>Mais nova</value></data>
+  <data name="SobreOrigemAtualizacao" xml:space="preserve"><value>Origem da atualização</value></data>
+  <data name="SobreOrigemAtualizacoes" xml:space="preserve"><value>Origem das atualizações</value></data>
+  <data name="SobreOrigemCanal" xml:space="preserve"><value>Origem e canal</value></data>
+  <data name="SobreSalvarOrigem" xml:space="preserve"><value>Salvar origem</value></data>
+  <data name="SobreSemNotas" xml:space="preserve"><value>Sem notas para esta versão.</value></data>
+  <data name="SobreVerificarAtualizacoes" xml:space="preserve"><value>Verificar atualizações</value></data>
+  <data name="SobreVersaoPrefixo" xml:space="preserve"><value>Versão </value></data>
+  <data name="SobreVersoesBeta" xml:space="preserve"><value>Receber versões beta (canal beta)</value></data>
+  <data name="SobreVoltar" xml:space="preserve"><value>Voltar de versão</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="TamanhoEmPixels" xml:space="preserve"><value>Tamanho em pontos de tela (px)</value></data>
+  <data name="TamanhoFonteEditor" xml:space="preserve"><value>Tamanho da fonte do editor</value></data>
+  <data name="TamanhoTexto" xml:space="preserve"><value>Tamanho do texto</value></data>
+  <data name="TamanhoTextoDica" xml:space="preserve"><value>Aumenta ou reduz o texto e a interface das janelas (90%, 100% ou 115%).</value></data>
+  <data name="Tema" xml:space="preserve"><value>Tema</value></data>
+  <data name="TemaDoSistemaDica" xml:space="preserve"><value>Sistema acompanha o Windows e muda sozinho quando ele muda. Ctrl+T alterna claro/escuro.</value></data>
+  <data name="TemaEditor" xml:space="preserve"><value>Tema do editor</value></data>
+  <data name="TestarAcessoRepositorio" xml:space="preserve"><value>3. Teste o acesso a um repositório</value></data>
+  <data name="TestarAcessoSsh" xml:space="preserve"><value>Testar acesso SSH</value></data>
+  <data name="TesteDeAcessoDica" xml:space="preserve"><value>O teste confirma acesso de leitura. O cliente SSH vale para todos os projetos, e cada repositório usa a URL do seu próprio remoto.</value></data>
+  <data name="TextoSaida" xml:space="preserve"><value>Texto da Saída</value></data>
+  <data name="TiposCommit" xml:space="preserve"><value>Tipos aceitos (separados por vírgula): feat:, fix(escopo): ...</value></data>
+  <data name="TodasBranchesTagsDica" xml:space="preserve"><value>Commits de todas as branches e tags</value></data>
+  <data name="TodasReferencias" xml:space="preserve"><value>Todas as referências</value></data>
+  <data name="TortoiseGitCaminho" xml:space="preserve"><value>Pasta bin do TortoiseGit (vazio = procurar nos lugares de costume)</value></data>
+  <data name="UrlDeTesteSsh" xml:space="preserve"><value>URL SSH para teste</value></data>
+  <data name="ValidarCommit" xml:space="preserve"><value>Validar a mensagem do commit (desligado por padrão)</value></data>
+  <data name="VerHistorico" xml:space="preserve"><value>Ver histórico de commits</value></data>
+  <data name="VerificarChaveSsh" xml:space="preserve"><value>2. Confira a chave e salve</value></data>
+  <data name="VerPrevia" xml:space="preserve"><value>Ver prévia</value></data>
+  <data name="Versao" xml:space="preserve"><value>Versão</value></data>
+  <data name="WinMergeCaminho" xml:space="preserve"><value>WinMerge (WinMergeU.exe; vazio = procurar nos lugares de costume)</value></data>
+</root>

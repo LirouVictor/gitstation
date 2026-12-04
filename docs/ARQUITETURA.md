@@ -60,3 +60,10 @@ Moldes: `Operacoes/Fetch/FetchEmLote.cs` (vários projetos) e `Operacoes/Reset/R
 - `RunnerFalso`: não cria processo; guarda os comandos e responde o que o teste definir (bom para conferir argumentos e timeout).
 - `DialogosFalsos`, `JanelasFalsas`, `ProgressoGravador`.
 - Testes do App que criam controles WPF: `WpfDeTeste.Executar(() => ...)`, que roda tudo num único dispatcher STA.
+## Idioma da interface
+
+O seletor em **Configurações → Aparência e interface** grava o código de cultura em `aparencia.json`. O app carrega essa preferência antes de abrir a interface. Português do Brasil é o padrão e fornece os textos para chaves sem tradução. A escolha passa a valer ao reiniciar.
+
+Use a mesma chave de `Localizacao/Textos.resx` em XAML (`{loc:Texto Chave}`) e C# (`Textos.Ler` ou `Textos.Formatar`). Para incluir outro idioma, adicione `Textos.<cultura>.resx`, mantenha os mesmos marcadores de formatação e registre a cultura em `IdiomasDaInterface.Disponiveis`. IDs de comandos, preferências e seções de navegação devem continuar estáveis, mesmo quando os rótulos mudam.
+
+A prévia em inglês cobre a estrutura da janela principal, a navegação e a aparência nas Configurações, partes do histórico, os novos formulários e a interface WPF do diff local. Ainda há textos em português nos demais fluxos, nas mensagens vindas do Core e dentro do Monaco.

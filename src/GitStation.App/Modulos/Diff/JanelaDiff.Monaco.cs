@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using GitStation.App.Controles;
+using GitStation.App.Localizacao;
 using GitStation.Core.Diff;
 
 namespace GitStation.App.Modulos.Diff;
@@ -25,7 +26,7 @@ public partial class JanelaDiff
         Closed += (_, _) =>
         {
             _carregamento++;
-            _leituraDaPrevia.Cancelar();
+            InvalidarPrevia();
         };
     }
 
@@ -34,7 +35,7 @@ public partial class JanelaDiff
         var carga = ++_cargaDoArquivo;
         _leituraDaPrevia.Cancelar();
         var podeMostrar = await ResolverEdicaoAsync();
-        if (carga != _cargaDoArquivo || !IsLoaded) return;
+        if (carga != _cargaDoArquivo || !IsLoaded || Lista.Selecionado != arquivo) return;
         if (!podeMostrar)
         {
             Lista.VoltarPara(Monaco.Arquivo?.Caminho);
@@ -42,7 +43,7 @@ public partial class JanelaDiff
         }
         if (arquivo.Tipo == TipoAlteracao.EmConflito)
         {
-            MostrarMensagem("Arquivo em conflito: resolva pelo menu do projeto, em \"Resolver conflitos\".");
+            MostrarMensagem(Textos.Ler("DiffArquivoEmConflito"));
             return;
         }
         await _leituraDaPrevia.LerAsync(cancelar => CarregarPreviaAsync(arquivo, cancelar));
@@ -53,10 +54,10 @@ public partial class JanelaDiff
         var resultado = _revisoes is null
             ? await _servico.MontarLocalAsync(_repo, arquivo, _escopo, cancelar)
             : await _servico.MontarRevisoesAsync(_repo, arquivo, _revisoes, cancelar);
-        if (cancelar.IsCancellationRequested || !IsLoaded) return;
+        if (cancelar.IsCancellationRequested || !IsLoaded || Lista.Selecionado != arquivo) return;
         if (!resultado.EhOk)
         {
-            MostrarMensagem($"Não foi possível abrir o diff de {arquivo.Nome}: {resultado.Erro}");
+            MostrarMensagem(Textos.Formatar("DiffErroAbrir", arquivo.Nome, resultado.Erro));
             return;
         }
         if (resultado.Valor.Motivo != SemTexto.Nao)
@@ -69,7 +70,7 @@ public partial class JanelaDiff
         Monaco.Visibility = Visibility.Visible;
         Previa.Visibility = Visibility.Hidden;
         var iniciou = await Monaco.IniciarAsync();
-        if (cancelar.IsCancellationRequested || !IsLoaded) return;
+        if (cancelar.IsCancellationRequested || !IsLoaded || Lista.Selecionado != arquivo) return;
         if (!iniciou)
         {
             MostrarMensagem(SemMonaco);
@@ -85,13 +86,18 @@ public partial class JanelaDiff
 
     int _cargaDoArquivo;
 
-    void MostrarPrevia()
+    void InvalidarPrevia()
     {
         _cargaDoArquivo++;
         _leituraDaPrevia.Cancelar();
-        Monaco.Limpar();
+    }
+
+    void MostrarPrevia()
+    {
+        InvalidarPrevia();
         Monaco.Visibility = Visibility.Collapsed;
         Previa.Visibility = Visibility.Visible;
+        Monaco.Limpar();
     }
 
     /// <summary>Lista vazia, erro ou carregando: o aviso sai centralizado, no lugar do diff.</summary>

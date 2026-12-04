@@ -53,4 +53,17 @@ public sealed class HistoricoDeVersoesTests
         antiga.Data.Should().BeNull();
         antiga.Secoes.Should().ContainSingle().Which.Itens.Should().Equal("Primeira nota.", "Segunda nota.");
     }
+
+    [Fact]
+    public void Exibe_negrito_antigo_como_texto_e_preserva_os_asteriscos_de_codigo()
+    {
+        const string markdown = "### **Corrigido**\n- **Primeiro ajuste** e **segundo ajuste** em `src/**/Arquivo.cs`.\n- Texto com ** isolado.";
+        var notas = HistoricoDeVersoes.DoFeed("1.2.0", markdown);
+
+        var secao = notas.Secoes.Should().ContainSingle().Subject;
+        secao.Titulo.Should().Be("Corrigido");
+        secao.Itens.Should().Equal("Primeiro ajuste e segundo ajuste em `src/**/Arquivo.cs`.", "Texto com ** isolado.");
+        HistoricoDeVersoes.Incorporado.SelectMany(v => v.Secoes.SelectMany(s => s.Itens))
+            .Should().NotContain(s => s.StartsWith("**", StringComparison.Ordinal));
+    }
 }

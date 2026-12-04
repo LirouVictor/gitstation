@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.IO;
 using GitStation.Core.Diff;
 using GitStation.Core.Interacao;
@@ -23,12 +24,12 @@ public sealed class AcoesEmArquivosLocais(ServicoDiff diff)
     {
         var escolhidos = alvos.Where(a => PodeAlterar(a.Arquivo, excluir)).Distinct().ToArray();
         if (escolhidos.Length == 0) return false;
-        var titulo = excluir ? "Excluir arquivos novos?" : "Descartar alterações locais?";
+        var titulo = excluir ? Textos.Ler("DiffConfirmarExcluir") : Textos.Ler("DiffConfirmarDescartar");
         var efeito = excluir
-            ? "Os arquivos abaixo serão enviados à Lixeira. Se o Windows oferecer exclusão permanente, você pode cancelar."
-            : "Os arquivos abaixo voltarão ao último commit, inclusive na staging. Arquivos adicionados à staging serão removidos.";
+            ? Textos.Ler("DiffExplicarExcluir")
+            : Textos.Ler("DiffExplicarDescartar");
         var amostra = escolhidos.Take(12).Select(a => a.Texto);
-        var demais = escolhidos.Length > 12 ? $"\n… e mais {escolhidos.Length - 12}." : "";
+        var demais = escolhidos.Length > 12 ? "\n" + Textos.Formatar("DiffArquivosDemais", escolhidos.Length - 12) : "";
         if (!await dialogos.ConfirmarAsync(new Previa(titulo, $"{efeito}\n\n{string.Join("\n", amostra)}{demais}", []))) return false;
 
         var falhas = new List<string>();
@@ -62,7 +63,7 @@ public sealed class AcoesEmArquivosLocais(ServicoDiff diff)
         }
 
         if (falhas.Count > 0)
-            await dialogos.InformarAsync("Alguns arquivos não foram alterados", string.Join("\n", falhas));
+            await dialogos.InformarAsync(Textos.Ler("DiffArquivosNaoAlterados"), string.Join("\n", falhas));
         return true;
     }
 

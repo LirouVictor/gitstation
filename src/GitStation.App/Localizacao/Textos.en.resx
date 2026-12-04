@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AbrirPaleta" xml:space="preserve"><value>Open command palette</value></data>
+  <data name="ACada" xml:space="preserve"><value>Every</value></data>
+  <data name="Acao" xml:space="preserve"><value>Action</value></data>
+  <data name="AceitarTicket" xml:space="preserve"><value>Also accept ticket keys (VENDAS-123: message)</value></data>
+  <data name="AcoesProjeto" xml:space="preserve"><value>Repository actions</value></data>
+  <data name="AdicionarPasta" xml:space="preserve"><value>Add folder</value></data>
+  <data name="AdicionarPrimeiroProjeto" xml:space="preserve"><value>Add a local folder or clone a repository to get started.</value></data>
+  <data name="AdicionarRegra" xml:space="preserve"><value>Add rule</value></data>
+  <data name="AdicionarRemoto" xml:space="preserve"><value>Add remote</value></data>
+  <data name="Adicoes" xml:space="preserve"><value>Additions</value></data>
+  <data name="AgoraNao" xml:space="preserve"><value>Not now</value></data>
+  <data name="AjusteOsFiltros" xml:space="preserve"><value>Adjust the filters or wait for the history to load.</value></data>
+  <data name="AlinharDependencias" xml:space="preserve"><value>Align dependencies after checkout</value></data>
+  <data name="AlinharDependenciasDica" xml:space="preserve"><value>Match dependency tags on checkout</value></data>
+  <data name="AlterarEnderecoFetch" xml:space="preserve"><value>Change fetch URL</value></data>
+  <data name="AlternarBarra" xml:space="preserve"><value>Toggle sidebar</value></data>
+  <data name="AlternarSaida" xml:space="preserve"><value>Toggle output</value></data>
+  <data name="Amend" xml:space="preserve"><value>Amend last commit</value></data>
+  <data name="AmendContexto" xml:space="preserve"><value>Amend the last commit in {0} ({1}). Includes staged changes only.</value></data>
+  <data name="AmendLocal" xml:space="preserve"><value>This commit does not appear in local remote-tracking references.</value></data>
+  <data name="AmendMenu" xml:space="preserve"><value>Amend last commit…</value></data>
+  <data name="AmendPublicado" xml:space="preserve"><value>This commit already appears on remote-tracking branches. Amending rewrites local history.</value></data>
+  <data name="AparenciaInterface" xml:space="preserve"><value>Appearance and interface</value></data>
+  <data name="Aplicar" xml:space="preserve"><value>Apply</value></data>
+  <data name="AplicarCommitsDica" xml:space="preserve"><value>Apply commits now, in order (Ctrl+Enter)</value></data>
+  <data name="Arquivo" xml:space="preserve"><value>File</value></data>
+  <data name="Arquivos" xml:space="preserve"><value>Files</value></data>
+  <data name="ArquivosAlteradosCommitDica" xml:space="preserve"><value>Select a commit to see its changed files.</value></data>
+  <data name="ArquivoXmlRaiz" xml:space="preserve"><value>XML file relative to the repository root</value></data>
+  <data name="ArrastarAlturaSaida" xml:space="preserve"><value>Drag to resize Output</value></data>
+  <data name="ArrastarPosicaoProjeto" xml:space="preserve"><value>Drag to reorder the repository</value></data>
+  <data name="ArrastarProjeto" xml:space="preserve"><value>Drag repository</value></data>
+  <data name="Assunto" xml:space="preserve"><value>Subject</value></data>
+  <data name="Atalhos" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Ate" xml:space="preserve"><value>To</value></data>
+  <data name="Atualizacoes" xml:space="preserve"><value>Updates</value></data>
+  <data name="AtualizandoSituacao" xml:space="preserve"><value>Refreshing repository status…</value></data>
+  <data name="Atualizar" xml:space="preserve"><value>Update</value></data>
+  <data name="AtualizarStatus" xml:space="preserve"><value>Refresh status</value></data>
+  <data name="Autor" xml:space="preserve"><value>Author</value></data>
+  <data name="BarraLateral" xml:space="preserve"><value>Sidebar</value></data>
+  <data name="BloquearExclusao" xml:space="preserve"><value>Block deletion of protected branches</value></data>
+  <data name="BloquearPush" xml:space="preserve"><value>Block pushes to protected branches</value></data>
+  <data name="BranchAtual" xml:space="preserve"><value>Current branch</value></data>
+  <data name="Branches" xml:space="preserve"><value>Branches</value></data>
+  <data name="BranchesIndisponiveis" xml:space="preserve"><value>Branch information is still loading.</value></data>
+  <data name="BranchesLocais" xml:space="preserve"><value>Local branches…</value></data>
+  <data name="BranchesProtegidas" xml:space="preserve"><value>Protected branches (one per line, supports wildcards such as release*)</value></data>
+  <data name="BranchesQueContem" xml:space="preserve"><value>Containing branches</value></data>
+  <data name="BranchTagHistorico" xml:space="preserve"><value>History branch or tag</value></data>
+  <data name="BuscarHistoricoDica" xml:space="preserve"><value>Message, hash, or author (Ctrl+F)</value></data>
+  <data name="BuscarProjeto" xml:space="preserve"><value>Find a repository</value></data>
+  <data name="BuscarSegundoPlano" xml:space="preserve"><value>Run git fetch --all in the background</value></data>
+  <data name="BuscaTodasAbasDica" xml:space="preserve"><value>Apply text search to all tabs while keeping each repository&apos;s other filters.</value></data>
+  <data name="CabecalhoProjetos" xml:space="preserve"><value>Repository header</value></data>
+  <data name="CabecalhoProjetosDica" xml:space="preserve"><value>Puts the title, actions, and search in one row when space allows.</value></data>
+  <data name="CadastrarChaveSsh" xml:space="preserve"><value>Check that the matching public key is registered in your GitHub account. Then choose Save in this window.</value></data>
+  <data name="CaminhoChavePpk" xml:space="preserve"><value>PPK key path</value></data>
+  <data name="CaminhoPlink" xml:space="preserve"><value>Plink path</value></data>
+  <data name="CaminhoPropriedadeXml" xml:space="preserve"><value>XML property path</value></data>
+  <data name="Caminhos" xml:space="preserve"><value>Paths</value></data>
+  <data name="CaminhoXml" xml:space="preserve"><value>XML path</value></data>
+  <data name="Cancelar" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Carregando" xml:space="preserve"><value>Loading…</value></data>
+  <data name="CarregandoRestanteHistorico" xml:space="preserve"><value>Loading the rest of the history…</value></data>
+  <data name="ChavePpk" xml:space="preserve"><value>.ppk key (optional)</value></data>
+  <data name="Claro" xml:space="preserve"><value>Light</value></data>
+  <data name="ClienteSsh" xml:space="preserve"><value>SSH client</value></data>
+  <data name="ClonarRepositorio" xml:space="preserve"><value>Clone repository</value></data>
+  <data name="ComandoAmend" xml:space="preserve"><value>Amend last commit</value></data>
+  <data name="CommitsAlcancaveisDica" xml:space="preserve"><value>Show all commits reachable from the selected branch or tag</value></data>
+  <data name="Compacta" xml:space="preserve"><value>Compact</value></data>
+  <data name="Configuracoes" xml:space="preserve"><value>Settings</value></data>
+  <data name="Confortavel" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="ConsultarCommit" xml:space="preserve"><value>Look up commit</value></data>
+  <data name="ContagemCommits" xml:space="preserve"><value>{0} commits</value></data>
+  <data name="ContagemCommitsFiltrados" xml:space="preserve"><value>{0} of {1} commits</value></data>
+  <data name="Continuar" xml:space="preserve"><value>Continue</value></data>
+  <data name="Copiar" xml:space="preserve"><value>Copy</value></data>
+  <data name="CopiarSaida" xml:space="preserve"><value>Copy all output</value></data>
+  <data name="CopiarUrlSsh" xml:space="preserve"><value>On GitHub, open Code → SSH, copy the URL, and paste it below. Example: git@github.com:organizacao/repositorio.git.</value></data>
+  <data name="CorDestaque" xml:space="preserve"><value>Accent color</value></data>
+  <data name="CorDestaqueHex" xml:space="preserve"><value>Hex accent color</value></data>
+  <data name="Data" xml:space="preserve"><value>Date</value></data>
+  <data name="DataFinal" xml:space="preserve"><value>End date</value></data>
+  <data name="DataInicial" xml:space="preserve"><value>Start date</value></data>
+  <data name="De" xml:space="preserve"><value>From</value></data>
+  <data name="Densidade" xml:space="preserve"><value>Density</value></data>
+  <data name="DensidadeDica" xml:space="preserve"><value>Compact reduces the height of buttons, toolbar controls, and table rows.</value></data>
+  <data name="Descartar" xml:space="preserve"><value>Discard</value></data>
+  <data name="DescartarAlteracoes" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Destino" xml:space="preserve"><value>Target</value></data>
+  <data name="DestinoAplicarAgora" xml:space="preserve"><value>Target for applying now</value></data>
+  <data name="DestinoComDoisPontos" xml:space="preserve"><value>Target:</value></data>
+  <data name="DestinoDaRegra" xml:space="preserve"><value>Target group or repository</value></data>
+  <data name="DestinoImediatoDica" xml:space="preserve"><value>Target for applying now. Leave blank to use each repository&apos;s current branch.</value></data>
+  <data name="DiffAlteracoesLocaisTitulo" xml:space="preserve"><value>Local changes - {0}</value></data>
+  <data name="DiffAntesDe" xml:space="preserve"><value>Before {0}</value></data>
+  <data name="DiffAreaTrabalho" xml:space="preserve"><value>Working tree</value></data>
+  <data name="DiffArquivoBinario" xml:space="preserve"><value>Binary file. Its contents cannot be compared as text.</value></data>
+  <data name="DiffArquivoEmConflito" xml:space="preserve"><value>This file is in conflict. Choose Resolve conflicts from the repository menu.</value></data>
+  <data name="DiffArquivoGrande" xml:space="preserve"><value>This file is too large to compare here (over 32 MB).</value></data>
+  <data name="DiffArquivosDemais" xml:space="preserve"><value>… and {0} more.</value></data>
+  <data name="DiffArquivosDiferentes" xml:space="preserve"><value>{0} changed files.</value></data>
+  <data name="DiffArquivosMarcados" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="DiffArquivosNaoAlterados" xml:space="preserve"><value>Some files could not be changed</value></data>
+  <data name="DiffAtualizarLista" xml:space="preserve"><value>Refresh changed files (F5)</value></data>
+  <data name="DiffBaseStash" xml:space="preserve"><value>Stash base</value></data>
+  <data name="DiffCarregandoAlteracoes" xml:space="preserve"><value>Loading changes…</value></data>
+  <data name="DiffComparacaoEstados" xml:space="preserve"><value>Compare commit snapshots</value></data>
+  <data name="DiffComparando" xml:space="preserve"><value>Comparing…</value></data>
+  <data name="DiffConfirmarDescartar" xml:space="preserve"><value>Discard local changes?</value></data>
+  <data name="DiffConfirmarExcluir" xml:space="preserve"><value>Delete untracked files?</value></data>
+  <data name="DiffConfirmarGravacao" xml:space="preserve"><value>Save changes to {0}?</value></data>
+  <data name="DiffContinuarEditando" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="DiffCopiarPatch" xml:space="preserve"><value>Copy patch</value></data>
+  <data name="DiffDecidirDepois" xml:space="preserve"><value>Decide later</value></data>
+  <data name="DiffDescartandoAlteracoes" xml:space="preserve"><value>Discarding changes…</value></data>
+  <data name="DiffDescartarAlteracoes" xml:space="preserve"><value>Discard changes…</value></data>
+  <data name="DiffDescartarArquivo" xml:space="preserve"><value>Discard changes to this file…</value></data>
+  <data name="DiffDescartarTrecho" xml:space="preserve"><value>Discard hunk</value></data>
+  <data name="DiffDescartarTrechoDica" xml:space="preserve"><value>Discard the selection or current change in the working tree</value></data>
+  <data name="DiffDesmarcarTodos" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="DiffDivisoria" xml:space="preserve"><value>File list splitter</value></data>
+  <data name="DiffEdicaoNaoGravada" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="DiffEditavel" xml:space="preserve"><value>editable</value></data>
+  <data name="DiffEditorAbrindo" xml:space="preserve"><value>Opening the editor…</value></data>
+  <data name="DiffEditorParou" xml:space="preserve"><value>The editor stopped. Close and reopen the window.</value></data>
+  <data name="DiffErroAbrir" xml:space="preserve"><value>Could not open the diff for {0}: {1}</value></data>
+  <data name="DiffErroListar" xml:space="preserve"><value>Could not read changes: {0}</value></data>
+  <data name="DiffEscopo" xml:space="preserve"><value>Comparison scope</value></data>
+  <data name="DiffEscopoDescartar" xml:space="preserve"><value>To discard changes or delete a file, select All changes.</value></data>
+  <data name="DiffEstados" xml:space="preserve"><value>Snapshots at {0} and {1}.</value></data>
+  <data name="DiffExcluido" xml:space="preserve"><value>deleted</value></data>
+  <data name="DiffExcluindoNovos" xml:space="preserve"><value>Deleting untracked files…</value></data>
+  <data name="DiffExcluirArquivoNovo" xml:space="preserve"><value>Delete untracked file…</value></data>
+  <data name="DiffExcluirNovos" xml:space="preserve"><value>Delete untracked…</value></data>
+  <data name="DiffExibir" xml:space="preserve"><value>View</value></data>
+  <data name="DiffExplicarDescartar" xml:space="preserve"><value>The files below will be restored to the last commit, including their staged changes. Newly staged files will be removed.</value></data>
+  <data name="DiffExplicarExcluir" xml:space="preserve"><value>The files below will be sent to the Recycle Bin. If Windows offers to delete them permanently, you can cancel.</value></data>
+  <data name="DiffFalhaImagem" xml:space="preserve"><value>Preview unavailable for this file</value></data>
+  <data name="DiffIgnorarEspacos" xml:space="preserve"><value>Ignore whitespace</value></data>
+  <data name="DiffIntervaloInclusivo" xml:space="preserve"><value>Inclusive commit range</value></data>
+  <data name="DiffLarguraDica" xml:space="preserve"><value>Drag to resize the file list</value></data>
+  <data name="DiffLendoDiferencas" xml:space="preserve"><value>Reading differences…</value></data>
+  <data name="DiffMarcarNovos" xml:space="preserve"><value>Select untracked</value></data>
+  <data name="DiffMarcarTodos" xml:space="preserve"><value>Select all</value></data>
+  <data name="DiffMarcarTodosDica" xml:space="preserve"><value>Select all files (click again to clear the selection)</value></data>
+  <data name="DiffMudancaAnterior" xml:space="preserve"><value>Previous change</value></data>
+  <data name="DiffMudancaAnteriorDica" xml:space="preserve"><value>Previous change (Shift+F7 or Alt+↑)</value></data>
+  <data name="DiffNao" xml:space="preserve"><value>No</value></data>
+  <data name="DiffNenhumaDiferenca" xml:space="preserve"><value>This file has no differences between the selected revisions.</value></data>
+  <data name="DiffNenhumArquivo" xml:space="preserve"><value>No changed files in this scope.</value></data>
+  <data name="DiffNenhumDiferente" xml:space="preserve"><value>No changed files.</value></data>
+  <data name="DiffNovoAntes" xml:space="preserve"><value>did not exist</value></data>
+  <data name="DiffOcorrenciaAnterior" xml:space="preserve"><value>Previous match</value></data>
+  <data name="DiffOcorrenciaAnteriorDica" xml:space="preserve"><value>Previous match for the search text</value></data>
+  <data name="DiffPrimeiroPai" xml:space="preserve"><value>First parent</value></data>
+  <data name="DiffProjetosMarcados" xml:space="preserve"><value>Selected repositories</value></data>
+  <data name="DiffProximaMudanca" xml:space="preserve"><value>Next change</value></data>
+  <data name="DiffProximaMudancaDica" xml:space="preserve"><value>Next change (F7 or Alt+↓)</value></data>
+  <data name="DiffProximaOcorrencia" xml:space="preserve"><value>Next match</value></data>
+  <data name="DiffProximaOcorrenciaDica" xml:space="preserve"><value>Next match for the search text</value></data>
+  <data name="DiffQuebrarLinhas" xml:space="preserve"><value>Wrap lines</value></data>
+  <data name="DiffRaiz" xml:space="preserve"><value>(repository root)</value></data>
+  <data name="DiffRecolherIguais" xml:space="preserve"><value>Collapse unchanged regions</value></data>
+  <data name="DiffRecolherLista" xml:space="preserve"><value>Collapse the file list to make room for the diff (Ctrl+B)</value></data>
+  <data name="DiffRevisoes" xml:space="preserve"><value>Revision diff</value></data>
+  <data name="DiffSaldoMudancas" xml:space="preserve"><value>Net changes from before {0} through {1}.</value></data>
+  <data name="DiffSemConteudo" xml:space="preserve"><value>No content to compare (submodule or non-file path).</value></data>
+  <data name="DiffSemImagem" xml:space="preserve"><value>No image in this version</value></data>
+  <data name="DiffSemMudancas" xml:space="preserve"><value>No changes</value></data>
+  <data name="DiffSim" xml:space="preserve"><value>Yes</value></data>
+  <data name="DiffSomentePasta" xml:space="preserve"><value>Working tree only</value></data>
+  <data name="DiffSomenteStaging" xml:space="preserve"><value>Staged only</value></data>
+  <data name="DiffStaging" xml:space="preserve"><value>Staging</value></data>
+  <data name="DiffTituloRevisoes" xml:space="preserve"><value>{0} - {1}</value></data>
+  <data name="DiffTodasAlteracoes" xml:space="preserve"><value>All changes</value></data>
+  <data name="DiffTotalArquivos" xml:space="preserve"><value>Files  ({0})</value></data>
+  <data name="DiffUltimoCommit" xml:space="preserve"><value>Last commit</value></data>
+  <data name="DiffUmaColuna" xml:space="preserve"><value>Inline</value></data>
+  <data name="DiffUmDiferente" xml:space="preserve"><value>1 changed file.</value></data>
+  <data name="DiffUmMarcado" xml:space="preserve"><value>1 selected</value></data>
+  <data name="DiffZeroMarcados" xml:space="preserve"><value>0 selected</value></data>
+  <data name="DivisoriaSaida" xml:space="preserve"><value>Output splitter</value></data>
+  <data name="EditorCodigo" xml:space="preserve"><value>Code editor</value></data>
+  <data name="EditorCodigoDica" xml:space="preserve"><value>Applies immediately to diff, conflict, and file preview windows.</value></data>
+  <data name="EmUmaLinha" xml:space="preserve"><value>Single row</value></data>
+  <data name="EmUso" xml:space="preserve"><value>In use: </value></data>
+  <data name="EnderecoRemoto" xml:space="preserve"><value>Remote URL</value></data>
+  <data name="EnfileirarCommitsDica" xml:space="preserve"><value>Add commits to the queue. Set the target in the queue window.</value></data>
+  <data name="Escolher" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Escuro" xml:space="preserve"><value>Dark</value></data>
+  <data name="ExecutavelPutty" xml:space="preserve"><value>PuTTY executable (optional)</value></data>
+  <data name="ExpandirBarra" xml:space="preserve"><value>Expand sidebar</value></data>
+  <data name="ExplorarRepositorio" xml:space="preserve"><value>Browse repository</value></data>
+  <data name="Extensao" xml:space="preserve"><value>Extension</value></data>
+  <data name="FamiliaCores" xml:space="preserve"><value>Color family</value></data>
+  <data name="Fechar" xml:space="preserve"><value>Close</value></data>
+  <data name="FerramentaDiffDica" xml:space="preserve"><value>Diff tool (right-click a repository and choose View diff)</value></data>
+  <data name="FetchAutomatico" xml:space="preserve"><value>Auto fetch</value></data>
+  <data name="FetchAutomaticoDica" xml:space="preserve"><value>Fetch repositories at the configured interval</value></data>
+  <data name="FetchComTags" xml:space="preserve"><value>Include tags in manual fetch (remembers your last choice)</value></data>
+  <data name="FiltrosHistorico" xml:space="preserve"><value>Author, date range, and merges</value></data>
+  <data name="FonteEditor" xml:space="preserve"><value>Editor font</value></data>
+  <data name="ForaDaBusca" xml:space="preserve"><value>Hidden by search: {0}. Still included in the operation.</value></data>
+  <data name="GerenciarRemotos" xml:space="preserve"><value>Manage remotes</value></data>
+  <data name="Grafo" xml:space="preserve"><value>Graph</value></data>
+  <data name="Grande" xml:space="preserve"><value>Large</value></data>
+  <data name="Grupos" xml:space="preserve"><value>Groups</value></data>
+  <data name="GruposMaiusculo" xml:space="preserve"><value>GROUPS</value></data>
+  <data name="HashOuRef" xml:space="preserve"><value>Commit hash or ref</value></data>
+  <data name="HistoricoCherryPick" xml:space="preserve"><value>Cherry-pick history</value></data>
+  <data name="HistoricoParcial" xml:space="preserve"><value>Partial history. {0}</value></data>
+  <data name="HistoricoRecorte" xml:space="preserve"><value>{0} in the initial results · {1}</value></data>
+  <data name="Icones" xml:space="preserve"><value>Icons</value></data>
+  <data name="IdiomaAoReiniciar" xml:space="preserve"><value>Save and restart GitStation to apply the language.</value></data>
+  <data name="IdiomaInterface" xml:space="preserve"><value>Interface language</value></data>
+  <data name="ImportacaoExportacao" xml:space="preserve"><value>Import and export</value></data>
+  <data name="JanelaPrincipal" xml:space="preserve"><value>Main window</value></data>
+  <data name="LadoALadoAbasDica" xml:space="preserve"><value>Side by side / tabs (Ctrl+L)</value></data>
+  <data name="LateralClara" xml:space="preserve"><value>Light sidebar</value></data>
+  <data name="LateralClaraDescricao" xml:space="preserve"><value>Light sidebar: match the main panel in the light theme (off uses navy blue)</value></data>
+  <data name="Ligaduras" xml:space="preserve"><value>Ligatures</value></data>
+  <data name="LigadurasDica" xml:space="preserve"><value>Ligatures (=&gt;, !=, ===) appear in compatible fonts such as Cascadia Code. This list shows installed monospace fonts. GitStation and Match the app follow the app theme. The other themes stay fixed.</value></data>
+  <data name="LigadurasNoEditor" xml:space="preserve"><value>Editor ligatures</value></data>
+  <data name="LimparBusca" xml:space="preserve"><value>Clear the search to show all repositories.</value></data>
+  <data name="LimparFiltros" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="LimparSaida" xml:space="preserve"><value>Clear output</value></data>
+  <data name="LimparSelecao" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="ListaProjetosOrigem" xml:space="preserve"><value>Source repositories (one name per line)</value></data>
+  <data name="LogDetalhado" xml:space="preserve"><value>Detailed log</value></data>
+  <data name="LogDetalhadoDica" xml:space="preserve"><value>Show Git commands, messages, and duration for subsequent batch operations.</value></data>
+  <data name="MaisFiltros" xml:space="preserve"><value>More filters</value></data>
+  <data name="MarcarComoStashDica" xml:space="preserve"><value>Create a separate stash from each selected commit, keeping the working tree and branch as they are</value></data>
+  <data name="MarcarFalhos" xml:space="preserve"><value>Select failed and skipped repositories</value></data>
+  <data name="MarcarVisiveis" xml:space="preserve"><value>Select or clear visible repositories</value></data>
+  <data name="Mensagem" xml:space="preserve"><value>Message</value></data>
+  <data name="MensagemCommit" xml:space="preserve"><value>Commit message</value></data>
+  <data name="MinutosIntervalo" xml:space="preserve"><value>minutes (1 to 240)</value></data>
+  <data name="ModeloACartoes" xml:space="preserve"><value>Layout A: Cards</value></data>
+  <data name="ModeloBarraDica" xml:space="preserve"><value>Layout B uses thin dividers between sections.</value></data>
+  <data name="ModeloBPainel" xml:space="preserve"><value>Layout B: Continuous panel</value></data>
+  <data name="ModeloCCompacto" xml:space="preserve"><value>Layout C: Compact</value></data>
+  <data name="ModeloDDestaque" xml:space="preserve"><value>Layout D: Highlighted cards</value></data>
+  <data name="MontarPlanoBranchDica" xml:space="preserve"><value>Prepare the plan for the current branch, including this commit.</value></data>
+  <data name="MostrarMerges" xml:space="preserve"><value>Show merges</value></data>
+  <data name="NenhumArquivo" xml:space="preserve"><value>No files</value></data>
+  <data name="NenhumCommit" xml:space="preserve"><value>No commits</value></data>
+  <data name="NenhumProjeto" xml:space="preserve"><value>No repositories configured</value></data>
+  <data name="NenhumRemoto" xml:space="preserve"><value>No remotes configured.</value></data>
+  <data name="NenhumResultadoProjeto" xml:space="preserve"><value>No repositories match "{0}"</value></data>
+  <data name="NomeRegra" xml:space="preserve"><value>Rule name</value></data>
+  <data name="NomeRegraDica" xml:space="preserve"><value>Rule name (shown during checkout confirmation)</value></data>
+  <data name="NomeRemoto" xml:space="preserve"><value>Remote name</value></data>
+  <data name="Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="NovoNome" xml:space="preserve"><value>New name</value></data>
+  <data name="Padrao" xml:space="preserve"><value>Default</value></data>
+  <data name="PadraoTema" xml:space="preserve"><value>Theme default</value></data>
+  <data name="PageantChaveDica" xml:space="preserve"><value>For a passphrase-protected key, load the .ppk in Pageant and leave the key field blank. You can select an unprotected key here.</value></data>
+  <data name="PaiMerge" xml:space="preserve"><value>Parent {0} · {1} · {2}</value></data>
+  <data name="PararAposAtual" xml:space="preserve"><value>Stop after the current repository</value></data>
+  <data name="Pasta" xml:space="preserve"><value>Folder</value></data>
+  <data name="Pequena" xml:space="preserve"><value>Small</value></data>
+  <data name="PesquisarTodosProjetos" xml:space="preserve"><value>Search all repositories</value></data>
+  <data name="PreservarPai" xml:space="preserve"><value>Parent to keep as the mainline</value></data>
+  <data name="PreviaEditor" xml:space="preserve"><value>Editor preview</value></data>
+  <data name="Projeto" xml:space="preserve"><value>Repository</value></data>
+  <data name="ProjetoForaDaBusca" xml:space="preserve"><value>{0} (hidden by search)</value></data>
+  <data name="ProjetoMarcado" xml:space="preserve"><value>1 repository selected</value></data>
+  <data name="Projetos" xml:space="preserve"><value>Repositories</value></data>
+  <data name="ProjetosMarcados" xml:space="preserve"><value>{0} repositories selected</value></data>
+  <data name="ProjetosOrigem" xml:space="preserve"><value>Source repositories</value></data>
+  <data name="ProntoMarqueProjetos" xml:space="preserve"><value>Ready. Select repositories to get started.</value></data>
+  <data name="PropriedadeXmlDica" xml:space="preserve"><value>Property path below the root element</value></data>
+  <data name="ProtecaoBranches" xml:space="preserve"><value>Branch protection</value></data>
+  <data name="ProtecaoConvencao" xml:space="preserve"><value>Branch protection and commit conventions</value></data>
+  <data name="ProtecaoEscopo" xml:space="preserve"><value>Applies inside GitStation. Repository hooks are left as configured.</value></data>
+  <data name="Publicacao" xml:space="preserve"><value>Publication</value></data>
+  <data name="Rastreamento" xml:space="preserve"><value>Tracking</value></data>
+  <data name="ReduzirMovimento" xml:space="preserve"><value>Reduce motion</value></data>
+  <data name="ReduzirMovimentoDescricao" xml:space="preserve"><value>Reduce motion: use fades for windows and panels without sliding or scaling</value></data>
+  <data name="ReferenciasNaPonta" xml:space="preserve"><value>Refs at this commit</value></data>
+  <data name="RegraCheckout" xml:space="preserve"><value>Checkout rule</value></data>
+  <data name="RegrasCheckout" xml:space="preserve"><value>Checkout rules</value></data>
+  <data name="RegrasCheckoutDica" xml:space="preserve"><value>The version becomes the tag name. Target checkout asks for confirmation and leaves the repositories in detached HEAD. A repository can be a source for only one rule.</value></data>
+  <data name="RegrasCheckoutResumo" xml:space="preserve"><value>Each rule links source repositories to a target group or repository. Checking out a source aligns its target with the version tag read from XML.</value></data>
+  <data name="Remocoes" xml:space="preserve"><value>Deletions</value></data>
+  <data name="Remoto" xml:space="preserve"><value>Remote</value></data>
+  <data name="Remotos" xml:space="preserve"><value>Remotes</value></data>
+  <data name="RemotosMenu" xml:space="preserve"><value>Manage remotes…</value></data>
+  <data name="RemoverRegra" xml:space="preserve"><value>Remove rule</value></data>
+  <data name="RemoverRegraCheckout" xml:space="preserve"><value>Remove this checkout rule</value></data>
+  <data name="RenomearRemoto" xml:space="preserve"><value>Rename remote</value></data>
+  <data name="RepositoriosGit" xml:space="preserve"><value>Git repositories</value></data>
+  <data name="RestaurarPadrao" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="ReverterCommit" xml:space="preserve"><value>Revert commit</value></data>
+  <data name="ReverterContexto" xml:space="preserve"><value>Enter the commit to revert in {0}.</value></data>
+  <data name="ReverterExigePai" xml:space="preserve"><value>Select the mainline parent before reverting a merge.</value></data>
+  <data name="ReverterMenu" xml:space="preserve"><value>Revert commit…</value></data>
+  <data name="ReverterMerge" xml:space="preserve"><value>Revert merge</value></data>
+  <data name="ReverterMergeDica" xml:space="preserve"><value>Choose the parent to use as the mainline. The revert undoes the changes the merge introduced relative to that parent.</value></data>
+  <data name="RevisarArquivosLocais" xml:space="preserve"><value>Review, discard, or delete this repository&apos;s local files</value></data>
+  <data name="Saida" xml:space="preserve"><value>Output</value></data>
+  <data name="SaidaRecolhidaInicial" xml:space="preserve"><value>Start with the main window output collapsed</value></data>
+  <data name="Salvar" xml:space="preserve"><value>Save</value></data>
+  <data name="SalvoAutomaticamente" xml:space="preserve"><value>Saved automatically</value></data>
+  <data name="SelecionarClienteSsh" xml:space="preserve"><value>1. Choose the SSH client</value></data>
+  <data name="SelecionarProjetoFiltros" xml:space="preserve"><value>Select a repository to change its filters</value></data>
+  <data name="SelecioneDoisCommits" xml:space="preserve"><value>Select two commits to compare the range.</value></data>
+  <data name="SelecionePai" xml:space="preserve"><value>Select a parent</value></data>
+  <data name="SelecioneProjeto" xml:space="preserve"><value>Select exactly one repository.</value></data>
+  <data name="SemBranch" xml:space="preserve"><value>No branch</value></data>
+  <data name="SemStagingAmend" xml:space="preserve"><value>No staged files. You can still amend the commit message.</value></data>
+  <data name="Sistema" xml:space="preserve"><value>System</value></data>
+  <data name="Situacao" xml:space="preserve"><value>Status</value></data>
+  <data name="SoBranchAtualDica" xml:space="preserve"><value>Commits reachable from the current branch (HEAD)</value></data>
+  <data name="SobreHistoricoVersoes" xml:space="preserve"><value>Version history</value></data>
+  <data name="SobreInstalada" xml:space="preserve"><value>Installed</value></data>
+  <data name="SobreMaisNova" xml:space="preserve"><value>Latest</value></data>
+  <data name="SobreOrigemAtualizacao" xml:space="preserve"><value>Update source</value></data>
+  <data name="SobreOrigemAtualizacoes" xml:space="preserve"><value>Update source</value></data>
+  <data name="SobreOrigemCanal" xml:space="preserve"><value>Source and channel</value></data>
+  <data name="SobreSalvarOrigem" xml:space="preserve"><value>Save source</value></data>
+  <data name="SobreSemNotas" xml:space="preserve"><value>No notes for this release.</value></data>
+  <data name="SobreVerificarAtualizacoes" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="SobreVersaoPrefixo" xml:space="preserve"><value>Version </value></data>
+  <data name="SobreVersoesBeta" xml:space="preserve"><value>Receive beta releases (beta channel)</value></data>
+  <data name="SobreVoltar" xml:space="preserve"><value>Roll back</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="TamanhoEmPixels" xml:space="preserve"><value>Size in screen pixels (px)</value></data>
+  <data name="TamanhoFonteEditor" xml:space="preserve"><value>Editor font size</value></data>
+  <data name="TamanhoTexto" xml:space="preserve"><value>Text size</value></data>
+  <data name="TamanhoTextoDica" xml:space="preserve"><value>Scales the text and window controls (90%, 100%, or 115%).</value></data>
+  <data name="Tema" xml:space="preserve"><value>Theme</value></data>
+  <data name="TemaDoSistemaDica" xml:space="preserve"><value>System follows the Windows setting. Ctrl+T switches between light and dark.</value></data>
+  <data name="TemaEditor" xml:space="preserve"><value>Editor theme</value></data>
+  <data name="TestarAcessoRepositorio" xml:space="preserve"><value>3. Test repository access</value></data>
+  <data name="TestarAcessoSsh" xml:space="preserve"><value>Test SSH access</value></data>
+  <data name="TesteDeAcessoDica" xml:space="preserve"><value>The test verifies read access. The SSH client applies to all repositories, and each repository uses its own remote URL.</value></data>
+  <data name="TextoSaida" xml:space="preserve"><value>Output text</value></data>
+  <data name="TiposCommit" xml:space="preserve"><value>Accepted types (comma-separated): feat:, fix(scope): ...</value></data>
+  <data name="TodasBranchesTagsDica" xml:space="preserve"><value>Commits from all branches and tags</value></data>
+  <data name="TodasReferencias" xml:space="preserve"><value>All references</value></data>
+  <data name="TortoiseGitCaminho" xml:space="preserve"><value>TortoiseGit bin folder (leave blank to search default locations)</value></data>
+  <data name="UrlDeTesteSsh" xml:space="preserve"><value>SSH URL for testing</value></data>
+  <data name="ValidarCommit" xml:space="preserve"><value>Validate commit messages (off by default)</value></data>
+  <data name="VerHistorico" xml:space="preserve"><value>View commit history</value></data>
+  <data name="VerificarChaveSsh" xml:space="preserve"><value>2. Check the key and save</value></data>
+  <data name="VerPrevia" xml:space="preserve"><value>Preview</value></data>
+  <data name="Versao" xml:space="preserve"><value>Version</value></data>
+  <data name="WinMergeCaminho" xml:space="preserve"><value>WinMerge (WinMergeU.exe, leave blank to search default locations)</value></data>
+</root>

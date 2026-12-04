@@ -127,8 +127,8 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
 
     async Task TerminouAsync()
     {
-        Mensagem = "Atualizando situação dos projetos…";
-        await Grade.LerAsync();
+        Mensagem = Localizacao.Textos.Ler("AtualizandoSituacao");
+        await Grade.LerAsync(_coordenador.ProjetosDaOperacao);
         AtualizarMensagemDeSelecao();
     }
 
@@ -140,9 +140,9 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     void AtualizarMensagemDeSelecao() =>
         Mensagem = _projetos.Marcados.Count switch
         {
-            0 => "Pronto. Marque os projetos para operar.",
-            1 => "1 projeto marcado",
-            var n => $"{n} projetos marcados",
+            0 => Localizacao.Textos.Ler("ProntoMarqueProjetos"),
+            1 => Localizacao.Textos.Ler("ProjetoMarcado"),
+            var n => Localizacao.Textos.Formatar("ProjetosMarcados", n),
         };
 
     async Task CarregarAmbienteAsync(InformacoesDoAmbiente ambiente)

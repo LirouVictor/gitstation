@@ -4,6 +4,7 @@ using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Tema;
+using GitStation.App.Localizacao;
 using GitStation.Core.Comandos;
 using GitStation.Core.Personalizacao;
 
@@ -162,6 +163,16 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     public ObservableCollection<LinhaDeAtalho> Atalhos { get; } = [];
 
     PreferenciasDeAparencia Preferencias => _aparencia.Atual;
+
+    public IdiomaDaInterface Idioma
+    {
+        get => IdiomasDaInterface.Buscar(Preferencias.IdiomaDaInterface);
+        set
+        {
+            if (value is not null && value != Idioma)
+                _aparencia.Alterar(p => p with { IdiomaDaInterface = value.Codigo });
+        }
+    }
 
     public ModoDeTema Modo
     {

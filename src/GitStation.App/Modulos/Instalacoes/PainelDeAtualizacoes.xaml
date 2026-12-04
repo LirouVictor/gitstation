@@ -1,13 +1,14 @@
 <UserControl x:Class="GitStation.App.Modulos.Instalacoes.PainelDeAtualizacoes"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
              xmlns:c="clr-namespace:GitStation.App.Controles"
              xmlns:a="clr-namespace:GitStation.App.Animacoes"
              xmlns:m="clr-namespace:GitStation.App.Modulos.Instalacoes">
   <UserControl.Resources>
     <DataTemplate DataType="{x:Type m:PainelDeRepouso}">
       <StackPanel Orientation="Horizontal">
-        <Button Content="Verificar atualizações" Command="{Binding DataContext.VerificarCommand, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" IsEnabled="{Binding DataContext.PodeVerificar, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" Margin="0,0,8,0"/>
+        <Button Content="{loc:Texto SobreVerificarAtualizacoes}" Command="{Binding DataContext.VerificarCommand, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" IsEnabled="{Binding DataContext.PodeVerificar, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" Margin="0,0,8,0"/>
         <Button Content="{Binding DataContext.TextoAtualizar, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" Command="{Binding DataContext.AtualizarCommand, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" IsEnabled="{Binding DataContext.PodeAtualizar, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" Margin="0,0,8,0"/>
         <Button Content="{Binding DataContext.TextoVoltar, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" Command="{Binding DataContext.PedirVoltarCommand, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}" IsEnabled="{Binding DataContext.PodeVoltar, RelativeSource={RelativeSource AncestorType={x:Type m:PainelDeAtualizacoes}}}"/>
       </StackPanel>
@@ -24,7 +25,7 @@
       <Border Style="{StaticResource Cartao.Padrao}" Padding="16">
         <StackPanel>
           <TextBlock Text="GitStation" Style="{StaticResource Texto.Titulo}"/>
-          <TextBlock Style="{StaticResource Texto.Subtitulo}" Margin="0,4,0,0"><Run Text="Versão "/><Run Text="{Binding VersaoAtual, Mode=OneWay}"/></TextBlock>
+          <TextBlock Style="{StaticResource Texto.Subtitulo}" Margin="0,4,0,0"><Run Text="{loc:Texto SobreVersaoPrefixo}"/><Run Text="{Binding VersaoAtual, Mode=OneWay}"/></TextBlock>
           <TextBlock Text="{Binding Modo}" Style="{StaticResource Texto.Legenda}" Margin="0,2,0,0"/>
           <TextBlock Text="{Binding Status}" Style="{StaticResource Texto.Corpo}" Margin="0,14,0,10" TextWrapping="Wrap"/>
           <a:HospedeDeTransicao Destino="{Binding Painel}" Indice="{Binding IndicePainel}" HorizontalContentAlignment="Left"/>
@@ -32,8 +33,8 @@
             <StackPanel>
               <TextBlock Text="{Binding TextoDaConfirmacao}" TextWrapping="Wrap" Style="{StaticResource Texto.Corpo}"/>
               <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                <Button Content="Voltar de versão" Command="{Binding ConfirmarVoltarCommand}" Margin="0,0,8,0"/>
-                <Button Content="Cancelar" Command="{Binding CancelarVoltarCommand}"/>
+                <Button Content="{loc:Texto SobreVoltar}" Command="{Binding ConfirmarVoltarCommand}" Margin="0,0,8,0"/>
+                <Button Content="{loc:Texto Cancelar}" Command="{Binding CancelarVoltarCommand}"/>
               </StackPanel>
             </StackPanel>
           </Border>
@@ -43,39 +44,39 @@
 
       <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0" Visibility="{Binding GitStation, Converter={x:Static c:Conversores.VisivelSe}}">
         <StackPanel>
-          <TextBlock Text="Origem das atualizações" Style="{StaticResource Texto.Secao}"/>
+          <TextBlock Text="{loc:Texto SobreOrigemAtualizacoes}" Style="{StaticResource Texto.Secao}"/>
           <TextBlock Text="{Binding Origem}" Style="{StaticResource Texto.Legenda}" Margin="0,4,0,0"/>
         </StackPanel>
       </Border>
 
       <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0" Visibility="{Binding ExibirOpcoesDeOrigem, Converter={x:Static c:Conversores.VisivelSe}}">
         <StackPanel>
-          <TextBlock Text="Origem e canal" Style="{StaticResource Texto.Secao}"/>
+          <TextBlock Text="{loc:Texto SobreOrigemCanal}" Style="{StaticResource Texto.Secao}"/>
           <TextBlock Text="Pasta de rede (\\servidor\gitstation\releases), URL http(s) ou github:dono/repo. O token do GitHub vem da variável GITSTATION_TOKEN_ATUALIZACAO, nunca daqui." Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,4,0,8"/>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <TextBox Text="{Binding Origem, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Origem da atualização"/>
-            <Button Grid.Column="1" Content="Salvar origem" Command="{Binding SalvarOrigemCommand}" Margin="8,0,0,0"/>
+            <TextBox Text="{Binding Origem, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Texto SobreOrigemAtualizacao}"/>
+            <Button Grid.Column="1" Content="{loc:Texto SobreSalvarOrigem}" Command="{Binding SalvarOrigemCommand}" Margin="8,0,0,0"/>
           </Grid>
           <TextBlock Text="{Binding AvisoDeOrigem}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Foreground="{DynamicResource Tema.Amarelo}" Margin="0,6,0,0"/>
-          <CheckBox Content="Receber versões beta (canal beta)" IsChecked="{Binding CanalBeta}" Margin="0,10,0,0"/>
+          <CheckBox Content="{loc:Texto SobreVersoesBeta}" IsChecked="{Binding CanalBeta}" Margin="0,10,0,0"/>
         </StackPanel>
       </Border>
 
       <Border Style="{StaticResource Cartao.Padrao}" Padding="16" Margin="0,10,0,0" Visibility="{Binding GitStation, Converter={x:Static c:Conversores.VisivelSe}}">
         <StackPanel>
-          <TextBlock Text="Histórico de versões" Style="{StaticResource Texto.Secao}"/>
+          <TextBlock Text="{loc:Texto SobreHistoricoVersoes}" Style="{StaticResource Texto.Secao}"/>
           <Grid Margin="0,8,0,0" Height="250">
             <Grid.ColumnDefinitions><ColumnDefinition Width="152"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <ListBox ItemsSource="{Binding Historico}" SelectedItem="{Binding SelecionadaNoHistorico}" Style="{StaticResource Lista.Virtualizada}"
-                     SelectionChanged="AoSelecionarVersao" AutomationProperties.Name="Histórico de versões" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                     SelectionChanged="AoSelecionarVersao" AutomationProperties.Name="{loc:Texto SobreHistoricoVersoes}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListBox.ItemTemplate>
                 <DataTemplate>
                   <WrapPanel>
                     <TextBlock Text="{Binding Entrada.Versao}" Foreground="{DynamicResource Tema.TextoForte}"/>
-                    <TextBlock Text="Instalada" Margin="6,0,0,0" Foreground="{DynamicResource Tema.Verde}"
+                    <TextBlock Text="{loc:Texto SobreInstalada}" Margin="6,0,0,0" Foreground="{DynamicResource Tema.Verde}"
                                Visibility="{Binding EhAtual, Converter={x:Static c:Conversores.VisivelSe}}"/>
-                    <TextBlock Text="Mais nova" Margin="6,0,0,0" Foreground="{DynamicResource Tema.Azul}"
+                    <TextBlock Text="{loc:Texto SobreMaisNova}" Margin="6,0,0,0" Foreground="{DynamicResource Tema.Azul}"
                                Visibility="{Binding EhMaisNova, Converter={x:Static c:Conversores.VisivelSe}}"/>
                   </WrapPanel>
                 </DataTemplate>
@@ -84,10 +85,10 @@
             <ScrollViewer x:Name="RolagemDasNotas" Grid.Column="1" Margin="16,0,0,0" VerticalScrollBarVisibility="Auto">
               <StackPanel DataContext="{Binding SelecionadaNoHistorico}" Margin="0,0,14,0">
                 <WrapPanel Margin="0,0,0,8">
-                  <TextBlock Style="{StaticResource Texto.Subtitulo}"><Run Text="Versão "/><Run Text="{Binding Entrada.Versao, Mode=OneWay}"/></TextBlock>
+                  <TextBlock Style="{StaticResource Texto.Subtitulo}"><Run Text="{loc:Texto SobreVersaoPrefixo}"/><Run Text="{Binding Entrada.Versao, Mode=OneWay}"/></TextBlock>
                   <TextBlock Text="{Binding DataFormatada}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                 </WrapPanel>
-                <TextBlock Text="Sem notas para esta versão." Style="{StaticResource Texto.Legenda}"
+                <TextBlock Text="{loc:Texto SobreSemNotas}" Style="{StaticResource Texto.Legenda}"
                            Visibility="{Binding SemNotas, Converter={x:Static c:Conversores.VisivelSe}}"/>
                 <ItemsControl ItemsSource="{Binding Entrada.Secoes}">
                   <ItemsControl.ItemTemplate>

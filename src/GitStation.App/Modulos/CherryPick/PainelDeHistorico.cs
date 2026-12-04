@@ -1,4 +1,5 @@
 using GitStation.Core.Comandos;
+using GitStation.App.Localizacao;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
@@ -44,11 +45,11 @@ public sealed partial class LinhaDeCommit(CommitLinha commit, int indice, bool m
         {
             if (Mapa is null) return "—";
             var nomes = Mapa.De(Commit.Hash);
-            return nomes.Count == 0 ? "Sem branch" : LeitorDeHistorico.ResumoBranches(nomes);
+            return nomes.Count == 0 ? Textos.Ler("SemBranch") : LeitorDeHistorico.ResumoBranches(nomes);
         }
     }
 
-    public string DicaDasBranches => Mapa is null ? "Branches ainda não disponíveis." :
+    public string DicaDasBranches => Mapa is null ? Textos.Ler("BranchesIndisponiveis") :
         string.Join(Environment.NewLine, Mapa.De(Commit.Hash));
 
     public bool EhMerge => Commit.Merge;
@@ -59,8 +60,7 @@ public sealed partial class LinhaDeCommit(CommitLinha commit, int indice, bool m
 }
 
 /// <summary>
-/// O histórico de um projeto: lê o git log uma vez, monta o índice em memória e filtra sem tocar no git. A grade só vê as linhas
-/// do filtro (virtualizadas pelo DataGrid).
+/// O histórico de um projeto. Na consulta, apresenta um recorte inicial enquanto prepara o índice completo.
 /// </summary>
 public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico leitor, LeitorDeDetalhes detalhes, bool somenteConsulta = false) : ObservableObject, IDisposable
 {
@@ -72,6 +72,8 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     CancellationTokenSource? _detalheEmCurso;
     CancellationTokenSource? _intervaloEmCurso;
     int _leitura;
+    const int LimiteInicial = 300;
+    string? _situacaoParcial;
     Task<GitStation.Core.Resultado<MapaBranches>>? _leituraDoMapa;
     MapaBranches? _mapa;
 
@@ -79,7 +81,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     ICollectionView? _visao;
 
     [ObservableProperty]
-    string _status = "Carregando…";
+    string _status = Textos.Ler("Carregando");
 
     [ObservableProperty]
     LinhaDeCommit? _selecionada;
@@ -106,7 +108,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
 
     public bool PodeComparar => QuantidadeSelecionada == 2;
 
-    const string DicaDeSelecao = "Selecione dois commits para comparar o intervalo.";
+    static string DicaDeSelecao => Textos.Ler("SelecioneDoisCommits");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PodeCompararIntervalo))]
@@ -172,8 +174,26 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         if (atualizarBranches || _leituraDoMapa is null)
             _leituraDoMapa = Task.Run(() => leitor.MontarMapaAsync(Projeto.Caminho));
         var mapa = _leituraDoMapa;
-        Status = "Carregando…";
-        var lido = await leitor.LerAsync(Projeto.Caminho, escopo, merges);
+        Status = Textos.Ler("Carregando");
+        _situacaoParcial = null;
+        var lido = SomenteConsulta
+            ? await leitor.LerPrimeirosAsync(Projeto.Caminho, escopo, merges, LimiteInicial + 1)
+            : await leitor.LerAsync(Projeto.Caminho, escopo, merges);
+        if (leitura != _leitura) return;
+        if (SomenteConsulta && lido.EhOk && lido.Valor.Count > LimiteInicial)
+        {
+            _situacaoParcial = Textos.Ler("CarregandoRestanteHistorico");
+            if (!await AplicarLeituraAsync(leitura, lido.Valor.Take(LimiteInicial).ToArray(), parcial: true)) return;
+            lido = await leitor.LerAsync(Projeto.Caminho, escopo, merges);
+            if (leitura != _leitura) return;
+            if (!lido.EhOk)
+            {
+                _situacaoParcial = Textos.Formatar("HistoricoParcial", lido.Erro.Causa);
+                Aplicar(_filtro);
+                return;
+            }
+            _situacaoParcial = null;
+        }
         if (leitura != _leitura) return;
         if (!lido.EhOk)
         {
@@ -182,17 +202,23 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
             return;
         }
 
-        var commits = lido.Valor.ToList();
-        var indice = await Task.Run(() => new IndiceCommits(commits));
-        if (leitura != _leitura) return;
-        (_commits, _indice, _grafoCompleto) = (commits, indice, null);
-        _marcados.IntersectWith(_commits.Select(c => c.Hash));
-        Aplicar(_filtro);
+        if (!await AplicarLeituraAsync(leitura, lido.Valor, parcial: false)) return;
         var resultado = await mapa;
         if (leitura != _leitura) return;
         _mapa = resultado.EhOk ? resultado.Valor : null;
         if (Visao is ListCollectionView vista)
             foreach (LinhaDeCommit linha in vista.SourceCollection) linha.Mapa = _mapa;
+    }
+
+    async Task<bool> AplicarLeituraAsync(int leitura, IReadOnlyList<CommitLinha> lidos, bool parcial)
+    {
+        var commits = lidos.ToList();
+        var (indice, grafo) = await Task.Run(() => (new IndiceCommits(commits), GrafoDeCommits.Montar(commits)));
+        if (leitura != _leitura) return false;
+        (_commits, _indice, _grafoCompleto) = (commits, indice, grafo);
+        if (!parcial) _marcados.IntersectWith(_commits.Select(c => c.Hash));
+        Aplicar(_filtro);
+        return true;
     }
 
     public void Filtrar(FiltroHistorico filtro)
@@ -214,7 +240,9 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         if (Visao is ListCollectionView antiga) foreach (var s in antiga.SortDescriptions) visao.SortDescriptions.Add(s);
         Visao = visao;
         if (hash is not null) Selecionada = linhas.Find(l => l.Commit.Hash == hash);
-        Status = linhas.Count == _commits.Count ? $"{_commits.Count} commits" : $"{linhas.Count} de {_commits.Count} commits";
+        var contagem = linhas.Count == _commits.Count ? Textos.Formatar("ContagemCommits", _commits.Count)
+            : Textos.Formatar("ContagemCommitsFiltrados", linhas.Count, _commits.Count);
+        Status = _situacaoParcial is null ? contagem : Textos.Formatar("HistoricoRecorte", contagem, _situacaoParcial);
     }
 
     /// <summary>Marca ou desmarca todas as linhas dadas (Espaço com várias selecionadas).</summary>

@@ -1,6 +1,7 @@
 <ui:FluentWindow x:Class="GitStation.App.Modulos.Diff.JanelaDiff"
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:gs="clr-namespace:GitStation.App.Controles"
                  xmlns:d="clr-namespace:GitStation.App.Modulos.Diff"
@@ -25,27 +26,27 @@
         </StackPanel>
         <ListBox x:Name="AbasDosProjetos" Grid.Row="1" Margin="10,0,10,8" Visibility="Collapsed"
                  Style="{StaticResource Lista.Virtualizada}" ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                 AutomationProperties.Name="Projetos marcados" SelectionChanged="AoTrocarProjeto">
+                 AutomationProperties.Name="{loc:Texto DiffProjetosMarcados}" SelectionChanged="AoTrocarProjeto">
             <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
             <ListBox.ItemTemplate><DataTemplate>
                 <TextBlock Text="{Binding Nome}" ToolTip="{Binding Caminho}" Margin="8,2" FontWeight="SemiBold"/>
             </DataTemplate></ListBox.ItemTemplate>
         </ListBox>
         <DockPanel x:Name="EscopoLocal" Grid.Row="2" Margin="10,0,10,0" LastChildFill="False">
-            <ComboBox x:Name="EscolhaDeEscopo" MinWidth="210" AutomationProperties.Name="Escopo da comparação"
+            <ComboBox x:Name="EscolhaDeEscopo" MinWidth="210" AutomationProperties.Name="{loc:Texto DiffEscopo}"
                       SelectionChanged="AoTrocarEscopo">
-                <ComboBoxItem Content="Todas as alterações"/>
-                <ComboBoxItem Content="Somente staging"/>
-                <ComboBoxItem Content="Somente área de trabalho"/>
+                <ComboBoxItem Content="{loc:Texto DiffTodasAlteracoes}"/>
+                <ComboBoxItem Content="{loc:Texto DiffSomenteStaging}"/>
+                <ComboBoxItem Content="{loc:Texto DiffSomentePasta}"/>
             </ComboBox>
             <TextBlock x:Name="AjudaDoEscopo" Visibility="Collapsed" Margin="10,0,0,0" VerticalAlignment="Center"
-                       Text="Para descartar ou excluir um arquivo, selecione Todas as alterações."/>
+                       Text="{loc:Texto DiffEscopoDescartar}"/>
             <StackPanel x:Name="AcoesMarcadas" Orientation="Horizontal" Margin="10,0,0,0">
-                <TextBlock x:Name="TotalMarcados" Text="0 marcados" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                <gs:Pilula x:Name="MarcarTodos" Texto="Marcar todos" Icone="SelectAllOn24" Tom="Azul" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarTodos" ToolTip="Marca todos os arquivos da lista (clique de novo para desmarcar)"/>
-                <gs:Pilula x:Name="MarcarNovos" Texto="Marcar novos" Icone="Add24" Tom="Verde" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
-                <gs:Pilula x:Name="ExcluirMarcados" Texto="Excluir novos…" Icone="Delete24" Tom="Vermelho" Margin="0,0,6,0" IsEnabled="False" Click="AoExcluirMarcados"/>
-                <gs:Pilula x:Name="DescartarMarcados" Texto="Descartar alterações…" Icone="ArrowUndo24" Tom="Laranja" IsEnabled="False" Click="AoDescartarMarcados"/>
+                <TextBlock x:Name="TotalMarcados" Text="{loc:Texto DiffZeroMarcados}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <gs:Pilula x:Name="MarcarTodos" Texto="{loc:Texto DiffMarcarTodos}" Icone="SelectAllOn24" Tom="Azul" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarTodos" ToolTip="{loc:Texto DiffMarcarTodosDica}"/>
+                <gs:Pilula x:Name="MarcarNovos" Texto="{loc:Texto DiffMarcarNovos}" Icone="Add24" Tom="Verde" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
+                <gs:Pilula x:Name="ExcluirMarcados" Texto="{loc:Texto DiffExcluirNovos}" Icone="Delete24" Tom="Vermelho" Margin="0,0,6,0" IsEnabled="False" Click="AoExcluirMarcados"/>
+                <gs:Pilula x:Name="DescartarMarcados" Texto="{loc:Texto DiffDescartarAlteracoes}" Icone="ArrowUndo24" Tom="Laranja" IsEnabled="False" Click="AoDescartarMarcados"/>
             </StackPanel>
         </DockPanel>
         <!-- Comparar dois commits: deixa claro que a lista é de tudo o que mudou entre eles (não um commit só). -->
@@ -59,8 +60,8 @@
             </Grid.ColumnDefinitions>
             <d:ListaArquivos x:Name="Lista"/>
             <!-- Divisória da lista, no mesmo molde da Saída da janela principal: uma linha discreta que muda a largura. -->
-            <Thumb x:Name="Divisoria" Grid.Column="1" Cursor="SizeWE" AutomationProperties.Name="Divisória da lista de arquivos"
-                   ToolTip="Arraste para mudar a largura da lista" DragDelta="AoArrastarDivisoria" DragCompleted="AoSoltarDivisoria">
+            <Thumb x:Name="Divisoria" Grid.Column="1" Cursor="SizeWE" AutomationProperties.Name="{loc:Texto DiffDivisoria}"
+                   ToolTip="{loc:Texto DiffLarguraDica}" DragDelta="AoArrastarDivisoria" DragCompleted="AoSoltarDivisoria">
                 <Thumb.Template>
                     <ControlTemplate TargetType="Thumb">
                         <Border Background="Transparent">
