@@ -67,6 +67,8 @@ public static class DicionarioDoTema
             dicionario[$"Tema.Console{chave}"] = Pincel(cor);
         }
 
+        dicionario["Grade.FundoDoCabecalho"] = Pincel(tema[Destaque], 0.08);
+
         var textoSobreDestaque = tema[TextoSobreDestaque];
         dicionario["Tema.TextoSobreCor"] = Pincel(textoSobreDestaque);
         foreach (var (chave, papel) in _chavesDoWpfUi) dicionario[chave] = Pincel(tema[papel]);
@@ -76,9 +78,9 @@ public static class DicionarioDoTema
         return dicionario;
     }
 
-    static SolidColorBrush Pincel(Color cor)
+    static SolidColorBrush Pincel(Color cor, double opacidade = 1)
     {
-        var pincel = new SolidColorBrush(cor);
+        var pincel = new SolidColorBrush(cor) { Opacity = opacidade };
         pincel.Freeze();
         return pincel;
     }

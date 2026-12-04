@@ -86,8 +86,6 @@
     <Setter Property="Padding" Value="0,5,11,6"/>
   </Style>
 
-  <!-- Cabeçalho das grades levemente tingido do azul do tema, com texto forte: separa os títulos das linhas sem moldura. -->
-  <SolidColorBrush x:Key="Grade.FundoDoCabecalho" Color="{DynamicResource Tema.Azul.Cor}" Opacity="0.08"/>
 
   <Style TargetType="c:GradePadrao" BasedOn="{StaticResource {x:Type DataGrid}}">
     <Setter Property="AutoGenerateColumns" Value="False"/>

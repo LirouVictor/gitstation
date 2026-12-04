@@ -1,4 +1,7 @@
 using System.IO;
+using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.Messaging;
 using GitStation.App.Tema;
 using GitStation.Core.Armazenamento;
@@ -14,6 +17,32 @@ public sealed class ServicoDeTemaTests : IDisposable
     public void Dispose()
     {
         if (Directory.Exists(_pasta)) Directory.Delete(_pasta, true);
+    }
+
+    [Fact]
+    public void Cabecalho_da_grade_aberta_acompanha_a_cor_de_destaque_do_tema()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var catalogo = new CatalogoDeTemas();
+            var padrao = catalogo.BuscarOuPadrao("escuro");
+            var laranja = catalogo.BuscarOuPadrao("grafite-escuro");
+            var grade = new GitStation.App.Controles.GradePadrao();
+            grade.Style = (Style)Application.Current.FindResource(grade.GetType());
+            var cabecalho = new DataGridColumnHeader { Style = grade.ColumnHeaderStyle };
+            var temas = grade.Resources.MergedDictionaries;
+            var janela = new Window { Content = cabecalho, ShowInTaskbar = false, ShowActivated = false };
+            cabecalho.Resources.MergedDictionaries.Add(DicionarioDoTema.Montar(padrao));
+            janela.Show();
+            try
+            {
+                ((SolidColorBrush)cabecalho.Background).Color.Should().Be(padrao[PapelDeCor.Destaque]);
+                cabecalho.Resources.MergedDictionaries[0] = DicionarioDoTema.Montar(laranja);
+                ((SolidColorBrush)cabecalho.Background).Color.Should().Be(laranja[PapelDeCor.Destaque]);
+            }
+            finally { janela.Close(); }
+        });
     }
 
     [Fact]
