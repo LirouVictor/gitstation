@@ -12,7 +12,7 @@ public interface IAmbienteSsh
 public sealed record OpcoesSsh(string? ChaveSsh = null, string? PastaTortoiseGit = null, bool UsarFallbackHerdado = true);
 
 /// <summary>
-/// Regras herdadas do Git Manager: o SSH do usuário (<c>GIT_SSH_COMMAND</c> ou <c>core.sshCommand</c>) sempre vence;
+/// O SSH do usuário (<c>GIT_SSH_COMMAND</c> ou <c>core.sshCommand</c>) sempre vence;
 /// sem ele, Pageant + TortoiseGitPlink; sem Tortoise, OpenSSH com a chave. O resultado é calculado uma vez.
 /// </summary>
 public sealed class AmbienteSsh : IAmbienteSsh

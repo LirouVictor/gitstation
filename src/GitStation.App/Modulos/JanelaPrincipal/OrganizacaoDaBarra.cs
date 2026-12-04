@@ -3,7 +3,7 @@ using GitStation.Core.Operacoes.Sync;
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
 /// <summary>
-/// Ordem e visibilidade das pílulas da barra (personalizar a barra, como no Git Manager). Só lógica: a tela lê e grava
+/// Ordem e visibilidade das pílulas da barra personalizável. Só lógica: a tela lê e grava
 /// pelas preferências. A pílula "Mais" nunca sai da barra, porque é por ela que se chega ao que foi escondido.
 /// </summary>
 public sealed record OrganizacaoDaBarra(IReadOnlyList<string> Ordem, IReadOnlyList<string> Ocultas)

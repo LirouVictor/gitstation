@@ -32,7 +32,7 @@ public sealed class AcoesDoProjeto(
     JanelaConflito.Fabrica conflitos, AcoesGitAvancadas avancadas)
 {
     public AcoesGitAvancadas Avancadas { get; } = avancadas;
-    /// <summary>Ações do dia a dia oferecidas "só neste projeto", na ordem do Git Manager: (id do catálogo, nome).</summary>
+    /// <summary>Ações do dia a dia oferecidas "só neste projeto" na ordem do menu (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
     [
         ("git.fetch", "Fetch"), ("git.pull", "Pull"), ("git.pull-rebase", "Pull com rebase"), (SyncEmLote.IdDaAcao, SyncEmLote.NomeDaAcao),

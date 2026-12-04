@@ -44,7 +44,7 @@ public static class ComposicaoDeConfiguracoes
 
 public static class ConfiguracoesCoreExtensions
 {
-    /// <summary>Serviços do Core: configurações gerais, cofre com DPAPI e migração do Git Manager antigo.</summary>
+    /// <summary>Serviços do Core: configurações gerais, cofre com DPAPI e migração da instalação anterior.</summary>
     public static IServiceCollection AddConfiguracoes(this IServiceCollection servicos)
     {
         servicos.TryAddSingleton(sp => new ServicoDeConfiguracoes(sp.GetRequiredService<PastaDeDados>()));

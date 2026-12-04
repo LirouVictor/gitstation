@@ -29,7 +29,7 @@ public sealed class FerramentasExternasDeDiffTests : IDisposable
     }
 
     [Fact]
-    public void Argumentos_seguem_o_formato_do_git_manager()
+    public void Argumentos_seguem_o_formato_das_ferramentas_externas()
     {
         FerramentasExternasDeDiff.ArgumentosDoTortoise(@"C:\x\repo").Should().Be("/command:repostatus /path:\"" + @"C:\x\repo" + "\"");
         FerramentasExternasDeDiff.ComandoDoWinMerge(@"C:\Arquivos\WinMergeU.exe")

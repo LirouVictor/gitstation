@@ -43,7 +43,7 @@ public sealed record GrupoDeProjetos(string Id, string Nome)
     public bool DescobertaAutomatica { get; init; } = true;
 }
 
-/// <summary>Formato próprio do GitStation (<c>projetos.json</c>). Nada aqui lê arquivos do Git Manager antigo.</summary>
+/// <summary>Formato próprio do GitStation (<c>projetos.json</c>). As instalações anteriores têm catálogos próprios.</summary>
 public sealed record CatalogoDeProjetos
 {
     /// <summary>Sem raiz por padrão: os projetos vêm dos grupos, das pastas de busca e dos repositórios avulsos.</summary>

@@ -27,7 +27,7 @@ public interface IProtetorDeSegredos
     string Revelar(string protegido);
 }
 
-/// <summary>DPAPI do usuário atual: só o mesmo usuário, no mesmo PC, consegue revelar. Mesmo formato do Git Manager antigo.</summary>
+/// <summary>DPAPI do usuário atual: só o mesmo usuário, no mesmo PC, consegue revelar. Compatível com o formato da versão anterior.</summary>
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
 public sealed class ProtetorDpapi : IProtetorDeSegredos
 {

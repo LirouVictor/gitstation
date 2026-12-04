@@ -32,8 +32,8 @@ sealed class GerenteDeExemplo(string versaoAtual = "1.1.0") : IGerenteDeInstalac
 }
 
 /// <summary>
-/// <c>--galeria-instalacoes &lt;pasta&gt;</c>: abre a tela Sobre / Atualizações com feed falso e um "Git Manager antigo" de
-/// mentira (pasta vazia em %TEMP%), em segundo plano, e grava capturas claro/escuro de três estados. Não instala nem baixa nada.
+/// <c>--galeria-instalacoes &lt;pasta&gt;</c>: abre a tela Sobre / Atualizações com feed falso e uma instalação anterior simulada
+/// (pasta vazia em %TEMP%), em segundo plano, e grava capturas claro/escuro de três estados. Não instala nem baixa nada.
 /// </summary>
 public static class GaleriaInstalacoes
 {

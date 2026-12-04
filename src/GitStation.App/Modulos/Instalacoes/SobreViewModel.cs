@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.Core;
@@ -105,8 +104,8 @@ public sealed partial class SobreViewModel : ObservableObject
         {
             var antigas = _detector.Detectar();
             Antigo = antigas.Count == 0
-                ? "Nenhuma instalação do Git Manager antigo encontrada."
-                : "Git Manager antigo encontrado (só informativo, o GitStation não altera nem desinstala): " + string.Join("; ", antigas.Select(a => Path.GetFileName(a.Pasta)));
+                ? "Nenhuma instalação anterior encontrada."
+                : $"Instalações anteriores encontradas: {antigas.Count}. O GitStation mantém essas instalações no computador.";
         }
         _recarregando = false;
     }

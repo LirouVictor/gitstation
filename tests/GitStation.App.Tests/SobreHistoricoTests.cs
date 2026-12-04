@@ -7,6 +7,22 @@ namespace GitStation.App.Tests;
 public sealed class SobreHistoricoTests
 {
     [Fact]
+    public void Sobre_descreve_as_instalacoes_anteriores_em_termos_neutros()
+    {
+        var pasta = Directory.CreateTempSubdirectory("gitstation-sobre-");
+        try
+        {
+            var servico = new ServicoDeInstalacoes(new OrigemDeTeste(), new(null, null), pasta.FullName, "0.2.20");
+            var detector = new DetectorDoAppAntigo(pasta.FullName);
+            new SobreViewModel(servico, detector).Antigo.Should().Be("Nenhuma instalação anterior encontrada.");
+
+            pasta.CreateSubdirectory("GM_Anterior");
+            new SobreViewModel(servico, detector).Antigo.Should().StartWith("Instalações anteriores encontradas: 1.");
+        }
+        finally { pasta.Delete(recursive: true); }
+    }
+
+    [Fact]
     public async Task Historico_offline_preserva_selecao_e_acrescenta_as_notas_de_uma_versao_nova()
     {
         var gerente = new OrigemDeTeste();

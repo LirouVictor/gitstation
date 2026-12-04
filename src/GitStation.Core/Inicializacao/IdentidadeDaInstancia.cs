@@ -4,8 +4,8 @@ using System.Text;
 namespace GitStation.Core.Inicializacao;
 
 /// <summary>
-/// Nomes do mutex e do sinal "mostrar janela". Uma instância por pasta de dados (como o Git Manager antigo, que usava a pasta de
-/// configuração): quem abre o app de novo traz a janela que já está aberta; outra pasta de dados (<c>--dados</c>) convive.
+/// Nomes do mutex e do sinal "mostrar janela". Uma instância por pasta de dados.
+/// Reabrir com a mesma pasta traz a janela existente. Outra pasta (<c>--dados</c>) abre uma instância própria.
 /// </summary>
 public static class IdentidadeDaInstancia
 {

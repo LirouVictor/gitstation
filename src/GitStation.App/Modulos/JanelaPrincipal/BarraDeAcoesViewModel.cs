@@ -37,7 +37,7 @@ public sealed partial class AcaoDaBarra(DefinicaoDePilula definicao) : Observabl
 }
 
 /// <summary>
-/// As pílulas da barra de ações, na ordem do Git Manager. Tudo vem do catálogo; o que ainda não existe ou não pode rodar agora
+/// As pílulas da barra de ações. Tudo vem do catálogo; o que ainda não existe ou não pode rodar agora
 /// fica apagado, com o motivo na dica.
 /// </summary>
 public sealed class BarraDeAcoesViewModel : IDisposable

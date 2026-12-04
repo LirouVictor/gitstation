@@ -2,7 +2,7 @@ namespace GitStation.Core.Inicializacao;
 
 /// <summary>
 /// Argumentos de linha de comando que valem para o app inteiro (os de galeria e demonstração continuam em <c>ModoDeInicio</c>).
-/// <c>--dados &lt;pasta&gt;</c> troca a pasta de dados (equivale ao <c>--pasta</c> do Git Manager antigo; vale também <c>--pasta</c>),
+/// <c>--dados &lt;pasta&gt;</c> troca a pasta de dados (aceita também <c>--pasta</c> por compatibilidade),
 /// <c>--tema &lt;id|claro|escuro&gt;</c> troca o tema (fica como escolha salva), <c>--bandeja</c> abre minimizado,
 /// <c>--medir-inicio &lt;arquivo&gt;</c> grava tempo e memória da abertura e fecha o app, <c>--ajuda</c> lista as opções.
 /// </summary>

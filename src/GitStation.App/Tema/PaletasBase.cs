@@ -6,7 +6,7 @@ namespace GitStation.App.Tema;
 /// Paletas de base, na ordem de <see cref="PapelDeCor"/> (linhas: superfícies, textos, destaque e estados, botões e grade,
 /// desabilitados, grupos, console e, quando há, lateral e cores do logo).
 /// <see cref="Escura"/> e <see cref="Clara"/> são as do logo (laranja principal, azul secundário, neutros puxados para o azul-marinho).
-/// <see cref="NeutraEscura"/> e <see cref="NeutraClara"/> vêm do Git Manager antigo e servem de base para as famílias de cor e os temas privados.
+/// <see cref="NeutraEscura"/> e <see cref="NeutraClara"/> vêm da versão anterior e servem de base para as famílias de cor e os temas privados.
 /// </summary>
 public static class PaletasBase
 {

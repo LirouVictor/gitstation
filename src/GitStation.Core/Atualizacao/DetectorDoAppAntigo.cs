@@ -1,10 +1,10 @@
 namespace GitStation.Core.Atualizacao;
 
-/// <summary>Uma instalação do Git Manager antigo encontrada em disco.</summary>
+/// <summary>Uma instalação anterior encontrada em disco.</summary>
 public sealed record InstalacaoAntiga(string Pasta, string? Executavel, string? Versao);
 
 /// <summary>
-/// Só LÊ: lista as pastas do Git Manager antigo (GM*, "Git Manager") para o Sobre informar que ele convive com o GitStation.
+/// Detecta instalações anteriores no disco para exibir a informação na tela Sobre.
 /// Nunca altera, move, fecha nem desinstala nada. O GitStation guarda dados em %LOCALAPPDATA%\GitStation e não usa nada dele.
 /// </summary>
 public sealed class DetectorDoAppAntigo(string raiz = @"C:\ferramentas")

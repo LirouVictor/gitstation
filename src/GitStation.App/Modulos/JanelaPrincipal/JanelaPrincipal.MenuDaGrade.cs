@@ -10,7 +10,7 @@ using Wpf.Ui.Controls;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
-/// <summary>Botão direito da grade, teclado da grade e da busca de projetos (as mesmas decisões do Git Manager).</summary>
+/// <summary>Botão direito da grade, teclado da grade e da busca de projetos.</summary>
 public partial class JanelaPrincipal
 {
     // Busca: Esc limpa; Seta para baixo ou Enter levam o foco para a grade (primeira linha se nada estava selecionado).

@@ -17,7 +17,7 @@ public static class FerramentasDeDiff
         _ => "GitStation (interno)",
     };
 
-    /// <summary>Valor desconhecido ou vazio vira o interno (mesma regra do Git Manager).</summary>
+    /// <summary>Valor desconhecido ou vazio vira o interno.</summary>
     public static string Normalizar(string? id)
     {
         var limpo = (id ?? "").Trim().ToLowerInvariant();

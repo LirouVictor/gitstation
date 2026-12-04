@@ -31,7 +31,7 @@ public sealed partial class LinhaDeProjeto(Projeto projeto, string grupo) : Obse
     string _versao = projeto.FonteDaVersao is null ? "—" : "Lendo…";
 }
 
-/// <summary>Adiciona e remove repositórios no catálogo do GitStation (nada de arquivos do Git Manager antigo).</summary>
+/// <summary>Adiciona e remove repositórios no catálogo do GitStation.</summary>
 public partial class PainelDeProjetos : UserControl
 {
     public const string Id = "projetos.gerenciar";

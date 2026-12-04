@@ -2,7 +2,7 @@ using Microsoft.Win32;
 
 namespace GitStation.Core.Diff;
 
-/// <summary>Onde estão e como chamar o TortoiseGit e o WinMerge (as mesmas regras do Git Manager), para quem não usa o diff interno.</summary>
+/// <summary>Onde estão e como chamar o TortoiseGit e o WinMerge, para quem não usa o diff interno.</summary>
 public static class FerramentasExternasDeDiff
 {
     static readonly string[] PastasDeProgramas = ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"];
