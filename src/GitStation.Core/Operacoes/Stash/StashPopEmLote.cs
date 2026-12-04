@@ -3,7 +3,10 @@ using GitStation.Core.Diff;
 namespace GitStation.Core.Operacoes.Stash;
 
 /// <param name="Hash">Identifica o stash mesmo quando a lista se reordena.</param>
-public sealed record EntradaDeStash(Projeto Projeto, string Ref, string Hash, string Data, string Mensagem);
+public sealed record EntradaDeStash(Projeto Projeto, string Ref, string Hash, string Data, string Mensagem)
+{
+    public long? InstanteUnix { get; init; }
+}
 
 /// <param name="Manter">Apply: aplica sem tirar da lista.</param>
 public sealed record OpcoesDeStashPop(IReadOnlyList<EntradaDeStash> Itens, bool Manter = false);
@@ -51,7 +54,7 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
         var entradas = new List<EntradaDeStash>();
         foreach (var projeto in alvo)
         {
-            var args = Git.Em(projeto.Caminho).Comando("stash").Argumento("list").Opcao("--date=format:%d/%m/%y %H:%M").Opcao("--format=%gd%x1f%H%x1f%cd%x1f%gs");
+            var args = Git.Em(projeto.Caminho).Comando("stash").Argumento("list").Opcao("--date=format:%d/%m/%y %H:%M").Opcao("--format=%gd%x1f%H%x1f%cd%x1f%ct%x1f%gs");
             var lista = await git.ExecutarAsync(args, cancelar);
             if (!lista.EhOk)
             {
@@ -59,7 +62,13 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
                 continue;
             }
             foreach (var linha in lista.Valor.Linhas())
-                if (linha.Split('\x1f') is { Length: >= 4 } p) entradas.Add(new(projeto, p[0], p[1], p[2], p[3]));
+            {
+                if (linha.Split('\x1f', 5) is not { Length: 5 } p) continue;
+                entradas.Add(new(projeto, p[0], p[1], p[2], p[4])
+                {
+                    InstanteUnix = long.TryParse(p[3], System.Globalization.CultureInfo.InvariantCulture, out var instante) ? instante : null,
+                });
+            }
         }
 
         entradas.Reverse();

@@ -769,6 +769,17 @@
   <data name="BlameArquivoBinario" xml:space="preserve"><value>Binary file: no lines to annotate.</value></data>
   <data name="StashesAplicarManter" xml:space="preserve"><value>Stashes · apply and keep</value></data>
   <data name="StashesAplicarRemover" xml:space="preserve"><value>Stashes · apply and remove</value></data>
+  <data name="StashesBuscar" xml:space="preserve"><value>Search stashes</value></data>
+  <data name="StashesOrdenar" xml:space="preserve"><value>Sort stashes by date</value></data>
+  <data name="StashesMaisRecentes" xml:space="preserve"><value>Newest first</value></data>
+  <data name="StashesMaisAntigos" xml:space="preserve"><value>Oldest first</value></data>
+  <data name="StashesTotal" xml:space="preserve"><value>Stashes ({0})</value></data>
+  <data name="StashesFiltrados" xml:space="preserve"><value>Stashes ({0} of {1})</value></data>
+  <data name="StashesListaVazia" xml:space="preserve"><value>No stashes available.</value></data>
+  <data name="StashesBuscaVazia" xml:space="preserve"><value>No stashes match the search.</value></data>
+  <data name="StashesUmMarcado" xml:space="preserve"><value>1 stash selected</value></data>
+  <data name="StashesVariosMarcados" xml:space="preserve"><value>{0} stashes selected</value></data>
+  <data name="StashesMarcadosForaDaBusca" xml:space="preserve"><value>{0} selected ({1} outside search)</value></data>
   <data name="ConflitoTituloDoProjeto" xml:space="preserve"><value>{0}: conflict in {1}</value></data>
   <data name="CopiaAreaDeTransferenciaOcupada" xml:space="preserve"><value>The clipboard is busy.</value></data>
   <data name="GradeColunaJanelaMaisLarga" xml:space="preserve"><value>Make the window wider to display this column.</value></data>

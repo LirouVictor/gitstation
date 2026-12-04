@@ -1,3 +1,4 @@
+using GitStation.App.Localizacao;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -20,6 +21,7 @@ public sealed class LinhaDeStashPop(EntradaDeStash origem)
 public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanelaComResultado
 {
     List<LinhaDeStashPop> _linhas = [];
+    IReadOnlyList<LinhaDeStashPop> _visiveis = [];
     readonly StashPopEmLote _stash;
     readonly JanelaDiff.Fabrica _diff;
     readonly LeituraDePrevia _leitura = new();
@@ -67,7 +69,7 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
         if (parametro is not PedidoDeStashPop pedido) return;
         _manter = pedido.Manter;
         _projetos = pedido.Projetos;
-        Title = _manter ? "Stashes · aplicar e manter" : "Stashes · aplicar e remover";
+        Title = _manter ? Textos.Ler("StashesAplicarManter") : Textos.Ler("StashesAplicarRemover");
         Instrucao.Text = _manter
             ? "Clique na linha para ver os arquivos. Marque as caixas dos stashes que deseja aplicar e manter."
             : "Clique na linha para ver os arquivos. Marque as caixas dos stashes que deseja aplicar e remover.";
@@ -78,16 +80,46 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
 
     void Exibir(IReadOnlyList<EntradaDeStash> entradas)
     {
-        var selecionada = (Lista.SelectedItem as LinhaDeStashPop)?.Entrada;
-        var indice = Math.Max(0, Lista.SelectedIndex);
         _linhas = AtualizarLinhas(_linhas, entradas);
-        var atual = _linhas.FindIndex(l => selecionada is not null && Chave(l.Entrada) == Chave(selecionada));
-        Lista.ItemsSource = _linhas;
-        Lista.SelectedIndex = atual >= 0 ? atual : Math.Min(indice, _linhas.Count - 1);
-        TituloDosStashes.Text = $"Stashes ({_linhas.Count})";
-        if (_linhas.Count == 0) EstadoDosArquivos.Text = "Nenhum stash disponível.";
+        AtualizarExibicao();
+    }
+
+    void AoBuscar(object sender, TextChangedEventArgs e) => AtualizarExibicao();
+
+    void AoOrdenar(object sender, SelectionChangedEventArgs e) => AtualizarExibicao();
+
+    void AtualizarExibicao()
+    {
+        if (Lista is null) return;
+        var selecionada = (Lista.SelectedItem as LinhaDeStashPop)?.Entrada;
+        var visiveis = FiltrarEOrdenar(_linhas, Busca.Text, Ordem.SelectedIndex == 1);
+        _visiveis = visiveis;
+        Lista.ItemsSource = visiveis;
+        Lista.SelectedItem = visiveis.Find(l => selecionada is not null && Chave(l.Entrada) == Chave(selecionada))
+            ?? visiveis.FirstOrDefault();
+        TituloDosStashes.Text = visiveis.Count == _linhas.Count
+            ? Textos.Formatar("StashesTotal", _linhas.Count)
+            : Textos.Formatar("StashesFiltrados", visiveis.Count, _linhas.Count);
+        if (visiveis.Count == 0)
+            EstadoDosArquivos.Text = Textos.Ler(_linhas.Count == 0 ? "StashesListaVazia" : "StashesBuscaVazia");
         AtualizarMarcacao();
     }
+
+    internal static List<LinhaDeStashPop> FiltrarEOrdenar(IEnumerable<LinhaDeStashPop> linhas, string busca, bool maisAntigosPrimeiro)
+    {
+        var termo = BuscaDeComandos.Normalizar(busca.Trim());
+        var filtradas = linhas.Where(l => termo.Length == 0 || Corresponde(l.Entrada, termo));
+        // A lista do Git chega do mais antigo para o mais novo. Preserve essa ordem nos empates de data.
+        return maisAntigosPrimeiro
+            ? [.. filtradas.OrderBy(l => l.Entrada.InstanteUnix ?? long.MaxValue)]
+            : [.. filtradas.Reverse().OrderByDescending(l => l.Entrada.InstanteUnix ?? long.MinValue)];
+    }
+
+    static bool Corresponde(EntradaDeStash entrada, string termo) =>
+        BuscaDeComandos.Normalizar(entrada.Mensagem).Contains(termo, StringComparison.Ordinal)
+        || BuscaDeComandos.Normalizar(entrada.Projeto.Nome).Contains(termo, StringComparison.Ordinal)
+        || entrada.Ref.Contains(termo, StringComparison.OrdinalIgnoreCase)
+        || entrada.Hash.Contains(termo, StringComparison.OrdinalIgnoreCase);
 
     internal static List<LinhaDeStashPop> AtualizarLinhas(IEnumerable<LinhaDeStashPop> atuais, IEnumerable<EntradaDeStash> novas)
     {
@@ -150,7 +182,10 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
         AplicarSelecionado.IsEnabled = PodeFechar() && Lista.SelectedItem is LinhaDeStashPop;
         Excluir.IsEnabled = PodeFechar() && Lista.SelectedItem is LinhaDeStashPop;
         Atualizar.IsEnabled = PodeFechar();
-        Marcacao.Text = total == 1 ? "1 stash marcado" : $"{total} stashes marcados";
+        var foraDoFiltro = total - _visiveis.Count(l => l.Marcado);
+        Marcacao.Text = foraDoFiltro > 0
+            ? Textos.Formatar("StashesMarcadosForaDaBusca", total, foraDoFiltro)
+            : total == 1 ? Textos.Ler("StashesUmMarcado") : Textos.Formatar("StashesVariosMarcados", total);
     }
 
     protected override bool PodeFechar() => !_excluindo && !_atualizando;

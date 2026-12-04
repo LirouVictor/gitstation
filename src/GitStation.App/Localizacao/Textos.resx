@@ -769,6 +769,17 @@
   <data name="BlameArquivoBinario" xml:space="preserve"><value>Arquivo binário: não há linhas para o blame.</value></data>
   <data name="StashesAplicarManter" xml:space="preserve"><value>Stashes · aplicar e manter</value></data>
   <data name="StashesAplicarRemover" xml:space="preserve"><value>Stashes · aplicar e remover</value></data>
+  <data name="StashesBuscar" xml:space="preserve"><value>Buscar stashes</value></data>
+  <data name="StashesOrdenar" xml:space="preserve"><value>Ordenar stashes por data</value></data>
+  <data name="StashesMaisRecentes" xml:space="preserve"><value>Mais recentes primeiro</value></data>
+  <data name="StashesMaisAntigos" xml:space="preserve"><value>Mais antigos primeiro</value></data>
+  <data name="StashesTotal" xml:space="preserve"><value>Stashes ({0})</value></data>
+  <data name="StashesFiltrados" xml:space="preserve"><value>Stashes ({0} de {1})</value></data>
+  <data name="StashesListaVazia" xml:space="preserve"><value>Nenhum stash disponível.</value></data>
+  <data name="StashesBuscaVazia" xml:space="preserve"><value>Nenhum stash corresponde à busca.</value></data>
+  <data name="StashesUmMarcado" xml:space="preserve"><value>1 stash marcado</value></data>
+  <data name="StashesVariosMarcados" xml:space="preserve"><value>{0} stashes marcados</value></data>
+  <data name="StashesMarcadosForaDaBusca" xml:space="preserve"><value>{0} marcados ({1} fora da busca)</value></data>
   <data name="ConflitoTituloDoProjeto" xml:space="preserve"><value>{0}: conflito em {1}</value></data>
   <data name="CopiaAreaDeTransferenciaOcupada" xml:space="preserve"><value>A área de transferência está ocupada.</value></data>
   <data name="GradeColunaJanelaMaisLarga" xml:space="preserve"><value>A coluna só aparece com a janela mais larga.</value></data>

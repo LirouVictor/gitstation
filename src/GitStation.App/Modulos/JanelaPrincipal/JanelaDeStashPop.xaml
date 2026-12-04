@@ -1,6 +1,7 @@
 <c:JanelaBase x:Class="GitStation.App.Modulos.JanelaPrincipal.JanelaDeStashPop"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               Title="Stashes" Width="980" Height="580" MinWidth="740" MinHeight="380" WindowStartupLocation="CenterOwner" MostrarMinimizar="False">
@@ -12,9 +13,19 @@
       <Border Style="{StaticResource Cartao.Padrao}" Padding="10" Margin="0,0,8,0">
         <DockPanel>
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <c:Pilula x:Name="Atualizar" DockPanel.Dock="Right" Texto="Atualizar lista" Icone="ArrowSync24" Click="AoAtualizar"/>
+            <c:Pilula x:Name="Atualizar" DockPanel.Dock="Right" Texto="{loc:Texto InterfaceAtualizarLista}" Icone="ArrowSync24" Click="AoAtualizar"/>
             <TextBlock x:Name="TituloDosStashes" Text="Stashes" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center"/>
           </DockPanel>
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <c:CampoDeBusca x:Name="Busca" PlaceholderText="{loc:Texto StashesBuscar}"
+                            AutomationProperties.Name="{loc:Texto StashesBuscar}" TextChanged="AoBuscar" Margin="0,0,0,6"/>
+            <ComboBox x:Name="Ordem" AutomationProperties.Name="{loc:Texto StashesOrdenar}"
+                      HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="AoOrdenar"
+                      ToolTip="{loc:Texto StashesOrdenar}">
+              <ComboBoxItem Content="{loc:Texto StashesMaisRecentes}"/>
+              <ComboBoxItem Content="{loc:Texto StashesMaisAntigos}"/>
+            </ComboBox>
+          </StackPanel>
           <ListBox x:Name="Lista" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar">
             <ListBox.ItemTemplate>
@@ -43,12 +54,12 @@
                        TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedItem.Entrada.Mensagem, ElementName=Lista}"/>
             <TextBlock x:Name="EstadoDosArquivos" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,3,0,6"/>
             <WrapPanel>
-              <c:Pilula x:Name="AplicarSelecionado" Texto="Aplicar selecionado" Icone="Checkmark24" Tom="Verde"
+              <c:Pilula x:Name="AplicarSelecionado" Texto="{loc:Texto InterfaceAplicarSelecionado}" Icone="Checkmark24" Tom="Verde"
                         Click="AoAplicarSelecionado" IsEnabled="False" Margin="0,0,6,4"/>
-              <c:Pilula x:Name="VerDiff" Texto="Ver diff do arquivo" Icone="DocumentSplitHint24" Tom="Azul"
+              <c:Pilula x:Name="VerDiff" Texto="{loc:Texto InterfaceVerDiffDoArquivo}" Icone="DocumentSplitHint24" Tom="Azul"
                         Click="AoVerDiff" IsEnabled="False" Margin="0,0,6,4"/>
-              <c:Pilula x:Name="Excluir" Texto="Excluir stash…" Icone="Delete24" Tom="Vermelho" Click="AoExcluir" IsEnabled="False"
-                        Margin="0,0,0,4" ToolTip="Remove o stash selecionado sem aplicar as alterações"/>
+              <c:Pilula x:Name="Excluir" Texto="{loc:Texto InterfaceExcluirStash}" Icone="Delete24" Tom="Vermelho" Click="AoExcluir" IsEnabled="False"
+                        Margin="0,0,0,4" ToolTip="{loc:Texto InterfaceRemoveOStashSelecionadoSemAplicar}"/>
             </WrapPanel>
           </StackPanel>
           <ListBox x:Name="Arquivos" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
@@ -73,7 +84,7 @@
     </Grid>
     <DockPanel Grid.Row="2" Margin="0,8,0,0">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-        <Button Content="Fechar" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>
+        <Button Content="{loc:Texto Fechar}" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>
         <ui:Button x:Name="Confirmar" Appearance="Primary" IsEnabled="False" MinWidth="90" Click="AoConfirmar"/>
       </StackPanel>
       <TextBlock x:Name="Marcacao" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
