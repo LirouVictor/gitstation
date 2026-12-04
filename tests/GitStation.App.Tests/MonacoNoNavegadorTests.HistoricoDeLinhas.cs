@@ -140,17 +140,31 @@ public sealed partial class MonacoNoNavegadorTests
         var numero = $"[...document.querySelectorAll('{editor} .line-numbers')].find(l => l.textContent.trim() === '2')";
         var texto = $"document.querySelectorAll('{editor} .view-line')[1].querySelector('span span')";
         const string Menu = $$"""
-            {{RaizesDosMenus}}.flatMap(r => [...r.querySelectorAll('.action-label')])
+            {{RaizesDosMenus}}.flatMap(r => [...r.querySelectorAll('.context-view .action-label')])
                 .find(l => l.textContent.trim() === 'Ver histórico das linhas selecionadas' && l.offsetWidth > 0)
             """;
-        await ClicarAsync(web, avaliar, numero, "left");
-        await ClicarAsync(web, avaliar, texto, "right");
-        // O Monaco arma o clique do menu só depois de 100 ms, para ignorar cliques acidentais na abertura.
-        await Task.Delay(175);
-        await ClicarAsync(web, avaliar, Menu, "left");
+        for (var tentativa = 0; tentativa < 4; tentativa++)
+        {
+            await ClicarAsync(web, avaliar, numero, "left");
+            await ClicarAsync(web, avaliar, texto, "right");
+            for (var consulta = 0; consulta < 5; consulta++)
+            {
+                if (await avaliar($"Boolean({Menu})") == "true")
+                {
+                    // O Monaco ignora cliques nos primeiros 100 ms depois de montar o menu.
+                    await Task.Delay(125);
+                    await ClicarAsync(web, avaliar, Menu, "left");
+                    return;
+                }
+
+                await Task.Delay(50);
+            }
+        }
+
+        throw new InvalidOperationException($"O menu de histórico das linhas não abriu no editor {editor}.");
     }
 
-    const string RaizesDosMenus = "[document, ...[...document.querySelectorAll('.shadow-root-host')].map(h => h.shadowRoot)]";
+    const string RaizesDosMenus = "[document, ...[...document.querySelectorAll('.shadow-root-host')].map(h => h.shadowRoot)].filter(Boolean)";
 
     static async Task ClicarAsync(WebView2 web, Func<string, Task<string>> avaliar, string elemento, string botao)
     {
