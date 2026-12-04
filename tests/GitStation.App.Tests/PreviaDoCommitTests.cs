@@ -6,6 +6,7 @@ using System.Windows.Data;
 using System.Windows.Threading;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
+using GitStation.App.Modulos.OperacoesLote;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Diff;
@@ -81,6 +82,27 @@ public sealed class PreviaDoCommitTests
         });
     }
 
+    [Fact]
+    public void Publicar_branch_nova_comeca_desmarcado_e_depende_do_push()
+    {
+        ComFormulario([], (_, _) => { }, janela =>
+        {
+            var caixas = Visuais.Descendentes(janela).OfType<CheckBox>().ToArray();
+            var push = caixas.Single(c => Equals(c.Content, "Fazer push em seguida"));
+            var publicar = caixas.Single(c => Equals(c.Content, "Publicar branch nova no origin"));
+            push.IsChecked.Should().BeFalse();
+            publicar.IsChecked.Should().BeFalse();
+            publicar.IsEnabled.Should().BeFalse();
+
+            push.IsChecked = true;
+            publicar.IsEnabled.Should().BeTrue();
+            publicar.IsChecked = true;
+            push.IsChecked = false;
+            publicar.IsEnabled.Should().BeFalse();
+            publicar.IsChecked.Should().BeFalse();
+        });
+    }
+
     static ListBox ListaDaPrevia(Window janela) => Visuais.Descendentes(janela).OfType<ListBox>()
         .Single(l => AutomationProperties.GetName(l) == "Prévia dos arquivos do commit");
 
@@ -101,6 +123,7 @@ public sealed class PreviaDoCommitTests
                 janela.Receber(new PedidoDeFormulario("Commit", "", [
                     new CampoTexto("branch", "Criar branch nos projetos sem branch", Aviso: Aviso),
                     new CampoOpcoes("escopo", "Arquivos no commit", [Todos, Staging]),
+                    .. AcoesDeCommitEPush.CamposDeEnvioDoCommit(),
                     new CampoArquivosLocais(arquivos, () => Task.FromResult(arquivos),
                         (_, alvo, escopo) => { diff(alvo, escopo); return Task.CompletedTask; },
                         new AcoesEmArquivosLocais(null!), "escopo", (alvo, escopo) => escopo != Staging || alvo.Arquivo.EstaEmStaging,

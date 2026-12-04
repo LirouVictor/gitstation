@@ -52,8 +52,8 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
                 "loja-dados: ignorado - detached HEAD - faça checkout de uma branch",
             ]),
             new CampoTexto("mensagem", "Mensagem do commit", SugestaoDeTicket.DaBranch("feature/VENDAS-123-tela") ?? "", VariasLinhas: true, Obrigatorio: true),
-            new CampoCaixa("novos", "Incluir arquivos novos (não versionados)"),
-            new CampoCaixa("push", "Fazer push em seguida", true),
+            new CampoOpcoes("escopo", "Arquivos no commit", ["Todos os versionados", "Incluir arquivos novos", "Somente staging"]),
+            .. AcoesDeCommitEPush.CamposDeEnvioDoCommit(),
         ], "Commit", Altura: 620));
 
         yield return ("excluir-branches", new("Excluir branches / tags", "Um nome por linha (ou separados por vírgula). Se não for branch, procura tag.",

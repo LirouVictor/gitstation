@@ -7,9 +7,10 @@ using GitStation.Core.Operacoes.Push;
 namespace GitStation.Core.Operacoes.Commit;
 
 /// <param name="IncluirNovos">Sem a opção só entram arquivos versionados (<c>add -u</c>); com ela, também os novos (<c>add -A</c>).</param>
-/// <param name="Push">Envia ao origin logo após cada commit (publica a branch se for nova).</param>
+/// <param name="Push">Envia ao origin logo após cada commit.</param>
+/// <param name="PublicarNova">Ao fazer push, permite criar a branch no origin.</param>
 /// <param name="SomenteStaging">Usa o índice como está, sem preparar mudanças da área de trabalho.</param>
-public sealed record OpcoesDeCommit(string Mensagem, bool IncluirNovos = false, bool Push = false, string? NovaBranch = null, bool SomenteStaging = false) : IComMensagemDeCommit
+public sealed record OpcoesDeCommit(string Mensagem, bool IncluirNovos = false, bool Push = false, string? NovaBranch = null, bool SomenteStaging = false, bool PublicarNova = false) : IComMensagemDeCommit
 {
     public string MensagemDeCommit => Mensagem;
 
@@ -92,9 +93,10 @@ public sealed class CommitEmLote(
 
         var hash = (await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("rev-parse").Opcao("--short").Argumento("HEAD"), cancelar)).PrimeiraLinha().Trim();
         var texto = $"commit {hash} em {branch} ({Plural.De(arquivos, "arquivo")})";
+        var resultadoDoCommit = new ResultadoDeCommit(hash, arquivos, false);
         return opcoes.Push
-            ? await EnviarAsync(projeto, branch, hash, arquivos, texto, cancelar)
-            : ResultadoDoProjeto<ResultadoDeCommit>.Ok(new(hash, arquivos, false), texto);
+            ? await EnviarAsync(projeto.Caminho, branch, resultadoDoCommit, texto, opcoes.PublicarNova, cancelar)
+            : ResultadoDoProjeto<ResultadoDeCommit>.Ok(resultadoDoCommit, texto);
     }
 
     protected override Task<ConclusaoDoLote<ResultadoDeCommit>> ConcluirAsync(
@@ -104,11 +106,19 @@ public sealed class CommitEmLote(
             Observacoes = opcoes.Push ? [] : [new("Os commits ficaram só neste computador. Use o botão Push para publicar.")],
         });
 
-    async Task<ResultadoDoProjeto<ResultadoDeCommit>> EnviarAsync(Projeto projeto, string branch, string hash, int arquivos, string texto, CancellationToken cancelar)
+    async Task<ResultadoDoProjeto<ResultadoDeCommit>> EnviarAsync(string repo, string branch, ResultadoDeCommit commit,
+        string texto, bool publicarNova, CancellationToken cancelar)
     {
-        var enviado = await envio.EnviarAsync(projeto.Caminho, branch, forcar: false, publicarNova: true, cancelar);
+        var plano = await envio.PrepararAsync(repo, branch, "origin", usarUpstream: true, cancelar);
+        if (plano.EhOk && plano.Valor.Nova && !publicarNova)
+            return ResultadoDoProjeto<ResultadoDeCommit>.Aviso(
+                $"{texto}  |  push ignorado: {plano.Valor.Destino} ainda não existe no origin. Marque a opção de publicar branch nova para enviá-la.", commit);
+
+        var enviado = plano.EhOk
+            ? await envio.EnviarAsync(repo, plano.Valor, forcar: false, publicarNova, [], cancelar)
+            : Resultado.Falha<string>(plano.Erro);
         return enviado.EhOk
-            ? ResultadoDoProjeto<ResultadoDeCommit>.Ok(new(hash, arquivos, true), $"{texto}  |  push: {enviado.Valor}")
+            ? ResultadoDoProjeto<ResultadoDeCommit>.Ok(commit with { Enviado = true }, $"{texto}  |  push: {enviado.Valor}")
             : ResultadoDoProjeto<ResultadoDeCommit>.Falha($"{texto}  |  push falhou: {enviado.Erro.Causa}");
     }
 

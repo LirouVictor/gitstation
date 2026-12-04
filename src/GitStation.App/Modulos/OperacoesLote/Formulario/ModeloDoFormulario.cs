@@ -8,7 +8,7 @@ public sealed record CampoTexto(string Chave, string Rotulo, string Valor = "", 
     string Dica = "", string Aviso = "")
     : CampoDeFormulario(Chave, Rotulo);
 
-public sealed record CampoCaixa(string Chave, string Rotulo, bool Valor = false, string Ajuda = "") : CampoDeFormulario(Chave, Rotulo);
+public sealed record CampoCaixa(string Chave, string Rotulo, bool Valor = false, string Ajuda = "", string? DependeDe = null) : CampoDeFormulario(Chave, Rotulo);
 
 /// <summary>Lista editável de texto livre (combo): sugestões e valor digitado.</summary>
 public sealed record CampoEscolha(string Chave, string Rotulo, IReadOnlyList<string> Opcoes, string Valor = "") : CampoDeFormulario(Chave, Rotulo);

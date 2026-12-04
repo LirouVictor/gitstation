@@ -48,7 +48,7 @@ public sealed class AcoesDeCommitEPush(
         campos.AddRange(
         [
             new CampoOpcoes("escopo", "Arquivos no commit", ["Todos os versionados", todos, somenteStaging]),
-            new CampoCaixa("push", "Fazer push em seguida"),
+            .. CamposDeEnvioDoCommit(),
             new CampoArquivosLocais(ArquivosDaPrevia(previa),
                 async () => ArquivosDaPrevia(await commit.ListarAsync(marcados)),
                 (dona, alvo, escolha) => diff.AbrirAsync(new(alvo.Repositorio, alvo.Arquivo.Caminho), dona, modal: true,
@@ -58,8 +58,20 @@ public sealed class AcoesDeCommitEPush(
         var pedido = new PedidoDeFormulario("Commit", "A mesma mensagem será usada em cada projeto marcado.",
             campos, "Commit", Altura: 740);
         if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario r) return;
-        await acoes.Rodar(commit, Escopo(r.Texto("escopo")) with { Mensagem = r.Texto("mensagem"), Push = r.Caixa("push"), NovaBranch = r.Texto("branch") });
+        await acoes.Rodar(commit, Escopo(r.Texto("escopo")) with
+        {
+            Mensagem = r.Texto("mensagem"),
+            Push = r.Caixa("push"),
+            PublicarNova = r.Caixa("push") && r.Caixa("publicar"),
+            NovaBranch = r.Texto("branch"),
+        });
     });
+
+    internal static CampoCaixa[] CamposDeEnvioDoCommit() =>
+    [
+        new("push", "Fazer push em seguida"),
+        new("publicar", "Publicar branch nova no origin", DependeDe: "push"),
+    ];
 
     static AlvoDeArquivoLocal[] ArquivosDaPrevia(IReadOnlyList<PreviaDeCommit> previa) =>
         [.. previa.SelectMany(p => p.Arquivos.Select(a => new AlvoDeArquivoLocal(p.Projeto.Caminho, a)))];

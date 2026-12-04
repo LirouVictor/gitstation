@@ -76,11 +76,41 @@ public sealed class CommitEPushTests : NucleoGitBase
         Repo.Rodar("checkout", "-b", "feat/nova");
         Escrever("README.md", "x\n");
 
-        var item = Unico(await Commit().ExecutarAsync(new OpcoesDeCommit("fix: x", Push: true)));
+        var item = Unico(await Commit().ExecutarAsync(new OpcoesDeCommit("fix: x", Push: true, PublicarNova: true)));
 
         item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
         item.Dados!.Enviado.Should().BeTrue();
         Repo.Rodar("ls-remote", "--heads", "origin", "feat/nova").Should().NotBeEmpty();
+    }
+
+    [Fact]
+    public async Task Commit_com_push_sem_autorizacao_deixa_a_branch_nova_local_e_avisa()
+    {
+        Repo.Rodar("switch", "-c", "feat/nova");
+        Escrever("README.md", "x\n");
+
+        var item = Unico(await Commit().ExecutarAsync(new("fix: só local", Push: true)));
+
+        item.Situacao.Should().Be(Situacao.Aviso, item.Mensagem);
+        item.Mensagem.Should().Contain("push ignorado").And.Contain("ainda não existe no origin");
+        item.Dados!.Enviado.Should().BeFalse();
+        UltimaMensagem.Should().Be("fix: só local");
+        Repo.Rodar("ls-remote", "--heads", "origin", "feat/nova").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Commit_com_push_atualiza_branch_existente_sem_autorizacao_para_publicar_novas()
+    {
+        Repo.Rodar("switch", "-c", "feat/existente");
+        Repo.Rodar("push", "-u", "origin", "feat/existente");
+        Escrever("README.md", "x\n");
+
+        var item = Unico(await Commit().ExecutarAsync(new("fix: existente", Push: true)));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        item.Dados!.Enviado.Should().BeTrue();
+        var head = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Rodar("ls-remote", "--heads", "origin", "feat/existente").Should().StartWith(head);
     }
 
     [Fact]
@@ -110,7 +140,7 @@ public sealed class CommitEPushTests : NucleoGitBase
         previa.PrecisaDeBranch.Should().BeTrue();
         previa.Arquivos.Select(a => a.Caminho).Should().BeEquivalentTo(["imagens/ação.txt", "README.md"]);
 
-        var item = Unico(await operacao.ExecutarAsync(new("fix: alterações", IncluirNovos: true, Push: true, NovaBranch: "feat/do-commit")));
+        var item = Unico(await operacao.ExecutarAsync(new("fix: alterações", IncluirNovos: true, Push: true, NovaBranch: "feat/do-commit", PublicarNova: true)));
 
         item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
         Repo.BranchAtual.Should().Be("feat/do-commit");

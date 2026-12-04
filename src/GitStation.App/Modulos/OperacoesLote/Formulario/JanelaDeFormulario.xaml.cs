@@ -30,6 +30,11 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         if (parametro is not PedidoDeFormulario pedido) return;
         (Title, Width, Height, Descricao.Text, Confirmar.Content) = (pedido.Titulo, pedido.Largura, pedido.Altura, pedido.Descricao, pedido.Confirmar);
         foreach (var campo in pedido.Campos) Adicionar(campo);
+        foreach (var (campo, caixa) in _caixas)
+        {
+            if (campo.DependeDe is { } chave)
+                VincularCaixa(caixa, _caixas.Single(c => c.Campo.Chave == chave).Caixa);
+        }
     }
 
     void Adicionar(CampoDeFormulario campo)
@@ -79,6 +84,19 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         var ajuda = Rotulo(campo.Ajuda);
         ajuda.Margin = new Thickness(28, 0, 0, 0);
         Corpo.Children.Add(ajuda);
+    }
+
+    static void VincularCaixa(CheckBox caixa, CheckBox requisito)
+    {
+        void Atualizar()
+        {
+            caixa.IsEnabled = requisito.IsChecked == true;
+            if (!caixa.IsEnabled) caixa.IsChecked = false;
+        }
+
+        requisito.Checked += (_, _) => Atualizar();
+        requisito.Unchecked += (_, _) => Atualizar();
+        Atualizar();
     }
 
     void AdicionarEscolha(CampoEscolha campo)
