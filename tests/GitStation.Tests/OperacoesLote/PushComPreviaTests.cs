@@ -76,6 +76,36 @@ public sealed class PushComPreviaTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Destino_temporario_entrega_nome_e_url_ao_pre_push_sem_gravar_remote()
+    {
+        var hook = Path.Combine(Repo.Caminho, ".git", "hooks", "pre-push");
+        File.WriteAllText(hook, "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\" > argumentos-pre-push.txt\n");
+        var head = Repo.Rodar("rev-parse", "HEAD");
+        var git = new GitSemResetDePushUrl(GitExec, Repo.Origin);
+
+        var destino = await DestinoRemoto.ComandoPushAsync(git, Repo.Caminho, "origin", Repo.Origin, CancellationToken.None);
+        destino.EhOk.Should().BeTrue(destino.ToString());
+        var (args, nome) = destino.Valor;
+        var push = await git.ExecutarAsync(args.Caminhos([nome, $"{head}:refs/heads/feat/hook"]));
+
+        push.EhOk.Should().BeTrue(push.ToString());
+        nome.Should().StartWith("gitstation-");
+        File.ReadAllLines(Path.Combine(Repo.Caminho, "argumentos-pre-push.txt")).Should().Equal(nome, Repo.Origin);
+        Repo.Rodar("remote").Should().Be("origin");
+    }
+
+    sealed class GitSemResetDePushUrl(IGit git, string url) : IGit
+    {
+        public Task<Resultado<SaidaProcesso>> ExecutarAsync(GitArgs args, CancellationToken cancelar = default) =>
+            git.ExecutarAsync(args, cancelar);
+
+        public Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default) =>
+            args.Argumentos.Contains("remote.origin.pushurl=") && args.Argumentos.Contains("get-url")
+                ? Task.FromResult(RunnerFalso.Saida(0, $"\n{url}\n"))
+                : git.ExecutarBrutoAsync(args, cancelar);
+    }
+
+    [Fact]
     public async Task Push_forcado_preserva_a_ponta_remota_que_mudou_durante_a_confirmacao()
     {
         Repo.Commitar("novo.txt", "conteúdo\n", "commit local");
