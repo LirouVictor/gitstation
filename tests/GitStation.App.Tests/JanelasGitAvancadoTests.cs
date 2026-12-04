@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Historico;
 using GitStation.Core.Operacoes;
@@ -17,6 +18,51 @@ namespace GitStation.App.Tests;
 
 public sealed class JanelasGitAvancadoTests
 {
+    [Fact]
+    public void Historico_libera_combinacao_e_revisa_mensagem_e_arquivos_sem_reescrever_ao_cancelar()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("a.txt", "a\n", "Primeiro");
+        repo.Commitar("b.txt", "b\n", "Segundo");
+        var head = repo.Rodar("rev-parse", "HEAD");
+        ComServicos(async servicos =>
+        {
+            var historico = servicos.GetRequiredService<JanelaCherryPick>();
+            historico.Receber(repo.ComoProjeto());
+            await ComJanela(historico, async () =>
+            {
+                var grade = Visuais.Descendentes(historico).OfType<GradePadrao>().Single(g => g.Name == "GradeCommits");
+                await EsperarAsync(() => grade.Items.Count >= 2);
+                var combinar = Visuais.Descendentes(historico).OfType<Pilula>().Single(p => p.Texto == "Combinar commits…");
+                grade.SelectedItem = grade.Items[0];
+                combinar.IsEnabled.Should().BeFalse();
+                grade.SelectedItems.Add(grade.Items[1]);
+                combinar.IsEnabled.Should().BeTrue();
+                async Task RevisarAsync()
+                {
+                    JanelaDeFormulario? revisao = null;
+                    await EsperarAsync(() => (revisao = Application.Current.Windows.OfType<JanelaDeFormulario>()
+                        .FirstOrDefault(j => j.IsVisible)) is not null);
+                    try
+                    {
+                        var controles = Visuais.Descendentes(revisao!).ToList();
+                        controles.OfType<TextBox>().Should().Contain(t => t.Text.Contains("Primeiro") && t.Text.Contains("Segundo"));
+                        var arquivos = controles.OfType<ListBox>().Single(l => l.Items.Cast<string>().Any(s => s.StartsWith("a.txt", StringComparison.Ordinal)));
+                        arquivos.Items.Cast<string>().Should().Contain(s => s.StartsWith("b.txt", StringComparison.Ordinal));
+                        arquivos.SelectedIndex = 0;
+                        controles.OfType<Button>().Single(b => Equals(b.Content, "Ver diff")).IsEnabled.Should().BeTrue();
+                    }
+                    finally { revisao!.Close(); }
+                    await EsperarAsync(() => !revisao!.IsVisible);
+                }
+                var revisada = RevisarAsync();
+                combinar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await revisada;
+            });
+        });
+        repo.Rodar("rev-parse", "HEAD").Should().Be(head);
+    }
+
     [Fact]
     public void Reflog_exibe_as_acoes_do_commit_selecionado_e_o_explorador_usa_seta_para_navegar()
     {

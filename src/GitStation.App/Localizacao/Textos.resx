@@ -969,4 +969,15 @@
   <data name="DialogoConfirmar" xml:space="preserve"><value>Confirmar</value></data>
   <data name="DialogoResumoContagem" xml:space="preserve"><value>{0} ok, {1} com aviso, {2} com erro{3}.</value></data>
   <data name="DialogoResumoInterrompido" xml:space="preserve"><value> (interrompido)</value></data>
+  <data name="CombinarCommits" xml:space="preserve"><value>Combinar commits…</value></data>
+  <data name="CombinarSelecao" xml:space="preserve"><value>Commits selecionados</value></data>
+  <data name="CombinarSelecaoDica" xml:space="preserve"><value>Selecione dois ou mais commits consecutivos da branch atual.</value></data>
+  <data name="CombinarHistorico" xml:space="preserve"><value>Reescrita do histórico</value></data>
+  <data name="CombinarSemPosteriores" xml:space="preserve"><value>Os commits selecionados serão substituídos por um único commit. Uma branch de backup guarda o estado anterior.</value></data>
+  <data name="CombinarPosteriores" xml:space="preserve"><value>A combinação também reaplicará {0} commits posteriores, que receberão novos hashes. Uma branch de backup guarda o estado anterior.</value></data>
+  <data name="CombinarPublicado" xml:space="preserve"><value>Há commits do trecho em branches remotas conhecidas. Publicar o novo histórico pode exigir push com --force-with-lease.</value></data>
+  <data name="CombinarSemArquivos" xml:space="preserve"><value>O intervalo não deixa alterações líquidas nos arquivos.</value></data>
+  <data name="CombinarArquivos" xml:space="preserve"><value>Arquivos do commit resultante</value></data>
+  <data name="CombinarContexto" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="CombinarConfirmar" xml:space="preserve"><value>Combinar commits</value></data>
 </root>

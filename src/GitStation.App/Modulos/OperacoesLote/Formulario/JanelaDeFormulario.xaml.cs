@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using GitStation.App.Controles;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.OperacoesLote.Formulario;
 
@@ -153,7 +154,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         };
         Corpo.Children.Add(lista);
         if (campo.AbrirLinha is not { } abrir) return;
-        var botao = new Button { Content = "Ver diff", IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+        var botao = new Button { Content = Textos.Ler("InterfaceVerDiff"), IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
         lista.SelectionChanged += (_, _) => botao.IsEnabled = lista.SelectedIndex >= 0;
         botao.Click += (_, _) => abrir(this, lista.SelectedIndex);
         lista.MouseDoubleClick += (_, e) =>

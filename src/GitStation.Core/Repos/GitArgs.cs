@@ -27,6 +27,10 @@ public sealed record GitArgs
 
     internal GitArgs ComEditorDeSequencia(string editor) => this with { EditorDeSequencia = editor };
 
+    internal string? EditorDeCommit { get; private init; }
+
+    internal GitArgs ComEditorDeCommit(string editor) => this with { EditorDeCommit = editor };
+
     /// <summary>Linha de comando completa, na ordem: <c>-c k=v</c> ..., comando, opções e argumentos.</summary>
     public IReadOnlyList<string> Argumentos => [.. _config, .. _args];
 

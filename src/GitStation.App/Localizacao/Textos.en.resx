@@ -969,4 +969,15 @@
   <data name="DialogoConfirmar" xml:space="preserve"><value>Confirm</value></data>
   <data name="DialogoResumoContagem" xml:space="preserve"><value>{0} succeeded, {1} with warnings, {2} failed{3}.</value></data>
   <data name="DialogoResumoInterrompido" xml:space="preserve"><value> (stopped)</value></data>
+  <data name="CombinarCommits" xml:space="preserve"><value>Squash commits…</value></data>
+  <data name="CombinarSelecao" xml:space="preserve"><value>Selected commits</value></data>
+  <data name="CombinarSelecaoDica" xml:space="preserve"><value>Select two or more consecutive commits on the current branch.</value></data>
+  <data name="CombinarHistorico" xml:space="preserve"><value>History rewrite</value></data>
+  <data name="CombinarSemPosteriores" xml:space="preserve"><value>The selected commits will be replaced by a single commit. A backup branch preserves the previous state.</value></data>
+  <data name="CombinarPosteriores" xml:space="preserve"><value>Squashing also reapplies {0} later commits, giving them new hashes. A backup branch preserves the previous state.</value></data>
+  <data name="CombinarPublicado" xml:space="preserve"><value>Commits in this range are present on known remote branches. Publishing the new history may require a push with --force-with-lease.</value></data>
+  <data name="CombinarSemArquivos" xml:space="preserve"><value>The range makes no net changes to the files.</value></data>
+  <data name="CombinarArquivos" xml:space="preserve"><value>Files in the resulting commit</value></data>
+  <data name="CombinarContexto" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="CombinarConfirmar" xml:space="preserve"><value>Squash commits</value></data>
 </root>

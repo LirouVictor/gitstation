@@ -24,6 +24,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     readonly PreferenciasDaJanelaServico _preferencias;
     readonly AcoesGitAvancadas _avancadas;
     bool _soConsulta;
+    bool _combinando;
 
     public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff,
         GitStation.Core.Interacao.IServicoDeJanelas janelas, ServicoDiff servicoDiff, PreferenciasDaJanelaServico preferencias,
@@ -86,6 +87,16 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
             await _avancadas.RebaseAsync(painel.Projeto, linha.Commit.Hash);
     }
 
+    async void AoCombinarCommits(object sender, RoutedEventArgs e)
+    {
+        if (!_soConsulta || _combinando || sender is not FrameworkElement { DataContext: PainelDeHistorico painel, Tag: DataGrid grade }) return;
+        var hashes = grade.SelectedItems.OfType<LinhaDeCommit>().OrderBy(l => l.Indice).Select(l => l.Commit.Hash).ToArray();
+        if (hashes.Length < 2) return;
+        _combinando = true;
+        try { await _avancadas.CombinarAsync(painel.Projeto, hashes, _modelo.CarregarAsync); }
+        finally { _combinando = false; }
+    }
+
     void AoBuscarAlteracoes(object sender, RoutedEventArgs e)
     {
         if (_soConsulta) _janelas.Abrir(JanelaBuscaDeAlteracoes.Id, _modelo.Paineis.Select(p => p.Projeto).ToArray());
@@ -102,7 +113,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         if (projetos.Count == 0) return;
 
         _soConsulta = true;
-        Title = projetos.Count == 1 ? $"Histórico de commits · {projetos[0].Nome}" : "Histórico dos projetos marcados";
+        Title = projetos.Count == 1 ? Localizacao.Textos.Formatar("HistoricoCommitsDoProjeto", projetos[0].Nome) : Localizacao.Textos.Ler("ComandoHistoricoDosProjetosMarcados");
         AcoesCherryPick.Visibility = Visibility.Collapsed;
         BarraDeBuscaNoHistorico.Visibility = Visibility.Visible;
         BotaoLayout.Visibility = projetos.Count > 1 ? Visibility.Visible : Visibility.Collapsed;

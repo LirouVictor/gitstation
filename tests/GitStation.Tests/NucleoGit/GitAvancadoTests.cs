@@ -7,6 +7,57 @@ public sealed class GitAvancadoTests : NucleoGitBase
 {
     GitAvancado Operacoes => new(GitExec, Consultas, new ExploradorGit(GitExec));
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Combinar_commits_preserva_a_arvore_o_restante_do_historico_e_cria_backup(bool temPosterior)
+    {
+        Repo.Commitar("a.txt", "a\n", "Primeiro");
+        var a = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("b.txt", "b\n", "Segundo");
+        var b = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("c.txt", "c\n", "Terceiro");
+        var c = Repo.Rodar("rev-parse", "HEAD");
+        if (temPosterior) Repo.Commitar("d.txt", "d\n", "Posterior");
+        var head = Repo.Rodar("rev-parse", "HEAD");
+        var arvore = Repo.Rodar("rev-parse", "HEAD^{tree}");
+        Repo.Rodar("update-ref", "refs/remotes/origin/main", head);
+
+        var previa = await Operacoes.PrepararCombinacaoAsync(Repo.Caminho, [c, b, a]);
+        previa.EhOk.Should().BeTrue(previa.ToString());
+        previa.Valor.Mensagem.Should().Be("Primeiro\n\nSegundo\n\nTerceiro");
+        previa.Valor.Remotas.Should().Equal("origin/main");
+        var diff = await new GitStation.Core.Diff.ServicoDiff(GitExec).ListarRevisoesAsync(Repo.Caminho, previa.Valor.Revisoes);
+        diff.Valor.Select(f => f.Caminho).Should().BeEquivalentTo(new[] { "a.txt", "b.txt", "c.txt" });
+
+        var resultado = await Operacoes.CombinarCommitsAsync(Repo.Caminho, previa.Valor, "Combinado\n\n# detalhe da mensagem", default);
+        resultado.EhOk.Should().BeTrue(resultado.ToString());
+        var combinado = temPosterior ? "HEAD^" : "HEAD";
+        Repo.Rodar("log", "-1", "--format=%B", combinado).Should().Be("Combinado\n\n# detalhe da mensagem");
+        Repo.Rodar("rev-parse", "HEAD^{tree}").Should().Be(arvore);
+        if (temPosterior) Repo.Rodar("log", "-1", "--format=%s").Should().Be("Posterior");
+        Repo.Rodar("rev-parse", "refs/remotes/origin/main").Should().Be(head);
+        Repo.Rodar("for-each-ref", "--format=%(objectname)", "refs/heads/backup/combinar-*").Should().Be(head);
+    }
+
+    [Fact]
+    public async Task Combinar_commits_recusa_selecao_com_lacuna_e_revalida_o_repositorio()
+    {
+        Repo.Commitar("a.txt", "a\n", "Primeiro");
+        var a = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("b.txt", "b\n", "Segundo");
+        var b = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("c.txt", "c\n", "Terceiro");
+        var c = Repo.Rodar("rev-parse", "HEAD");
+        (await Operacoes.PrepararCombinacaoAsync(Repo.Caminho, [c, a])).EhOk.Should().BeFalse();
+        var previa = (await Operacoes.PrepararCombinacaoAsync(Repo.Caminho, [b, a])).Valor;
+        File.WriteAllText(Arquivo("pendente.txt"), "local");
+        (await Operacoes.CombinarCommitsAsync(Repo.Caminho, previa, "Combinação", default)).EhOk.Should().BeFalse();
+        Repo.Commitar("pendente.txt", "local", "Novo HEAD");
+        (await Operacoes.CombinarCommitsAsync(Repo.Caminho, previa, "Combinação", default)).EhOk.Should().BeFalse();
+        Repo.Rodar("for-each-ref", "--format=%(objectname)", "refs/heads/backup/combinar-*").Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Rebase_interativo_aplica_ordem_e_drop_do_plano()
     {

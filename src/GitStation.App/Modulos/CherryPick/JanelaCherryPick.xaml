@@ -92,9 +92,9 @@
                           ToolTip="{loc:Texto TodasBranchesTagsDica}"/>
           </StackPanel>
         </Border>
-        <c:CampoComSugestoes x:Name="FiltroDeBranch" Width="220" Margin="0,0,6,0" Placeholder="Buscar branch ou tag"
+        <c:CampoComSugestoes x:Name="FiltroDeBranch" Width="220" Margin="0,0,6,0" Placeholder="{loc:Texto BuscaBranchOuTag}"
                  ItemsSource="{Binding Revisoes}" Text="{Binding Escopo, UpdateSourceTrigger=Explicit}" AutomationProperties.Name="{loc:Texto BranchTagHistorico}"/>
-        <c:Pilula Texto="Filtrar por branch" Icone="Branch24" Tom="Neutro" Style="{StaticResource Acao}" Margin="0,0,8,0" Click="AoFiltrarBranch"
+        <c:Pilula Texto="{loc:Texto InterfaceFiltrarPorBranch}" Icone="Branch24" Tom="Neutro" Style="{StaticResource Acao}" Margin="0,0,8,0" Click="AoFiltrarBranch"
                   ToolTip="{loc:Texto CommitsAlcancaveisDica}"/>
         <ToggleButton x:Name="MaisFiltros" Style="{StaticResource PilulaAlternavel}" Margin="0,0,8,0" ToolTip="{loc:Texto FiltrosHistorico}" AutomationProperties.Name="{loc:Texto MaisFiltros}">
           <StackPanel Orientation="Horizontal">
@@ -114,7 +114,7 @@
         <Button x:Name="BotaoLayout" DockPanel.Dock="Right" Content="{loc:Texto LadoALadoAbasDica}" Click="AoAlternarLayout"/>
       </DockPanel>
       <WrapPanel x:Name="BarraDeBuscaNoHistorico" Margin="0,6,0,0" Visibility="Collapsed">
-        <c:Pilula Texto="Buscar arquivo ou conteúdo…" Icone="Search24" Click="AoBuscarAlteracoes" Margin="0,0,12,0"/>
+        <c:Pilula Texto="{loc:Texto InterfaceBuscarArquivoOuConteudo}" Icone="Search24" Click="AoBuscarAlteracoes" Margin="0,0,12,0"/>
         <CheckBox Content="{loc:Texto PesquisarTodosProjetos}" IsChecked="{Binding PesquisarEmTodosProjetos}"
                   VerticalAlignment="Center" Visibility="{Binding PodePesquisarEmTodosProjetos, Converter={x:Static c:Conversores.VisivelSe}}"
                   ToolTip="{loc:Texto BuscaTodasAbasDica}"/>
@@ -157,7 +157,7 @@
                   <TextBlock Text="{Binding Status}" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
                   <TextBlock Text="{Binding Projeto.Nome}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Tema.TextoForte}"/>
                 </DockPanel>
-                <c:Pilula Texto="Alterações locais" Icone="DocumentEdit24" Tom="Amarelo" Style="{StaticResource Acao}" HorizontalAlignment="Left" Click="AoAlteracoesLocais"
+                <c:Pilula Texto="{loc:Texto InterfaceAlteracoesLocais}" Icone="DocumentEdit24" Tom="Amarelo" Style="{StaticResource Acao}" HorizontalAlignment="Left" Click="AoAlteracoesLocais"
                           ToolTip="{loc:Texto RevisarArquivosLocais}"/>
               </StackPanel>
               <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
@@ -221,8 +221,8 @@
                     </Style>
                   </c:Pilula.Style>
                 </c:Pilula>
-                <c:Pilula Texto="Ver diff do commit" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource Acao}" Click="AoDiffDoCommit"/>
-                <c:Pilula Texto="Comparar estados" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
+                <c:Pilula Texto="{loc:Texto InterfaceVerDiffDoCommit}" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource Acao}" Click="AoDiffDoCommit"/>
+                <c:Pilula Texto="{loc:Texto InterfaceCompararEstados}" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
                           ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DicaDoIntervalo}">
                   <c:Pilula.Style>
                     <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
@@ -237,12 +237,15 @@
                     </Style>
                   </c:Pilula.Style>
                 </c:Pilula>
-                <c:Pilula Texto="Comparar intervalo inclusivo" Icone="SplitVertical24" Tom="Azul" Click="AoCompararIntervalo"
+                <c:Pilula Texto="{loc:Texto InterfaceCompararIntervaloInclusivo}" Icone="SplitVertical24" Tom="Azul" Click="AoCompararIntervalo"
                           Style="{StaticResource AcaoSoNoHistorico}" IsEnabled="{Binding PodeCompararIntervalo}"
                           ToolTip="{Binding DicaDoIntervalo}" ToolTipService.ShowOnDisabled="True"
                           AutomationProperties.HelpText="{Binding DicaDoIntervalo}"/>
-                <c:Pilula Texto="Explorar commit" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
-                <c:Pilula Texto="Rebase a partir deste commit…" Icone="ArrowRepeatAll24" Tom="Roxo" Click="AoRebaseDoCommit"
+                <c:Pilula Texto="{loc:Texto CombinarCommits}" Icone="Merge24" Tom="Roxo" Click="AoCombinarCommits"
+                          Tag="{Binding ElementName=GradeCommits}" Style="{StaticResource AcaoSoNoHistorico}"
+                          IsEnabled="{Binding PodeCombinar}" ToolTip="{loc:Texto CombinarSelecaoDica}" ToolTipService.ShowOnDisabled="True"/>
+                <c:Pilula Texto="{loc:Texto InterfaceExplorarCommit}" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
+                <c:Pilula Texto="{loc:Texto InterfaceRebaseAPartirDesteCommit}" Icone="ArrowRepeatAll24" Tom="Roxo" Click="AoRebaseDoCommit"
                           ToolTip="{loc:Texto MontarPlanoBranchDica}">
                   <c:Pilula.Style>
                     <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
@@ -252,7 +255,7 @@
                     </Style>
                   </c:Pilula.Style>
                 </c:Pilula>
-                <c:Pilula Texto="Reset para este commit…" Icone="ArrowReset24" Tom="Vermelho" Click="AoReset">
+                <c:Pilula Texto="{loc:Texto InterfaceResetParaEsteCommit}" Icone="ArrowReset24" Tom="Vermelho" Click="AoReset">
                   <c:Pilula.Style>
                     <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
                       <Style.Triggers>
@@ -301,9 +304,9 @@
                   <DataGridTemplateColumn Header="Diff" Width="104" MinWidth="104">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>
-                        <c:Pilula Texto="Ver diff" Icone="DocumentSplitHint24" Tom="Azul" Click="AoDiffDoArquivo" Height="26" Padding="10,0" Margin="2"
+                        <c:Pilula Texto="{loc:Texto InterfaceVerDiff}" Icone="DocumentSplitHint24" Tom="Azul" Click="AoDiffDoArquivo" Height="26" Padding="10,0" Margin="2"
                                 Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                AutomationProperties.Name="{Binding Caminho, StringFormat=Ver diff de {0}}"/>
+                                AutomationProperties.Name="{Binding Caminho, StringFormat={loc:Texto HistoricoVerDiffDeFormato}}"/>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
@@ -321,7 +324,7 @@
         <StackPanel Orientation="Horizontal">
           <TextBlock Text="{loc:Texto DestinoComDoisPontos}" VerticalAlignment="Center" Margin="0,0,6,0"/>
           <c:CampoComSugestoes Width="210" ItemsSource="{Binding Sugestoes}" Text="{Binding Destino, UpdateSourceTrigger=PropertyChanged}"
-                    Placeholder="Branch atual de cada projeto" ToolTip="{loc:Texto DestinoImediatoDica}"
+                    Placeholder="{loc:Texto BranchAtualPorProjeto}" ToolTip="{loc:Texto DestinoImediatoDica}"
                     AutomationProperties.Name="{loc:Texto DestinoAplicarAgora}"/>
           <c:Pilula Texto="{Binding TextoCherry}" Icone="ArrowSplit24" Tom="Roxo" Preenchida="True" IsEnabled="{Binding PodeAgir}" Margin="8,0,0,0"
                     Click="AoCherryPick" ToolTip="{loc:Texto AplicarCommitsDica}"/>
@@ -330,7 +333,7 @@
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,4">
         <c:Pilula Texto="{Binding TextoFila}" Icone="Add24" Tom="Roxo" IsEnabled="{Binding PodeAgir}" Margin="0,0,8,0" Click="AoAdicionarFila"
                   ToolTip="{loc:Texto EnfileirarCommitsDica}"/>
-        <c:Pilula Texto="Abrir fila" Icone="TaskListSquareLtr24" Tom="Neutro" Click="AoAbrirFila"/>
+        <c:Pilula Texto="{loc:Texto InterfaceAbrirFila}" Icone="TaskListSquareLtr24" Tom="Neutro" Click="AoAbrirFila"/>
       </StackPanel>
       <c:Pilula Texto="{Binding TextoStash}" Icone="Box24" Tom="Amarelo" IsEnabled="{Binding PodeAgir}" VerticalAlignment="Center" Margin="0,0,0,4" Click="AoStash"
               ToolTip="{loc:Texto MarcarComoStashDica}"/>

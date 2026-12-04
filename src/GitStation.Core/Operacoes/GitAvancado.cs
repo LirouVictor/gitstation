@@ -67,7 +67,11 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
         return Resultado.Ok<IReadOnlyList<PassoDoRebaseInterativo>>(passos);
     }
 
-    public async Task<Resultado<SaidaProcesso>> RebaseInterativoAsync(string repo, PlanoDoRebaseInterativo plano, string texto, CancellationToken ct)
+    public Task<Resultado<SaidaProcesso>> RebaseInterativoAsync(string repo, PlanoDoRebaseInterativo plano, string texto, CancellationToken ct)
+        => RebaseInterativoAsync(repo, plano, texto, mensagemCombinada: null, ct);
+
+    async Task<Resultado<SaidaProcesso>> RebaseInterativoAsync(string repo, PlanoDoRebaseInterativo plano, string texto,
+        string? mensagemCombinada, CancellationToken ct)
     {
         var passos = InterpretarPlano(texto, plano);
         if (!passos.EhOk) return Resultado.Falha<SaidaProcesso>(passos.Erro);
@@ -79,22 +83,34 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
             return Resultado.Falha<SaidaProcesso>("Conclua a operação em andamento antes do rebase.");
 
         var arquivo = Path.Combine(Path.GetTempPath(), $"gitstation-rebase-{Guid.NewGuid():N}.txt");
+        var mensagem = mensagemCombinada is null ? null : arquivo + ".msg";
         try
         {
             await File.WriteAllLinesAsync(arquivo, passos.Valor.Select(p => $"{p.Acao.ToString().ToLowerInvariant()} {p.Hash}"),
                 new UTF8Encoding(false), ct);
-            var seguro = "'" + arquivo.Replace('\\', '/').Replace("'", "'\"'\"'", StringComparison.Ordinal) + "'";
-            var editor = "sh -c 'cat -- \"$0\" > \"$1\"' " + seguro;
-            var args = Git.Em(repo).ComEditorDeSequencia(editor).Config("rebase.updateRefs", "false")
+            var args = Git.Em(repo).ComEditorDeSequencia(EditorDoArquivo(arquivo)).Config("rebase.updateRefs", "false");
+            if (mensagem is not null)
+            {
+                await File.WriteAllTextAsync(mensagem, mensagemCombinada + "\n", new UTF8Encoding(false), ct);
+                args = args.ComEditorDeCommit(EditorDoArquivo(mensagem)).Config("commit.cleanup", "verbatim");
+            }
+            args = args
                 .Comando("rebase").Opcao("--interactive").Opcao("--no-autostash").Opcao("--no-autosquash")
-                .Opcao("--no-rebase-merges").Opcao("--no-fork-point").Argumento(plano.Base);
-            return await git.ExecutarAsync(args.ComTimeout(ConsultasGit.TempoLongo), ct);
+                .Opcao("--no-rebase-merges").Opcao("--no-fork-point");
+            if (mensagem is not null)
+                args = args.Opcao("--reapply-cherry-picks").Opcao("--keep-empty").Opcao("--empty=keep");
+            return await git.ExecutarAsync(args.Argumento(plano.Base).ComTimeout(ConsultasGit.TempoLongo), ct);
         }
         finally
         {
             try { File.Delete(arquivo); } catch (IOException) { }
+            if (mensagem is not null)
+                try { File.Delete(mensagem); } catch (IOException) { }
         }
     }
+
+    static string EditorDoArquivo(string arquivo) =>
+        "sh -c 'cat -- \"$0\" > \"$1\"' '" + arquivo.Replace('\\', '/').Replace("'", "'\"'\"'", StringComparison.Ordinal) + "'";
 
     public async Task<bool> BisectAtivoAsync(string repo, CancellationToken ct = default)
     {

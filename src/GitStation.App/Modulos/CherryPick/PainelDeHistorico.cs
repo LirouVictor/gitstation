@@ -104,9 +104,11 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     /// <summary>Linhas selecionadas na grade (Ctrl/Shift). A comparação só vale com exatamente duas.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PodeComparar))]
+    [NotifyPropertyChangedFor(nameof(PodeCombinar))]
     int _quantidadeSelecionada;
 
     public bool PodeComparar => QuantidadeSelecionada == 2;
+    public bool PodeCombinar => QuantidadeSelecionada > 1;
 
     static string DicaDeSelecao => Textos.Ler("SelecioneDoisCommits");
 
