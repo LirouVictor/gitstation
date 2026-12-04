@@ -41,6 +41,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Funcionalidade | App | Core |
 |---|---|---|
 | Histórico de commits (consulta) e janela de cherry-pick: a mesma tela em dois modos | `Modulos/CherryPick/JanelaCherryPick*`, `PainelDeHistorico` | `Historico/LeitorDeHistorico`, `IndiceCommits`, `MapaBranches` |
+| Combinar commits no histórico | `JanelaCherryPick`, `AcoesGitAvancadas`, formulário de revisão e diff de revisões | `Operacoes/GitAvancado.Combinar.cs`, `Diff/ServicoDiff` |
 | Busca de alterações por arquivo e conteúdo no histórico | `Modulos/CherryPick/JanelaBuscaDeAlteracoes` | `Historico/BuscaDeAlteracoes` |
 | Coluna Grafo (faixas nas cinco cores do logo) | `CherryPick/DesenhoDoGrafo` | `Historico/GrafoDeCommits` |
 | Detalhes e arquivos do commit | `PainelDeHistorico` | `CherryPick/DetalhesDoCommit` |
@@ -89,7 +90,7 @@ Os testes de busca rodam com WebView2 em `MonacoNoNavegadorTests.BuscaCompartilh
 | Identidade visual: logo e nome (`LogoGitStation`, `NomeGitStation`; arquivos em `docs/logo/`, um SVG só para os dois temas; o azul #4D8DFF e o roxo #A57AF0 do logo são os mesmos em todo lugar), cores da lateral azul-marinho (`Tema/CoresDaLateral.xaml`) e opção Lateral clara da Personalização, faixa do logo no topo das janelas, barra de título integrada | `Controles/LogoGitStation`, `Controles/FaixaDoLogo`, `Tema/CoresDaLateral.xaml`, `Personalizacao/AjusteDeDestaque`, `Controles/JanelaBase` + `ArrasteDoTitulo` | `Personalizacao/PreferenciasDeAparencia` (`LateralClara`) |
 | Famílias de cor (uma por cor do logo; id `grafite` = família Laranja; ids do Nacional removido abrem o Amarelo) e lateral escura no claro | `Tema/CatalogoDeTemas`, `Tema/DerivacaoDePaleta` (`LateralEscura`) | — |
 | Tema e fonte do editor no Diff, no Conflito e na prévia do Explorador (temas GitStation, Acompanhar o app, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai; fonte monoespaçada instalada, tamanho e ligaduras), com prévia na Personalização | `Diff/Monaco/` (`TemasDoEditor`, `PaletaDoEditor`, `ServicoDoTemaDoEditor`), `Personalizacao/PreviaDoEditor`, `Personalizacao/FontesMonoespacadas` | `Personalizacao/PreferenciasDeAparencia` (`TemaDoEditor`, `FamiliaDoEditor`, `TamanhoDoEditor`, `LigadurasNoEditor`), `Personalizacao/FonteDoEditor` |
-| Sobre e atualizações (Velopack, feed no GitHub) | `Modulos/Instalacoes/` (`SobreViewModel`, `PainelDeAtualizacoes`), aviso na janela principal | `Atualizacao/` (`ServicoDeInstalacoes`, `GerenteVelopack`, `OpcoesDeAtualizacao`, `OrigemGithubPorDownload`) |
+| Sobre e atualizações (Velopack, feed no GitHub) | `Modulos/Instalacoes/` (`SobreViewModel`, `PainelDeAtualizacoes`, `VerificacaoAutomatica`), aviso na janela principal | `Atualizacao/` (`ServicoDeInstalacoes`, `GerenteVelopack`, `OpcoesDeAtualizacao`, `OrigemGithubPorDownload`) |
 | Inicialização, instância única, log em arquivo | `App.xaml.cs`, `ComposicaoDoApp`, `Inicializacao/` | `Inicializacao/` (`ArgumentosDoApp`, `IdentidadeDaInstancia`) |
 | Catálogo de componentes e roteiros visuais (`--galeria`) | `Galeria/` | — |
 

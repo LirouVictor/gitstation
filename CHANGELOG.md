@@ -1,5 +1,21 @@
 # Histórico de versões do GitStation
 
+## 0.2.31 - 2026-12-04
+
+### Adicionado
+
+- Combinar commits consecutivos pelo histórico, com edição da mensagem, revisão dos arquivos e diff por arquivo.
+- Busca na lista de stashes e ordenação por data, com os mais recentes primeiro por padrão.
+- Opção para verificar atualizações ao ativar, ao abrir o GitStation e a cada seis horas enquanto estiver aberto.
+
+### Corrigido
+
+- O cabeçalho da grade acompanha a cor de destaque ao trocar de tema.
+
+### Melhorado
+
+- A tradução para inglês cobre mais telas, menus, a situação dos projetos na grade e os formulários das principais operações Git.
+
 ## 0.2.30 - 2026-12-04
 
 ### Adicionado

@@ -31,7 +31,7 @@ As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de ca
 - **SSH.** OpenSSH ou Plink/Pageant com chave `.ppk`, com teste de acesso.
 - **Temas claro e escuro**, famílias de cor e cor de destaque. O editor de código tem tema próprio (GitStation, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai), fonte monoespaçada, tamanho e ligaduras.
 - **Atalhos configuráveis** e paleta de comandos (Ctrl+K), que abre na barra de busca centralizada no topo da área de trabalho.
-- **Atualização automática:** o app avisa quando há versão nova e se atualiza sozinho.
+- **Atualizações:** ative a verificação automática em Configurações → Atualizações para receber um aviso quando houver versão nova. A instalação começa ao clicar em Atualizar.
 
 ## Telas
 
@@ -45,7 +45,7 @@ As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de ca
 ## Instalação
 
 1. Baixe `GitStationApp-win-Setup.exe` na página de [releases](https://github.com/LirouVictor/gitstation/releases) e execute.
-2. Nas versões seguintes, clique em **Atualizar** no aviso da tela principal. Para procurar à mão: **Configurações → Atualizações → Verificar atualizações**.
+2. Ative **Verificar atualizações automaticamente** em **Configurações → Atualizações** para receber o aviso na tela principal. Você também pode usar **Verificar atualizações** nessa mesma tela. Clique em **Atualizar** para instalar.
 
 O **Histórico de versões**, na mesma tela, mostra as mudanças de cada versão e pode ser consultado offline. As notas também estão no [CHANGELOG.md](CHANGELOG.md).
 
@@ -98,6 +98,7 @@ O diff da busca abre em duas colunas para realçar também o texto removido. Se 
 - A coluna **Grafo** liga cada commit aos pais. O ponto maior marca um merge, e a linha pontilhada indica um pai fora da vista.
 - **Ver diff do commit** abre todos os arquivos do commit; dois cliques num arquivo abrem só o dele.
 - Selecione dois commits com Ctrl+clique. **Comparar estados** mostra a diferença entre os arquivos nas duas revisões, inclusive em branches divergentes. **Comparar intervalo inclusivo** mostra o saldo entre o primeiro pai do commit inicial e o commit final. O intervalo exige que o primeiro seja ancestral do segundo e que o histórico local contenha a base.
+- Selecione dois ou mais commits consecutivos da branch atual e clique em **Combinar commits…**. Revise a mensagem e os diffs dos arquivos do commit resultante. O app avisa sobre referências remotas conhecidas e commits posteriores que receberão novos hashes. A operação exige a área de trabalho limpa e histórico linear do primeiro commit selecionado até o HEAD, com o pai desse primeiro commit disponível. Antes da reescrita, cria uma branch em `backup/combinar-*`.
 - O reset para um commit oferece soft, mixed e hard; o hard pede confirmação e guarda o commit anterior numa branch de backup.
 
 ### Diff e conflito
@@ -141,7 +142,7 @@ Os editores preservam a posição de leitura ao mudar de tamanho. No diff, isso 
 
 Quando um merge, rebase, cherry-pick ou revert para no meio, o menu do projeto mostra no topo **Resolver conflitos**, **Continuar**, **Pular este commit** e **Abortar** (os mesmos comandos estão na paleta Ctrl+K). **Resolver depois** deixa um pull com rebase pausado para continuar pelo menu.
 
-**Branches locais…** lista as branches com upstream, situação e último commit; o botão direito faz checkout, merge, renomear, excluir, ver o histórico ou copiar o nome. **Stash → Ver stashes / aplicar e manter** mostra os arquivos do stash selecionado e abre diffs sob demanda. Aplique a entrada selecionada ou marque as caixas para aplicar várias de uma vez. O modo de abertura da lista define se o stash aplicado é mantido ou removido.
+**Branches locais…** lista as branches com upstream, situação e último commit; o botão direito faz checkout, merge, renomear, excluir, ver o histórico ou copiar o nome. **Stash → Ver stashes / aplicar e manter** mostra os arquivos do stash selecionado e abre diffs sob demanda. A lista abre com os mais recentes primeiro. Use o seletor para inverter a ordem e o campo de busca para filtrar por mensagem, projeto, referência ou hash. Aplique a entrada selecionada ou marque as caixas para aplicar várias de uma vez. O rodapé indica quantos stashes marcados ficaram fora da busca. O modo de abertura da lista define se o stash aplicado é mantido ou removido.
 
 As prévias de push, exclusão e limpeza identificam as referências confirmadas. Se a ponta mudar, abra a prévia novamente. Quando uma operação guarda pendências automaticamente, a restauração tenta recuperar o staging junto com as alterações locais.
 
