@@ -1,5 +1,17 @@
 # Histórico de versões do GitStation
 
+## 0.2.32 - 2026-12-04
+
+### Melhorado
+
+- Excluir arquivos novos e descartar alterações em lote ficou muito mais rápido: o status é lido uma vez por repositório e a Lixeira recebe todos os arquivos numa única operação.
+- Criar branch, checkout, rebase e cherry-pick fazem um único fetch (branches e tags juntos) em vez de dois.
+- As prévias de commit e push consultam até seis projetos ao mesmo tempo.
+
+### Corrigido
+
+- Os botões de ação do histórico de commits não ficam mais encostados quando quebram em duas linhas.
+
 ## 0.2.31 - 2026-12-04
 
 ### Adicionado
