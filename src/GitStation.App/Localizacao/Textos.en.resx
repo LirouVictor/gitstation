@@ -981,4 +981,42 @@
   <data name="CombinarArquivos" xml:space="preserve"><value>Files in the resulting commit</value></data>
   <data name="CombinarContexto" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="CombinarConfirmar" xml:space="preserve"><value>Squash commits</value></data>
+  <data name="LayoutTelaProjetos" xml:space="preserve"><value>Repository screen layout</value></data>
+  <data name="BarraAcoesFlutuante" xml:space="preserve"><value>Floating action bar</value></data>
+  <data name="BarraAcoesFlutuanteDescricao" xml:space="preserve"><value>Floating action bar: shown over the grid only while repositories are selected</value></data>
+  <data name="AgruparPorGrupo" xml:space="preserve"><value>Group repositories</value></data>
+  <data name="AgruparPorGrupoDescricao" xml:space="preserve"><value>Group repositories: one collapsible block per sidebar group</value></data>
+  <data name="LinhasDetalhadas" xml:space="preserve"><value>Detailed rows</value></data>
+  <data name="LinhasDetalhadasDescricao" xml:space="preserve"><value>Detailed rows: folder under the name and the Last commit column</value></data>
+  <data name="SaidaEmFaixa" xml:space="preserve"><value>Collapsed output strip</value></data>
+  <data name="SaidaEmFaixaDescricao" xml:space="preserve"><value>Collapsed output strip: shows the last operation summary and opens the log on demand</value></data>
+  <data name="UltimoCommit" xml:space="preserve"><value>Last commit</value></data>
+  <data name="DesmarcarTodos" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="BarraFlutuanteMarcado" xml:space="preserve"><value>1 selected</value></data>
+  <data name="BarraFlutuanteMarcados" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="GrupoUmProjeto" xml:space="preserve"><value>1 repository</value></data>
+  <data name="GrupoProjetos" xml:space="preserve"><value>{0} repositories</value></data>
+  <data name="GrupoComAlteracoes" xml:space="preserve"><value>{0} with changes</value></data>
+  <data name="ExpandirOuRecolherGrupo" xml:space="preserve"><value>Expand or collapse the group</value></data>
+  <data name="ArrastarPosicaoNoGrupo" xml:space="preserve"><value>Drag to reorder the repository inside its group</value></data>
+  <data name="AbrirLog" xml:space="preserve"><value>Open log</value></data>
+  <data name="FaixaSemOperacao" xml:space="preserve"><value>No operation in this session</value></data>
+  <data name="FaixaOk" xml:space="preserve"><value>{0} ok</value></data>
+  <data name="FaixaUmAviso" xml:space="preserve"><value>1 warning</value></data>
+  <data name="FaixaAvisos" xml:space="preserve"><value>{0} warnings</value></data>
+  <data name="FaixaUmErro" xml:space="preserve"><value>1 error</value></data>
+  <data name="FaixaErros" xml:space="preserve"><value>{0} errors</value></data>
+  <data name="AtividadeEmUmProjeto" xml:space="preserve"><value>{0} on 1 repository</value></data>
+  <data name="AtividadeEmProjetos" xml:space="preserve"><value>{0} on {1} repositories</value></data>
+  <data name="AtividadeMaiusculo" xml:space="preserve"><value>ACTIVITY</value></data>
+  <data name="AtividadeVazia" xml:space="preserve"><value>No operation in this session</value></data>
+  <data name="AtividadeAbrirNaSaida" xml:space="preserve"><value>Show this operation in the output</value></data>
+  <data name="SaudeLimpo" xml:space="preserve"><value>clean</value></data>
+  <data name="SaudeAlterado" xml:space="preserve"><value>changed</value></data>
+  <data name="SaudeAtencao" xml:space="preserve"><value>attention</value></data>
+  <data name="SaudeDica" xml:space="preserve"><value>{0} clean · {1} changed · {2} need attention</value></data>
+  <data name="FetchProximoEm" xml:space="preserve"><value>next in {0} min</value></data>
+  <data name="FetchProximoEmMenosDeUm" xml:space="preserve"><value>next in under 1 min</value></data>
+  <data name="FetchDesligado" xml:space="preserve"><value>off</value></data>
+  <data name="FetchBuscando" xml:space="preserve"><value>fetching...</value></data>
 </root>

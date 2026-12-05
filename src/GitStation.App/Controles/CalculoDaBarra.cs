@@ -10,14 +10,17 @@ public sealed record LayoutDaBarra(ModoDaBarra Modo, IReadOnlyList<PosicaoNaBarr
 /// <summary>
 /// Regra responsiva da barra, sem WPF: cabe com texto (cápsula) → cabe só com ícones → quebra em linhas.
 /// Numa linha única, a largura que sobra é dividida entre as pílulas (sem buraco antes da última).
+/// <c>comNome</c> (barra flutuante) pula o "só ícones": sem espaço, as pílulas quebram em linhas sem perder o nome.
 /// </summary>
 public static class CalculoDaBarra
 {
     public static LayoutDaBarra Calcular(
-        IReadOnlyList<double> completas, IReadOnlyList<double> compactas, double disponivel, double alturaDoItem, double espaco)
+        IReadOnlyList<double> completas, IReadOnlyList<double> compactas, double disponivel, double alturaDoItem, double espaco,
+        bool comNome = false)
     {
         if (double.IsInfinity(disponivel)) return EmLinha(ModoDaBarra.Capsula, completas, Total(completas, espaco), alturaDoItem, espaco);
         if (Total(completas, espaco) <= disponivel) return EmLinha(ModoDaBarra.Capsula, completas, disponivel, alturaDoItem, espaco);
+        if (comNome) return EmLinhas(completas, disponivel, alturaDoItem, espaco);
         if (Total(compactas, espaco) <= disponivel) return EmLinha(ModoDaBarra.SoIcone, compactas, disponivel, alturaDoItem, espaco);
         return EmLinhas(compactas, disponivel, alturaDoItem, espaco);
     }

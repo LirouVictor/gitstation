@@ -78,3 +78,28 @@ public sealed class LeitorDeExemplo : ILeitorDeSituacao
                 : new SituacaoDoProjeto(new EstadoDoProjeto(p), ""))]);
     }
 }
+
+/// <summary>Último commit de mentira para a opção Linhas detalhadas na galeria (os caminhos de exemplo não existem).</summary>
+public sealed class LeitorDeUltimoCommitDeExemplo(TimeProvider? relogio = null) : ILeitorDeUltimoCommit
+{
+    static readonly (string Autor, string Assunto, int Minutos)[] _commits =
+    [
+        ("Ana Souza", "Ajusta o cálculo do frete por região", 14), ("Bruno Lima", "Filtro de pedidos por status", 130),
+        ("Carla Dias", "Atualiza dependências do build", 60 * 26), ("Diego Rocha", "Corrige data no relatório mensal", 60 * 24 * 3),
+        ("Ana Souza", "Prepara a versão 9.4.1", 60 * 5), ("Bruno Lima", "Rebase da tela de clientes", 45),
+        ("Carla Dias", "Ícones novos no menu", 60 * 24 * 9), ("Diego Rocha", "Remove código morto do cadastro", 60 * 24 * 40),
+    ];
+
+    public Task<IReadOnlyDictionary<string, UltimoCommit>> LerTodosAsync(IReadOnlyList<Projeto> projetos, CancellationToken cancelar = default)
+    {
+        var agora = (relogio ?? TimeProvider.System).GetUtcNow();
+        var lidos = new Dictionary<string, UltimoCommit>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < projetos.Count && i < _commits.Length; i++)
+        {
+            var (autor, assunto, minutos) = _commits[i];
+            lidos[projetos[i].Caminho] = new($"{i:x2}a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9", autor, agora.AddMinutes(-minutos), assunto);
+        }
+
+        return Task.FromResult<IReadOnlyDictionary<string, UltimoCommit>>(lidos);
+    }
+}

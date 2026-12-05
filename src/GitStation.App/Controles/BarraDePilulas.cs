@@ -22,6 +22,11 @@ public sealed class BarraDePilulas : Panel
         nameof(Espaco), typeof(double), typeof(BarraDePilulas),
         new FrameworkPropertyMetadata(6.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    /// <summary>Nunca reduz as pílulas a ícones: sem espaço, quebra em linhas com o nome (barra de ações flutuante).</summary>
+    public static readonly DependencyProperty SempreComNomeProperty = DependencyProperty.Register(
+        nameof(SempreComNome), typeof(bool), typeof(BarraDePilulas),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     readonly Dictionary<UIElement, (double Completa, double Compacta, double Altura)> _medidas = [];
     readonly Dictionary<UIElement, (Point Posicao, int Linha)> _anteriores = [];
     LayoutDaBarra? _layout;
@@ -34,6 +39,12 @@ public sealed class BarraDePilulas : Panel
     {
         get => (double)GetValue(EspacoProperty);
         set => SetValue(EspacoProperty, value);
+    }
+
+    public bool SempreComNome
+    {
+        get => (bool)GetValue(SempreComNomeProperty);
+        set => SetValue(SempreComNomeProperty, value);
     }
 
     /// <summary>Texto de uma pílula mudou: as larguras guardadas não valem mais.</summary>
@@ -57,14 +68,14 @@ public sealed class BarraDePilulas : Panel
         _altura = filhos.Count == 0 ? 0 : filhos.Max(f => _medidas[f].Altura);
         var layout = CalculoDaBarra.Calcular(
             [.. filhos.Select(f => _medidas[f].Completa)], [.. filhos.Select(f => _medidas[f].Compacta)],
-            availableSize.Width, _altura, Espaco);
+            availableSize.Width, _altura, Espaco, SempreComNome);
 
         _mudouDeModo |= _layout is not null && _layout.Modo != layout.Modo;
         _layout = layout;
         SetValue(ModoKey, layout.Modo);
         for (var i = 0; i < filhos.Count; i++)
         {
-            if (filhos[i] is Pilula pilula) pilula.Compacta = layout.Modo != ModoDaBarra.Capsula;
+            if (filhos[i] is Pilula pilula) pilula.Compacta = !SempreComNome && layout.Modo != ModoDaBarra.Capsula;
             filhos[i].Measure(new Size(layout.Posicoes[i].Largura, _altura));
         }
 

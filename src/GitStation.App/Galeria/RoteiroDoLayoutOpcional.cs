@@ -1,0 +1,62 @@
+using System.Windows;
+using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.App.Tema;
+using GitStation.Core.Operacoes;
+using GitStation.Core.Personalizacao;
+using GitStation.Core.Projetos;
+
+namespace GitStation.App.Galeria;
+
+/// <summary>
+/// Parte da <c>--galeria-principal</c>: liga as quatro opções de layout da tela de projetos (barra flutuante, grupos, linhas
+/// detalhadas e Saída em faixa), registra operações de exemplo na Atividade da lateral e captura nos dois temas. No fim, desliga
+/// as opções de novo.
+/// </summary>
+public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDeAparencia preferencias, JanelaPrincipalViewModel modelo, AtividadeDaSessao atividade)
+{
+    readonly List<string> _verificacoes = [];
+
+    public async Task<IReadOnlyList<string>> ExecutarAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar)
+    {
+        var antes = preferencias.Valor;
+        atividade.Registrar(Resumo("Pull", oks: 3, avisos: 0, erros: 0));
+        atividade.Registrar(Resumo("Push", oks: 1, avisos: 0, erros: 1));
+        atividade.Registrar(Resumo("Fetch", oks: 2, avisos: 1, erros: 0));
+        try
+        {
+            preferencias.Alterar(p => p with { BarraDeAcoesFlutuante = true, AgruparProjetosPorGrupo = true, LinhasDetalhadas = true, SaidaEmFaixa = true });
+            foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro })
+            {
+                tema.Trocar(id, animar: false);
+                var web = modelo.BarraLateral.Grupos.First(g => g.Id == "WEB");
+                if (!web.Completo) modelo.BarraLateral.AlternarGrupo(web, somar: false);
+                modelo.AtualizarTempos();
+                await esperar(700);
+                Conferir($"{id}: barra flutuante visível com projetos marcados", janela.BarraFlutuante.Visibility == Visibility.Visible);
+                Conferir($"{id}: grade agrupada", janela.Grade.Items.Groups is { Count: > 1 });
+                Conferir($"{id}: Saída em faixa recolhida", modelo.Saida is { EmFaixa: true, Recolhida: true });
+                Conferir($"{id}: Atividade da lateral com as operações de exemplo", modelo.BarraLateral.Atividade.Count >= 3);
+                salvar($"layout-opcional-{id}");
+                modelo.BarraLateral.AlternarGrupo(web, somar: false);
+                await esperar(300);
+            }
+        }
+        finally
+        {
+            preferencias.Alterar(_ => antes);
+        }
+
+        return _verificacoes;
+    }
+
+    void Conferir(string nome, bool ok) => _verificacoes.Add($"{(ok ? "ok" : "FALHOU")}: {nome}");
+
+    static ResumoDoLote<int> Resumo(string operacao, int oks, int avisos, int erros) => new(operacao,
+        [
+            .. Enumerable.Range(0, oks).Select(i => Item($"ok{i}", ResultadoDoProjeto<int>.Ok(1))),
+            .. Enumerable.Range(0, avisos).Select(i => Item($"av{i}", ResultadoDoProjeto<int>.Aviso("Sem remoto configurado", 1))),
+            .. Enumerable.Range(0, erros).Select(i => Item($"er{i}", ResultadoDoProjeto<int>.Falha("rejeitado"))),
+        ], false);
+
+    static ItemDoLote<int> Item(string nome, ResultadoDoProjeto<int> resultado) => new(new Projeto(nome, @"C:\exemplo\" + nome), resultado);
+}

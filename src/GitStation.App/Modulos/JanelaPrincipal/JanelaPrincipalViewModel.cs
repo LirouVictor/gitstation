@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Localizacao;
+using GitStation.Core.Configuracoes;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.Fetch;
@@ -18,8 +19,6 @@ public sealed record OrigemDosProjetos(string? Texto = null);
 /// </summary>
 public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDisposable
 {
-    static readonly TimeSpan _intervaloDoFetchAutomatico = TimeSpan.FromMinutes(5);
-
     readonly CoordenadorDeOperacoes _coordenador;
     readonly IProjetos _projetos;
     readonly FetchSilencioso _fetchSilencioso;
@@ -27,7 +26,8 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     readonly TimeProvider _relogio;
     readonly SynchronizationContext? _tela = SynchronizationContext.Current;
     bool _emOperacaoAnterior;
-    ITimer? _temporizador;
+    readonly ServicoDeConfiguracoes? _configuracoes;
+    readonly AgendaDoFetch _agenda;
 
     [ObservableProperty]
     string _mensagem = "Pronto";
@@ -50,20 +50,45 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     [ObservableProperty]
     bool _pararSolicitado;
 
+    /// <summary>Cartão Fetch automático: "próximo em N min", "buscando..." ou "desligado".</summary>
+    [ObservableProperty]
+    string _textoDoFetch = "";
+
+    /// <summary>Quanto do intervalo do fetch automático já passou (o anel em volta do ícone).</summary>
+    [ObservableProperty]
+    double _fracaoDoFetch;
+
+    /// <summary>Próximo disparo do temporizador do fetch automático; nulo quando desligado.</summary>
+    public DateTimeOffset? ProximoFetch => _agenda.Proximo;
+
+    /// <summary>Intervalo do fetch automático em uso (Configurações &gt; Git).</summary>
+    public TimeSpan IntervaloDoFetch => _agenda.Intervalo;
+
+    bool _buscandoFetch;
+
     public JanelaPrincipalViewModel(
         GradeDeProjetosViewModel grade, BarraLateralViewModel barraLateral, SaidaViewModel saida, BarraDeAcoesViewModel acoes,
         CoordenadorDeOperacoes coordenador, IProjetos projetos, IConfiguracaoDeProjetos configuracao, FetchSilencioso fetchSilencioso,
-        InformacoesDoAmbiente ambiente, PreferenciasDaJanelaServico preferencias, OrigemDosProjetos origem, TimeProvider? relogio = null)
+        InformacoesDoAmbiente ambiente, PreferenciasDaJanelaServico preferencias, OrigemDosProjetos origem, TimeProvider? relogio = null,
+        ServicoDeConfiguracoes? configuracoes = null)
     {
         (Grade, BarraLateral, Saida, Acoes) = (grade, barraLateral, saida, acoes);
         (_coordenador, _projetos, _fetchSilencioso, _preferencias) = (coordenador, projetos, fetchSilencioso, preferencias);
         _relogio = relogio ?? TimeProvider.System;
+        _configuracoes = configuracoes;
+        _agenda = new AgendaDoFetch(_relogio, () => NaTela(AoDispararFetch));
+        if (_configuracoes is not null) _configuracoes.Alterado += AoMudarConfiguracoes;
         OrigemDosProjetos = origem.Texto ?? (configuracao.Catalogo.Raiz.Length > 0 ? Textos.Formatar("OrigemProjetosRaiz", configuracao.Catalogo.Raiz) : Textos.Ler("OrigemProjetosLista"));
         FetchAutomatico = preferencias.Valor.FetchAutomatico;
         _coordenador.Alterado += AoMudarOperacao;
         _projetos.Alterado += AoMudarSelecao;
-        Grade.Visiveis.CollectionChanged += (_, _) => Saida.LinhasDaGrade = Grade.Visiveis.Count;
-        Saida.LinhasDaGrade = Grade.Visiveis.Count;
+        Grade.Lida += () => BarraLateral.AtualizarSaude(Grade.Saude());
+        Grade.Visiveis.CollectionChanged += (_, _) => Saida.LinhasDaGrade = Grade.LinhasEquivalentes;
+        Grade.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(GradeDeProjetosViewModel.LinhasEquivalentes)) Saida.LinhasDaGrade = Grade.LinhasEquivalentes;
+        };
+        Saida.LinhasDaGrade = Grade.LinhasEquivalentes;
         AtualizarMensagemDeSelecao();
         _ = CarregarAmbienteAsync(ambiente);
         ConfigurarTemporizador();
@@ -95,8 +120,20 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     {
         _coordenador.Alterado -= AoMudarOperacao;
         _projetos.Alterado -= AoMudarSelecao;
-        _temporizador?.Dispose();
+        if (_configuracoes is not null) _configuracoes.Alterado -= AoMudarConfiguracoes;
+        _agenda.Dispose();
     }
+
+    /// <summary>Releitura periódica dos tempos relativos ("há 3 min") da faixa da Saída e da Atividade.</summary>
+    public void AtualizarTempos()
+    {
+        Saida.AtualizarFaixa();
+        BarraLateral.AtualizarAtividade();
+        AtualizarContagemDoFetch();
+    }
+
+    void AtualizarContagemDoFetch() => (TextoDoFetch, FracaoDoFetch) =
+        ContagemDoFetch.Calcular(FetchAutomatico, _buscandoFetch, ProximoFetch, _relogio.GetUtcNow(), _agenda.Intervalo);
 
     [RelayCommand]
     void PararAposOAtual() => _coordenador.PararApos();
@@ -109,8 +146,20 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     {
         if (_coordenador.EmAndamento || _projetos.Todos.Count == 0) return;
         Mensagem = Textos.Ler("FetchAutomaticoConsultando");
-        var falhas = await _fetchSilencioso.ExecutarAsync(_projetos.Todos);
-        await Grade.LerAsync();
+        _buscandoFetch = true;
+        AtualizarContagemDoFetch();
+        int falhas;
+        try
+        {
+            falhas = await _fetchSilencioso.ExecutarAsync(_projetos.Todos);
+            await Grade.LerAsync();
+        }
+        finally
+        {
+            _buscandoFetch = false;
+            AtualizarContagemDoFetch();
+        }
+
         var hora = _relogio.GetLocalNow();
         Mensagem = falhas switch
         {
@@ -160,11 +209,23 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
 
     void ConfigurarTemporizador()
     {
-        _temporizador?.Dispose();
-        _temporizador = FetchAutomatico
-            ? _relogio.CreateTimer(_ => NaTela(() => _ = FetchAutomaticoAgoraAsync()), null, _intervaloDoFetchAutomatico, _intervaloDoFetchAutomatico)
-            : null;
+        _agenda.Configurar(FetchAutomatico, IntervaloConfigurado());
+        AtualizarContagemDoFetch();
     }
+
+    void AoDispararFetch()
+    {
+        _agenda.Avancar();
+        _ = FetchAutomaticoAgoraAsync();
+    }
+
+    TimeSpan IntervaloConfigurado() => _configuracoes is null ? _agenda.Intervalo : AgendaDoFetch.IntervaloDe(_configuracoes.Atual);
+
+    // Intervalo novo em Configurações > Git: a contagem recomeça agora, sem reiniciar o app.
+    void AoMudarConfiguracoes(object? origem, EventArgs e) => NaTela(() =>
+    {
+        if (IntervaloConfigurado() != _agenda.Intervalo) ConfigurarTemporizador();
+    });
 
     void NaTela(Action acao)
     {

@@ -5,6 +5,7 @@ using GitStation.App.Controles;
 using GitStation.App.Localizacao;
 using GitStation.Core.Estado;
 using GitStation.Core.Operacoes;
+using GitStation.Core.Personalizacao;
 using GitStation.Core.Projetos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
@@ -25,6 +26,8 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     readonly CoordenadorDeOperacoes _coordenador;
     readonly TimeProvider _relogio;
     readonly PreferenciasDaJanelaServico? _preferencias;
+    readonly IPreferenciasDeAparencia? _aparencia;
+    readonly ILeitorDeUltimoCommit? _leitorDeCommits;
     readonly Dictionary<string, SituacaoDoProjeto> _lidas = new(StringComparer.OrdinalIgnoreCase);
     List<ItemDeProjeto> _todos = [];
     DateTimeOffset _ultimaLeitura = DateTimeOffset.MinValue;
@@ -39,11 +42,18 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     public GradeDeProjetosViewModel(
         IProjetos projetos, IConfiguracaoDeProjetos configuracao, ILeitorDeSituacao leitor, CoordenadorDeOperacoes coordenador,
-        TimeProvider? relogio = null, PreferenciasDaJanelaServico? preferencias = null)
+        TimeProvider? relogio = null, PreferenciasDaJanelaServico? preferencias = null,
+        IPreferenciasDeAparencia? aparencia = null, ILeitorDeUltimoCommit? leitorDeCommits = null)
     {
         (_projetos, _configuracao, _leitor, _coordenador) = (projetos, configuracao, leitor, coordenador);
         _relogio = relogio ?? TimeProvider.System;
         _preferencias = preferencias;
+        (_aparencia, _leitorDeCommits) = (aparencia, leitorDeCommits);
+        if (aparencia is not null)
+        {
+            AplicarAparencia(aparencia.Valor);
+            aparencia.Alterado += AplicarAparencia;
+        }
         Reconstruir();
         _projetos.Alterado += AoAlterarProjetos;
     }
@@ -85,7 +95,11 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     public event Action? Lida;
 
-    public void Dispose() => _projetos.Alterado -= AoAlterarProjetos;
+    public void Dispose()
+    {
+        _projetos.Alterado -= AoAlterarProjetos;
+        if (_aparencia is not null) _aparencia.Alterado -= AplicarAparencia;
+    }
 
     public void MarcarCaminhos(IReadOnlyList<string> caminhos)
     {
@@ -165,6 +179,8 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             if (atuais.TryGetValue(item.Caminho, out var lida) && lida.Projeto.FonteDaVersao == item.Projeto.FonteDaVersao)
                 item.Situacao = lida;
         if (!string.IsNullOrWhiteSpace(Busca)) Filtrar();
+        else ContarGrupos();
+        if (Detalhadas) await LerUltimosCommitsAsync(projetos);
     }
 
     partial void OnBuscaChanged(string value) => Filtrar();
@@ -184,11 +200,12 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     void Reconstruir()
     {
         var grupos = _configuracao.Catalogo.Grupos.ToDictionary(g => g.Id);
+        MontarGrupos();
         _todos =
         [
             .. _projetos.Todos.Select(p =>
             {
-                var item = new ItemDeProjeto(p, TomDoGrupo(p, grupos), AoMarcarItem);
+                var item = new ItemDeProjeto(p, TomDoGrupo(p, grupos), AoMarcarItem) { Grupo = GrupoDe(p) };
                 if (_lidas.TryGetValue(p.Caminho, out var lida) && lida.Projeto.FonteDaVersao == p.FonteDaVersao) item.Situacao = lida;
                 return item;
             }),
@@ -241,6 +258,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(SemProjetos));
         AvisarEscopoDoLote();
+        ContarGrupos();
     }
 
     IEnumerable<ItemDeProjeto> ProjetosNaOrdem()
@@ -255,6 +273,12 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     internal void MoverProjeto(ItemDeProjeto item, MovimentoDeProjeto movimento)
     {
         if (_preferencias is null) return;
+        if (Agrupar)
+        {
+            MoverNoGrupo(item, movimento);
+            return;
+        }
+
         var ordem = ProjetosNaOrdem().ToList();
         var atual = ordem.FindIndex(i => i.Caminho.Equals(item.Caminho, StringComparison.OrdinalIgnoreCase));
         if (atual < 0) return;

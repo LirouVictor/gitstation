@@ -165,6 +165,133 @@
         </Setter.Value>
       </Setter>
     </Style>
+
+    <!-- Início da célula Projeto (alça de arraste, situação e ícone), igual nas linhas simples e nas detalhadas. -->
+    <DataTemplate x:Key="InicioDaCelulaProjeto" DataType="{x:Type vm:ItemDeProjeto}">
+      <StackPanel Orientation="Horizontal">
+        <Button Background="Transparent" BorderThickness="0" Padding="0" Width="20" MinWidth="0" Focusable="False" Cursor="SizeNS"
+                AutomationProperties.Name="{loc:Texto ArrastarProjeto}" PreviewMouseLeftButtonDown="AoPrepararArrasteDeProjeto">
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+              <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoProjeto}"/>
+              <Style.Triggers>
+                <!-- Agrupada, o arraste só troca a posição dentro do grupo. -->
+                <DataTrigger Binding="{Binding DataContext.Grade.Agrupar, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" Value="True">
+                  <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoNoGrupo}"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
+          <Path Fill="{DynamicResource Tema.TextoFraco}" Data="M0,0 h2 v2 h-2 z M4,0 h2 v2 h-2 z M0,4 h2 v2 h-2 z M4,4 h2 v2 h-2 z M0,8 h2 v2 h-2 z M4,8 h2 v2 h-2 z"/>
+        </Button>
+        <Grid Width="22" Height="22">
+          <c:Bolinha Tom="{Binding TomDoGrupo}" HorizontalAlignment="Center" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+          <ui:SymbolIcon Symbol="CheckmarkCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Verde}" Visibility="{Binding Limpo, Converter={x:Static c:Conversores.VisivelSe}}"/>
+          <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="18" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
+          <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+        </Grid>
+        <ic:IconeOuPadrao Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="6,0,0,0"/>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="CelulaProjeto" DataType="{x:Type vm:ItemDeProjeto}">
+      <StackPanel Orientation="Horizontal" ToolTip="{Binding Dica}">
+        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource InicioDaCelulaProjeto}" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding Nome}" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}"/>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- Linhas detalhadas: a pasta vai para a segunda linha (e a coluna Pasta some). -->
+    <DataTemplate x:Key="CelulaProjetoDetalhada" DataType="{x:Type vm:ItemDeProjeto}">
+      <DockPanel ToolTip="{Binding Dica}" Margin="0,5">
+        <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource InicioDaCelulaProjeto}" VerticalAlignment="Center"/>
+        <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="CelulaBranch"><TextBlock Style="{StaticResource TextoDaBranch}"/></DataTemplate>
+
+    <DataTemplate x:Key="CelulaBranchDetalhada">
+      <DockPanel VerticalAlignment="Center">
+        <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Branch24" FontSize="14" Margin="0,0,5,0" Foreground="{DynamicResource Tema.TextoFraco}" VerticalAlignment="Center"/>
+        <TextBlock Style="{StaticResource TextoDaBranch}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12"/>
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- Cabeçalho de grupo (opção Agrupar projetos por grupo): o Name do grupo da coleção é o GrupoDaGrade. -->
+    <Style x:Key="CabecalhoDeGrupoDaGrade" TargetType="ToggleButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="F" Background="Transparent" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="0,0,0,1" Padding="10,7,10,6">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeHover}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeHover}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="SetaDoGrupo" TargetType="ui:SymbolIcon">
+      <Setter Property="Symbol" Value="ChevronDown24"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Name.Expandido}" Value="False"><Setter Property="Symbol" Value="ChevronRight24"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Expander com o ToggleButton "HeaderSite": com ele o GroupItemAutomationPeer dá ao grupo o padrão ExpandCollapse e põe
+         o foco do botão no grupo (o leitor de tela anuncia "WEB, expandido"). Com um ToggleButton solto o grupo não era acionável. -->
+    <Style x:Key="ExpanderDoGrupoDaGrade" TargetType="Expander">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Expander">
+            <StackPanel>
+              <ToggleButton x:Name="HeaderSite" Style="{StaticResource CabecalhoDeGrupoDaGrade}" Content="{TemplateBinding Header}"
+                            IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                            KeyboardNavigation.AcceptsReturn="True" ToolTip="{loc:Texto ExpandirOuRecolherGrupo}"
+                            AutomationProperties.Name="{TemplateBinding AutomationProperties.Name}"/>
+              <ContentPresenter x:Name="Conteudo" Visibility="Collapsed"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsExpanded" Value="True"><Setter TargetName="Conteudo" Property="Visibility" Value="Visible"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <GroupStyle x:Key="GruposDaGrade">
+      <GroupStyle.ContainerStyle>
+        <Style TargetType="GroupItem">
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="GroupItem">
+                <Expander Style="{StaticResource ExpanderDoGrupoDaGrade}" IsExpanded="{Binding Name.Expandido, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding Name.Nome}">
+                  <Expander.Header>
+                    <StackPanel Orientation="Horizontal">
+                      <ui:SymbolIcon Style="{StaticResource SetaDoGrupo}" FontSize="12" Foreground="{DynamicResource Tema.TextoFraco}" VerticalAlignment="Center"/>
+                      <c:Bolinha Tom="{Binding Name.Tom}" Margin="8,0,8,0" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Name.Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Name.Resumo}" Style="{StaticResource Texto.Legenda}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Expander.Header>
+                  <ItemsPresenter/>
+                </Expander>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </GroupStyle.ContainerStyle>
+    </GroupStyle>
   </c:JanelaBase.Resources>
 
   <Grid x:Name="Raiz">
@@ -217,7 +344,54 @@
                         <ic:IconeOuPadrao Uso="Grupo" Id="{Binding Id}" Width="16" Height="16" HorizontalAlignment="Left" Margin="2,0,0,0"><c:Bolinha Tom="{Binding Tom}" HorizontalAlignment="Left"/></ic:IconeOuPadrao>
                         <TextBlock Grid.Column="1" Text="{Binding Nome}" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Esmaece}"/>
                         <TextBlock Grid.Column="2" Text="{Binding Texto}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
-                        <c:BarraFina Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Tom="{Binding Tom}" Valor="{Binding Fracao}" Margin="0,5,0,0" Style="{StaticResource Esmaece}"/>
+                        <!-- Saúde do grupo: limpos, alterados e atenção, na proporção; neutra antes da primeira leitura. -->
+                        <c:BarraDeSaude Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Limpos="{Binding Saude.Limpos}" Alterados="{Binding Saude.Alterados}" Atencao="{Binding Saude.Atencao}"
+                                        Margin="0,5,0,0" Style="{StaticResource Esmaece}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel x:Name="LegendaDaSaude" Orientation="Horizontal" Margin="8,6,0,0" Style="{StaticResource Esmaece}">
+                <Ellipse Width="6" Height="6" Fill="{DynamicResource Tema.Verde}" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Texto SaudeLimpo}" Style="{StaticResource Texto.Legenda}" FontSize="11" Margin="4,0,10,0"/>
+                <Ellipse Width="6" Height="6" Fill="{DynamicResource Tema.Amarelo}" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Texto SaudeAlterado}" Style="{StaticResource Texto.Legenda}" FontSize="11" Margin="4,0,10,0"/>
+                <Ellipse Width="6" Height="6" Fill="{DynamicResource Tema.Vermelho}" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Texto SaudeAtencao}" Style="{StaticResource Texto.Legenda}" FontSize="11" Margin="4,0,0,0"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Atividade: as últimas operações em lote da sessão; clicar abre a Saída naquela operação. -->
+          <Border x:Name="CartaoAtividade" Style="{StaticResource CartaoLateral}">
+            <StackPanel Style="{StaticResource Esmaece}">
+              <TextBlock Text="{loc:Texto AtividadeMaiusculo}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" Margin="6,0,0,4"/>
+              <TextBlock Text="{loc:Texto AtividadeVazia}" Style="{StaticResource Texto.Legenda}" Margin="6,2,0,2" TextWrapping="Wrap"
+                         Visibility="{Binding BarraLateral.SemAtividade, Converter={x:Static c:Conversores.VisivelSe}}"/>
+              <ItemsControl x:Name="ListaDeAtividade" ItemsSource="{Binding BarraLateral.Atividade}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:ItemDeAtividade}">
+                    <Border Style="{StaticResource LinhaDeGrupo}" ToolTip="{loc:Texto AtividadeAbrirNaSaida}" MouseLeftButtonUp="AoClicarAtividade" c:AcessoPorTeclado.Ativar="True"
+                            AutomationProperties.Name="{Binding Titulo}">
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon FontSize="15" Filled="True" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="1,1,0,0">
+                          <ui:SymbolIcon.Style>
+                            <Style TargetType="ui:SymbolIcon">
+                              <Setter Property="Symbol" Value="CheckmarkCircle24"/>
+                              <Setter Property="Foreground" Value="{DynamicResource Tema.Verde}"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding Situacao}" Value="Aviso"><Setter Property="Symbol" Value="Warning24"/><Setter Property="Foreground" Value="{DynamicResource Tema.Amarelo}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Situacao}" Value="Erro"><Setter Property="Symbol" Value="ErrorCircle24"/><Setter Property="Foreground" Value="{DynamicResource Tema.Vermelho}"/></DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Titulo}" Foreground="{DynamicResource Tema.Texto}" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Detalhe}" Style="{StaticResource Texto.Legenda}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
                       </Grid>
                     </Border>
                   </DataTemplate>
@@ -230,8 +404,15 @@
             <StackPanel>
               <Grid Margin="2,2">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <ui:SymbolIcon Symbol="ArrowSync24" FontSize="18" Foreground="{DynamicResource Tema.Azul}" HorizontalAlignment="Left"/>
-                <TextBlock Grid.Column="1" Text="{loc:Texto FetchAutomatico}" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" Style="{StaticResource Esmaece}" ToolTip="{loc:Texto FetchAutomaticoDica}"/>
+                <!-- Anel: quanto do intervalo já passou até o próximo fetch automático. -->
+                <Grid Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Center">
+                  <c:AnelDeProgresso x:Name="AnelDoFetch" Valor="{Binding FracaoDoFetch}" Espessura="2"/>
+                  <ui:SymbolIcon Symbol="ArrowSync24" FontSize="12" Foreground="{DynamicResource Tema.Azul}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Esmaece}" ToolTip="{loc:Texto FetchAutomaticoDica}" Margin="4,0,0,0">
+                  <TextBlock Text="{loc:Texto FetchAutomatico}" Foreground="{DynamicResource Tema.Texto}"/>
+                  <TextBlock x:Name="TextoDoFetch" Text="{Binding TextoDoFetch}" Style="{StaticResource Texto.Legenda}" FontSize="11"/>
+                </StackPanel>
                 <ui:ToggleSwitch Grid.Column="2" IsChecked="{Binding FetchAutomatico, Mode=TwoWay}" Style="{StaticResource Esmaece.Interruptor}"/>
               </Grid>
             </StackPanel>
@@ -277,7 +458,10 @@
           <StackPanel x:Name="AcoesDoTrilho" Grid.Row="3" HorizontalAlignment="Center">
             <Rectangle Height="1" Fill="{DynamicResource Tema.Borda}" Margin="6,8"/>
             <Border Style="{StaticResource ItemDoTrilho}" Tag="{Binding FetchAutomatico}" ToolTip="{loc:Texto FetchAutomatico}" MouseLeftButtonUp="AoClicarFetch" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="{loc:Texto FetchAutomatico}">
-              <ui:SymbolIcon Symbol="ArrowSync24" FontSize="20" Foreground="{DynamicResource Tema.Azul}"/>
+              <Grid Width="32" Height="32">
+                <c:AnelDeProgresso Valor="{Binding FracaoDoFetch}" Espessura="2"/>
+                <ui:SymbolIcon Symbol="ArrowSync24" FontSize="16" Foreground="{DynamicResource Tema.Azul}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Grid>
             </Border>
             <Border x:Name="AtalhoRegraCompacto" Style="{StaticResource ItemDoTrilho}" MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
               <ui:SymbolIcon Symbol="BranchCompare24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
@@ -388,7 +572,8 @@
         <c:GradePadrao x:Name="Grade" ItemsSource="{Binding Grade.Visiveis}" SelectionMode="Single" SelectionUnit="FullRow" FocusVisualStyle="{x:Null}"
                        TituloVazio="{Binding Grade.TituloVazio}" DescricaoVazia="{Binding Grade.DescricaoVazia}"
                          AllowDrop="True" PreviewMouseMove="AoMoverMouseNaGrade" PreviewDragOver="AoArrastarNaGrade" PreviewDragLeave="AoSairDaGradeComArraste" PreviewDrop="AoSoltarProjeto"
-                       PreviewMouseLeftButtonDown="AoClicarNaGrade" PreviewMouseRightButtonDown="AoCliqueDireitoNaGrade" PreviewKeyDown="AoTeclaNaGrade" ContextMenuOpening="AoAbrirMenuDaGrade" AutomationProperties.Name="{loc:Texto Projetos}" ColumnWidth="*" CanUserResizeColumns="True" CanUserSortColumns="False" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                       PreviewMouseLeftButtonDown="AoClicarNaGrade" PreviewMouseRightButtonDown="AoCliqueDireitoNaGrade" PreviewKeyDown="AoTeclaNaGrade" ContextMenuOpening="AoAbrirMenuDaGrade" AutomationProperties.Name="{loc:Texto Projetos}" ColumnWidth="*" CanUserResizeColumns="True" CanUserSortColumns="False" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                       VirtualizingPanel.IsVirtualizingWhenGrouping="True">
           <c:GradePadrao.ContextMenu>
             <ContextMenu/>
           </c:GradePadrao.ContextMenu>
@@ -419,29 +604,8 @@
                 </Button>
               </DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{loc:Texto Projeto}" c:PreferenciasDeColunas.Id="projeto" Width="1.4*" MinWidth="65">
-              <DataGridTemplateColumn.CellTemplate>
-                <DataTemplate DataType="{x:Type vm:ItemDeProjeto}">
-                  <StackPanel Orientation="Horizontal" ToolTip="{Binding Dica}">
-                      <Button Background="Transparent" BorderThickness="0" Padding="0" Width="20" MinWidth="0" Focusable="False" Cursor="SizeNS"
-                              ToolTip="{loc:Texto ArrastarPosicaoProjeto}" AutomationProperties.Name="{loc:Texto ArrastarProjeto}" PreviewMouseLeftButtonDown="AoPrepararArrasteDeProjeto">
-                        <Path Fill="{DynamicResource Tema.TextoFraco}" Data="M0,0 h2 v2 h-2 z M4,0 h2 v2 h-2 z M0,4 h2 v2 h-2 z M4,4 h2 v2 h-2 z M0,8 h2 v2 h-2 z M4,8 h2 v2 h-2 z"/>
-                      </Button>
-                    <Grid Width="22" Height="22">
-                      <c:Bolinha Tom="{Binding TomDoGrupo}" HorizontalAlignment="Center" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
-                      <ui:SymbolIcon Symbol="CheckmarkCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Verde}" Visibility="{Binding Limpo, Converter={x:Static c:Conversores.VisivelSe}}"/>
-                      <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="18" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
-                      <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
-                    </Grid>
-                    <ic:IconeOuPadrao Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="6,0,0,0"/>
-                    <TextBlock Text="{Binding Nome}" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}"/>
-                  </StackPanel>
-                </DataTemplate>
-              </DataGridTemplateColumn.CellTemplate>
-            </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{loc:Texto BranchAtual}" c:PreferenciasDeColunas.Id="branch" Width="1.3*" MinWidth="65">
-              <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource TextoDaBranch}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
-            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:Name="ColunaProjeto" Header="{loc:Texto Projeto}" c:PreferenciasDeColunas.Id="projeto" Width="1.4*" MinWidth="65" CellTemplate="{StaticResource CelulaProjeto}"/>
+            <DataGridTemplateColumn x:Name="ColunaBranch" Header="{loc:Texto BranchAtual}" c:PreferenciasDeColunas.Id="branch" Width="1.3*" MinWidth="65" CellTemplate="{StaticResource CelulaBranch}"/>
             <DataGridTextColumn x:Name="ColunaVersao" Header="{loc:Texto Versao}" c:PreferenciasDeColunas.Id="versao" Binding="{Binding Versao}" Width="0.75*" MinWidth="65" IsReadOnly="True"/>
             <DataGridTemplateColumn Header="{loc:Texto Situacao}" c:PreferenciasDeColunas.Id="situacao" Width="1.9*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate>
@@ -461,11 +625,39 @@
                 </ItemsControl></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
+            <!-- Opção Linhas detalhadas: assunto em cima, "há 2 h · autor" embaixo. -->
+            <DataGridTemplateColumn x:Name="ColunaUltimoCommit" Header="{loc:Texto UltimoCommit}" c:PreferenciasDeColunas.Id="ultimo-commit" Width="1.8*" MinWidth="65" Visibility="Collapsed">
+              <DataGridTemplateColumn.CellTemplate><DataTemplate DataType="{x:Type vm:ItemDeProjeto}">
+                <StackPanel VerticalAlignment="Center" ToolTip="{Binding UltimoCommitDica}">
+                  <TextBlock Text="{Binding UltimoCommitAssunto}" Foreground="{DynamicResource Tema.Texto}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding UltimoCommitDetalhe}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
             <DataGridTemplateColumn x:Name="ColunaPasta" Header="{loc:Texto Pasta}" c:PreferenciasDeColunas.Id="pasta" Width="1.4*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Caminho}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Tema.TextoFraco}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
           </c:GradePadrao.Columns>
         </c:GradePadrao>
+
+        <!-- Opção Barra de ações flutuante: as mesmas pílulas do cabeçalho (a tela muda a BarraDePilulas de lugar), só com projetos
+             marcados. Entra e sai por opacidade e deslocamento; a grade reserva a folga no pé para não cobrir a última linha. -->
+        <Border x:Name="BarraFlutuante" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="12,0,12,12" Padding="12,6,6,6"
+                Background="{DynamicResource Tema.Painel}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1" CornerRadius="12"
+                Visibility="Collapsed" Opacity="0" KeyboardNavigation.TabNavigation="Local" AutomationProperties.Name="{loc:Texto BarraAcoesFlutuante}">
+          <Border.RenderTransform><TranslateTransform x:Name="DeslocamentoDaBarraFlutuante" Y="16"/></Border.RenderTransform>
+          <Border.Effect><DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Opacity="0.28" Color="Black"/></Border.Effect>
+          <DockPanel>
+            <StackPanel x:Name="ContadorFlutuante" DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="{Binding Grade.DicaDoLote}">
+              <TextBlock Text="{Binding Grade.TextoDosMarcados}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Destaque}" VerticalAlignment="Center"/>
+              <TextBlock Margin="8,0,0,0" Text="{Binding Grade.TextoForaDaBusca}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Amarelo}" VerticalAlignment="Center"
+                         Visibility="{Binding Grade.TemMarcadosForaDaBusca, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            </StackPanel>
+            <ui:Button x:Name="DesmarcarTodos" DockPanel.Dock="Right" Icon="{ui:SymbolIcon Dismiss16}" Appearance="Transparent" Command="{Binding BarraLateral.LimparSelecaoCommand}"
+                       MinWidth="0" Padding="6" Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="{loc:Texto DesmarcarTodos}" AutomationProperties.Name="{loc:Texto DesmarcarTodos}"/>
+            <Border x:Name="HospedeDaBarraFlutuante" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
 
         <Thumb x:Name="Divisoria" Grid.Row="1" Cursor="SizeNS" Opacity="0" AutomationProperties.Name="{loc:Texto DivisoriaSaida}" DragDelta="AoArrastarDivisoria" DragCompleted="AoSoltarDivisoria" ToolTip="{loc:Texto ArrastarAlturaSaida}">
           <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Border Height="2" CornerRadius="1" Background="{DynamicResource Tema.Borda}" VerticalAlignment="Center" Margin="40,0"/></Border></ControlTemplate></Thumb.Template>
@@ -473,28 +665,42 @@
 
         <Border Grid.Row="2" Background="{DynamicResource Tema.Console}" CornerRadius="{StaticResource Raio.Controle}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1">
           <Grid>
-            <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid.RowDefinitions><RowDefinition x:Name="LinhaDoCabecalhoDaSaida" Height="30"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid Background="Transparent" MouseLeftButtonUp="AoClicarCabecalhoDaSaida" Margin="10,0,6,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <TextBlock Text="{loc:Texto Saida}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.ConsoleTexto}" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Margin="12,0" VerticalAlignment="Center" DataContext="{Binding Saida}" Text="{Binding UltimaLinha.Texto}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12"
+              <!-- Opção Saída recolhida em faixa: resumo da última operação no lugar do título e da última linha. -->
+              <StackPanel x:Name="FaixaDaSaida" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed" DataContext="{Binding Saida}" ClipToBounds="True">
+                <ui:SymbolIcon Symbol="TextBulletListSquare24" FontSize="15" Foreground="{DynamicResource Tema.ConsoleTextoFraco}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding FaixaTitulo}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.ConsoleTexto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="360"/>
+                <TextBlock Text="{Binding FaixaQuando}" Foreground="{DynamicResource Tema.ConsoleTextoFraco}" FontSize="12" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                <ItemsControl ItemsSource="{Binding FaixaEtiquetas}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center" Margin="4,0,0,0">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock x:Name="TituloDaSaida" Text="{loc:Texto Saida}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.ConsoleTexto}" VerticalAlignment="Center"/>
+              <TextBlock x:Name="UltimaLinhaDaSaida" Grid.Column="1" Margin="12,0" VerticalAlignment="Center" DataContext="{Binding Saida}" Text="{Binding UltimaLinha.Texto}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12"
                          Foreground="{DynamicResource Tema.ConsoleTextoFraco}" TextTrimming="CharacterEllipsis">
                 <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
                   <Style.Triggers><DataTrigger Binding="{Binding Recolhida}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
               </TextBlock>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <!-- Alternador em vez de CheckBox: a caixa do WPF UI some sobre o fundo preto no tema claro. -->
-                <ToggleButton x:Name="LogDetalhado" Content="{loc:Texto LogDetalhado}" Style="{StaticResource BotaoDaSaida}" Margin="0,0,4,0" IsChecked="{Binding Saida.Detalhada}"
-                              AutomationProperties.Name="{loc:Texto LogDetalhado}" ToolTip="{loc:Texto LogDetalhadoDica}"/>
-                <Button Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.CopiarTudoCommand}" ToolTip="{loc:Texto CopiarSaida}" AutomationProperties.Name="{loc:Texto CopiarSaida}">
-                  <ui:SymbolIcon Symbol="Copy24" FontSize="14"/>
+                <Button x:Name="AbrirLog" Style="{StaticResource BotaoDaSaida}" Click="AoAlternarSaida" Visibility="Collapsed" Padding="8,0" AutomationProperties.Name="{loc:Texto AbrirLog}">
+                  <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="ChevronUp24" FontSize="13" Margin="0,0,5,0"/><TextBlock Text="{loc:Texto AbrirLog}"/></StackPanel>
                 </Button>
-                <Button Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.LimparCommand}" ToolTip="{loc:Texto LimparSaida}" AutomationProperties.Name="{loc:Texto LimparSaida}">
-                  <ui:SymbolIcon Symbol="Delete24" FontSize="14"/>
-                </Button>
-                <Button x:Name="BotaoSaida" Style="{StaticResource BotaoDaSaida}" Click="AoAlternarSaida" ToolTip="{loc:Texto AlternarSaida}" AutomationProperties.Name="{loc:Texto AlternarSaida}">
-                  <ui:SymbolIcon x:Name="IconeDaSaida" Symbol="ChevronDown24" FontSize="14"/>
-                </Button>
+                <StackPanel x:Name="BotoesDaSaida" Orientation="Horizontal">
+                  <!-- Alternador em vez de CheckBox: a caixa do WPF UI some sobre o fundo preto no tema claro. -->
+                  <ToggleButton x:Name="LogDetalhado" Content="{loc:Texto LogDetalhado}" Style="{StaticResource BotaoDaSaida}" Margin="0,0,4,0" IsChecked="{Binding Saida.Detalhada}"
+                                AutomationProperties.Name="{loc:Texto LogDetalhado}" ToolTip="{loc:Texto LogDetalhadoDica}"/>
+                  <Button Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.CopiarTudoCommand}" ToolTip="{loc:Texto CopiarSaida}" AutomationProperties.Name="{loc:Texto CopiarSaida}">
+                    <ui:SymbolIcon Symbol="Copy24" FontSize="14"/>
+                  </Button>
+                  <Button Style="{StaticResource BotaoDaSaida}" Command="{Binding Saida.LimparCommand}" ToolTip="{loc:Texto LimparSaida}" AutomationProperties.Name="{loc:Texto LimparSaida}">
+                    <ui:SymbolIcon Symbol="Delete24" FontSize="14"/>
+                  </Button>
+                  <Button x:Name="BotaoSaida" Style="{StaticResource BotaoDaSaida}" Click="AoAlternarSaida" ToolTip="{loc:Texto AlternarSaida}" AutomationProperties.Name="{loc:Texto AlternarSaida}">
+                    <ui:SymbolIcon x:Name="IconeDaSaida" Symbol="ChevronDown24" FontSize="14"/>
+                  </Button>
+                </StackPanel>
               </StackPanel>
             </Grid>
             <vm:TextoDaSaida x:Name="CampoDaSaida" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="10,0"

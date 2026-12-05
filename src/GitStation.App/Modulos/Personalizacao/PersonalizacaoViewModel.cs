@@ -222,6 +222,30 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set => _aparencia.Alterar(p => p with { LateralClara = value });
     }
 
+    public bool BarraDeAcoesFlutuante
+    {
+        get => Preferencias.BarraDeAcoesFlutuante;
+        set => _aparencia.Alterar(p => p with { BarraDeAcoesFlutuante = value });
+    }
+
+    public bool AgruparProjetosPorGrupo
+    {
+        get => Preferencias.AgruparProjetosPorGrupo;
+        set => _aparencia.Alterar(p => p with { AgruparProjetosPorGrupo = value });
+    }
+
+    public bool LinhasDetalhadas
+    {
+        get => Preferencias.LinhasDetalhadas;
+        set => _aparencia.Alterar(p => p with { LinhasDetalhadas = value });
+    }
+
+    public bool SaidaEmFaixa
+    {
+        get => Preferencias.SaidaEmFaixa;
+        set => _aparencia.Alterar(p => p with { SaidaEmFaixa = value });
+    }
+
     public bool ReduzirMovimento
     {
         get => Preferencias.ReduzirMovimento;

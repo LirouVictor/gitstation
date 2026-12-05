@@ -74,6 +74,8 @@ public partial class JanelaPrincipal
     {
         if (Grade.InputHitTest(ponto) is not DependencyObject alvo
             || Ancestral<DataGridRow>(alvo) is not { Item: ItemDeProjeto item } linha || item == _projetoArrastado) return null;
+        // Agrupada, a posição só muda dentro do grupo: soltar em outro grupo não teria efeito visível.
+        if (_modelo.Grade.Agrupar && item.Grupo != _projetoArrastado?.Grupo) return null;
         var topo = linha.TranslatePoint(new Point(), Grade).Y;
         var depois = ponto.Y >= topo + linha.ActualHeight / 2;
         return (item, depois, depois ? topo + linha.ActualHeight : topo);

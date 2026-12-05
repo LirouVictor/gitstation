@@ -45,6 +45,18 @@ public sealed record PreferenciasDeAparencia
     /// <summary>Barra lateral com as cores do centro. Desligado, o Claro do programa tem a lateral azul-marinho.</summary>
     public bool LateralClara { get; init; }
 
+    /// <summary>A barra de ações sai do cabeçalho e flutua sobre o pé da grade, só com projetos marcados.</summary>
+    public bool BarraDeAcoesFlutuante { get; init; }
+
+    /// <summary>A grade agrupa os projetos pelos grupos da lateral, com cabeçalho recolhível por grupo.</summary>
+    public bool AgruparProjetosPorGrupo { get; init; }
+
+    /// <summary>Linha da grade em duas linhas: pasta sob o nome, branch com ícone e a coluna "Último commit".</summary>
+    public bool LinhasDetalhadas { get; init; }
+
+    /// <summary>A Saída começa recolhida numa faixa com o resumo da última operação e o botão "Abrir log".</summary>
+    public bool SaidaEmFaixa { get; init; }
+
     /// <summary>Tema do editor no diff e no conflito (id da lista do App). Nulo ou desconhecido = "gitstation", que segue o tema do app.</summary>
     public string? TemaDoEditor { get; init; }
 

@@ -4,6 +4,7 @@ using GitStation.App.Localizacao;
 using GitStation.Core.Operacoes.EmAndamento;
 using GitStation.Core.Projetos;
 using GitStation.Core.Estado;
+using GitStation.Core.Historico;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -46,9 +47,36 @@ public sealed partial class ItemDeProjeto(Projeto projeto, TomDeCor tomDoGrupo, 
     [ObservableProperty]
     SituacaoDoProjeto? _situacao;
 
+    /// <summary>Grupo da lateral em que a linha aparece quando a grade está agrupada (o principal do projeto).</summary>
+    [ObservableProperty]
+    GrupoDaGrade? _grupo;
+
+    [ObservableProperty]
+    UltimoCommit? _ultimoCommit;
+
+    /// <summary>"há 2 h · autor", calculado na leitura (o relógio é do ViewModel).</summary>
+    [ObservableProperty]
+    string _ultimoCommitDetalhe = "";
+
     bool _silencioso;
 
     public Projeto Projeto { get; } = projeto;
+
+    public string UltimoCommitAssunto => UltimoCommit?.Assunto ?? "";
+
+    public string? UltimoCommitDica => UltimoCommit is { } c ? $"{c.Hash[..Math.Min(10, c.Hash.Length)]} · {c.Autor} · {c.Data.ToLocalTime():g}{Environment.NewLine}{c.Assunto}" : null;
+
+    public void DefinirUltimoCommit(UltimoCommit? commit, DateTimeOffset agora)
+    {
+        UltimoCommit = commit;
+        UltimoCommitDetalhe = commit is null ? "" : $"{DataRelativa.Texto(commit.Data, agora)} · {commit.Autor}";
+    }
+
+    partial void OnUltimoCommitChanged(UltimoCommit? value)
+    {
+        OnPropertyChanged(nameof(UltimoCommitAssunto));
+        OnPropertyChanged(nameof(UltimoCommitDica));
+    }
 
     public string Nome => Projeto.Nome;
 
@@ -65,6 +93,8 @@ public sealed partial class ItemDeProjeto(Projeto projeto, TomDeCor tomDoGrupo, 
     public bool Alterado => !RequerAtencao && TemAlteracoes;
 
     public bool Limpo => !AguardandoSituacao && !RequerAtencao && !TemAlteracoes;
+
+    public SaudeDoProjeto Saude => RequerAtencao ? SaudeDoProjeto.Atencao : Alterado ? SaudeDoProjeto.Alterado : Limpo ? SaudeDoProjeto.Limpo : SaudeDoProjeto.Desconhecida;
 
     public string Branch => Situacao is { } s ? ApresentacaoDoEstado.TextoDaBranch(s.Estado) : "";
 

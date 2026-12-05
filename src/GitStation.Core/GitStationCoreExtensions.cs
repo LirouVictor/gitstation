@@ -61,6 +61,7 @@ public static class GitStationCoreExtensions
             .AddSingleton<GuardaDePendencias>()
             .AddSingleton<LeitorDeEstado>()
             .AddSingleton<ILeitorDeSituacao, LeitorDeSituacao>()
+            .AddSingleton<ILeitorDeUltimoCommit, LeitorDeUltimoCommit>()
             .AddSingleton<InformacoesDoAmbiente>()
             .AddSingleton<SaidaDeOperacoes>()
             .AddSingleton<CoordenadorDeOperacoes>()

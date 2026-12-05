@@ -30,6 +30,7 @@ public sealed class CabecalhoDeProjetos : Grid
     WrapPanel _resumo = null!;
     BarraDePilulas _pilulas = null!;
     bool _preferirUmaLinha;
+    bool _acoesFlutuantes;
 
     public bool EmUmaLinha => (bool)GetValue(EmUmaLinhaProperty);
 
@@ -40,6 +41,18 @@ public sealed class CabecalhoDeProjetos : Grid
     internal void Configurar(FrameworkElement titulo, FrameworkElement atualizar, Border acoes, WrapPanel resumo, BarraDePilulas pilulas) =>
         (_titulo, _atualizar, _acoes, _resumo, _pilulas) = (titulo, atualizar, acoes, resumo, pilulas);
 
+    /// <summary>Opção Barra de ações flutuante: o cartão de ações sai do cabeçalho, que fica no arranjo de duas linhas.</summary>
+    internal bool AcoesFlutuantes
+    {
+        get => _acoesFlutuantes;
+        set
+        {
+            if (_acoesFlutuantes == value) return;
+            _acoesFlutuantes = value;
+            InvalidateMeasure();
+        }
+    }
+
     internal void PreferirUmaLinha(bool valor)
     {
         if (_preferirUmaLinha == valor) return;
@@ -49,7 +62,7 @@ public sealed class CabecalhoDeProjetos : Grid
 
     protected override Size MeasureOverride(Size constraint)
     {
-        var (emUmaLinha, resumoAoLado) = _preferirUmaLinha ? MedirDisposicao(constraint.Width) : (false, false);
+        var (emUmaLinha, resumoAoLado) = _preferirUmaLinha && !_acoesFlutuantes ? MedirDisposicao(constraint.Width) : (false, false);
         if (EmUmaLinha != emUmaLinha || ResumoAoLadoDasAcoes != resumoAoLado) PosicionarAcoes(emUmaLinha, resumoAoLado);
         return base.MeasureOverride(constraint);
     }

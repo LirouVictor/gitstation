@@ -49,6 +49,22 @@ public sealed class TextoDaSaida : RichTextBox
         RolarAoFim();
     }
 
+    /// <summary>Rola até a última linha com este texto (o título do resumo de uma operação). Falso se ela já saiu da Saída.</summary>
+    internal bool RolarAte(string texto)
+    {
+        for (var bloco = Document.Blocks.LastBlock; bloco is not null; bloco = bloco.PreviousBlock)
+        {
+            if (bloco is not Paragraph { Inlines.FirstInline: Run run } || run.Text != texto) continue;
+            _rolagem?.Abort();
+            _rolagem = null;
+            var topo = bloco.ContentStart.GetCharacterRect(LogicalDirection.Forward).Top;
+            ScrollToVerticalOffset(Math.Max(0, VerticalOffset + topo - 4));
+            return true;
+        }
+
+        return false;
+    }
+
     void RolarAoFim()
     {
         if (_rolagem is not null) return;

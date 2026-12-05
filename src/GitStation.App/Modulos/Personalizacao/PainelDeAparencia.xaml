@@ -87,6 +87,19 @@
     </WrapPanel>
     <TextBlock Text="{loc:Texto CabecalhoProjetosDica}" Style="{StaticResource Ajuda}"/>
 
+    <!-- Layout opcional da tela de projetos: tudo desligado = a tela de sempre. -->
+    <TextBlock Text="{loc:Texto LayoutTelaProjetos}" Style="{StaticResource Rotulo}"/>
+    <StackPanel x:Name="OpcoesDaTelaDeProjetos">
+      <ui:ToggleSwitch IsChecked="{Binding BarraDeAcoesFlutuante, Mode=TwoWay}" Content="{loc:Texto BarraAcoesFlutuanteDescricao}"
+                       HorizontalAlignment="Left" AutomationProperties.Name="{loc:Texto BarraAcoesFlutuante}"/>
+      <ui:ToggleSwitch IsChecked="{Binding AgruparProjetosPorGrupo, Mode=TwoWay}" Content="{loc:Texto AgruparPorGrupoDescricao}"
+                       HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="{loc:Texto AgruparPorGrupo}"/>
+      <ui:ToggleSwitch IsChecked="{Binding LinhasDetalhadas, Mode=TwoWay}" Content="{loc:Texto LinhasDetalhadasDescricao}"
+                       HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="{loc:Texto LinhasDetalhadas}"/>
+      <ui:ToggleSwitch IsChecked="{Binding SaidaEmFaixa, Mode=TwoWay}" Content="{loc:Texto SaidaEmFaixaDescricao}"
+                       HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="{loc:Texto SaidaEmFaixa}"/>
+    </StackPanel>
+
     <TextBlock Text="{loc:Texto BarraLateral}" Style="{StaticResource Rotulo}"/>
     <WrapPanel>
       <RadioButton Content="{loc:Texto ModeloACartoes}" GroupName="Barra" Style="{StaticResource Opcao}" IsChecked="{Binding Barra, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=A}"/>

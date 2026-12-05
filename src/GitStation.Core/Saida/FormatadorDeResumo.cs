@@ -7,13 +7,16 @@ public static class FormatadorDeResumo
 {
     public static IReadOnlyList<LinhaDeSaida> Linhas(IResumoDoLote resumo, DateTime hora)
     {
-        List<LinhaDeSaida> linhas = [new(hora, $"== {resumo.Operacao}: {Totais(resumo)} ==", TipoDeLinha.Titulo)];
+        List<LinhaDeSaida> linhas = [new(hora, Titulo(resumo), TipoDeLinha.Titulo)];
         linhas.AddRange(resumo.Linhas.Select(l => new LinhaDeSaida(hora, $"  {Marca(l.Situacao)} {l.Projeto}: {l.Mensagem}", Tipo(l.Situacao))));
         if (resumo.NaoExecutados.Count > 0)
             linhas.Add(new(hora, $"  Não executados: {string.Join(", ", resumo.NaoExecutados)}", TipoDeLinha.Aviso));
         linhas.AddRange(resumo.Observacoes.Select(o => new LinhaDeSaida(hora, "  " + o.Texto, o.Situacao is { } s ? Tipo(s) : TipoDeLinha.Fraco)));
         return linhas;
     }
+
+    /// <summary>Primeira linha do resumo na Saída; a Atividade da lateral a procura para rolar até a operação.</summary>
+    public static string Titulo(IResumoDoLote resumo) => $"== {resumo.Operacao}: {Totais(resumo)} ==";
 
     public static string Totais(IResumoDoLote resumo) =>
         $"{resumo.Oks} ok, {resumo.Avisos} com aviso, {resumo.Erros} com erro" + (resumo.Interrompido ? " (interrompido)" : "");

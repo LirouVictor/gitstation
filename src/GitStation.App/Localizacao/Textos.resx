@@ -981,4 +981,42 @@
   <data name="CombinarArquivos" xml:space="preserve"><value>Arquivos do commit resultante</value></data>
   <data name="CombinarContexto" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="CombinarConfirmar" xml:space="preserve"><value>Combinar commits</value></data>
+  <data name="LayoutTelaProjetos" xml:space="preserve"><value>Layout da tela de projetos</value></data>
+  <data name="BarraAcoesFlutuante" xml:space="preserve"><value>Barra de ações flutuante</value></data>
+  <data name="BarraAcoesFlutuanteDescricao" xml:space="preserve"><value>Barra de ações flutuante: aparece sobre a grade só quando há projetos marcados</value></data>
+  <data name="AgruparPorGrupo" xml:space="preserve"><value>Agrupar projetos por grupo</value></data>
+  <data name="AgruparPorGrupoDescricao" xml:space="preserve"><value>Agrupar projetos por grupo: um bloco recolhível para cada grupo da lateral</value></data>
+  <data name="LinhasDetalhadas" xml:space="preserve"><value>Linhas detalhadas</value></data>
+  <data name="LinhasDetalhadasDescricao" xml:space="preserve"><value>Linhas detalhadas: pasta sob o nome do projeto e a coluna Último commit</value></data>
+  <data name="SaidaEmFaixa" xml:space="preserve"><value>Saída recolhida em faixa</value></data>
+  <data name="SaidaEmFaixaDescricao" xml:space="preserve"><value>Saída recolhida em faixa: mostra o resumo da última operação e abre o log quando você pedir</value></data>
+  <data name="UltimoCommit" xml:space="preserve"><value>Último commit</value></data>
+  <data name="DesmarcarTodos" xml:space="preserve"><value>Desmarcar todos</value></data>
+  <data name="BarraFlutuanteMarcado" xml:space="preserve"><value>1 marcado</value></data>
+  <data name="BarraFlutuanteMarcados" xml:space="preserve"><value>{0} marcados</value></data>
+  <data name="GrupoUmProjeto" xml:space="preserve"><value>1 projeto</value></data>
+  <data name="GrupoProjetos" xml:space="preserve"><value>{0} projetos</value></data>
+  <data name="GrupoComAlteracoes" xml:space="preserve"><value>{0} com alterações</value></data>
+  <data name="ExpandirOuRecolherGrupo" xml:space="preserve"><value>Expandir ou recolher o grupo</value></data>
+  <data name="ArrastarPosicaoNoGrupo" xml:space="preserve"><value>Arraste para mudar a posição do projeto dentro do grupo</value></data>
+  <data name="AbrirLog" xml:space="preserve"><value>Abrir log</value></data>
+  <data name="FaixaSemOperacao" xml:space="preserve"><value>Nenhuma operação nesta sessão</value></data>
+  <data name="FaixaOk" xml:space="preserve"><value>{0} ok</value></data>
+  <data name="FaixaUmAviso" xml:space="preserve"><value>1 aviso</value></data>
+  <data name="FaixaAvisos" xml:space="preserve"><value>{0} avisos</value></data>
+  <data name="FaixaUmErro" xml:space="preserve"><value>1 erro</value></data>
+  <data name="FaixaErros" xml:space="preserve"><value>{0} erros</value></data>
+  <data name="AtividadeEmUmProjeto" xml:space="preserve"><value>{0} em 1 projeto</value></data>
+  <data name="AtividadeEmProjetos" xml:space="preserve"><value>{0} em {1} projetos</value></data>
+  <data name="AtividadeMaiusculo" xml:space="preserve"><value>ATIVIDADE</value></data>
+  <data name="AtividadeVazia" xml:space="preserve"><value>Nenhuma operação nesta sessão</value></data>
+  <data name="AtividadeAbrirNaSaida" xml:space="preserve"><value>Abrir esta operação na Saída</value></data>
+  <data name="SaudeLimpo" xml:space="preserve"><value>limpo</value></data>
+  <data name="SaudeAlterado" xml:space="preserve"><value>alterado</value></data>
+  <data name="SaudeAtencao" xml:space="preserve"><value>atenção</value></data>
+  <data name="SaudeDica" xml:space="preserve"><value>{0} limpos · {1} alterados · {2} pedem atenção</value></data>
+  <data name="FetchProximoEm" xml:space="preserve"><value>próximo em {0} min</value></data>
+  <data name="FetchProximoEmMenosDeUm" xml:space="preserve"><value>próximo em menos de 1 min</value></data>
+  <data name="FetchDesligado" xml:space="preserve"><value>desligado</value></data>
+  <data name="FetchBuscando" xml:space="preserve"><value>buscando...</value></data>
 </root>

@@ -70,6 +70,7 @@ public partial class JanelaPrincipal : JanelaBase
         Ligar(acoes, dialogos);
         LigarDicasDeAtalho(contexto.Atalhos);
 
+        LigarLayoutOpcional(aparencia);
         Loaded += AoCarregar;
         Activated += (_, _) => _ = _modelo.Grade.AtualizarAoFocarAsync();
     }
@@ -105,6 +106,7 @@ public partial class JanelaPrincipal : JanelaBase
         PrepararLinhasDaGrade();
         Grade.ItemContainerGenerator.StatusChanged += (_, _) => Dispatcher.BeginInvoke(MedirGrade, System.Windows.Threading.DispatcherPriority.Loaded);
         AplicarAlturas();
+        AtualizarFolga();
         _ = _modelo.Grade.LerAsync();
         AvisarFilaPendente();
     }
@@ -141,7 +143,7 @@ public partial class JanelaPrincipal : JanelaBase
     }
 
     void AtualizarColunaPasta() =>
-        ColunaPasta.Visibility = PreferenciasDaJanela.PastaVisivel(_preferencias.Valor.MostrarPasta, ActualWidth) ? Visibility.Visible : Visibility.Collapsed;
+        ColunaPasta.Visibility = !_detalhadas && PreferenciasDaJanela.PastaVisivel(_preferencias.Valor.MostrarPasta, ActualWidth) ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Botão direito no cabeçalho da grade: escolher as colunas opcionais.</summary>
     void PreencherMenuDoCabecalho(System.Windows.Controls.ContextMenu menu)
@@ -364,7 +366,8 @@ public partial class JanelaPrincipal : JanelaBase
         if (Visuais.Descendentes(Grade).OfType<DataGridColumnHeadersPresenter>().FirstOrDefault() is not { ActualHeight: > 0 } cabecalho) return;
         var bordas = Grade.BorderThickness.Top + Grade.BorderThickness.Bottom;
         _modelo.Saida.AlturaDoCabecalho = cabecalho.ActualHeight + bordas;
-        if (Grade.ItemContainerGenerator.ContainerFromIndex(0) is DataGridRow { ActualHeight: > 0 } linha)
+        // Pelo item, não pelo índice: agrupada, o índice 0 do gerador é o grupo, não a linha.
+        if (Grade.Items.Count > 0 && Grade.ItemContainerGenerator.ContainerFromItem(Grade.Items[0]) is DataGridRow { ActualHeight: > 0 } linha)
             _modelo.Saida.AlturaDaLinha = linha.ActualHeight;
     }
 
@@ -391,7 +394,7 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoMudarSaida(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(SaidaViewModel.AlturaDaGrade) or nameof(SaidaViewModel.AlturaDaSaida) or nameof(SaidaViewModel.Recolhida)) AplicarAlturas();
+        if (e.PropertyName is nameof(SaidaViewModel.AlturaDaGrade) or nameof(SaidaViewModel.AlturaDaSaida) or nameof(SaidaViewModel.Recolhida) or nameof(SaidaViewModel.EmFaixa)) AplicarAlturas();
     }
 
     void AplicarAlturas()
@@ -401,6 +404,7 @@ public partial class JanelaPrincipal : JanelaBase
         LinhaDaGrade.Height = new GridLength(saida.AlturaDaGrade);
         LinhaDaSaida.Height = new GridLength(saida.AlturaDaSaida);
         CampoDaSaida.Visibility = saida.Recolhida ? Visibility.Collapsed : Visibility.Visible;
+        AplicarFaixaDaSaida(saida.EmFaixa && saida.Recolhida);
         IconeDaSaida.Symbol = saida.Recolhida ? SymbolRegular.ChevronUp24 : SymbolRegular.ChevronDown24;
         BotaoSaida.ToolTip = saida.Recolhida ? Textos.Ler("SaidaAbrir") : Textos.Ler("SaidaRecolher");
     }

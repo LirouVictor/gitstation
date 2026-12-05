@@ -13,6 +13,7 @@ Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e
 | Grupos | `Configuracoes/PainelDeGrupos` | `Projetos/CatalogoDeProjetos` |
 | Coluna Versão (arquivo e propriedade por projeto) | `JanelaPrincipal/GradeDeProjetosViewModel` | `Estado/ArquivoDeVersao` |
 | Painel Saída e log detalhado do Git | `JanelaPrincipal/SaidaViewModel` | `Saida/` (`SaidaDeOperacoes`, `DetalhesDoGit`) |
+| Layout opcional da tela de projetos (barra flutuante, grupos, linhas detalhadas, Saída em faixa) e lateral com saúde dos grupos, Atividade e anel do fetch | `JanelaPrincipal/JanelaPrincipal.LayoutOpcional`, `GradeDeProjetosViewModel.Layout`, `Controles/BarraDeSaude`, `Controles/AnelDeProgresso` | `Operacoes/AtividadeDaSessao`, `Estado/UltimoCommit`, `Personalizacao/PreferenciasDeAparencia` |
 | Paleta Ctrl+K | `Controles/PaletaDeComandos*`, `BuscaDeComandos` | `Comandos/`, `Busca/` |
 
 ## Operações Git

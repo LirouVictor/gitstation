@@ -53,4 +53,40 @@ public class CalculoDaBarraTests
     [Fact]
     public void Barra_vazia_nao_ocupa_altura() =>
         CalculoDaBarra.Calcular([], [], 300, 32, 6).Altura.Should().Be(0);
+
+    [Fact]
+    public void Com_nome_sem_espaco_quebra_em_linhas_mantendo_a_largura_com_texto()
+    {
+        var layout = CalculoDaBarra.Calcular(_completas, _compactas, 250, 32, 6, comNome: true);
+
+        layout.Modo.Should().Be(ModoDaBarra.Linhas);
+        layout.Posicoes.Should().OnlyContain(p => p.Largura == 100);
+        layout.Posicoes.Select(p => p.Linha).Should().Equal(0, 0, 1);
+        layout.Altura.Should().Be(70);
+    }
+
+    [Fact]
+    public void Com_nome_cabendo_continua_capsula() =>
+        CalculoDaBarra.Calcular(_completas, _compactas, 312, 32, 6, comNome: true).Modo.Should().Be(ModoDaBarra.Capsula);
+
+    [Fact]
+    public void Barra_sempre_com_nome_nao_reduz_as_pilulas_a_icone()
+    {
+        WpfDeTeste.ExecutarAsync(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var barra = new BarraDePilulas { SempreComNome = true };
+            var pilulas = Enumerable.Range(0, 6).Select(i => new Pilula { Texto = $"Ação número {i}" }).ToList();
+            pilulas.ForEach(p => barra.Children.Add(p));
+
+            barra.Measure(new System.Windows.Size(200, double.PositiveInfinity));
+
+            barra.Modo.Should().Be(ModoDaBarra.Linhas);
+            pilulas.Should().OnlyContain(p => !p.Compacta);
+            barra.SempreComNome = false;
+            barra.Measure(new System.Windows.Size(200, double.PositiveInfinity));
+            pilulas.Should().OnlyContain(p => p.Compacta);
+            return Task.CompletedTask;
+        });
+    }
 }

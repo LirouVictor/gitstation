@@ -121,6 +121,7 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<ServicoDeDialogos>();
         servicos.AddSingleton(sp => new DialogosComResumoNaSaida(sp.GetRequiredService<ServicoDeDialogos>(), sp.GetRequiredService<SaidaDeOperacoes>()));
         servicos.AddSingleton<IServicoDeDialogos>(sp => sp.GetRequiredService<DialogosComResumoNaSaida>());
+        servicos.AddSingleton(sp => new AtividadeDaSessao(sp.GetRequiredService<DialogosComResumoNaSaida>()));
         servicos.AddSingleton<IServicoDeJanelas, ServicoDeJanelas>();
         servicos.AddTransient<PaletaDeComandosViewModel>();
         servicos.AddSingleton(sp => new ContextoDeJanela(
@@ -196,8 +197,10 @@ public static class ComposicaoDoApp
     static void AdicionarGaleriaPrincipal(IServiceCollection servicos)
     {
         servicos.AddSingleton<ILeitorDeSituacao, LeitorDeExemplo>();
+        servicos.AddSingleton<ILeitorDeUltimoCommit, LeitorDeUltimoCommitDeExemplo>();
         servicos.AddSingleton<RoteiroDaJanelaPrincipal>();
         servicos.AddSingleton<RoteiroDeIconesELayouts>();
+        servicos.AddSingleton<RoteiroDoLayoutOpcional>();
         servicos.AddSingleton<RoteiroDeParidadeGit>();
         servicos.AddSingleton<VerificacaoDeConflitoEDiff>();
     }
