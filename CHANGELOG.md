@@ -1,5 +1,15 @@
 # Histórico de versões do GitStation
 
+## 0.2.34 - 2026-12-05
+
+### Melhorado
+
+- O foco do teclado aparece com um contorno nítido no cabeçalho de grupo da grade e nos itens da lateral (grupos, Atividade, cartões e ícones da lateral recolhida), igual ao das pílulas.
+- Leitores de tela anunciam os grupos, a Atividade, as Configurações e os ícones da lateral recolhida como botões com nome, e podem acioná-los.
+- Com a lateral recolhida, a dica do Fetch automático mostra quanto falta para o próximo.
+- Com as linhas detalhadas, a coluna Projeto ficou mais larga para o nome não cortar.
+- A barra de ações flutuante esmaece as linhas que passam por baixo dela.
+
 ## 0.2.33 - 2026-12-05
 
 ### Adicionado
