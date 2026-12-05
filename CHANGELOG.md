@@ -1,5 +1,16 @@
 # Histórico de versões do GitStation
 
+## 0.2.33 - 2026-12-05
+
+### Adicionado
+
+- Opções de layout da tela de projetos em Configurações > Aparência, todas desligadas por padrão: barra de ações flutuante que aparece ao marcar projetos, grade agrupada por grupo com cabeçalhos que recolhem e expandem, linhas detalhadas com a coluna Último commit e a Saída recolhida numa faixa com o resumo da última operação e o botão Abrir log.
+- A lateral mostra a saúde de cada grupo (limpos, alterados e com atenção), a atividade da sessão (clicar numa operação abre a Saída nela) e o tempo até o próximo fetch automático.
+
+### Corrigido
+
+- O fetch automático segue o intervalo de Configurações > Git (antes era sempre de 5 minutos) e recomeça a contagem quando o intervalo muda, sem reiniciar o app.
+
 ## 0.2.32 - 2026-12-04
 
 ### Melhorado
