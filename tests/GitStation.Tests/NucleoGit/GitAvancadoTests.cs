@@ -32,12 +32,15 @@ public sealed class GitAvancadoTests : NucleoGitBase
 
         var resultado = await Operacoes.CombinarCommitsAsync(Repo.Caminho, previa.Valor, "Combinado\n\n# detalhe da mensagem", default);
         resultado.EhOk.Should().BeTrue(resultado.ToString());
+        var backup = Repo.Rodar("for-each-ref", "--format=%(refname:short)", "refs/heads/backup/");
+        backup.Should().MatchRegex(@"^backup/.+-combinar-\d{8}-\d{6}$");
+        resultado.Valor.Texto.Should().Contain(backup);
         var combinado = temPosterior ? "HEAD^" : "HEAD";
         Repo.Rodar("log", "-1", "--format=%B", combinado).Should().Be("Combinado\n\n# detalhe da mensagem");
         Repo.Rodar("rev-parse", "HEAD^{tree}").Should().Be(arvore);
         if (temPosterior) Repo.Rodar("log", "-1", "--format=%s").Should().Be("Posterior");
         Repo.Rodar("rev-parse", "refs/remotes/origin/main").Should().Be(head);
-        Repo.Rodar("for-each-ref", "--format=%(objectname)", "refs/heads/backup/combinar-*").Should().Be(head);
+        Repo.Rodar("for-each-ref", "--format=%(objectname)", "refs/heads/backup/").Should().Be(head);
     }
 
     [Fact]
@@ -51,11 +54,36 @@ public sealed class GitAvancadoTests : NucleoGitBase
         var c = Repo.Rodar("rev-parse", "HEAD");
         (await Operacoes.PrepararCombinacaoAsync(Repo.Caminho, [c, a])).EhOk.Should().BeFalse();
         var previa = (await Operacoes.PrepararCombinacaoAsync(Repo.Caminho, [b, a])).Valor;
-        File.WriteAllText(Arquivo("pendente.txt"), "local");
+        File.WriteAllText(Arquivo("b.txt"), "local");
         (await Operacoes.CombinarCommitsAsync(Repo.Caminho, previa, "Combinação", default)).EhOk.Should().BeFalse();
         Repo.Commitar("pendente.txt", "local", "Novo HEAD");
         (await Operacoes.CombinarCommitsAsync(Repo.Caminho, previa, "Combinação", default)).EhOk.Should().BeFalse();
-        Repo.Rodar("for-each-ref", "--format=%(objectname)", "refs/heads/backup/combinar-*").Should().BeEmpty();
+        Repo.Rodar("for-each-ref", "--format=%(objectname)", "refs/heads/backup/").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Combinar_commits_aceita_nao_rastreados_fora_do_intervalo_e_recusa_os_que_seriam_sobrescritos()
+    {
+        Repo.Commitar("a.txt", "a\n", "Primeiro");
+        var a = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Commitar("temporario.txt", "t\n", "Segundo");
+        Repo.Rodar("rm", "-q", "temporario.txt");
+        Repo.Rodar("commit", "-q", "-m", "Terceiro");
+        var c = Repo.Rodar("rev-parse", "HEAD");
+        var b = Repo.Rodar("rev-parse", "HEAD^");
+
+        File.WriteAllText(Arquivo("temporario.txt"), "meu");
+        var recusada = await Operacoes.PrepararCombinacaoAsync(Repo.Caminho, [c, b, a]);
+        recusada.EhOk.Should().BeFalse();
+        recusada.Erro.Causa.Should().Contain("temporario.txt");
+
+        File.Delete(Arquivo("temporario.txt"));
+        File.WriteAllText(Arquivo("anotacoes.txt"), "solto");
+        var previa = await Operacoes.PrepararCombinacaoAsync(Repo.Caminho, [c, b, a]);
+        previa.EhOk.Should().BeTrue(previa.ToString());
+        (await Operacoes.CombinarCommitsAsync(Repo.Caminho, previa.Valor, "Combinado", default)).EhOk.Should().BeTrue();
+        File.ReadAllText(Arquivo("anotacoes.txt")).Should().Be("solto");
+        Repo.Rodar("log", "-1", "--format=%s").Should().Be("Combinado");
     }
 
     [Fact]
