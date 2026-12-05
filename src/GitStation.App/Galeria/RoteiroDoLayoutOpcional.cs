@@ -36,7 +36,18 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 Conferir($"{id}: grade agrupada", janela.Grade.Items.Groups is { Count: > 1 });
                 Conferir($"{id}: Saída em faixa recolhida", modelo.Saida is { EmFaixa: true, Recolhida: true });
                 Conferir($"{id}: Atividade da lateral com as operações de exemplo", modelo.BarraLateral.Atividade.Count >= 3);
+                Conferir($"{id}: linhas detalhadas, a coluna Projeto cabe o nome ({janela.ColunaProjeto.ActualWidth:0} px, mínimo 165)",
+                    janela.ColunaProjeto.ActualWidth >= 165);
+                Conferir($"{id}: linhas detalhadas, a Situação cabe as etiquetas ({janela.ColunaSituacao.ActualWidth:0} px, mínimo 200)",
+                    janela.ColunaSituacao.ActualWidth >= 200);
+                Conferir($"{id}: véu da barra flutuante com a altura da folga ({janela.VeuDaBarraFlutuante.ActualHeight:0} px)",
+                    janela.VeuDaBarraFlutuante.ActualHeight > 0 && Math.Abs(janela.VeuDaBarraFlutuante.ActualHeight - modelo.Saida.FolgaDaGrade) < 1);
                 salvar($"layout-opcional-{id}");
+                janela.AlternarBarra();
+                await esperar(700);
+                salvar($"layout-opcional-{id}-lateral-recolhida");
+                janela.AlternarBarra();
+                await esperar(700);
                 modelo.BarraLateral.AlternarGrupo(web, somar: false);
                 await esperar(300);
             }

@@ -5,6 +5,19 @@
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/GitStation;component/Tema/Tokens.xaml"/>
   </ResourceDictionary.MergedDictionaries>
+  <!-- Foco de teclado de linhas, cartões e itens clicáveis: o mesmo contorno de 2 px das pílulas e chips. Como
+       FocusVisualStyle, só aparece quando o foco chega pelo teclado (o pontilhado padrão quase não aparece no escuro).
+       AcessoPorTeclado.Ativar aplica sozinho; controles com template próprio usam pelo FocusVisualStyle. -->
+  <Style x:Key="Foco.Contorno">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border BorderThickness="2" BorderBrush="{DynamicResource Tema.TextoForte}" CornerRadius="{StaticResource Raio.Etiqueta}"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Cartão padrão: sem sombra, mesmo contorno e cantos em todas as telas. -->
   <Style x:Key="Cartao.Padrao" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource Tema.Painel}"/>

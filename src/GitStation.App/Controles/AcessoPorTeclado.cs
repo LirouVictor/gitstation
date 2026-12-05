@@ -6,12 +6,16 @@ namespace GitStation.App.Controles;
 /// <summary>
 /// Faz de um elemento que só reage ao mouse (cartão ou linha clicável) um item de teclado: entra na ordem do Tab e
 /// Enter ou Espaço repetem o clique (<c>MouseLeftButtonUp</c>), então o mesmo manipulador atende mouse e teclado.
-/// Uso: <c>c:AcessoPorTeclado.Ativar="True"</c> junto com <c>AutomationProperties.Name</c>.
+/// Uso: <c>c:AcessoPorTeclado.Ativar="True"</c> junto com <c>AutomationProperties.Name</c>. O foco de teclado aparece com o
+/// contorno do design system (<see cref="ChaveDoFoco"/>).
 /// </summary>
 public static class AcessoPorTeclado
 {
     public static readonly DependencyProperty AtivarProperty =
         DependencyProperty.RegisterAttached("Ativar", typeof(bool), typeof(AcessoPorTeclado), new PropertyMetadata(false, AoMudar));
+
+    /// <summary>Chave do contorno de foco de teclado em <c>Controles/Superficies.xaml</c>.</summary>
+    public const string ChaveDoFoco = "Foco.Contorno";
 
     public static bool GetAtivar(DependencyObject d) => (bool)d.GetValue(AtivarProperty);
 
@@ -23,6 +27,9 @@ public static class AcessoPorTeclado
         elemento.KeyDown -= AoTeclar;
         if (e.NewValue is not true) return;
         elemento.Focusable = true;
+        // Foco visível do design system (contorno de 2 px), por referência para valer mesmo antes de entrar na árvore.
+        if (elemento.ReadLocalValue(FrameworkElement.FocusVisualStyleProperty) == DependencyProperty.UnsetValue)
+            elemento.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, ChaveDoFoco);
         elemento.KeyDown += AoTeclar;
     }
 

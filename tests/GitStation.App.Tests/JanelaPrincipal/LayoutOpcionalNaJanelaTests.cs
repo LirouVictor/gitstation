@@ -35,6 +35,8 @@ public sealed class LayoutOpcionalNaJanelaTests
                 janela.ShowActivated = false;
                 janela.ShowInTaskbar = false;
                 janela.Left = -3000;
+                janela.Width = 1280;
+                janela.Height = 712;
                 janela.Show();
                 try
                 {
@@ -48,9 +50,14 @@ public sealed class LayoutOpcionalNaJanelaTests
                     janela.ColunaUltimoCommit.Visibility.Should().Be(Visibility.Visible);
                     janela.ColunaPasta.Visibility.Should().Be(Visibility.Collapsed);
                     janela.ColunaProjeto.CellTemplate.Should().BeSameAs(janela.FindResource("CelulaProjetoDetalhada"));
+                    // Larguras padrão: o Projeto ganha o que o Último commit cede (o assunto corta com reticências; o nome não deve),
+                    // e a Situação fica como estava. As larguras medidas com dados de exemplo são conferidas na galeria.
+                    (janela.ColunaProjeto.Width.Value, janela.ColunaSituacao.Width.Value, janela.ColunaUltimoCommit.Width.Value).Should().Be((1.6, 1.9, 1.4));
                     var modelo = (JanelaPrincipalViewModel)janela.DataContext;
                     (modelo.Saida.EmFaixa, modelo.Saida.Recolhida).Should().Be((true, true));
                     if (modelo.Saida.AlturaDisponivel > 0) janela.FaixaDaSaida.Visibility.Should().Be(Visibility.Visible);
+                    // Véu em degradê atrás da barra: a mesma altura da faixa reservada no pé da grade.
+                    janela.VeuDaBarraFlutuante.Height.Should().Be(modelo.Saida.FolgaDaGrade).And.BeGreaterThan(0);
 
                     servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with
                     {
@@ -68,6 +75,7 @@ public sealed class LayoutOpcionalNaJanelaTests
                     janela.ColunaProjeto.CellTemplate.Should().BeSameAs(janela.FindResource("CelulaProjeto"));
                     janela.FaixaDaSaida.Visibility.Should().Be(Visibility.Collapsed);
                     modelo.Saida.FolgaDaGrade.Should().Be(0);
+                    janela.VeuDaBarraFlutuante.Height.Should().Be(0);
                 }
                 finally
                 {
@@ -115,6 +123,15 @@ public sealed class LayoutOpcionalNaJanelaTests
                     var botao = Controles.Visuais.Descendentes(item).OfType<System.Windows.Controls.Primitives.ToggleButton>().Single(b => b.Name == "HeaderSite");
                     botao.Focusable.Should().BeTrue();
                     KeyboardNavigation.GetAcceptsReturn(botao).Should().BeTrue();
+                    // Foco de teclado visível: o contorno do design system, não o pontilhado padrão.
+                    botao.FocusVisualStyle.Should().BeSameAs(janela.FindResource("Foco.Contorno"));
+                    // Os itens clicáveis da lateral (AcessoPorTeclado) usam o mesmo contorno.
+                    janela.CartaoConfiguracoes.FocusVisualStyle.Should().BeSameAs(janela.FindResource(Controles.AcessoPorTeclado.ChaveDoFoco));
+
+                    // Na lateral recolhida, a dica do Fetch automático traz a contagem ("próximo em ...").
+                    var fetch = (FrameworkElement)janela.FindName("FetchDoTrilho");
+                    var modelo = (JanelaPrincipalViewModel)janela.DataContext;
+                    AutomationProperties.GetHelpText(fetch).Should().Be(modelo.TextoDoFetch).And.NotBeEmpty();
 
                     expandir.Collapse();
                     grupo.Expandido.Should().BeFalse();

@@ -134,6 +134,8 @@ public partial class JanelaPrincipal
         }
 
         _modelo.Saida.FolgaDaGrade = folga;
+        // O véu cobre só a faixa reservada: rolada até o fim, a última linha fica acima dele, inteira.
+        VeuDaBarraFlutuante.Height = folga;
         if (Visuais.Descendentes(Grade).OfType<ScrollContentPresenter>().FirstOrDefault() is { Content: FrameworkElement linhas })
             linhas.Margin = new Thickness(0, 0, 0, folga);
     }
