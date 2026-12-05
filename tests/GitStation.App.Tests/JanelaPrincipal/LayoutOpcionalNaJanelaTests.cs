@@ -133,6 +133,14 @@ public sealed class LayoutOpcionalNaJanelaTests
                     var modelo = (JanelaPrincipalViewModel)janela.DataContext;
                     AutomationProperties.GetHelpText(fetch).Should().Be(modelo.TextoDoFetch).And.NotBeEmpty();
 
+                    // Itens clicáveis da lateral: botões com nome na UI Automation (antes, Border sem par: só a janela aparecia).
+                    var botoes = Controles.Visuais.Descendentes(janela).OfType<Controles.ItemClicavel>()
+                        .Select(UIElementAutomationPeer.CreatePeerForElement)
+                        .Where(p => p.GetAutomationControlType() == AutomationControlType.Button && p.IsControlElement() && p.GetPattern(PatternInterface.Invoke) is not null)
+                        .Select(p => p.GetName()).ToList();
+                    botoes.Should().Contain(["WEB", "Configurações", "Fetch automático"]);
+                    botoes.Count(n => n == "WEB").Should().Be(2, "grupo na lateral expandida e no trilho");
+
                     expandir.Collapse();
                     grupo.Expandido.Should().BeFalse();
                     expandir.ExpandCollapseState.Should().Be(ExpandCollapseState.Collapsed);

@@ -338,7 +338,7 @@
               <ItemsControl x:Name="ListaDeGrupos" ItemsSource="{Binding BarraLateral.Grupos}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type vm:ItemDeGrupo}">
-                    <Border Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="{Binding Nome}">
+                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}">
                       <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -349,7 +349,7 @@
                         <c:BarraDeSaude Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Limpos="{Binding Saude.Limpos}" Alterados="{Binding Saude.Alterados}" Atencao="{Binding Saude.Atencao}"
                                         Margin="0,5,0,0" Style="{StaticResource Esmaece}"/>
                       </Grid>
-                    </Border>
+                    </c:ItemClicavel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -373,7 +373,7 @@
               <ItemsControl x:Name="ListaDeAtividade" ItemsSource="{Binding BarraLateral.Atividade}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type vm:ItemDeAtividade}">
-                    <Border Style="{StaticResource LinhaDeGrupo}" ToolTip="{loc:Texto AtividadeAbrirNaSaida}" MouseLeftButtonUp="AoClicarAtividade" c:AcessoPorTeclado.Ativar="True"
+                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupo}" ToolTip="{loc:Texto AtividadeAbrirNaSaida}" MouseLeftButtonUp="AoClicarAtividade"
                             AutomationProperties.Name="{Binding Titulo}">
                       <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -394,7 +394,7 @@
                           <TextBlock Text="{Binding Detalhe}" Style="{StaticResource Texto.Legenda}" FontSize="11" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                       </Grid>
-                    </Border>
+                    </c:ItemClicavel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -430,12 +430,12 @@
                                AutomationProperties.Name="{loc:Texto RegraCheckout}"/>
             </Grid>
           </Border>
-          <Border x:Name="CartaoConfiguracoes" Style="{StaticResource CartaoLateral}" Cursor="Hand" MouseLeftButtonUp="AoClicarConfiguracoes" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="{loc:Texto Configuracoes}">
+          <c:ItemClicavel x:Name="CartaoConfiguracoes" Style="{StaticResource CartaoLateral}" Cursor="Hand" MouseLeftButtonUp="AoClicarConfiguracoes" AutomationProperties.Name="{loc:Texto Configuracoes}">
             <StackPanel Orientation="Horizontal" Margin="2,0">
               <ui:SymbolIcon Symbol="Settings24" FontSize="18" Foreground="{DynamicResource Tema.TextoFraco}"/>
               <TextBlock Text="{loc:Texto Configuracoes}" Margin="8,0,0,0" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" Style="{StaticResource Esmaece}"/>
             </StackPanel>
-          </Border>
+          </c:ItemClicavel>
         </StackPanel>
       </ScrollViewer>
 
@@ -443,41 +443,41 @@
       <Border x:Name="Trilho" Canvas.Left="0" Canvas.Top="0" Width="56" Height="{Binding ActualHeight, ElementName=Hospedeiro}" Background="{DynamicResource Tema.Fundo}" Style="{StaticResource TrilhoLateral}">
         <Grid Margin="0,10,0,8">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-          <ic:IconeOuPadrao x:Name="LogoDoTrilho" Uso="App" Width="36" Height="36" HorizontalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="AoClicarLogo" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="{loc:Texto ExpandirBarra}"><c:LogoGitStation Width="36" Height="36"/></ic:IconeOuPadrao>
+          <c:ItemClicavel HorizontalAlignment="Center" CornerRadius="10" Cursor="Hand" MouseLeftButtonUp="AoClicarLogo" AutomationProperties.Name="{loc:Texto ExpandirBarra}"><ic:IconeOuPadrao x:Name="LogoDoTrilho" Uso="App" Width="36" Height="36"><c:LogoGitStation Width="36" Height="36"/></ic:IconeOuPadrao></c:ItemClicavel>
           <Rectangle Grid.Row="1" Height="1" Fill="{DynamicResource Tema.Borda}" Margin="12,12"/>
           <ScrollViewer x:Name="GruposDoTrilho" Grid.Row="2" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
             <ItemsControl ItemsSource="{Binding BarraLateral.Grupos}" HorizontalAlignment="Center">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:ItemDeGrupo}">
-                <Border Style="{StaticResource ItemDoTrilho}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="{Binding Nome}">
+                <c:ItemClicavel Style="{StaticResource ItemDoTrilho}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}">
                   <ic:IconeOuPadrao Uso="Grupo" Id="{Binding Id}" Width="22" Height="22"><c:Bolinha Tom="{Binding Tom}" HorizontalAlignment="Center" VerticalAlignment="Center"/></ic:IconeOuPadrao>
-                </Border>
+                </c:ItemClicavel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
           <StackPanel x:Name="AcoesDoTrilho" Grid.Row="3" HorizontalAlignment="Center">
             <Rectangle Height="1" Fill="{DynamicResource Tema.Borda}" Margin="6,8"/>
-            <Border x:Name="FetchDoTrilho" Style="{StaticResource ItemDoTrilho}" Tag="{Binding FetchAutomatico}" MouseLeftButtonUp="AoClicarFetch" c:AcessoPorTeclado.Ativar="True"
+            <c:ItemClicavel x:Name="FetchDoTrilho" Style="{StaticResource ItemDoTrilho}" Tag="{Binding FetchAutomatico}" MouseLeftButtonUp="AoClicarFetch"
                     AutomationProperties.Name="{loc:Texto FetchAutomatico}" AutomationProperties.HelpText="{Binding TextoDoFetch}">
               <!-- Recolhida, a lateral não mostra o "próximo em N min": a dica traz a contagem junto do nome. -->
-              <Border.ToolTip>
+              <c:ItemClicavel.ToolTip>
                 <StackPanel>
                   <TextBlock Text="{loc:Texto FetchAutomatico}"/>
                   <TextBlock Text="{Binding TextoDoFetch}" Opacity="0.75"/>
                 </StackPanel>
-              </Border.ToolTip>
+              </c:ItemClicavel.ToolTip>
               <Grid Width="32" Height="32">
                 <c:AnelDeProgresso Valor="{Binding FracaoDoFetch}" Espessura="2"/>
                 <ui:SymbolIcon Symbol="ArrowSync24" FontSize="16" Foreground="{DynamicResource Tema.Azul}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Grid>
-            </Border>
-            <Border x:Name="AtalhoRegraCompacto" Style="{StaticResource ItemDoTrilho}" MouseLeftButtonUp="AoAlternarRegraDeCheckout" c:AcessoPorTeclado.Ativar="True">
+            </c:ItemClicavel>
+            <c:ItemClicavel x:Name="AtalhoRegraCompacto" Style="{StaticResource ItemDoTrilho}" MouseLeftButtonUp="AoAlternarRegraDeCheckout">
               <ui:SymbolIcon Symbol="BranchCompare24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
-            </Border>
-            <Border Style="{StaticResource ItemDoTrilho}" ToolTip="{loc:Texto Configuracoes}" MouseLeftButtonUp="AoClicarConfiguracoes" c:AcessoPorTeclado.Ativar="True" AutomationProperties.Name="{loc:Texto Configuracoes}">
+            </c:ItemClicavel>
+            <c:ItemClicavel Style="{StaticResource ItemDoTrilho}" ToolTip="{loc:Texto Configuracoes}" MouseLeftButtonUp="AoClicarConfiguracoes" AutomationProperties.Name="{loc:Texto Configuracoes}">
               <ui:SymbolIcon Symbol="Settings24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
-            </Border>
+            </c:ItemClicavel>
           </StackPanel>
         </Grid>
       </Border>

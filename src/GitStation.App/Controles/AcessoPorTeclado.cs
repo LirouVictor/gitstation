@@ -37,10 +37,14 @@ public static class AcessoPorTeclado
     {
         if (e.Key is not (Key.Enter or Key.Space) || e.OriginalSource != sender || sender is not UIElement elemento) return;
         e.Handled = true;
+        Acionar(elemento);
+    }
+
+    /// <summary>Repete o clique: o mesmo <c>MouseLeftButtonUp</c> atende mouse, teclado e o Invoke da UI Automation.</summary>
+    internal static void Acionar(UIElement elemento) =>
         elemento.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
         {
             RoutedEvent = UIElement.MouseLeftButtonUpEvent,
             Source = elemento,
         });
-    }
 }
