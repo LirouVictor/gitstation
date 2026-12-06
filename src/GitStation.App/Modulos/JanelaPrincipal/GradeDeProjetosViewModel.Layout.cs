@@ -28,6 +28,9 @@ public sealed partial class GradeDeProjetosViewModel
     /// <summary>Opção "Linhas detalhadas": a tela troca as células e a grade lê o último commit.</summary>
     public bool Detalhadas { get; private set; }
 
+    /// <summary>Opção "Outros grupos na linha".</summary>
+    public bool OutrosGruposNaLinha { get; private set; }
+
     public IReadOnlyCollection<GrupoDaGrade> Grupos => _grupos.Values;
 
     /// <summary>Linhas que a grade ocupa (para a altura da Saída): agrupada, cada cabeçalho conta como uma e grupo recolhido não mostra as dele.</summary>
@@ -56,6 +59,13 @@ public sealed partial class GradeDeProjetosViewModel
             OnPropertyChanged(nameof(Detalhadas));
         }
 
+        if (OutrosGruposNaLinha != p.OutrosGruposNaLinha)
+        {
+            OutrosGruposNaLinha = p.OutrosGruposNaLinha;
+            OnPropertyChanged(nameof(OutrosGruposNaLinha));
+            MostrarOutrosGrupos();
+        }
+
         if (lerCommits && !Lendo) _ = LerUltimosCommitsAsync([.. _todos.Select(i => i.Projeto)]);
     }
 
@@ -76,6 +86,27 @@ public sealed partial class GradeDeProjetosViewModel
             var grupo = new GrupoDaGrade(id, nome, tom, posicao) { Expandido = !_grupos.TryGetValue(id, out var antigo) || antigo.Expandido };
             grupo.PropertyChanged += AoMudarGrupo;
             return grupo;
+        }
+    }
+
+    /// <summary>
+    /// Um projeto pode estar em vários grupos, mas a grade agrupada o mostra só no principal: a etiqueta diz em quais outros ele
+    /// também está, na ordem da lateral e na cor do primeiro deles.
+    /// </summary>
+    void MostrarOutrosGrupos()
+    {
+        var catalogo = _configuracao.Catalogo;
+        var tons = BarraLateralViewModel.TonsDosGrupos(catalogo.Grupos);
+        foreach (var item in _todos)
+        {
+            var outros = !OutrosGruposNaLinha ? [] : catalogo.Grupos
+                .Where(g => !string.Equals(g.Id, item.Projeto.GrupoPrincipal, StringComparison.OrdinalIgnoreCase)
+                            && item.Projeto.Grupos.Contains(g.Id, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+            item.OutrosGrupos = outros.Count == 0 ? null : new EtiquetaVisual(
+                outros.Count == 1 ? Localizacao.Textos.Formatar("OutrosGruposUm", outros[0].Nome) : Localizacao.Textos.Formatar("OutrosGruposVarios", outros.Count),
+                tons.GetValueOrDefault(outros[0].Id, TomDeCor.Neutro));
+            item.DicaDosOutrosGrupos = outros.Count == 0 ? null : Localizacao.Textos.Formatar("OutrosGruposDica", string.Join(", ", outros.Select(g => g.Nome)));
         }
     }
 

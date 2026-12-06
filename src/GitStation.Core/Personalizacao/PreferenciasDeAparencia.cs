@@ -54,6 +54,9 @@ public sealed record PreferenciasDeAparencia
     /// <summary>Linha da grade em duas linhas: pasta sob o nome, branch com ícone e a coluna "Último commit".</summary>
     public bool LinhasDetalhadas { get; init; }
 
+    /// <summary>A linha da grade ganha uma etiqueta com os outros grupos do projeto, além do principal (onde a grade agrupada o põe).</summary>
+    public bool OutrosGruposNaLinha { get; init; }
+
     /// <summary>A Saída começa recolhida numa faixa com o resumo da última operação e o botão "Abrir log".</summary>
     public bool SaidaEmFaixa { get; init; }
 

@@ -2,6 +2,7 @@ using System.IO;
 using GitStation.App.Controles;
 using GitStation.App.Galeria;
 using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Estado;
 using GitStation.Core.Operacoes;
@@ -142,6 +143,61 @@ public sealed class LayoutOpcionalTests : IDisposable
 
         grade.MoverProjeto(ultimoDaWeb, MovimentoDeProjeto.Inicio);
         grade.Visiveis.First(i => i.Grupo!.Id == Familias.Web).Should().BeSameAs(ultimoDaWeb);
+    }
+
+    // ---- outros grupos na linha ----
+
+    /// <summary>Os dados de exemplo com o loja-app (principal APP) também nos grupos WEB e FRAMEWORK, e o loja-web também no APP.</summary>
+    sealed class ConfiguracaoComVariosGrupos : IConfiguracaoDeProjetos
+    {
+        readonly ConfiguracaoDeExemplo _exemplo = new();
+
+        public ConfiguracaoComVariosGrupos() => Projetos = [.. _exemplo.Projetos.Select(p => p.Nome switch
+        {
+            "loja-app" => p with { Grupos = [Familias.Framework, .. p.Grupos, Familias.Web] },
+            "loja-web" => p with { Grupos = [.. p.Grupos, Familias.App] },
+            _ => p,
+        })];
+
+        public event EventHandler? Alterado { add { } remove { } }
+
+        public bool Ligado => false;
+
+        public CatalogoDeProjetos Catalogo => _exemplo.Catalogo;
+
+        public IReadOnlyList<Projeto> Projetos { get; }
+
+        public string Aviso => "";
+
+        public Resultado<Nada> Salvar(CatalogoDeProjetos catalogo) => _exemplo.Salvar(catalogo);
+
+        public Resultado<Nada> SalvarModoBeta(bool ligado) => _exemplo.SalvarModoBeta(ligado);
+
+        public Resultado<Nada> SalvarRaiz(string raiz) => _exemplo.SalvarRaiz(raiz);
+    }
+
+    [Fact]
+    public void Outros_grupos_na_linha_aparecem_so_com_a_opcao_e_sem_o_principal()
+    {
+        var configuracao = new ConfiguracaoComVariosGrupos();
+        using var grade = new GradeDeProjetosViewModel(new ProjetosConfigurados(configuracao), configuracao, new LeitorDeExemplo(), _coordenador,
+            _relogio, _janela, _aparencia, new LeitorDeUltimoCommitDeExemplo(_relogio));
+        var app = grade.Visiveis.Single(i => i.Nome == "loja-app");
+        var web = grade.Visiveis.Single(i => i.Nome == "loja-web");
+        app.TemOutrosGrupos.Should().BeFalse();
+
+        _aparencia.Alterar(p => p with { OutrosGruposNaLinha = true });
+
+        var nomes = configuracao.Catalogo;
+        app.OutrosGrupos!.Texto.Should().Be("também em 2 grupos");
+        app.DicaDosOutrosGrupos.Should().Be($"Também em: {nomes.NomeDoGrupo(Familias.Web)}, {nomes.NomeDoGrupo(Familias.Framework)}", "na ordem da lateral");
+        app.OutrosGrupos.Tom.Should().Be(BarraLateralViewModel.TonsDosGrupos(nomes.Grupos)[Familias.Web]);
+        web.OutrosGrupos!.Texto.Should().Be($"também em {nomes.NomeDoGrupo(Familias.App)}");
+        grade.Visiveis.Where(i => i.Nome is not ("loja-app" or "loja-web")).Should().OnlyContain(i => !i.TemOutrosGrupos);
+
+        _aparencia.Alterar(p => p with { OutrosGruposNaLinha = false });
+        app.TemOutrosGrupos.Should().BeFalse();
+        app.DicaDosOutrosGrupos.Should().BeNull();
     }
 
     // ---- linhas detalhadas ----

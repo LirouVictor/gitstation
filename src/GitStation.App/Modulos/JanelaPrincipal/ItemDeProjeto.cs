@@ -58,7 +58,17 @@ public sealed partial class ItemDeProjeto(Projeto projeto, TomDeCor tomDoGrupo, 
     [ObservableProperty]
     string _ultimoCommitDetalhe = "";
 
+    /// <summary>Opção "Outros grupos na linha": etiqueta com os grupos do projeto além do principal (nula sem a opção ou sem outros).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemOutrosGrupos))]
+    EtiquetaVisual? _outrosGrupos;
+
+    [ObservableProperty]
+    string? _dicaDosOutrosGrupos;
+
     bool _silencioso;
+
+    public bool TemOutrosGrupos => OutrosGrupos is not null;
 
     public Projeto Projeto { get; } = projeto;
 

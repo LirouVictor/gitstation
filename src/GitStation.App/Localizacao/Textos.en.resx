@@ -988,6 +988,11 @@
   <data name="AgruparPorGrupoDescricao" xml:space="preserve"><value>Group repositories: one collapsible block per sidebar group</value></data>
   <data name="LinhasDetalhadas" xml:space="preserve"><value>Detailed rows</value></data>
   <data name="LinhasDetalhadasDescricao" xml:space="preserve"><value>Detailed rows: folder under the name and the Last commit column</value></data>
+  <data name="OutrosGruposNaLinha" xml:space="preserve"><value>Other groups in the row</value></data>
+  <data name="OutrosGruposNaLinhaDescricao" xml:space="preserve"><value>Other groups in the row: a tag next to the name with the repository's other groups, besides the main one</value></data>
+  <data name="OutrosGruposUm" xml:space="preserve"><value>also in {0}</value></data>
+  <data name="OutrosGruposVarios" xml:space="preserve"><value>also in {0} groups</value></data>
+  <data name="OutrosGruposDica" xml:space="preserve"><value>Also in: {0}</value></data>
   <data name="SaidaEmFaixa" xml:space="preserve"><value>Collapsed output strip</value></data>
   <data name="SaidaEmFaixaDescricao" xml:space="preserve"><value>Collapsed output strip: shows the last operation summary and opens the log on demand</value></data>
   <data name="UltimoCommit" xml:space="preserve"><value>Last commit</value></data>

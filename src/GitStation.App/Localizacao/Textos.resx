@@ -988,6 +988,11 @@
   <data name="AgruparPorGrupoDescricao" xml:space="preserve"><value>Agrupar projetos por grupo: um bloco recolhível para cada grupo da lateral</value></data>
   <data name="LinhasDetalhadas" xml:space="preserve"><value>Linhas detalhadas</value></data>
   <data name="LinhasDetalhadasDescricao" xml:space="preserve"><value>Linhas detalhadas: pasta sob o nome do projeto e a coluna Último commit</value></data>
+  <data name="OutrosGruposNaLinha" xml:space="preserve"><value>Outros grupos na linha</value></data>
+  <data name="OutrosGruposNaLinhaDescricao" xml:space="preserve"><value>Outros grupos na linha: etiqueta ao lado do nome com os outros grupos do projeto, além do principal</value></data>
+  <data name="OutrosGruposUm" xml:space="preserve"><value>também em {0}</value></data>
+  <data name="OutrosGruposVarios" xml:space="preserve"><value>também em {0} grupos</value></data>
+  <data name="OutrosGruposDica" xml:space="preserve"><value>Também em: {0}</value></data>
   <data name="SaidaEmFaixa" xml:space="preserve"><value>Saída recolhida em faixa</value></data>
   <data name="SaidaEmFaixaDescricao" xml:space="preserve"><value>Saída recolhida em faixa: mostra o resumo da última operação e abre o log quando você pedir</value></data>
   <data name="UltimoCommit" xml:space="preserve"><value>Último commit</value></data>

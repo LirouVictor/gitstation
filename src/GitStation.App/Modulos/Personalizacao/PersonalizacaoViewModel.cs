@@ -240,6 +240,12 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set => _aparencia.Alterar(p => p with { LinhasDetalhadas = value });
     }
 
+    public bool OutrosGruposNaLinha
+    {
+        get => Preferencias.OutrosGruposNaLinha;
+        set => _aparencia.Alterar(p => p with { OutrosGruposNaLinha = value });
+    }
+
     public bool SaidaEmFaixa
     {
         get => Preferencias.SaidaEmFaixa;

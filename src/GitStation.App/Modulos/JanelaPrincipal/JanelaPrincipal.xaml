@@ -217,6 +217,8 @@
       <StackPanel Orientation="Horizontal" ToolTip="{Binding Dica}">
         <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource InicioDaCelulaProjeto}" VerticalAlignment="Center"/>
         <TextBlock Text="{Binding Nome}" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}"/>
+        <c:Etiqueta Texto="{Binding OutrosGrupos.Texto}" Tom="{Binding OutrosGrupos.Tom}" ToolTip="{Binding DicaDosOutrosGrupos}" Margin="8,0,0,0" VerticalAlignment="Center"
+                    Visibility="{Binding TemOutrosGrupos, Converter={x:Static c:Conversores.VisivelSe}}"/>
       </StackPanel>
     </DataTemplate>
 
@@ -225,7 +227,11 @@
       <DockPanel ToolTip="{Binding Dica}" Margin="0,5">
         <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource InicioDaCelulaProjeto}" VerticalAlignment="Center"/>
         <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
+          <DockPanel>
+            <c:Etiqueta Texto="{Binding OutrosGrupos.Texto}" Tom="{Binding OutrosGrupos.Tom}" ToolTip="{Binding DicaDosOutrosGrupos}" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center"
+                        Visibility="{Binding TemOutrosGrupos, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
           <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
       </DockPanel>

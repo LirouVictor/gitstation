@@ -210,6 +210,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
                 return item;
             }),
         ];
+        MostrarOutrosGrupos();
         SincronizarMarcas();
         Filtrar();
         OnPropertyChanged(nameof(TemFonteDeVersao));
