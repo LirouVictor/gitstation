@@ -116,6 +116,25 @@
       </Style.Triggers>
     </Style>
 
+    <!-- Grupo da lateral: todos os projetos dele marcados ganham o fundo de seleção (vários grupos ao mesmo tempo, como na
+         grade); o passar do mouse continua por cima. Parcial só destaca a contagem. -->
+    <Style x:Key="LinhaDeGrupoMarcavel" TargetType="Border" BasedOn="{StaticResource LinhaDeGrupo}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Completo}" Value="True"><Setter Property="Background" Value="{DynamicResource Tema.GradeSel}"/></DataTrigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Tema.GradeHover}"/></Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ContagemDoGrupo" TargetType="TextBlock" BasedOn="{StaticResource Texto.Legenda}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Parcial}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tema.Destaque}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Completo}" Value="True">
+          <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
+          <Setter Property="FontWeight" Value="SemiBold"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
     <Style x:Key="TextoDaBranch" TargetType="TextBlock">
       <Setter Property="Text" Value="{Binding Branch}"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
@@ -338,13 +357,14 @@
               <ItemsControl x:Name="ListaDeGrupos" ItemsSource="{Binding BarraLateral.Grupos}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type vm:ItemDeGrupo}">
-                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}">
+                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupoMarcavel}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}"
+                                    AutomationProperties.ItemStatus="{Binding Texto}">
                       <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <ic:IconeOuPadrao Uso="Grupo" Id="{Binding Id}" Width="16" Height="16" HorizontalAlignment="Left" Margin="2,0,0,0"><c:Bolinha Tom="{Binding Tom}" HorizontalAlignment="Left"/></ic:IconeOuPadrao>
                         <TextBlock Grid.Column="1" Text="{Binding Nome}" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Esmaece}"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Texto}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Texto}" Style="{StaticResource ContagemDoGrupo}" VerticalAlignment="Center"/>
                         <!-- Saúde do grupo: limpos, alterados e atenção, na proporção; neutra antes da primeira leitura. -->
                         <c:BarraDeSaude Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Limpos="{Binding Saude.Limpos}" Alterados="{Binding Saude.Alterados}" Atencao="{Binding Saude.Atencao}"
                                         Margin="0,5,0,0" Style="{StaticResource Esmaece}"/>
@@ -449,7 +469,8 @@
             <ItemsControl ItemsSource="{Binding BarraLateral.Grupos}" HorizontalAlignment="Center">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:ItemDeGrupo}">
-                <c:ItemClicavel Style="{StaticResource ItemDoTrilho}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}">
+                <c:ItemClicavel Style="{StaticResource ItemDoTrilho}" Tag="{Binding Completo}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}"
+                                AutomationProperties.ItemStatus="{Binding Texto}">
                   <ic:IconeOuPadrao Uso="Grupo" Id="{Binding Id}" Width="22" Height="22"><c:Bolinha Tom="{Binding Tom}" HorizontalAlignment="Center" VerticalAlignment="Center"/></ic:IconeOuPadrao>
                 </c:ItemClicavel>
               </DataTemplate>
