@@ -1,5 +1,16 @@
 # Histórico de versões do GitStation
 
+## 0.2.35 - 2026-12-06
+
+### Adicionado
+
+- Opção Outros grupos na linha em Configurações > Aparência: o projeto que está em mais de um grupo ganha uma etiqueta ao lado do nome com os outros grupos dele (por exemplo, "também em Web"). Desligada por padrão.
+
+### Melhorado
+
+- A barra de ações flutuante fica sempre numa linha só. As ações que não cabem vão para o topo do menu Mais e voltam para a barra quando a janela alarga.
+- Na lateral, todos os grupos com os projetos inteiramente marcados aparecem selecionados, e a contagem de um grupo marcado em parte fica em destaque.
+
 ## 0.2.34 - 2026-12-05
 
 ### Melhorado
