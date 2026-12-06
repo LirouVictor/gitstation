@@ -33,6 +33,7 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 modelo.AtualizarTempos();
                 await esperar(700);
                 Conferir($"{id}: barra flutuante visível com projetos marcados", janela.BarraFlutuante.Visibility == Visibility.Visible);
+                Conferir($"{id}: barra flutuante numa linha só (modo {janela.BarraDeAcoes.Modo})", janela.BarraDeAcoes.Modo != Controles.ModoDaBarra.Linhas);
                 Conferir($"{id}: grade agrupada", janela.Grade.Items.Groups is { Count: > 1 });
                 Conferir($"{id}: Saída em faixa recolhida", modelo.Saida is { EmFaixa: true, Recolhida: true });
                 Conferir($"{id}: Atividade da lateral com as operações de exemplo", modelo.BarraLateral.Atividade.Count >= 3);

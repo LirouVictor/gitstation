@@ -27,6 +27,14 @@ public sealed class BarraDePilulas : Panel
         nameof(SempreComNome), typeof(bool), typeof(BarraDePilulas),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    /// <summary>
+    /// Com <see cref="SempreComNome"/>, a barra fica numa linha só: esta pílula (a Mais) nunca sai, e as que não cabem ficam
+    /// ocultas em <see cref="Transbordadas"/> para o menu dela as oferecer.
+    /// </summary>
+    public static readonly DependencyProperty PilulaDoTransbordoProperty = DependencyProperty.Register(
+        nameof(PilulaDoTransbordo), typeof(UIElement), typeof(BarraDePilulas),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     readonly Dictionary<UIElement, (double Completa, double Compacta, double Altura)> _medidas = [];
     readonly Dictionary<UIElement, (Point Posicao, int Linha)> _anteriores = [];
     LayoutDaBarra? _layout;
@@ -46,6 +54,15 @@ public sealed class BarraDePilulas : Panel
         get => (bool)GetValue(SempreComNomeProperty);
         set => SetValue(SempreComNomeProperty, value);
     }
+
+    public UIElement? PilulaDoTransbordo
+    {
+        get => (UIElement?)GetValue(PilulaDoTransbordoProperty);
+        set => SetValue(PilulaDoTransbordoProperty, value);
+    }
+
+    /// <summary>Pílulas que não couberam na linha, na ordem da barra (vazia fora do modo <see cref="ModoDaBarra.Transbordo"/>).</summary>
+    public IReadOnlyList<UIElement> Transbordadas { get; private set; } = [];
 
     /// <summary>Texto de uma pílula mudou: as larguras guardadas não valem mais.</summary>
     public void EsquecerLarguras()
@@ -68,7 +85,8 @@ public sealed class BarraDePilulas : Panel
         _altura = filhos.Count == 0 ? 0 : filhos.Max(f => _medidas[f].Altura);
         var layout = CalculoDaBarra.Calcular(
             [.. filhos.Select(f => _medidas[f].Completa)], [.. filhos.Select(f => _medidas[f].Compacta)],
-            availableSize.Width, _altura, Espaco, SempreComNome);
+            availableSize.Width, _altura, Espaco, SempreComNome,
+            SempreComNome && PilulaDoTransbordo is { } mais ? filhos.IndexOf(mais) : -1);
 
         _mudouDeModo |= _layout is not null && _layout.Modo != layout.Modo;
         _layout = layout;
@@ -76,8 +94,12 @@ public sealed class BarraDePilulas : Panel
         for (var i = 0; i < filhos.Count; i++)
         {
             if (filhos[i] is Pilula pilula) pilula.Compacta = !SempreComNome && layout.Modo != ModoDaBarra.Capsula;
+            // Hidden (e não Collapsed): continua medindo o tamanho natural para voltar quando couber, mas sai do Tab e do clique.
+            filhos[i].Visibility = layout.Posicoes[i].Oculta ? Visibility.Hidden : Visibility.Visible;
             filhos[i].Measure(new Size(layout.Posicoes[i].Largura, _altura));
         }
+
+        Transbordadas = [.. filhos.Where((_, i) => layout.Posicoes[i].Oculta)];
 
         return new Size(layout.Largura, layout.Altura);
     }
@@ -101,6 +123,12 @@ public sealed class BarraDePilulas : Panel
             var posicao = _layout.Posicoes[i];
             var novo = new Point(posicao.X, posicao.Y);
             filho.Arrange(new Rect(novo, new Size(posicao.Largura, _altura)));
+            if (posicao.Oculta)
+            {
+                _anteriores.Remove(filho);
+                continue;
+            }
+
             if (_anteriores.TryGetValue(filho, out var antes) && (_mudouDeModo || antes.Linha != posicao.Linha))
                 Deslizar(filho, antes.Posicao - novo);
             _anteriores[filho] = (novo, posicao.Linha);

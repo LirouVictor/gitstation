@@ -226,6 +226,7 @@ public partial class JanelaPrincipal : JanelaBase
         var pilula = new Pilula { Texto = d.Texto, Icone = FabricaDeComandos.Icone(d.Icone), Tom = d.Tom, Preenchida = d.Destaque, IdDoIcone = d.IdPrincipal ?? "pilula:" + d.Texto };
         ToolTipService.SetShowOnDisabled(pilula, true);
         LigarMenuDaPilula(d.Texto, pilula);
+        if (d.Texto == OrganizacaoDaBarra.Obrigatoria) LigarTransbordo(acao, pilula);
         if (acao.TemMenu) pilula.Command = new RelayCommand(() => { });
         else pilula.Command = new AsyncRelayCommand(async () => { if (acao.Principal is { } c) await c.ExecutarAsync(); });
 
@@ -239,28 +240,6 @@ public partial class JanelaPrincipal : JanelaBase
         acao.PropertyChanged += (_, _) => Atualizar();
         Atualizar();
         return pilula;
-    }
-
-    static System.Windows.Controls.ContextMenu CriarMenu(IReadOnlyList<ItemDeMenu> itens)
-    {
-        var menu = new System.Windows.Controls.ContextMenu();
-        foreach (var item in itens)
-        {
-            var comando = item.Comando;
-            var entrada = new Wpf.Ui.Controls.MenuItem
-            {
-                Header = comando.Texto,
-                Icon = new SymbolIcon(FabricaDeComandos.Icone(comando.Icone)),
-                InputGestureText = comando.Atalho ?? string.Empty,
-                IsEnabled = item.Habilitado,
-                ToolTip = item.Motivo,
-                Command = new AsyncRelayCommand(() => comando.ExecutarAsync()),
-            };
-            ToolTipService.SetShowOnDisabled(entrada, true);
-            menu.Items.Add(entrada);
-        }
-
-        return menu;
     }
 
     // ---- barra lateral ----

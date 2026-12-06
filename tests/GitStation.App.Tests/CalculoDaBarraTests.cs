@@ -70,6 +70,75 @@ public class CalculoDaBarraTests
         CalculoDaBarra.Calcular(_completas, _compactas, 312, 32, 6, comNome: true).Modo.Should().Be(ModoDaBarra.Capsula);
 
     [Fact]
+    public void Com_transbordo_fica_numa_linha_e_oculta_as_que_nao_cabem()
+    {
+        // Três pílulas de 100 e a Mais (60) por último: em 280 cabem duas e a Mais; a terceira vai para o menu.
+        var layout = CalculoDaBarra.Calcular([100, 100, 100, 60], [40, 40, 40, 40], 280, 32, 6, comNome: true, transbordo: 3);
+
+        layout.Modo.Should().Be(ModoDaBarra.Transbordo);
+        layout.Altura.Should().Be(32);
+        layout.Posicoes.Select(p => p.Oculta).Should().Equal(false, false, true, false);
+        layout.Posicoes.Should().OnlyContain(p => p.Linha == 0);
+        var mais = layout.Posicoes[3];
+        (mais.X + mais.Largura).Should().BeApproximately(280, 0.001);
+    }
+
+    [Fact]
+    public void Transbordo_corta_na_primeira_que_nao_cabe_sem_pular_para_uma_menor()
+    {
+        var layout = CalculoDaBarra.Calcular([100, 200, 50, 60], [40, 40, 40, 40], 230, 32, 6, comNome: true, transbordo: 3);
+
+        layout.Posicoes.Select(p => p.Oculta).Should().Equal(false, true, true, false);
+    }
+
+    [Fact]
+    public void Transbordo_mantem_a_pilula_mais_no_lugar_dela_na_ordem()
+    {
+        var layout = CalculoDaBarra.Calcular([60, 100, 100, 100], [40, 40, 40, 40], 280, 32, 6, comNome: true, transbordo: 0);
+
+        layout.Posicoes.Select(p => p.Oculta).Should().Equal(false, false, false, true);
+        layout.Posicoes[0].X.Should().Be(0);
+    }
+
+    [Fact]
+    public void Sem_espaco_nem_para_a_mais_ela_continua_sozinha() =>
+        CalculoDaBarra.Calcular([100, 60], [40, 40], 30, 32, 6, comNome: true, transbordo: 1)
+            .Posicoes.Select(p => p.Oculta).Should().Equal(true, false);
+
+    [Fact]
+    public void Com_transbordo_cabendo_tudo_continua_capsula() =>
+        CalculoDaBarra.Calcular([100, 100, 60], [40, 40, 40], 400, 32, 6, comNome: true, transbordo: 2).Modo.Should().Be(ModoDaBarra.Capsula);
+
+    [Fact]
+    public void Barra_flutuante_esconde_o_que_transborda_e_devolve_ao_sair_dela()
+    {
+        WpfDeTeste.ExecutarAsync(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var barra = new BarraDePilulas { SempreComNome = true };
+            var pilulas = Enumerable.Range(0, 6).Select(i => new Pilula { Texto = $"Ação número {i}" }).ToList();
+            var mais = new Pilula { Texto = "Mais" };
+            pilulas.ForEach(p => barra.Children.Add(p));
+            barra.Children.Add(mais);
+            barra.PilulaDoTransbordo = mais;
+
+            barra.Measure(new System.Windows.Size(300, double.PositiveInfinity));
+
+            barra.Modo.Should().Be(ModoDaBarra.Transbordo);
+            barra.DesiredSize.Height.Should().Be(mais.DesiredSize.Height);
+            mais.Visibility.Should().Be(System.Windows.Visibility.Visible);
+            barra.Transbordadas.Should().NotBeEmpty().And.OnlyContain(p => p.Visibility == System.Windows.Visibility.Hidden);
+            barra.Transbordadas.Should().Equal(pilulas.Skip(pilulas.Count - barra.Transbordadas.Count));
+
+            barra.SempreComNome = false;
+            barra.Measure(new System.Windows.Size(300, double.PositiveInfinity));
+            barra.Transbordadas.Should().BeEmpty();
+            pilulas.Should().OnlyContain(p => p.Visibility == System.Windows.Visibility.Visible);
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public void Barra_sempre_com_nome_nao_reduz_as_pilulas_a_icone()
     {
         WpfDeTeste.ExecutarAsync(() =>
