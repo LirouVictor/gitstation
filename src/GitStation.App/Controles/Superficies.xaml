@@ -99,6 +99,48 @@
     <Setter Property="Padding" Value="0,5,11,6"/>
   </Style>
 
+  <!-- O modelo do WPF UI põe os itens num StackPanel sem rolagem. Quando o menu não cabe abaixo nem acima do alvo (o Mais da
+       barra flutuante, com as pílulas que transbordaram), o WPF encolhe a janela do menu à tela e os últimos itens somem.
+       Mesmo modelo, com os itens dentro de um ScrollViewer. -->
+  <Style TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <ui:EffectThicknessDecorator Thickness="30">
+            <Border x:Name="Border" BorderThickness="1" Padding="0,3" CornerRadius="8"
+                    BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+              <Border.RenderTransform>
+                <TranslateTransform/>
+              </Border.RenderTransform>
+              <Border.Effect>
+                <DropShadowEffect ShadowDepth="10" Color="#FF202020" Direction="270" Opacity="0.135" BlurRadius="20"/>
+              </Border.Effect>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+                <StackPanel Orientation="Vertical" IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+              </ScrollViewer>
+            </Border>
+          </ui:EffectThicknessDecorator>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Popup.IsOpen" Value="True">
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Border" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                     From="-90" To="0" Duration="0:0:0.167">
+                      <DoubleAnimation.EasingFunction>
+                        <CircleEase EasingMode="EaseOut"/>
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
 
   <Style TargetType="c:GradePadrao" BasedOn="{StaticResource {x:Type DataGrid}}">
     <Setter Property="AutoGenerateColumns" Value="False"/>

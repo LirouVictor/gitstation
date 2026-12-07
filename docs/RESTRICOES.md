@@ -62,6 +62,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 ## Interface
 
+- O modelo de `ContextMenu` do WPF UI não tem rolagem: quando o menu não cabe abaixo nem acima do alvo, o WPF o encolhe à tela e os últimos itens somem (o Mais da barra flutuante, com as pílulas transbordadas). O `Superficies.xaml` repete o modelo com os itens num `ScrollViewer`; o `MenuDeContextoTests` confere.
 - Um `Popup` WPF pode ficar na posição antiga quando a janela que contém o `PlacementTarget` se move. O `CampoComSugestoes` fecha a lista em `LocationChanged` da janela e solta a inscrição em `Unloaded`.
 
 - DataGrid com uma coluna `*` e pouco espaço espreme as colunas de largura fixa até ~20 px em vez de rolar. Ponha `MinWidth` em todas as colunas (ver a grade de commits do histórico).
