@@ -548,7 +548,6 @@
   <data name="InterfaceBranchOuTag" xml:space="preserve"><value>Branch ou tag</value></data>
   <data name="InterfaceGuardarERestaurarAlteracoesAutomaticamenteAuto" xml:space="preserve"><value>Guardar e restaurar alterações automaticamente (auto-stash)</value></data>
   <data name="InterfaceDescricaoDoConflito" xml:space="preserve"><value>Descrição do conflito</value></data>
-  <data name="InterfaceArquivosGitStatusS" xml:space="preserve"><value>Arquivos (git status -s):</value></data>
   <data name="InterfaceArquivosEmConflito" xml:space="preserve"><value>Arquivos em conflito</value></data>
   <data name="InterfaceResolvaOsArquivosOEditorDo" xml:space="preserve"><value>Resolva os arquivos (o editor do GitStation já faz o git add) e escolha como seguir. Fechar a janela ou Esc aborta e devolve o repositório ao estado anterior.</value></data>
   <data name="InterfaceResolverAqui2" xml:space="preserve"><value>Resolver aqui…</value></data>

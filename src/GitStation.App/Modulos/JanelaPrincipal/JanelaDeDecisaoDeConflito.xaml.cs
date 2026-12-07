@@ -32,7 +32,10 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
         Descricao.Text = conflito.Descricao;
         Aviso.Text = conflito.Aviso ?? "";
         Aviso.Visibility = string.IsNullOrWhiteSpace(conflito.Aviso) ? Visibility.Collapsed : Visibility.Visible;
-        Arquivos.Text = conflito.Status.Length > 0 ? conflito.Status : Textos.Ler("ConflitoNenhumArquivoListado");
+        var arquivos = ArquivoDoConflito.Ler(conflito.Status).Select(ArquivoDoConflitoVisual.De).ToList();
+        Arquivos.ItemsSource = arquivos;
+        Arquivos.Visibility = arquivos.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        SemArquivos.Visibility = arquivos.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
         BotaoContinuar.Content = conflito.TextoContinuar;
         BotaoPular.Content = conflito.TextoPular;
         BotaoAbortar.Content = conflito.TextoAbortar;
@@ -54,4 +57,13 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
         Resultado = decisao;
         Close();
     }
+}
+
+/// <summary>Linha da lista de arquivos da decisão de conflito: caminho e etiqueta no estilo da coluna Situação da grade.</summary>
+public sealed record ArquivoDoConflitoVisual(string Caminho, EtiquetaVisual Etiqueta)
+{
+    public string NomeAcessivel => $"{Caminho}: {Etiqueta.Texto}";
+
+    public static ArquivoDoConflitoVisual De(ArquivoDoConflito arquivo) =>
+        new(arquivo.Caminho, new(arquivo.Situacao, arquivo.EmConflito ? TomDeCor.Vermelho : TomDeCor.Neutro));
 }

@@ -216,6 +216,7 @@
   <data name="ConflitoDU" xml:space="preserve"><value>excluído de um lado, alterado do outro</value></data>
   <data name="ConflitoAU" xml:space="preserve"><value>criado de um lado</value></data>
   <data name="ConflitoDD" xml:space="preserve"><value>excluído dos dois lados</value></data>
+  <data name="ConflitoArquivoSemConflito" xml:space="preserve"><value>sem conflito</value></data>
   <data name="Conflitos_Um" xml:space="preserve"><value>{0} conflito</value></data>
   <data name="Conflitos_Outros" xml:space="preserve"><value>{0} conflitos</value></data>
   <data name="ConflitoSemEscolha" xml:space="preserve"><value>Ainda há {0} sem escolha.</value></data>

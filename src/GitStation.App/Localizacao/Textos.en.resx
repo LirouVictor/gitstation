@@ -548,7 +548,6 @@
   <data name="InterfaceBranchOuTag" xml:space="preserve"><value>Branch or tag</value></data>
   <data name="InterfaceGuardarERestaurarAlteracoesAutomaticamenteAuto" xml:space="preserve"><value>Automatically stash and restore changes</value></data>
   <data name="InterfaceDescricaoDoConflito" xml:space="preserve"><value>Conflict description</value></data>
-  <data name="InterfaceArquivosGitStatusS" xml:space="preserve"><value>Files (git status -s):</value></data>
   <data name="InterfaceArquivosEmConflito" xml:space="preserve"><value>Conflicting files</value></data>
   <data name="InterfaceResolvaOsArquivosOEditorDo" xml:space="preserve"><value>Resolve the files and choose how to continue. The GitStation editor stages resolved files. Close the window or press Esc to abort and restore the repository.</value></data>
   <data name="InterfaceResolverAqui2" xml:space="preserve"><value>Resolve here…</value></data>

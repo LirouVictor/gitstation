@@ -32,7 +32,7 @@ public sealed class RoteiroDeParidadeGit(IServiceProvider servicos, IServicoDeTe
             await CapturarMenuAsync(menu, dono, Path.Combine(destino, $"menu-de-contexto-{id}.png"));
 
             var janela = servicos.GetRequiredService<JanelaDeDecisaoDeConflito>();
-            janela.Receber(new ConflitoDoGit("Merge", item.Projeto, $"Conflito ao mesclar develop em {item.Branch}", "UU src/Pedido.java\nUU pom.xml\nAA docs/nota.md", "Ainda há arquivos em conflito. Resolva e faça git add antes de continuar.",
+            janela.Receber(new ConflitoDoGit("Merge", item.Projeto, $"Conflito no merge de develop em {item.Branch}", "M  src/Cliente.java\nUU src/Pedido.java\nUD pom.xml\nAA docs/nota.md\nR  docs/antigo.md -> docs/leia-me.md", "Ainda há arquivos em conflito. Resolva e faça git add antes de continuar.",
                 "Já resolvi: continuar", "Pular este projeto", "Abortar (todos)"));
             await CapturarAsync(janela, dono, Path.Combine(destino, $"decisao-de-conflito-{id}.png"));
             resultado.Add($"ok: decisão de conflito ({id}) capturada");
