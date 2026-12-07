@@ -1,5 +1,27 @@
 # GitStation release history
 
+## In development
+
+### Added
+
+- Blame and File history in the conflict editor, on each top pane: the left one shows the current side (HEAD) and the right one the incoming commit (in merge, rebase and cherry-pick). The windows open on top of the editor, without leaving the conflict. When the file does not exist on one side, that side's buttons are disabled and the tooltip says why.
+
+### Improved
+
+- The commit checkboxes in the history and cherry-pick use the theme's look, like the main screen grid, instead of the white Windows box, and toggle with a single click. Before, on a row that was not selected, the first click only selected the row.
+- The conflict window lists the files with their path and a label for the kind of conflict (changed on both sides, created on both sides, etc.), instead of the git status output. Files no longer in conflict come last, as "no conflict".
+- Portuguese interface uses "merge" consistently.
+- New Single search at the top option, in Settings, Appearance, Repository screen layout (off by default). When on, one field at the top of the screen, with some spacing, combines the command palette and the project search: typing filters the grid and lists the matching commands below; Ctrl+K and Ctrl+F go to it, Enter runs the chosen command and Esc clears it. Refresh status becomes an icon only, next to the Projects title.
+- The cherry-pick queue deletes its backup branch (backup/cherry-*) by itself when it finishes, in each project where every commit was applied or skipped. If the queue is aborted, something fails or the branch moved to another commit, the backup stays and the summary says why. Before, the backup was kept forever.
+- Switching files in the conflict editor is much faster. Each switch used to run about 20 git commands one after another and took 1 to 2 s on large classes; now it runs 6 commands in two rounds, and the file is fully shown in about half a second, even with 10,000 lines.
+
+### Fixed
+
+- On the main screen grid, the clicked row (or the one opened from the right-click menu) had the same blue background as checked rows, even with its box unchecked. The current row now has no background: blue is only for checked rows, the highlight shows only under the mouse and, with the keyboard, the current row gets the focus outline. Clicking another row's box also makes it the current row.
+- Deleting and cleaning up branches pushed the backup branch to origin when they deleted the branch there. The backup now stays on this computer only, also when the branch existed only on origin (the copy comes from the remote commit). To push it, check "Also push the backup to origin". The other backups (reset, squash, cherry-pick queue) were already local only.
+- Installing an update first closes the diff, the conflict resolver and Settings the normal way, so they ask about unsaved changes. Before, the app closed right away and the edits were lost.
+- The Version column on the main screen was nearly black in the dark theme. It now uses the theme's secondary text color, also with projects grouped.
+
 ## 0.2.37 - 2026-12-07
 
 ### Added

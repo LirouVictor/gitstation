@@ -1,5 +1,27 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+### Adicionado
+
+- Blame e Histórico do arquivo no editor de conflito, em cada painel de cima: o da esquerda mostra o lado atual (HEAD) e o da direita, o commit que está entrando (no merge, no rebase e no cherry-pick). As janelas abrem por cima do editor, sem precisar sair do conflito. Se o arquivo não existe num dos lados, os botões daquele lado ficam desativados e a dica diz por quê.
+
+### Melhorado
+
+- As caixas de marcar commits no histórico e no cherry-pick usam o visual do tema, igual à grade da tela principal, em vez da caixa branca do Windows, e marcam com um clique só. Antes, numa linha não selecionada, o primeiro clique só selecionava a linha.
+- A janela de conflito lista os arquivos com o caminho e uma etiqueta do tipo de conflito (alterado dos dois lados, criado dos dois lados etc.), em vez da saída do git status. Os arquivos que já não estão em conflito aparecem no fim, como "sem conflito".
+- A interface em português usa só "merge" em todos os textos (por exemplo, "Conflito no merge de develop em feature").
+- Nova opção Busca única no topo, em Configurações, Aparência, Layout da tela de projetos (desligada por padrão). Ligada, um campo só no topo da tela, com respiro, junta a paleta de comandos e a busca de projeto: digitar filtra a grade e lista embaixo os comandos que batem; Ctrl+K e Ctrl+F levam a ele, Enter executa o comando escolhido e Esc limpa. O Atualizar status vira só o ícone, ao lado do título Projetos.
+- A fila de cherry-pick apaga sozinha a branch de backup (backup/cherry-*) quando termina, em cada projeto em que todos os commits foram aplicados ou pulados. Se a fila for abortada, algo falhar ou a branch tiver mudado de commit, o backup fica, e o resumo diz por quê. Antes o backup ficava para sempre.
+- Trocar de arquivo no editor de conflito ficou bem mais rápido. Antes cada troca rodava uns 20 comandos do git, um depois do outro, e levava de 1 a 2 s em classes grandes; agora são 6 comandos em duas rodadas, e o arquivo aparece completo em cerca de meio segundo, mesmo com 10 mil linhas.
+
+### Corrigido
+
+- Na grade da tela principal, a linha clicada (ou aberta pelo menu do botão direito) ficava com o mesmo fundo azul das linhas marcadas, mesmo com a caixa desmarcada. Agora a linha atual não tem fundo: o azul fica só para as marcadas, o realce aparece só com o mouse por cima e, pelo teclado, a linha atual ganha o contorno de foco. Clicar na caixa de outra linha também a torna a atual.
+- Excluir e Limpeza de branches mandavam a branch de backup para o origin quando apagavam a branch lá. Agora o backup fica só neste computador, também quando a branch existia só no origin (a cópia sai do commit remoto). Para enviar, marque "Enviar o backup também para o origin". Os outros backups (reset, combinar commits, fila de cherry-pick) já eram só locais.
+- Instalar uma atualização fecha antes o diff, o resolvedor de conflito e as Configurações pelo caminho normal, então eles perguntam sobre o que não foi salvo. Antes o app fechava direto e as edições se perdiam.
+- A coluna Versão da tela principal aparecia quase preta no tema escuro. Agora usa a cor de texto secundário do tema, também com os projetos agrupados.
+
 ## 0.2.37 - 2026-12-07
 
 ### Adicionado

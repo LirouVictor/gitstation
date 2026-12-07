@@ -60,6 +60,7 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
         Conferir($"{id}: o cartão Configurações entra no Tab e tem nome para leitor de tela", _janela.FindName("CartaoConfiguracoes") is System.Windows.Controls.Border { Focusable: true } cartao && System.Windows.Automation.AutomationProperties.GetName(cartao) == "Configurações");
         Conferir($"{id}: o botão da Saída tem nome acessível", System.Windows.Automation.AutomationProperties.GetName((DependencyObject)_janela.FindName("BotaoSaida")).Length > 0);
         Salvar($"principal-{id}-expandida");
+        await LinhaSelecionadaAsync(id);
 
         await RecolherBarraAsync(id);
         modelo.Saida.Alternar();
@@ -78,6 +79,19 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
         modelo.Grade.Busca = "";
         modelo.BarraLateral.AlternarGrupo(web, somar: false);
         await Esperar(300);
+    }
+
+    // Linha atual (clique) desmarcada, entre linhas marcadas: fica com o fundo normal, sem o azul de marcada.
+    async Task LinhaSelecionadaAsync(string id)
+    {
+        var desmarcada = _janela.Grade.Items.OfType<ItemDeProjeto>().First(i => !i.Marcado);
+        _janela.Grade.SelectedItem = desmarcada;
+        await Esperar(300);
+        var fundo = (_janela.Grade.ItemContainerGenerator.ContainerFromItem(desmarcada) as System.Windows.Controls.DataGridRow)?.Background as SolidColorBrush;
+        var marcada = (SolidColorBrush)_janela.FindResource("Tema.GradeSel");
+        Conferir($"{id}: linha selecionada e desmarcada ({desmarcada.Nome}) fica com o fundo normal", (fundo?.Color.A ?? 0) == 0);
+        Salvar($"principal-{id}-linha-selecionada");
+        _janela.Grade.SelectedItem = null;
     }
 
     async Task RecolherBarraAsync(string id)

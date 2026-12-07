@@ -316,7 +316,10 @@ public partial class JanelaPrincipal : JanelaBase
     void AoClicarNaGrade(object sender, MouseButtonEventArgs e)
     {
         _arrastePreparado = null;
-        if (e.OriginalSource is not DependencyObject origem || Ancestral<ButtonBase>(origem) is not null || Ancestral<DataGridColumnHeader>(origem) is not null) return;
+        if (e.OriginalSource is not DependencyObject origem || Ancestral<DataGridColumnHeader>(origem) is not null) return;
+        // Qualquer clique numa linha (caixa, menu, a própria linha) a torna a atual: a anterior não fica para trás.
+        if (Ancestral<DataGridRow>(origem) is { Item: ItemDeProjeto atual }) Grade.SelectedItem = atual;
+        if (Ancestral<ButtonBase>(origem) is not null) return;
         if (Ancestral<DataGridRow>(origem) is { Item: ItemDeProjeto item })
         {
             item.Marcado = !item.Marcado;
@@ -335,6 +338,16 @@ public partial class JanelaPrincipal : JanelaBase
     void PrepararLinhasDaGrade()
     {
         var estilo = new Style(typeof(DataGridRow), Grade.RowStyle);
+        // A linha atual (clique, clique direito, teclado) não pinta o fundo: no estilo base ela é GradeSel, o mesmo das marcadas, e
+        // uma linha desmarcada parecia marcada e ficava assim depois de marcar outras. O teclado mostra a linha pelo contorno de foco;
+        // o hover volta depois da seleção, e atenção e marcada vêm por último e prevalecem.
+        estilo.Setters.Add(new Setter(FocusVisualStyleProperty, FindResource("Foco.Contorno")));
+        var selecionada = new Trigger { Property = DataGridRow.IsSelectedProperty, Value = true };
+        selecionada.Setters.Add(new Setter(BackgroundProperty, System.Windows.Media.Brushes.Transparent));
+        estilo.Triggers.Add(selecionada);
+        var mouse = new Trigger { Property = IsMouseOverProperty, Value = true };
+        mouse.Setters.Add(new Setter(BackgroundProperty, new DynamicResourceExtension("Tema.GradeHover")));
+        estilo.Triggers.Add(mouse);
         estilo.Triggers.Add(Gatilho(nameof(ItemDeProjeto.RequerAtencao), "Fundo.Alterado"));
         estilo.Triggers.Add(Gatilho(nameof(ItemDeProjeto.Marcado), "Tema.GradeSel"));
         Grade.RowStyle = estilo;

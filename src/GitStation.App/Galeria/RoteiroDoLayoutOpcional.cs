@@ -43,7 +43,11 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                     janela.ColunaSituacao.ActualWidth >= 200);
                 Conferir($"{id}: véu da barra flutuante com a altura da folga ({janela.VeuDaBarraFlutuante.ActualHeight:0} px)",
                     janela.VeuDaBarraFlutuante.ActualHeight > 0 && Math.Abs(janela.VeuDaBarraFlutuante.ActualHeight - modelo.Saida.FolgaDaGrade) < 1);
+                // Uma linha desmarcada selecionada, para conferir que ela não parece marcada na grade agrupada.
+                janela.Grade.SelectedItem = janela.Grade.Items.OfType<ItemDeProjeto>().First(i => !i.Marcado);
+                await esperar(200);
                 salvar($"layout-opcional-{id}");
+                janela.Grade.SelectedItem = null;
                 janela.AlternarBarra();
                 await esperar(700);
                 salvar($"layout-opcional-{id}-lateral-recolhida");
