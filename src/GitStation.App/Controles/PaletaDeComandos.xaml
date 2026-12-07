@@ -5,7 +5,7 @@
              xmlns:c="clr-namespace:GitStation.App.Controles"
              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
              Width="640" RenderTransformOrigin="0.5,0">
-  <Border Background="{DynamicResource Tema.Painel}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
+  <Border x:Name="Painel" Background="{DynamicResource Tema.Painel}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
           CornerRadius="{StaticResource Raio.Controle}" Padding="8">
     <Border.Effect>
       <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.3" Color="Black"/>
@@ -13,8 +13,9 @@
     <StackPanel>
       <c:CampoDeBusca x:Name="Campo" PlaceholderText="{loc:Texto PaletaBuscarComando}"
                   Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="AoTeclar"/>
-      <!-- Altura fixa: a paleta não encolhe nem cresce a cada letra digitada. -->
-      <Grid Height="292" Margin="0,6,0,0">
+      <!-- Altura fixa: a paleta não encolhe nem cresce a cada letra digitada. Só a lista (abaixo da busca da janela principal)
+           acompanha o número de comandos, até a mesma altura. -->
+      <Grid x:Name="AreaDaLista" Height="292" Margin="0,6,0,0">
       <ListBox x:Name="Lista" Style="{StaticResource Lista.Virtualizada}"
                ItemsSource="{Binding Itens}" SelectedItem="{Binding Selecionado}"
                ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False"

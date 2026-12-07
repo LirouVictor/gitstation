@@ -58,6 +58,7 @@ public partial class JanelaPrincipal
         if (p.BarraDeAcoesFlutuante != _flutuante) TrocarLugarDasAcoes(p.BarraDeAcoesFlutuante);
         if (p.AgruparProjetosPorGrupo != _agrupada) Agrupar(p.AgruparProjetosPorGrupo);
         if (p.LinhasDetalhadas != _detalhadas) Detalhar(p.LinhasDetalhadas);
+        if (p.BuscaUnica != _buscaUnica) AplicarBuscaUnica(p.BuscaUnica);
     }
 
     // ---- barra de ações flutuante ----

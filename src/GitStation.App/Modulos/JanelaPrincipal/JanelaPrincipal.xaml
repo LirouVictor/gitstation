@@ -530,6 +530,10 @@
               <DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate>
             </ui:Button.ContentTemplate>
           </ui:Button>
+          <!-- Opção Busca única: no lugar do botão da paleta, filtra a grade e lista abaixo os comandos que batem. -->
+          <c:CampoDeBusca x:Name="BuscaUnica" Visibility="Collapsed" HorizontalAlignment="Stretch" MaxWidth="680" Margin="128,0"
+                          Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="AoTeclaNaBuscaUnica"
+                          LostKeyboardFocus="AoSairDaBuscaUnica"/>
         </Grid>
         <Border x:Name="AvisoDeAtualizacao" Visibility="Collapsed" Style="{StaticResource Cartao.Padrao}" Margin="16,8,16,0" Padding="10">
           <DockPanel>

@@ -118,6 +118,8 @@
                        HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="{loc:Texto OutrosGruposNaLinha}"/>
       <ui:ToggleSwitch IsChecked="{Binding SaidaEmFaixa, Mode=TwoWay}" Content="{loc:Texto SaidaEmFaixaDescricao}"
                        HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="{loc:Texto SaidaEmFaixa}"/>
+      <ui:ToggleSwitch IsChecked="{Binding BuscaUnica, Mode=TwoWay}" Content="{loc:Texto BuscaUnicaDescricao}"
+                       HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="{loc:Texto BuscaUnica}"/>
     </StackPanel>
 
     <TextBlock Text="{loc:Texto BarraLateral}" Style="{StaticResource Rotulo}"/>

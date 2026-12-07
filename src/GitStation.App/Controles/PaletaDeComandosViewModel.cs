@@ -31,7 +31,14 @@ public sealed partial class PaletaDeComandosViewModel(
     public void Mover(int passo)
     {
         if (Itens.Count == 0) return;
-        var atual = Selecionado is null ? -1 : Itens.ToList().IndexOf(Selecionado);
+        if (Selecionado is null)
+        {
+            // Sem nada escolhido (a lista abaixo da busca da janela principal), a seta para cima vai ao último.
+            Selecionado = passo > 0 ? Itens[0] : Itens[^1];
+            return;
+        }
+
+        var atual = Itens.ToList().IndexOf(Selecionado);
         Selecionado = Itens[(atual + passo + Itens.Count) % Itens.Count];
     }
 

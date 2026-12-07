@@ -52,6 +52,7 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 modelo.BarraLateral.AlternarGrupo(web, somar: false);
                 await esperar(300);
             }
+            await BuscaUnicaAsync(janela, salvar, esperar, antes);
         }
         finally
         {
@@ -59,6 +60,44 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
         }
 
         return _verificacoes;
+    }
+
+    // Opção Busca única, sozinha e com o resto do layout opcional: campo no topo, lista de comandos e busca sem resultado.
+    async Task BuscaUnicaAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar, PreferenciasDeAparencia antes)
+    {
+        foreach (var junto in new[] { false, true })
+        {
+            preferencias.Alterar(_ => antes with
+            {
+                BuscaUnica = true, BarraDeAcoesFlutuante = junto, AgruparProjetosPorGrupo = junto, LinhasDetalhadas = junto, SaidaEmFaixa = junto,
+            });
+            var sufixo = junto ? "-layout-opcional" : "";
+            foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro })
+            {
+                tema.Trocar(id, animar: false);
+                await esperar(600);
+                Conferir($"{id}{sufixo}: busca única no topo e busca de projeto fora do cabeçalho",
+                    janela.BuscaUnica.IsVisible && !janela.CampoDeBusca.IsVisible && !janela.CampoDeComandos.IsVisible);
+                Conferir($"{id}{sufixo}: Atualizar status só com o ícone", janela.BotaoAtualizarStatus.Content is null);
+                salvar($"busca-unica-{id}{sufixo}");
+                if (junto) continue;
+
+                janela.BuscaUnica.Text = "fetch";
+                await esperar(500);
+                Conferir($"{id}: digitar abre a lista de comandos embaixo da busca", janela.Paleta is { Aberta: true, SoLista: true });
+                salvar($"busca-unica-{id}-comandos");
+                janela.BuscaUnica.Text = "zzz";
+                await esperar(500);
+                Conferir($"{id}: sem comando que bata, só a grade filtra", janela.Paleta is not { Aberta: true } && modelo.Grade.SemLinhas);
+                salvar($"busca-unica-{id}-vazio");
+                janela.BuscaUnica.Text = "";
+                janela.AlternarBarra();
+                await esperar(700);
+                salvar($"busca-unica-{id}-lateral-recolhida");
+                janela.AlternarBarra();
+                await esperar(700);
+            }
+        }
     }
 
     void Conferir(string nome, bool ok) => _verificacoes.Add($"{(ok ? "ok" : "FALHOU")}: {nome}");

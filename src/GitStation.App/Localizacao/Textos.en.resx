@@ -1015,6 +1015,9 @@
   <data name="OutrosGruposDica" xml:space="preserve"><value>Also in: {0}</value></data>
   <data name="SaidaEmFaixa" xml:space="preserve"><value>Collapsed output strip</value></data>
   <data name="SaidaEmFaixaDescricao" xml:space="preserve"><value>Collapsed output strip: shows the last operation summary and opens the log on demand</value></data>
+  <data name="BuscaUnica" xml:space="preserve"><value>Single search at the top</value></data>
+  <data name="BuscaUnicaDescricao" xml:space="preserve"><value>Single search at the top: typing filters the projects and lists the matching commands; Ctrl+K and Ctrl+F go to it</value></data>
+  <data name="AtalhoBuscarProjetoOuComando" xml:space="preserve"><value>Search project or command</value></data>
   <data name="UltimoCommit" xml:space="preserve"><value>Last commit</value></data>
   <data name="DesmarcarTodos" xml:space="preserve"><value>Clear selection</value></data>
   <data name="BarraFlutuanteMarcado" xml:space="preserve"><value>1 selected</value></data>

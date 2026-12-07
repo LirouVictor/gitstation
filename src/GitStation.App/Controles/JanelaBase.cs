@@ -91,15 +91,23 @@ public class JanelaBase : FluentWindow
     /// </summary>
     public FrameworkElement? AncoraDaPaleta { get; set; }
 
-    public void AbrirPaleta()
+    public virtual void AbrirPaleta()
     {
         if (Paleta is null) return;
-        PosicionarPaleta(Paleta);
+        PosicionarPaleta(Paleta, abaixo: false);
         Paleta.Abrir();
     }
 
+    /// <summary>Só a lista de comandos, logo abaixo da âncora (a busca única da janela principal), que continua com o foco.</summary>
+    protected void MostrarListaDeComandos()
+    {
+        if (Paleta is null) return;
+        PosicionarPaleta(Paleta, abaixo: true);
+        Paleta.MostrarLista();
+    }
+
     // A caixa de busca da paleta cai exatamente sobre a âncora: o recuo é o padding do painel da paleta.
-    void PosicionarPaleta(PaletaDeComandos paleta)
+    void PosicionarPaleta(PaletaDeComandos paleta, bool abaixo)
     {
         const double Recuo = 8;
         if (AncoraDaPaleta is not { IsVisible: true } ancora || paleta.Parent is not Grid grade || grade.RowDefinitions.Count < 2)
@@ -115,7 +123,8 @@ public class JanelaBase : FluentWindow
         var esquerda = Math.Max(0, origem.X - Recuo);
         paleta.HorizontalAlignment = HorizontalAlignment.Left;
         paleta.Width = Math.Clamp(fim.X + Recuo - esquerda, 0, Math.Max(0, grade.ActualWidth - esquerda));
-        paleta.Margin = new Thickness(esquerda, Math.Max(0, origem.Y - topoDaLinha - Recuo), 0, 0);
+        var topo = abaixo ? origem.Y + ancora.ActualHeight + 4 - topoDaLinha : origem.Y - topoDaLinha - Recuo;
+        paleta.Margin = new Thickness(esquerda, Math.Max(0, topo), 0, 0);
     }
 
     public override void OnApplyTemplate()
@@ -200,8 +209,11 @@ public class JanelaBase : FluentWindow
     protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseDown(e);
-        if (Paleta is { Aberta: true } paleta && !paleta.Contem(e.OriginalSource as DependencyObject)) paleta.Fechar();
+        if (Paleta is { Aberta: true } paleta && !paleta.Contem(e.OriginalSource as DependencyObject) && !NaAncora(e.OriginalSource as DependencyObject)) paleta.Fechar();
     }
+
+    bool NaAncora(DependencyObject? elemento) =>
+        AncoraDaPaleta is { } ancora && elemento is Visual or System.Windows.Media.Media3D.Visual3D && (ancora == elemento || ancora.IsAncestorOf(elemento));
 
     bool TratarEsc()
     {

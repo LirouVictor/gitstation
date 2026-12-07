@@ -31,6 +31,7 @@ public sealed class CabecalhoDeProjetos : Grid
     BarraDePilulas _pilulas = null!;
     bool _preferirUmaLinha;
     bool _acoesFlutuantes;
+    bool _semBusca;
 
     public bool EmUmaLinha => (bool)GetValue(EmUmaLinhaProperty);
 
@@ -52,6 +53,21 @@ public sealed class CabecalhoDeProjetos : Grid
             InvalidateMeasure();
         }
     }
+
+    /// <summary>Opção Busca única: a busca de projeto sai do cabeçalho e a coluna dela some.</summary>
+    internal bool SemBusca
+    {
+        get => _semBusca;
+        set
+        {
+            if (_semBusca == value) return;
+            _semBusca = value;
+            PosicionarAcoes(EmUmaLinha, ResumoAoLadoDasAcoes);
+            InvalidateMeasure();
+        }
+    }
+
+    double LarguraDaBusca => _semBusca ? 0 : LarguraDaBuscaEmLinha;
 
     internal void PreferirUmaLinha(bool valor)
     {
@@ -75,7 +91,7 @@ public sealed class CabecalhoDeProjetos : Grid
         _resumo.Measure(infinito);
         var acoes = _resumo.DesiredSize.Width + _pilulas.LarguraCompacta(EspacoEntreAcoesEmLinha);
         var emUmaLinha = largura >= _titulo.DesiredSize.Width + _atualizar.DesiredSize.Width
-            + LarguraDaBuscaEmLinha + (2 * MargemDasAcoesEmLinha) + acoes;
+            + LarguraDaBusca + (2 * MargemDasAcoesEmLinha) + acoes;
         var cabeNoCartao = largura >= acoes + (2 * (RecuoDoCartaoDeAcoes + 1));
         return (emUmaLinha, emUmaLinha || cabeNoCartao);
     }
@@ -83,7 +99,7 @@ public sealed class CabecalhoDeProjetos : Grid
     void PosicionarAcoes(bool emUmaLinha, bool resumoAoLado)
     {
         ColumnDefinitions[1].Width = emUmaLinha ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        ColumnDefinitions[2].Width = emUmaLinha ? new GridLength(LarguraDaBuscaEmLinha) : new GridLength(1, GridUnitType.Star);
+        ColumnDefinitions[2].Width = emUmaLinha ? new GridLength(LarguraDaBusca) : new GridLength(1, GridUnitType.Star);
         SetRow(_acoes, emUmaLinha ? 0 : 1);
         SetColumn(_acoes, emUmaLinha ? 1 : 0);
         SetColumnSpan(_acoes, emUmaLinha ? 1 : 4);

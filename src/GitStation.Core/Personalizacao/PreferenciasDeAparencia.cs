@@ -60,6 +60,9 @@ public sealed record PreferenciasDeAparencia
     /// <summary>A Saída começa recolhida numa faixa com o resumo da última operação e o botão "Abrir log".</summary>
     public bool SaidaEmFaixa { get; init; }
 
+    /// <summary>Uma busca só, no topo: digitar filtra a grade e lista os comandos que batem (no lugar da paleta Ctrl+K e da busca de projeto).</summary>
+    public bool BuscaUnica { get; init; }
+
     /// <summary>Tema do editor no diff e no conflito (id da lista do App). Nulo ou desconhecido = "gitstation", que segue o tema do app.</summary>
     public string? TemaDoEditor { get; init; }
 

@@ -35,15 +35,20 @@ public partial class PaletaDeComandos : UserControl
 
     PaletaDeComandosViewModel? Modelo => DataContext as PaletaDeComandosViewModel;
 
+    /// <summary>
+    /// Só a lista, sem a caixa de busca própria: quem digita é um campo da janela (a busca única da janela principal), que
+    /// repassa o texto, as setas e o Enter. Sem comando que bata, a lista fecha em vez de mostrar o estado vazio.
+    /// </summary>
+    public bool SoLista { get; private set; }
+
     /// <summary>Com a paleta já aberta, só devolve o foco à busca.</summary>
     public void Abrir()
     {
-        if (!Aberta)
+        if (!Aberta || SoLista)
         {
             Modelo?.Reiniciar();
-            _fechando = false;
-            Visibility = Visibility.Visible;
-            ServicoDeTransicao.EntrarAsync(Animador, Fora).SemEsperar();
+            DefinirModo(soLista: false);
+            Entrar();
         }
 
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
@@ -52,6 +57,39 @@ public partial class PaletaDeComandos : UserControl
             Keyboard.Focus(Campo);
             Campo.SelectAll();
         });
+    }
+
+    /// <summary>Abre (ou mantém aberta) só a lista, sem tirar o foco de quem digita.</summary>
+    public void MostrarLista()
+    {
+        DefinirModo(soLista: true);
+        if (!Aberta) Entrar();
+    }
+
+    void Entrar()
+    {
+        _fechando = false;
+        Visibility = Visibility.Visible;
+        ServicoDeTransicao.EntrarAsync(Animador, Fora).SemEsperar();
+    }
+
+    void DefinirModo(bool soLista)
+    {
+        SoLista = soLista;
+        Campo.Visibility = soLista ? Visibility.Collapsed : Visibility.Visible;
+        Painel.Padding = new Thickness(soLista ? 4 : 8);
+        AreaDaLista.Margin = new Thickness(0, soLista ? 0 : 6, 0, 0);
+        if (soLista)
+        {
+            AreaDaLista.ClearValue(HeightProperty);
+            AreaDaLista.MaxHeight = 292;
+        }
+        else
+        {
+            AreaDaLista.Height = 292;
+        }
+
+        AtualizarVazio();
     }
 
     public async void Fechar()
@@ -85,14 +123,19 @@ public partial class PaletaDeComandos : UserControl
     {
         if (e.PropertyName == nameof(PaletaDeComandosViewModel.Itens))
         {
-            var semItens = Modelo?.Itens.Count == 0;
-            Vazio.Visibility = semItens ? Visibility.Visible : Visibility.Collapsed;
-            Lista.Visibility = semItens ? Visibility.Collapsed : Visibility.Visible;
+            AtualizarVazio();
         }
         else if (e.PropertyName == nameof(PaletaDeComandosViewModel.Selecionado) && Modelo?.Selecionado is { } item)
         {
             Lista.ScrollIntoView(item);
         }
+    }
+
+    void AtualizarVazio()
+    {
+        var semItens = Modelo?.Itens.Count == 0;
+        Vazio.Visibility = semItens && !SoLista ? Visibility.Visible : Visibility.Collapsed;
+        Lista.Visibility = semItens ? Visibility.Collapsed : Visibility.Visible;
     }
 
     void AoTeclar(object origem, KeyEventArgs e)

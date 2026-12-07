@@ -85,6 +85,7 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoMudarGrade(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(GradeDeProjetosViewModel.Busca)) AtualizarListaDeComandos();
         if (e.PropertyName == nameof(GradeDeProjetosViewModel.TemFonteDeVersao)) AtualizarColunaVersao();
         if (e.PropertyName is nameof(GradeDeProjetosViewModel.QuantidadeMarcada) or nameof(GradeDeProjetosViewModel.Total)
             or nameof(GradeDeProjetosViewModel.TextoForaDaBusca)) Cabecalho.InvalidateMeasure();
@@ -201,7 +202,7 @@ public partial class JanelaPrincipal : JanelaBase
         switch (id)
         {
             case "janela.atualizar": _modelo.Grade.AtualizarAsync().SemEsperar(); break;
-            case "janela.buscar-projetos": CampoDeBusca.Focus(); CampoDeBusca.SelectAll(); break;
+            case "janela.buscar-projetos": FocarBusca(); break;
             case "janela.barra-lateral": AlternarBarra(); break;
             case "janela.saida": _modelo.Saida.Alternar(); break;
             case "janela.marcar-todos": _modelo.Grade.MarcarVisiveis(true); break;

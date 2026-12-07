@@ -23,12 +23,16 @@ public partial class JanelaPrincipal
             AtualizarRotuloDaBusca();
             BotaoBarra.ToolTip = Dica(Textos.Ler("AtalhoRecolherBarra"), "janela.barra-lateral");
             LogoDoTrilho.ToolTip = Dica(Textos.Ler("AtalhoExpandirBarra"), "janela.barra-lateral");
-            BotaoAtualizarStatus.ToolTip = Dica(Textos.Ler("AtalhoLerDeNovo"), "janela.atualizar");
+            BotaoAtualizarStatus.ToolTip = Dica(Textos.Ler(_buscaUnica ? "AtualizarStatus" : "AtalhoLerDeNovo"), "janela.atualizar");
+            BuscaUnica.PlaceholderText = Dica(Textos.Ler("AtalhoBuscarProjetoOuComando"), "paleta.abrir");
+            AutomationProperties.SetName(BuscaUnica, Textos.Ler("AtalhoBuscarProjetoOuComando"));
+            AutomationProperties.SetAcceleratorKey(BuscaUnica, mapa.Efetivo("paleta.abrir") ?? "");
         }
 
         void AtualizarRotuloDaBusca() => CampoDeBusca.PlaceholderText = Cabecalho.EmUmaLinha ? buscarProjeto : rotuloDaBusca;
 
         Cabecalho.MudouUmaLinha += AtualizarRotuloDaBusca;
+        _atualizarDicas = Atualizar;
         Loaded += (_, _) => Atualizar();
         void AoMudar(Core.Personalizacao.PreferenciasDeAparencia _) => Dispatcher.Invoke(Atualizar);
         atalhos.PreferenciasAlteradas += AoMudar;

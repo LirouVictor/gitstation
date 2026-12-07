@@ -1015,6 +1015,9 @@
   <data name="OutrosGruposDica" xml:space="preserve"><value>Também em: {0}</value></data>
   <data name="SaidaEmFaixa" xml:space="preserve"><value>Saída recolhida em faixa</value></data>
   <data name="SaidaEmFaixaDescricao" xml:space="preserve"><value>Saída recolhida em faixa: mostra o resumo da última operação e abre o log quando você pedir</value></data>
+  <data name="BuscaUnica" xml:space="preserve"><value>Busca única no topo</value></data>
+  <data name="BuscaUnicaDescricao" xml:space="preserve"><value>Busca única no topo: digitar filtra os projetos e lista os comandos que batem; Ctrl+K e Ctrl+F levam a ela</value></data>
+  <data name="AtalhoBuscarProjetoOuComando" xml:space="preserve"><value>Buscar projeto ou comando</value></data>
   <data name="UltimoCommit" xml:space="preserve"><value>Último commit</value></data>
   <data name="DesmarcarTodos" xml:space="preserve"><value>Desmarcar todos</value></data>
   <data name="BarraFlutuanteMarcado" xml:space="preserve"><value>1 marcado</value></data>
