@@ -46,7 +46,7 @@ public sealed class AcoesDeReset(
         var nome = OperacoesEmAndamento.Nome(tipo).ToLowerInvariant();
         var abortar = await dialogos.ConfirmarAsync(new Previa(Textos.Formatar("ResetEmAndamento", projeto.Nome, nome),
             Textos.Formatar("ResetAbortarAntes", nome),
-            [projeto.Nome]));
+            [projeto.Nome]) { Destrutiva = true });
         if (!abortar) return false;
         await acoes.Rodar(emAndamento, new PedidoDeControle(projeto, PassoDaOperacao.Abortar, JaConfirmado: true));
         return OperacaoEmAndamento.Detectar(projeto.Caminho).Length == 0;

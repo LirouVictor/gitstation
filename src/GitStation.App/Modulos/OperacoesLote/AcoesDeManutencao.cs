@@ -125,7 +125,7 @@ public sealed class AcoesDeManutencao(
         var final = opcoes with { Selecionadas = selecionadas, Backup = r.Caixa("backup"), Previa = previa.Itens };
         if (!final.Backup)
         {
-            if (!await dialogos.ConfirmarAsync(new Previa(Textos.Ler("OperacaoExcluirSemBackup"), Textos.Ler("OperacaoAsBranchesNaoMescladasSeraoApagadas"), [Core.Plural.De(selecionadas.Count, "Branches")]))) return;
+            if (!await dialogos.ConfirmarAsync(new Previa(Textos.Ler("OperacaoExcluirSemBackup"), Textos.Ler("OperacaoAsBranchesNaoMescladasSeraoApagadas"), [Core.Plural.De(selecionadas.Count, "Branches")]) { Destrutiva = true })) return;
             final = final with { ConfirmouExtra = true };
         }
 

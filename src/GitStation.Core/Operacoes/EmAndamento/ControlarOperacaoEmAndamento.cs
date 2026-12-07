@@ -53,9 +53,9 @@ public sealed class ControlarOperacaoEmAndamento(IProjetos projetos, IServicoDeD
         var nome = OperacoesEmAndamento.Nome(tipo);
         return opcoes.Passo switch
         {
-            PassoDaOperacao.Pular => new(Mensagens.Ler("EmAndamentoPularCommit"), Mensagens.Formatar("EmAndamentoPularDescarta", nome), [opcoes.Projeto.Nome]),
+            PassoDaOperacao.Pular => new(Mensagens.Ler("EmAndamentoPularCommit"), Mensagens.Formatar("EmAndamentoPularDescarta", nome), [opcoes.Projeto.Nome]) { Destrutiva = true },
             PassoDaOperacao.Abortar => new(Mensagens.Formatar("EmAndamentoAbortar", nome.ToLowerInvariant()),
-                Mensagens.Formatar("EmAndamentoAbortarVolta", opcoes.Projeto.Nome, nome.ToLowerInvariant()), [opcoes.Projeto.Nome]),
+                Mensagens.Formatar("EmAndamentoAbortarVolta", opcoes.Projeto.Nome, nome.ToLowerInvariant()), [opcoes.Projeto.Nome]) { Destrutiva = true },
             _ => null,
         };
     }

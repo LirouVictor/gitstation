@@ -60,6 +60,7 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
 
         opcoes = await PrepararOpcoesAsync(opcoes, alvo, sinais.Abortar);
         var previa = await MontarPreviaAsync(opcoes, alvo, sinais.Abortar);
+        if (previa is not null && Destrutiva) previa = previa with { Destrutiva = true };
         if (previa is not null && !await dialogos.ConfirmarAsync(previa))
             return Resultado.Falha<ResumoDoLote<TResultado>>(Erro.Cancelado);
 

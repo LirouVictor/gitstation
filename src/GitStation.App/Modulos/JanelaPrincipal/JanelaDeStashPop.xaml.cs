@@ -199,7 +199,7 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
         {
             var dialogos = new DialogosDiff(this);
             var entrada = linha.Entrada;
-            if (!await dialogos.ConfirmarAsync(new(Textos.Ler("StashPopExcluir"), Textos.Formatar("StashPopExcluirTexto", entrada.Projeto.Nome, entrada.Mensagem), []))) return;
+            if (!await dialogos.ConfirmarAsync(new(Textos.Ler("StashPopExcluir"), Textos.Formatar("StashPopExcluirTexto", entrada.Projeto.Nome, entrada.Mensagem), []) { Destrutiva = true })) return;
             var resultado = await _stash.ExcluirAsync(entrada);
             if (!resultado.EhOk)
             {

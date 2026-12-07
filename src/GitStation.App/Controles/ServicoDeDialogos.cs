@@ -18,7 +18,7 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
     public async Task<bool> ConfirmarAsync(Previa previa)
     {
         var conteudo = () => new ConteudoDeMensagem(TipoDeSelo.Pergunta, previa.Titulo, previa.Mensagem, detalhes: previa.Detalhes);
-        return await MostrarAsync(conteudo, Textos.Ler("DialogoConfirmar"), Textos.Ler("Cancelar")) == ContentDialogResult.Primary;
+        return await MostrarAsync(conteudo, Textos.Ler("DialogoConfirmar"), Textos.Ler("Cancelar"), previa.Destrutiva) == ContentDialogResult.Primary;
     }
 
     public Task InformarAsync(string titulo, string mensagem) =>
@@ -36,13 +36,13 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
         return MostrarAsync(() => new ConteudoDeMensagem(tipo, resumo.Operacao, texto, detalhes: linhas), "OK");
     }
 
-    static async Task<ContentDialogResult> MostrarAsync(Func<ConteudoDeMensagem> conteudo, string principal, string? fechar = null)
+    static async Task<ContentDialogResult> MostrarAsync(Func<ConteudoDeMensagem> conteudo, string principal, string? fechar = null, bool destrutiva = false)
     {
         var tela = Application.Current.Dispatcher;
         return await await tela.InvokeAsync(() =>
         {
             var janela = JanelaAtiva() ?? throw new InvalidOperationException("Não há janela aberta para mostrar a mensagem.");
-            return janela.MostrarDialogoAsync(host => Montar(host, conteudo(), principal, fechar));
+            return janela.MostrarDialogoAsync(host => Montar(host, conteudo(), principal, fechar, destrutiva));
         });
     }
 
@@ -52,7 +52,7 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
         return janelas.Find(j => j.IsActive) ?? janelas.Find(j => j == Application.Current.MainWindow) ?? janelas.FirstOrDefault();
     }
 
-    static ContentDialog Montar(ContentDialogHost host, ConteudoDeMensagem conteudo, string principal, string? fechar)
+    internal static ContentDialog Montar(ContentDialogHost host, ConteudoDeMensagem conteudo, string principal, string? fechar, bool destrutiva = false)
     {
         var dialogo = new ContentDialog(host)
         {
@@ -61,7 +61,8 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
             PrimaryButtonText = fechar is null ? string.Empty : principal,
             CloseButtonText = fechar ?? principal,
             DefaultButton = fechar is null ? ContentDialogButton.Close : ContentDialogButton.Primary,
-            PrimaryButtonAppearance = ControlAppearance.Primary,
+            // Confirmação que apaga ou reescreve fica em vermelho, como a decisão de conflito (JanelaDeDecisaoDeConflito).
+            PrimaryButtonAppearance = destrutiva ? ControlAppearance.Danger : ControlAppearance.Primary,
             CloseButtonAppearance = fechar is null ? ControlAppearance.Primary : ControlAppearance.Secondary,
         };
         dialogo.Opened += (d, _) => d.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => FocarPrincipal(d));

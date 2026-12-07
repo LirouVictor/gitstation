@@ -143,7 +143,7 @@ public partial class JanelaDeRebaseInterativo : JanelaBase, IJanelaComParametro,
         var itens = _linhas.Select(l => $"{l.Opcao.Rotulo} · {l.Commit.Curto} · {l.Commit.Assunto}"
             + (l.Efeito.Length > 0 ? $" ({l.Efeito})" : "")).ToArray();
         if (!await _dialogos.ConfirmarAsync(new(Textos.Ler("InterativoExecutar"),
-            Textos.Formatar("InterativoReescrever", pedido.Plano.Branch), itens))) return;
+            Textos.Formatar("InterativoReescrever", pedido.Plano.Branch), itens) { Destrutiva = true })) return;
         Resultado = texto;
         Close();
     }

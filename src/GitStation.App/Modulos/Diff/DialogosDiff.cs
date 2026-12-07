@@ -20,6 +20,7 @@ public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoD
             Content = previa.Mensagem,
             PrimaryButtonText = Textos.Ler("DiffSim"),
             CloseButtonText = Textos.Ler("DiffNao"),
+            PrimaryButtonAppearance = previa.Destrutiva ? Wpf.Ui.Controls.ControlAppearance.Danger : Wpf.Ui.Controls.ControlAppearance.Primary,
         };
         return await caixa.ShowDialogAsync() == MessageBoxResult.Primary;
     }

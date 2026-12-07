@@ -233,7 +233,7 @@ public partial class JanelaConflito : FluentWindow
         Vazio.Visibility = Visibility.Visible;
     }
     Task<bool> ConfirmarDescarteAsync() =>
-        _dialogos.ConfirmarAsync(new Previa(Textos.Ler("ConflitoResolver"), Textos.Ler("ConflitoDescartarEscolhas"), []));
+        _dialogos.ConfirmarAsync(new Previa(Textos.Ler("ConflitoResolver"), Textos.Ler("ConflitoDescartarEscolhas"), []) { Destrutiva = true });
 
     async Task AtualizarAsync()
     {

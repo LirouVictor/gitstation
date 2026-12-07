@@ -18,7 +18,11 @@ public sealed class ProgressoNulo : IProgresso
 }
 
 /// <summary>O que vai acontecer, mostrado antes de confirmar.</summary>
-public sealed record Previa(string Titulo, string Mensagem, IReadOnlyList<string> Detalhes);
+public sealed record Previa(string Titulo, string Mensagem, IReadOnlyList<string> Detalhes)
+{
+    /// <summary>Apaga, reescreve ou abandona algo: o botão de confirmar aparece em vermelho.</summary>
+    public bool Destrutiva { get; init; }
+}
 
 /// <summary>Único caminho para caixas de diálogo: nada de <c>MessageBox</c> direto.</summary>
 public interface IServicoDeDialogos

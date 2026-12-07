@@ -76,7 +76,7 @@ public sealed class AcoesDeBranch(
         if (ExcluirEmLote.ExigeConfirmacaoExtra(opcoes))
         {
             var motivo = opcoes.Backup ? Textos.Ler("OperacaoHaBranchSensivelMainMasterDevelop") : Textos.Ler("OperacaoAExclusaoSeraFeitaSEMBackup");
-            if (!await dialogos.ConfirmarAsync(new Previa(Textos.Ler("OperacaoConfirmacaoReforcada"), motivo + Textos.Ler("OperacaoExcluirMesmoAssim"), [.. opcoes.Nomes]))) return;
+            if (!await dialogos.ConfirmarAsync(new Previa(Textos.Ler("OperacaoConfirmacaoReforcada"), motivo + Textos.Ler("OperacaoExcluirMesmoAssim"), [.. opcoes.Nomes]) { Destrutiva = true })) return;
             opcoes = opcoes with { ConfirmouExtra = true };
         }
 

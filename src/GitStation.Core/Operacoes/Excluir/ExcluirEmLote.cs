@@ -65,7 +65,7 @@ public sealed partial class ExcluirEmLote(
     {
         var detalhes = opcoes.Previa.Select(i => $"{i.Projeto.Nome}: {Descrever(i.Alvo)}").ToList();
         var texto = opcoes.Backup ? Mensagens.Formatar("ExcluirComBackup", opcoes.PrefixoDoBackup) : Mensagens.Ler("ExcluirSemBackup");
-        return Task.FromResult<Previa?>(new Previa(Mensagens.Ler("ExcluirNome"), texto, detalhes));
+        return Task.FromResult<Previa?>(new Previa(Mensagens.Ler("ExcluirNome"), texto, detalhes) { Destrutiva = true });
     }
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeExclusao>> ExecutarEmProjeto(Projeto projeto, OpcoesDeExclusao opcoes, CancellationToken cancelar)

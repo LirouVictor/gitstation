@@ -122,7 +122,7 @@ public sealed class AcoesGitAvancadas(GitAvancado git, SugestoesDeBranches suges
     internal async Task<Erro?> RemoverWorktreeAsync(Projeto projeto, WorktreeGit pasta)
     {
         if (await dialogos.ConfirmarAsync(new Previa(Textos.Ler("OperacaoRemoverWorktree"), Textos.Ler("OperacaoOGitVaiRemoverAPasta"),
-            [pasta.Caminho])))
+            [pasta.Caminho]) { Destrutiva = true }))
             return await ExecutarNoPainelAsync(projeto, "git.worktree", Textos.Ler("OperacaoRemoverWorktree2"), ct => git.RemoverWorktreeAsync(projeto.Caminho, pasta, ct));
         return null;
     }

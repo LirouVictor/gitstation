@@ -30,7 +30,7 @@ public sealed class AcoesEmArquivosLocais(ServicoDiff diff)
             : Textos.Ler("DiffExplicarDescartar");
         var amostra = escolhidos.Take(12).Select(a => a.Texto);
         var demais = escolhidos.Length > 12 ? "\n" + Textos.Formatar("DiffArquivosDemais", escolhidos.Length - 12) : "";
-        if (!await dialogos.ConfirmarAsync(new Previa(titulo, $"{efeito}\n\n{string.Join("\n", amostra)}{demais}", []))) return false;
+        if (!await dialogos.ConfirmarAsync(new Previa(titulo, $"{efeito}\n\n{string.Join("\n", amostra)}{demais}", []) { Destrutiva = true })) return false;
 
         // Um status por repositório e uma única ida à Lixeira: arquivo por arquivo, 200 arquivos levavam minutos.
         var falhas = new List<string>();

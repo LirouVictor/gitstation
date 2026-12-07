@@ -184,7 +184,7 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
     {
         if (PausadoEm is not { } passo) return;
         if (passo.Estado == EstadoDoItem.Conflito && !await _dialogos.ConfirmarAsync(new Previa(
-                Textos.Ler("FilaRecomecarCommitTitulo"), Textos.Ler("FilaRecomecarCommitConfirmar"), [passo.Titulo]))) return;
+                Textos.Ler("FilaRecomecarCommitTitulo"), Textos.Ler("FilaRecomecarCommitConfirmar"), [passo.Titulo]) { Destrutiva = true })) return;
         if (!ReferenceEquals(_servico.Fila.ItemAtual, passo.Item) || _servico.Fila.Estado != EstadoDaFila.Pausada) return;
         Mensagem = await _controle.TentarDeNovoAsync() ?? "";
         if (Mensagem.Length == 0) await IniciarAsync();
@@ -193,7 +193,7 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
     public async Task AbortarAsync()
     {
         var detalhe = VoltarAoAbortar ? Textos.Ler("FilaAbortarComRollback") : Textos.Ler("FilaAbortarSemRollback");
-        if (!await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("FilaAbortarTitulo"), Textos.Ler("FilaAbortarDescricao"), [detalhe]))) return;
+        if (!await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("FilaAbortarTitulo"), Textos.Ler("FilaAbortarDescricao"), [detalhe]) { Destrutiva = true })) return;
         var relatorio = await _controle.AbortarAsync(VoltarAoAbortar);
         var titulo = _servico.Fila.Estado == EstadoDaFila.Abortada ? Textos.Ler("FilaAbortadaTitulo") : Textos.Ler("FilaContinuaPausada");
         await _dialogos.InformarAsync(titulo, string.Join("\n", relatorio));

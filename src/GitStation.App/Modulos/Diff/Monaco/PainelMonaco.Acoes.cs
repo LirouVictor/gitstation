@@ -125,7 +125,7 @@ public partial class PainelMonaco
         try
         {
             if (acao == AcaoTrecho.Descartar && !await dialogos.ConfirmarAsync(new(Textos.Ler("MonacoDescartarTrecho"),
-                    Textos.Formatar("MonacoPerderSelecionadas", arquivo.Caminho), []))) return;
+                    Textos.Formatar("MonacoPerderSelecionadas", arquivo.Caminho), []) { Destrutiva = true })) return;
             var resultado = await _servico.AplicarTrechoAsync(_repo, arquivo, modelo, acao, esquerda, direita);
             if (!resultado.EhOk) await dialogos.MostrarErroAsync(resultado.Erro);
             else AlterouArquivo?.Invoke();
