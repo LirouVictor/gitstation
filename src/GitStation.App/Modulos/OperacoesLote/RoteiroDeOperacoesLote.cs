@@ -66,13 +66,13 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
 
         yield return ("limpeza", new("Limpeza de branches", "Marque o que deve ser excluído.",
         [
-            new CampoLista("itens", "Branches encontradas (mescladas vêm marcadas; as só inativas, não)",
+            new CampoLista("itens", "Branches encontradas (as com merge vêm marcadas; as só inativas, não)",
             [
-                new("1", "loja-core: feature/VENDAS-90 - mesclada em main (Ana, 14/10/2026)", true),
-                new("2", "loja-core: bugfix/login - mesclada em main (Bruno, 02/09/2026)", true),
+                new("1", "loja-core: feature/VENDAS-90 - com merge em main (Ana, 14/10/2026)", true),
+                new("2", "loja-core: bugfix/login - com merge em main (Bruno, 02/09/2026)", true),
                 new("3", "loja-web: spike/relatorio - sem commits há 140 dias (Carla, 17/06/2026)", false),
             ]),
-            new CampoCaixa("backup", "Fazer backup das que não estão mescladas (backup/<nome>-<data>)", true),
+            new CampoCaixa("backup", "Fazer backup das que ainda não tiveram merge (backup/<nome>-<data>)", true),
         ], "Excluir marcadas", Largura: 760, Altura: 500));
 
         yield return ("configuracoes", new("Configurações", "Valem só dentro do GitStation: nenhum hook é instalado nos repositórios.",

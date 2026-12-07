@@ -99,7 +99,7 @@ public sealed class ParidadeGitTests
     }
 
     static ConflitoDoGit Conflito() =>
-        new("Merge", new Projeto("loja-core", @"C:\x\core", []), "Conflito ao mesclar develop", "UU a.txt", null, "Já resolvi", "Pular este projeto", "Abortar tudo");
+        new("Merge", new Projeto("loja-core", @"C:\x\core", []), "Conflito no merge de develop", "UU a.txt", null, "Já resolvi", "Pular este projeto", "Abortar tudo");
 
     [Fact]
     public void Barra_tem_pull_com_stash_como_pilula_e_Status_no_menu_Mais()

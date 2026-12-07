@@ -196,9 +196,9 @@
   <data name="LadoUsarDaReversao" xml:space="preserve"><value>Usar da reversão</value></data>
   <data name="LadoReversaoCurto" xml:space="preserve"><value>reversão</value></data>
   <data name="LadoDesfazendo" xml:space="preserve"><value>desfazendo {0}</value></data>
-  <data name="LadoBranchMesclada" xml:space="preserve"><value>branch mesclada</value></data>
+  <data name="LadoBranchMesclada" xml:space="preserve"><value>branch do merge</value></data>
   <data name="LadoUsarDa" xml:space="preserve"><value>Usar da {0}</value></data>
-  <data name="LadoSendoMesclada" xml:space="preserve"><value>   (sendo mesclada)</value></data>
+  <data name="LadoSendoMesclada" xml:space="preserve"><value>   (em merge)</value></data>
   <data name="LadoUsarDoStash" xml:space="preserve"><value>Usar do stash</value></data>
   <data name="LadoStashAplicado" xml:space="preserve"><value>alteração sendo aplicada (stash pop / apply)</value></data>
   <data name="PatchConteudoMudou" xml:space="preserve"><value>O conteúdo mudou desde a abertura. Atualize o diff antes de copiar.</value></data>
@@ -514,7 +514,7 @@
   <data name="CheckoutFalhou" xml:space="preserve"><value>Checkout falhou</value></data>
   <data name="CheckoutVerifique" xml:space="preserve"><value>Verifique alterações locais.</value></data>
   <data name="CheckoutTagDetached" xml:space="preserve"><value>tag "{0}" - detached HEAD</value></data>
-  <data name="MesclarNome" xml:space="preserve"><value>Mesclar branch</value></data>
+  <data name="MesclarNome" xml:space="preserve"><value>Merge de branch</value></data>
   <data name="BranchNomeInvalido" xml:space="preserve"><value>Nome de branch inválido: "{0}"</value></data>
   <data name="DetachedSemBranch" xml:space="preserve"><value>detached HEAD - sem branch atual</value></data>
   <data name="FacaCheckoutAntes" xml:space="preserve"><value>Faça checkout de uma branch antes.</value></data>
@@ -528,14 +528,14 @@
   <data name="StashAlteracoesGuardadas" xml:space="preserve"><value>As alterações continuam guardadas.</value></data>
   <data name="StashVejaLista" xml:space="preserve"><value>Veja git stash list.</value></data>
   <data name="StashDevolvidas" xml:space="preserve"><value>; as alterações foram devolvidas e a entrada continua na lista de stashes</value></data>
-  <data name="MesclarMesclada" xml:space="preserve"><value>{0} mesclada em {1}</value></data>
+  <data name="MesclarMesclada" xml:space="preserve"><value>merge de {0} em {1} concluído</value></data>
   <data name="MesclarFalhouSemIniciar" xml:space="preserve"><value>o merge falhou sem iniciar</value></data>
-  <data name="MesclarConflitoAo" xml:space="preserve"><value>Conflito ao mesclar {0} em {1}</value></data>
+  <data name="MesclarConflitoAo" xml:space="preserve"><value>Conflito no merge de {0} em {1}</value></data>
   <data name="MesclarContinuar" xml:space="preserve"><value>Continuar o merge deste projeto e seguir para os próximos</value></data>
   <data name="MesclarAbortarESeguir" xml:space="preserve"><value>Abortar o merge deste projeto e seguir para os próximos</value></data>
   <data name="MesclarAbortarTudo" xml:space="preserve"><value>Abortar este merge e não fazer os projetos restantes</value></data>
   <data name="AindaHaConflitos" xml:space="preserve"><value>Ainda há arquivos em conflito. Resolva e faça git add antes de continuar.</value></data>
-  <data name="MesclarSolucaoManual" xml:space="preserve"><value>{0} mesclada em {1}, com solução manual</value></data>
+  <data name="MesclarSolucaoManual" xml:space="preserve"><value>merge de {0} em {1} concluído, com solução manual</value></data>
   <data name="MesclarAbortado" xml:space="preserve"><value>merge abortado pelo usuário</value></data>
   <data name="BranchVoltou" xml:space="preserve"><value>A branch voltou ao estado anterior.</value></data>
   <data name="MesclarAbortadoRestantes" xml:space="preserve"><value>merge abortado pelo usuário - restantes não processados</value></data>
@@ -621,11 +621,11 @@
   <data name="BranchesExcluidas_Um" xml:space="preserve"><value>{0} branch excluída</value></data>
   <data name="BranchesExcluidas_Outros" xml:space="preserve"><value>{0} branches excluídas</value></data>
   <data name="LimpezaSemFetch" xml:space="preserve"><value>{0}: não foi possível atualizar as referências remotas do origin</value></data>
-  <data name="LimpezaBaseNaoEncontrada" xml:space="preserve"><value>{0}: branch base {1}não encontrada; não dá para saber o que está mesclado</value></data>
+  <data name="LimpezaBaseNaoEncontrada" xml:space="preserve"><value>{0}: branch base {1}não encontrada; não dá para saber o que já teve merge</value></data>
   <data name="LimpezaSoInativas" xml:space="preserve"><value> (só as inativas serão listadas)</value></data>
   <data name="LimpezaDiverge" xml:space="preserve"><value>{0}: a referência de {1} no destino de push diverge da referência consultada no fetch</value></data>
-  <data name="LimpezaMescladaMesmo" xml:space="preserve"><value>mesclada em {0} (mesmo commit da base)</value></data>
-  <data name="LimpezaMesclada" xml:space="preserve"><value>mesclada em {0}</value></data>
+  <data name="LimpezaMescladaMesmo" xml:space="preserve"><value>com merge em {0} (mesmo commit da base)</value></data>
+  <data name="LimpezaMesclada" xml:space="preserve"><value>com merge em {0}</value></data>
   <data name="SemCommitsHaDias_Um" xml:space="preserve"><value>sem commits há {0} dia</value></data>
   <data name="SemCommitsHaDias_Outros" xml:space="preserve"><value>sem commits há {0} dias</value></data>
   <data name="StashPulado" xml:space="preserve"><value>pulado - sem nome de stash</value></data>

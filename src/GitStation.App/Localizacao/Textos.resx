@@ -657,8 +657,8 @@
   <data name="ComandoRenomearBranch" xml:space="preserve"><value>Renomear branch</value></data>
   <data name="ComandoExcluirBranchesOuTags" xml:space="preserve"><value>Excluir branches ou tags</value></data>
   <data name="ComandoRebaseSobreUmaBranch" xml:space="preserve"><value>Rebase sobre uma branch</value></data>
-  <data name="ComandoMesclarBranchLocal" xml:space="preserve"><value>Mesclar branch local</value></data>
-  <data name="ComandoLimpezaDeBranchesMescladasEInativas" xml:space="preserve"><value>Limpeza de branches (mescladas e inativas)</value></data>
+  <data name="ComandoMesclarBranchLocal" xml:space="preserve"><value>Merge de branch local</value></data>
+  <data name="ComandoLimpezaDeBranchesMescladasEInativas" xml:space="preserve"><value>Limpeza de branches (já com merge e inativas)</value></data>
   <data name="ComandoDesfazerOUltimoCommit" xml:space="preserve"><value>Desfazer o último commit</value></data>
   <data name="ComandoBuscarCommitNosProjetos" xml:space="preserve"><value>Buscar commit nos projetos</value></data>
   <data name="ComandoDiagnosticoDivergenciaEArquivosAlterados" xml:space="preserve"><value>Diagnóstico: divergência e arquivos alterados</value></data>
@@ -866,11 +866,11 @@
   <data name="OperacaoExcluirMesmoAssim" xml:space="preserve"><value> Excluir mesmo assim?</value></data>
   <data name="OperacaoReescreveOHistoricoDaBranchAtual" xml:space="preserve"><value>Reescreve o histórico da branch atual de cada projeto sobre a base escolhida (alterações locais vão para o stash e voltam).</value></data>
   <data name="OperacaoRebaseSobre" xml:space="preserve"><value>Rebase sobre</value></data>
-  <data name="OperacaoMesclarBranch" xml:space="preserve"><value>Mesclar branch</value></data>
-  <data name="OperacaoMesclaUmaBranchLocalNaBranch" xml:space="preserve"><value>Mescla uma branch local na branch atual.</value></data>
-  <data name="OperacaoBranchLocalAMesclarNaAtual" xml:space="preserve"><value>Branch local a mesclar na atual</value></data>
+  <data name="OperacaoMesclarBranch" xml:space="preserve"><value>Merge de branch</value></data>
+  <data name="OperacaoMesclaUmaBranchLocalNaBranch" xml:space="preserve"><value>Faz o merge de uma branch local na branch atual.</value></data>
+  <data name="OperacaoBranchLocalAMesclarNaAtual" xml:space="preserve"><value>Branch local para o merge na atual</value></data>
   <data name="OperacaoGuardarAlteracoesLocaisEmStashE" xml:space="preserve"><value>Guardar alterações locais em stash e devolver no fim</value></data>
-  <data name="OperacaoMesclar" xml:space="preserve"><value>Mesclar</value></data>
+  <data name="OperacaoMesclar" xml:space="preserve"><value>Fazer merge</value></data>
   <data name="OperacaoStashOsProjetosMarcadosNaoTem" xml:space="preserve"><value>Stash: os projetos marcados não têm alterações para guardar.</value></data>
   <data name="OperacaoOsProjetosMarcadosNaoTemAlteracoes" xml:space="preserve"><value>Os projetos marcados não têm alterações para guardar.</value></data>
   <data name="OperacaoStashOsProjetosMarcadosNaoTem2" xml:space="preserve"><value>Stash: os projetos marcados não têm stash guardado.</value></data>
@@ -891,9 +891,9 @@
   <data name="OperacaoNomeDaNovaBranchOpcional" xml:space="preserve"><value>Nome da nova branch (opcional)</value></data>
   <data name="OperacaoAdicionar" xml:space="preserve"><value>Adicionar</value></data>
   <data name="OperacaoLimpezaDeBranches" xml:space="preserve"><value>Limpeza de branches</value></data>
-  <data name="OperacaoAchaBranchesJaMescladasNaBase" xml:space="preserve"><value>Acha branches já mescladas na base ou sem commits há muito tempo. Nada é apagado antes da prévia.</value></data>
+  <data name="OperacaoAchaBranchesJaMescladasNaBase" xml:space="preserve"><value>Acha branches já com merge na base ou sem commits há muito tempo. Nada é apagado antes da prévia.</value></data>
   <data name="OperacaoBaseVazioBranchPadraoDoOrigin" xml:space="preserve"><value>Base (vazio = branch padrão do origin)</value></data>
-  <data name="OperacaoBranchesJaMescladasNaBase" xml:space="preserve"><value>Branches já mescladas na base</value></data>
+  <data name="OperacaoBranchesJaMescladasNaBase" xml:space="preserve"><value>Branches já com merge na base</value></data>
   <data name="OperacaoBranchesInativasSemCommitsHaN" xml:space="preserve"><value>Branches inativas (sem commits há N dias)</value></data>
   <data name="OperacaoNenhumaBranchEncontradaComEssesCriterios" xml:space="preserve"><value>Nenhuma branch encontrada com esses critérios.</value></data>
   <data name="OperacaoAvisos" xml:space="preserve"><value>Avisos</value></data>
@@ -904,12 +904,12 @@
   <data name="OperacaoResetHEAD1OCodigoFica" xml:space="preserve"><value>reset HEAD~1: o código fica no seu computador; o commit sai do histórico da branch.</value></data>
   <data name="OperacaoBuscarCommit" xml:space="preserve"><value>Buscar commit</value></data>
   <data name="OperacaoNenhumCommitEncontrado" xml:space="preserve"><value>Nenhum commit encontrado.</value></data>
-  <data name="OperacaoBranchesEncontradasMescladasVemMarcadasAs" xml:space="preserve"><value>Branches encontradas (mescladas vêm marcadas; as só inativas, não)</value></data>
-  <data name="OperacaoFazerBackupDasQueNaoEstao" xml:space="preserve"><value>Fazer backup das que não estão mescladas (backup/&lt;nome&gt;-&lt;data&gt;)</value></data>
+  <data name="OperacaoBranchesEncontradasMescladasVemMarcadasAs" xml:space="preserve"><value>Branches encontradas (as com merge vêm marcadas; as só inativas, não)</value></data>
+  <data name="OperacaoFazerBackupDasQueNaoEstao" xml:space="preserve"><value>Fazer backup das que ainda não tiveram merge (backup/&lt;nome&gt;-&lt;data&gt;)</value></data>
   <data name="OperacaoMarqueOQueDeveSerExcluido" xml:space="preserve"><value>Marque o que deve ser excluído.</value></data>
   <data name="OperacaoExcluirMarcadas" xml:space="preserve"><value>Excluir marcadas</value></data>
   <data name="OperacaoExcluirSemBackup" xml:space="preserve"><value>Excluir sem backup</value></data>
-  <data name="OperacaoAsBranchesNaoMescladasSeraoApagadas" xml:space="preserve"><value>As branches não mescladas serão apagadas SEM backup. Continuar?</value></data>
+  <data name="OperacaoAsBranchesNaoMescladasSeraoApagadas" xml:space="preserve"><value>As branches sem merge serão apagadas SEM backup. Continuar?</value></data>
   <data name="CommitPreviaIgnorado" xml:space="preserve"><value>{0}: ignorado - {1}</value></data>
   <data name="CommitPreviaSemAlteracoes" xml:space="preserve"><value>{0} ({1}): sem alterações</value></data>
   <data name="CommitPreviaSemBranchUno" xml:space="preserve"><value>{0}: sem branch atual · {1} arquivo</value></data>
@@ -1216,7 +1216,7 @@
   <data name="BranchesStatus" xml:space="preserve"><value>{0} · atual: {1} · botão direito numa branch para as ações</value></data>
   <data name="BranchesEhAtual" xml:space="preserve"><value>É a branch atual.</value></data>
   <data name="BranchesCheckout" xml:space="preserve"><value>Fazer checkout</value></data>
-  <data name="BranchesMesclar" xml:space="preserve"><value>Mesclar na branch atual…</value></data>
+  <data name="BranchesMesclar" xml:space="preserve"><value>Merge na branch atual…</value></data>
   <data name="BranchesRenomear" xml:space="preserve"><value>Renomear…</value></data>
   <data name="BranchesExcluir" xml:space="preserve"><value>Excluir…</value></data>
   <data name="BranchesEhAtualExcluir" xml:space="preserve"><value>É a branch atual: faça checkout de outra antes de excluir.</value></data>
