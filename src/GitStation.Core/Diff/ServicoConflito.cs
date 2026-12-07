@@ -33,11 +33,11 @@ public sealed class ServicoConflito(IGit git)
 
     public static string Descricao(string codigo) => codigo switch
     {
-        "UU" => "alterado dos dois lados",
-        "AA" => "criado dos dois lados",
-        "DU" or "UD" => "excluído de um lado, alterado do outro",
-        "AU" or "UA" => "criado de um lado",
-        "DD" => "excluído dos dois lados",
+        "UU" => Mensagens.Ler("ConflitoUU"),
+        "AA" => Mensagens.Ler("ConflitoAA"),
+        "DU" or "UD" => Mensagens.Ler("ConflitoDU"),
+        "AU" or "UA" => Mensagens.Ler("ConflitoAU"),
+        "DD" => Mensagens.Ler("ConflitoDD"),
         _ => codigo,
     };
 
@@ -82,7 +82,7 @@ public sealed class ServicoConflito(IGit git)
     {
         var pendentes = JuncaoConflito.Pendentes(linhas).Count;
         if (pendentes > 0)
-            return Resultado.Falha<Nada>($"Ainda há {Plural.De(pendentes, "conflito")} sem escolha.", acao: "Escolha um lado (ou edite o resultado) em todos antes de salvar.");
+            return Resultado.Falha<Nada>(Mensagens.Formatar("ConflitoSemEscolha", Plural.De(pendentes, "Conflitos")), acao: Mensagens.Ler("ConflitoEscolhaTodos"));
         var erro = await RevalidarAsync(repo, arquivo.Caminho, arquivo.Estado, cancelar);
         if (erro is not null) return Resultado.Falha<Nada>(erro);
 
@@ -159,9 +159,9 @@ public sealed class ServicoConflito(IGit git)
 
         var erroAoConferir = await RevalidarAsync(repo, arquivo, gravado, CancellationToken.None);
         var restaurou = erroAoConferir is null && (await GravacaoDoConflito.TrocarAsync(gravado, antes, CancellationToken.None)).EhOk;
-        var acao = restaurou ? "O arquivo foi restaurado. Corrija o problema do git e tente salvar novamente."
-            : "Confira o arquivo e o índice no repositório antes de tentar novamente.";
-        return Resultado.Falha<Nada>("Não foi possível marcar o conflito como resolvido (git add).", add.Erro.ToString(), acao);
+        var acao = restaurou ? Mensagens.Ler("ConflitoRestaurado")
+            : Mensagens.Ler("ConflitoConfiraIndice");
+        return Resultado.Falha<Nada>(Mensagens.Ler("ConflitoNaoMarcou"), add.Erro.ToString(), acao);
     }
 
     static Resultado<Nada> Vazio(Resultado<SaidaProcesso> saida) => saida.Mapear(_ => default(Nada));
@@ -193,7 +193,7 @@ public sealed class ServicoConflito(IGit git)
             if (cancelar.IsCancellationRequested) return Resultado.Falha<JuncaoConflito>(Erro.Cancelado);
             // merge-file devolve o número de conflitos; só código negativo (ou 255) é erro de verdade.
             if (saida.FalhaAoIniciar is not null || saida.CodigoDeSaida is < 0 or >= 127)
-                return Resultado.Falha<JuncaoConflito>("Não foi possível juntar as versões do arquivo.", saida.TextoErro);
+                return Resultado.Falha<JuncaoConflito>(Mensagens.Ler("ConflitoNaoJuntou"), saida.TextoErro);
             return Resultado.Ok(JuncaoConflito.Ler(ArquivoTexto.DeTexto(Encoding.UTF8.GetString(saida.Saida)).Linhas));
         }
         finally

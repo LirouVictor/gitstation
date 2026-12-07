@@ -5,6 +5,7 @@ using GitStation.App.Controles;
 using GitStation.Core.Configuracoes;
 using GitStation.Core.Diff;
 using GitStation.Core.Saida;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Diff;
 
@@ -75,7 +76,7 @@ public partial class JanelaDiff
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
             {
-                _ = new DialogosDiff(dona).InformarAsync("Não foi possível abrir a ferramenta de diff", ex.Message);
+                _ = new DialogosDiff(dona).InformarAsync(Textos.Ler("DiffNaoAbriuFerramenta"), ex.Message);
             }
         }
 
@@ -84,11 +85,11 @@ public partial class JanelaDiff
         {
             if (git is null) return;
             var nome = System.IO.Path.GetFileName(alvo.Repo.TrimEnd('\\', '/'));
-            saida?.Escrever($"{nome}: abrindo o diff no WinMerge…", TipoDeLinha.Fraco);
+            saida?.Escrever(Textos.Formatar("ProjAbrindoWinMerge", nome), TipoDeLinha.Fraco);
             _ = Task.Run(async () =>
             {
                 var resultado = await git.ExecutarBrutoAsync(difftool.Comando);
-                if (!resultado.Sucesso) saida?.Escrever($"{nome}: o WinMerge não abriu - {resultado.TextoErro.Trim()}", TipoDeLinha.Erro);
+                if (!resultado.Sucesso) saida?.Escrever(Textos.Formatar("ProjWinMergeNaoAbriu", nome, resultado.TextoErro.Trim()), TipoDeLinha.Erro);
             });
         }
     }

@@ -21,7 +21,7 @@ public sealed class DesfazerCommitEmLote(IProjetos projetos, IServicoDeDialogos 
 {
     public override string Id => "git.desfazer-commit";
 
-    public override string Nome => "Desfazer último commit";
+    public override string Nome => Mensagens.Ler("DesfazerNome");
 
     public async Task<IReadOnlyList<PreviaDeDesfazer>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default)
     {
@@ -35,17 +35,17 @@ public sealed class DesfazerCommitEmLote(IProjetos projetos, IServicoDeDialogos 
         var previa = await AvaliarAsync(projeto, cancelar);
         if (previa.Erro.Length > 0) return ResultadoDoProjeto<ResultadoDeDesfazer>.Aviso(previa.Erro);
         if (opcoes.Esperados?.TryGetValue(projeto.Caminho, out var esperado) == true && esperado != previa.Sha)
-            return ResultadoDoProjeto<ResultadoDeDesfazer>.Falha("o HEAD mudou depois da prévia; nada foi desfeito");
+            return ResultadoDoProjeto<ResultadoDeDesfazer>.Falha(Mensagens.Ler("DesfazerHeadMudou"));
         if (previa.Enviado && opcoes.EnviadosPermitidos?.Contains(projeto.Caminho) != true)
-            return ResultadoDoProjeto<ResultadoDeDesfazer>.Aviso($"{previa.Curto} já está no origin - não desfeito (marque para permitir; o próximo push exigirá force)");
+            return ResultadoDoProjeto<ResultadoDeDesfazer>.Aviso(Mensagens.Formatar("DesfazerJaNoOrigin", previa.Curto));
 
         var reset = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("reset").Opcao(opcoes.TirarDaStaging ? "--mixed" : "--soft").Argumento("HEAD~1"), cancelar);
-        if (!reset.EhOk) return ResultadoDoProjeto<ResultadoDeDesfazer>.Falha(new Erro("o reset falhou", reset.Erro.ToString()));
+        if (!reset.EhOk) return ResultadoDoProjeto<ResultadoDeDesfazer>.Falha(new Erro(Mensagens.Ler("DesfazerResetFalhou"), reset.Erro.ToString()));
 
-        var onde = opcoes.TirarDaStaging ? "na área de trabalho" : "na staging (prontas para novo commit)";
-        var texto = $"desfeito {previa.Curto} \"{previa.Assunto}\" - alterações mantidas {onde} | para refazer: git reset --soft {previa.Curto}";
+        var onde = Mensagens.Ler(opcoes.TirarDaStaging ? "DesfazerNaAreaDeTrabalho" : "DesfazerNaStaging");
+        var texto = Mensagens.Formatar("DesfazerTexto", previa.Curto, previa.Assunto, onde);
         return previa.Enviado
-            ? ResultadoDoProjeto<ResultadoDeDesfazer>.Aviso(texto + " | o commit continua no origin: o próximo push precisará de --force-with-lease", new(previa.Curto, previa.Assunto))
+            ? ResultadoDoProjeto<ResultadoDeDesfazer>.Aviso(texto + Mensagens.Ler("DesfazerContinuaNoOrigin"), new(previa.Curto, previa.Assunto))
             : ResultadoDoProjeto<ResultadoDeDesfazer>.Ok(new(previa.Curto, previa.Assunto), texto);
     }
 
@@ -53,24 +53,24 @@ public sealed class DesfazerCommitEmLote(IProjetos projetos, IServicoDeDialogos 
     {
         var repo = projeto.Caminho;
         PreviaDeDesfazer Ignorada(string branch, string motivo) => new(projeto, branch, "", "", "", "", "", false, false, motivo);
-        if (!ConsultasGit.EhRepositorio(repo)) return Ignorada("", "pasta não encontrada");
+        if (!ConsultasGit.EhRepositorio(repo)) return Ignorada("", Mensagens.Ler("PastaNaoEncontrada"));
 
         var branch = await consultas.BranchAtualAsync(repo, cancelar);
-        if (branch.Length == 0) return Ignorada("", "detached HEAD: faça checkout de uma branch");
-        if (await consultas.OperacaoEmAndamentoAsync(repo, cancelar) is { Length: > 0 } andamento) return Ignorada(branch, $"{andamento} - conclua ou aborte antes");
+        if (branch.Length == 0) return Ignorada("", Mensagens.Ler("DesfazerDetached"));
+        if (await consultas.OperacaoEmAndamentoAsync(repo, cancelar) is { Length: > 0 } andamento) return Ignorada(branch, Mensagens.Formatar("ConcluaOuAborteAntes", andamento));
 
         var log = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("log").Opcao("-1").Opcao("--format=%H%x09%h%x09%an%x09%ad%x09%s").Opcao("--date=format:%d/%m/%Y %H:%M"), cancelar);
         var p = log.PrimeiraLinha().Split('\t');
-        if (!log.Sucesso || p.Length < 5) return Ignorada(branch, "não há commits nesta branch");
+        if (!log.Sucesso || p.Length < 5) return Ignorada(branch, Mensagens.Ler("DesfazerSemCommits"));
 
         var pais = (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--parents").Opcao("-n", "1").Argumento("HEAD"), cancelar))
             .PrimeiraLinha().Split(' ', StringSplitOptions.RemoveEmptyEntries).Length - 1;
-        if (pais <= 0) return Ignorada(branch, "é o primeiro commit do repositório (não há commit anterior)");
+        if (pais <= 0) return Ignorada(branch, Mensagens.Ler("DesfazerPrimeiro"));
 
         var enviado = (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("branch").Opcao("-r").Opcao("--contains").Argumento("HEAD"), cancelar)).Linhas().Any(l => !l.Contains("->", StringComparison.Ordinal));
         var avisos = new List<string>();
-        if (enviado) avisos.Add("já está no origin: depois de desfazer, o push exigirá force");
-        if (pais > 1) avisos.Add("commit de merge: volta para o 1º pai");
+        if (enviado) avisos.Add(Mensagens.Ler("DesfazerAvisoOrigin"));
+        if (pais > 1) avisos.Add(Mensagens.Ler("DesfazerAvisoMerge"));
         return new(projeto, branch, p[0], p[1], p[2], p[3], p[4], pais > 1, enviado, "", string.Join("; ", avisos));
     }
 }

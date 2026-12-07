@@ -13,7 +13,7 @@ public sealed partial class CopiaDosMarcados(IGit git, ConsultasGit consultas)
         foreach (var projeto in alvo)
         {
             var valor = await ValorAsync(tipo, projeto.Caminho, cancelar);
-            linhas.Add($"{projeto.Nome}: {(valor.Length > 0 ? valor : "(indisponível)")}");
+            linhas.Add($"{projeto.Nome}: {(valor.Length > 0 ? valor : Mensagens.Ler("CopiaIndisponivel"))}");
         }
 
         return linhas;

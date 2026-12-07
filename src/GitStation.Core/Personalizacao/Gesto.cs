@@ -17,7 +17,7 @@ public readonly record struct Gesto(bool Ctrl, bool Shift, bool Alt, string Tecl
     /// <summary>Lê "ctrl+shift+t", "F5", "Ctrl+,". Falha sem tecla, com tecla desconhecida, ou com letra/número sem Ctrl/Alt.</summary>
     public static Resultado<Gesto> Ler(string? texto)
     {
-        if (string.IsNullOrWhiteSpace(texto)) return Resultado.Falha<Gesto>("Atalho vazio");
+        if (string.IsNullOrWhiteSpace(texto)) return Resultado.Falha<Gesto>(Mensagens.Ler("AtalhoVazio"));
         bool ctrl = false, shift = false, alt = false;
         string? tecla = null;
         foreach (var parte in texto.Trim().Split('+', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
@@ -28,17 +28,17 @@ public readonly record struct Gesto(bool Ctrl, bool Shift, bool Alt, string Tecl
                 case "shift": shift = true; break;
                 case "alt": alt = true; break;
                 default:
-                    if (tecla is not null) return Resultado.Falha<Gesto>($"Atalho com duas teclas: \"{texto}\"");
+                    if (tecla is not null) return Resultado.Falha<Gesto>(Mensagens.Formatar("AtalhoDuasTeclas", texto));
                     tecla = Normalizar(parte);
-                    if (tecla is null) return Resultado.Falha<Gesto>($"Tecla desconhecida: \"{parte}\"");
+                    if (tecla is null) return Resultado.Falha<Gesto>(Mensagens.Formatar("AtalhoTeclaDesconhecida", parte));
                     break;
             }
         }
 
-        if (tecla is null) return Resultado.Falha<Gesto>($"O atalho \"{texto}\" não tem tecla", null, "Inclua uma tecla, por exemplo Ctrl+K.");
+        if (tecla is null) return Resultado.Falha<Gesto>(Mensagens.Formatar("AtalhoSemTecla", texto), null, Mensagens.Ler("AtalhoIncluaTecla"));
         var gesto = new Gesto(ctrl, shift, alt, tecla);
         return gesto.Digitavel && !ctrl && !alt
-            ? Resultado.Falha<Gesto>($"\"{gesto}\" atrapalharia a digitação", null, "Use Ctrl ou Alt junto.")
+            ? Resultado.Falha<Gesto>(Mensagens.Formatar("AtalhoAtrapalhaDigitacao", gesto), null, Mensagens.Ler("AtalhoUseCtrlOuAlt"))
             : Resultado.Ok(gesto);
     }
 

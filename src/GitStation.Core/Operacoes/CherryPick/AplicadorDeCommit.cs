@@ -45,7 +45,7 @@ public sealed class AplicadorDeCommit(IGit git, ConsultasGit consultas, IResolve
             if (!emAndamento) return null;
             if (await consultas.TemConflitoAsync(repo, cancelar))
             {
-                aviso = "Ainda há arquivos em conflito. Resolva e faça git add antes de continuar.";
+                aviso = Mensagens.Ler("AindaHaConflitos");
                 continue;
             }
 
@@ -63,10 +63,10 @@ public sealed class AplicadorDeCommit(IGit git, ConsultasGit consultas, IResolve
     async Task<ConflitoDoGit> ConflitoAsync(Projeto projeto, CommitResumido commit, string? aviso, CancellationToken cancelar) => new(
         "Cherry-pick",
         projeto,
-        $"Problema no cherry-pick de {commit.Curto} - {commit.Assunto}",
+        Mensagens.Formatar("CherryPickProblema", commit.Curto, commit.Assunto),
         await consultas.StatusCurtoAsync(projeto.Caminho, cancelar),
         aviso,
-        "Continuar - conclui ou refaz este cherry-pick e segue",
-        "Pular este commit",
-        "Abortar este e os cherry-picks restantes");
+        Mensagens.Ler("CherryPickContinuar"),
+        Mensagens.Ler("CherryPickPular"),
+        Mensagens.Ler("CherryPickAbortarTudo"));
 }

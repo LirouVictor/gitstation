@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:c="clr-namespace:GitStation.App.Controles"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
              Width="640" RenderTransformOrigin="0.5,0">
   <Border Background="{DynamicResource Tema.Painel}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
           CornerRadius="{StaticResource Raio.Controle}" Padding="8">
@@ -10,7 +11,7 @@
       <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.3" Color="Black"/>
     </Border.Effect>
     <StackPanel>
-      <c:CampoDeBusca x:Name="Campo" PlaceholderText="Buscar comando"
+      <c:CampoDeBusca x:Name="Campo" PlaceholderText="{loc:Texto PaletaBuscarComando}"
                   Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="AoTeclar"/>
       <!-- Altura fixa: a paleta não encolhe nem cresce a cada letra digitada. -->
       <Grid Height="292" Margin="0,6,0,0">
@@ -32,7 +33,7 @@
                          Foreground="{DynamicResource Tema.Texto}"/>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Motivo}" Style="{StaticResource Texto.Legenda}" Margin="12,0,0,0" TextWrapping="NoWrap"/>
-                <TextBlock Text="{Binding Comando.Grupo}" Style="{StaticResource Texto.Legenda}" Margin="12,0,0,0" TextWrapping="NoWrap"/>
+                <TextBlock Text="{Binding Grupo}" Style="{StaticResource Texto.Legenda}" Margin="12,0,0,0" TextWrapping="NoWrap"/>
                 <TextBlock Text="{Binding Comando.Atalho}" Style="{StaticResource Texto.Legenda}" Margin="12,0,12,0" TextWrapping="NoWrap"/>
               </StackPanel>
             </Grid>
@@ -44,7 +45,7 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <c:EstadoVazio x:Name="Vazio" Titulo="Nenhum comando encontrado" Descricao="Tente outras palavras." Margin="0,16" Visibility="Collapsed" VerticalAlignment="Top"/>
+      <c:EstadoVazio x:Name="Vazio" Titulo="{loc:Texto PaletaNenhumComando}" Descricao="{loc:Texto PaletaTenteOutrasPalavras}" Margin="0,16" Visibility="Collapsed" VerticalAlignment="Top"/>
       </Grid>
     </StackPanel>
   </Border>

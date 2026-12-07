@@ -19,27 +19,27 @@ public sealed class CherryPickEmLote(
 
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDeCherryPick opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
-        var detalhes = opcoes.Planos.Select(p => p.Falha is null ? $"{p.Projeto.Nome}: {Plural.De(p.Commits.Count, "commit")} em {p.Destino}" : $"{p.Projeto.Nome}: {p.Falha}");
+        var detalhes = opcoes.Planos.Select(p => p.Falha is null ? Mensagens.Formatar("CherryPickPlano", p.Projeto.Nome, Plural.De(p.Commits.Count, "Commits"), p.Destino) : $"{p.Projeto.Nome}: {p.Falha}");
         var total = opcoes.Planos.Sum(p => p.Commits.Count);
-        return Task.FromResult<Previa?>(new Previa("Cherry-pick", $"Aplicar {Plural.De(total, "commit")}?", [.. detalhes]));
+        return Task.FromResult<Previa?>(new Previa("Cherry-pick", Mensagens.Formatar("CherryPickPergunta", Plural.De(total, "Commits")), [.. detalhes]));
     }
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeCherryPick>> ExecutarEmProjeto(Projeto projeto, OpcoesDeCherryPick opcoes, CancellationToken cancelar)
     {
         var plano = opcoes.Planos.First(p => p.Projeto.Caminho == projeto.Caminho);
         if (plano.Falha is not null) return ResultadoDoProjeto<ResultadoDeCherryPick>.Falha(plano.Falha);
-        if (plano.Commits.Count == 0) return ResultadoDoProjeto<ResultadoDeCherryPick>.Aviso("nenhum commit para aplicar");
+        if (plano.Commits.Count == 0) return ResultadoDoProjeto<ResultadoDeCherryPick>.Aviso(Mensagens.Ler("CherryPickNenhum"));
 
         var destino = opcoes.Destino.Trim();
         if (destino.Length > 0 && !await TrocarParaDestinoAsync(projeto.Caminho, destino, cancelar))
-            return ResultadoDoProjeto<ResultadoDeCherryPick>.Falha(new Erro($"falhou - checkout do destino \"{destino}\"", null, "Verifique alterações locais."));
+            return ResultadoDoProjeto<ResultadoDeCherryPick>.Falha(new Erro(Mensagens.Formatar("CherryPickFalhouCheckout", destino), null, Mensagens.Ler("CheckoutVerifique")));
 
         return await AplicarAsync(projeto, plano, cancelar);
     }
 
     protected override Task<ConclusaoDoLote<ResultadoDeCherryPick>> ConcluirAsync(
         OpcoesDeCherryPick opcoes, IReadOnlyList<ItemDoLote<ResultadoDeCherryPick>> itens, bool interrompido, CancellationToken cancelar) =>
-        Task.FromResult(new ConclusaoDoLote<ResultadoDeCherryPick> { Observacoes = [new("Os commits foram aplicados apenas localmente. Use o push quando quiser publicar.")] });
+        Task.FromResult(new ConclusaoDoLote<ResultadoDeCherryPick> { Observacoes = [new(Mensagens.Ler("CherryPickSoLocal"))] });
 
     async Task<ResultadoDoProjeto<ResultadoDeCherryPick>> AplicarAsync(Projeto projeto, PlanoDeCherryPick plano, CancellationToken cancelar)
     {
@@ -59,7 +59,7 @@ public sealed class CherryPickEmLote(
             else (abortou, naoExecutados) = (true, naoExecutados + 1);
         }
 
-        var texto = $"{Plural.De(aplicados, "aplicado")}, {Plural.De(pulados, "pulado")}, {Plural.De(naoExecutados, "não executado")}";
+        var texto = $"{Plural.De(aplicados, "Aplicados")}, {Plural.De(pulados, "Pulados")}, {Plural.De(naoExecutados, "NaoExecutados")}";
         var dados = new ResultadoDeCherryPick(aplicados, pulados, naoExecutados);
         if (naoExecutados > 0) return ResultadoDoProjeto<ResultadoDeCherryPick>.Falha(new Erro(texto), dados) with { InterromperLote = abortou };
         return pulados > 0 ? ResultadoDoProjeto<ResultadoDeCherryPick>.Aviso(texto, dados) : ResultadoDoProjeto<ResultadoDeCherryPick>.Ok(dados, texto);

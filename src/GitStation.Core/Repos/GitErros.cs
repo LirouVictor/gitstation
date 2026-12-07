@@ -8,12 +8,12 @@ public static class GitErros
     {
         var comando = args.Argumentos.FirstOrDefault(a => !a.StartsWith('-') && !a.Contains('=')) ?? "git";
         if (saida.FalhaAoIniciar is not null)
-            return new Erro("Git indisponível", saida.FalhaAoIniciar, "Instale o Git for Windows ou confira o PATH.");
+            return new Erro(Mensagens.Ler("GitIndisponivel"), saida.FalhaAoIniciar, Mensagens.Ler("GitInstale"));
         if (saida.Cancelado) return Erro.Cancelado;
-        if (saida.Expirou) return new Erro($"git {comando} demorou demais", "O tempo limite foi atingido.", "Tente de novo ou verifique a rede.");
+        if (saida.Expirou) return new Erro(Mensagens.Formatar("GitDemorou", comando), Mensagens.Ler("GitTempoAtingido"), Mensagens.Ler("GitTenteDeNovoRede"));
 
         var erro = FalhasDoGit.DecodificarOctal(saida.TextoErro);
-        return Conhecido(erro + "\n" + saida.Texto, hostPadrao) ?? new Erro($"git {comando} falhou (código {saida.CodigoDeSaida})", Detalhe(erro));
+        return Conhecido(erro + "\n" + saida.Texto, hostPadrao) ?? new Erro(Mensagens.Formatar("GitFalhou", comando, saida.CodigoDeSaida), Detalhe(erro));
     }
 
     static string? Detalhe(string erro) => erro.Trim() is { Length: > 0 } detalhe ? detalhe : null;
@@ -23,29 +23,29 @@ public static class GitErros
     {
         if (texto.Contains("getaddrinfo: atch", StringComparison.OrdinalIgnoreCase)) return SshIncompativel();
         if (texto.Contains("not a git repository", StringComparison.OrdinalIgnoreCase))
-            return new Erro("Pasta não é um repositório Git", "Não há .git nesta pasta.", "Confira o caminho do projeto.");
+            return new Erro(Mensagens.Ler("GitNaoEhRepositorio"), Mensagens.Ler("GitSemPastaGit"), Mensagens.Ler("GitConfiraCaminho"));
 
         var falha = FalhasDoGit.Reconhecer(texto, hostPadrao);
         return falha.Tipo switch
         {
             TipoDeFalhaGit.ConfiguracaoSsh => SshIncompativel(),
-            TipoDeFalhaGit.ChaveDoHost => new Erro("Chave do servidor desconhecida", falha.Mensagem, "Confirme a chave conectando uma vez por um terminal."),
+            TipoDeFalhaGit.ChaveDoHost => new Erro(Mensagens.Ler("GitChaveDesconhecida"), falha.Mensagem, Mensagens.Ler("GitConfirmeChave")),
             TipoDeFalhaGit.Acesso => Acesso(texto, falha),
-            TipoDeFalhaGit.Repositorio => new Erro("Repositório remoto não encontrado", falha.Mensagem, "Confira o endereço do origin."),
-            TipoDeFalhaGit.Rede => new Erro("Sem conexão com o remoto", falha.Mensagem, "Verifique a rede ou a VPN."),
+            TipoDeFalhaGit.Repositorio => new Erro(Mensagens.Ler("GitRepositorioNaoEncontrado"), falha.Mensagem, Mensagens.Ler("GitConfiraOrigin")),
+            TipoDeFalhaGit.Rede => new Erro(Mensagens.Ler("GitSemConexao"), falha.Mensagem, Mensagens.Ler("GitVerifiqueRede")),
             _ => texto.Contains("conflict", StringComparison.OrdinalIgnoreCase)
-                ? new Erro("Conflito de merge", "Há arquivos com conflito.", "Resolva os conflitos e continue.")
+                ? new Erro(Mensagens.Ler("GitConflitoDeMerge"), Mensagens.Ler("GitArquivosComConflito"), Mensagens.Ler("GitResolvaConflitos"))
                 : null,
         };
     }
 
     static Erro Acesso(string texto, FalhaGit falha) =>
         texto.Contains("permission denied (publickey", StringComparison.OrdinalIgnoreCase) || texto.Contains("server refused our key", StringComparison.OrdinalIgnoreCase)
-            ? new Erro("Chave SSH recusada", falha.Mensagem, "Carregue a chave no Pageant e tente de novo.")
-            : new Erro("Autenticação recusada", falha.Mensagem, "Confira as credenciais do remoto.");
+            ? new Erro(Mensagens.Ler("GitChaveRecusada"), falha.Mensagem, Mensagens.Ler("GitCarregueChave"))
+            : new Erro(Mensagens.Ler("GitAutenticacaoRecusada"), falha.Mensagem, Mensagens.Ler("GitConfiraCredenciais"));
 
     static Erro SshIncompativel() => new(
-        "Configuração de SSH incompatível",
-        "O SSH recebeu argumentos de outro programa (GIT_SSH_VARIANT não combina com o ssh em uso); não é problema de rede.",
-        "Confira core.sshCommand, GIT_SSH e GIT_SSH_VARIANT.");
+        Mensagens.Ler("GitSshIncompativel"),
+        Mensagens.Ler("FalhaSshArgumentos"),
+        Mensagens.Ler("GitConfiraSsh"));
 }

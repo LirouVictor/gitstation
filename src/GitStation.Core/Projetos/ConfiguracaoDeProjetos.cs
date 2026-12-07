@@ -92,7 +92,7 @@ public sealed class ConfiguracaoDeProjetos : IConfiguracaoDeProjetos
 
     CatalogoDeProjetos Recuperar(Erro problema)
     {
-        Aviso = $"Configuração de projetos inválida; usando recuperação. Original preservado. {problema}";
+        Aviso = Mensagens.Formatar("ProjetosConfigInvalida", problema);
         var backup = _backup.Carregar();
         return backup.EhOk && backup.Valor.Validar() is null ? backup.Valor : _padrao();
     }

@@ -44,7 +44,7 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         if (parametro is not PedidoDeArquivoGit pedido) return;
         _pedido = pedido;
         var nome = Path.GetFileName(pedido.Caminho);
-        Title = $"Blame · {nome} · {pedido.Projeto.Nome}";
+        Title = Textos.Formatar("BlameTitulo", nome, pedido.Projeto.Nome);
         NomeDoArquivo.Text = nome;
         CaminhoDoArquivo.Text = $"{pedido.Caminho}   •   {pedido.Projeto.Nome}";
         if (IsLoaded) _ = CarregarAsync();
@@ -55,13 +55,13 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
 
     async Task CarregarAsync(PedidoDeArquivoGit pedido, CancellationToken cancelar)
     {
-        Ficha.Text = "Carregando…";
+        Ficha.Text = Textos.Ler("Carregando");
         MostrarStatus(null);
         var blame = await _git.BlameAsync(pedido.Projeto.Caminho, pedido.Revisao, pedido.Caminho, cancelar);
         if (cancelar.IsCancellationRequested) return;
         if (!blame.EhOk)
         {
-            Ficha.Text = "Sem blame";
+            Ficha.Text = Textos.Ler("BlameSem");
             MostrarStatus(Textos.Formatar("BlameErro", blame.Erro));
             return;
         }

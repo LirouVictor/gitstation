@@ -8,7 +8,7 @@ public readonly record struct IntervaloDeLinhas(int Inicio, int Fim)
 {
     public bool Valido => Inicio > 0 && Fim >= Inicio;
 
-    public string Rotulo => Inicio == Fim ? $"Linha {Inicio}" : $"Linhas {Inicio}–{Fim}";
+    public string Rotulo => Inicio == Fim ? Mensagens.Formatar("HistoricoLinha", Inicio) : Mensagens.Formatar("HistoricoLinhas", Inicio, Fim);
 }
 
 public sealed record CommitDasLinhas(CommitDoArquivo Commit, int? LinhaAnterior, int? LinhaPosterior);
@@ -19,7 +19,7 @@ public sealed partial class ExploradorGit
         string caminho, IntervaloDeLinhas linhas, int limite = 500, CancellationToken cancelar = default)
     {
         if (!linhas.Valido || string.IsNullOrWhiteSpace(caminho))
-            return Resultado.Falha<IReadOnlyList<CommitDasLinhas>>("Selecione um trecho de um arquivo de texto.");
+            return Resultado.Falha<IReadOnlyList<CommitDasLinhas>>(Mensagens.Ler("HistoricoSelecioneTrecho"));
 
         var intervalo = FormattableString.Invariant($"{linhas.Inicio},{linhas.Fim}:{caminho}");
         var args = Git.Em(repo).Config("core.quotePath", "false").Comando("log")

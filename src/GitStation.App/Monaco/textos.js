@@ -58,11 +58,15 @@ const textos = {
     1383: 'Alterar todas as ocorrências',
 };
 
+// O inglês é o padrão do próprio Monaco. Outro idioma: um mapa como o "textos" acima e uma linha aqui, pela língua do código.
+const traducoesDoMonaco = { pt: textos };
+
 const idiomaGitStation = globalThis.gitstationLocalizacao?.idioma || 'pt-BR';
 document.documentElement.lang = idiomaGitStation;
-if (idiomaGitStation.toLowerCase().startsWith('pt')) {
+const traducaoDoMonaco = traducoesDoMonaco[idiomaGitStation.toLowerCase().split('-')[0]];
+if (traducaoDoMonaco) {
     const mensagens = [];
-    for (const [indice, texto] of Object.entries(textos)) mensagens[Number(indice)] = texto;
+    for (const [indice, texto] of Object.entries(traducaoDoMonaco)) mensagens[Number(indice)] = texto;
     globalThis._VSCODE_NLS_MESSAGES = mensagens;
     globalThis._VSCODE_NLS_LANGUAGE = idiomaGitStation.toLowerCase();
 }

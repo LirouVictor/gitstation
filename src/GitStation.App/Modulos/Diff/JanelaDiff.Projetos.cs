@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using GitStation.App.Controles;
 using GitStation.Core.Projetos;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Diff;
 
@@ -17,7 +18,7 @@ public partial class JanelaDiff
         _repo = projeto.Caminho;
         Monaco.Configurar(_servico, _repo);
         Lista.Definir([]);
-        MostrarMensagem("Carregando alterações…");
+        MostrarMensagem(Textos.Ler("DiffCarregandoAlteracoes"));
         AbasDosProjetos.ScrollIntoView(projeto);
         await RecarregarAsync(_arquivosPorProjeto.GetValueOrDefault(_repo));
     }
@@ -34,11 +35,11 @@ public partial class JanelaDiff
         internal JanelaDiff CriarDosProjetosMarcados(IReadOnlyList<Projeto> projetos)
         {
             var janela = Ligar(new(servico, projetos[0].Caminho, somenteLeitura: true));
-            janela.Title = janela.Barra.Title = "Diff dos projetos marcados";
+            janela.Title = janela.Barra.Title = Textos.Ler("DiffDosMarcados");
             janela.AbasDosProjetos.ItemsSource = projetos;
             janela.AbasDosProjetos.SelectedIndex = 0;
             janela.AbasDosProjetos.Visibility = Visibility.Visible;
-            janela.MostrarMensagem("Carregando alterações…");
+            janela.MostrarMensagem(Textos.Ler("DiffCarregandoAlteracoes"));
             return janela;
         }
     }

@@ -1,5 +1,6 @@
 using System.Windows.Media;
 using static GitStation.App.Tema.DerivacaoDePaleta;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Tema;
 
@@ -71,18 +72,18 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
     // Os ids são os antigos (tema salvo do usuário): "grafite" virou a família Laranja.
     static DefinicaoDeTema[] MontarBase() =>
     [
-        Novo("escuro", "Escuro", "claro", true, PaletasBase.Escura),
-        Novo("claro", "Claro", "escuro", false, PaletasBase.Clara),
-        Familia("azul-escuro", "Azul escuro", "azul-claro", true, (0, 34, 92), (0x2F, 0x7B, 0xEA), (0x4A, 0x8F, 0xF2), (0x6E, 0xA8, 0xFF)),
-        Familia("azul-claro", "Azul claro", "azul-escuro", false, (204, 220, 246), (0x00, 0x46, 0xAF), (0x0A, 0x58, 0xCC), (0x1F, 0x5F, 0xD0)),
-        Familia("esmeralda-escuro", "Esmeralda escuro", "esmeralda-claro", true, (0, 70, 68), (0x00, 0x96, 0x8F), (0x00, 0xA8, 0xA3), (0x5C, 0xE0, 0xDA)),
-        Familia("esmeralda-claro", "Esmeralda claro", "esmeralda-escuro", false, (200, 238, 236), (0x00, 0x80, 0x7C), (0x00, 0x94, 0x90), (0x00, 0x70, 0x6C)),
-        Familia("ameixa-escuro", "Ameixa escuro", "ameixa-claro", true, (48, 22, 82), (0x9B, 0x6B, 0xE0), (0xAC, 0x80, 0xEA), (0xC4, 0xA6, 0xFF)),
-        Familia("ameixa-claro", "Ameixa claro", "ameixa-escuro", false, (230, 218, 246), (0x73, 0x3B, 0xB5), (0x82, 0x49, 0xC6), (0x5B, 0x2E, 0x99)),
-        Familia("grafite-escuro", "Laranja escuro", "grafite-claro", true, (38, 32, 29), (0xFE, 0x44, 0x01), (0xFF, 0x5C, 0x1F), (0xFF, 0xAA, 0x6E)),
-        Familia("grafite-claro", "Laranja claro", "grafite-escuro", false, (238, 234, 231), (0xEA, 0x47, 0x10), (0xF2, 0x56, 0x1C), (0xB4, 0x46, 0x0A), (0x1C, 0x1A, 0x19)),
-        Familia("amarelo-escuro", "Amarelo escuro", "amarelo-claro", true, (40, 37, 28), (0xF2, 0xB0, 0x00), (0xFF, 0xC2, 0x1A), (0xFF, 0xD3, 0x6B), textoEscuro: true),
-        Familia("amarelo-claro", "Amarelo claro", "amarelo-escuro", false, (240, 236, 224), (0xB8, 0x84, 0x00), (0xC9, 0x92, 0x00), (0x8A, 0x62, 0x00), (0x22, 0x20, 0x1A), textoEscuro: true),
+        Novo("escuro", Textos.Ler("TemaEscuro"), "claro", true, PaletasBase.Escura),
+        Novo("claro", Textos.Ler("TemaClaro"), "escuro", false, PaletasBase.Clara),
+        Familia("azul-escuro", Textos.Ler("TemaAzulEscuro"), "azul-claro", true, (0, 34, 92), (0x2F, 0x7B, 0xEA), (0x4A, 0x8F, 0xF2), (0x6E, 0xA8, 0xFF)),
+        Familia("azul-claro", Textos.Ler("TemaAzulClaro"), "azul-escuro", false, (204, 220, 246), (0x00, 0x46, 0xAF), (0x0A, 0x58, 0xCC), (0x1F, 0x5F, 0xD0)),
+        Familia("esmeralda-escuro", Textos.Ler("TemaEsmeraldaEscuro"), "esmeralda-claro", true, (0, 70, 68), (0x00, 0x96, 0x8F), (0x00, 0xA8, 0xA3), (0x5C, 0xE0, 0xDA)),
+        Familia("esmeralda-claro", Textos.Ler("TemaEsmeraldaClaro"), "esmeralda-escuro", false, (200, 238, 236), (0x00, 0x80, 0x7C), (0x00, 0x94, 0x90), (0x00, 0x70, 0x6C)),
+        Familia("ameixa-escuro", Textos.Ler("TemaAmeixaEscuro"), "ameixa-claro", true, (48, 22, 82), (0x9B, 0x6B, 0xE0), (0xAC, 0x80, 0xEA), (0xC4, 0xA6, 0xFF)),
+        Familia("ameixa-claro", Textos.Ler("TemaAmeixaClaro"), "ameixa-escuro", false, (230, 218, 246), (0x73, 0x3B, 0xB5), (0x82, 0x49, 0xC6), (0x5B, 0x2E, 0x99)),
+        Familia("grafite-escuro", Textos.Ler("TemaLaranjaEscuro"), "grafite-claro", true, (38, 32, 29), (0xFE, 0x44, 0x01), (0xFF, 0x5C, 0x1F), (0xFF, 0xAA, 0x6E)),
+        Familia("grafite-claro", Textos.Ler("TemaLaranjaClaro"), "grafite-escuro", false, (238, 234, 231), (0xEA, 0x47, 0x10), (0xF2, 0x56, 0x1C), (0xB4, 0x46, 0x0A), (0x1C, 0x1A, 0x19)),
+        Familia("amarelo-escuro", Textos.Ler("TemaAmareloEscuro"), "amarelo-claro", true, (40, 37, 28), (0xF2, 0xB0, 0x00), (0xFF, 0xC2, 0x1A), (0xFF, 0xD3, 0x6B), textoEscuro: true),
+        Familia("amarelo-claro", Textos.Ler("TemaAmareloClaro"), "amarelo-escuro", false, (240, 236, 224), (0xB8, 0x84, 0x00), (0xC9, 0x92, 0x00), (0x8A, 0x62, 0x00), (0x22, 0x20, 0x1A), textoEscuro: true),
     ];
 
     static DefinicaoDeTema Novo(string id, string nome, string par, bool escuro, IReadOnlyList<Color> cores) =>

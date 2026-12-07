@@ -2,6 +2,7 @@ using System.Windows.Media;
 using GitStation.App.Tema;
 using static GitStation.App.Modulos.Diff.Monaco.MontadorDoTemaMonaco;
 using static GitStation.App.Tema.PapelDeCor;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
@@ -19,8 +20,8 @@ public static class TemasDoEditor
 
     public static IReadOnlyList<TemaDoEditor> Todos { get; } =
     [
-        new(IdPadrao, "GitStation (segue o tema do app)", true, GitStation),
-        new("acompanhar", "Acompanhar o app (cores do VS Code)", true, VsCode),
+        new(IdPadrao, Textos.Ler("TemaEditorGitStation"), true, GitStation),
+        new("acompanhar", Textos.Ler("TemaEditorAcompanhar"), true, VsCode),
         Fixo("dracula", "Dracula", new(false, "#282A36", "#F8F8F2", "#343746", "#44475A", "#6272A4", "#44475A", "#50FA7B", "#FF5555", "#8BE9FD", "#F1FA8C",
             new("#6272A4", "#FF79C6", "#F1FA8C", "#BD93F9", "#8BE9FD", "#50FA7B", "#FF79C6", "#50FA7B", "#F8F8F2"))),
         Fixo("catppuccin-latte", "Catppuccin Latte", new(true, "#EFF1F5", "#4C4F69", "#E6E9EF", "#CCD0DA", "#8C8FA1", "#BCC0CC", "#40A02B", "#D20F39", "#1E66F5", "#DF8E1D",

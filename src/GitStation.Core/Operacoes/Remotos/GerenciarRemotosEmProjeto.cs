@@ -12,7 +12,7 @@ public sealed class GerenciarRemotosEmProjeto(IProjetos projetos, IServicoDeDial
     : OperacaoEmLote<PlanoDeRemoto, string>(projetos, dialogos, progresso)
 {
     public override string Id => "git.remotos";
-    public override string Nome => "Gerenciar remotos";
+    public override string Nome => Mensagens.Ler("RemotosNome");
     public override IReadOnlyList<Projeto> ProjetosAlvo(PlanoDeRemoto opcoes) => [opcoes.Projeto];
 
     public async Task<Resultado<IReadOnlyList<ConfiguracaoDeRemoto>>> ListarAsync(Projeto projeto, CancellationToken cancelar = default)
@@ -26,7 +26,7 @@ public sealed class GerenciarRemotosEmProjeto(IProjetos projetos, IServicoDeDial
             var urls = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("config").Opcao("--null").Opcao("--get-all")
                 .Opcao("--").Argumento($"remote.{nome}.url"), cancelar);
             if (!urls.Sucesso && urls.CodigoDeSaida != 1)
-                return Resultado.Falha<IReadOnlyList<ConfiguracaoDeRemoto>>("Não foi possível ler os endereços dos remotos.");
+                return Resultado.Falha<IReadOnlyList<ConfiguracaoDeRemoto>>(Mensagens.Ler("RemotosNaoLeu"));
             remotos.Add(new(nome, urls.Sucesso ? urls.Texto.Split('\0')[..^1] : []));
         }
         return Resultado.Ok<IReadOnlyList<ConfiguracaoDeRemoto>>(remotos);
@@ -35,14 +35,14 @@ public sealed class GerenciarRemotosEmProjeto(IProjetos projetos, IServicoDeDial
     protected override async Task<Erro?> ValidarAsync(PlanoDeRemoto plano, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
         if (!await NomeValidoAsync(plano.Projeto.Caminho, plano.Nome, cancelar))
-            return new Erro("Informe um nome de remoto válido.");
+            return new Erro(Mensagens.Ler("RemotosNomeInvalido"));
         if (plano.Acao == AcaoDeRemoto.Renomear)
             return await NomeValidoAsync(plano.Projeto.Caminho, plano.Valor, cancelar) && plano.Nome != plano.Valor
-                ? null : new Erro("Informe um nome novo e válido.");
+                ? null : new Erro(Mensagens.Ler("RemotosNomeNovo"));
         if (string.IsNullOrWhiteSpace(plano.Valor) || plano.Valor.Any(char.IsControl))
-            return new Erro("Informe um endereço válido.");
+            return new Erro(Mensagens.Ler("RemotosEnderecoInvalido"));
         if (Uri.TryCreate(plano.Valor, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.UserInfo.Length > 0)
-            return new Erro("Informe a URL sem credenciais. Use o gerenciador de credenciais do Git.");
+            return new Erro(Mensagens.Ler("RemotosSemCredenciais"));
         return null;
     }
 
@@ -50,9 +50,9 @@ public sealed class GerenciarRemotosEmProjeto(IProjetos projetos, IServicoDeDial
     {
         var efeito = plano.Acao switch
         {
-            AcaoDeRemoto.Adicionar => "Adiciona um remoto à configuração local.",
-            AcaoDeRemoto.Renomear => $"Renomeia o remoto para {plano.Valor} e atualiza suas referências locais.",
-            _ => "Altera o primeiro endereço de fetch. Endereços adicionais e a URL de push explícita são preservados.",
+            AcaoDeRemoto.Adicionar => Mensagens.Ler("RemotosAdiciona"),
+            AcaoDeRemoto.Renomear => Mensagens.Formatar("RemotosRenomeia", plano.Valor),
+            _ => Mensagens.Ler("RemotosAltera"),
         };
         var linhas = new List<string> { plano.Projeto.Nome, plano.Anterior?.Descricao ?? plano.Nome };
         if (plano.Acao != AcaoDeRemoto.Renomear) linhas.Add(Saida.DetalhesDoGit.OcultarCredenciais(plano.Valor));
@@ -68,9 +68,9 @@ public sealed class GerenciarRemotosEmProjeto(IProjetos projetos, IServicoDeDial
         var atual = lista.Valor.FirstOrDefault(r => r.Nome == plano.Nome);
         if (plano.Acao == AcaoDeRemoto.Adicionar ? atual is not null
             : atual is null || plano.Anterior is null || !atual.Urls.SequenceEqual(plano.Anterior.Urls))
-            return ResultadoDoProjeto<string>.Falha("A configuração do remoto mudou depois da prévia. Abra a edição novamente.");
+            return ResultadoDoProjeto<string>.Falha(Mensagens.Ler("RemotosMudou"));
         if (plano.Acao == AcaoDeRemoto.Renomear && lista.Valor.Any(r => r.Nome == plano.Valor))
-            return ResultadoDoProjeto<string>.Falha("Já existe um remoto com o novo nome.");
+            return ResultadoDoProjeto<string>.Falha(Mensagens.Ler("RemotosJaExiste"));
 
         var acao = plano.Acao switch { AcaoDeRemoto.Adicionar => "add", AcaoDeRemoto.Renomear => "rename", _ => "set-url" };
         var args = Git.Em(projeto.Caminho).Comando("remote").Comando(acao);
@@ -78,12 +78,12 @@ public sealed class GerenciarRemotosEmProjeto(IProjetos projetos, IServicoDeDial
         {
             var anterior = atual.Urls[0];
             if (atual.Urls.Count(url => url == anterior) > 1)
-                return ResultadoDoProjeto<string>.Falha("O primeiro endereço está duplicado. Corrija os endereços repetidos e tente novamente.");
+                return ResultadoDoProjeto<string>.Falha(Mensagens.Ler("RemotosDuplicado"));
             args = args.Caminhos([plano.Nome, plano.Valor, "^" + System.Text.RegularExpressions.Regex.Escape(anterior) + "$"]);
         }
         else args = args.Caminhos([plano.Nome, plano.Valor]);
         var execucao = await git.ExecutarAsync(args, cancelar);
-        return execucao.EhOk ? ResultadoDoProjeto<string>.Ok(plano.Nome, "Configuração do remoto atualizada.")
+        return execucao.EhOk ? ResultadoDoProjeto<string>.Ok(plano.Nome, Mensagens.Ler("RemotosAtualizado"))
             : ResultadoDoProjeto<string>.Falha(execucao.Erro);
     }
 

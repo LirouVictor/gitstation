@@ -12,7 +12,7 @@ public sealed class ArquivosAlteradosEmLote(IProjetos projetos, IServicoDeDialog
 {
     public override string Id => "mais.arquivos-alterados";
 
-    public override string Nome => "Arquivos alterados";
+    public override string Nome => Mensagens.Ler("ArquivosAlteradosNome");
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeConsulta>> ExecutarEmProjeto(Projeto projeto, OpcoesDeArquivosAlterados opcoes, CancellationToken cancelar)
     {
@@ -27,7 +27,7 @@ public sealed class ArquivosAlteradosEmLote(IProjetos projetos, IServicoDeDialog
             .Select(a => new LinhaDeConsulta($"{a.CodigoStatus.Trim(),-2} {a.Caminho}", Arquivo: a.Caminho))
             .ToList();
         return linhas.Count == 0
-            ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new([]), "sem alterações")
-            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(Plural.De(linhas.Count, "arquivo alterado", "arquivos alterados"), new(linhas));
+            ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new([]), Mensagens.Ler("SemAlteracoes"))
+            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(Plural.De(linhas.Count, "ArquivosAlterados"), new(linhas));
     }
 }

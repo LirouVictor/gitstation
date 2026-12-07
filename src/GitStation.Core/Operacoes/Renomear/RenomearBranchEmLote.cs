@@ -18,31 +18,31 @@ public sealed class RenomearBranchEmLote(
 {
     public override string Id => "git.renomear-branch";
 
-    public override string Nome => "Renomear branch";
+    public override string Nome => Mensagens.Ler("RenomearNome");
 
     protected override async Task<Erro?> ValidarAsync(OpcoesDeRenomear opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         await consultas.NomeDeBranchValidoAsync(opcoes.Novo.Trim(), cancelar)
             ? Validar(opcoes, alvo)
-            : new Erro($"Nome de branch inválido: \"{opcoes.Novo}\"");
+            : new Erro(Mensagens.Formatar("BranchNomeInvalido", opcoes.Novo));
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeRenomear>> ExecutarEmProjeto(Projeto projeto, OpcoesDeRenomear opcoes, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
         var novo = opcoes.Novo.Trim();
         var antigo = opcoes.Atual.Trim().Length > 0 ? opcoes.Atual.Trim() : await consultas.BranchAtualAsync(repo, cancelar);
-        if (antigo.Length == 0) return ResultadoDoProjeto<ResultadoDeRenomear>.Falha("detached HEAD - sem branch atual para renomear");
-        if (antigo == novo) return ResultadoDoProjeto<ResultadoDeRenomear>.Aviso("o nome novo é igual ao atual");
+        if (antigo.Length == 0) return ResultadoDoProjeto<ResultadoDeRenomear>.Falha(Mensagens.Ler("RenomearDetached"));
+        if (antigo == novo) return ResultadoDoProjeto<ResultadoDeRenomear>.Aviso(Mensagens.Ler("RenomearIgual"));
 
         if (opcoes.PublicarNoOrigin) await consultas.AtualizarRefsAsync(repo, cancelar);
-        if (!await consultas.RefExisteAsync(repo, "refs/heads/" + antigo, cancelar)) return ResultadoDoProjeto<ResultadoDeRenomear>.Falha($"a branch local \"{antigo}\" não existe");
-        if (await consultas.BranchExisteAsync(repo, novo, cancelar)) return ResultadoDoProjeto<ResultadoDeRenomear>.Falha($"a branch \"{novo}\" já existe (local ou origin)");
+        if (!await consultas.RefExisteAsync(repo, "refs/heads/" + antigo, cancelar)) return ResultadoDoProjeto<ResultadoDeRenomear>.Falha(Mensagens.Formatar("RenomearLocalNaoExiste", antigo));
+        if (await consultas.BranchExisteAsync(repo, novo, cancelar)) return ResultadoDoProjeto<ResultadoDeRenomear>.Falha(Mensagens.Formatar("RenomearJaExiste", novo));
 
         var rename = await git.ExecutarAsync(Git.Em(repo).Comando("branch").Opcao("-m").Argumento(antigo).Argumento(novo), cancelar);
-        if (!rename.EhOk) return ResultadoDoProjeto<ResultadoDeRenomear>.Falha(new Erro("Não foi possível renomear", rename.Erro.ToString()));
-        if (!opcoes.PublicarNoOrigin) return ResultadoDoProjeto<ResultadoDeRenomear>.Ok(new(antigo, novo, false), $"{antigo} renomeada para {novo} (só local)");
+        if (!rename.EhOk) return ResultadoDoProjeto<ResultadoDeRenomear>.Falha(new Erro(Mensagens.Ler("RenomearNaoRenomeou"), rename.Erro.ToString()));
+        if (!opcoes.PublicarNoOrigin) return ResultadoDoProjeto<ResultadoDeRenomear>.Ok(new(antigo, novo, false), Mensagens.Formatar("RenomearSoLocal", antigo, novo));
 
         return regras.ProtegidaParaPush(antigo) || regras.ProtegidaParaExclusao(antigo)
-            ? ResultadoDoProjeto<ResultadoDeRenomear>.Aviso($"{antigo} renomeada para {novo} só localmente - branch protegida não é renomeada no origin", new(antigo, novo, false))
+            ? ResultadoDoProjeto<ResultadoDeRenomear>.Aviso(Mensagens.Formatar("RenomearProtegida", antigo, novo), new(antigo, novo, false))
             : await PublicarAsync(repo, antigo, novo, cancelar);
     }
 
@@ -53,14 +53,14 @@ public sealed class RenomearBranchEmLote(
         if (!push.EhOk)
         {
             await git.ExecutarBrutoAsync(Git.Em(repo).Comando("branch").Opcao("-m").Argumento(novo).Argumento(antigo), cancelar);
-            return ResultadoDoProjeto<ResultadoDeRenomear>.Falha(new Erro("O origin recusou o nome novo; o rename local foi desfeito", push.Erro.ToString()));
+            return ResultadoDoProjeto<ResultadoDeRenomear>.Falha(new Erro(Mensagens.Ler("RenomearOriginRecusou"), push.Erro.ToString()));
         }
 
-        if (!tinhaNoOrigin) return ResultadoDoProjeto<ResultadoDeRenomear>.Ok(new(antigo, novo, true), $"{antigo} renomeada para {novo} e publicada");
+        if (!tinhaNoOrigin) return ResultadoDoProjeto<ResultadoDeRenomear>.Ok(new(antigo, novo, true), Mensagens.Formatar("RenomearPublicada", antigo, novo));
 
         var apagar = await git.ExecutarAsync(Git.Em(repo).Comando("push").Argumento("origin").Opcao("--delete").Argumento(antigo).ComTimeout(ConsultasGit.TempoLongo), cancelar);
         return apagar.EhOk
-            ? ResultadoDoProjeto<ResultadoDeRenomear>.Ok(new(antigo, novo, true), $"{antigo} renomeada para {novo} (local e origin)")
-            : ResultadoDoProjeto<ResultadoDeRenomear>.Aviso($"{novo} publicada, mas o origin não deixou apagar \"{antigo}\": {apagar.Erro.Causa}", new(antigo, novo, true));
+            ? ResultadoDoProjeto<ResultadoDeRenomear>.Ok(new(antigo, novo, true), Mensagens.Formatar("RenomearLocalEOrigin", antigo, novo))
+            : ResultadoDoProjeto<ResultadoDeRenomear>.Aviso(Mensagens.Formatar("RenomearNaoApagou", novo, antigo, apagar.Erro.Causa), new(antigo, novo, true));
     }
 }

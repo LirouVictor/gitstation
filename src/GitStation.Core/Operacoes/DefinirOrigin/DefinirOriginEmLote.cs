@@ -16,45 +16,45 @@ public sealed class DefinirOriginEmLote(IProjetos projetos, IServicoDeDialogos d
 {
     public override string Id => "git.definir-origin";
 
-    public override string Nome => "Definir o origin da branch";
+    public override string Nome => Mensagens.Ler("DefinirOriginNome");
 
     protected override async Task<Previa?> MontarPreviaAsync(OpcoesDeDefinirOrigin opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
         var linhas = new List<string>();
         foreach (var projeto in alvo) linhas.Add($"{projeto.Nome}: {await DescreverAsync(projeto.Caminho, opcoes, cancelar)}");
-        return new("Definir o origin da branch", "A branch atual de cada projeto será vinculada ao origin:", linhas);
+        return new(Mensagens.Ler("DefinirOriginNome"), Mensagens.Ler("DefinirOriginPergunta"), linhas);
     }
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeDefinirOrigin>> ExecutarEmProjeto(Projeto projeto, OpcoesDeDefinirOrigin opcoes, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
         var branch = await consultas.BranchAtualAsync(repo, cancelar);
-        if (branch.Length == 0) return ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Aviso("detached HEAD - sem branch para vincular");
-        if (await TemUpstreamAsync(repo, cancelar)) return ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Aviso($"{branch} já tem origin");
+        if (branch.Length == 0) return ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Aviso(Mensagens.Ler("DefinirOriginDetached"));
+        if (await TemUpstreamAsync(repo, cancelar)) return ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Aviso(Mensagens.Formatar("DefinirOriginJaTem", branch));
 
         await git.ExecutarBrutoAsync(Git.Em(repo).Comando("fetch").Opcao("--quiet").Argumento("origin").ComTimeout(ConsultasGit.TempoLongo), cancelar);
         if (await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + branch, cancelar))
         {
             var vinculo = await git.ExecutarAsync(Git.Em(repo).Comando("branch").Opcao("--set-upstream-to=origin/" + branch).Argumento(branch), cancelar);
             return vinculo.EhOk
-                ? ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Ok(new(branch, false), $"{branch} passa a acompanhar origin/{branch}")
+                ? ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Ok(new(branch, false), Mensagens.Formatar("DefinirOriginAcompanha", branch))
                 : ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Falha(vinculo.Erro);
         }
 
-        if (!opcoes.Publicar) return ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Aviso($"{branch} não existe no origin (marque \"publicar\" para criá-la lá)");
+        if (!opcoes.Publicar) return ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Aviso(Mensagens.Formatar("DefinirOriginNaoExiste", branch));
         var enviado = await envio.EnviarAsync(repo, branch, forcar: false, publicarNova: true, cancelar);
         return enviado.EhOk
-            ? ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Ok(new(branch, true), $"{branch} publicada no origin (upstream definido)")
-            : ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Falha("Não foi possível publicar a branch", enviado.Erro.Causa);
+            ? ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Ok(new(branch, true), Mensagens.Formatar("DefinirOriginPublicada", branch))
+            : ResultadoDoProjeto<ResultadoDeDefinirOrigin>.Falha(Mensagens.Ler("DefinirOriginNaoPublicou"), enviado.Erro.Causa);
     }
 
     async Task<string> DescreverAsync(string repo, OpcoesDeDefinirOrigin opcoes, CancellationToken cancelar)
     {
         var branch = await consultas.BranchAtualAsync(repo, cancelar);
-        if (branch.Length == 0) return "detached HEAD (ignorado)";
-        if (await TemUpstreamAsync(repo, cancelar)) return $"{branch} já tem origin (nada a fazer)";
-        if (await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + branch, cancelar)) return $"{branch} passa a acompanhar origin/{branch}";
-        return opcoes.Publicar ? $"{branch} não existe no origin: é publicada (push -u)" : $"{branch} não existe no origin (ignorada)";
+        if (branch.Length == 0) return Mensagens.Ler("DefinirOriginDetachedIgnorado");
+        if (await TemUpstreamAsync(repo, cancelar)) return Mensagens.Formatar("DefinirOriginJaTemNada", branch);
+        if (await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + branch, cancelar)) return Mensagens.Formatar("DefinirOriginAcompanha", branch);
+        return opcoes.Publicar ? Mensagens.Formatar("DefinirOriginSeraPublicada", branch) : Mensagens.Formatar("DefinirOriginIgnorada", branch);
     }
 
     async Task<bool> TemUpstreamAsync(string repo, CancellationToken cancelar) =>

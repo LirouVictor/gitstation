@@ -22,24 +22,24 @@ public sealed class RebaseEmLote(
     protected override async Task<Erro?> ValidarAsync(OpcoesDeRebase opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         await consultas.NomeDeBranchValidoAsync(opcoes.Base, cancelar)
             ? Validar(opcoes, alvo)
-            : new Erro($"Nome de branch inválido: \"{opcoes.Base}\"");
+            : new Erro(Mensagens.Formatar("BranchNomeInvalido", opcoes.Base));
 
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDeRebase opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
-        Task.FromResult<Previa?>(new Previa("Rebase", $"Fazer rebase sobre \"{opcoes.Base}\"? O histórico da branch atual será reescrito.", [.. alvo.Select(p => p.Nome)]));
+        Task.FromResult<Previa?>(new Previa("Rebase", Mensagens.Formatar("RebasePergunta", opcoes.Base), [.. alvo.Select(p => p.Nome)]));
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeRebase>> ExecutarEmProjeto(Projeto projeto, OpcoesDeRebase opcoes, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
         var atual = await consultas.BranchAtualAsync(repo, cancelar);
-        if (atual.Length == 0) return ResultadoDoProjeto<ResultadoDeRebase>.Falha("detached HEAD - sem branch atual para o rebase", null, "Faça checkout de uma branch antes.");
-        if (await consultas.RebaseEmAndamentoAsync(repo, cancelar)) return ResultadoDoProjeto<ResultadoDeRebase>.Falha("já havia um rebase em andamento", null, "Conclua ou aborte antes.");
+        if (atual.Length == 0) return ResultadoDoProjeto<ResultadoDeRebase>.Falha(Mensagens.Ler("RebaseDetached"), null, Mensagens.Ler("FacaCheckoutAntes"));
+        if (await consultas.RebaseEmAndamentoAsync(repo, cancelar)) return ResultadoDoProjeto<ResultadoDeRebase>.Falha(Mensagens.Ler("RebaseJaHavia"), null, Mensagens.Ler("ConcluaOuAborte"));
 
         await consultas.AtualizarRefsAsync(repo, cancelar);
         var temOrigin = await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + opcoes.Base, cancelar);
         if (!temOrigin && !await consultas.RefExisteAsync(repo, "refs/heads/" + opcoes.Base, cancelar))
-            return ResultadoDoProjeto<ResultadoDeRebase>.Falha($"a branch {opcoes.Base} não existe");
+            return ResultadoDoProjeto<ResultadoDeRebase>.Falha(Mensagens.Formatar("BranchNaoExiste", opcoes.Base));
 
-        var guardou = await guarda.GuardarAsync(repo, $"GitStation: antes do rebase de {atual} sobre {opcoes.Base}", cancelar);
+        var guardou = await guarda.GuardarAsync(repo, Mensagens.Formatar("StashAntesDoRebase", atual, opcoes.Base), cancelar);
         if (!guardou.EhOk) return ResultadoDoProjeto<ResultadoDeRebase>.Falha(guardou.Erro);
 
         var resultado = atual == opcoes.Base
@@ -52,7 +52,7 @@ public sealed class RebaseEmLote(
             RestauracaoDePendencias.AplicadoMantido => resultado with
             {
                 Situacao = resultado.Situacao == Situacao.Ok ? Situacao.Aviso : resultado.Situacao,
-                Mensagem = resultado.Mensagem + "; as alterações foram devolvidas e a entrada continua na lista de stashes",
+                Mensagem = resultado.Mensagem + Mensagens.Ler("StashDevolvidas"),
             },
             _ => resultado,
         };
@@ -62,17 +62,17 @@ public sealed class RebaseEmLote(
         OpcoesDeRebase opcoes, IReadOnlyList<ItemDoLote<ResultadoDeRebase>> itens, bool interrompido, CancellationToken cancelar) =>
         Task.FromResult(new ConclusaoDoLote<ResultadoDeRebase>
         {
-            Observacoes = [new("O rebase reescreve o histórico: para publicar uma branch que já estava no origin, use git push --force-with-lease.")],
+            Observacoes = [new(Mensagens.Ler("RebaseReescreve"))],
         });
 
     async Task<ResultadoDoProjeto<ResultadoDeRebase>> SoPullAsync(string repo, string baseBr, bool temOrigin, CancellationToken cancelar)
     {
-        if (!temOrigin) return ResultadoDoProjeto<ResultadoDeRebase>.Aviso($"já estava em {baseBr}, que não existe no origin - nada a atualizar", new(baseBr));
+        if (!temOrigin) return ResultadoDoProjeto<ResultadoDeRebase>.Aviso(Mensagens.Formatar("RebaseJaEstavaSemOrigin", baseBr), new(baseBr));
 
         var pull = await git.ExecutarAsync(Git.Em(repo).Comando("pull").Opcao("--ff-only").Argumento("origin").Argumento(baseBr).ComTimeout(ConsultasGit.TempoLongo), cancelar);
         return pull.EhOk
-            ? ResultadoDoProjeto<ResultadoDeRebase>.Ok(new(baseBr), $"já estava em {baseBr} - pull feito")
-            : ResultadoDoProjeto<ResultadoDeRebase>.Falha(new Erro($"já estava em {baseBr} e o pull não é fast-forward", pull.Erro.ToString(), "Resolva manualmente."));
+            ? ResultadoDoProjeto<ResultadoDeRebase>.Ok(new(baseBr), Mensagens.Formatar("RebaseJaEstavaPull", baseBr))
+            : ResultadoDoProjeto<ResultadoDeRebase>.Falha(new Erro(Mensagens.Formatar("RebaseJaEstavaSemFf", baseBr), pull.Erro.ToString(), Mensagens.Ler("ResolvaManualmente")));
     }
 
     async Task<ResultadoDoProjeto<ResultadoDeRebase>> RebasearAsync(Projeto projeto, string atual, string baseBr, bool temOrigin, CancellationToken cancelar)
@@ -88,30 +88,30 @@ public sealed class RebaseEmLote(
 
     async Task<ResultadoDoProjeto<ResultadoDeRebase>> DesfechoAsync(Resultado<SaidaProcesso> rebase, Projeto projeto, AlvoDoRebase alvo, CancellationToken cancelar)
     {
-        if (rebase.EhOk) return ResultadoDoProjeto<ResultadoDeRebase>.Ok(new(alvo.OntoNome), $"{alvo.Atual} rebaseada sobre {alvo.OntoNome}");
+        if (rebase.EhOk) return ResultadoDoProjeto<ResultadoDeRebase>.Ok(new(alvo.OntoNome), Mensagens.Formatar("RebaseRebaseada", alvo.Atual, alvo.OntoNome));
 
         return await consultas.RebaseEmAndamentoAsync(projeto.Caminho, cancelar)
             ? await conflito.ConduzirAsync(projeto, alvo, cancelar)
-            : ResultadoDoProjeto<ResultadoDeRebase>.Falha(new Erro("o rebase falhou sem iniciar", rebase.Erro.ToString()));
+            : ResultadoDoProjeto<ResultadoDeRebase>.Falha(new Erro(Mensagens.Ler("RebaseFalhouSemIniciar"), rebase.Erro.ToString()));
     }
 
     // Atualiza a base local sem sair da branch; se ela divergiu do origin, o rebase vai sobre origin/base.
     async Task<(string Onto, string Nome, string? Aviso)> AtualizarBaseAsync(string repo, string baseBr, bool temOrigin, CancellationToken cancelar)
     {
         var local = "refs/heads/" + baseBr;
-        if (!temOrigin) return (local, baseBr, $"{baseBr} não existe no origin - usada a branch local, sem pull");
+        if (!temOrigin) return (local, baseBr, Mensagens.Formatar("RebaseSemOriginLocal", baseBr));
 
         var fetch = await git.ExecutarAsync(Git.Em(repo).Comando("fetch").Argumento("origin").Argumento($"{local}:{local}").ComTimeout(ConsultasGit.TempoLongo), cancelar);
         return fetch.EhOk
             ? (local, baseBr, null)
-            : ("refs/remotes/origin/" + baseBr, "origin/" + baseBr, $"{baseBr} local divergiu do origin - rebase feito sobre origin/{baseBr}");
+            : ("refs/remotes/origin/" + baseBr, "origin/" + baseBr, Mensagens.Formatar("RebaseDivergiu", baseBr));
     }
 
     static ResultadoDoProjeto<ResultadoDeRebase> ComStashPreso(ResultadoDoProjeto<ResultadoDeRebase> resultado) =>
         resultado with
         {
             Situacao = Situacao.Erro,
-            Mensagem = $"{resultado.Mensagem}; não foi possível restaurar o stash. As alterações continuam guardadas.",
-            Erro = new Erro("Stash não restaurado", "As alterações continuam guardadas.", "Veja git stash list."),
+            Mensagem = resultado.Mensagem + Mensagens.Ler("StashNaoRestauradoMensagem"),
+            Erro = new Erro(Mensagens.Ler("StashNaoRestaurado"), Mensagens.Ler("StashAlteracoesGuardadas"), Mensagens.Ler("StashVejaLista")),
         };
 }

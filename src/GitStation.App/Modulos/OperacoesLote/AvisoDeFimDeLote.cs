@@ -5,6 +5,7 @@ using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.CherryPick;
 using GitStation.Core.Saida;
 using Wpf.Ui.Controls;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.OperacoesLote;
 
@@ -28,11 +29,11 @@ internal sealed record AvisoDeFimDeLote(string Titulo, string Texto, ControlAppe
     {
         var aplicados = fila.Itens.Sum(i => i.Resultado.Dados?.Aplicados ?? 0);
         var pulados = fila.Itens.Sum(i => i.Resultado.Dados?.Pulados ?? 0);
-        var texto = Plural.De(aplicados, "commit aplicado", "commits aplicados");
-        if (pulados > 0) texto += $" · {Plural.De(pulados, "pulado")}";
-        if (fila.Itens.Any(i => i.Resultado.Dados?.Pausou == true)) return $"Fila pausada · {texto}.";
+        var texto = Plural.De(aplicados, "CommitsAplicados");
+        if (pulados > 0) texto += $" · {Plural.De(pulados, "Pulados")}";
+        if (fila.Itens.Any(i => i.Resultado.Dados?.Pausou == true)) return Textos.Formatar("FilaPausada", texto);
         if (fila.Interrompido || fila.Avisos > 0 || fila.Erros > 0)
-            return $"{texto} · {FormatadorDeResumo.Totais(fila)}. Veja os detalhes na Saída.";
-        return $"Fila concluída · {texto}.";
+            return texto + " · " + Textos.Formatar("VejaDetalhesNaSaida", FormatadorDeResumo.Totais(fila));
+        return Textos.Formatar("FilaConcluidaResumo", texto);
     }
 }

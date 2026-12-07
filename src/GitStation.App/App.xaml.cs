@@ -53,13 +53,16 @@ public partial class App : Application
         if (modo.Normal)
         {
             var saida = _servicos.GetRequiredService<GitStation.Core.Saida.SaidaDeOperacoes>();
-            pasta.Recuperacao += copia => saida.Escrever($"Configuração inválida. Cópia preservada em {copia}.", GitStation.Core.Saida.TipoDeLinha.Aviso);
+            pasta.Recuperacao += copia => saida.Escrever(Localizacao.Textos.Formatar("AppConfigInvalida", copia), GitStation.Core.Saida.TipoDeLinha.Aviso);
         }
         var aparencia = _servicos.GetRequiredService<GitStation.Core.Personalizacao.IPreferenciasDeAparencia>();
         Localizacao.IdiomasDaInterface.Aplicar(aparencia.Valor.IdiomaDaInterface);
+        // O StringFormat do WPF formata data e número pelo Language do elemento (en-US por padrão), não pela cultura do Windows.
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.GetLanguage(System.Globalization.CultureInfo.CurrentCulture.IetfLanguageTag)));
         if (importacao is { EhOk: true, Valor: { } backup })
             _servicos.GetRequiredService<GitStation.Core.Saida.SaidaDeOperacoes>()
-                .Escrever($"Configurações importadas. Cópia anterior em {backup}.", GitStation.Core.Saida.TipoDeLinha.Ok);
+                .Escrever(Localizacao.Textos.Formatar("AppConfigImportadas", backup), GitStation.Core.Saida.TipoDeLinha.Ok);
         _medidor.Marcar("servicos");
         _servicos.GetRequiredService<CarregadorDeTemasPrivados>().Carregar();
         _servicos.GetRequiredService<IServicoDeTema>().Iniciar();
@@ -73,7 +76,7 @@ public partial class App : Application
         else if (modo.Galeria) IniciarGaleria(_servicos, modo);
         else IniciarNormal(_servicos);
         if (importacao is { EhOk: false })
-            MessageBox.Show(MainWindow, importacao.Erro.ToString(), "Importar configurações", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(MainWindow, importacao.Erro.ToString(), Localizacao.Textos.Ler("AppImportarConfig"), MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     /// <summary>
@@ -176,11 +179,15 @@ public partial class App : Application
         janela.Show();
     }
 
+    /// <summary>Ligado pelo <see cref="Inicializacao.ReinicioDoApp"/>: ao sair, abre outra instância.</summary>
+    internal bool ReabrirAoSair { get; set; }
+
     protected override void OnExit(ExitEventArgs e)
     {
         _servicos?.Dispose();
         _instancia?.Dispose();
         if (_registro is { IsCompletedSuccessfully: true }) _registro.Result.Dispose();
+        if (ReabrirAoSair) Inicializacao.ReinicioDoApp.AbrirNovaInstancia();
         base.OnExit(e);
     }
 }

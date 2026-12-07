@@ -162,7 +162,7 @@ public sealed class PaineisDeConfiguracaoTests
                     grupos.Visibility.Should().Be(Visibility.Visible);
                     grupos.Content.Should().BeOfType<PainelDeGrupos>();
                     projetos.Visibility.Should().Be(Visibility.Collapsed);
-                    janela.Receber("Importar e exportar");
+                    janela.Receber(JanelaDeConfiguracoes.SecaoTransferencia);
                     var transferencia = (ContentControl)janela.FindName("PainelTransferenciaConteudo");
                     transferencia.Visibility.Should().Be(Visibility.Visible);
                     transferencia.Content.Should().BeOfType<PainelTransferencia>();
@@ -182,9 +182,9 @@ public sealed class PaineisDeConfiguracaoTests
                     aparencia.DataContext.Should().BeOfType<GitStation.App.Modulos.Personalizacao.PersonalizacaoViewModel>();
                     salvar.Visibility.Should().Be(Visibility.Visible, "Salvar e Descartar valem para a aparência");
                     ((FrameworkElement)janela.FindName("AvisoAutomatico")).Visibility.Should().Be(Visibility.Visible);
-                    janela.Receber("Atalhos");
+                    janela.Receber("atalhos");
                     ((FrameworkElement)janela.FindName("PainelAtalhos")).Visibility.Should().Be(Visibility.Visible);
-                    janela.Receber("Ícones");
+                    janela.Receber("icones");
                     ((FrameworkElement)janela.FindName("PainelIcones")).Visibility.Should().Be(Visibility.Visible);
                     salvar.Visibility.Should().Be(Visibility.Collapsed, "os ícones gravam sozinhos");
                 }

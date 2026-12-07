@@ -22,7 +22,7 @@
       </Border>
       <DataTemplate.Triggers>
         <DataTrigger Binding="{Binding Branch}" Value="">
-          <Setter TargetName="Branch" Property="TextBlock.Text" Value="Sem branch atual"/>
+          <Setter TargetName="Branch" Property="TextBlock.Text" Value="{loc:Texto FormSemBranchAtual}"/>
         </DataTrigger>
         <DataTrigger Binding="{Binding Destino}" Value="">
           <Setter TargetName="Destino" Property="Visibility" Value="Collapsed"/>

@@ -178,7 +178,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
                   <DataGridTextColumn Header="Commit" c:PreferenciasDeColunas.Id="commit" Binding="{Binding Curto}" Width="88" MinWidth="88" IsReadOnly="True" SortMemberPath="Indice"/>
-                  <DataGridTextColumn Header="{loc:Texto Data}" c:PreferenciasDeColunas.Id="data" Binding="{Binding Data, StringFormat=dd/MM/yyyy HH:mm}" Width="132" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
+                  <DataGridTextColumn Header="{loc:Texto Data}" c:PreferenciasDeColunas.Id="data" Binding="{Binding Data, StringFormat=g}" Width="132" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
                   <DataGridTextColumn Header="{loc:Texto Autor}" c:PreferenciasDeColunas.Id="autor" Binding="{Binding Autor}" Width="102" MinWidth="100" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                       <Style TargetType="TextBlock">
@@ -218,9 +218,9 @@
                 <c:Pilula Icone="BranchFork24" Tom="Roxo" Click="AoVerBranches">
                   <c:Pilula.Style>
                     <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoDaBarra}">
-                      <Setter Property="Texto" Value="Ver branches que contêm"/>
+                      <Setter Property="Texto" Value="{loc:Texto HistoricoVerBranchesQueContem}"/>
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Texto" Value="Ocultar branches"/></DataTrigger>
+                        <DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Texto" Value="{loc:Texto HistoricoOcultarBranches}"/></DataTrigger>
                         <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
                       </Style.Triggers>
                     </Style>
@@ -232,11 +232,11 @@
                   <c:Pilula.Style>
                     <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
                       <Setter Property="IsEnabled" Value="False"/>
-                      <Setter Property="ToolTip" Value="Selecione dois commits com Ctrl+clique ou Shift+setas."/>
+                      <Setter Property="ToolTip" Value="{loc:Texto HistoricoCompararDicaSelecione}"/>
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding PodeComparar}" Value="True">
                           <Setter Property="IsEnabled" Value="True"/>
-                          <Setter Property="ToolTip" Value="Compara os arquivos como estavam nos dois commits, inclusive de branches diferentes."/>
+                          <Setter Property="ToolTip" Value="{loc:Texto HistoricoCompararDica}"/>
                         </DataTrigger>
                       </Style.Triggers>
                     </Style>
@@ -306,7 +306,7 @@
                   <DataGridTextColumn Header="{loc:Texto Status}" Binding="{Binding Estado}" Width="104" MinWidth="96"/>
                   <DataGridTextColumn Header="{loc:Texto Adicoes}" Binding="{Binding Adicoes}" Width="80" MinWidth="72"/>
                   <DataGridTextColumn Header="{loc:Texto Remocoes}" Binding="{Binding Remocoes}" Width="94" MinWidth="88"/>
-                  <DataGridTemplateColumn Header="Diff" Width="104" MinWidth="104">
+                  <DataGridTemplateColumn Header="Diff" Width="116" MinWidth="116">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>
                         <c:Pilula Texto="{loc:Texto InterfaceVerDiff}" Icone="DocumentSplitHint24" Tom="Azul" Click="AoDiffDoArquivo" Height="26" Padding="10,0" Margin="2"

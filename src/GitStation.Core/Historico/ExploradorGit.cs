@@ -6,7 +6,7 @@ public sealed record EntradaDaArvore(string Nome, string Caminho, string Objeto,
 {
     public bool Pasta => Tipo == "tree";
     public bool Arquivo => Tipo == "blob";
-    public string Rotulo => Pasta ? Nome + "/" : Tipo == "commit" ? Nome + " (submódulo)" : Nome;
+    public string Rotulo => Pasta ? Nome + "/" : Tipo == "commit" ? Mensagens.Formatar("Submodulo", Nome) : Nome;
 }
 
 public sealed record EntradaDoReflog(string Hash, string Seletor, string Descricao, DateTimeOffset? Data = null)
@@ -62,7 +62,7 @@ public sealed partial class ExploradorGit(IGit git)
         var tamanho = await git.ExecutarAsync(comando.Opcao("-s").Argumento(arquivo.Objeto), cancelar);
         if (!tamanho.EhOk) return Resultado.Falha<byte[]>(tamanho.Erro);
         if (!long.TryParse(tamanho.Valor.Texto, out var bytes) || bytes > 8 * 1024 * 1024)
-            return Resultado.Falha<byte[]>("Arquivo grande demais para prévia.");
+            return Resultado.Falha<byte[]>(Mensagens.Ler("ArquivoGrandeParaPrevia"));
         cancelar.ThrowIfCancellationRequested();
         return (await git.ExecutarAsync(comando.Argumento("blob").Argumento(arquivo.Objeto), cancelar)).Mapear(s => s.Saida);
     }

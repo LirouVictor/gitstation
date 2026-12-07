@@ -1,6 +1,7 @@
 using System.Windows;
 using GitStation.App.Controles;
 using GitStation.Core.Operacoes.Checkout;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -18,7 +19,7 @@ public partial class JanelaDeCheckout : JanelaBase, IJanelaComParametro, IJanela
     {
         if (parametro is not PedidoDeCheckout pedido) return;
         Branch.ItemsSource = pedido.Sugestoes;
-        Resumo.Text = $"Projetos: {string.Join(", ", pedido.Projetos)}";
+        Resumo.Text = Textos.Formatar("CheckoutProjetosResumo", string.Join(", ", pedido.Projetos));
         Resumo.ToolTip = Resumo.Text;
         AvisoAlinhamento.Visibility = pedido.AlinhamentoAtivo ? Visibility.Visible : Visibility.Collapsed;
     }

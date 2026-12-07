@@ -19,10 +19,10 @@ public sealed class PushMultiRemotoEmLote(
 {
     public override string Id => "ferramentas.push-multi";
 
-    public override string Nome => "Push em vários remotos";
+    public override string Nome => Mensagens.Ler("MultiRemotoNome");
 
     protected override Erro? Validar(OpcoesDePushMulti opcoes, IReadOnlyList<Projeto> alvo) =>
-        opcoes.Remotes.Count == 0 ? new Erro("Informe ao menos um remote") : base.Validar(opcoes, alvo);
+        opcoes.Remotes.Count == 0 ? new Erro(Mensagens.Ler("MultiRemotoInforme")) : base.Validar(opcoes, alvo);
 
     protected override async Task<OpcoesDePushMulti> PrepararOpcoesAsync(OpcoesDePushMulti opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
@@ -32,9 +32,9 @@ public sealed class PushMultiRemotoEmLote(
     }
 
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDePushMulti opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
-        Task.FromResult<Previa?>(new Previa(opcoes.Forcar ? "Push forçado em vários remotos" : Nome,
-            opcoes.Forcar ? "O histórico das referências exibidas pode ser reescrito. Se uma delas mudar, o push desse destino será recusado."
-                : "Confira as referências em que o commit será enviado.", [.. opcoes.Previa.SelectMany(Descrever)]));
+        Task.FromResult<Previa?>(new Previa(opcoes.Forcar ? Mensagens.Ler("MultiRemotoForcado") : Nome,
+            opcoes.Forcar ? Mensagens.Ler("MultiRemotoReescrito")
+                : Mensagens.Ler("MultiRemotoConfira"), [.. opcoes.Previa.SelectMany(Descrever)]));
 
     protected override async Task<ResultadoDoProjeto<ResultadoDePushMulti>> ExecutarEmProjeto(Projeto projeto, OpcoesDePushMulti opcoes, CancellationToken cancelar)
     {
@@ -53,7 +53,7 @@ public sealed class PushMultiRemotoEmLote(
         }
 
         var dados = new ResultadoDePushMulti(ok);
-        var texto = (ok.Count > 0 ? $"{previa.Branch} enviada para {string.Join(", ", ok)}" : $"{previa.Branch} não foi enviada") + (falhas.Count > 0 ? " | falhou: " + string.Join("; ", falhas) : "");
+        var texto = (ok.Count > 0 ? Mensagens.Formatar("MultiRemotoEnviada", previa.Branch, string.Join(", ", ok)) : Mensagens.Formatar("MultiRemotoNaoEnviada", previa.Branch)) + (falhas.Count > 0 ? Mensagens.Formatar("MultiRemotoFalhou", string.Join("; ", falhas)) : "");
         return falhas.Count == 0 ? ResultadoDoProjeto<ResultadoDePushMulti>.Ok(dados, texto) : ResultadoDoProjeto<ResultadoDePushMulti>.Falha(texto) with { Dados = dados };
     }
 
@@ -62,15 +62,15 @@ public sealed class PushMultiRemotoEmLote(
         var repo = projeto.Caminho;
         var branch = await consultas.BranchAtualAsync(repo, cancelar);
         var remotos = new Dictionary<string, Resultado<PlanoDePush>>(StringComparer.Ordinal);
-        if (branch.Length == 0) return new(projeto, branch, "detached HEAD - ignorado", remotos, []);
-        if (regras.ProtegidaParaPush(branch)) return new(projeto, branch, $"BLOQUEADO: branch protegida ({branch})", remotos, []);
+        if (branch.Length == 0) return new(projeto, branch, Mensagens.Ler("PushDetachedIgnorado"), remotos, []);
+        if (regras.ProtegidaParaPush(branch)) return new(projeto, branch, Mensagens.Formatar("PushBloqueado", branch), remotos, []);
 
         var tags = Array.Empty<string>();
         if (opcoes.Tags)
         {
             var args = Git.Em(repo).Comando("for-each-ref").Opcao("--format=%(objectname):%(refname)").Argumento("refs/tags");
             var saida = await git.ExecutarBrutoAsync(args, cancelar);
-            if (!saida.Sucesso) return new(projeto, branch, "Não foi possível listar as tags locais.", remotos, []);
+            if (!saida.Sucesso) return new(projeto, branch, Mensagens.Ler("MultiRemotoSemTags"), remotos, []);
             tags = [.. saida.Linhas()];
         }
         foreach (var remoto in opcoes.Remotes.Distinct(StringComparer.Ordinal))
@@ -81,7 +81,7 @@ public sealed class PushMultiRemotoEmLote(
     static IEnumerable<string> Descrever(PreviaDePushMulti previa)
     {
         if (previa.Aviso.Length > 0) return [$"{previa.Projeto.Nome}: {previa.Aviso}"];
-        var tags = previa.Tags.Count > 0 ? $" + {Plural.De(previa.Tags.Count, "tag")}" : "";
+        var tags = previa.Tags.Count > 0 ? $" + {Plural.De(previa.Tags.Count, "Tags")}" : "";
         return previa.Remotos.Select(p => $"{previa.Projeto.Nome}: {(p.Value.EhOk ? p.Value.Valor.Descricao + tags : p.Value.Erro.Causa)}");
     }
 }

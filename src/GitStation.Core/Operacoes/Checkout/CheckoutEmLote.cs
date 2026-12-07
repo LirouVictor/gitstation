@@ -26,7 +26,7 @@ public sealed class CheckoutEmLote(
         opcoes.TodosOsProjetos ? ProjetosConhecidos.Todos : base.ProjetosAlvo(opcoes);
 
     protected override Erro? Validar(OpcoesDeCheckout opcoes, IReadOnlyList<Projeto> alvo) =>
-        string.IsNullOrWhiteSpace(opcoes.Branch) ? new Erro("Informe a branch") : base.Validar(opcoes, alvo);
+        string.IsNullOrWhiteSpace(opcoes.Branch) ? new Erro(Mensagens.Ler("CheckoutInformeBranch")) : base.Validar(opcoes, alvo);
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeCheckout>> ExecutarEmProjeto(Projeto projeto, OpcoesDeCheckout opcoes, CancellationToken cancelar)
     {
@@ -57,13 +57,13 @@ public sealed class CheckoutEmLote(
         {
             var alvo = await ResolverAsync(repo, opcoes, cancelar);
             if (alvo is null && fezFetch)
-                return ResultadoDoProjeto<ResultadoDeCheckout>.Falha($"\"{opcoes.Nome}\" não existe (branch local, origin ou tag)", null, null) with { Dados = new(false) };
+                return ResultadoDoProjeto<ResultadoDeCheckout>.Falha(Mensagens.Formatar("CheckoutNaoExiste", opcoes.Nome), null, null) with { Dados = new(false) };
 
             if (alvo is not null)
             {
                 var troca = await git.ExecutarAsync(ComandoDeTroca(repo, opcoes.Nome, alvo), cancelar);
                 if (troca.EhOk) return Trocou(opcoes.Nome, alvo);
-                if (fezFetch) return ResultadoDoProjeto<ResultadoDeCheckout>.Falha(new Erro("Checkout falhou", troca.Erro.ToString(), "Verifique alterações locais."), new(false));
+                if (fezFetch) return ResultadoDoProjeto<ResultadoDeCheckout>.Falha(new Erro(Mensagens.Ler("CheckoutFalhou"), troca.Erro.ToString(), Mensagens.Ler("CheckoutVerifique")), new(false));
             }
 
             await consultas.AtualizarRefsAsync(repo, cancelar);
@@ -91,7 +91,7 @@ public sealed class CheckoutEmLote(
 
     static ResultadoDoProjeto<ResultadoDeCheckout> Trocou(string nome, RefResolvida alvo) =>
         alvo.Tipo == TipoDeRef.Tag
-            ? ResultadoDoProjeto<ResultadoDeCheckout>.Aviso($"tag \"{nome}\" - detached HEAD", new(true, alvo.Tipo))
+            ? ResultadoDoProjeto<ResultadoDeCheckout>.Aviso(Mensagens.Formatar("CheckoutTagDetached", nome), new(true, alvo.Tipo))
             : ResultadoDoProjeto<ResultadoDeCheckout>.Ok(new(true, alvo.Tipo), $"{nome} ({alvo.Descricao})");
 
     static ResultadoDoProjeto<ResultadoDeCheckout> ComNotas(ResultadoDoProjeto<ResultadoDeCheckout> resultado, PassoDeAutoStash guardado, PassoDeAutoStash restaurado)

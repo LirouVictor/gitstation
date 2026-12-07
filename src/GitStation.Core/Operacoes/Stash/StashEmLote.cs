@@ -41,7 +41,7 @@ public sealed class StashEmLote(IProjetos projetos, IServicoDeDialogos dialogos,
     protected override async Task<ResultadoDoProjeto<ResultadoDeStash>> ExecutarEmProjeto(Projeto projeto, OpcoesDeStash opcoes, CancellationToken cancelar)
     {
         var nome = opcoes.Itens.First(i => i.Projeto.Caminho == projeto.Caminho).Nome.Trim();
-        if (nome.Length == 0) return ResultadoDoProjeto<ResultadoDeStash>.Ok(new(false), "pulado - sem nome de stash");
+        if (nome.Length == 0) return ResultadoDoProjeto<ResultadoDeStash>.Ok(new(false), Mensagens.Ler("StashPulado"));
 
         var antes = await consultas.TopoDoStashAsync(projeto.Caminho, cancelar);
         var args = Git.Em(projeto.Caminho).Comando("stash").Argumento("push");
@@ -51,11 +51,11 @@ public sealed class StashEmLote(IProjetos projetos, IServicoDeDialogos dialogos,
         if (!push.EhOk) return ResultadoDoProjeto<ResultadoDeStash>.Falha(push.Erro);
 
         return await consultas.TopoDoStashAsync(projeto.Caminho, cancelar) == antes
-            ? ResultadoDoProjeto<ResultadoDeStash>.Aviso("nada guardado - só havia arquivos não versionados", new(false))
-            : ResultadoDoProjeto<ResultadoDeStash>.Ok(new(true), $"stash \"{nome}\" criado");
+            ? ResultadoDoProjeto<ResultadoDeStash>.Aviso(Mensagens.Ler("StashNadaGuardado"), new(false))
+            : ResultadoDoProjeto<ResultadoDeStash>.Ok(new(true), Mensagens.Formatar("StashCriado", nome));
     }
 
     protected override Task<ConclusaoDoLote<ResultadoDeStash>> ConcluirAsync(
         OpcoesDeStash opcoes, IReadOnlyList<ItemDoLote<ResultadoDeStash>> itens, bool interrompido, CancellationToken cancelar) =>
-        Task.FromResult(new ConclusaoDoLote<ResultadoDeStash> { Observacoes = [new("Para ver: git stash list. Para recuperar: Stash pop.")] });
+        Task.FromResult(new ConclusaoDoLote<ResultadoDeStash> { Observacoes = [new(Mensagens.Ler("StashComoVer"))] });
 }

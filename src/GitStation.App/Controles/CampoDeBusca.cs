@@ -13,7 +13,7 @@ public sealed class CampoDeBusca : TextBox
         Icon = new SymbolIcon(SymbolRegular.Search20);
         IconPlacement = ElementPlacement.Left;
         ClearButtonEnabled = true;
-        PlaceholderText = "Buscar";
-        System.Windows.Automation.AutomationProperties.SetName(this, "Buscar");
+        PlaceholderText = Localizacao.Textos.Ler("InterfaceBuscar");
+        System.Windows.Automation.AutomationProperties.SetName(this, PlaceholderText);
     }
 }

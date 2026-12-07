@@ -19,7 +19,7 @@ internal sealed class LeitorDoEstadoDoConflito(IGit git)
         "rebase-merge/head-name", "rebase-merge/onto", "rebase-apply/head-name", "rebase-apply/onto",
     ];
 
-    public static Erro Mudou => new("O conflito mudou desde a prévia.", null, "Atualize a lista de arquivos e abra o conflito novamente.");
+    public static Erro Mudou => new(Mensagens.Ler("ConflitoMudou"), null, Mensagens.Ler("ConflitoAtualizeLista"));
 
     public async Task<Resultado<EstadoDoConflito>> LerAsync(string repo, string arquivo, CancellationToken cancelar)
     {
@@ -40,7 +40,7 @@ internal sealed class LeitorDoEstadoDoConflito(IGit git)
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return Resultado.Falha<EstadoDoConflito>($"Não foi possível conferir {arquivo}.", e.Message);
+            return Resultado.Falha<EstadoDoConflito>(Mensagens.Formatar("ConflitoNaoConferiu", arquivo), e.Message);
         }
     }
 
@@ -64,13 +64,13 @@ internal sealed class LeitorDoEstadoDoConflito(IGit git)
         var relativo = Path.GetRelativePath(raiz, caminho);
         if (relativo == "." || Path.IsPathRooted(relativo) ||
             relativo.Split(Path.DirectorySeparatorChar).Any(p => p is ".." || p.Equals(".git", StringComparison.OrdinalIgnoreCase)))
-            throw new IOException("O arquivo está fora da área de trabalho do repositório.");
+            throw new IOException(Mensagens.Ler("ArquivoForaDaArea"));
 
         for (string? local = caminho; local is not null && local != raiz; local = Path.GetDirectoryName(local))
         {
             var atributos = AtributosSeExiste(local);
             if (atributos?.HasFlag(FileAttributes.ReparsePoint) == true)
-                throw new IOException("O caminho atravessa um link.");
+                throw new IOException(Mensagens.Ler("CaminhoAtravessaLink"));
         }
         return caminho;
     }

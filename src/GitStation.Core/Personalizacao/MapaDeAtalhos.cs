@@ -31,7 +31,7 @@ public sealed class MapaDeAtalhos(IEnumerable<(string Id, string? Padrao)> coman
     /// <summary>Define o gesto; texto vazio tira o atalho do comando.</summary>
     public Resultado<Nada> Definir(string id, string? texto)
     {
-        if (!_padroes.ContainsKey(id)) return Resultado.Falha<Nada>($"Comando desconhecido: {id}");
+        if (!_padroes.ContainsKey(id)) return Resultado.Falha<Nada>(Mensagens.Formatar("AtalhoComandoDesconhecido", id));
         if (string.IsNullOrWhiteSpace(texto))
         {
             _trocas[id] = "";
@@ -41,7 +41,7 @@ public sealed class MapaDeAtalhos(IEnumerable<(string Id, string? Padrao)> coman
         var lido = Gesto.Ler(texto);
         if (!lido.EhOk) return Resultado.Falha<Nada>(lido.Erro);
         if (Conflito(id, lido.Valor) is { } dono)
-            return Resultado.Falha<Nada>($"{lido.Valor} já é o atalho de \"{dono}\"", null, "Remova o atalho do outro comando ou escolha outro gesto.");
+            return Resultado.Falha<Nada>(Mensagens.Formatar("AtalhoJaEhDe", lido.Valor, dono), null, Mensagens.Ler("AtalhoRemovaDoOutro"));
         _trocas[id] = lido.Valor.ToString();
         return Resultado.Ok();
     }

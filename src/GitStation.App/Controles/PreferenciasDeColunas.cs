@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Controles;
 
@@ -42,7 +43,7 @@ public sealed class PreferenciasDeColunas
 
     internal MenuItem ItemParaRestaurar()
     {
-        var item = new Wpf.Ui.Controls.MenuItem { Header = "Restaurar colunas padrão" };
+        var item = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("ColunasRestaurar") };
         item.Click += (_, _) => _preferencias.SalvarColunas(_tipo, null);
         return item;
     }

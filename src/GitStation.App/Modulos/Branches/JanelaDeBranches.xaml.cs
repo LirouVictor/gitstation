@@ -11,6 +11,7 @@ using GitStation.Core.Interacao;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using Wpf.Ui.Controls;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Branches;
 
@@ -23,7 +24,7 @@ public sealed record LinhaDeBranch(BranchLocal Branch)
     public string Upstream => Branch.Upstream.Length > 0 ? Branch.Upstream : "—";
     public string Situacao => Branch.Situacao;
     public string Commit => Branch.Commit;
-    public string Data => Branch.Data?.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.CurrentCulture) ?? "";
+    public string Data => Branch.Data?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "";
     public DateTimeOffset DataOrdenavel => Branch.Data ?? DateTimeOffset.MinValue;
     public string Autor => Branch.Autor;
     public string Assunto => Branch.Assunto;
@@ -67,7 +68,7 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
     {
         if (parametro is not Projeto projeto) return;
         _projeto = projeto;
-        Title = $"Branches · {projeto.Nome}";
+        Title = Textos.Formatar("BranchesTitulo", projeto.Nome);
         if (IsLoaded) _ = RecarregarAsync();
     }
 
@@ -91,7 +92,7 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
         var visiveis = _todas.Where(l => l.Corresponde(filtro)).ToList();
         Grade.ItemsSource = visiveis;
         var atual = _todas.FirstOrDefault(l => l.Atual)?.Nome ?? "detached HEAD";
-        Status.Text = $"{Plural.De(_todas.Count, "branch local", "branches locais")} · atual: {atual} · botão direito numa branch para as ações";
+        Status.Text = Textos.Formatar("BranchesStatus", Plural.De(_todas.Count, "BranchesLocais"), atual);
     }
 
     void AoFiltrar(object sender, TextChangedEventArgs e) => Filtrar();
@@ -125,16 +126,16 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
     internal System.Windows.Controls.ContextMenu CriarMenu(LinhaDeBranch linha, Projeto projeto)
     {
         var nome = linha.Nome;
-        var ehAtual = linha.Atual ? "É a branch atual." : null;
+        var ehAtual = linha.Atual ? Textos.Ler("BranchesEhAtual") : null;
         var menu = new System.Windows.Controls.ContextMenu();
-        menu.Items.Add(Item("Fazer checkout", "ArrowSwap", () => RodarAsync(() => _acoes.CheckoutParaAsync(nome)), ehAtual));
-        menu.Items.Add(Item("Mesclar na branch atual…", "Merge", () => RodarAsync(() => _branch.MergeAsync(nome)), ehAtual));
-        menu.Items.Add(Item("Renomear…", "Rename", () => RodarAsync(() => _branch.RenomearAsync(nome))));
-        menu.Items.Add(Item("Excluir…", "Delete", () => RodarAsync(() => _branch.ExcluirAsync([nome])),
-            linha.Atual ? "É a branch atual: faça checkout de outra antes de excluir." : null));
+        menu.Items.Add(Item(Textos.Ler("BranchesCheckout"), "ArrowSwap", () => RodarAsync(() => _acoes.CheckoutParaAsync(nome)), ehAtual));
+        menu.Items.Add(Item(Textos.Ler("BranchesMesclar"), "Merge", () => RodarAsync(() => _branch.MergeAsync(nome)), ehAtual));
+        menu.Items.Add(Item(Textos.Ler("BranchesRenomear"), "Rename", () => RodarAsync(() => _branch.RenomearAsync(nome))));
+        menu.Items.Add(Item(Textos.Ler("BranchesExcluir"), "Delete", () => RodarAsync(() => _branch.ExcluirAsync([nome])),
+            linha.Atual ? Textos.Ler("BranchesEhAtualExcluir") : null));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Ver histórico do projeto", "History", () => Sincrono(() => _doProjeto.AbrirHistorico(projeto))));
-        menu.Items.Add(Item("Copiar o nome", "Copy", () => Sincrono(() => _doProjeto.CopiarTexto(nome, $"\"{nome}\" copiado."))));
+        menu.Items.Add(Item(Textos.Ler("BranchesHistorico"), "History", () => Sincrono(() => _doProjeto.AbrirHistorico(projeto))));
+        menu.Items.Add(Item(Textos.Ler("BranchesCopiarNome"), "Copy", () => Sincrono(() => _doProjeto.CopiarTexto(nome, Textos.Formatar("BranchesCopiado", nome)))));
         return menu;
     }
 

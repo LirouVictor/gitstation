@@ -2,7 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                     xmlns:c="clr-namespace:GitStation.App.Controles"
-                    xmlns:t="clr-namespace:GitStation.App.Tema">
+                    xmlns:t="clr-namespace:GitStation.App.Tema"
+                    xmlns:loc="clr-namespace:GitStation.App.Localizacao">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/GitStation;component/Tema/Tokens.xaml"/>
   </ResourceDictionary.MergedDictionaries>
@@ -110,7 +111,7 @@
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="{TemplateBinding Padding}">
               <TextBlock x:Name="Rotulo" Style="{StaticResource Texto.Centrado}" Text="{TemplateBinding Texto}" Foreground="{TemplateBinding Foreground}"/>
               <Button x:Name="PART_Remover" Margin="6,0,-6,0" Width="18" Height="18" MinWidth="0" MinHeight="0" Padding="0" Visibility="Collapsed" Focusable="False"
-                      Background="Transparent" BorderThickness="0" ToolTip="Remover">
+                      Background="Transparent" BorderThickness="0" ToolTip="{loc:Texto InterfaceRemover}">
                 <ui:SymbolIcon Symbol="Dismiss12" FontSize="11" Foreground="{TemplateBinding Foreground}"/>
               </Button>
             </StackPanel>

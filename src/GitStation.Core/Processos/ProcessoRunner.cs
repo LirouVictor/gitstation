@@ -15,7 +15,7 @@ public sealed class ProcessoRunner : IProcessoRunner
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or DirectoryNotFoundException)
         {
-            return SaidaProcesso.NaoIniciou($"Não foi possível iniciar '{comando.Arquivo}': {ex.Message}");
+            return SaidaProcesso.NaoIniciou(Mensagens.Formatar("ProcessoNaoIniciouArquivo", comando.Arquivo, ex.Message));
         }
 
         var saida = LerTudoAsync(processo.StandardOutput.BaseStream);

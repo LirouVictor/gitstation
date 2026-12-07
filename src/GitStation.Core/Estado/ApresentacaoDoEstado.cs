@@ -42,10 +42,10 @@ public static class ApresentacaoDoEstado
         if (estado.Operacao.Length > 0)
             etiquetas.Add(new(estado.Operacao, TomDaEtiqueta.Vermelho) { Tipo = TipoDeEtiquetaDoEstado.Operacao });
         if (estado.Alteracoes > 0)
-            etiquetas.Add(new(Plural.De(estado.Alteracoes, "alterado"), TomDaEtiqueta.Amarelo)
+            etiquetas.Add(new(Plural.De(estado.Alteracoes, "Alterados"), TomDaEtiqueta.Amarelo)
                 { Tipo = TipoDeEtiquetaDoEstado.Alterado, Quantidade = estado.Alteracoes });
         if (estado.NaoVersionados > 0)
-            etiquetas.Add(new(Plural.De(estado.NaoVersionados, "não versionado"), TomDaEtiqueta.Amarelo)
+            etiquetas.Add(new(Plural.De(estado.NaoVersionados, "NaoVersionados"), TomDaEtiqueta.Amarelo)
                 { Tipo = TipoDeEtiquetaDoEstado.NaoVersionado, Quantidade = estado.NaoVersionados });
         if (etiquetas.Count == 0)
             etiquetas.Add(new("limpo", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.Limpo });
@@ -57,13 +57,13 @@ public static class ApresentacaoDoEstado
         if (estado.Falha.Length > 0 || estado.Detached) return [];
         if (!estado.TemUpstream)
             return estado.Upstream.Length == 0
-                ? [new("sem upstream", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.SemUpstream }]
-                : [new("upstream indisponível", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.UpstreamIndisponivel }];
+                ? [new(Mensagens.Ler("EstadoSemUpstream"), TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.SemUpstream }]
+                : [new(Mensagens.Ler("EstadoUpstreamIndisponivel"), TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.UpstreamIndisponivel }];
 
         List<EtiquetaDoEstado> etiquetas = [];
         if (estado.Ahead > 0) etiquetas.Add(new($"↑{estado.Ahead}", TomDaEtiqueta.Azul));
         if (estado.Behind > 0) etiquetas.Add(new($"↓{estado.Behind}", TomDaEtiqueta.Amarelo));
-        if (etiquetas.Count == 0) etiquetas.Add(new("em dia", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.EmDia });
+        if (etiquetas.Count == 0) etiquetas.Add(new(Mensagens.Ler("EstadoEmDia"), TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.EmDia });
         return etiquetas;
     }
 }

@@ -6,6 +6,7 @@ using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.EmAndamento;
 using GitStation.Core.Operacoes.Reset;
 using GitStation.Core.Projetos;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.OperacoesLote;
 
@@ -18,17 +19,17 @@ public sealed class AcoesDeReset(
         if (coordenador.EmAndamento || !await LiberarOperacaoPendenteAsync(projeto)) return;
         var campos = new List<CampoDeFormulario>
         {
-            new CampoOpcoes("modo", "Modo do reset", ["Soft", "Mixed", "Hard"], "Soft"),
-            new CampoInformacao("efeitos", "Efeitos", [
-                "Soft: mantém a staging e os arquivos.",
-                "Mixed: redefine a staging e mantém os arquivos.",
-                "Hard: descarta alterações locais rastreadas.",
+            new CampoOpcoes("modo", Textos.Ler("ResetModo"), ["Soft", "Mixed", "Hard"], "Soft"),
+            new CampoInformacao("efeitos", Textos.Ler("ResetEfeitos"), [
+                Textos.Ler("ResetSoftEfeito"),
+                Textos.Ler("ResetMixedEfeito"),
+                Textos.Ler("ResetHardEfeito"),
             ]),
         };
-        if (commit is null) campos.Insert(0, new CampoTexto("destino", "Commit, branch ou tag de destino", Obrigatorio: true));
-        else campos.Insert(0, new CampoInformacao("commit", "Commit de destino", [commit]));
+        if (commit is null) campos.Insert(0, new CampoTexto("destino", Textos.Ler("ResetDestino"), Obrigatorio: true));
+        else campos.Insert(0, new CampoInformacao("commit", Textos.Ler("ResetCommitDestino"), [commit]));
 
-        var pedido = new PedidoDeFormulario("Reset para um commit", projeto.Nome, campos, "Ver prévia");
+        var pedido = new PedidoDeFormulario(Textos.Ler("ResetTitulo"), projeto.Nome, campos, Textos.Ler("VerPrevia"));
         var resposta = await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) as RespostaDeFormulario;
         if (resposta is null || !Enum.TryParse<ModoDeReset>(resposta.Texto("modo"), out var modo)) return;
 
@@ -43,8 +44,8 @@ public sealed class AcoesDeReset(
         var tipo = OperacoesEmAndamento.Tipo(OperacaoEmAndamento.Detectar(projeto.Caminho));
         if (tipo == TipoEmAndamento.Nenhuma) return true;
         var nome = OperacoesEmAndamento.Nome(tipo).ToLowerInvariant();
-        var abortar = await dialogos.ConfirmarAsync(new Previa($"{projeto.Nome}: {nome} em andamento",
-            $"O reset não roda com um {nome} pela metade. Abortar o {nome} agora (a branch volta ao estado de antes dele) e seguir para o reset?",
+        var abortar = await dialogos.ConfirmarAsync(new Previa(Textos.Formatar("ResetEmAndamento", projeto.Nome, nome),
+            Textos.Formatar("ResetAbortarAntes", nome),
             [projeto.Nome]));
         if (!abortar) return false;
         await acoes.Rodar(emAndamento, new PedidoDeControle(projeto, PassoDaOperacao.Abortar, JaConfirmado: true));

@@ -1,0 +1,824 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ArmazenamentoNaoLeu" xml:space="preserve"><value>Não foi possível ler {0}.json</value></data>
+  <data name="ArmazenamentoCorrijaOuApague" xml:space="preserve"><value>Corrija ou apague o arquivo {0}.</value></data>
+  <data name="ArmazenamentoVersaoMaisNova" xml:space="preserve"><value>{0}.json é de uma versão mais nova do GitStation</value></data>
+  <data name="ArmazenamentoAtualizeAntesDeGravar" xml:space="preserve"><value>Atualize o GitStation antes de gravar.</value></data>
+  <data name="ArmazenamentoNaoGravou" xml:space="preserve"><value>Não foi possível gravar {0}.json</value></data>
+  <data name="ArmazenamentoConfiraPermissoes" xml:space="preserve"><value>Confira permissões e espaço em disco.</value></data>
+  <data name="ArmazenamentoArquivoVazio" xml:space="preserve"><value>Arquivo vazio.</value></data>
+  <data name="ArmazenamentoVersoes" xml:space="preserve"><value>Arquivo v{0}, programa v{1}.</value></data>
+  <data name="ArmazenamentoAtualize" xml:space="preserve"><value>Atualize o GitStation.</value></data>
+  <data name="ArmazenamentoSemDados" xml:space="preserve"><value>Campo 'dados' ausente.</value></data>
+  <data name="ArmazenamentoDadosNulos" xml:space="preserve"><value>Dados nulos.</value></data>
+  <data name="ArmazenamentoAindaNaoExiste" xml:space="preserve"><value>{0}.json ainda não existe</value></data>
+  <data name="ArmazenamentoGraveUmaVez" xml:space="preserve"><value>Grave os dados uma vez.</value></data>
+  <data name="HistoricoNotasDaVersao" xml:space="preserve"><value>Notas da versão</value></data>
+  <data name="AtualizacaoSemOrigem" xml:space="preserve"><value>Nenhuma origem de atualização configurada.</value></data>
+  <data name="AtualizacaoInformeOrigem" xml:space="preserve"><value>Informe a pasta de rede, a URL ou o GitHub em Sobre / Atualizações.</value></data>
+  <data name="AtualizacaoNaoLeuOrigem" xml:space="preserve"><value>Não foi possível ler a origem de atualização.</value></data>
+  <data name="AtualizacaoConfiraOrigem" xml:space="preserve"><value>Confira se a pasta, a URL ou o token estão acessíveis.</value></data>
+  <data name="AtualizacaoForaDeInstalacao" xml:space="preserve"><value>Este aplicativo está fora de uma instalação atualizável.</value></data>
+  <data name="AtualizacaoAbraInstalado" xml:space="preserve"><value>Abra o aplicativo instalado para atualizar.</value></data>
+  <data name="AtualizacaoVersaoSaiuDaOrigem" xml:space="preserve"><value>A versão {0} não está mais na origem.</value></data>
+  <data name="AtualizacaoOperacaoGit" xml:space="preserve"><value>Há uma operação Git em andamento.</value></data>
+  <data name="AtualizacaoAguardeConclusao" xml:space="preserve"><value>Aguarde a conclusão e tente atualizar novamente.</value></data>
+  <data name="AtualizacaoFalhou" xml:space="preserve"><value>A instalação da versão falhou.</value></data>
+  <data name="AtualizacaoTenteDeNovo" xml:space="preserve"><value>Tente de novo; a versão atual continua intacta.</value></data>
+  <data name="NaoVersionados_Um" xml:space="preserve"><value>{0} não versionado</value></data>
+  <data name="NaoVersionados_Outros" xml:space="preserve"><value>{0} não versionados</value></data>
+  <data name="EstadoSemUpstream" xml:space="preserve"><value>sem upstream</value></data>
+  <data name="EstadoUpstreamIndisponivel" xml:space="preserve"><value>upstream indisponível</value></data>
+  <data name="EstadoEmDia" xml:space="preserve"><value>em dia</value></data>
+  <data name="EstadoPastaNaoEncontrada" xml:space="preserve"><value>pasta não encontrada</value></data>
+  <data name="EstadoNaoLeuStatus" xml:space="preserve"><value>não foi possível ler o status do git</value></data>
+  <data name="EmAndamentoRebase" xml:space="preserve"><value>rebase em andamento</value></data>
+  <data name="EmAndamentoCherryPick" xml:space="preserve"><value>cherry-pick em andamento</value></data>
+  <data name="EmAndamentoRevert" xml:space="preserve"><value>revert em andamento</value></data>
+  <data name="EmAndamentoMerge" xml:space="preserve"><value>merge em andamento</value></data>
+  <data name="HttpNaoFalou" xml:space="preserve"><value>Não foi possível falar com {0}</value></data>
+  <data name="HttpConfiraRede" xml:space="preserve"><value>Confira a rede/VPN e o endereço do servidor.</value></data>
+  <data name="HttpDiscoCheio" xml:space="preserve"><value>O disco encheu durante o download</value></data>
+  <data name="HttpFalhaAoBaixar" xml:space="preserve"><value>Falha ao baixar de {0}</value></data>
+  <data name="HttpLibereEspaco" xml:space="preserve"><value>Libere espaço e tente de novo.</value></data>
+  <data name="HttpConfiraRedeDeNovo" xml:space="preserve"><value>Confira a rede/VPN e tente de novo.</value></data>
+  <data name="GrupoSemGrupo" xml:space="preserve"><value>Sem grupo</value></data>
+  <data name="GrupoInvalido" xml:space="preserve"><value>Grupo inválido</value></data>
+  <data name="GrupoNomesUnicos" xml:space="preserve"><value>Nomes e identificadores de grupos devem ser válidos e únicos: "{0}".</value></data>
+  <data name="GrupoProjetoVazio" xml:space="preserve"><value>O grupo "{0}" tem projeto ou padrão vazio.</value></data>
+  <data name="GrupoCorInvalida" xml:space="preserve"><value>Cor inválida</value></data>
+  <data name="GrupoCorFormato" xml:space="preserve"><value>A cor do grupo "{0}" deve ser #RRGGBB, ou vazia para acompanhar o tema.</value></data>
+  <data name="ProjetosCaminhoInvalido" xml:space="preserve"><value>Caminho inválido</value></data>
+  <data name="ProjetosCaminhoAbsoluto" xml:space="preserve"><value>Pastas de busca e repositórios precisam de caminho absoluto.</value></data>
+  <data name="ProtecaoOuTicket" xml:space="preserve"><value> ou chave de ticket (ex: VENDAS-123: ...)</value></data>
+  <data name="ProtecaoMensagemVazia" xml:space="preserve"><value>A mensagem do commit está vazia.</value></data>
+  <data name="ProtecaoForaDoPadrao" xml:space="preserve"><value>A mensagem não segue o padrão da equipe. Use {0}. Ex: "feat(vendas): nova tela de pedidos".</value></data>
+  <data name="ErroCancelado" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="ErroCanceladoExplicacao" xml:space="preserve"><value>A operação foi cancelada antes de terminar.</value></data>
+  <data name="GitNaoIniciou" xml:space="preserve"><value>não iniciou</value></data>
+  <data name="GitTempoLimite" xml:space="preserve"><value>tempo limite excedido</value></data>
+  <data name="GitCodigo" xml:space="preserve"><value>código {0}</value></data>
+  <data name="GitTerminou" xml:space="preserve"><value>[{0}] Git terminou · {1} · {2:0.000} s</value></data>
+  <data name="GitLinhasOmitidas" xml:space="preserve"><value>[{0}] Mais {1} linhas omitidas.</value></data>
+  <data name="ResumoNaoExecutados" xml:space="preserve"><value>  Não executados: {0}</value></data>
+  <data name="ResumoTotais" xml:space="preserve"><value>{0} ok, {1} com aviso, {2} com erro</value></data>
+  <data name="ResumoInterrompido" xml:space="preserve"><value> (interrompido)</value></data>
+  <data name="FilaCommitNaoEncontrado" xml:space="preserve"><value>commit não encontrado neste projeto (faça um fetch)</value></data>
+  <data name="FilaCommitDeMerge" xml:space="preserve"><value>commit de merge: não é aplicado pela fila</value></data>
+  <data name="FilaConteudoJaExiste" xml:space="preserve"><value>o conteúdo já existe no destino</value></data>
+  <data name="FilaSemHeadAntes" xml:space="preserve"><value>não foi possível identificar o HEAD antes do cherry-pick</value></data>
+  <data name="ArquivosEmConflito_Um" xml:space="preserve"><value>{0} arquivo em conflito</value></data>
+  <data name="ArquivosEmConflito_Outros" xml:space="preserve"><value>{0} arquivos em conflito</value></data>
+  <data name="FilaFalhaNoCherryPick" xml:space="preserve"><value>falha no cherry-pick</value></data>
+  <data name="FilaNaoCorresponde" xml:space="preserve"><value>O cherry-pick atual não corresponde ao item da fila.</value></data>
+  <data name="FilaAindaConflito" xml:space="preserve"><value>Ainda há {0}: {1}. Resolva e faça git add.</value></data>
+  <data name="FilaSobraramMarcadores" xml:space="preserve"><value>Sobraram marcadores de conflito (&lt;&lt;&lt;&lt;&lt;&lt;&lt; / &gt;&gt;&gt;&gt;&gt;&gt;&gt;) em: {0}.</value></data>
+  <data name="FilaAplicadoManual" xml:space="preserve"><value>aplicado com solução manual</value></data>
+  <data name="FilaNaoPulou" xml:space="preserve"><value>Não foi possível pular o cherry-pick: {0}</value></data>
+  <data name="FilaResultadoVazio" xml:space="preserve"><value>resultado vazio: o conteúdo já existia</value></data>
+  <data name="FilaNaoConcluiu" xml:space="preserve"><value>Não foi possível concluir o cherry-pick: {0}</value></data>
+  <data name="FilaSemItemAtivo" xml:space="preserve"><value>A fila não tem item ativo.</value></data>
+  <data name="FilaPuladoPorVoce" xml:space="preserve"><value>pulado por você</value></data>
+  <data name="FilaPastaNaoEncontrada" xml:space="preserve"><value>{0}: pasta não encontrada</value></data>
+  <data name="FilaExternoPreservado" xml:space="preserve"><value>{0}: cherry-pick externo ou sem identificação segura foi preservado</value></data>
+  <data name="FilaNaoAbortou" xml:space="preserve"><value>não foi possível abortar o cherry-pick: {0}</value></data>
+  <data name="FilaAbortado" xml:space="preserve"><value>cherry-pick em andamento abortado</value></data>
+  <data name="FilaNadaADesfazer" xml:space="preserve"><value>nada a desfazer</value></data>
+  <data name="FilaNaoRestauradoBranch" xml:space="preserve"><value>não restaurado (não está mais na branch "{0}")</value></data>
+  <data name="FilaNaoRestauradoHead" xml:space="preserve"><value>não restaurado (HEAD sem identificação)</value></data>
+  <data name="FilaJaNoHeadInicial" xml:space="preserve"><value>já estava no HEAD inicial</value></data>
+  <data name="FilaNaoRestauradoExternos" xml:space="preserve"><value>não restaurado (o histórico contém commits externos ou sem registro na fila)</value></data>
+  <data name="FilaNaoRestauradoOperacao" xml:space="preserve"><value>não restaurado (há uma operação Git em andamento)</value></data>
+  <data name="FilaNaoRestauradoAlteracoes" xml:space="preserve"><value>não restaurado (há alterações locais ou não foi possível consultar o status)</value></data>
+  <data name="FilaNaoRestauradoIgnorados" xml:space="preserve"><value>não restaurado (a restauração pode sobrescrever arquivos locais ignorados)</value></data>
+  <data name="FilaNaoRestauradoMudou" xml:space="preserve"><value>não restaurado (a branch ou o HEAD mudou durante a verificação)</value></data>
+  <data name="FilaNaoRestaurou" xml:space="preserve"><value>não foi possível restaurar</value></data>
+  <data name="FilaDesfeitoAoAbortar" xml:space="preserve"><value>desfeito ao abortar a fila</value></data>
+  <data name="FilaVoltouAoHead" xml:space="preserve"><value>"{0}" voltou ao HEAD inicial</value></data>
+  <data name="FilaConcluidoNoGit" xml:space="preserve"><value>aplicado (concluído por você no git)</value></data>
+  <data name="ArquivoAdicionado" xml:space="preserve"><value>Adicionado</value></data>
+  <data name="ArquivoExcluido" xml:space="preserve"><value>Excluído</value></data>
+  <data name="ArquivoModificado" xml:space="preserve"><value>Modificado</value></data>
+  <data name="ArquivoTipoAlterado" xml:space="preserve"><value>Tipo alterado</value></data>
+  <data name="FilaDeCherryPick" xml:space="preserve"><value>Fila de cherry-pick</value></data>
+  <data name="FilaJaRodando" xml:space="preserve"><value>A fila já está rodando</value></data>
+  <data name="FilaSemPendentes" xml:space="preserve"><value>A fila não tem commits pendentes</value></data>
+  <data name="FilaAdicioneCommits" xml:space="preserve"><value>Adicione commits pela janela Cherry-pick.</value></data>
+  <data name="FilaInformeDestino" xml:space="preserve"><value>Informe a branch destino</value></data>
+  <data name="FilaPreenchaDestino" xml:space="preserve"><value>Preencha o destino da fila.</value></data>
+  <data name="FilaNadaPendente" xml:space="preserve"><value>nada pendente</value></data>
+  <data name="Aplicados_Um" xml:space="preserve"><value>{0} aplicado</value></data>
+  <data name="Aplicados_Outros" xml:space="preserve"><value>{0} aplicados</value></data>
+  <data name="Pulados_Um" xml:space="preserve"><value>{0} pulado</value></data>
+  <data name="Pulados_Outros" xml:space="preserve"><value>{0} pulados</value></data>
+  <data name="FilaSoLocal" xml:space="preserve"><value>Os commits foram aplicados apenas localmente. Use o push quando quiser publicar.</value></data>
+  <data name="FilaPausada" xml:space="preserve"><value>{0} - {1} (fila pausada)</value></data>
+  <data name="FilaParadaPeloUsuario" xml:space="preserve"><value>fila parada pelo usuário</value></data>
+  <data name="PreparoPastaNaoEncontrada" xml:space="preserve"><value>a pasta do projeto não foi encontrada</value></data>
+  <data name="PreparoRebaseOuMerge" xml:space="preserve"><value>há um rebase/merge em andamento: conclua ou aborte antes</value></data>
+  <data name="PreparoCherryPickDeFora" xml:space="preserve"><value>há um cherry-pick em andamento que não é desta fila: conclua ou aborte antes</value></data>
+  <data name="PreparoForaDaBranch" xml:space="preserve"><value>o projeto não está mais na branch "{0}" (está em "{1}"): volte para ela</value></data>
+  <data name="PreparoCherryPick" xml:space="preserve"><value>há um cherry-pick em andamento: conclua ou aborte antes</value></data>
+  <data name="PreparoBranchInvalida" xml:space="preserve"><value>nome de branch destino inválido</value></data>
+  <data name="PreparoAlteracoesLocais" xml:space="preserve"><value>há alterações locais na pasta (faça commit ou stash antes)</value></data>
+  <data name="PreparoBranchNaoExiste" xml:space="preserve"><value>a branch destino "{0}" não existe</value></data>
+  <data name="PreparoEhTag" xml:space="preserve"><value>"{0}" é uma tag: o destino precisa ser uma branch</value></data>
+  <data name="PreparoNaoTrocou" xml:space="preserve"><value>não foi possível trocar para "{0}"</value></data>
+  <data name="StashDosCommits" xml:space="preserve"><value>Stash dos commits marcados</value></data>
+  <data name="StashesCriados_Um" xml:space="preserve"><value>{0} stash criado</value></data>
+  <data name="StashesCriados_Outros" xml:space="preserve"><value>{0} stashes criados</value></data>
+  <data name="StashSemPai" xml:space="preserve"><value>, {0} sem commit anterior (pulado)</value></data>
+  <data name="StashFalhas" xml:space="preserve"><value>{0}, {1} falhou</value></data>
+  <data name="StashParaAplicar" xml:space="preserve"><value>Para aplicar: Stash pop. A pasta de trabalho e a branch não foram alteradas.</value></data>
+  <data name="CredencialToken" xml:space="preserve"><value>Token de acesso</value></data>
+  <data name="CredencialSenha" xml:space="preserve"><value>Senha</value></data>
+  <data name="CredencialGithub" xml:space="preserve"><value>GitHub (atualizações)</value></data>
+  <data name="CredencialAusente" xml:space="preserve"><value>Não há credencial de {0}</value></data>
+  <data name="CredencialCadastre" xml:space="preserve"><value>Cadastre em Configurações &gt; Credenciais.</value></data>
+  <data name="CredencialNaoAbriu" xml:space="preserve"><value>Não foi possível abrir a credencial de {0}</value></data>
+  <data name="CredencialOutroUsuario" xml:space="preserve"><value>Ela foi gravada por outro usuário do Windows ou está corrompida.</value></data>
+  <data name="CredencialCadastreDeNovo" xml:space="preserve"><value>Cadastre de novo.</value></data>
+  <data name="CredencialInformeSegredo" xml:space="preserve"><value>Informe o segredo</value></data>
+  <data name="CredencialParaApagar" xml:space="preserve"><value>Para apagar, use Remover.</value></data>
+  <data name="DiffInterno" xml:space="preserve"><value>GitStation (interno)</value></data>
+  <data name="RegraRotulo" xml:space="preserve"><value>Regra "{0}": </value></data>
+  <data name="RegraOrigemEDestino" xml:space="preserve"><value>{0}informe os projetos de origem e escolha um grupo ou um projeto de destino.</value></data>
+  <data name="RegraProjetoDoCatalogo" xml:space="preserve"><value>{0}selecione um projeto de destino do catálogo.</value></data>
+  <data name="RegraCaminhoDoXml" xml:space="preserve"><value>{0}informe o caminho do XML relativo à raiz do repositório.</value></data>
+  <data name="RegraPropriedadeDoXml" xml:space="preserve"><value>{0}informe o caminho da propriedade no XML, separado por barras.</value></data>
+  <data name="RegraAoMenosUma" xml:space="preserve"><value>Adicione ao menos uma regra de checkout ou desligue o alinhamento.</value></data>
+  <data name="RegraOrigemRepetida" xml:space="preserve"><value>O projeto {0} é origem de mais de uma regra ({1}).</value></data>
+  <data name="RegraUmaPorOrigem" xml:space="preserve"><value>Cada projeto de origem só pode disparar uma regra.</value></data>
+  <data name="FetchIntervaloInvalido" xml:space="preserve"><value>Intervalo do fetch inválido</value></data>
+  <data name="FetchMinutos" xml:space="preserve"><value>{0} minutos.</value></data>
+  <data name="FetchUseDe1A240" xml:space="preserve"><value>Use de 1 a 240 minutos.</value></data>
+  <data name="DiffFerramentaDesconhecida" xml:space="preserve"><value>Ferramenta de diff desconhecida</value></data>
+  <data name="PlinkNaoEncontrado" xml:space="preserve"><value>Plink não encontrado</value></data>
+  <data name="PlinkSelecione" xml:space="preserve"><value>Selecione o plink.exe do PuTTY ou deixe o campo vazio para usar o padrão.</value></data>
+  <data name="PpkNaoEncontrada" xml:space="preserve"><value>Chave .ppk não encontrada</value></data>
+  <data name="PpkEscolha" xml:space="preserve"><value>Escolha uma chave existente ou deixe o campo vazio para usar o Pageant.</value></data>
+  <data name="LocalForaDoGit" xml:space="preserve"><value>Fora do Git</value></data>
+  <data name="LocalConflito" xml:space="preserve"><value>Conflito</value></data>
+  <data name="LocalStagingETrabalho" xml:space="preserve"><value>Staging e área de trabalho</value></data>
+  <data name="LocalTrabalho" xml:space="preserve"><value>Área de trabalho</value></data>
+  <data name="DescricaoNovo" xml:space="preserve"><value>novo (fora do git)</value></data>
+  <data name="DescricaoAdicionado" xml:space="preserve"><value>adicionado</value></data>
+  <data name="DescricaoExcluido" xml:space="preserve"><value>excluído</value></data>
+  <data name="DescricaoRenomeado" xml:space="preserve"><value>renomeado de {0}</value></data>
+  <data name="DescricaoEmConflito" xml:space="preserve"><value>em conflito</value></data>
+  <data name="DescricaoModificado" xml:space="preserve"><value>modificado</value></data>
+  <data name="EdicaoSelecioneArquivo" xml:space="preserve"><value>Selecione um arquivo da área de trabalho.</value></data>
+  <data name="CaminhoAtravessaLink" xml:space="preserve"><value>O caminho atravessa um link.</value></data>
+  <data name="EdicaoMudouNoDisco" xml:space="preserve"><value>O arquivo mudou no disco. Reabra o diff.</value></data>
+  <data name="EdicaoCodificacao" xml:space="preserve"><value>Não foi possível salvar o arquivo na codificação original.</value></data>
+  <data name="ConflitoMudou" xml:space="preserve"><value>O conflito mudou desde a prévia.</value></data>
+  <data name="ConflitoAtualizeLista" xml:space="preserve"><value>Atualize a lista de arquivos e abra o conflito novamente.</value></data>
+  <data name="ConflitoNaoConferiu" xml:space="preserve"><value>Não foi possível conferir {0}.</value></data>
+  <data name="ArquivoForaDaArea" xml:space="preserve"><value>O arquivo está fora da área de trabalho do repositório.</value></data>
+  <data name="WinMergeHeadAtual" xml:space="preserve"><value>HEAD (commit atual)</value></data>
+  <data name="WinMergeSeusArquivos" xml:space="preserve"><value>Seus arquivos</value></data>
+  <data name="ConflitoNaoGravou" xml:space="preserve"><value>Não foi possível gravar {0}.</value></data>
+  <data name="LadoCommit" xml:space="preserve"><value>Commit</value></data>
+  <data name="LadoUsarDoCommit" xml:space="preserve"><value>Usar do commit</value></data>
+  <data name="LadoBranch" xml:space="preserve"><value>Branch</value></data>
+  <data name="LadoUsarDaBranch" xml:space="preserve"><value>Usar da branch</value></data>
+  <data name="LadoSeuCommit" xml:space="preserve"><value>   (o seu commit sendo reaplicado)</value></data>
+  <data name="LadoNovaBase" xml:space="preserve"><value>Nova base</value></data>
+  <data name="LadoUsarDaNovaBase" xml:space="preserve"><value>Usar da nova base</value></data>
+  <data name="LadoNovaBaseCurto" xml:space="preserve"><value>nova base</value></data>
+  <data name="LadoOndeAplica" xml:space="preserve"><value>   (onde o commit está sendo aplicado)</value></data>
+  <data name="LadoComoEstaHoje" xml:space="preserve"><value>como está hoje</value></data>
+  <data name="LadoManter" xml:space="preserve"><value>Manter a {0}</value></data>
+  <data name="LadoSendoAplicado" xml:space="preserve"><value>   (o que está sendo aplicado)</value></data>
+  <data name="LadoReversao" xml:space="preserve"><value>Reversão</value></data>
+  <data name="LadoUsarDaReversao" xml:space="preserve"><value>Usar da reversão</value></data>
+  <data name="LadoReversaoCurto" xml:space="preserve"><value>reversão</value></data>
+  <data name="LadoDesfazendo" xml:space="preserve"><value>desfazendo {0}</value></data>
+  <data name="LadoBranchMesclada" xml:space="preserve"><value>branch mesclada</value></data>
+  <data name="LadoUsarDa" xml:space="preserve"><value>Usar da {0}</value></data>
+  <data name="LadoSendoMesclada" xml:space="preserve"><value>   (sendo mesclada)</value></data>
+  <data name="LadoUsarDoStash" xml:space="preserve"><value>Usar do stash</value></data>
+  <data name="LadoStashAplicado" xml:space="preserve"><value>alteração sendo aplicada (stash pop / apply)</value></data>
+  <data name="PatchConteudoMudou" xml:space="preserve"><value>O conteúdo mudou desde a abertura. Atualize o diff antes de copiar.</value></data>
+  <data name="PatchSemAlteracoes" xml:space="preserve"><value>O Git não encontrou alterações neste escopo. Atualize o diff.</value></data>
+  <data name="TortoiseNaoEncontrado" xml:space="preserve"><value>TortoiseGit não encontrado</value></data>
+  <data name="TortoiseInstale" xml:space="preserve"><value>Instale o TortoiseGit, informe a pasta dele em Configurações ou escolha outra ferramenta de diff em Configurações &gt; Git.</value></data>
+  <data name="WinMergeNaoEncontrado" xml:space="preserve"><value>WinMerge não encontrado</value></data>
+  <data name="WinMergeInstale" xml:space="preserve"><value>Instale o WinMerge (winmerge.org), informe o caminho dele em Configurações ou escolha outra ferramenta de diff.</value></data>
+  <data name="WinMergeSeuLado" xml:space="preserve"><value>Seu lado</value></data>
+  <data name="WinMergeBase" xml:space="preserve"><value>Base</value></data>
+  <data name="WinMergeEntrando" xml:space="preserve"><value>Entrando</value></data>
+  <data name="DiffRevisaoInvalida" xml:space="preserve"><value>Revisão inválida para a ferramenta externa</value></data>
+  <data name="ConflitoUU" xml:space="preserve"><value>alterado dos dois lados</value></data>
+  <data name="ConflitoAA" xml:space="preserve"><value>criado dos dois lados</value></data>
+  <data name="ConflitoDU" xml:space="preserve"><value>excluído de um lado, alterado do outro</value></data>
+  <data name="ConflitoAU" xml:space="preserve"><value>criado de um lado</value></data>
+  <data name="ConflitoDD" xml:space="preserve"><value>excluído dos dois lados</value></data>
+  <data name="Conflitos_Um" xml:space="preserve"><value>{0} conflito</value></data>
+  <data name="Conflitos_Outros" xml:space="preserve"><value>{0} conflitos</value></data>
+  <data name="ConflitoSemEscolha" xml:space="preserve"><value>Ainda há {0} sem escolha.</value></data>
+  <data name="ConflitoEscolhaTodos" xml:space="preserve"><value>Escolha um lado (ou edite o resultado) em todos antes de salvar.</value></data>
+  <data name="ConflitoRestaurado" xml:space="preserve"><value>O arquivo foi restaurado. Corrija o problema do git e tente salvar novamente.</value></data>
+  <data name="ConflitoConfiraIndice" xml:space="preserve"><value>Confira o arquivo e o índice no repositório antes de tentar novamente.</value></data>
+  <data name="ConflitoNaoMarcou" xml:space="preserve"><value>Não foi possível marcar o conflito como resolvido (git add).</value></data>
+  <data name="ConflitoNaoJuntou" xml:space="preserve"><value>Não foi possível juntar as versões do arquivo.</value></data>
+  <data name="DiffEscolhaLinha" xml:space="preserve"><value>Escolha uma linha do arquivo.</value></data>
+  <data name="DiffLinhaSemCommit" xml:space="preserve"><value>Linha da área local, ainda sem commit.</value></data>
+  <data name="DiffArquivoMudou" xml:space="preserve"><value>O arquivo mudou. Atualize o diff.</value></data>
+  <data name="DiffConcluaOperacao" xml:space="preserve"><value>Conclua a operação Git em andamento antes de descartar.</value></data>
+  <data name="DiffHeadMudou" xml:space="preserve"><value>A branch ou o HEAD mudou desde a abertura. Atualize o diff.</value></data>
+  <data name="DiffConteudoMudou" xml:space="preserve"><value>O conteúdo mudou desde a abertura. Atualize o diff.</value></data>
+  <data name="DiffTrechoSemAlteracoes" xml:space="preserve"><value>O trecho selecionado não contém alterações aplicáveis.</value></data>
+  <data name="DiffSelecioneDois" xml:space="preserve"><value>Selecione dois commits para comparar o intervalo.</value></data>
+  <data name="DiffNaoAncestral" xml:space="preserve"><value>O Git não confirmou que o primeiro commit é ancestral do segundo.</value></data>
+  <data name="DiffCloneRaso" xml:space="preserve"><value>Em clone raso, parte do histórico pode estar ausente.</value></data>
+  <data name="DiffUseEstados" xml:space="preserve"><value>Use Comparar estados dos commits.</value></data>
+  <data name="DiffPaiAusente" xml:space="preserve"><value>O pai do primeiro commit não está disponível neste repositório.</value></data>
+  <data name="DiffCloneRasoIntervalo" xml:space="preserve"><value>Em clone raso, o intervalo precisa de mais histórico.</value></data>
+  <data name="DiffNaoEhMaisNovo" xml:space="preserve"><value>O arquivo já não está na lista de arquivos novos. Atualize o diff.</value></data>
+  <data name="DiffForaDoRepositorio" xml:space="preserve"><value>O arquivo está fora do repositório.</value></data>
+  <data name="DiffArquivoComum" xml:space="preserve"><value>Selecione um arquivo comum, sem links ou junções.</value></data>
+  <data name="DiffAtravessaJuncao" xml:space="preserve"><value>O caminho do arquivo atravessa uma junção ou link.</value></data>
+  <data name="DiffNaoLocalizouNovo" xml:space="preserve"><value>Não foi possível localizar o arquivo novo.</value></data>
+  <data name="DiffConcluaOuAborte" xml:space="preserve"><value>Conclua ou aborte a operação antes de descartar alterações.</value></data>
+  <data name="DiffStatusMudou" xml:space="preserve"><value>O conteúdo ou o status do arquivo mudou. Atualize a lista e tente novamente.</value></data>
+  <data name="DiffArquivoRastreado" xml:space="preserve"><value>Escolha um arquivo rastreado e sem conflito.</value></data>
+  <data name="DiffSoArquivos" xml:space="preserve"><value>A ação aceita apenas arquivos.</value></data>
+  <data name="DiffRenameOcupado" xml:space="preserve"><value>O caminho anterior ao rename está ocupado.</value></data>
+  <data name="DiffNaoLeu" xml:space="preserve"><value>Não foi possível ler {0}.</value></data>
+  <data name="NotaFimDeLinha" xml:space="preserve"><value>fim de linha {0} → {1}</value></data>
+  <data name="NotaSoEspacos" xml:space="preserve"><value>só espaços / tabulação</value></data>
+  <data name="NotaGanhouBom" xml:space="preserve"><value>ganhou BOM</value></data>
+  <data name="NotaPerdeuBom" xml:space="preserve"><value>perdeu BOM</value></data>
+  <data name="NotaSemQuebra" xml:space="preserve"><value>sem quebra</value></data>
+  <data name="LinhasMudaram_Um" xml:space="preserve"><value>{0} linha mudou</value></data>
+  <data name="LinhasMudaram_Outros" xml:space="preserve"><value>{0} linhas mudaram</value></data>
+  <data name="AvisoSoFimDeLinha" xml:space="preserve"><value>{0} só o fim de linha ({1} → {2})</value></data>
+  <data name="AvisoSoEspacos" xml:space="preserve"><value>{0} só espaços/tabulação</value></data>
+  <data name="AvisoGanhouBom" xml:space="preserve"><value>o arquivo ganhou BOM (marca invisível de UTF-8 no início)</value></data>
+  <data name="AvisoPerdeuBom" xml:space="preserve"><value>o arquivo perdeu o BOM</value></data>
+  <data name="AvisoCodificacao" xml:space="preserve"><value>a codificação mudou ({0} → {1})</value></data>
+  <data name="AvisoInvisivel" xml:space="preserve"><value>⚠  {0}.  Isso aparece como alteração no git, mesmo sem mudança visível.</value></data>
+  <data name="BuscaInformeArquivoOuTexto" xml:space="preserve"><value>Informe o arquivo ou o texto nas linhas alteradas.</value></data>
+  <data name="BuscaCaminhoValido" xml:space="preserve"><value>Use um caminho válido e um texto de uma linha.</value></data>
+  <data name="BuscaDataInicialAntes" xml:space="preserve"><value>A data inicial precisa ser anterior ou igual à data final.</value></data>
+  <data name="BuscaVersaoDoGit" xml:space="preserve"><value>Não foi possível confirmar a versão do Git para usar o período exato.</value></data>
+  <data name="BuscaVerifiqueGit" xml:space="preserve"><value>Verifique a instalação do Git ou selecione outro período.</value></data>
+  <data name="BuscaGitAntigo" xml:space="preserve"><value>O período exato exige Git 2.37 ou mais recente. Versão instalada: {0}.</value></data>
+  <data name="BuscaAtualizeGit" xml:space="preserve"><value>Atualize o Git ou selecione outro período.</value></data>
+  <data name="DataAgora" xml:space="preserve"><value>agora</value></data>
+  <data name="DataHaMinutos" xml:space="preserve"><value>há {0} min</value></data>
+  <data name="DataHaHoras" xml:space="preserve"><value>há {0} h</value></data>
+  <data name="DataOntem" xml:space="preserve"><value>ontem</value></data>
+  <data name="DataHaDias" xml:space="preserve"><value>há {0} dias</value></data>
+  <data name="HaSemanas_Um" xml:space="preserve"><value>há {0} semana</value></data>
+  <data name="HaSemanas_Outros" xml:space="preserve"><value>há {0} semanas</value></data>
+  <data name="HaMeses_Um" xml:space="preserve"><value>há {0} mês</value></data>
+  <data name="HaMeses_Outros" xml:space="preserve"><value>há {0} meses</value></data>
+  <data name="HaAnos_Um" xml:space="preserve"><value>há {0} ano</value></data>
+  <data name="HaAnos_Outros" xml:space="preserve"><value>há {0} anos</value></data>
+  <data name="ArquivoGrandeParaBlame" xml:space="preserve"><value>Arquivo grande demais para o blame.</value></data>
+  <data name="ArquivoGrandeParaPrevia" xml:space="preserve"><value>Arquivo grande demais para prévia.</value></data>
+  <data name="HistoricoLinha" xml:space="preserve"><value>Linha {0}</value></data>
+  <data name="HistoricoLinhas" xml:space="preserve"><value>Linhas {0}–{1}</value></data>
+  <data name="HistoricoSelecioneTrecho" xml:space="preserve"><value>Selecione um trecho de um arquivo de texto.</value></data>
+  <data name="HistoricoNenhumaBranch" xml:space="preserve"><value>(nenhuma branch)</value></data>
+  <data name="ArgumentosAjuda" xml:space="preserve"><value>GitStation.exe [opções]
+  --dados &lt;pasta&gt;          usa outra pasta de dados (padrão: %LOCALAPPDATA%\GitStation)
+  --projetos &lt;pasta&gt;       usa os repositórios de uma pasta (teste)
+  --tema &lt;id|claro|escuro&gt; abre com esse tema (fica como escolha salva)
+  --bandeja                abre minimizado
+  --diff &lt;repo&gt; [arquivo]  janela de diff;  --conflito &lt;repo&gt;  janela de conflito
+  --medir-inicio &lt;arquivo&gt; grava o tempo e a memória da abertura e fecha
+  --ajuda                  mostra esta lista</value></data>
+  <data name="AtalhoVazio" xml:space="preserve"><value>Atalho vazio</value></data>
+  <data name="AtalhoDuasTeclas" xml:space="preserve"><value>Atalho com duas teclas: "{0}"</value></data>
+  <data name="AtalhoTeclaDesconhecida" xml:space="preserve"><value>Tecla desconhecida: "{0}"</value></data>
+  <data name="AtalhoSemTecla" xml:space="preserve"><value>O atalho "{0}" não tem tecla</value></data>
+  <data name="AtalhoIncluaTecla" xml:space="preserve"><value>Inclua uma tecla, por exemplo Ctrl+K.</value></data>
+  <data name="AtalhoAtrapalhaDigitacao" xml:space="preserve"><value>"{0}" atrapalharia a digitação</value></data>
+  <data name="AtalhoUseCtrlOuAlt" xml:space="preserve"><value>Use Ctrl ou Alt junto.</value></data>
+  <data name="AtalhoComandoDesconhecido" xml:space="preserve"><value>Comando desconhecido: {0}</value></data>
+  <data name="AtalhoJaEhDe" xml:space="preserve"><value>{0} já é o atalho de "{1}"</value></data>
+  <data name="AtalhoRemovaDoOutro" xml:space="preserve"><value>Remova o atalho do outro comando ou escolha outro gesto.</value></data>
+  <data name="ProcessoNaoIniciou" xml:space="preserve"><value>Não consegui iniciar o processo</value></data>
+  <data name="ProcessoConfira" xml:space="preserve"><value>Confira se a pasta está acessível e se o programa existe.</value></data>
+  <data name="ProcessoNaoIniciouArquivo" xml:space="preserve"><value>Não foi possível iniciar '{0}': {1}</value></data>
+  <data name="CloneDestinoOcupado" xml:space="preserve"><value>Pasta de destino ocupada</value></data>
+  <data name="CloneEscolhaVazia" xml:space="preserve"><value>Escolha uma pasta vazia para clonar.</value></data>
+  <data name="RemotoAusente" xml:space="preserve"><value>o projeto não tem remote {0}</value></data>
+  <data name="RemotoPushVazio" xml:space="preserve"><value>o remote {0} tem um endereço de push vazio</value></data>
+  <data name="RemotoVariosPush" xml:space="preserve"><value>{0} tem mais de um endereço de push; use um remote com destino único</value></data>
+  <data name="RemotoNaoConsultou" xml:space="preserve"><value>não foi possível consultar o destino de push de {0}</value></data>
+  <data name="RemotoNaoFixou" xml:space="preserve"><value>não foi possível fixar o endereço de push de {0}</value></data>
+  <data name="FalhaChaveDoHost" xml:space="preserve"><value>A chave do servidor{0} não é conhecida ou mudou. Conecte uma vez por um terminal (ssh -T git@{1}) para confirmar a chave.</value></data>
+  <data name="FalhaServidor" xml:space="preserve"><value>servidor</value></data>
+  <data name="FalhaAcesso" xml:space="preserve"><value>O servidor{0} recusou o acesso. Confira se a chave SSH está carregada (Pageant/ssh-agent) ou as credenciais HTTPS, e se você tem permissão no repositório.</value></data>
+  <data name="FalhaRepositorio" xml:space="preserve"><value>O repositório remoto não foi encontrado{0}. Confira o endereço do origin (git remote -v) e a permissão.</value></data>
+  <data name="FalhaEmHost" xml:space="preserve"><value> em {0}</value></data>
+  <data name="FalhaSshArgumentos" xml:space="preserve"><value>O SSH recebeu argumentos de outro programa (GIT_SSH_VARIANT não combina com o ssh em uso); não é problema de rede.</value></data>
+  <data name="FalhaRede" xml:space="preserve"><value>Sem conexão com {0}: o computador não conseguiu alcançá-lo (internet, VPN ou DNS fora do ar). Nada foi alterado no projeto.</value></data>
+  <data name="FalhaServidorDoRepositorio" xml:space="preserve"><value>o servidor do repositório</value></data>
+  <data name="GitIndisponivel" xml:space="preserve"><value>Git indisponível</value></data>
+  <data name="GitInstale" xml:space="preserve"><value>Instale o Git for Windows ou confira o PATH.</value></data>
+  <data name="GitDemorou" xml:space="preserve"><value>git {0} demorou demais</value></data>
+  <data name="GitTempoAtingido" xml:space="preserve"><value>O tempo limite foi atingido.</value></data>
+  <data name="GitTenteDeNovoRede" xml:space="preserve"><value>Tente de novo ou verifique a rede.</value></data>
+  <data name="GitFalhou" xml:space="preserve"><value>git {0} falhou (código {1})</value></data>
+  <data name="GitNaoEhRepositorio" xml:space="preserve"><value>Pasta não é um repositório Git</value></data>
+  <data name="GitSemPastaGit" xml:space="preserve"><value>Não há .git nesta pasta.</value></data>
+  <data name="GitConfiraCaminho" xml:space="preserve"><value>Confira o caminho do projeto.</value></data>
+  <data name="GitChaveDesconhecida" xml:space="preserve"><value>Chave do servidor desconhecida</value></data>
+  <data name="GitConfirmeChave" xml:space="preserve"><value>Confirme a chave conectando uma vez por um terminal.</value></data>
+  <data name="GitRepositorioNaoEncontrado" xml:space="preserve"><value>Repositório remoto não encontrado</value></data>
+  <data name="GitConfiraOrigin" xml:space="preserve"><value>Confira o endereço do origin.</value></data>
+  <data name="GitSemConexao" xml:space="preserve"><value>Sem conexão com o remoto</value></data>
+  <data name="GitVerifiqueRede" xml:space="preserve"><value>Verifique a rede ou a VPN.</value></data>
+  <data name="GitConflitoDeMerge" xml:space="preserve"><value>Conflito de merge</value></data>
+  <data name="GitArquivosComConflito" xml:space="preserve"><value>Há arquivos com conflito.</value></data>
+  <data name="GitResolvaConflitos" xml:space="preserve"><value>Resolva os conflitos e continue.</value></data>
+  <data name="GitChaveRecusada" xml:space="preserve"><value>Chave SSH recusada</value></data>
+  <data name="GitCarregueChave" xml:space="preserve"><value>Carregue a chave no Pageant e tente de novo.</value></data>
+  <data name="GitAutenticacaoRecusada" xml:space="preserve"><value>Autenticação recusada</value></data>
+  <data name="GitConfiraCredenciais" xml:space="preserve"><value>Confira as credenciais do remoto.</value></data>
+  <data name="GitSshIncompativel" xml:space="preserve"><value>Configuração de SSH incompatível</value></data>
+  <data name="GitConfiraSsh" xml:space="preserve"><value>Confira core.sshCommand, GIT_SSH e GIT_SSH_VARIANT.</value></data>
+  <data name="StashNaoIdentificado" xml:space="preserve"><value>Não foi possível identificar o stash criado.</value></data>
+  <data name="StashConfiraLista" xml:space="preserve"><value>Confira as alterações e a lista de stashes.</value></data>
+  <data name="AmbienteGitNaoEncontrado" xml:space="preserve"><value>git não encontrado</value></data>
+  <data name="AmbienteSshPlink" xml:space="preserve"><value>SSH: Plink (PuTTY, chave .ppk ou Pageant)</value></data>
+  <data name="AmbienteSshUsuario" xml:space="preserve"><value>SSH: configuração do usuário</value></data>
+  <data name="UpstreamSumiu" xml:space="preserve"><value>upstream sumiu</value></data>
+  <data name="BranchAFrente" xml:space="preserve"><value>{0} à frente</value></data>
+  <data name="BranchAtras" xml:space="preserve"><value>{0} atrás</value></data>
+  <data name="RefBranchLocal" xml:space="preserve"><value>branch local</value></data>
+  <data name="RefBranchEmOrigin" xml:space="preserve"><value>branch em origin</value></data>
+  <data name="EmAndamentoConcluirMerge" xml:space="preserve"><value>Concluir o merge (commit)</value></data>
+  <data name="EmAndamentoContinuar" xml:space="preserve"><value>Continuar o {0}</value></data>
+  <data name="EmAndamentoOperacao" xml:space="preserve"><value>Operação em andamento</value></data>
+  <data name="EmAndamentoPularCommit" xml:space="preserve"><value>Pular commit</value></data>
+  <data name="EmAndamentoPularDescarta" xml:space="preserve"><value>{0}: o commit atual e as resoluções feitas para ele serão descartados.</value></data>
+  <data name="EmAndamentoAbortar" xml:space="preserve"><value>Abortar {0}</value></data>
+  <data name="EmAndamentoAbortarVolta" xml:space="preserve"><value>Volta {0} ao estado de antes do {1} e descarta as resoluções feitas durante ele.</value></data>
+  <data name="EmAndamentoNenhuma" xml:space="preserve"><value>Nenhuma operação em andamento.</value></data>
+  <data name="EmAndamentoSemPular" xml:space="preserve"><value>{0} não tem "pular": conclua ou aborte.</value></data>
+  <data name="EmAndamentoAbortado" xml:space="preserve"><value>abortado</value></data>
+  <data name="EmAndamentoCommitPulado" xml:space="preserve"><value>commit pulado</value></data>
+  <data name="EmAndamentoContinuado" xml:space="preserve"><value>continuado</value></data>
+  <data name="EmAndamentoFeito" xml:space="preserve"><value>{0} {1}.</value></data>
+  <data name="ExcluirNome" xml:space="preserve"><value>Excluir branches / tags</value></data>
+  <data name="ExcluirPastaNaoEncontrada" xml:space="preserve"><value>pasta do projeto não encontrada</value></data>
+  <data name="ExcluirInformeNome" xml:space="preserve"><value>Informe ao menos um nome de branch ou tag</value></data>
+  <data name="ExcluirEscolhaOnde" xml:space="preserve"><value>Escolha onde excluir</value></data>
+  <data name="ExcluirMarqueLocalRemoto" xml:space="preserve"><value>Marque Local e/ou Remoto.</value></data>
+  <data name="ExcluirConfirmacaoReforcada" xml:space="preserve"><value>Confirmação reforçada necessária</value></data>
+  <data name="ExcluirBranchSensivel" xml:space="preserve"><value>Branch sensível (main, master, develop, release*) ou exclusão sem backup.</value></data>
+  <data name="ExcluirConfirmeNoDialogo" xml:space="preserve"><value>Confirme no diálogo.</value></data>
+  <data name="ExcluirComBackup" xml:space="preserve"><value>Cada item é copiado para {0}&lt;nome&gt;-&lt;data&gt; antes de ser apagado.</value></data>
+  <data name="ExcluirSemBackup" xml:space="preserve"><value>SEM backup: o conteúdo apagado só volta pelo reflog.</value></data>
+  <data name="VejaASaida" xml:space="preserve"><value>Veja a Saída.</value></data>
+  <data name="ExcluirNadaExcluido" xml:space="preserve"><value>nada foi excluído</value></data>
+  <data name="ExcluirExcluida" xml:space="preserve"><value>excluída ({0})</value></data>
+  <data name="ExcluirBackupRestaurar" xml:space="preserve"><value> | backup: {0} (restaurar: git switch -c {1} {2})</value></data>
+  <data name="ExcluirPrevia" xml:space="preserve"><value>{0} - excluir {1}</value></data>
+  <data name="ExclusaoPushMudou" xml:space="preserve"><value>O endereço de push do origin mudou depois da prévia.</value></data>
+  <data name="ExclusaoOriginRecusou" xml:space="preserve"><value>o origin recusou a exclusão de {0}. A referência pode ter mudado depois da prévia.</value></data>
+  <data name="ExclusaoProtecao" xml:space="preserve"><value>A proteção de branches bloqueou a exclusão.</value></data>
+  <data name="ExclusaoLocalMudou" xml:space="preserve"><value>A referência local mudou depois da prévia. Abra a operação novamente.</value></data>
+  <data name="ExclusaoEmUso" xml:space="preserve"><value>A branch está em uso em uma pasta de trabalho.</value></data>
+  <data name="ExclusaoRemotaMudou" xml:space="preserve"><value>A referência remota mudou depois da prévia. Abra a operação novamente.</value></data>
+  <data name="ExclusaoGitRecusou" xml:space="preserve"><value>O Git recusou a exclusão local. A referência pode ter mudado depois da prévia.</value></data>
+  <data name="ExclusaoBackupFalhou" xml:space="preserve"><value>não foi possível criar/enviar o backup; nada foi excluído</value></data>
+  <data name="ExclusaoBackupInvalido" xml:space="preserve"><value>nome de backup inválido ({0}); nada foi excluído</value></data>
+  <data name="ExclusaoBackupNaoCriado" xml:space="preserve"><value>não foi possível criar o backup; nada foi excluído</value></data>
+  <data name="ExclusaoBackupNaoEnviado" xml:space="preserve"><value>não foi possível enviar o backup ao origin; nada foi excluído</value></data>
+  <data name="ExclusaoBloqueada" xml:space="preserve"><value>BLOQUEADA: branch protegida (Configurações &gt; Proteção de branches)</value></data>
+  <data name="ExclusaoBranchAtual" xml:space="preserve"><value>é a branch atual: faça checkout em outra para excluir localmente</value></data>
+  <data name="ExclusaoNada" xml:space="preserve"><value>nada para excluir nos modos escolhidos</value></data>
+  <data name="ExclusaoNaoEncontrado" xml:space="preserve"><value>não encontrado como branch nem como tag</value></data>
+  <data name="ExclusaoSoNoComputador" xml:space="preserve"><value> no origin (existe só neste computador: marque Local)</value></data>
+  <data name="ExclusaoSoNoOrigin" xml:space="preserve"><value> neste computador (existe no origin: marque Remoto)</value></data>
+  <data name="Commits_Um" xml:space="preserve"><value>{0} commit</value></data>
+  <data name="Commits_Outros" xml:space="preserve"><value>{0} commits</value></data>
+  <data name="Branches_Um" xml:space="preserve"><value>{0} branch</value></data>
+  <data name="Branches_Outros" xml:space="preserve"><value>{0} branches</value></data>
+  <data name="Tags_Um" xml:space="preserve"><value>{0} tag</value></data>
+  <data name="Tags_Outros" xml:space="preserve"><value>{0} tags</value></data>
+  <data name="NaoEnviadosNome" xml:space="preserve"><value>Commits não enviados</value></data>
+  <data name="NaoEnviadosAFrente" xml:space="preserve"><value>{0}: {1} à frente de {2}</value></data>
+  <data name="NaoEnviadosSoAqui" xml:space="preserve"><value>{0}: {1} só aqui (branch nunca publicada)</value></data>
+  <data name="NaoEnviadosTudoEnviado" xml:space="preserve"><value>tudo enviado</value></data>
+  <data name="NaoEnviadosResumo" xml:space="preserve"><value>{0} com commits não enviados</value></data>
+  <data name="CopiaIndisponivel" xml:space="preserve"><value>(indisponível)</value></data>
+  <data name="DoctorEscolha" xml:space="preserve"><value>Escolha o que descartar</value></data>
+  <data name="DoctorE" xml:space="preserve"><value> e </value></data>
+  <data name="DoctorReverter" xml:space="preserve"><value>descartar as alterações dos arquivos versionados</value></data>
+  <data name="DoctorApagarNovos" xml:space="preserve"><value>apagar os arquivos novos</value></data>
+  <data name="DoctorComStash" xml:space="preserve"><value>Antes, tudo é guardado num stash (recuperável com Stash pop).</value></data>
+  <data name="DoctorSemStash" xml:space="preserve"><value>SEM stash de segurança: o que for descartado NÃO volta.</value></data>
+  <data name="DoctorVai" xml:space="preserve"><value>Vai {0}. {1}</value></data>
+  <data name="DoctorNadaParaDescartar" xml:space="preserve"><value>nada para descartar</value></data>
+  <data name="DoctorResetFalhou" xml:space="preserve"><value>o reset --hard falhou</value></data>
+  <data name="DoctorCleanFalhou" xml:space="preserve"><value>o clean -fd falhou</value></data>
+  <data name="DoctorDescartadas" xml:space="preserve"><value>alterações descartadas</value></data>
+  <data name="DoctorSemStashFeito" xml:space="preserve"><value> (sem stash)</value></data>
+  <data name="DoctorGuardadas" xml:space="preserve"><value> | guardadas no stash "{0}"</value></data>
+  <data name="DoctorStashFalhou" xml:space="preserve"><value>não foi possível guardar o stash de segurança</value></data>
+  <data name="MultiRemotoNome" xml:space="preserve"><value>Push em vários remotos</value></data>
+  <data name="MultiRemotoInforme" xml:space="preserve"><value>Informe ao menos um remote</value></data>
+  <data name="MultiRemotoForcado" xml:space="preserve"><value>Push forçado em vários remotos</value></data>
+  <data name="MultiRemotoReescrito" xml:space="preserve"><value>O histórico das referências exibidas pode ser reescrito. Se uma delas mudar, o push desse destino será recusado.</value></data>
+  <data name="MultiRemotoConfira" xml:space="preserve"><value>Confira as referências em que o commit será enviado.</value></data>
+  <data name="MultiRemotoEnviada" xml:space="preserve"><value>{0} enviada para {1}</value></data>
+  <data name="MultiRemotoNaoEnviada" xml:space="preserve"><value>{0} não foi enviada</value></data>
+  <data name="MultiRemotoFalhou" xml:space="preserve"><value> | falhou: {0}</value></data>
+  <data name="PushDetachedIgnorado" xml:space="preserve"><value>detached HEAD - ignorado</value></data>
+  <data name="PushBloqueado" xml:space="preserve"><value>BLOQUEADO: branch protegida ({0})</value></data>
+  <data name="MultiRemotoSemTags" xml:space="preserve"><value>Não foi possível listar as tags locais.</value></data>
+  <data name="TagEmMassaNome" xml:space="preserve"><value>Criar tag em massa</value></data>
+  <data name="TagNomeInvalido" xml:space="preserve"><value>Nome de tag inválido: "{0}"</value></data>
+  <data name="TagCriarPergunta" xml:space="preserve"><value>Criar a tag "{0}" {1}{2}? Tags existentes nunca são movidas.</value></data>
+  <data name="TagAPartirDe" xml:space="preserve"><value>a partir de "{0}"</value></data>
+  <data name="TagNoCommitAtual" xml:space="preserve"><value>no commit atual</value></data>
+  <data name="TagEEnviar" xml:space="preserve"><value> e enviar ao origin</value></data>
+  <data name="TagJaExiste" xml:space="preserve"><value>a tag {0} já existe - não foi movida</value></data>
+  <data name="TagOrigemNaoExiste" xml:space="preserve"><value>"{0}" não existe</value></data>
+  <data name="TagNaoCriou" xml:space="preserve"><value>Não foi possível criar a tag</value></data>
+  <data name="TagCriadaLocal" xml:space="preserve"><value>tag {0} criada (só local)</value></data>
+  <data name="TagCriadaEnviada" xml:space="preserve"><value>tag {0} criada e enviada</value></data>
+  <data name="TagPushFalhou" xml:space="preserve"><value>tag {0} criada, mas o push falhou: {1}</value></data>
+  <data name="PushNovaBranch" xml:space="preserve"><value>nova branch</value></data>
+  <data name="PushForcadoExigePrevia" xml:space="preserve"><value>O push forçado exige a confirmação da prévia de Push.</value></data>
+  <data name="PushSemCommits" xml:space="preserve"><value>a branch não tem commits para enviar</value></data>
+  <data name="PushMudouDepoisDaPrevia" xml:space="preserve"><value>A branch, o commit local ou o destino mudou depois da prévia. Abra o Push novamente.</value></data>
+  <data name="PushAindaNaoExiste" xml:space="preserve"><value>a branch ainda não existe no remoto (marque "publicar branch nova")</value></data>
+  <data name="PushRemotoTem" xml:space="preserve"><value>o {0} tem {1} que você não tem</value></data>
+  <data name="PushFacaPull" xml:space="preserve"><value>Faça pull ou rebase antes.</value></data>
+  <data name="PushPublicadaEm" xml:space="preserve"><value>branch publicada em {0}</value></data>
+  <data name="PushEnviadoPara" xml:space="preserve"><value>enviado para {0}</value></data>
+  <data name="PushPublicadaUpstream" xml:space="preserve"><value>branch publicada em {0} (upstream definido)</value></data>
+  <data name="PushEnviadoUpstream" xml:space="preserve"><value>enviado para {0} (upstream definido)</value></data>
+  <data name="PushSemUpstream" xml:space="preserve"><value>push concluído em {0}, mas não foi possível configurar o upstream</value></data>
+  <data name="PushNaoComparou" xml:space="preserve"><value>não foi possível comparar o commit local com o SHA remoto da prévia</value></data>
+  <data name="PushBloqueioProtegida" xml:space="preserve"><value>BLOQUEADO: branch protegida (Configurações &gt; Proteção de branches)</value></data>
+  <data name="PushStale" xml:space="preserve"><value>a referência em {0} mudou depois da prévia. Abra o Push novamente.</value></data>
+  <data name="PushProtegidaEm" xml:space="preserve"><value>branch protegida em {0}</value></data>
+  <data name="PushNaoFastForward" xml:space="preserve"><value>{0} recusou: há commits novos lá. Faça pull ou rebase antes.</value></data>
+  <data name="PushSemAcesso" xml:space="preserve"><value>sem acesso a {0} (chave SSH/credenciais ou rede)</value></data>
+  <data name="PushRecusado" xml:space="preserve"><value>{0} recusou o push. Consulte a Saída para ver os detalhes.</value></data>
+  <data name="PushForcado" xml:space="preserve"><value>Push forçado</value></data>
+  <data name="PushReescrito" xml:space="preserve"><value>O histórico da referência exibida pode ser reescrito. Se ela mudar, o push será recusado.</value></data>
+  <data name="PushAusenteDaPrevia" xml:space="preserve"><value>projeto ausente da prévia</value></data>
+  <data name="PushIgnorado" xml:space="preserve"><value>ignorado - {0}</value></data>
+  <data name="PushMarqueNova" xml:space="preserve"><value>{0} - marque a opção para publicar a branch nova</value></data>
+  <data name="PushNadaParaEnviar" xml:space="preserve"><value>{0} - nada para enviar</value></data>
+  <data name="PushErro" xml:space="preserve"><value>{0} - {1}</value></data>
+  <data name="CommitsEnviados_Um" xml:space="preserve"><value>{0} commit enviado</value></data>
+  <data name="CommitsEnviados_Outros" xml:space="preserve"><value>{0} commits enviados</value></data>
+  <data name="PushConcluaOuAborte" xml:space="preserve"><value>{0} - conclua ou aborte antes</value></data>
+  <data name="PushDetached" xml:space="preserve"><value>detached HEAD - faça checkout de uma branch</value></data>
+  <data name="PushMarqueParaPublicar" xml:space="preserve"><value>marque a opção para publicar</value></data>
+  <data name="PushOriginTem" xml:space="preserve"><value>o origin tem {0} que você não tem</value></data>
+  <data name="PushNada" xml:space="preserve"><value>nada para enviar</value></data>
+  <data name="AlinhamentoIncompleto" xml:space="preserve"><value>Checkout de {0} incompleto. O destino ficou sem alteração.</value></data>
+  <data name="AlinhamentoNaoLeu" xml:space="preserve"><value>{0}: não foi possível ler {1} em {2} no commit selecionado.</value></data>
+  <data name="AlinhamentoDivergentes" xml:space="preserve"><value>Versões divergentes: {0}</value></data>
+  <data name="AlinhamentoDestinoIndisponivel" xml:space="preserve"><value>O projeto de destino está indisponível ou é uma origem da regra: {0}</value></data>
+  <data name="AlinhamentoGrupoVazio" xml:space="preserve"><value>O grupo de destino não tem repositórios elegíveis.</value></data>
+  <data name="AlinhamentoTagIndisponivel" xml:space="preserve"><value>{0}: tag {1} indisponível.</value></data>
+  <data name="AlinhamentoTituloRegra" xml:space="preserve"><value>Alinhar dependências: {0}</value></data>
+  <data name="AlinhamentoTitulo" xml:space="preserve"><value>Alinhar dependências após checkout</value></data>
+  <data name="AlinhamentoPergunta" xml:space="preserve"><value>Fazer checkout da tag {0} em detached HEAD nos projetos abaixo?</value></data>
+  <data name="AlinhamentoIndica" xml:space="preserve"><value>{0} indica {1}</value></data>
+  <data name="AlinhamentoDestino" xml:space="preserve"><value>Destino: {0}</value></data>
+  <data name="AlinhamentoCancelado" xml:space="preserve"><value>Alinhamento cancelado.</value></data>
+  <data name="AlinhamentoAlinhado" xml:space="preserve"><value>Alinhado à tag {0} (detached HEAD).</value></data>
+  <data name="HaAlteracoesLocais" xml:space="preserve"><value>há alterações locais</value></data>
+  <data name="AutoStashFalhou" xml:space="preserve"><value>auto-stash falhou: {0}</value></data>
+  <data name="AutoStashGuardadas" xml:space="preserve"><value>pendências de "{0}" guardadas (auto-stash); voltam no checkout de "{0}"</value></data>
+  <data name="AutoStashMantido" xml:space="preserve"><value>auto-stash de "{0}" mantido. A branch atual mudou.</value></data>
+  <data name="AutoStashSemLista" xml:space="preserve"><value>Não foi possível consultar os stashes.</value></data>
+  <data name="AutoStashRestauradas" xml:space="preserve"><value>pendências guardadas de "{0}" foram restauradas</value></data>
+  <data name="AutoStashRestauradasNaLista" xml:space="preserve"><value>pendências de "{0}" foram restauradas. A entrada ainda está na lista de stashes.</value></data>
+  <data name="AutoStashNaoRestaurado" xml:space="preserve"><value>auto-stash de "{0}" não restaurado. Confira os conflitos e a lista de stashes.</value></data>
+  <data name="CheckoutInformeBranch" xml:space="preserve"><value>Informe a branch</value></data>
+  <data name="CheckoutNaoExiste" xml:space="preserve"><value>"{0}" não existe (branch local, origin ou tag)</value></data>
+  <data name="CheckoutFalhou" xml:space="preserve"><value>Checkout falhou</value></data>
+  <data name="CheckoutVerifique" xml:space="preserve"><value>Verifique alterações locais.</value></data>
+  <data name="CheckoutTagDetached" xml:space="preserve"><value>tag "{0}" - detached HEAD</value></data>
+  <data name="MesclarNome" xml:space="preserve"><value>Mesclar branch</value></data>
+  <data name="BranchNomeInvalido" xml:space="preserve"><value>Nome de branch inválido: "{0}"</value></data>
+  <data name="DetachedSemBranch" xml:space="preserve"><value>detached HEAD - sem branch atual</value></data>
+  <data name="FacaCheckoutAntes" xml:space="preserve"><value>Faça checkout de uma branch antes.</value></data>
+  <data name="ConcluaOuAborteAntes" xml:space="preserve"><value>{0} - conclua ou aborte antes</value></data>
+  <data name="MesclarJaEsta" xml:space="preserve"><value>já está em {0}: use o Pull</value></data>
+  <data name="BranchNaoExiste" xml:space="preserve"><value>a branch {0} não existe</value></data>
+  <data name="GuardeOuMarque" xml:space="preserve"><value>Guarde as alterações em stash ou marque a opção.</value></data>
+  <data name="StashAntesDoMerge" xml:space="preserve"><value>GitStation: antes do merge de {0} em {1}</value></data>
+  <data name="StashNaoRestauradoMensagem" xml:space="preserve"><value>; não foi possível restaurar o stash. As alterações continuam guardadas.</value></data>
+  <data name="StashNaoRestaurado" xml:space="preserve"><value>Stash não restaurado</value></data>
+  <data name="StashAlteracoesGuardadas" xml:space="preserve"><value>As alterações continuam guardadas.</value></data>
+  <data name="StashVejaLista" xml:space="preserve"><value>Veja git stash list.</value></data>
+  <data name="StashDevolvidas" xml:space="preserve"><value>; as alterações foram devolvidas e a entrada continua na lista de stashes</value></data>
+  <data name="MesclarMesclada" xml:space="preserve"><value>{0} mesclada em {1}</value></data>
+  <data name="MesclarFalhouSemIniciar" xml:space="preserve"><value>o merge falhou sem iniciar</value></data>
+  <data name="MesclarConflitoAo" xml:space="preserve"><value>Conflito ao mesclar {0} em {1}</value></data>
+  <data name="MesclarContinuar" xml:space="preserve"><value>Continuar o merge deste projeto e seguir para os próximos</value></data>
+  <data name="MesclarAbortarESeguir" xml:space="preserve"><value>Abortar o merge deste projeto e seguir para os próximos</value></data>
+  <data name="MesclarAbortarTudo" xml:space="preserve"><value>Abortar este merge e não fazer os projetos restantes</value></data>
+  <data name="AindaHaConflitos" xml:space="preserve"><value>Ainda há arquivos em conflito. Resolva e faça git add antes de continuar.</value></data>
+  <data name="MesclarSolucaoManual" xml:space="preserve"><value>{0} mesclada em {1}, com solução manual</value></data>
+  <data name="MesclarAbortado" xml:space="preserve"><value>merge abortado pelo usuário</value></data>
+  <data name="BranchVoltou" xml:space="preserve"><value>A branch voltou ao estado anterior.</value></data>
+  <data name="MesclarAbortadoRestantes" xml:space="preserve"><value>merge abortado pelo usuário - restantes não processados</value></data>
+  <data name="AmendNome" xml:space="preserve"><value>Corrigir último commit</value></data>
+  <data name="AmendFacaCheckout" xml:space="preserve"><value>Faça checkout de uma branch antes de corrigir o commit.</value></data>
+  <data name="AmendNaoLeu" xml:space="preserve"><value>Não foi possível ler o último commit.</value></data>
+  <data name="AmendInformeMensagem" xml:space="preserve"><value>Informe a mensagem do commit.</value></data>
+  <data name="AmendRemotasConhecidas" xml:space="preserve"><value>A confirmação usa as referências remotas conhecidas localmente.</value></data>
+  <data name="AmendJaNoRemoto" xml:space="preserve"><value>O commit já aparece em branches remotas. Corrigi-lo reescreve a branch local e um novo push pode exigir force-with-lease.</value></data>
+  <data name="AmendMudou" xml:space="preserve"><value>O commit, a branch, a staging ou as referências remotas mudaram. Abra a correção novamente.</value></data>
+  <data name="AmendCorrigido" xml:space="preserve"><value>Último commit corrigido localmente.</value></data>
+  <data name="CommitInformeMensagem" xml:space="preserve"><value>Informe a mensagem do commit</value></data>
+  <data name="CommitUmEscopo" xml:space="preserve"><value>Escolha um único escopo para o commit</value></data>
+  <data name="CommitIgnoradoDetached" xml:space="preserve"><value>ignorado - detached HEAD: informe uma branch nova</value></data>
+  <data name="CommitSemStaging" xml:space="preserve"><value>sem alterações em staging</value></data>
+  <data name="CommitSemAlteracoes" xml:space="preserve"><value>sem alterações para commitar</value></data>
+  <data name="CommitHaNaoVersionados" xml:space="preserve"><value> (há {0}: marque a opção para incluí-los)</value></data>
+  <data name="ArquivosNaoVersionados_Um" xml:space="preserve"><value>{0} arquivo não versionado</value></data>
+  <data name="ArquivosNaoVersionados_Outros" xml:space="preserve"><value>{0} arquivos não versionados</value></data>
+  <data name="CommitNaoCriouBranch" xml:space="preserve"><value>Não foi possível criar a branch {0}</value></data>
+  <data name="CommitNaoPreparou" xml:space="preserve"><value>Não foi possível preparar os arquivos (git add)</value></data>
+  <data name="CommitFalhou" xml:space="preserve"><value>commit falhou - {0}</value></data>
+  <data name="CommitHook" xml:space="preserve"><value>Hook ou configuração do git? Veja a Saída.</value></data>
+  <data name="CommitTexto" xml:space="preserve"><value>commit {0} em {1} ({2})</value></data>
+  <data name="Arquivos_Um" xml:space="preserve"><value>{0} arquivo</value></data>
+  <data name="Arquivos_Outros" xml:space="preserve"><value>{0} arquivos</value></data>
+  <data name="CommitSoNesteComputador" xml:space="preserve"><value>Os commits ficaram só neste computador. Use o botão Push para publicar.</value></data>
+  <data name="CommitPushIgnorado" xml:space="preserve"><value>{0}  |  push ignorado: {1} ainda não existe no origin. Marque a opção de publicar branch nova para enviá-la.</value></data>
+  <data name="CommitPushOk" xml:space="preserve"><value>{0}  |  push: {1}</value></data>
+  <data name="CommitPushFalhou" xml:space="preserve"><value>{0}  |  push falhou: {1}</value></data>
+  <data name="CommitGitRecusou" xml:space="preserve"><value>o git recusou o commit</value></data>
+  <data name="CommitConcluaAntes" xml:space="preserve"><value>{0} - conclua ou aborte antes de commitar</value></data>
+  <data name="RebasePausado" xml:space="preserve"><value>Rebase pausado. Retome pelo menu do projeto.</value></data>
+  <data name="RebaseAbortado" xml:space="preserve"><value>rebase abortado pelo usuário</value></data>
+  <data name="RebaseAbortadoRestantes" xml:space="preserve"><value>rebase abortado pelo usuário - restantes não processados</value></data>
+  <data name="RebaseSolucaoManual" xml:space="preserve"><value>{0} rebaseada sobre {1}, com solução manual</value></data>
+  <data name="RebaseNaoConcluido" xml:space="preserve"><value>rebase não concluído - abortado manualmente</value></data>
+  <data name="RebaseProblema" xml:space="preserve"><value>Problema no rebase de {0} sobre {1}</value></data>
+  <data name="RebaseContinuar" xml:space="preserve"><value>Continuar o rebase deste projeto e seguir para os próximos</value></data>
+  <data name="RebaseAbortarESeguir" xml:space="preserve"><value>Abortar o rebase deste projeto e seguir para os próximos</value></data>
+  <data name="RebaseAbortarTudo" xml:space="preserve"><value>Abortar este rebase e não fazer os projetos restantes</value></data>
+  <data name="RebasePergunta" xml:space="preserve"><value>Fazer rebase sobre "{0}"? O histórico da branch atual será reescrito.</value></data>
+  <data name="RebaseDetached" xml:space="preserve"><value>detached HEAD - sem branch atual para o rebase</value></data>
+  <data name="RebaseJaHavia" xml:space="preserve"><value>já havia um rebase em andamento</value></data>
+  <data name="ConcluaOuAborte" xml:space="preserve"><value>Conclua ou aborte antes.</value></data>
+  <data name="StashAntesDoRebase" xml:space="preserve"><value>GitStation: antes do rebase de {0} sobre {1}</value></data>
+  <data name="RebaseReescreve" xml:space="preserve"><value>O rebase reescreve o histórico: para publicar uma branch que já estava no origin, use git push --force-with-lease.</value></data>
+  <data name="RebaseJaEstavaSemOrigin" xml:space="preserve"><value>já estava em {0}, que não existe no origin - nada a atualizar</value></data>
+  <data name="RebaseJaEstavaPull" xml:space="preserve"><value>já estava em {0} - pull feito</value></data>
+  <data name="RebaseJaEstavaSemFf" xml:space="preserve"><value>já estava em {0} e o pull não é fast-forward</value></data>
+  <data name="ResolvaManualmente" xml:space="preserve"><value>Resolva manualmente.</value></data>
+  <data name="RebaseRebaseada" xml:space="preserve"><value>{0} rebaseada sobre {1}</value></data>
+  <data name="RebaseFalhouSemIniciar" xml:space="preserve"><value>o rebase falhou sem iniciar</value></data>
+  <data name="RebaseSemOriginLocal" xml:space="preserve"><value>{0} não existe no origin - usada a branch local, sem pull</value></data>
+  <data name="RebaseDivergiu" xml:space="preserve"><value>{0} local divergiu do origin - rebase feito sobre origin/{0}</value></data>
+  <data name="CherryPickProblema" xml:space="preserve"><value>Problema no cherry-pick de {0} - {1}</value></data>
+  <data name="CherryPickContinuar" xml:space="preserve"><value>Continuar - conclui ou refaz este cherry-pick e segue</value></data>
+  <data name="CherryPickPular" xml:space="preserve"><value>Pular este commit</value></data>
+  <data name="CherryPickAbortarTudo" xml:space="preserve"><value>Abortar este e os cherry-picks restantes</value></data>
+  <data name="CherryPickPlano" xml:space="preserve"><value>{0}: {1} em {2}</value></data>
+  <data name="CherryPickPergunta" xml:space="preserve"><value>Aplicar {0}?</value></data>
+  <data name="CherryPickNenhum" xml:space="preserve"><value>nenhum commit para aplicar</value></data>
+  <data name="CherryPickFalhouCheckout" xml:space="preserve"><value>falhou - checkout do destino "{0}"</value></data>
+  <data name="CherryPickSoLocal" xml:space="preserve"><value>Os commits foram aplicados apenas localmente. Use o push quando quiser publicar.</value></data>
+  <data name="NaoExecutados_Um" xml:space="preserve"><value>{0} não executado</value></data>
+  <data name="NaoExecutados_Outros" xml:space="preserve"><value>{0} não executados</value></data>
+  <data name="CherryPickDetached" xml:space="preserve"><value>está em detached HEAD - informe uma branch destino</value></data>
+  <data name="BranchAtualSufixo" xml:space="preserve"><value>{0} (branch atual)</value></data>
+  <data name="CherryPickDestinoNaoExiste" xml:space="preserve"><value>a branch destino "{0}" não existe</value></data>
+  <data name="CherryPickDestinoTag" xml:space="preserve"><value>"{0}" é uma tag - o destino precisa ser uma branch</value></data>
+  <data name="LimpezaNome" xml:space="preserve"><value>Limpeza de branches</value></data>
+  <data name="LimpezaNenhumaMarcada" xml:space="preserve"><value>Nenhuma branch marcada</value></data>
+  <data name="LimpezaMarqueUma" xml:space="preserve"><value>Marque ao menos uma branch na prévia.</value></data>
+  <data name="LimpezaConfirmacao" xml:space="preserve"><value>Confirmação reforçada necessária</value></data>
+  <data name="LimpezaSemBackup" xml:space="preserve"><value>A exclusão será feita sem backup.</value></data>
+  <data name="ConfirmeNoDialogo" xml:space="preserve"><value>Confirme no diálogo.</value></data>
+  <data name="PastaDoProjetoNaoEncontrada" xml:space="preserve"><value>{0}: pasta do projeto não encontrada</value></data>
+  <data name="LimpezaNenhumaDisponivel" xml:space="preserve"><value>nenhuma das branches marcadas está mais disponível</value></data>
+  <data name="LimpezaMudou" xml:space="preserve"><value>{0} - a referência ou o critério de limpeza mudou depois da prévia</value></data>
+  <data name="Falhou" xml:space="preserve"><value>falhou</value></data>
+  <data name="LimpezaTexto" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="LimpezaBackups" xml:space="preserve"><value> | backups: {0}</value></data>
+  <data name="BranchesExcluidas_Um" xml:space="preserve"><value>{0} branch excluída</value></data>
+  <data name="BranchesExcluidas_Outros" xml:space="preserve"><value>{0} branches excluídas</value></data>
+  <data name="LimpezaSemFetch" xml:space="preserve"><value>{0}: não foi possível atualizar as referências remotas do origin</value></data>
+  <data name="LimpezaBaseNaoEncontrada" xml:space="preserve"><value>{0}: branch base {1}não encontrada; não dá para saber o que está mesclado</value></data>
+  <data name="LimpezaSoInativas" xml:space="preserve"><value> (só as inativas serão listadas)</value></data>
+  <data name="LimpezaDiverge" xml:space="preserve"><value>{0}: a referência de {1} no destino de push diverge da referência consultada no fetch</value></data>
+  <data name="LimpezaMescladaMesmo" xml:space="preserve"><value>mesclada em {0} (mesmo commit da base)</value></data>
+  <data name="LimpezaMesclada" xml:space="preserve"><value>mesclada em {0}</value></data>
+  <data name="SemCommitsHaDias_Um" xml:space="preserve"><value>sem commits há {0} dia</value></data>
+  <data name="SemCommitsHaDias_Outros" xml:space="preserve"><value>sem commits há {0} dias</value></data>
+  <data name="StashPulado" xml:space="preserve"><value>pulado - sem nome de stash</value></data>
+  <data name="StashNadaGuardado" xml:space="preserve"><value>nada guardado - só havia arquivos não versionados</value></data>
+  <data name="StashCriado" xml:space="preserve"><value>stash "{0}" criado</value></data>
+  <data name="StashComoVer" xml:space="preserve"><value>Para ver: git stash list. Para recuperar: Stash pop.</value></data>
+  <data name="StashPopNome" xml:space="preserve"><value>Aplicar stashes</value></data>
+  <data name="StashSumiu" xml:space="preserve"><value>O stash sumiu ou aparece mais de uma vez. Atualize a lista antes de excluir.</value></data>
+  <data name="StashPosicaoMudou" xml:space="preserve"><value>A posição do stash mudou. Atualize a lista antes de excluir.</value></data>
+  <data name="NaoConsultou" xml:space="preserve"><value>Não foi possível consultar {0}</value></data>
+  <data name="StashPopParcial" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="StashPopConflito" xml:space="preserve"><value>Conflito ou falha em "{0}"; ele continua na lista.</value></data>
+  <data name="ResolvaConflitos" xml:space="preserve"><value>Resolva os conflitos.</value></data>
+  <data name="StashesAplicados_Um" xml:space="preserve"><value>{0} stash aplicado</value></data>
+  <data name="StashesAplicados_Outros" xml:space="preserve"><value>{0} stashes aplicados</value></data>
+  <data name="StashMantidos" xml:space="preserve"><value> (mantidos na lista)</value></data>
+  <data name="SyncNome" xml:space="preserve"><value>Pull com stash</value></data>
+  <data name="PastaNaoEncontrada" xml:space="preserve"><value>pasta não encontrada</value></data>
+  <data name="SyncDetached" xml:space="preserve"><value>detached HEAD - faça checkout de uma branch</value></data>
+  <data name="SyncEmAndamento" xml:space="preserve"><value>há uma operação em andamento - conclua ou aborte antes</value></data>
+  <data name="SyncPullNaoFeito" xml:space="preserve"><value>O pull não foi feito.</value></data>
+  <data name="SyncDevolvidas" xml:space="preserve"><value>Suas alterações locais foram devolvidas.</value></data>
+  <data name="SyncDevolvidasNaLista" xml:space="preserve"><value>As alterações foram devolvidas e a entrada continua na lista de stashes.</value></data>
+  <data name="SyncContinuamNoStash" xml:space="preserve"><value>Suas alterações continuam no stash (git stash list).</value></data>
+  <data name="SyncPullFalhou" xml:space="preserve"><value>pull falhou</value></data>
+  <data name="SyncPullOkSemStash" xml:space="preserve"><value>pull ok, mas não foi possível restaurar o stash</value></data>
+  <data name="SyncAtualizadaNaLista" xml:space="preserve"><value>{0} atualizada e alterações devolvidas. A entrada continua na lista de stashes.</value></data>
+  <data name="SyncAtualizada" xml:space="preserve"><value>{0} atualizada</value></data>
+  <data name="SyncPreservadas" xml:space="preserve"><value> (suas alterações locais foram preservadas)</value></data>
+  <data name="DefinirOriginNome" xml:space="preserve"><value>Definir o origin da branch</value></data>
+  <data name="DefinirOriginPergunta" xml:space="preserve"><value>A branch atual de cada projeto será vinculada ao origin:</value></data>
+  <data name="DefinirOriginDetached" xml:space="preserve"><value>detached HEAD - sem branch para vincular</value></data>
+  <data name="DefinirOriginJaTem" xml:space="preserve"><value>{0} já tem origin</value></data>
+  <data name="DefinirOriginAcompanha" xml:space="preserve"><value>{0} passa a acompanhar origin/{0}</value></data>
+  <data name="DefinirOriginNaoExiste" xml:space="preserve"><value>{0} não existe no origin (marque "publicar" para criá-la lá)</value></data>
+  <data name="DefinirOriginPublicada" xml:space="preserve"><value>{0} publicada no origin (upstream definido)</value></data>
+  <data name="DefinirOriginNaoPublicou" xml:space="preserve"><value>Não foi possível publicar a branch</value></data>
+  <data name="DefinirOriginDetachedIgnorado" xml:space="preserve"><value>detached HEAD (ignorado)</value></data>
+  <data name="DefinirOriginJaTemNada" xml:space="preserve"><value>{0} já tem origin (nada a fazer)</value></data>
+  <data name="DefinirOriginSeraPublicada" xml:space="preserve"><value>{0} não existe no origin: é publicada (push -u)</value></data>
+  <data name="DefinirOriginIgnorada" xml:space="preserve"><value>{0} não existe no origin (ignorada)</value></data>
+  <data name="DesfazerNome" xml:space="preserve"><value>Desfazer último commit</value></data>
+  <data name="DesfazerHeadMudou" xml:space="preserve"><value>o HEAD mudou depois da prévia; nada foi desfeito</value></data>
+  <data name="DesfazerJaNoOrigin" xml:space="preserve"><value>{0} já está no origin - não desfeito (marque para permitir; o próximo push exigirá force)</value></data>
+  <data name="DesfazerResetFalhou" xml:space="preserve"><value>o reset falhou</value></data>
+  <data name="DesfazerNaAreaDeTrabalho" xml:space="preserve"><value>na área de trabalho</value></data>
+  <data name="DesfazerNaStaging" xml:space="preserve"><value>na staging (prontas para novo commit)</value></data>
+  <data name="DesfazerTexto" xml:space="preserve"><value>desfeito {0} "{1}" - alterações mantidas {2} | para refazer: git reset --soft {0}</value></data>
+  <data name="DesfazerContinuaNoOrigin" xml:space="preserve"><value> | o commit continua no origin: o próximo push precisará de --force-with-lease</value></data>
+  <data name="DesfazerDetached" xml:space="preserve"><value>detached HEAD: faça checkout de uma branch</value></data>
+  <data name="DesfazerSemCommits" xml:space="preserve"><value>não há commits nesta branch</value></data>
+  <data name="DesfazerPrimeiro" xml:space="preserve"><value>é o primeiro commit do repositório (não há commit anterior)</value></data>
+  <data name="DesfazerAvisoOrigin" xml:space="preserve"><value>já está no origin: depois de desfazer, o push exigirá force</value></data>
+  <data name="DesfazerAvisoMerge" xml:space="preserve"><value>commit de merge: volta para o 1º pai</value></data>
+  <data name="CombinarDoisCommits" xml:space="preserve"><value>Selecione pelo menos dois commits.</value></data>
+  <data name="CombinarConsecutivos" xml:space="preserve"><value>Selecione commits consecutivos no histórico da branch atual.</value></data>
+  <data name="CombinarMensagemInvalida" xml:space="preserve"><value>Informe uma mensagem de commit válida.</value></data>
+  <data name="CombinarReviseIntervalo" xml:space="preserve"><value>Revise o intervalo de commits a combinar.</value></data>
+  <data name="CombinarBranchMudou" xml:space="preserve"><value>A branch ou o commit atual mudou. Revise a combinação novamente.</value></data>
+  <data name="CombinarRemotasMudaram" xml:space="preserve"><value>As referências remotas mudaram. Revise a combinação novamente.</value></data>
+  <data name="CombinarFeito" xml:space="preserve"><value>Commits combinados. Backup do estado anterior: {0}.</value></data>
+  <data name="CombinarSeORebase" xml:space="preserve"><value>Se o rebase ficou em andamento, aborte-o antes de tentar novamente com a mensagem revisada. Backup: {0}.</value></data>
+  <data name="CombinarSemNomeBackup" xml:space="preserve"><value>Não foi possível escolher um nome para a branch de backup.</value></data>
+  <data name="CombinarConcluaAntes" xml:space="preserve"><value>Conclua a operação em andamento antes de combinar commits.</value></data>
+  <data name="CombinarGuardeAntes" xml:space="preserve"><value>Guarde ou faça commit das alterações locais antes de combinar commits.</value></data>
+  <data name="CombinarSobrescritos" xml:space="preserve"><value>Arquivos não rastreados seriam sobrescritos pela combinação: {0}. Mova ou apague esses arquivos antes.</value></data>
+  <data name="InterativoFacaCheckout" xml:space="preserve"><value>Faça checkout de uma branch antes do rebase interativo.</value></data>
+  <data name="InterativoAncestral" xml:space="preserve"><value>A base precisa ser ancestral do commit atual.</value></data>
+  <data name="InterativoMerges" xml:space="preserve"><value>Há merges no intervalo. Escolha uma base após o último merge.</value></data>
+  <data name="InterativoNenhum" xml:space="preserve"><value>Nenhum commit acima dessa base.</value></data>
+  <data name="InterativoLinhaInvalida" xml:space="preserve"><value>Ação, hash repetido ou hash desconhecido: {0}</value></data>
+  <data name="InterativoIncluaTodos" xml:space="preserve"><value>Inclua todos os commits no plano. Use drop para retirar algum.</value></data>
+  <data name="InterativoSquash" xml:space="preserve"><value>Squash e fixup precisam de um commit anterior no plano.</value></data>
+  <data name="InterativoMudou" xml:space="preserve"><value>A branch ou o commit atual mudou. Monte novamente o plano.</value></data>
+  <data name="InterativoConclua" xml:space="preserve"><value>Conclua a operação em andamento antes do rebase.</value></data>
+  <data name="BisectConclua" xml:space="preserve"><value>Conclua a operação em andamento antes de iniciar outro bisect.</value></data>
+  <data name="BisectRevisoesIguais" xml:space="preserve"><value>Escolha revisões diferentes para o ponto bom e o ponto ruim.</value></data>
+  <data name="BisectPastaLimpa" xml:space="preserve"><value>O bisect precisa de uma pasta de trabalho limpa.</value></data>
+  <data name="BisectNenhum" xml:space="preserve"><value>Nenhum bisect está em andamento.</value></data>
+  <data name="BisectRevisaoMudou" xml:space="preserve"><value>A revisão em teste mudou. Confira o commit atual antes de registrar o resultado.</value></data>
+  <data name="WorktreeCaminhoAbsoluto" xml:space="preserve"><value>Informe o caminho absoluto da nova pasta.</value></data>
+  <data name="WorktreeNomeInvalido" xml:space="preserve"><value>Informe um nome literal válido para a nova branch.</value></data>
+  <data name="WorktreeEscolhaBranch" xml:space="preserve"><value>Escolha uma branch local existente ou informe o nome de uma nova branch.</value></data>
+  <data name="WorktreeEscolhaDesbloqueada" xml:space="preserve"><value>Escolha uma worktree vinculada e desbloqueada.</value></data>
+  <data name="WorktreeRevisaoMudou" xml:space="preserve"><value>A revisão da worktree mudou. Confirme novamente após atualizar a lista.</value></data>
+  <data name="WorktreeTemAlteracoes" xml:space="preserve"><value>A worktree tem alterações ou arquivos locais, inclusive ignorados. Preserve-os antes de remover a pasta.</value></data>
+  <data name="WorktreeEscolha" xml:space="preserve"><value>Escolha uma worktree vinculada.</value></data>
+  <data name="WorktreeJaNoEstado" xml:space="preserve"><value>A worktree já está no estado solicitado.</value></data>
+  <data name="Concluido" xml:space="preserve"><value>Concluído.</value></data>
+  <data name="RemotosNome" xml:space="preserve"><value>Gerenciar remotos</value></data>
+  <data name="RemotosNaoLeu" xml:space="preserve"><value>Não foi possível ler os endereços dos remotos.</value></data>
+  <data name="RemotosNomeInvalido" xml:space="preserve"><value>Informe um nome de remoto válido.</value></data>
+  <data name="RemotosNomeNovo" xml:space="preserve"><value>Informe um nome novo e válido.</value></data>
+  <data name="RemotosEnderecoInvalido" xml:space="preserve"><value>Informe um endereço válido.</value></data>
+  <data name="RemotosSemCredenciais" xml:space="preserve"><value>Informe a URL sem credenciais. Use o gerenciador de credenciais do Git.</value></data>
+  <data name="RemotosAdiciona" xml:space="preserve"><value>Adiciona um remoto à configuração local.</value></data>
+  <data name="RemotosRenomeia" xml:space="preserve"><value>Renomeia o remoto para {0} e atualiza suas referências locais.</value></data>
+  <data name="RemotosAltera" xml:space="preserve"><value>Altera o primeiro endereço de fetch. Endereços adicionais e a URL de push explícita são preservados.</value></data>
+  <data name="RemotosMudou" xml:space="preserve"><value>A configuração do remoto mudou depois da prévia. Abra a edição novamente.</value></data>
+  <data name="RemotosJaExiste" xml:space="preserve"><value>Já existe um remoto com o novo nome.</value></data>
+  <data name="RemotosDuplicado" xml:space="preserve"><value>O primeiro endereço está duplicado. Corrija os endereços repetidos e tente novamente.</value></data>
+  <data name="RemotosAtualizado" xml:space="preserve"><value>Configuração do remoto atualizada.</value></data>
+  <data name="RenomearNome" xml:space="preserve"><value>Renomear branch</value></data>
+  <data name="RenomearDetached" xml:space="preserve"><value>detached HEAD - sem branch atual para renomear</value></data>
+  <data name="RenomearIgual" xml:space="preserve"><value>o nome novo é igual ao atual</value></data>
+  <data name="RenomearLocalNaoExiste" xml:space="preserve"><value>a branch local "{0}" não existe</value></data>
+  <data name="RenomearJaExiste" xml:space="preserve"><value>a branch "{0}" já existe (local ou origin)</value></data>
+  <data name="RenomearNaoRenomeou" xml:space="preserve"><value>Não foi possível renomear</value></data>
+  <data name="RenomearSoLocal" xml:space="preserve"><value>{0} renomeada para {1} (só local)</value></data>
+  <data name="RenomearProtegida" xml:space="preserve"><value>{0} renomeada para {1} só localmente - branch protegida não é renomeada no origin</value></data>
+  <data name="RenomearOriginRecusou" xml:space="preserve"><value>O origin recusou o nome novo; o rename local foi desfeito</value></data>
+  <data name="RenomearPublicada" xml:space="preserve"><value>{0} renomeada para {1} e publicada</value></data>
+  <data name="RenomearLocalEOrigin" xml:space="preserve"><value>{0} renomeada para {1} (local e origin)</value></data>
+  <data name="RenomearNaoApagou" xml:space="preserve"><value>{0} publicada, mas o origin não deixou apagar "{1}": {2}</value></data>
+  <data name="ResetNome" xml:space="preserve"><value>Reset para este commit</value></data>
+  <data name="ResetFacaCheckout" xml:space="preserve"><value>Faça checkout de uma branch antes do reset</value></data>
+  <data name="ResetConfirmar" xml:space="preserve"><value>Confirmar reset --{0}</value></data>
+  <data name="ResetBranch" xml:space="preserve"><value>Branch: {0}</value></data>
+  <data name="ResetDe" xml:space="preserve"><value>De: {0}</value></data>
+  <data name="ResetPara" xml:space="preserve"><value>Para: {0}</value></data>
+  <data name="ResetMudou" xml:space="preserve"><value>A branch ou o commit atual mudou depois da prévia. Abra o reset novamente.</value></data>
+  <data name="ResetConcluido" xml:space="preserve"><value>Reset local concluído.</value></data>
+  <data name="ResetConcluidoBackup" xml:space="preserve"><value>Reset local concluído. Commit anterior guardado em {0}.</value></data>
+  <data name="ResetSoft" xml:space="preserve"><value>Move a branch local e mantém o índice e os arquivos como estão.</value></data>
+  <data name="ResetMixed" xml:space="preserve"><value>Move a branch local e limpa a staging para o commit de destino. Mantém os arquivos da área de trabalho.</value></data>
+  <data name="ResetHard" xml:space="preserve"><value>Move a branch local e descarta alterações de arquivos rastreados, inclusive na staging. Arquivos não rastreados que bloqueiem o reset também podem ser removidos. O backup guarda o commit anterior, sem as alterações locais.</value></data>
+  <data name="ArquivosAlteradosNome" xml:space="preserve"><value>Arquivos alterados</value></data>
+  <data name="SemAlteracoes" xml:space="preserve"><value>sem alterações</value></data>
+  <data name="ArquivosAlterados_Um" xml:space="preserve"><value>{0} arquivo alterado</value></data>
+  <data name="ArquivosAlterados_Outros" xml:space="preserve"><value>{0} arquivos alterados</value></data>
+  <data name="DivergenciaNome" xml:space="preserve"><value>Divergência com o origin</value></data>
+  <data name="DivergenciaDetached" xml:space="preserve"><value>detached HEAD - sem branch para comparar</value></data>
+  <data name="DivergenciaSemUpstream" xml:space="preserve"><value>{0} - sem upstream (branch nunca publicada)</value></data>
+  <data name="DivergenciaAFrente" xml:space="preserve"><value>↑ à frente</value></data>
+  <data name="DivergenciaAtras" xml:space="preserve"><value>↓ atrás</value></data>
+  <data name="DivergenciaEmDia" xml:space="preserve"><value>{0} - em dia com o origin</value></data>
+  <data name="DivergenciaDivergiu" xml:space="preserve"><value>{0} - divergiu</value></data>
+  <data name="FetchSemRemoto" xml:space="preserve"><value>Sem remoto configurado</value></data>
+  <data name="FetchAtualizado" xml:space="preserve"><value>Atualizado</value></data>
+  <data name="FetchJaAtualizado" xml:space="preserve"><value>Já estava atualizado</value></data>
+  <data name="FetchComando" xml:space="preserve"><value>Fetch dos projetos marcados</value></data>
+  <data name="PullRebaseNome" xml:space="preserve"><value>Pull com rebase</value></data>
+  <data name="PullRebasePergunta" xml:space="preserve"><value>Atualiza a branch pelo upstream e reaplica os commits locais sobre ele. Guarde alterações locais antes de continuar.</value></data>
+  <data name="PullFacaCheckout" xml:space="preserve"><value>Faça checkout de uma branch antes do pull.</value></data>
+  <data name="PullSemUpstream" xml:space="preserve"><value>A branch atual está sem upstream.</value></data>
+  <data name="PullDefinaUpstream" xml:space="preserve"><value>Defina o remoto e a branch que ela deve acompanhar.</value></data>
+  <data name="PullRebaseOk" xml:space="preserve"><value>{0} atualizada com rebase sobre {1}</value></data>
+  <data name="PullConcluido" xml:space="preserve"><value>pull concluído</value></data>
+  <data name="PullConcluidoEm" xml:space="preserve"><value>pull concluído em {0}</value></data>
+  <data name="RevertNome" xml:space="preserve"><value>Reverter commit</value></data>
+  <data name="RevertFacaCheckout" xml:space="preserve"><value>Faça checkout de uma branch antes de reverter.</value></data>
+  <data name="RevertNaoEhMerge" xml:space="preserve"><value>Este commit não é um merge.</value></data>
+  <data name="RevertEscolhaPai" xml:space="preserve"><value>Escolha o pai a preservar como base.</value></data>
+  <data name="RevertPergunta" xml:space="preserve"><value>Cria um commit com as alterações inversas na branch atual.</value></data>
+  <data name="RevertGuarde" xml:space="preserve"><value>Guarde as alterações locais antes de reverter.</value></data>
+  <data name="RevertMudou" xml:space="preserve"><value>A branch ou o commit atual mudou depois da prévia.</value></data>
+  <data name="RevertCriado" xml:space="preserve"><value>Commit de reversão criado.</value></data>
+  <data name="RevertInterrompida" xml:space="preserve"><value>Reversão interrompida</value></data>
+  <data name="RevertRestaurou" xml:space="preserve"><value>O Git restaurou o estado anterior. Confira se o commit pode ser revertido sem conflitos.</value></data>
+  <data name="CriarBranchNome" xml:space="preserve"><value>Nova branch</value></data>
+  <data name="CriarBranchJaExiste" xml:space="preserve"><value>a branch "{0}" já existe</value></data>
+  <data name="CriarBranchUseCheckout" xml:space="preserve"><value>Use o checkout.</value></data>
+  <data name="CriarBranchBaseNaoExiste" xml:space="preserve"><value>base "{0}" não existe</value></data>
+  <data name="CriarBranchNaoCriou" xml:space="preserve"><value>Não foi possível criar a branch</value></data>
+  <data name="CriarBranchCriada" xml:space="preserve"><value>{0} criada</value></data>
+  <data name="CriarBranchPublicada" xml:space="preserve"><value>{0} criada e publicada</value></data>
+  <data name="CriarBranchPushFalhou" xml:space="preserve"><value>{0} criada, mas o push falhou: {1}</value></data>
+  <data name="BuscarCommitNome" xml:space="preserve"><value>Buscar commit</value></data>
+  <data name="BuscarCommitInforme" xml:space="preserve"><value>Informe o que procurar</value></data>
+  <data name="Cancelado" xml:space="preserve"><value>Cancelado.</value></data>
+  <data name="ParandoAposAtual" xml:space="preserve"><value>Parando após o projeto atual…</value></data>
+  <data name="NenhumProjetoMarcado" xml:space="preserve"><value>Nenhum projeto marcado</value></data>
+  <data name="MarqueUmProjeto" xml:space="preserve"><value>Marque ao menos um projeto na grade.</value></data>
+  <data name="FalhaAoConcluirLote" xml:space="preserve"><value>Falha ao concluir o lote: {0}</value></data>
+  <data name="FalhaInesperada" xml:space="preserve"><value>Falha inesperada</value></data>
+  <data name="ProtecaoBloqueada" xml:space="preserve"><value>'{0}' bloqueada pela proteção de branches</value></data>
+  <data name="ProtecaoBranchEm" xml:space="preserve"><value>Branch protegida em: {0}</value></data>
+  <data name="ProtecaoMude" xml:space="preserve"><value>Mude de branch nesses projetos ou ajuste a proteção.</value></data>
+  <data name="ConvencaoFora" xml:space="preserve"><value>Mensagem de commit fora da convenção</value></data>
+  <data name="ConvencaoAjuste" xml:space="preserve"><value>Ajuste a mensagem.</value></data>
+  <data name="Submodulo" xml:space="preserve"><value>{0} (submódulo)</value></data>
+  <data name="ProjetosConfigInvalida" xml:space="preserve"><value>Configuração de projetos inválida; usando recuperação. Original preservado. {0}</value></data>
+  <data name="Alterados_Um" xml:space="preserve"><value>{0} alterado</value></data>
+  <data name="Alterados_Outros" xml:space="preserve"><value>{0} alterados</value></data>
+  <data name="Linhas_Um" xml:space="preserve"><value>{0} linha</value></data>
+  <data name="Linhas_Outros" xml:space="preserve"><value>{0} linhas</value></data>
+  <data name="ArquivosNovos_Um" xml:space="preserve"><value>{0} arquivo novo</value></data>
+  <data name="ArquivosNovos_Outros" xml:space="preserve"><value>{0} arquivos novos</value></data>
+  <data name="CommitsAplicados_Um" xml:space="preserve"><value>{0} commit aplicado</value></data>
+  <data name="CommitsAplicados_Outros" xml:space="preserve"><value>{0} commits aplicados</value></data>
+  <data name="CommitsEncontrados_Um" xml:space="preserve"><value>{0} commit encontrado</value></data>
+  <data name="CommitsEncontrados_Outros" xml:space="preserve"><value>{0} commits encontrados</value></data>
+  <data name="Mudancas_Um" xml:space="preserve"><value>{0} mudança</value></data>
+  <data name="Mudancas_Outros" xml:space="preserve"><value>{0} mudanças</value></data>
+  <data name="BranchesLocais_Um" xml:space="preserve"><value>{0} branch local</value></data>
+  <data name="BranchesLocais_Outros" xml:space="preserve"><value>{0} branches locais</value></data>
+  <data name="Resultados_Um" xml:space="preserve"><value>{0} resultado</value></data>
+  <data name="Resultados_Outros" xml:space="preserve"><value>{0} resultados</value></data>
+  <data name="FimDeLinhaMisto" xml:space="preserve"><value>misto</value></data>
+</root>

@@ -95,8 +95,8 @@ public partial class PainelMonaco : UserControl
         CabecalhoDir.Text = $"{RotuloDireito()}   •   {Detalhe(modelo.Direita, modelo.Excluido ? Textos.Ler("DiffExcluido") : null)}"
             + (editavel ? "   •   " + Textos.Ler("DiffEditavel") : "");
         var aviso = NotasDiff.Aviso(modelo);
-        if (modelo.Direita is { } dir && !editavel && PermiteEditarNaPasta && dir.FimDominante == "misto")
-            aviso = ("Fins de linha misturados: para não trocá-los, edite este arquivo fora do diff.  " + aviso).TrimEnd();
+        if (modelo.Direita is { } dir && !editavel && PermiteEditarNaPasta && dir.FimDominante == ArquivoTexto.FimMisto)
+            aviso = (Textos.Ler("MonacoFinsMisturados") + aviso).TrimEnd();
         Aviso.Text = aviso;
         Aviso.Visibility = aviso.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ConfigurarTrechos(arquivo);
@@ -134,7 +134,7 @@ public partial class PainelMonaco : UserControl
     static string Texto(ArquivoTexto? arquivo) => arquivo is null ? "" : EdicaoDaPasta.Texto(arquivo);
 
     static string Detalhe(ArquivoTexto? arquivo, string? estado) =>
-        estado ?? (arquivo is null ? "" : $"{arquivo.NomeCodificacao} {arquivo.FimDominante}");
+        estado ?? (arquivo is null ? "" : $"{arquivo.NomeCodificacao} {ArquivoTexto.NomeDoFim(arquivo.FimDominante)}");
 
     internal string RotuloEsquerdo() => _revisoes is { } r
         ? r.Stash ? Textos.Ler("DiffBaseStash") : r.Antes is null ? Textos.Ler("DiffPrimeiroPai") : r.IncluirAntes ? Textos.Formatar("DiffAntesDe", Encurtar(r.Antes)) : Encurtar(r.Antes)
@@ -149,7 +149,7 @@ public partial class PainelMonaco : UserControl
     bool PermiteEditarNaPasta => PermiteEditar && _revisoes is null && _escopo != EscopoDoDiff.Staging;
 
     /// <summary>O Monaco grava com um fim de linha só: arquivo com CRLF e LF misturados fica só leitura.</summary>
-    bool PodeEditar(ModeloDiff modelo) => PermiteEditarNaPasta && modelo.Direita is { FimDominante: not "misto" };
+    bool PodeEditar(ModeloDiff modelo) => PermiteEditarNaPasta && modelo.Direita is { FimDominante: not ArquivoTexto.FimMisto };
 
     void DefinirFicha(string texto) => TextoFicha.Text = texto;
 
@@ -165,8 +165,8 @@ public partial class PainelMonaco : UserControl
     {
         NavegacaoDaBusca.Visibility = total > 0 ? Visibility.Visible : Visibility.Collapsed;
         OcorrenciaAnterior.IsEnabled = ProximaOcorrencia.IsEnabled = total > 1;
-        FichaDaBusca.Text = total > 0 ? $"Ocorrência {indice + 1} de {total}{(limitada ? "+" : "")}" : "";
-        FichaDaBusca.ToolTip = limitada ? "Até 500 ocorrências por lado do diff." : null;
+        FichaDaBusca.Text = total > 0 ? Textos.Formatar("MonacoOcorrencia", indice + 1, total, limitada ? "+" : "") : "";
+        FichaDaBusca.ToolTip = limitada ? Textos.Ler("MonacoAte500") : null;
     }
 
     void AoChave(object sender, RoutedEventArgs e)

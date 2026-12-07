@@ -152,7 +152,7 @@ Na prévia do Push, cada projeto mostra a branch local, o destino no origin e a 
 
 ### Aparência, atalhos e SSH
 
-Em **Configurações → Aparência e interface** (Ctrl+,) escolha tema, família de cor, destaque, densidade e o editor de código (tema, fonte, tamanho e ligaduras). A prévia do editor passa para baixo das opções em janelas estreitas. As janelas abertas trocam na hora. **Atalhos** e **Ícones** ficam nas seções seguintes.
+Em **Configurações → Aparência e interface** (Ctrl+,) escolha tema, família de cor, destaque, densidade e o editor de código (tema, fonte, tamanho e ligaduras). A prévia do editor passa para baixo das opções em janelas estreitas. As janelas abertas trocam na hora. O **Idioma** (português ou inglês) vale depois de reiniciar: o painel avisa e oferece **Reiniciar agora**. **Atalhos** e **Ícones** ficam nas seções seguintes.
 
 Em **Cabeçalho de projetos**, escolha **Padrão** ou **Em uma linha**. O modo **Em uma linha** reúne o título, a seleção, as ações e a busca quando há espaço. Se a janela ficar estreita, as ações passam para baixo do título e da busca.
 
@@ -197,7 +197,7 @@ tests/
 docs/                   mapa, arquitetura, restrições, logo e imagens do README
 ```
 
-Onde fica cada tela e cada operação: [`docs/MAPA.md`](docs/MAPA.md). Contratos e como criar uma operação: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Armadilhas conhecidas: [`docs/RESTRICOES.md`](docs/RESTRICOES.md). Regras para quem contribui (pessoas e agentes): [`AGENTS.md`](AGENTS.md).
+Onde fica cada tela e cada operação: [`docs/MAPA.md`](docs/MAPA.md). Contratos e como criar uma operação: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Armadilhas conhecidas: [`docs/RESTRICOES.md`](docs/RESTRICOES.md). Textos, idiomas e tradução: [`docs/TRADUCAO.md`](docs/TRADUCAO.md). Regras para quem contribui (pessoas e agentes): [`AGENTS.md`](AGENTS.md).
 
 ## Releases
 

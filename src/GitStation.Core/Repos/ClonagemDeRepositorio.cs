@@ -13,7 +13,7 @@ public sealed class ClonagemDeRepositorio(IGit git)
     public async Task<Resultado<SaidaProcesso>> ClonarAsync(string origem, string destino, CancellationToken cancelar = default)
     {
         if (Directory.Exists(destino) && Directory.EnumerateFileSystemEntries(destino).Any())
-            return Resultado.Falha<SaidaProcesso>("Pasta de destino ocupada", "Escolha uma pasta vazia para clonar.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("CloneDestinoOcupado"), Mensagens.Ler("CloneEscolhaVazia"));
 
         var args = Git.Em(destino).Comando("clone").Caminhos([origem, destino]).ComTimeout(ConsultasGit.TempoLongo);
         var resultado = await git.ExecutarAsync(args, cancelar);

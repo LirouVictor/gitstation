@@ -32,7 +32,7 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
 
     /// <summary>Erro que impede a execução (nenhum projeto, opção inválida…) ou nulo.</summary>
     protected virtual Erro? Validar(TOpcoes opcoes, IReadOnlyList<Projeto> alvo) =>
-        alvo.Count == 0 ? new Erro("Nenhum projeto marcado", null, "Marque ao menos um projeto na grade.") : null;
+        alvo.Count == 0 ? new Erro(Mensagens.Ler("NenhumProjetoMarcado"), null, Mensagens.Ler("MarqueUmProjeto")) : null;
 
     /// <summary>Como <see cref="Validar"/>, para validações que precisam do git (nome de branch, por exemplo).</summary>
     protected virtual Task<Erro?> ValidarAsync(TOpcoes opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
@@ -107,7 +107,7 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
         {
             return new ConclusaoDoLote<TResultado>
             {
-                Observacoes = [new ObservacaoDoLote($"Falha ao concluir o lote: {ex.Message}", Situacao.Erro)],
+                Observacoes = [new ObservacaoDoLote(Mensagens.Formatar("FalhaAoConcluirLote", ex.Message), Situacao.Erro)],
             };
         }
     }
@@ -133,7 +133,7 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
         }
         catch (Exception ex)
         {
-            return ResultadoDoProjeto<TResultado>.Falha(new Erro("Falha inesperada", ex.Message));
+            return ResultadoDoProjeto<TResultado>.Falha(new Erro(Mensagens.Ler("FalhaInesperada"), ex.Message));
         }
     }
 }

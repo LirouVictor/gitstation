@@ -8,6 +8,7 @@ using GitStation.Core.Configuracoes;
 using GitStation.Core.Personalizacao;
 using GitStation.Core.Projetos;
 using GitStation.Core.Protecao;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Configuracoes;
 
@@ -15,11 +16,12 @@ public sealed record PacoteDeConfiguracoes(string Formato, int Versao, Dictionar
 
 public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
 {
-    public const string Projetos = "Projetos e grupos";
-    public const string Git = "Git e regras de checkout";
-    public const string Protecao = "Proteção e convenção de commits";
-    public const string Aparencia = "Aparência, atalhos e temas";
-    public const string Janela = "Painéis e barra de ações";
+    // Identificadores das seções (o texto exibido vem do PainelTransferencia).
+    public const string Projetos = "projetos";
+    public const string Git = "git";
+    public const string Protecao = "protecao";
+    public const string Aparencia = "aparencia";
+    public const string Janela = "janela";
     const string Formato = "gitstation-configuracoes";
     const int Versao = 1;
     const int LimiteDeBytes = 5 * 1024 * 1024;
@@ -43,7 +45,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
         }),
         Definir<ConfiguracoesGerais>("configuracoes", Git, (valor, local) =>
         {
-            if (!Enum.IsDefined(valor.Ssh.Cliente)) throw new JsonException("Cliente SSH desconhecido.");
+            if (!Enum.IsDefined(valor.Ssh.Cliente)) throw new JsonException(Textos.Ler("TransfSshDesconhecido"));
             var portavel = valor with
             {
                 Caminhos = new(),
@@ -58,18 +60,18 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
         }),
         Definir<ConfigDeProtecao>("protecao", Protecao, (valor, _) =>
         {
-            if (valor.Branches is null || valor.Tipos is null) throw new JsonException("Proteção inválida.");
+            if (valor.Branches is null || valor.Tipos is null) throw new JsonException(Textos.Ler("TransfProtecaoInvalida"));
             return valor;
         }),
         Definir<PreferenciasDeAparencia>("aparencia", Aparencia, (valor, local) =>
         {
-            if (valor.Atalhos is null) throw new JsonException("Atalhos inválidos.");
+            if (valor.Atalhos is null) throw new JsonException(Textos.Ler("TransfAtalhosInvalidos"));
             return valor with { Icones = local?.Icones ?? new() };
         }),
         Definir<PreferenciasDeTema>("tema", Aparencia),
         Definir<ArquivoDeTemasPrivados>("temas-privados", Aparencia, (valor, local) =>
         {
-            if (valor.Temas is null || valor.Temas.Any(t => t?.Montar() is null)) throw new JsonException("Tema privado inválido.");
+            if (valor.Temas is null || valor.Temas.Any(t => t?.Montar() is null)) throw new JsonException(Textos.Ler("TransfTemaInvalido"));
             return valor with { Temas = [.. valor.Temas.Select(t => t with { Emblema = local?.Temas.FirstOrDefault(l => l.Id == t.Id)?.Emblema })] };
         }),
         Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela),
@@ -93,13 +95,13 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
     {
         var pastaInterna = Path.TrimEndingDirectorySeparator(Path.GetFullPath(pasta.Caminho)) + Path.DirectorySeparatorChar;
         if (Path.GetFullPath(destino).StartsWith(pastaInterna, StringComparison.OrdinalIgnoreCase))
-            throw new IOException("Escolha um destino fora da pasta interna do GitStation.");
+            throw new IOException(Textos.Ler("TransfDestinoInterno"));
         var pacote = Novo();
         foreach (var item in _arquivos.Where(a => secoes.Contains(a.Secao) && File.Exists(Caminho(a))))
             pacote.Configuracoes.Add(item.Nome, item.Normalizar(LerDados(File.ReadAllBytes(Caminho(item))), null));
-        if (pacote.Configuracoes.Count == 0) throw new JsonException("Nenhuma configuração salva nas seções selecionadas.");
+        if (pacote.Configuracoes.Count == 0) throw new JsonException(Textos.Ler("TransfNenhumaSalva"));
         var bytes = JsonSerializer.SerializeToUtf8Bytes(pacote, _json);
-        if (bytes.Length > LimiteDeBytes) throw new JsonException("O arquivo de configurações excede 5 MB.");
+        if (bytes.Length > LimiteDeBytes) throw new JsonException(Textos.Ler("TransfExcede"));
         Gravar(destino, bytes);
         return new Nada();
     });
@@ -107,7 +109,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
     public static Resultado<PacoteDeConfiguracoes> Ler(string origem) => Proteger(() =>
     {
         using var arquivo = File.OpenRead(origem);
-        if (arquivo.Length > LimiteDeBytes) throw new JsonException("O arquivo de configurações excede 5 MB.");
+        if (arquivo.Length > LimiteDeBytes) throw new JsonException(Textos.Ler("TransfExcede"));
         return Normalizar(JsonSerializer.Deserialize<PacoteDeConfiguracoes>(arquivo, _json));
     });
 
@@ -157,7 +159,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
                     if (item.Anterior is { } anterior) Gravar(item.Destino, anterior);
                     else File.Delete(item.Destino);
                 }
-                throw new IOException($"Falha ao aplicar a importação. Cópia anterior em {backup}.", ex);
+                throw new IOException(Textos.Formatar("TransfFalhaAoAplicar", backup), ex);
             }
             return backup;
         }));
@@ -168,9 +170,9 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
     static PacoteDeConfiguracoes Normalizar(PacoteDeConfiguracoes? pacote)
     {
         if (pacote is not { Formato: Formato, Versao: Versao } || pacote.Configuracoes is null || pacote.Configuracoes.Count == 0)
-            throw new JsonException("Formato, versão ou conteúdo de backup inválido.");
+            throw new JsonException(Textos.Ler("TransfFormatoInvalido"));
         if (pacote.Configuracoes.Keys.Any(nome => !_arquivos.Any(a => a.Nome == nome) && !_descontinuadas.Contains(nome)))
-            throw new JsonException("O arquivo tem uma configuração desconhecida.");
+            throw new JsonException(Textos.Ler("TransfDesconhecida"));
         var seguro = Novo();
         foreach (var item in _arquivos)
             if (pacote.Configuracoes.TryGetValue(item.Nome, out var dados))
@@ -196,7 +198,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
             var catalogo = LerComPacote<CatalogoDeProjetos>(pacote, "projetos");
             if (regra is { Ligada: true } && regra.Todos.Any(a => !string.IsNullOrWhiteSpace(a.GrupoDestino)
                 && catalogo?.Obter(a.GrupoDestino) is null))
-                throw new JsonException("A regra de checkout ativa depende de um grupo ausente. Importe as duas seções juntas ou ajuste a regra no destino.");
+                throw new JsonException(Textos.Ler("TransfRegraSemGrupo"));
         }
         return alteracoes;
     }
@@ -213,7 +215,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
     static Arquivo Definir<T>(string nome, string secao, Func<T, T?, T>? normalizar = null) where T : class =>
         new(nome, secao, (dados, local) =>
         {
-            var valor = dados.Deserialize<T>(_json) ?? throw new JsonException($"{nome}: dados inválidos.");
+            var valor = dados.Deserialize<T>(_json) ?? throw new JsonException(Textos.Formatar("TransfDadosInvalidos", nome));
             return JsonSerializer.SerializeToElement(normalizar is null ? valor : normalizar(valor, local?.Deserialize<T>(_json)), _json);
         });
 
@@ -222,7 +224,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
         using var documento = JsonDocument.Parse(bytes);
         var raiz = documento.RootElement;
         if (!raiz.TryGetProperty("versao", out var versao) || versao.GetInt32() != Versao || !raiz.TryGetProperty("dados", out var dados))
-            throw new JsonException("Versão de configuração local incompatível.");
+            throw new JsonException(Textos.Ler("TransfVersaoIncompativel"));
         return dados.Clone();
     }
 
@@ -246,7 +248,7 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException
             or InvalidOperationException or NullReferenceException or FormatException)
         {
-            return Resultado.Falha<T>("Transferência de configurações", ex.Message);
+            return Resultado.Falha<T>(Textos.Ler("TransfTitulo"), ex.Message);
         }
     }
 }

@@ -71,10 +71,10 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
         _projetos = pedido.Projetos;
         Title = _manter ? Textos.Ler("StashesAplicarManter") : Textos.Ler("StashesAplicarRemover");
         Instrucao.Text = _manter
-            ? "Clique na linha para ver os arquivos. Marque as caixas dos stashes que deseja aplicar e manter."
-            : "Clique na linha para ver os arquivos. Marque as caixas dos stashes que deseja aplicar e remover.";
-        Confirmar.Content = _manter ? "Aplicar e manter marcados" : "Aplicar e remover marcados";
-        AplicarSelecionado.ToolTip = _manter ? "Aplica e mantém o stash selecionado." : "Aplica e remove o stash selecionado.";
+            ? Textos.Ler("StashPopInstrucaoManter")
+            : Textos.Ler("StashPopInstrucaoRemover");
+        Confirmar.Content = Textos.Ler(_manter ? "StashPopManterMarcados" : "StashPopRemoverMarcados");
+        AplicarSelecionado.ToolTip = Textos.Ler(_manter ? "StashPopAplicaMantem" : "StashPopAplicaRemove");
         Exibir(pedido.Entradas);
     }
 
@@ -154,15 +154,15 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
         Arquivos.ItemsSource = null;
         if (Lista.SelectedItem is not LinhaDeStashPop linha)
         {
-            EstadoDosArquivos.Text = "Selecione um stash";
+            EstadoDosArquivos.Text = Textos.Ler("StashPopSelecione");
             return;
         }
-        EstadoDosArquivos.Text = "Carregando arquivos…";
+        EstadoDosArquivos.Text = Textos.Ler("StashPopCarregando");
         await _leitura.LerAsync(async cancelar =>
         {
             var resultado = await _stash.VerArquivosAsync(linha.Entrada, cancelar);
             if (cancelar.IsCancellationRequested) return;
-            EstadoDosArquivos.Text = resultado.EhOk ? $"Arquivos alterados ({resultado.Valor.Count})" : resultado.Erro.ToString();
+            EstadoDosArquivos.Text = resultado.EhOk ? Textos.Formatar("StashPopArquivos", resultado.Valor.Count) : resultado.Erro.ToString();
             if (resultado.EhOk) Arquivos.ItemsSource = resultado.Valor;
         });
     }
@@ -199,7 +199,7 @@ public partial class JanelaDeStashPop : JanelaBase, IJanelaComParametro, IJanela
         {
             var dialogos = new DialogosDiff(this);
             var entrada = linha.Entrada;
-            if (!await dialogos.ConfirmarAsync(new("Excluir stash?", $"Remover do projeto {entrada.Projeto.Nome} sem aplicar?\n\n{entrada.Mensagem}", []))) return;
+            if (!await dialogos.ConfirmarAsync(new(Textos.Ler("StashPopExcluir"), Textos.Formatar("StashPopExcluirTexto", entrada.Projeto.Nome, entrada.Mensagem), []))) return;
             var resultado = await _stash.ExcluirAsync(entrada);
             if (!resultado.EhOk)
             {

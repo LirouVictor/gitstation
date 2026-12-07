@@ -27,21 +27,21 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
     public async Task<Resultado<PlanoDoRebaseInterativo>> PlanejarRebaseAsync(string repo, string revisao, CancellationToken ct = default)
     {
         var branch = await consultas.BranchAtualAsync(repo, ct);
-        if (branch.Length == 0) return Resultado.Falha<PlanoDoRebaseInterativo>("Faça checkout de uma branch antes do rebase interativo.");
+        if (branch.Length == 0) return Resultado.Falha<PlanoDoRebaseInterativo>(Mensagens.Ler("InterativoFacaCheckout"));
         var baseDoRebase = await explorador.ResolverAsync(repo, revisao);
         if (!baseDoRebase.EhOk) return Resultado.Falha<PlanoDoRebaseInterativo>(baseDoRebase.Erro);
         var head = await explorador.ResolverAsync(repo, "HEAD");
         if (!head.EhOk) return Resultado.Falha<PlanoDoRebaseInterativo>(head.Erro);
         if (!await consultas.EhAncestralAsync(repo, baseDoRebase.Valor, head.Valor, ct))
-            return Resultado.Falha<PlanoDoRebaseInterativo>("A base precisa ser ancestral do commit atual.");
+            return Resultado.Falha<PlanoDoRebaseInterativo>(Mensagens.Ler("InterativoAncestral"));
         var args = Git.Em(repo).Comando("log").Opcao("--reverse").Opcao("--topo-order").Opcao("--format=%H%x1f%h%x1f%P%x1f%s")
             .Argumento($"{baseDoRebase.Valor}..{head.Valor}");
         var log = await git.ExecutarAsync(args, ct);
         if (!log.EhOk) return Resultado.Falha<PlanoDoRebaseInterativo>(log.Erro);
         var linhas = log.Valor.Linhas().Select(l => l.Split('\x1f', 4)).Where(p => p.Length == 4).ToArray();
         if (linhas.Any(p => p[2].Contains(' ')))
-            return Resultado.Falha<PlanoDoRebaseInterativo>("Há merges no intervalo. Escolha uma base após o último merge.");
-        if (linhas.Length == 0) return Resultado.Falha<PlanoDoRebaseInterativo>("Nenhum commit acima dessa base.");
+            return Resultado.Falha<PlanoDoRebaseInterativo>(Mensagens.Ler("InterativoMerges"));
+        if (linhas.Length == 0) return Resultado.Falha<PlanoDoRebaseInterativo>(Mensagens.Ler("InterativoNenhum"));
         return Resultado.Ok(new PlanoDoRebaseInterativo(baseDoRebase.Valor, head.Valor, branch,
             linhas.Select(p => new CommitResumido(p[0], p[1], "", "", p[3])).ToArray()));
     }
@@ -56,14 +56,14 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
             var partes = linha.Split([' ', '\t'], 3, StringSplitOptions.RemoveEmptyEntries);
             if (partes.Length < 2 || !Enum.TryParse<AcaoDoRebaseInterativo>(partes[0], true, out var acao)
                 || !acao.ToString().Equals(partes[0], StringComparison.OrdinalIgnoreCase) || !esperados.Remove(partes[1]))
-                return Resultado.Falha<IReadOnlyList<PassoDoRebaseInterativo>>($"Ação, hash repetido ou hash desconhecido: {linha}");
+                return Resultado.Falha<IReadOnlyList<PassoDoRebaseInterativo>>(Mensagens.Formatar("InterativoLinhaInvalida", linha));
             passos.Add(new(acao, partes[1]));
         }
 
-        if (esperados.Count > 0) return Resultado.Falha<IReadOnlyList<PassoDoRebaseInterativo>>("Inclua todos os commits no plano. Use drop para retirar algum.");
+        if (esperados.Count > 0) return Resultado.Falha<IReadOnlyList<PassoDoRebaseInterativo>>(Mensagens.Ler("InterativoIncluaTodos"));
         var primeiro = passos.FirstOrDefault(p => p.Acao != AcaoDoRebaseInterativo.Drop);
         if (primeiro?.Acao is AcaoDoRebaseInterativo.Squash or AcaoDoRebaseInterativo.Fixup)
-            return Resultado.Falha<IReadOnlyList<PassoDoRebaseInterativo>>("Squash e fixup precisam de um commit anterior no plano.");
+            return Resultado.Falha<IReadOnlyList<PassoDoRebaseInterativo>>(Mensagens.Ler("InterativoSquash"));
         return Resultado.Ok<IReadOnlyList<PassoDoRebaseInterativo>>(passos);
     }
 
@@ -78,9 +78,9 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
         var atual = await PlanejarRebaseAsync(repo, plano.Base, ct);
         if (!atual.EhOk) return Resultado.Falha<SaidaProcesso>(atual.Erro);
         if (atual.Valor.Head != plano.Head || atual.Valor.Branch != plano.Branch)
-            return Resultado.Falha<SaidaProcesso>("A branch ou o commit atual mudou. Monte novamente o plano.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("InterativoMudou"));
         if (await BisectAtivoAsync(repo, ct) || await consultas.OperacaoEmAndamentoAsync(repo, ct) is { Length: > 0 })
-            return Resultado.Falha<SaidaProcesso>("Conclua a operação em andamento antes do rebase.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("InterativoConclua"));
 
         var arquivo = Path.Combine(Path.GetTempPath(), $"gitstation-rebase-{Guid.NewGuid():N}.txt");
         var mensagem = mensagemCombinada is null ? null : arquivo + ".msg";
@@ -126,27 +126,27 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
         if (passo == PassoDoBisect.Iniciar)
         {
             if (ativo || await consultas.OperacaoEmAndamentoAsync(repo, ct) is { Length: > 0 })
-                return Resultado.Falha<SaidaProcesso>("Conclua a operação em andamento antes de iniciar outro bisect.");
+                return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("BisectConclua"));
             var baseBoa = await explorador.ResolverAsync(repo, bom);
             if (!baseBoa.EhOk) return Resultado.Falha<SaidaProcesso>(baseBoa.Erro);
             var baseRuim = await explorador.ResolverAsync(repo, ruim);
             if (!baseRuim.EhOk) return Resultado.Falha<SaidaProcesso>(baseRuim.Erro);
             if (baseBoa.Valor == baseRuim.Valor)
-                return Resultado.Falha<SaidaProcesso>("Escolha revisões diferentes para o ponto bom e o ponto ruim.");
+                return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("BisectRevisoesIguais"));
             var status = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain"), ct);
             if (!status.EhOk || status.Valor.Texto.Length != 0)
-                return Resultado.Falha<SaidaProcesso>("O bisect precisa de uma pasta de trabalho limpa.");
+                return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("BisectPastaLimpa"));
             args = args.Argumento("start").Argumento(baseRuim.Valor).Argumento(baseBoa.Valor).Opcao("--");
         }
         else
         {
-            if (!ativo) return Resultado.Falha<SaidaProcesso>("Nenhum bisect está em andamento.");
+            if (!ativo) return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("BisectNenhum"));
             if (revisaoEsperada is not null && passo != PassoDoBisect.Encerrar)
             {
                 var revisao = await explorador.ResolverAsync(repo, "HEAD");
                 if (!revisao.EhOk) return Resultado.Falha<SaidaProcesso>(revisao.Erro);
                 if (revisao.Valor != revisaoEsperada)
-                    return Resultado.Falha<SaidaProcesso>("A revisão em teste mudou. Confira o commit atual antes de registrar o resultado.");
+                    return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("BisectRevisaoMudou"));
             }
             args = args.Argumento(passo switch
             {
@@ -176,19 +176,19 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
 
     public async Task<Resultado<SaidaProcesso>> AdicionarWorktreeAsync(string repo, string caminho, string revisao, string novaBranch, CancellationToken ct)
     {
-        if (!Path.IsPathFullyQualified(caminho)) return Resultado.Falha<SaidaProcesso>("Informe o caminho absoluto da nova pasta.");
+        if (!Path.IsPathFullyQualified(caminho)) return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeCaminhoAbsoluto"));
         var args = Git.Em(repo).Comando("worktree").Argumento("add");
         if (novaBranch.Length > 0)
         {
             if (!await consultas.NomeDeBranchValidoAsync(novaBranch, ct) || novaBranch.StartsWith('@'))
-                return Resultado.Falha<SaidaProcesso>("Informe um nome literal válido para a nova branch.");
+                return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeNomeInvalido"));
             var baseDoTrabalho = await explorador.ResolverAsync(repo, revisao);
             if (!baseDoTrabalho.EhOk) return Resultado.Falha<SaidaProcesso>(baseDoTrabalho.Erro);
             return await git.ExecutarAsync(args.Opcao("-b", novaBranch).Opcao("--").Argumento(caminho).Argumento(baseDoTrabalho.Valor), ct);
         }
         var branch = "refs/heads/" + revisao;
         if (!await consultas.RefExisteAsync(repo, branch, ct))
-            return Resultado.Falha<SaidaProcesso>("Escolha uma branch local existente ou informe o nome de uma nova branch.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeEscolhaBranch"));
         return await git.ExecutarAsync(args.Opcao("--").Argumento(caminho).Argumento(revisao), ct);
     }
 
@@ -204,13 +204,13 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
         if (!worktrees.EhOk) return Resultado.Falha<SaidaProcesso>(worktrees.Erro);
         var alvo = worktrees.Valor.FirstOrDefault(w => !w.Principal && !w.Bloqueada
             && string.Equals(Path.GetFullPath(w.Caminho), Path.GetFullPath(caminho), StringComparison.OrdinalIgnoreCase));
-        if (alvo is null) return Resultado.Falha<SaidaProcesso>("Escolha uma worktree vinculada e desbloqueada.");
+        if (alvo is null) return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeEscolhaDesbloqueada"));
         if (selecionada is not null && (alvo.Hash != selecionada.Hash || alvo.Branch != selecionada.Branch))
-            return Resultado.Falha<SaidaProcesso>("A revisão da worktree mudou. Confirme novamente após atualizar a lista.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeRevisaoMudou"));
         var status = await git.ExecutarAsync(Git.Em(alvo.Caminho).Comando("status").Opcao("--porcelain").Opcao("--untracked-files=all").Opcao("--ignored=matching"), ct);
         if (!status.EhOk) return Resultado.Falha<SaidaProcesso>(status.Erro);
         if (status.Valor.Texto.Length != 0)
-            return Resultado.Falha<SaidaProcesso>("A worktree tem alterações ou arquivos locais, inclusive ignorados. Preserve-os antes de remover a pasta.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeTemAlteracoes"));
         return await git.ExecutarAsync(Git.Em(repo).Comando("worktree").Argumento("remove").Opcao("--").Argumento(alvo.Caminho), ct);
     }
 
@@ -219,8 +219,8 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
         var worktrees = await WorktreesAsync(repo, ct);
         if (!worktrees.EhOk) return Resultado.Falha<SaidaProcesso>(worktrees.Erro);
         var alvo = worktrees.Valor.FirstOrDefault(w => !w.Principal && w.Caminho.Equals(caminho, StringComparison.OrdinalIgnoreCase));
-        if (alvo is null) return Resultado.Falha<SaidaProcesso>("Escolha uma worktree vinculada.");
-        if (alvo.Bloqueada == bloquear) return Resultado.Falha<SaidaProcesso>("A worktree já está no estado solicitado.");
+        if (alvo is null) return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeEscolha"));
+        if (alvo.Bloqueada == bloquear) return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeJaNoEstado"));
         return await git.ExecutarAsync(Git.Em(repo).Comando("worktree").Argumento(bloquear ? "lock" : "unlock").Opcao("--").Argumento(alvo.Caminho), ct);
     }
 }
@@ -239,6 +239,6 @@ public sealed class OperacaoGitAvancada(IProjetos projetos, IServicoDeDialogos d
         var resultado = await executar(cancelar);
         if (!resultado.EhOk) return ResultadoDoProjeto<Nada>.Falha(resultado.Erro);
         var texto = string.Join(Environment.NewLine, new[] { resultado.Valor.Texto.Trim(), resultado.Valor.TextoErro.Trim() }.Where(t => t.Length > 0));
-        return ResultadoDoProjeto<Nada>.Ok(default, texto.Length == 0 ? "Concluído." : texto);
+        return ResultadoDoProjeto<Nada>.Ok(default, texto.Length == 0 ? Mensagens.Ler("Concluido") : texto);
     }
 }

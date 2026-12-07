@@ -2,6 +2,7 @@ using System.Windows.Controls;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Controles;
 using Wpf.Ui.Controls;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -38,18 +39,18 @@ public partial class JanelaPrincipal
         var org = Organizacao;
         var menu = new System.Windows.Controls.ContextMenu();
         var visiveis = org.Visiveis;
-        menu.Items.Add(Entrada("Mover para a esquerda", "ArrowLeft", () => Guardar(org.Mover(nome, -1)), visiveis[0] == nome ? "Já é a primeira" : null));
-        menu.Items.Add(Entrada("Mover para a direita", "ArrowRight", () => Guardar(org.Mover(nome, 1)), visiveis[^1] == nome ? "Já é a última" : null));
-        menu.Items.Add(Entrada("Tirar da barra", "Dismiss", () => Guardar(org.Tirar(nome)),
-            nome == OrganizacaoDaBarra.Obrigatoria ? "A pílula Mais fica sempre: é por ela que se chega às outras ações" : null));
+        menu.Items.Add(Entrada(Textos.Ler("BarraMoverEsquerda"), "ArrowLeft", () => Guardar(org.Mover(nome, -1)), visiveis[0] == nome ? Textos.Ler("BarraJaPrimeira") : null));
+        menu.Items.Add(Entrada(Textos.Ler("BarraMoverDireita"), "ArrowRight", () => Guardar(org.Mover(nome, 1)), visiveis[^1] == nome ? Textos.Ler("BarraJaUltima") : null));
+        menu.Items.Add(Entrada(Textos.Ler("BarraTirar"), "Dismiss", () => Guardar(org.Tirar(nome)),
+            nome == OrganizacaoDaBarra.Obrigatoria ? Textos.Ler("BarraMaisFica") : null));
         if (org.Ocultas.Count > 0)
         {
             menu.Items.Add(new Separator());
-            foreach (var oculta in org.Ocultas) menu.Items.Add(Entrada($"Mostrar \"{oculta}\" na barra", "Add", () => Guardar(org.Mostrar(oculta)), null));
+            foreach (var oculta in org.Ocultas) menu.Items.Add(Entrada(Textos.Formatar("BarraMostrarNaBarra", DefinicaoDePilula.RotuloDe(oculta)), "Add", () => Guardar(org.Mostrar(oculta)), null));
         }
 
         menu.Items.Add(new Separator());
-        menu.Items.Add(Entrada("Restaurar a barra padrão", "ArrowUndo", () => Guardar(OrganizacaoDaBarra.Padrao(NomesPadrao)), org.Ocultas.Count == 0 && org.Ordem.SequenceEqual(NomesPadrao) ? "A barra já está no padrão" : null));
+        menu.Items.Add(Entrada(Textos.Ler("BarraRestaurar"), "ArrowUndo", () => Guardar(OrganizacaoDaBarra.Padrao(NomesPadrao)), org.Ocultas.Count == 0 && org.Ordem.SequenceEqual(NomesPadrao) ? Textos.Ler("BarraJaPadrao") : null));
         return menu;
     }
 }

@@ -11,7 +11,7 @@ public sealed class EstadoVazio : Control
         nameof(Icone), typeof(SymbolRegular), typeof(EstadoVazio), new PropertyMetadata(SymbolRegular.Search24));
 
     public static readonly DependencyProperty TituloProperty =
-        DependencyProperty.Register(nameof(Titulo), typeof(string), typeof(EstadoVazio), new PropertyMetadata("Nada por aqui"));
+        DependencyProperty.Register(nameof(Titulo), typeof(string), typeof(EstadoVazio), new PropertyMetadata(Localizacao.Textos.Ler("EstadoVazioTitulo")));
 
     public static readonly DependencyProperty DescricaoProperty =
         DependencyProperty.Register(nameof(Descricao), typeof(string), typeof(EstadoVazio));

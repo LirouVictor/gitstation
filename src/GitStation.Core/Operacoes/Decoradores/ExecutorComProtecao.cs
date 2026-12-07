@@ -36,9 +36,9 @@ public sealed class ExecutorComProtecao(IExecutorDeOperacoes interno, IGit git, 
             var protegidos = await ProjetosProtegidosAsync(operacao.ProjetosAlvo(opcoes), sinais.Abortar);
             if (protegidos.Count > 0)
                 return Resultado.Falha<ResumoDoLote<TResultado>>(new Erro(
-                    $"'{operacao.Nome}' bloqueada pela proteção de branches",
-                    "Branch protegida em: " + string.Join(", ", protegidos),
-                    "Mude de branch nesses projetos ou ajuste a proteção."));
+                    Mensagens.Formatar("ProtecaoBloqueada", operacao.Nome),
+                    Mensagens.Formatar("ProtecaoBranchEm", string.Join(", ", protegidos)),
+                    Mensagens.Ler("ProtecaoMude")));
         }
 
         return await interno.ExecutarAsync(operacao, opcoes, sinais);

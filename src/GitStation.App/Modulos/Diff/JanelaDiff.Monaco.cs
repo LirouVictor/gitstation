@@ -81,8 +81,7 @@ public partial class JanelaDiff
         Monaco.Mostrar(arquivo, resultado.Valor, termo);
     }
 
-    internal const string SemMonaco = "O diff precisa do Microsoft Edge WebView2 Runtime, que não foi encontrado.\n" +
-        "Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou WinMerge em Configurações > Git.";
+    internal static string SemMonaco => Textos.Ler("DiffSemWebView");
 
     int _cargaDoArquivo;
 

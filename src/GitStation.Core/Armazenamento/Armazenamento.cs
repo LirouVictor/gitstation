@@ -50,8 +50,8 @@ public sealed class Armazenamento<T>(
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or InvalidOperationException)
             {
-                return Resultado.Falha<T>($"Não foi possível ler {nome}.json", ex.Message,
-                    $"Corrija ou apague o arquivo {Arquivo}.");
+                return Resultado.Falha<T>(Mensagens.Formatar("ArmazenamentoNaoLeu", nome), ex.Message,
+                    Mensagens.Formatar("ArmazenamentoCorrijaOuApague", Arquivo));
             }
         }
     }
@@ -63,8 +63,8 @@ public sealed class Armazenamento<T>(
             try
             {
                 if (File.Exists(Arquivo) && !PodeSubstituir())
-                    return Resultado.Falha<Nada>($"{nome}.json é de uma versão mais nova do GitStation", null,
-                        "Atualize o GitStation antes de gravar.");
+                    return Resultado.Falha<Nada>(Mensagens.Formatar("ArmazenamentoVersaoMaisNova", nome), null,
+                        Mensagens.Ler("ArmazenamentoAtualizeAntesDeGravar"));
 
                 Directory.CreateDirectory(pasta.Caminho);
                 var envelope = new JsonObject { ["versao"] = versaoDoEsquema, ["dados"] = JsonSerializer.SerializeToNode(dados, _json) };
@@ -75,24 +75,24 @@ public sealed class Armazenamento<T>(
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
-                return Resultado.Falha<Nada>($"Não foi possível gravar {nome}.json", ex.Message, "Confira permissões e espaço em disco.");
+                return Resultado.Falha<Nada>(Mensagens.Formatar("ArmazenamentoNaoGravou", nome), ex.Message, Mensagens.Ler("ArmazenamentoConfiraPermissoes"));
             }
         }
     }
 
     Resultado<T> Ler()
     {
-        var raiz = JsonNode.Parse(File.ReadAllText(Arquivo))?.AsObject() ?? throw new JsonException("Arquivo vazio.");
+        var raiz = JsonNode.Parse(File.ReadAllText(Arquivo))?.AsObject() ?? throw new JsonException(Mensagens.Ler("ArmazenamentoArquivoVazio"));
         var versao = raiz["versao"]?.GetValue<int>() ?? 1;
         if (versao > versaoDoEsquema)
-            return Resultado.Falha<T>($"{nome}.json é de uma versão mais nova do GitStation", $"Arquivo v{versao}, programa v{versaoDoEsquema}.",
-                "Atualize o GitStation.");
+            return Resultado.Falha<T>(Mensagens.Formatar("ArmazenamentoVersaoMaisNova", nome), Mensagens.Formatar("ArmazenamentoVersoes", versao, versaoDoEsquema),
+                Mensagens.Ler("ArmazenamentoAtualize"));
 
-        var dados = raiz["dados"] ?? throw new JsonException("Campo 'dados' ausente.");
+        var dados = raiz["dados"] ?? throw new JsonException(Mensagens.Ler("ArmazenamentoSemDados"));
         for (var v = versao; v < versaoDoEsquema; v++)
             dados = migrar?.Invoke(v, dados) ?? dados;
 
-        return Resultado.Ok(dados.Deserialize<T>(_json) ?? throw new JsonException("Dados nulos."));
+        return Resultado.Ok(dados.Deserialize<T>(_json) ?? throw new JsonException(Mensagens.Ler("ArmazenamentoDadosNulos")));
     }
 
     bool PodeSubstituir()
@@ -109,6 +109,6 @@ public sealed class Armazenamento<T>(
 
     Resultado<T> PadraoOuErro() =>
         padrao is null
-            ? Resultado.Falha<T>($"{nome}.json ainda não existe", null, "Grave os dados uma vez.")
+            ? Resultado.Falha<T>(Mensagens.Formatar("ArmazenamentoAindaNaoExiste", nome), null, Mensagens.Ler("ArmazenamentoGraveUmaVez"))
             : Resultado.Ok(padrao());
 }

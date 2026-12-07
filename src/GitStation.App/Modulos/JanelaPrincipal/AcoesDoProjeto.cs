@@ -111,7 +111,7 @@ public sealed class AcoesDoProjeto(
 
     public Task AbrirPastaAsync(Projeto projeto) => acoes.Proteger(() =>
     {
-        if (!Directory.Exists(projeto.Caminho)) return dialogos.InformarAsync("Pasta não encontrada", $"{projeto.Caminho} não existe mais. Remova o projeto em Gerenciar projetos.");
+        if (!Directory.Exists(projeto.Caminho)) return dialogos.InformarAsync(Textos.Ler("ProjPastaNaoEncontrada"), Textos.Formatar("ProjPastaNaoExisteMais", projeto.Caminho));
         Iniciar(new ProcessStartInfo("explorer.exe", $"\"{projeto.Caminho}\"") { UseShellExecute = false });
         return Task.CompletedTask;
     });
@@ -135,7 +135,7 @@ public sealed class AcoesDoProjeto(
         return Task.CompletedTask;
     });
 
-    public void CopiarCaminho(Projeto projeto) => Copiar(projeto.Caminho, "Caminho copiado.");
+    public void CopiarCaminho(Projeto projeto) => Copiar(projeto.Caminho, Textos.Ler("ProjCaminhoCopiado"));
 
     public void CopiarTexto(string texto, string aviso) => Copiar(texto, aviso);
 
@@ -148,18 +148,18 @@ public sealed class AcoesDoProjeto(
     {
         var linhas = await copia.ColetarAsync(tipo, [projeto]);
         var texto = linhas[0][(projeto.Nome.Length + 2)..];
-        if (texto == "(indisponível)" || texto == "(detached HEAD)")
+        if (texto == Core.Localizacao.Mensagens.Ler("CopiaIndisponivel") || texto == "(detached HEAD)")
         {
-            acoes.Avisar("Copiar", $"{projeto.Nome}: o valor não está disponível (sem origin ou detached HEAD).", false);
+            acoes.Avisar(Textos.Ler("Copiar"), Textos.Formatar("ProjValorIndisponivel", projeto.Nome), false);
             return;
         }
 
         Copiar(texto, tipo switch
         {
-            TipoDeCopia.Branches => $"Branch \"{texto}\" copiada.",
-            TipoDeCopia.Hashes => $"Hash {texto[..Math.Min(9, texto.Length)]} copiado.",
-            TipoDeCopia.LinksDePr => "Link do PR copiado.",
-            _ => "URL do repositório copiada.",
+            TipoDeCopia.Branches => Textos.Formatar("ProjBranchCopiada", texto),
+            TipoDeCopia.Hashes => Textos.Formatar("ProjHashCopiado", texto[..Math.Min(9, texto.Length)]),
+            TipoDeCopia.LinksDePr => Textos.Ler("ProjLinkPrCopiado"),
+            _ => Textos.Ler("ProjUrlCopiada"),
         });
     });
 
@@ -181,7 +181,7 @@ public sealed class AcoesDoProjeto(
     {
         if (!Directory.Exists(projeto.Caminho))
         {
-            acoes.Avisar("Ver diff", $"{projeto.Nome}: a pasta não existe mais.", true);
+            acoes.Avisar(Textos.Ler("InterfaceVerDiff"), Textos.Formatar("ProjPastaNaoExisteNome", projeto.Nome), true);
             return;
         }
 
@@ -198,7 +198,7 @@ public sealed class AcoesDoProjeto(
         var exe = FerramentasExternasDeDiff.TortoiseProc(configuracoes.Atual.Caminhos.TortoiseGit);
         if (exe is null)
         {
-            await dialogos.InformarAsync("TortoiseGit não encontrado", "Instale o TortoiseGit, informe a pasta dele em Configurações ou escolha outra ferramenta de diff em Configurações > Git.");
+            await dialogos.InformarAsync(Textos.Ler("ProjTortoiseNaoEncontrado"), Textos.Ler("ProjTortoiseInstale"));
             return;
         }
 
@@ -211,7 +211,7 @@ public sealed class AcoesDoProjeto(
         var exe = FerramentasExternasDeDiff.WinMergeExe(configuracoes.Atual.Caminhos.WinMerge);
         if (exe is null)
         {
-            await dialogos.InformarAsync("WinMerge não encontrado", "Instale o WinMerge (winmerge.org), informe o caminho dele em Configurações ou escolha outra ferramenta de diff.");
+            await dialogos.InformarAsync(Textos.Ler("ProjWinMergeNaoEncontrado"), Textos.Ler("ProjWinMergeInstale"));
             return;
         }
 
@@ -219,18 +219,18 @@ public sealed class AcoesDoProjeto(
         var novos = status.Count(l => l.StartsWith("??", StringComparison.Ordinal));
         if (status.Count - novos == 0)
         {
-            acoes.Avisar("Ver diff", $"{projeto.Nome}: nenhum arquivo versionado alterado.{(novos > 0 ? $" {Core.Plural.De(novos, "arquivo novo", "arquivos novos")} fora do git não aparecem no WinMerge." : "")}", false);
+            acoes.Avisar(Textos.Ler("InterfaceVerDiff"), Textos.Formatar("ProjNenhumVersionado", projeto.Nome) + (novos > 0 ? Textos.Formatar("ProjNovosForaDoWinMerge", Core.Plural.De(novos, "ArquivosNovos")) : ""), false);
             return;
         }
 
-        saida.Escrever($"{projeto.Nome}: abrindo o diff no WinMerge…", TipoDeLinha.Fraco);
+        saida.Escrever(Textos.Formatar("ProjAbrindoWinMerge", projeto.Nome), TipoDeLinha.Fraco);
         // o git difftool só termina quando o WinMerge fecha: roda sem segurar a tela
         _ = Task.Run(async () =>
         {
             var comando = Git.Em(projeto.Caminho).Config("difftool.gitstation-winmerge.cmd", FerramentasExternasDeDiff.ComandoDoWinMerge(exe))
                 .Comando("difftool").Opcao("--dir-diff").Opcao("-y").Opcao("--tool=gitstation-winmerge").Argumento("HEAD").ComTimeout(TimeSpan.FromHours(8));
             var resultado = await git.ExecutarBrutoAsync(comando);
-            if (!resultado.Sucesso) saida.Escrever($"{projeto.Nome}: o WinMerge não abriu - {resultado.TextoErro.Trim()}", TipoDeLinha.Erro);
+            if (!resultado.Sucesso) saida.Escrever(Textos.Formatar("ProjWinMergeNaoAbriu", projeto.Nome, resultado.TextoErro.Trim()), TipoDeLinha.Erro);
         });
     }
 
@@ -239,11 +239,11 @@ public sealed class AcoesDoProjeto(
         try
         {
             Application.Current.Dispatcher.Invoke(() => Clipboard.SetText(texto));
-            acoes.Avisar("Copiar", aviso, false);
+            acoes.Avisar(Textos.Ler("Copiar"), aviso, false);
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {
-            acoes.Avisar("Copiar", "A área de transferência está ocupada. Tente de novo.", true);
+            acoes.Avisar(Textos.Ler("Copiar"), Textos.Ler("ProjAreaOcupada"), true);
         }
     }
 
@@ -255,7 +255,7 @@ public sealed class AcoesDoProjeto(
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            acoes.Avisar("Não foi possível abrir", ex.Message, true);
+            acoes.Avisar(Textos.Ler("ProjNaoAbriu"), ex.Message, true);
         }
     }
 }

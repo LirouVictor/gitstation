@@ -120,14 +120,14 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         if (_pedido is not { } pedido || !_pastas.TryPeek(out var pasta)) return;
         Entradas.ItemsSource = null;
         var leitura = ++_leitura;
-        MostrarTexto("Selecione um arquivo para abrir a prévia.");
+        MostrarTexto(Textos.Ler("ExplorSelecioneArquivo"));
         var lista = await _git.ListarAsync(pedido.Projeto.Caminho, pasta.Objeto, pasta.Pasta);
         if (leitura != _leitura) return;
         if (lista.EhOk) Entradas.ItemsSource = lista.Valor;
         Status.Text = lista.EhOk ? RotuloDaPasta(pasta.Pasta) : lista.Erro.ToString();
     }
 
-    string RotuloDaPasta(string pasta) => $"Visualizando {_revisaoAberta} ({_commit[..10]}) · /{pasta}";
+    string RotuloDaPasta(string pasta) => Textos.Formatar("ExplorVisualizando", _revisaoAberta, _commit[..10], pasta);
 
     async void AoSelecionar(object sender, SelectionChangedEventArgs e)
     {
@@ -166,12 +166,12 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
             }
             catch (Exception ex) when (ex is IOException or NotSupportedException or FileFormatException or ArgumentException)
             {
-                MostrarTexto("Não foi possível exibir esta imagem.");
+                MostrarTexto(Textos.Ler("ExplorImagemInvalida"));
             }
             return;
         }
 
-        if (Codificacoes.Binario(bytes)) { MostrarTexto("Arquivo binário."); return; }
+        if (Codificacoes.Binario(bytes)) { MostrarTexto(Textos.Ler("ExplorBinario")); return; }
         var texto = Codificacoes.Texto(bytes, Codificacoes.Detectar(bytes));
         ArquivoMonaco.Visibility = Visibility.Visible;
         Conteudo.Visibility = Visibility.Collapsed;
@@ -194,7 +194,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         TrocarRealce(null);
         Conteudo.Text = texto;
         Conteudo.ScrollToHome();
-        if (arquivo is not null && texto.Length <= LimiteDoRealce && PaletaDeSintaxe.Resolver(arquivo, "Automática") is { } definicao)
+        if (arquivo is not null && texto.Length <= LimiteDoRealce && PaletaDeSintaxe.Resolver(arquivo, PaletaDeSintaxe.Automatica) is { } definicao)
             TrocarRealce(new RealceDeArquivo(definicao, Conteudo.Document, _previa.Sintaxe));
     }
 
@@ -315,7 +315,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         botao.IsEnabled = false;
         try
         {
-            if (!await _dialogos.ConfirmarAsync(new Previa("Criar branch de recuperação", $"Criar {nome} em {evento.Hash}?", [pedido.Projeto.Nome]))) return;
+            if (!await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("ExplorCriarRecuperacao"), Textos.Formatar("ExplorCriarEm", nome, evento.Hash), [pedido.Projeto.Nome]))) return;
             if (_coordenador.EmAndamento || _pedido != pedido) return;
             var resultado = await _git.CriarBranchAsync(pedido.Projeto.Caminho, nome, evento.Hash);
             if (_pedido == pedido) Status.Text = resultado.EhOk ? Textos.Formatar("ExploradorBranchCriada", nome) : resultado.Erro.ToString();

@@ -19,7 +19,7 @@ public sealed class GuardaDePendencias(IGit git, ConsultasGit consultas)
         if (!lista.EhOk) return Resultado.Falha<string?>(lista.Erro);
         var entradas = lista.Valor.FindAll(e => e.Mensagem == marcador);
         return entradas.Count != 1
-            ? Resultado.Falha<string?>("Não foi possível identificar o stash criado.", acao: "Confira as alterações e a lista de stashes.")
+            ? Resultado.Falha<string?>(Mensagens.Ler("StashNaoIdentificado"), acao: Mensagens.Ler("StashConfiraLista"))
             : Resultado.Ok<string?>(entradas[0].Hash);
     }
 

@@ -183,18 +183,13 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
 
     internal static string SerializarMensagem(string tipo, object? dados) => JsonSerializer.Serialize(new { tipo, dados }, Json);
 
+    /// <summary>Todas as chaves "Monaco*" dos recursos, no idioma da tela: texto novo na página só precisa da chave no .resx.</summary>
     internal static string PrepararLocalizacao()
     {
-        string[] chaves =
-        [
-            "MonacoComparacao", "MonacoAlturaComparacao", "MonacoRedimensionar", "MonacoBarraResultado", "MonacoResultado",
-            "MonacoBlame", "MonacoCommitsPorTrecho", "MonacoHistoricoLinhas", "MonacoSomenteLeitura", "MonacoAcaoBlame",
-            "MonacoConflito", "MonacoPendente", "MonacoEditadoAMao", "MonacoUsando", "MonacoVazio",
-        ];
         var dados = new
         {
             Idioma = CultureInfo.CurrentUICulture.Name,
-            Textos = chaves.ToDictionary(chave => chave, Textos.Ler, StringComparer.Ordinal),
+            Textos = Textos.ChavesComPrefixo("Monaco").ToDictionary(chave => chave, Textos.Ler, StringComparer.Ordinal),
         };
         return "globalThis.gitstationLocalizacao = " + JsonSerializer.Serialize(dados, Json) + ";";
     }

@@ -4,12 +4,24 @@ using GitStation.Core.Comandos;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.Sync;
 using GitStation.Core.Projetos;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
 /// <summary>Como uma pílula da barra se liga ao catálogo: o comando principal, ou os do menu.</summary>
 public sealed record DefinicaoDePilula(
-    string Texto, string Icone, TomDeCor Tom, string? IdPrincipal, IReadOnlyList<string>? IdsDoMenu = null, bool Destaque = false, string? Dica = null);
+    string Texto, string Icone, TomDeCor Tom, string? IdPrincipal, IReadOnlyList<string>? IdsDoMenu = null, bool Destaque = false, string? Dica = null)
+{
+    /// <summary>O que a tela mostra. <see cref="Texto"/> é o identificador gravado na ordem da barra e nos ícones personalizados.</summary>
+    public string Rotulo => Texto switch
+    {
+        SyncEmLote.NomeDaAcao => Textos.Ler("ComandoPullComStash"),
+        OrganizacaoDaBarra.Obrigatoria => Textos.Ler("InterfaceMais"),
+        _ => Texto,
+    };
+
+    public static string RotuloDe(string texto) => new DefinicaoDePilula(texto, "", default, null).Rotulo;
+}
 
 /// <summary>Um item do menu de uma pílula, com o motivo quando está apagado.</summary>
 public sealed record ItemDeMenu(IComando Comando, string? Motivo)
@@ -49,7 +61,7 @@ public sealed class BarraDeAcoesViewModel : IDisposable
         new("Fetch", "ArrowSync", TomDeCor.Azul, "git.fetch"),
         new("Pull", "ArrowDownload", TomDeCor.Azul, "git.pull", ["git.pull", "git.pull-rebase"]),
         new(SyncEmLote.NomeDaAcao, "ArrowSyncCircle", TomDeCor.Azul, SyncEmLote.IdDaAcao,
-            Dica: "Guarda as alterações locais no stash, faz pull e tenta restaurá-las."),
+            Dica: Textos.Ler("BarraSyncDica")),
         new("Checkout", "ArrowSwap", TomDeCor.Roxo, "git.checkout"),
         new("Commit", "Checkmark", TomDeCor.Verde, "git.commit"),
         new("Push", "ArrowUpload", TomDeCor.Destaque, "git.push"),
@@ -92,8 +104,8 @@ public sealed class BarraDeAcoesViewModel : IDisposable
     {
 
         if (comando.PodeExecutar()) return null;
-        if (ComandosDaJanelaModulo.EmBreve.Contains(comando.Id)) return "Em breve";
-        return _coordenador.EmAndamento ? "Aguarde a operação terminar" : "Marque ao menos um projeto na grade";
+        if (ComandosDaJanelaModulo.EmBreve.Contains(comando.Id)) return Textos.Ler("ComandoEmBreve");
+        return Textos.Ler(_coordenador.EmAndamento ? "ComandoAguardeAOperacaoTerminar" : "BarraMarqueUmProjeto");
     }
 
     void AoAlterarProjetos(object? origem, EventArgs e) => Atualizar();
@@ -106,12 +118,12 @@ public sealed class BarraDeAcoesViewModel : IDisposable
             var itens = ids.Select(_catalogo.Obter).OfType<IComando>().Select(c => new ItemDeMenu(c, Motivo(c))).ToList();
             acao.Menu = itens;
             acao.Principal = null;
-            acao.Motivo = itens.Count == 0 ? "Em breve" : itens.TrueForAll(i => !i.Habilitado) ? itens[0].Motivo : null;
+            acao.Motivo = itens.Count == 0 ? Textos.Ler("ComandoEmBreve") : itens.TrueForAll(i => !i.Habilitado) ? itens[0].Motivo : null;
             return;
         }
 
         var comando = definicao.IdPrincipal is null ? null : _catalogo.Obter(definicao.IdPrincipal);
         acao.Principal = comando;
-        acao.Motivo = comando is null ? "Em breve" : Motivo(comando);
+        acao.Motivo = comando is null ? Textos.Ler("ComandoEmBreve") : Motivo(comando);
     }
 }

@@ -10,14 +10,13 @@ public sealed record PedidoDeControle(Projeto Projeto, PassoDaOperacao Passo, bo
 /// <summary>Os nomes e o que cada operação pela metade aceita. Merge não tem "pular": só concluir ou abortar.</summary>
 public static class OperacoesEmAndamento
 {
-    public static TipoEmAndamento Tipo(string descricao) => descricao switch
-    {
-        "rebase em andamento" => TipoEmAndamento.Rebase,
-        "cherry-pick em andamento" => TipoEmAndamento.CherryPick,
-        "revert em andamento" => TipoEmAndamento.Revert,
-        "merge em andamento" => TipoEmAndamento.Merge,
-        _ => TipoEmAndamento.Nenhuma,
-    };
+    /// <summary>Lê o texto de <see cref="ConsultasGit.OperacaoEmAndamentoAsync"/>, que sai no idioma da interface.</summary>
+    public static TipoEmAndamento Tipo(string descricao) =>
+        descricao == Mensagens.Ler("EmAndamentoRebase") ? TipoEmAndamento.Rebase
+        : descricao == Mensagens.Ler("EmAndamentoCherryPick") ? TipoEmAndamento.CherryPick
+        : descricao == Mensagens.Ler("EmAndamentoRevert") ? TipoEmAndamento.Revert
+        : descricao == Mensagens.Ler("EmAndamentoMerge") ? TipoEmAndamento.Merge
+        : TipoEmAndamento.Nenhuma;
 
     public static string Nome(TipoEmAndamento tipo) => tipo switch
     {
@@ -31,7 +30,7 @@ public static class OperacoesEmAndamento
     public static bool PodePular(TipoEmAndamento tipo) => tipo is TipoEmAndamento.Rebase or TipoEmAndamento.CherryPick or TipoEmAndamento.Revert;
 
     /// <summary>Texto do "continuar": no merge é o commit que conclui.</summary>
-    public static string TextoDeContinuar(TipoEmAndamento tipo) => tipo == TipoEmAndamento.Merge ? "Concluir o merge (commit)" : $"Continuar o {Nome(tipo).ToLowerInvariant()}";
+    public static string TextoDeContinuar(TipoEmAndamento tipo) => tipo == TipoEmAndamento.Merge ? Mensagens.Ler("EmAndamentoConcluirMerge") : Mensagens.Formatar("EmAndamentoContinuar", Nome(tipo).ToLowerInvariant());
 }
 
 /// <summary>
@@ -43,7 +42,7 @@ public sealed class ControlarOperacaoEmAndamento(IProjetos projetos, IServicoDeD
     : OperacaoEmLote<PedidoDeControle, Nada>(projetos, dialogos, progresso)
 {
     public override string Id => "git.controlar-em-andamento";
-    public override string Nome => "Operação em andamento";
+    public override string Nome => Mensagens.Ler("EmAndamentoOperacao");
 
     public override IReadOnlyList<Projeto> ProjetosAlvo(PedidoDeControle opcoes) => [opcoes.Projeto];
 
@@ -54,9 +53,9 @@ public sealed class ControlarOperacaoEmAndamento(IProjetos projetos, IServicoDeD
         var nome = OperacoesEmAndamento.Nome(tipo);
         return opcoes.Passo switch
         {
-            PassoDaOperacao.Pular => new("Pular commit", $"{nome}: o commit atual e as resoluções feitas para ele serão descartados.", [opcoes.Projeto.Nome]),
-            PassoDaOperacao.Abortar => new($"Abortar {nome.ToLowerInvariant()}",
-                $"Volta {opcoes.Projeto.Nome} ao estado de antes do {nome.ToLowerInvariant()} e descarta as resoluções feitas durante ele.", [opcoes.Projeto.Nome]),
+            PassoDaOperacao.Pular => new(Mensagens.Ler("EmAndamentoPularCommit"), Mensagens.Formatar("EmAndamentoPularDescarta", nome), [opcoes.Projeto.Nome]),
+            PassoDaOperacao.Abortar => new(Mensagens.Formatar("EmAndamentoAbortar", nome.ToLowerInvariant()),
+                Mensagens.Formatar("EmAndamentoAbortarVolta", opcoes.Projeto.Nome, nome.ToLowerInvariant()), [opcoes.Projeto.Nome]),
             _ => null,
         };
     }
@@ -65,19 +64,19 @@ public sealed class ControlarOperacaoEmAndamento(IProjetos projetos, IServicoDeD
     {
         var repo = projeto.Caminho;
         var tipo = OperacoesEmAndamento.Tipo(await consultas.OperacaoEmAndamentoAsync(repo, cancelar));
-        if (tipo == TipoEmAndamento.Nenhuma) return ResultadoDoProjeto<Nada>.Falha("Nenhuma operação em andamento.");
+        if (tipo == TipoEmAndamento.Nenhuma) return ResultadoDoProjeto<Nada>.Falha(Mensagens.Ler("EmAndamentoNenhuma"));
         if (opcoes.Passo == PassoDaOperacao.Pular && !OperacoesEmAndamento.PodePular(tipo))
-            return ResultadoDoProjeto<Nada>.Falha($"{OperacoesEmAndamento.Nome(tipo)} não tem \"pular\": conclua ou aborte.");
+            return ResultadoDoProjeto<Nada>.Falha(Mensagens.Formatar("EmAndamentoSemPular", OperacoesEmAndamento.Nome(tipo)));
 
         var resultado = await git.ExecutarAsync(Comando(repo, tipo, opcoes.Passo), cancelar);
         if (!resultado.EhOk) return ResultadoDoProjeto<Nada>.Falha(resultado.Erro);
         var feito = opcoes.Passo switch
         {
-            PassoDaOperacao.Abortar => "abortado",
-            PassoDaOperacao.Pular => "commit pulado",
-            _ => "continuado",
+            PassoDaOperacao.Abortar => Mensagens.Ler("EmAndamentoAbortado"),
+            PassoDaOperacao.Pular => Mensagens.Ler("EmAndamentoCommitPulado"),
+            _ => Mensagens.Ler("EmAndamentoContinuado"),
         };
-        return ResultadoDoProjeto<Nada>.Ok(default, $"{OperacoesEmAndamento.Nome(tipo)} {feito}.");
+        return ResultadoDoProjeto<Nada>.Ok(default, Mensagens.Formatar("EmAndamentoFeito", OperacoesEmAndamento.Nome(tipo), feito));
     }
 
     static GitArgs Comando(string repo, TipoEmAndamento tipo, PassoDaOperacao passo)

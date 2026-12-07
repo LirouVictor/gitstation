@@ -14,38 +14,38 @@ public sealed class CriarBranchEmLote(
 {
     public override string Id => "git.criar-branch";
 
-    public override string Nome => "Nova branch";
+    public override string Nome => Mensagens.Ler("CriarBranchNome");
 
     protected override async Task<Erro?> ValidarAsync(OpcoesDeCriarBranch opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         await consultas.NomeDeBranchValidoAsync(opcoes.Nome, cancelar)
             ? Validar(opcoes, alvo)
-            : new Erro($"Nome de branch inválido: \"{opcoes.Nome}\"");
+            : new Erro(Mensagens.Formatar("BranchNomeInvalido", opcoes.Nome));
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeCriarBranch>> ExecutarEmProjeto(Projeto projeto, OpcoesDeCriarBranch opcoes, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
         await consultas.AtualizarRefsAsync(repo, cancelar);
         if (await consultas.BranchExisteAsync(repo, opcoes.Nome, cancelar))
-            return ResultadoDoProjeto<ResultadoDeCriarBranch>.Falha($"a branch \"{opcoes.Nome}\" já existe", null, "Use o checkout.");
+            return ResultadoDoProjeto<ResultadoDeCriarBranch>.Falha(Mensagens.Formatar("CriarBranchJaExiste", opcoes.Nome), null, Mensagens.Ler("CriarBranchUseCheckout"));
 
         var pedida = opcoes.Base.Trim();
         var referencia = pedida.Length == 0 ? "HEAD" : (await consultas.ResolverBaseAsync(repo, pedida, cancelar))?.Ref;
-        if (referencia is null) return ResultadoDoProjeto<ResultadoDeCriarBranch>.Falha($"base \"{pedida}\" não existe");
+        if (referencia is null) return ResultadoDoProjeto<ResultadoDeCriarBranch>.Falha(Mensagens.Formatar("CriarBranchBaseNaoExiste", pedida));
 
         var criar = await git.ExecutarAsync(Git.Em(repo).Comando("checkout").Opcao("--no-track").Opcao("-b").Argumento(opcoes.Nome).Argumento(referencia), cancelar);
         if (!criar.EhOk)
-            return ResultadoDoProjeto<ResultadoDeCriarBranch>.Falha(new Erro("Não foi possível criar a branch", criar.Erro.ToString(), "Verifique alterações locais."));
+            return ResultadoDoProjeto<ResultadoDeCriarBranch>.Falha(new Erro(Mensagens.Ler("CriarBranchNaoCriou"), criar.Erro.ToString(), Mensagens.Ler("CheckoutVerifique")));
 
         return opcoes.Publicar
             ? await PublicarAsync(repo, opcoes.Nome, cancelar)
-            : ResultadoDoProjeto<ResultadoDeCriarBranch>.Ok(new(true), $"{opcoes.Nome} criada");
+            : ResultadoDoProjeto<ResultadoDeCriarBranch>.Ok(new(true), Mensagens.Formatar("CriarBranchCriada", opcoes.Nome));
     }
 
     async Task<ResultadoDoProjeto<ResultadoDeCriarBranch>> PublicarAsync(string repo, string nome, CancellationToken cancelar)
     {
         var push = await git.ExecutarAsync(Git.Em(repo).Comando("push").Opcao("-u").Argumento("origin").Argumento(nome).ComTimeout(ConsultasGit.TempoLongo), cancelar);
         return push.EhOk
-            ? ResultadoDoProjeto<ResultadoDeCriarBranch>.Ok(new(true, true), $"{nome} criada e publicada")
-            : ResultadoDoProjeto<ResultadoDeCriarBranch>.Aviso($"{nome} criada, mas o push falhou: {push.Erro}", new(true));
+            ? ResultadoDoProjeto<ResultadoDeCriarBranch>.Ok(new(true, true), Mensagens.Formatar("CriarBranchPublicada", nome))
+            : ResultadoDoProjeto<ResultadoDeCriarBranch>.Aviso(Mensagens.Formatar("CriarBranchPushFalhou", nome, push.Erro), new(true));
     }
 }

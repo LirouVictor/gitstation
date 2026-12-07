@@ -40,5 +40,5 @@ public sealed partial class ItemDeGrupo(string id, string nome, TomDeCor tom) : 
     public string Dica => Saude.Lidos == 0 ? DicaDeSelecao
         : $"{DicaDeSelecao}{Environment.NewLine}{Textos.Formatar("SaudeDica", Saude.Limpos, Saude.Alterados, Saude.Atencao)}";
 
-    string DicaDeSelecao => $"{Nome}: clique marca só este grupo; Shift+clique soma ou tira o grupo da seleção";
+    string DicaDeSelecao => Textos.Formatar("GrupoDicaSelecao", Nome);
 }

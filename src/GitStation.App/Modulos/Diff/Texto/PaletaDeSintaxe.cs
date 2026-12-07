@@ -18,15 +18,16 @@ internal static class PaletaDeSintaxe
 {
     static readonly Lazy<IHighlightingDefinition> _java = new(CriarJava);
 
-    public static IReadOnlyList<string> Linguagens { get; } = ["Automática", "Texto simples",
-        .. HighlightingManager.Instance.HighlightingDefinitions.Select(d => d.Name).Append("Java").Distinct().Order(StringComparer.OrdinalIgnoreCase)];
+    /// <summary>Escolhas especiais de <see cref="Resolver"/>; as demais são nomes de linguagem do AvalonEdit.</summary>
+    public const string Automatica = "auto";
+    public const string TextoSimples = "texto";
 
     public static IHighlightingDefinition? Resolver(string arquivo, string escolha)
     {
-        if (escolha == "Texto simples") return null;
-        if (escolha == "Java" || (escolha == "Automática" && Path.GetExtension(arquivo).Equals(".java", StringComparison.OrdinalIgnoreCase)))
+        if (escolha == TextoSimples) return null;
+        if (escolha == "Java" || (escolha == Automatica && Path.GetExtension(arquivo).Equals(".java", StringComparison.OrdinalIgnoreCase)))
             return _java.Value;
-        return escolha == "Automática"
+        return escolha == Automatica
             ? HighlightingManager.Instance.GetDefinitionByExtension(Path.GetExtension(arquivo))
             : HighlightingManager.Instance.GetDefinition(escolha);
     }

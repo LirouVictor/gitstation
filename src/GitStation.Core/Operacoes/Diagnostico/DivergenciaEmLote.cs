@@ -20,7 +20,7 @@ public sealed class DivergenciaEmLote(IProjetos projetos, IServicoDeDialogos dia
 {
     public override string Id => "mais.divergencia";
 
-    public override string Nome => "Divergência com o origin";
+    public override string Nome => Mensagens.Ler("DivergenciaNome");
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeConsulta>> ExecutarEmProjeto(Projeto projeto, OpcoesDeDivergencia opcoes, CancellationToken cancelar)
     {
@@ -29,17 +29,17 @@ public sealed class DivergenciaEmLote(IProjetos projetos, IServicoDeDialogos dia
 
         var e = await estados.LerAsync(projeto, cancelar);
         if (e.Falha.Length > 0) return ResultadoDoProjeto<ResultadoDeConsulta>.Falha(e.Falha);
-        if (e.Detached) return ResultadoDoProjeto<ResultadoDeConsulta>.Aviso("detached HEAD - sem branch para comparar");
-        if (!e.TemUpstream) return ResultadoDoProjeto<ResultadoDeConsulta>.Aviso($"{e.Branch} - sem upstream (branch nunca publicada)");
+        if (e.Detached) return ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(Mensagens.Ler("DivergenciaDetached"));
+        if (!e.TemUpstream) return ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(Mensagens.Formatar("DivergenciaSemUpstream", e.Branch));
 
         var linhas = new List<LinhaDeConsulta>();
-        if (e.Ahead > 0) linhas.AddRange(await CommitsAsync(repo, "@{u}..HEAD", "↑ à frente", opcoes.MaximoDeCommits, cancelar));
-        if (e.Behind > 0) linhas.AddRange(await CommitsAsync(repo, "HEAD..@{u}", "↓ atrás", opcoes.MaximoDeCommits, cancelar));
+        if (e.Ahead > 0) linhas.AddRange(await CommitsAsync(repo, "@{u}..HEAD", Mensagens.Ler("DivergenciaAFrente"), opcoes.MaximoDeCommits, cancelar));
+        if (e.Behind > 0) linhas.AddRange(await CommitsAsync(repo, "HEAD..@{u}", Mensagens.Ler("DivergenciaAtras"), opcoes.MaximoDeCommits, cancelar));
         var resumo = $"{e.Branch}: ↑{e.Ahead} ↓{e.Behind}";
         var dados = new ResultadoDeConsulta([new(resumo), .. linhas]);
         return e.Ahead == 0 && e.Behind == 0
-            ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(dados, $"{e.Branch} - em dia com o origin")
-            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(e.Behind > 0 && e.Ahead > 0 ? $"{resumo} - divergiu" : resumo, dados);
+            ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(dados, Mensagens.Formatar("DivergenciaEmDia", e.Branch))
+            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(e.Behind > 0 && e.Ahead > 0 ? Mensagens.Formatar("DivergenciaDivergiu", resumo) : resumo, dados);
     }
 
     async Task<IReadOnlyList<LinhaDeConsulta>> CommitsAsync(string repo, string faixa, string rotulo, int maximo, CancellationToken cancelar)

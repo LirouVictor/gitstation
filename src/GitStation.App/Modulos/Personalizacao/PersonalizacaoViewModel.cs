@@ -17,7 +17,7 @@ public sealed record FamiliaDeTema(string IdEscuro, string IdClaro, string Nome)
 {
     /// <summary>A família do par escuro/claro do programa chama "GitStation": "Escuro" confundia quando o tema escolhido era o Claro.</summary>
     public static FamiliaDeTema De(DefinicaoDeTema escuro) => new(escuro.Id, escuro.Par,
-        escuro.Id == CatalogoDeTemas.IdEscuro ? "GitStation" : escuro.Nome.Replace(" escuro", "", StringComparison.OrdinalIgnoreCase));
+        escuro.Id == CatalogoDeTemas.IdEscuro ? "GitStation" : escuro.Nome.Replace(Localizacao.Textos.Ler("TemaSufixoEscuro"), "", StringComparison.OrdinalIgnoreCase));
 }
 
 public sealed record LinhaDeAtalho(string Id, string Texto, string Grupo, string? Atalho, bool Personalizado)
@@ -40,6 +40,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     readonly IServicoDeTema _tema;
     readonly ServicoDeAtalhos _atalhos;
     readonly ICatalogoDeComandos _comandos;
+    readonly Inicializacao.IReinicioDoApp? _reinicio;
 
 
     [ObservableProperty]
@@ -62,9 +63,9 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
 
     public PersonalizacaoViewModel(
         ServicoDeAparencia aparencia, IPreferenciasDeAparencia preferencias, IServicoDeTema tema, ICatalogoDeTemas catalogo,
-        ServicoDeAtalhos atalhos, ICatalogoDeComandos comandos)
+        ServicoDeAtalhos atalhos, ICatalogoDeComandos comandos, Inicializacao.IReinicioDoApp? reinicio = null)
     {
-        (_aparencia, _tema, _atalhos, _comandos) = (aparencia, tema, atalhos, comandos);
+        (_aparencia, _tema, _atalhos, _comandos, _reinicio) = (aparencia, tema, atalhos, comandos, reinicio);
         Familias = [.. catalogo.Todos.Where(t => t.Escuro).Select(FamiliaDeTema.De)];
         Amostras = [.. _cores.Select(h => new AmostraDeCor(h, Pincel(h)))];
         TemasDoEditor = Diff.Monaco.TemasDoEditor.Todos;
@@ -164,16 +165,6 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
 
     PreferenciasDeAparencia Preferencias => _aparencia.Atual;
 
-    public IdiomaDaInterface Idioma
-    {
-        get => IdiomasDaInterface.Buscar(Preferencias.IdiomaDaInterface);
-        set
-        {
-            if (value is not null && value != Idioma)
-                _aparencia.Alterar(p => p with { IdiomaDaInterface = value.Codigo });
-        }
-    }
-
     public ModoDeTema Modo
     {
         get => Preferencias.Modo ?? (_tema.Escolhido.Escuro ? ModoDeTema.Escuro : ModoDeTema.Claro);
@@ -258,7 +249,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set => _aparencia.Alterar(p => p with { ReduzirMovimento = value });
     }
 
-    public string DestaqueAtual => Preferencias.CorDeDestaque ?? "padrão do tema";
+    public string DestaqueAtual => Preferencias.CorDeDestaque ?? Textos.Ler("DestaquePadraoDoTema");
 
     [RelayCommand]
     void EscolherCor(string hex)
@@ -274,7 +265,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(CampoDeCor)) { CorPadrao(); return; }
         if (MedidasDeAparencia.NormalizarCor(CampoDeCor) is not { } cor)
         {
-            MensagemDeCor = "Use o formato #RRGGBB (por exemplo #7C3AED).";
+            MensagemDeCor = Textos.Ler("CorFormato");
             return;
         }
 

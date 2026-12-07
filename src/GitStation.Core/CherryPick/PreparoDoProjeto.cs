@@ -7,28 +7,28 @@ public sealed class PreparoDoProjeto(IGit git, ConsultasGit consultas)
     public async Task<string?> PrepararAsync(FilaDeCherryPick fila, Projeto projeto, CancellationToken cancelar = default)
     {
         var repo = projeto.Caminho;
-        if (!ConsultasGit.EhRepositorio(repo)) return "a pasta do projeto não foi encontrada";
+        if (!ConsultasGit.EhRepositorio(repo)) return Mensagens.Ler("PreparoPastaNaoEncontrada");
         if (await consultas.RebaseEmAndamentoAsync(repo, cancelar) || await consultas.RefVerificaAsync(repo, "MERGE_HEAD", cancelar))
-            return "há um rebase/merge em andamento: conclua ou aborte antes";
+            return Mensagens.Ler("PreparoRebaseOuMerge");
 
         var emAndamento = await consultas.RefVerificaAsync(repo, "CHERRY_PICK_HEAD", cancelar);
         if (fila.HeadInicial.ContainsKey(repo))
         {
-            if (emAndamento) return "há um cherry-pick em andamento que não é desta fila: conclua ou aborte antes";
+            if (emAndamento) return Mensagens.Ler("PreparoCherryPickDeFora");
             var atual = await consultas.BranchAtualAsync(repo, cancelar);
-            return atual == fila.Destino ? null : $"o projeto não está mais na branch \"{fila.Destino}\" (está em \"{(atual.Length > 0 ? atual : "detached HEAD")}\"): volte para ela";
+            return atual == fila.Destino ? null : Mensagens.Formatar("PreparoForaDaBranch", fila.Destino, atual.Length > 0 ? atual : "detached HEAD");
         }
 
-        if (emAndamento) return "há um cherry-pick em andamento: conclua ou aborte antes";
-        if (!await consultas.NomeDeBranchValidoAsync(fila.Destino, cancelar)) return "nome de branch destino inválido";
-        if ((await consultas.PendenciasAsync(repo, cancelar)).Count > 0) return "há alterações locais na pasta (faça commit ou stash antes)";
+        if (emAndamento) return Mensagens.Ler("PreparoCherryPick");
+        if (!await consultas.NomeDeBranchValidoAsync(fila.Destino, cancelar)) return Mensagens.Ler("PreparoBranchInvalida");
+        if ((await consultas.PendenciasAsync(repo, cancelar)).Count > 0) return Mensagens.Ler("PreparoAlteracoesLocais");
 
         await consultas.AtualizarRefsAsync(repo, cancelar);
         var alvo = await consultas.ResolverCheckoutAsync(repo, fila.Destino, cancelar);
-        if (alvo is null) return $"a branch destino \"{fila.Destino}\" não existe";
-        if (alvo.Tipo == TipoDeRef.Tag) return $"\"{fila.Destino}\" é uma tag: o destino precisa ser uma branch";
+        if (alvo is null) return Mensagens.Formatar("PreparoBranchNaoExiste", fila.Destino);
+        if (alvo.Tipo == TipoDeRef.Tag) return Mensagens.Formatar("PreparoEhTag", fila.Destino);
         if (await consultas.BranchAtualAsync(repo, cancelar) != fila.Destino && !await TrocarAsync(repo, fila.Destino, alvo, cancelar))
-            return $"não foi possível trocar para \"{fila.Destino}\"";
+            return Mensagens.Formatar("PreparoNaoTrocou", fila.Destino);
 
         if (fila.AtualizarDestino && await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + fila.Destino, cancelar))
             await git.ExecutarAsync(Git.Em(repo).Comando("merge").Opcao("--ff-only").Argumento("origin/" + fila.Destino), cancelar);

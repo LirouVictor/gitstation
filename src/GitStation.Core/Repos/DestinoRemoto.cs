@@ -7,11 +7,11 @@ internal static class DestinoRemoto
     public static async Task<Resultado<string>> LerUrlDePushAsync(IGit git, string repo, string remoto, CancellationToken cancelar)
     {
         var urls = await LerUrlsAsync(git, Git.Em(repo), remoto, push: true, cancelar);
-        if (urls.Length == 0) return Resultado.Falha<string>($"o projeto não tem remote {remoto}");
-        if (urls.Any(string.IsNullOrWhiteSpace)) return Resultado.Falha<string>($"o remote {remoto} tem um endereço de push vazio");
+        if (urls.Length == 0) return Resultado.Falha<string>(Mensagens.Formatar("RemotoAusente", remoto));
+        if (urls.Any(string.IsNullOrWhiteSpace)) return Resultado.Falha<string>(Mensagens.Formatar("RemotoPushVazio", remoto));
         return urls.Length == 1
             ? Resultado.Ok(urls[0])
-            : Resultado.Falha<string>($"{remoto} tem mais de um endereço de push; use um remote com destino único");
+            : Resultado.Falha<string>(Mensagens.Formatar("RemotoVariosPush", remoto));
     }
 
     public static async Task<Resultado<IReadOnlyDictionary<string, string>>> LerRefsAsync(
@@ -23,7 +23,7 @@ internal static class DestinoRemoto
         var args = destino.Valor.Args.Comando("ls-remote").Opcao("--refs")
             .Caminhos(referencia is null ? [nome] : [nome, referencia]).ComTimeout(ConsultasGit.TempoLongo);
         var saida = await git.ExecutarBrutoAsync(args, cancelar);
-        if (!saida.Sucesso) return Resultado.Falha<IReadOnlyDictionary<string, string>>($"não foi possível consultar o destino de push de {remoto}");
+        if (!saida.Sucesso) return Resultado.Falha<IReadOnlyDictionary<string, string>>(Mensagens.Formatar("RemotoNaoConsultou", remoto));
         var refs = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var campos in saida.Linhas().Select(l => l.Split('\t')).Where(c => c.Length == 2)) refs[campos[1]] = campos[0];
         return Resultado.Ok<IReadOnlyDictionary<string, string>>(refs);
@@ -76,7 +76,7 @@ internal static class DestinoRemoto
         cancelar.ThrowIfCancellationRequested();
         if (confirmada.Sucesso && confirmada.Texto.TrimEnd('\r', '\n') == url)
             return Resultado.Ok(new Destino(args, outro));
-        return Resultado.Falha<Destino>($"não foi possível fixar o endereço de push de {remoto}");
+        return Resultado.Falha<Destino>(Mensagens.Formatar("RemotoNaoFixou", remoto));
     }
 
     static async Task<string[]> LerUrlsAsync(IGit git, GitArgs args, string remoto, bool push, CancellationToken cancelar)

@@ -10,7 +10,7 @@ public static class FormatadorDeResumo
         List<LinhaDeSaida> linhas = [new(hora, Titulo(resumo), TipoDeLinha.Titulo)];
         linhas.AddRange(resumo.Linhas.Select(l => new LinhaDeSaida(hora, $"  {Marca(l.Situacao)} {l.Projeto}: {l.Mensagem}", Tipo(l.Situacao))));
         if (resumo.NaoExecutados.Count > 0)
-            linhas.Add(new(hora, $"  Não executados: {string.Join(", ", resumo.NaoExecutados)}", TipoDeLinha.Aviso));
+            linhas.Add(new(hora, Mensagens.Formatar("ResumoNaoExecutados", string.Join(", ", resumo.NaoExecutados)), TipoDeLinha.Aviso));
         linhas.AddRange(resumo.Observacoes.Select(o => new LinhaDeSaida(hora, "  " + o.Texto, o.Situacao is { } s ? Tipo(s) : TipoDeLinha.Fraco)));
         return linhas;
     }
@@ -19,7 +19,7 @@ public static class FormatadorDeResumo
     public static string Titulo(IResumoDoLote resumo) => $"== {resumo.Operacao}: {Totais(resumo)} ==";
 
     public static string Totais(IResumoDoLote resumo) =>
-        $"{resumo.Oks} ok, {resumo.Avisos} com aviso, {resumo.Erros} com erro" + (resumo.Interrompido ? " (interrompido)" : "");
+        Mensagens.Formatar("ResumoTotais", resumo.Oks, resumo.Avisos, resumo.Erros) + (resumo.Interrompido ? Mensagens.Ler("ResumoInterrompido") : "");
 
     public static TipoDeLinha Tipo(Situacao situacao) => situacao switch
     {

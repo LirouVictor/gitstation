@@ -15,7 +15,7 @@ public sealed class ExecutorComConvencaoDeCommit(IExecutorDeOperacoes interno, I
         OperacaoEmLote<TOpcoes, TResultado> operacao, TOpcoes opcoes, SinaisDoLote sinais = default)
     {
         if (opcoes is IComMensagemDeCommit comMensagem && validador.Validar(comMensagem.MensagemDeCommit) is { } motivo)
-            return Task.FromResult(Resultado.Falha<ResumoDoLote<TResultado>>(new Erro("Mensagem de commit fora da convenção", motivo, "Ajuste a mensagem.")));
+            return Task.FromResult(Resultado.Falha<ResumoDoLote<TResultado>>(new Erro(Mensagens.Ler("ConvencaoFora"), motivo, Mensagens.Ler("ConvencaoAjuste"))));
 
         return interno.ExecutarAsync(operacao, opcoes, sinais);
     }

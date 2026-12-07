@@ -10,7 +10,7 @@ public sealed class CommitsNaoEnviadosEmLote(IProjetos projetos, IServicoDeDialo
 {
     public override string Id => "ferramentas.nao-enviados";
 
-    public override string Nome => "Commits não enviados";
+    public override string Nome => Mensagens.Ler("NaoEnviadosNome");
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeConsulta>> ExecutarEmProjeto(Projeto projeto, OpcoesDeNaoEnviados opcoes, CancellationToken cancelar)
     {
@@ -28,11 +28,11 @@ public sealed class CommitsNaoEnviadosEmLote(IProjetos projetos, IServicoDeDialo
                 ? await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--count").Argumento(faixa!), cancelar)
                 : await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--count").Argumento(branch).Opcao("--not").Opcao("--remotes"), cancelar);
             if (int.TryParse(contagem.PrimeiraLinha().Trim(), out var n) && n > 0)
-                linhas.Add(new(temUpstream ? $"{branch}: {Plural.De(n, "commit")} à frente de {partes[1]}" : $"{branch}: {Plural.De(n, "commit")} só aqui (branch nunca publicada)"));
+                linhas.Add(new(temUpstream ? Mensagens.Formatar("NaoEnviadosAFrente", branch, Plural.De(n, "Commits"), partes[1]) : Mensagens.Formatar("NaoEnviadosSoAqui", branch, Plural.De(n, "Commits"))));
         }
 
         return linhas.Count == 0
-            ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new([]), "tudo enviado")
-            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso($"{Plural.De(linhas.Count, "branch", "branches")} com commits não enviados", new(linhas));
+            ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new([]), Mensagens.Ler("NaoEnviadosTudoEnviado"))
+            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(Mensagens.Formatar("NaoEnviadosResumo", Plural.De(linhas.Count, "Branches")), new(linhas));
     }
 }

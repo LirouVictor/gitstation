@@ -4,6 +4,7 @@ using System.Windows.Data;
 using GitStation.Core.Configuracoes;
 using GitStation.Core.Interacao;
 using GitStation.Core.Projetos;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Configuracoes;
 
@@ -36,7 +37,7 @@ public partial class PainelDeGrupos : UserControl
 
     public bool Ocupado => _ocupado;
 
-    public void AvisarEdicaoPendente() => Mensagem.Text = "Salve o grupo ou cancele a edição antes de fechar.";
+    public void AvisarEdicaoPendente() => Mensagem.Text = Textos.Ler("GruposSalveOuCancele");
 
     public void Atualizar()
     {
@@ -104,15 +105,20 @@ public partial class PainelDeGrupos : UserControl
         Salvar.IsEnabled = !_ocupado && editando && Nome.Text.Trim().Length > 0;
         Cancelar.IsEnabled = !_ocupado && editando;
         Excluir.IsEnabled = !_ocupado && !editando && _grupo is not null;
-        Total.Text = $"{_membros.Count(m => m.Marcado)} de {_membros.Count} projetos no grupo";
+        Total.Text = Textos.Formatar("GruposTotal", _membros.Count(m => m.Marcado), _membros.Count);
     }
+
+    /// <summary>Os grupos especiais da lateral, em qualquer idioma da interface: um grupo com esse nome confundiria a lista.</summary>
+    static bool NomeReservado(string nome) => IdiomasDaInterface.Disponiveis.Any(idioma =>
+        nome.Equals(Core.Localizacao.Mensagens.LerEm("GrupoSemGrupo", idioma.Cultura), StringComparison.OrdinalIgnoreCase)
+        || nome.Equals(Textos.LerEm("GrupoTodosOsProjetos", idioma.Cultura), StringComparison.OrdinalIgnoreCase));
 
     void AoSalvar(object sender, RoutedEventArgs e)
     {
         var nome = Nome.Text.Trim();
-        if (nome.Equals("Sem grupo", StringComparison.OrdinalIgnoreCase) || nome.Equals("Todos os projetos", StringComparison.OrdinalIgnoreCase))
+        if (NomeReservado(nome))
         {
-            Mensagem.Text = "Esse nome é reservado pelo dashboard. Escolha outro.";
+            Mensagem.Text = Textos.Ler("GruposNomeReservado");
             return;
         }
         var id = _grupo?.Id ?? Guid.NewGuid().ToString("N");
@@ -123,7 +129,7 @@ public partial class PainelDeGrupos : UserControl
         else
         {
             Recarregar(id);
-            Mensagem.Text = "Grupo salvo.";
+            Mensagem.Text = Textos.Ler("GruposSalvo");
         }
     }
 
@@ -132,14 +138,14 @@ public partial class PainelDeGrupos : UserControl
         if (_grupo is not { } grupo || TemEdicaoPendente || _ocupado) return;
         if (_configuracoes.Atual.RegraDeCheckout is { Ligada: true } regra && regra.UsaGrupo(grupo.Id))
         {
-            Mensagem.Text = "Este grupo é destino de uma regra de checkout ativa. Troque o destino ou remova a regra antes de excluir.";
+            Mensagem.Text = Textos.Ler("GruposDestinoDeRegra");
             return;
         }
         _ocupado = true;
         AtualizarBotoes();
         try
         {
-            if (!await _dialogos.ConfirmarAsync(new Previa("Excluir grupo?", $"Excluir o grupo {grupo.Nome}? Seus repositórios continuam cadastrados.", []))) return;
+            if (!await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("GruposExcluir"), Textos.Formatar("GruposExcluirTexto", grupo.Nome), []))) return;
             var resultado = _projetos.Salvar(_projetos.Catalogo.ExcluirGrupo(grupo.Id));
             if (resultado.EhOk) Recarregar(null);
             else Mensagem.Text = resultado.Erro.ToString();

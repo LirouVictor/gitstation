@@ -29,7 +29,7 @@ public sealed class TratadorGlobalDeErros(ILogger log, string pastaDeLogs, Actio
         if (Interlocked.Exchange(ref _mostrando, 1) == 1) return true; // erro em cascata: um aviso só
         try
         {
-            var mensagem = $"Algo inesperado aconteceu e foi registrado.\n\n{erro?.Message}\n\nLog: {pastaDeLogs}";
+            var mensagem = Localizacao.Textos.Formatar("ErroInesperado", erro?.Message, pastaDeLogs);
             if (avisar is not null) avisar(mensagem);
             else MessageBox.Show(mensagem, "GitStation", MessageBoxButton.OK, MessageBoxImage.Warning);
         }

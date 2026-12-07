@@ -27,15 +27,15 @@ internal static partial class DetalhesDoGit
     internal static void RegistrarResultado(SaidaDeOperacoes console, GitArgs args, SaidaProcesso resultado)
     {
         var contexto = Contexto(args);
-        var estado = resultado.FalhaAoIniciar is not null ? "não iniciou"
-            : resultado.Expirou ? "tempo limite excedido"
+        var estado = resultado.FalhaAoIniciar is not null ? Mensagens.Ler("GitNaoIniciou")
+            : resultado.Expirou ? Mensagens.Ler("GitTempoLimite")
             : resultado.Cancelado ? "cancelado"
-            : $"código {resultado.CodigoDeSaida}";
+            : Mensagens.Formatar("GitCodigo", resultado.CodigoDeSaida);
         if (args.ArgumentosSemConfig.FirstOrDefault(a => !a.StartsWith('-')) is { } comando && _comSaida.Contains(comando))
             RegistrarTexto(console, contexto, resultado.Texto, TipoDeLinha.Fraco);
         RegistrarTexto(console, contexto, resultado.TextoErro, TipoDeLinha.Fraco);
         if (resultado.FalhaAoIniciar is { } falha) RegistrarTexto(console, contexto, falha, TipoDeLinha.Fraco);
-        console.Escrever($"[{contexto}] Git terminou · {estado} · {resultado.Duracao.TotalSeconds:0.000} s", TipoDeLinha.Fraco);
+        console.Escrever(Mensagens.Formatar("GitTerminou", contexto, estado, resultado.Duracao.TotalSeconds), TipoDeLinha.Fraco);
     }
 
     static void RegistrarTexto(SaidaDeOperacoes console, string contexto, string texto, TipoDeLinha tipo)
@@ -49,7 +49,7 @@ internal static partial class DetalhesDoGit
             console.Escrever($"[{contexto}] {segura}", tipo);
         }
         if (linhas.Length > MaximoDeLinhas)
-            console.Escrever($"[{contexto}] Mais {linhas.Length - MaximoDeLinhas} linhas omitidas.", tipo);
+            console.Escrever(Mensagens.Formatar("GitLinhasOmitidas", contexto, linhas.Length - MaximoDeLinhas), tipo);
     }
 
     internal static string OcultarCredenciais(string texto)

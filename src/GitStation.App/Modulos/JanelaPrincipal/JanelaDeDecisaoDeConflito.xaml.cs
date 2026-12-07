@@ -32,7 +32,7 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
         Descricao.Text = conflito.Descricao;
         Aviso.Text = conflito.Aviso ?? "";
         Aviso.Visibility = string.IsNullOrWhiteSpace(conflito.Aviso) ? Visibility.Collapsed : Visibility.Visible;
-        Arquivos.Text = conflito.Status.Length > 0 ? conflito.Status : "(nenhum arquivo listado)";
+        Arquivos.Text = conflito.Status.Length > 0 ? conflito.Status : Textos.Ler("ConflitoNenhumArquivoListado");
         BotaoContinuar.Content = conflito.TextoContinuar;
         BotaoPular.Content = conflito.TextoPular;
         BotaoAbortar.Content = conflito.TextoAbortar;

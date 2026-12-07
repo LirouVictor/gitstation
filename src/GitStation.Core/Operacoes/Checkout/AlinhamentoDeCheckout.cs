@@ -46,17 +46,17 @@ public sealed class AlinhamentoDeCheckout(
         {
             var projeto = item.Projeto;
             if (item.Resultado.Dados?.Trocou != true)
-                return Aviso($"Checkout de {projeto.Nome} incompleto. O destino ficou sem alteração.");
+                return Aviso(Mensagens.Formatar("AlinhamentoIncompleto", projeto.Nome));
             var caminho = regra.ArquivoXml.Replace('\\', '/');
             var xml = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("show").Argumento($"HEAD:{caminho}"), cancelar);
             var versao = xml.EhOk ? LerPropriedade(xml.Valor.Saida, regra.Propriedade) : null;
             if (versao is null)
-                return Aviso($"{projeto.Nome}: não foi possível ler {regra.Propriedade} em {caminho} no commit selecionado.");
+                return Aviso(Mensagens.Formatar("AlinhamentoNaoLeu", projeto.Nome, regra.Propriedade, caminho));
             versoes.Add((projeto.Nome, versao));
         }
 
         if (versoes.Select(v => v.Versao).Distinct(StringComparer.Ordinal).Count() != 1)
-            return Aviso("Versões divergentes: " + string.Join(", ", versoes.Select(v => $"{v.Nome}: {v.Versao}")));
+            return Aviso(Mensagens.Formatar("AlinhamentoDivergentes", string.Join(", ", versoes.Select(v => $"{v.Nome}: {v.Versao}"))));
 
         var tag = "refs/tags/" + versoes[0].Versao;
         var destinoIndividual = !string.IsNullOrWhiteSpace(regra.ProjetoDestino);
@@ -64,8 +64,8 @@ public sealed class AlinhamentoDeCheckout(
             ? p.Caminho.Equals(regra.ProjetoDestino, StringComparison.OrdinalIgnoreCase)
             : p.Grupos.Contains(regra.GrupoDestino, StringComparer.OrdinalIgnoreCase))).ToArray();
         if (destinos.Length == 0) return Aviso(destinoIndividual
-            ? $"O projeto de destino está indisponível ou é uma origem da regra: {regra.ProjetoDestino}"
-            : "O grupo de destino não tem repositórios elegíveis.");
+            ? Mensagens.Formatar("AlinhamentoDestinoIndisponivel", regra.ProjetoDestino)
+            : Mensagens.Ler("AlinhamentoGrupoVazio"));
 
         var plano = new List<(Projeto Projeto, string Commit)>();
         var impedimentos = new List<string>();
@@ -73,17 +73,17 @@ public sealed class AlinhamentoDeCheckout(
         {
             var commit = await git.ExecutarBrutoAsync(Git.Em(destino.Caminho).Comando("rev-parse")
                 .Opcao("--verify").Opcao("--end-of-options").Argumento(tag + "^{commit}"), cancelar);
-            if (!commit.Sucesso) impedimentos.Add($"{destino.Nome}: tag {versoes[0].Versao} indisponível.");
+            if (!commit.Sucesso) impedimentos.Add(Mensagens.Formatar("AlinhamentoTagIndisponivel", destino.Nome, versoes[0].Versao));
             else if (await ImpedimentoAsync(destino, cancelar) is { } motivo) impedimentos.Add($"{destino.Nome}: {motivo}");
             else plano.Add((destino, commit.PrimeiraLinha().Trim()));
         }
 
         if (impedimentos.Count > 0) return new() { Observacoes = [.. impedimentos.Select(m => new ObservacaoDoLote(m, Situacao.Aviso))] };
 
-        var previa = new Previa(regra.Nome.Trim().Length > 0 ? $"Alinhar dependências: {regra.Nome.Trim()}" : "Alinhar dependências após checkout",
-            $"Fazer checkout da tag {versoes[0].Versao} em detached HEAD nos projetos abaixo?",
-            [.. versoes.Select(v => $"{v.Nome} indica {v.Versao}"), .. destinos.Select(p => $"Destino: {p.Nome}")]);
-        if (!await dialogos.ConfirmarAsync(previa)) return Aviso("Alinhamento cancelado.");
+        var previa = new Previa(regra.Nome.Trim().Length > 0 ? Mensagens.Formatar("AlinhamentoTituloRegra", regra.Nome.Trim()) : Mensagens.Ler("AlinhamentoTitulo"),
+            Mensagens.Formatar("AlinhamentoPergunta", versoes[0].Versao),
+            [.. versoes.Select(v => Mensagens.Formatar("AlinhamentoIndica", v.Nome, v.Versao)), .. destinos.Select(p => Mensagens.Formatar("AlinhamentoDestino", p.Nome))]);
+        if (!await dialogos.ConfirmarAsync(previa)) return Aviso(Mensagens.Ler("AlinhamentoCancelado"));
 
         var resultados = new List<ItemDoLote<ResultadoDeCheckout>>();
         foreach (var (destino, commit) in plano)
@@ -99,7 +99,7 @@ public sealed class AlinhamentoDeCheckout(
             var troca = await git.ExecutarAsync(Git.Em(destino.Caminho).Comando("checkout")
                 .Opcao("--detach").Opcao("--no-overwrite-ignore").Argumento(commit), cancelar);
             resultados.Add(new(destino, troca.EhOk
-                ? ResultadoDoProjeto<ResultadoDeCheckout>.Aviso($"Alinhado à tag {versoes[0].Versao} (detached HEAD).", new(true, TipoDeRef.Tag))
+                ? ResultadoDoProjeto<ResultadoDeCheckout>.Aviso(Mensagens.Formatar("AlinhamentoAlinhado", versoes[0].Versao), new(true, TipoDeRef.Tag))
                 : ResultadoDoProjeto<ResultadoDeCheckout>.Falha(troca.Erro)));
             if (!troca.EhOk) break;
         }
@@ -112,7 +112,7 @@ public sealed class AlinhamentoDeCheckout(
         if (await consultas.OperacaoEmAndamentoAsync(repo, cancelar) is { Length: > 0 } andamento) return andamento;
         var status = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain"), cancelar);
         return status.EhOk
-            ? status.Valor.Texto.Length > 0 ? "há alterações locais" : null
+            ? status.Valor.Texto.Length > 0 ? Mensagens.Ler("HaAlteracoesLocais") : null
             : status.Erro.ToString();
     }
 

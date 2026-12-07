@@ -1,3 +1,5 @@
+import { texto } from './localizacao.js';
+
 const FonteDoFiltro = 'gitstation-conflitos-pendentes';
 const Contexto = 3;
 
@@ -43,7 +45,7 @@ export function criarRealceDeConflito(monaco, diff) {
                 for (const { numero, inicio, fim } of conflitos[i]) {
                     decoracoes.push({ range: new monaco.Range(inicio, 1, Math.max(inicio, fim - 1), 1),
                         options: { isWholeLine: true, className: fim > inicio ? 'gs-conflito-lado' : undefined,
-                            linesDecorationsClassName: 'gs-conflito-margem', linesDecorationsTooltip: 'Conflito ' + numero + ' de ' + total } });
+                            linesDecorationsClassName: 'gs-conflito-margem', linesDecorationsTooltip: texto('MonacoConflitoDeTotal', 'Conflito {0} de {1}', numero, total) } });
                 }
                 colecao.set(decoracoes);
             }

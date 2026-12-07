@@ -7,6 +7,7 @@ using GitStation.Core.Historico;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -18,11 +19,11 @@ public sealed class LinhaDeRebase(CommitResumido commit) : ObservableObject
 {
     static readonly IReadOnlyList<OpcaoDeRebase> Acoes =
     [
-        new(AcaoDoRebaseInterativo.Pick, "Manter"),
-        new(AcaoDoRebaseInterativo.Edit, "Editar"),
-        new(AcaoDoRebaseInterativo.Squash, "Combinar mensagens"),
-        new(AcaoDoRebaseInterativo.Fixup, "Combinar sem a mensagem"),
-        new(AcaoDoRebaseInterativo.Drop, "Descartar"),
+        new(AcaoDoRebaseInterativo.Pick, Textos.Ler("RebaseAcaoManter")),
+        new(AcaoDoRebaseInterativo.Edit, Textos.Ler("RebaseAcaoEditar")),
+        new(AcaoDoRebaseInterativo.Squash, Textos.Ler("RebaseAcaoSquash")),
+        new(AcaoDoRebaseInterativo.Fixup, Textos.Ler("RebaseAcaoFixup")),
+        new(AcaoDoRebaseInterativo.Drop, Textos.Ler("RebaseAcaoDescartar")),
     ];
 
     OpcaoDeRebase _opcao = Acoes[0];
@@ -121,11 +122,11 @@ public partial class JanelaDeRebaseInterativo : JanelaBase, IJanelaComParametro,
             switch (linha.Opcao.Acao)
             {
                 case AcaoDoRebaseInterativo.Squash or AcaoDoRebaseInterativo.Fixup:
-                    efeitos[linha] = destino is null ? "Mova para depois de um commit que será mantido."
-                        : $"Combina com {destino.Commit.Curto} · {destino.Commit.Assunto}";
+                    efeitos[linha] = destino is null ? Textos.Ler("InterativoMova")
+                        : Textos.Formatar("InterativoCombina", destino.Commit.Curto, destino.Commit.Assunto);
                     break;
                 case AcaoDoRebaseInterativo.Drop:
-                    efeitos[linha] = "Sai do histórico reescrito.";
+                    efeitos[linha] = Textos.Ler("InterativoSai");
                     break;
                 default:
                     destino = linha;
@@ -141,8 +142,8 @@ public partial class JanelaDeRebaseInterativo : JanelaBase, IJanelaComParametro,
         var texto = TextoDoPlano();
         var itens = _linhas.Select(l => $"{l.Opcao.Rotulo} · {l.Commit.Curto} · {l.Commit.Assunto}"
             + (l.Efeito.Length > 0 ? $" ({l.Efeito})" : "")).ToArray();
-        if (!await _dialogos.ConfirmarAsync(new("Executar rebase interativo",
-            $"Reescrever os commits de {pedido.Plano.Branch}?", itens))) return;
+        if (!await _dialogos.ConfirmarAsync(new(Textos.Ler("InterativoExecutar"),
+            Textos.Formatar("InterativoReescrever", pedido.Plano.Branch), itens))) return;
         Resultado = texto;
         Close();
     }

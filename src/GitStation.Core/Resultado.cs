@@ -3,7 +3,7 @@ namespace GitStation.Core;
 /// <summary>Falha com causa (o que aconteceu), explicação (por quê) e ação sugerida (o que fazer).</summary>
 public sealed record Erro(string Causa, string? Explicacao = null, string? AcaoSugerida = null)
 {
-    public static Erro Cancelado { get; } = new("Cancelado", "A operação foi cancelada antes de terminar.");
+    public static Erro Cancelado => new(Mensagens.Ler("ErroCancelado"), Mensagens.Ler("ErroCanceladoExplicacao"));
 
     public override string ToString() =>
         string.Join(" ", new[] { Causa, Explicacao, AcaoSugerida }.Where(t => !string.IsNullOrWhiteSpace(t)));

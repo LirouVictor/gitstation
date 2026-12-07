@@ -15,7 +15,7 @@ public sealed class ConflitoDeRebase(IGit git, ConsultasGit consultas, IResolved
             cancelar.ThrowIfCancellationRequested();
             var decisao = await resolvedor.DecidirAsync(await ConflitoAsync(projeto, alvo, aviso, cancelar), cancelar);
             if (decisao == DecisaoDeConflito.Pausar && alvo.PermitePausar)
-                return ResultadoDoProjeto<ResultadoDeRebase>.Aviso("Rebase pausado. Retome pelo menu do projeto.", new(alvo.OntoNome)) with { InterromperLote = true };
+                return ResultadoDoProjeto<ResultadoDeRebase>.Aviso(Mensagens.Ler("RebasePausado"), new(alvo.OntoNome)) with { InterromperLote = true };
             if (decisao != DecisaoDeConflito.Continuar) return await AbortarAsync(projeto, decisao, cancelar);
 
             var (terminou, motivo) = await ContinuarAsync(projeto.Caminho, cancelar);
@@ -30,15 +30,15 @@ public sealed class ConflitoDeRebase(IGit git, ConsultasGit consultas, IResolved
             await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("rebase").Opcao("--abort"), cancelar);
 
         return decisao == DecisaoDeConflito.Pular
-            ? ResultadoDoProjeto<ResultadoDeRebase>.Falha("rebase abortado pelo usuário", "A branch voltou ao estado anterior.")
-            : ResultadoDoProjeto<ResultadoDeRebase>.Falha("rebase abortado pelo usuário - restantes não processados", "A branch voltou ao estado anterior.") with { InterromperLote = true };
+            ? ResultadoDoProjeto<ResultadoDeRebase>.Falha(Mensagens.Ler("RebaseAbortado"), Mensagens.Ler("BranchVoltou"))
+            : ResultadoDoProjeto<ResultadoDeRebase>.Falha(Mensagens.Ler("RebaseAbortadoRestantes"), Mensagens.Ler("BranchVoltou")) with { InterromperLote = true };
     }
 
     // O usuário pode ter abortado por fora: quem confirma é a base estar no histórico.
     async Task<ResultadoDoProjeto<ResultadoDeRebase>> ConferirAsync(Projeto projeto, AlvoDoRebase alvo, CancellationToken cancelar) =>
         await consultas.EhAncestralAsync(projeto.Caminho, alvo.Onto, "HEAD", cancelar)
-            ? ResultadoDoProjeto<ResultadoDeRebase>.Ok(new(alvo.OntoNome, true), $"{alvo.Atual} rebaseada sobre {alvo.OntoNome}, com solução manual")
-            : ResultadoDoProjeto<ResultadoDeRebase>.Falha("rebase não concluído - abortado manualmente");
+            ? ResultadoDoProjeto<ResultadoDeRebase>.Ok(new(alvo.OntoNome, true), Mensagens.Formatar("RebaseSolucaoManual", alvo.Atual, alvo.OntoNome))
+            : ResultadoDoProjeto<ResultadoDeRebase>.Falha(Mensagens.Ler("RebaseNaoConcluido"));
 
     // Terminou: não há mais rebase em andamento. Senão, o motivo volta como aviso na próxima pergunta.
     async Task<(bool Terminou, string? Motivo)> ContinuarAsync(string repo, CancellationToken cancelar)
@@ -46,7 +46,7 @@ public sealed class ConflitoDeRebase(IGit git, ConsultasGit consultas, IResolved
         while (true)
         {
             if (!await consultas.RebaseEmAndamentoAsync(repo, cancelar)) return (true, null);
-            if (await consultas.TemConflitoAsync(repo, cancelar)) return (false, "Ainda há arquivos em conflito. Resolva e faça git add antes de continuar.");
+            if (await consultas.TemConflitoAsync(repo, cancelar)) return (false, Mensagens.Ler("AindaHaConflitos"));
             if ((await git.ExecutarAsync(Git.Em(repo).Comando("rebase").Config("core.editor", "true").Opcao("--continue"), cancelar)).EhOk) continue;
 
             if (!await consultas.RebaseEmAndamentoAsync(repo, cancelar)) return (true, null);
@@ -60,11 +60,11 @@ public sealed class ConflitoDeRebase(IGit git, ConsultasGit consultas, IResolved
     async Task<ConflitoDoGit> ConflitoAsync(Projeto projeto, AlvoDoRebase alvo, string? aviso, CancellationToken cancelar) => new(
         "Rebase",
         projeto,
-        $"Problema no rebase de {alvo.Atual} sobre {alvo.OntoNome}",
+        Mensagens.Formatar("RebaseProblema", alvo.Atual, alvo.OntoNome),
         await consultas.StatusCurtoAsync(projeto.Caminho, cancelar),
         aviso,
-        "Continuar o rebase deste projeto e seguir para os próximos",
-        "Abortar o rebase deste projeto e seguir para os próximos",
-        "Abortar este rebase e não fazer os projetos restantes",
+        Mensagens.Ler("RebaseContinuar"),
+        Mensagens.Ler("RebaseAbortarESeguir"),
+        Mensagens.Ler("RebaseAbortarTudo"),
         alvo.PermitePausar);
 }

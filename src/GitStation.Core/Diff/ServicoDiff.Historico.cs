@@ -14,7 +14,7 @@ public sealed partial class ServicoDiff
     public async Task<Resultado<string>> ConsultarLinhaAsync(string repo, string caminho, int numero,
         string? revisao, ArquivoTexto fonte, bool historico)
     {
-        if (numero < 1 || numero > fonte.Linhas.Count) return Resultado.Falha<string>("Escolha uma linha do arquivo.");
+        if (numero < 1 || numero > fonte.Linhas.Count) return Resultado.Falha<string>(Mensagens.Ler("DiffEscolhaLinha"));
         var gitRepo = Git.Em(repo).Config("core.quotePath", "false");
         var args = gitRepo.Comando("blame").Opcao("--line-porcelain").Opcao("-L", $"{numero},{numero}");
         if (revisao is null)
@@ -33,7 +33,7 @@ public sealed partial class ServicoDiff
         var linhas = autoria.Valor.Texto.Split('\n');
         var cabecalho = linhas[0].Split(' ');
         var hash = cabecalho[0];
-        if (hash.All(c => c == '0')) return Resultado.Ok("Linha da área local, ainda sem commit.");
+        if (hash.All(c => c == '0')) return Resultado.Ok(Mensagens.Ler("DiffLinhaSemCommit"));
         string Campo(string nome) => linhas.FirstOrDefault(l => l.StartsWith(nome + " ", StringComparison.Ordinal))?[(nome.Length + 1)..] ?? "";
         if (!historico) return Resultado.Ok($"{Campo("author")}\n{hash}\n{Campo("summary")}");
         var log = gitRepo.Comando("log").Opcao("--no-patch").Opcao("--format=%h  %as  %an  %s")

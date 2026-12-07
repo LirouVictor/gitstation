@@ -15,7 +15,7 @@ public sealed class StashDeCommitsEmLote(IProjetos projetos, IServicoDeDialogos 
 {
     public override string Id => "git.stash-commits";
 
-    public override string Nome => "Stash dos commits marcados";
+    public override string Nome => Mensagens.Ler("StashDosCommits");
 
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeStashDeCommits opcoes) => [.. opcoes.Planos.Select(p => p.Projeto)];
 
@@ -31,15 +31,15 @@ public sealed class StashDeCommitsEmLote(IProjetos projetos, IServicoDeDialogos 
             else falhas++;
         }
 
-        var texto = Plural.De(criados, "stash criado", "stashes criados") + (semPai > 0 ? $", {semPai} sem commit anterior (pulado)" : "");
+        var texto = Plural.De(criados, "StashesCriados") + (semPai > 0 ? Mensagens.Formatar("StashSemPai", semPai) : "");
         var dados = new ResultadoDeStashDeCommits(criados);
-        if (falhas > 0) return ResultadoDoProjeto<ResultadoDeStashDeCommits>.Falha(new Erro($"{texto}, {falhas} falhou"), dados);
+        if (falhas > 0) return ResultadoDoProjeto<ResultadoDeStashDeCommits>.Falha(new Erro(Mensagens.Formatar("StashFalhas", texto, falhas)), dados);
         return semPai > 0 ? ResultadoDoProjeto<ResultadoDeStashDeCommits>.Aviso(texto, dados) : ResultadoDoProjeto<ResultadoDeStashDeCommits>.Ok(dados, texto);
     }
 
     protected override Task<ConclusaoDoLote<ResultadoDeStashDeCommits>> ConcluirAsync(
         OpcoesDeStashDeCommits opcoes, IReadOnlyList<ItemDoLote<ResultadoDeStashDeCommits>> itens, bool interrompido, CancellationToken cancelar) =>
-        Task.FromResult(new ConclusaoDoLote<ResultadoDeStashDeCommits> { Observacoes = [new("Para aplicar: Stash pop. A pasta de trabalho e a branch não foram alteradas.")] });
+        Task.FromResult(new ConclusaoDoLote<ResultadoDeStashDeCommits> { Observacoes = [new(Mensagens.Ler("StashParaAplicar"))] });
 
     // Nulo: commit sem pai. Falso: não foi possível criar o stash.
     async Task<bool?> GuardarAsync(string repo, Historico.CommitResumido commit, CancellationToken cancelar)

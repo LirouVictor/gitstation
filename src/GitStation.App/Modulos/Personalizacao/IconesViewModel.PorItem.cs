@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.Core.Personalizacao;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Personalizacao;
 
@@ -22,7 +23,7 @@ public sealed partial class LinhaDeIcone(AlvoDeIcone alvo, string chave, string 
 
     public bool TemIcone => Caminho is not null;
 
-    public string Resumo => Caminho is null ? "padrão" : Path.GetFileName(Caminho);
+    public string Resumo => Caminho is null ? Textos.Ler("IconesPadraoCurto") : Path.GetFileName(Caminho);
 }
 
 // Ícone por comando (menu e pílulas), por grupo e por projeto: só valem com as caixas "Onde aparece" marcadas.
@@ -37,7 +38,7 @@ public sealed partial class IconesViewModel
     void CarregarPorItem(GitStation.Core.Comandos.ICatalogoDeComandos comandos, GitStation.Core.Projetos.IConfiguracaoDeProjetos configuracao)
     {
         var icones = _preferencias.Valor.Icones;
-        var menuSoDePilula = BarraDeAcoesViewModel.Definicoes.Where(d => d.IdPrincipal is null).Select(d => ("pilula:" + d.Texto, $"Pílula {d.Texto}"));
+        var menuSoDePilula = BarraDeAcoesViewModel.Definicoes.Where(d => d.IdPrincipal is null).Select(d => ("pilula:" + d.Texto, Textos.Formatar("IconesPilula", d.Rotulo)));
         Comandos = [.. comandos.Todos.Select(c => (c.Id, c.Texto)).Concat(menuSoDePilula)
             .Select(c => new LinhaDeIcone(AlvoDeIcone.Comando, c.Item1, c.Item2, Ou(icones.Comandos, c.Item1)))];
 

@@ -16,14 +16,14 @@ public sealed partial class GitAvancado
         CancellationToken ct = default)
     {
         if (selecionados.Count < 2)
-            return Resultado.Falha<PreviaDeCombinacao>("Selecione pelo menos dois commits.");
+            return Resultado.Falha<PreviaDeCombinacao>(Mensagens.Ler("CombinarDoisCommits"));
         var plano = await PlanejarRebaseAsync(repo, selecionados[^1] + "^", ct);
         if (!plano.EhOk) return Resultado.Falha<PreviaDeCombinacao>(plano.Erro);
         if (await ValidarRepositorioParaCombinarAsync(repo, plano.Valor, ct) is { } erro)
             return Resultado.Falha<PreviaDeCombinacao>(erro);
         var intervalo = plano.Valor.Commits.Take(selecionados.Count).Select(c => c.Hash);
         if (!intervalo.SequenceEqual(selecionados.Reverse(), StringComparer.Ordinal))
-            return Resultado.Falha<PreviaDeCombinacao>("Selecione commits consecutivos no histórico da branch atual.");
+            return Resultado.Falha<PreviaDeCombinacao>(Mensagens.Ler("CombinarConsecutivos"));
 
         var remotas = await RemotasDaCombinacaoAsync(repo, selecionados[^1], ct);
         if (!remotas.EhOk) return Resultado.Falha<PreviaDeCombinacao>(remotas.Erro);
@@ -36,9 +36,9 @@ public sealed partial class GitAvancado
     public async Task<Resultado<SaidaProcesso>> CombinarCommitsAsync(string repo, PreviaDeCombinacao previa, string mensagem, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(mensagem) || mensagem.Contains('\0'))
-            return Resultado.Falha<SaidaProcesso>("Informe uma mensagem de commit válida.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("CombinarMensagemInvalida"));
         if (previa.Quantidade < 2 || previa.Quantidade > previa.Plano.Commits.Count)
-            return Resultado.Falha<SaidaProcesso>("Revise o intervalo de commits a combinar.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("CombinarReviseIntervalo"));
         var plano = previa.Plano;
         if (await ValidarRepositorioParaCombinarAsync(repo, plano, ct) is { } erro)
             return Resultado.Falha<SaidaProcesso>(erro);
@@ -46,11 +46,11 @@ public sealed partial class GitAvancado
         if (!atual.EhOk) return Resultado.Falha<SaidaProcesso>(atual.Erro);
         if (atual.Valor.Head != plano.Head || atual.Valor.Branch != plano.Branch ||
             !atual.Valor.Commits.Select(c => c.Hash).SequenceEqual(plano.Commits.Select(c => c.Hash), StringComparer.Ordinal))
-            return Resultado.Falha<SaidaProcesso>("A branch ou o commit atual mudou. Revise a combinação novamente.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("CombinarBranchMudou"));
         var remotas = await RemotasDaCombinacaoAsync(repo, plano.Commits[0].Hash, ct);
         if (!remotas.EhOk) return Resultado.Falha<SaidaProcesso>(remotas.Erro);
         if (!remotas.Valor.SequenceEqual(previa.Remotas, StringComparer.Ordinal))
-            return Resultado.Falha<SaidaProcesso>("As referências remotas mudaram. Revise a combinação novamente.");
+            return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("CombinarRemotasMudaram"));
 
         var backup = await CriarBackupDaCombinacaoAsync(repo, plano, ct);
         if (!backup.EhOk) return Resultado.Falha<SaidaProcesso>(backup.Erro);
@@ -60,11 +60,11 @@ public sealed partial class GitAvancado
         return resultado.EhOk
             ? Resultado.Ok(resultado.Valor with
             {
-                Saida = Encoding.UTF8.GetBytes($"Commits combinados. Backup do estado anterior: {backup.Valor}.\n{resultado.Valor.Texto}"),
+                Saida = Encoding.UTF8.GetBytes(Mensagens.Formatar("CombinarFeito", backup.Valor) + $"\n{resultado.Valor.Texto}"),
             })
             : Resultado.Falha<SaidaProcesso>(resultado.Erro with
             {
-                AcaoSugerida = $"Se o rebase ficou em andamento, aborte-o antes de tentar novamente com a mensagem revisada. Backup: {backup.Valor}.",
+                AcaoSugerida = Mensagens.Formatar("CombinarSeORebase", backup.Valor),
             });
     }
 
@@ -86,7 +86,7 @@ public sealed partial class GitAvancado
             var criado = await git.ExecutarAsync(Git.Em(repo).Comando("branch").Argumento(nome).Argumento(plano.Head), ct);
             return criado.EhOk ? Resultado.Ok(nome) : Resultado.Falha<string>(criado.Erro);
         }
-        return Resultado.Falha<string>("Não foi possível escolher um nome para a branch de backup.");
+        return Resultado.Falha<string>(Mensagens.Ler("CombinarSemNomeBackup"));
     }
 
     /// <summary>
@@ -96,11 +96,11 @@ public sealed partial class GitAvancado
     async Task<Erro?> ValidarRepositorioParaCombinarAsync(string repo, PlanoDoRebaseInterativo plano, CancellationToken ct)
     {
         if (await BisectAtivoAsync(repo, ct) || await consultas.OperacaoEmAndamentoAsync(repo, ct) is { Length: > 0 })
-            return new("Conclua a operação em andamento antes de combinar commits.");
+            return new(Mensagens.Ler("CombinarConcluaAntes"));
         var status = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain=v1")
             .Opcao("--untracked-files=no").Opcao("--ignore-submodules=none"), ct);
         if (!status.EhOk) return status.Erro;
-        if (status.Valor.Texto.Length > 0) return new("Guarde ou faça commit das alterações locais antes de combinar commits.");
+        if (status.Valor.Texto.Length > 0) return new(Mensagens.Ler("CombinarGuardeAntes"));
 
         var soltos = await git.ExecutarAsync(Git.Em(repo).Comando("ls-files").Opcao("--others").Opcao("--exclude-standard").Opcao("-z"), ct);
         if (!soltos.EhOk) return soltos.Erro;
@@ -112,7 +112,7 @@ public sealed partial class GitAvancado
         var caminhos = tocados.Valor.Texto.Split(['\0', '\n'], StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var conflitantes = naoRastreados.Where(caminhos.Contains).Take(5).ToArray();
         return conflitantes.Length == 0 ? null
-            : new($"Arquivos não rastreados seriam sobrescritos pela combinação: {string.Join(", ", conflitantes)}. Mova ou apague esses arquivos antes.");
+            : new(Mensagens.Formatar("CombinarSobrescritos", string.Join(", ", conflitantes)));
     }
 
     async Task<Resultado<IReadOnlyList<string>>> RemotasDaCombinacaoAsync(string repo, string primeiro, CancellationToken ct)

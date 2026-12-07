@@ -65,7 +65,7 @@ public sealed class LeitorDeHistorico(IGit git)
 
     /// <summary>No máximo 3 nomes e "+N" para o resto.</summary>
     public static string ResumoBranches(IReadOnlyList<string> limpas) =>
-        limpas.Count == 0 ? "(nenhuma branch)" : string.Join(", ", limpas.Take(3)) + (limpas.Count > 3 ? $" +{limpas.Count - 3}" : "");
+        limpas.Count == 0 ? Mensagens.Ler("HistoricoNenhumaBranch") : string.Join(", ", limpas.Take(3)) + (limpas.Count > 3 ? $" +{limpas.Count - 3}" : "");
 
     public async Task<Resultado<MapaBranches>> MontarMapaAsync(string repo, CancellationToken cancelar = default)
     {

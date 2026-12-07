@@ -31,15 +31,15 @@ public sealed class LeitorDeBranches(IGit git)
     /// <summary>Traduz o "%(upstream:track)" do git ("ahead 2, behind 1", "gone").</summary>
     internal static string Situacao(string upstream, string trilha)
     {
-        if (upstream.Length == 0) return "sem upstream";
-        if (trilha.Contains("gone", StringComparison.Ordinal)) return "upstream sumiu";
+        if (upstream.Length == 0) return Mensagens.Ler("EstadoSemUpstream");
+        if (trilha.Contains("gone", StringComparison.Ordinal)) return Mensagens.Ler("UpstreamSumiu");
         var partes = new List<string>();
         foreach (var item in trilha.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var (tipo, numero) = (item.Split(' ')[0], item.Split(' ').LastOrDefault() ?? "");
-            if (tipo == "ahead") partes.Add($"{numero} à frente");
-            else if (tipo == "behind") partes.Add($"{numero} atrás");
+            if (tipo == "ahead") partes.Add(Mensagens.Formatar("BranchAFrente", numero));
+            else if (tipo == "behind") partes.Add(Mensagens.Formatar("BranchAtras", numero));
         }
-        return partes.Count == 0 ? "em dia" : string.Join(", ", partes);
+        return partes.Count == 0 ? Mensagens.Ler("EstadoEmDia") : string.Join(", ", partes);
     }
 }

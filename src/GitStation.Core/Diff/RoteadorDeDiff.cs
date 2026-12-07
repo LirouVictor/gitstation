@@ -32,11 +32,11 @@ public sealed class RoteadorDeDiff(IGit git)
         ferramenta = FerramentasDeDiff.Normalizar(ferramenta);
         if (ferramenta == FerramentasDeDiff.Interno) return Ok(new AberturaDoDiff.Interno());
         if (ferramenta == FerramentasDeDiff.Tortoise && exeTortoise is null)
-            return Resultado.Falha<AberturaDoDiff>(new Erro("TortoiseGit não encontrado",
-                "Instale o TortoiseGit, informe a pasta dele em Configurações ou escolha outra ferramenta de diff em Configurações > Git."));
+            return Resultado.Falha<AberturaDoDiff>(new Erro(Mensagens.Ler("TortoiseNaoEncontrado"),
+                Mensagens.Ler("TortoiseInstale")));
         if (ferramenta == FerramentasDeDiff.WinMerge && exeWinMerge is null)
-            return Resultado.Falha<AberturaDoDiff>(new Erro("WinMerge não encontrado",
-                "Instale o WinMerge (winmerge.org), informe o caminho dele em Configurações ou escolha outra ferramenta de diff."));
+            return Resultado.Falha<AberturaDoDiff>(new Erro(Mensagens.Ler("WinMergeNaoEncontrado"),
+                Mensagens.Ler("WinMergeInstale")));
 
         var par = await RevisoesAsync(alvo, cancelar);
         if (!par.EhOk) return Resultado.Falha<AberturaDoDiff>(par.Erro);
@@ -58,12 +58,12 @@ public sealed class RoteadorDeDiff(IGit git)
         ferramenta = FerramentasDeDiff.Normalizar(ferramenta);
         if (ferramenta == FerramentasDeDiff.Interno) return Ok(new AberturaDoDiff.Interno());
         if (ferramenta == FerramentasDeDiff.Tortoise)
-            return exeTortoise is null ? Resultado.Falha<AberturaDoDiff>(new Erro("TortoiseGit não encontrado",
-                    "Instale o TortoiseGit, informe a pasta dele em Configurações ou escolha outra ferramenta de diff em Configurações > Git."))
+            return exeTortoise is null ? Resultado.Falha<AberturaDoDiff>(new Erro(Mensagens.Ler("TortoiseNaoEncontrado"),
+                    Mensagens.Ler("TortoiseInstale")))
                 : Ok(new AberturaDoDiff.Programa(exeTortoise, $"/command:resolve /path:\"{repo.TrimEnd('\\', '/')}\""));
         if (exeWinMerge is null)
-            return Resultado.Falha<AberturaDoDiff>(new Erro("WinMerge não encontrado",
-                "Instale o WinMerge (winmerge.org), informe o caminho dele em Configurações ou escolha outra ferramenta de diff."));
+            return Resultado.Falha<AberturaDoDiff>(new Erro(Mensagens.Ler("WinMergeNaoEncontrado"),
+                Mensagens.Ler("WinMergeInstale")));
         return Ok(new AberturaDoDiff.DiffToolDoGit(ComandoDeConflitoDoWinMerge(repo, exeWinMerge)));
     }
 
@@ -74,7 +74,7 @@ public sealed class RoteadorDeDiff(IGit git)
     internal static GitArgs ComandoDeConflitoDoWinMerge(string repo, string exe)
     {
         var caminho = exe.Replace('\\', '/');
-        var cmd = $"\"{caminho}\" -u -e -wl -wr -dl \"Seu lado\" -dm \"Base\" -dr \"Entrando\" -o \"$MERGED\" \"$LOCAL\" \"$BASE\" \"$REMOTE\"";
+        var cmd = $"\"{caminho}\" -u -e -wl -wr -dl \"{Mensagens.Ler("WinMergeSeuLado")}\" -dm \"{Mensagens.Ler("WinMergeBase")}\" -dr \"{Mensagens.Ler("WinMergeEntrando")}\" -o \"$MERGED\" \"$LOCAL\" \"$BASE\" \"$REMOTE\"";
         return Git.Em(repo).Config($"mergetool.{NomeDaFerramenta}.cmd", cmd).Config($"mergetool.{NomeDaFerramenta}.trustExitCode", "false")
             .Config("mergetool.keepBackup", "false").Comando("mergetool").Opcao("-y").Opcao($"--tool={NomeDaFerramenta}")
             .ComTimeout(TimeSpan.FromHours(8));
@@ -93,7 +93,7 @@ public sealed class RoteadorDeDiff(IGit git)
         }
         foreach (var revisao in new[] { revisoes.Depois, revisoes.Antes })
             if (revisao is not null && !RevisaoSegura(revisao))
-                return Resultado.Falha<(string, string?)?>(new Erro("Revisão inválida para a ferramenta externa", revisao));
+                return Resultado.Falha<(string, string?)?>(new Erro(Mensagens.Ler("DiffRevisaoInvalida"), revisao));
 
         if (revisoes.IncluirAntes)
         {

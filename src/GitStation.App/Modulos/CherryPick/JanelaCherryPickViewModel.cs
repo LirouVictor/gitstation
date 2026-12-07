@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using GitStation.Core.CherryPick;
 using GitStation.Core.Historico;
 using GitStation.Core.Operacoes.CherryPick;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.CherryPick;
 
@@ -139,11 +140,11 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     public bool PodeAgir => TotalMarcados > 0 && !Ocupado;
 
-    public string TextoCherry => $"Aplicar agora ({TotalMarcados})";
+    public string TextoCherry => Textos.Formatar("CherryAplicarAgora", TotalMarcados);
 
-    public string TextoStash => $"Stash ({TotalMarcados})";
+    public string TextoStash => Textos.Formatar("CherryStashBotao", TotalMarcados);
 
-    public string TextoFila => $"Adicionar à fila ({TotalMarcados})";
+    public string TextoFila => Textos.Formatar("CherryAdicionarAFila", TotalMarcados);
 
     public bool AbasVisiveis => (_consulta || !LadoALado) && Paineis.Count > 1;
 
@@ -190,19 +191,19 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     internal static string DescreverResultadoDireto(Core.Resultado<ResumoDoLote<ResultadoDeCherryPick>>? resultado)
     {
-        if (resultado is null) return "Há outra operação em andamento.";
+        if (resultado is null) return Textos.Ler("FilaOutraOperacao");
         if (!resultado.EhOk)
-            return resultado.Erro == Core.Erro.Cancelado ? "Cherry-pick cancelado." : resultado.Erro.ToString();
+            return resultado.Erro == Core.Erro.Cancelado ? Textos.Ler("CherryCancelado") : resultado.Erro.ToString();
 
         var resumo = resultado.Valor;
         var aplicados = resumo.Itens.Sum(i => i.Resultado.Dados?.Aplicados ?? 0);
         var pulados = resumo.Itens.Sum(i => i.Resultado.Dados?.Pulados ?? 0);
         var naoExecutados = resumo.Itens.Sum(i => i.Resultado.Dados?.NaoExecutados ?? 0);
-        var texto = Core.Plural.De(aplicados, "commit aplicado", "commits aplicados");
-        if (pulados > 0) texto += $" · {Core.Plural.De(pulados, "pulado")}";
-        if (naoExecutados > 0) texto += $" · {Core.Plural.De(naoExecutados, "não executado")}";
+        var texto = Core.Plural.De(aplicados, "CommitsAplicados");
+        if (pulados > 0) texto += $" · {Core.Plural.De(pulados, "Pulados")}";
+        if (naoExecutados > 0) texto += $" · {Core.Plural.De(naoExecutados, "NaoExecutados")}";
         if (resumo.Erros > 0 || resumo.Avisos > 0 || resumo.Interrompido)
-            texto += $" · {Core.Saida.FormatadorDeResumo.Totais(resumo)}. Veja os detalhes na Saída.";
+            texto += " · " + Textos.Formatar("VejaDetalhesNaSaida", Core.Saida.FormatadorDeResumo.Totais(resumo));
         return texto;
     }
 
@@ -213,20 +214,20 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         ResultadoDireto = "";
         var resultado = await _coordenador.ExecutarAsync(_stash, new OpcoesDeStashDeCommits(planos));
         ResultadoDireto = DescreverResultadoDoStash(resultado);
-        if (resultado is not { EhOk: true }) AvisarSemResumo("Stash de commits", resultado);
+        if (resultado is not { EhOk: true }) AvisarSemResumo(Textos.Ler("CherryStashDeCommits"), resultado);
     }
 
     internal static string DescreverResultadoDoStash(Core.Resultado<ResumoDoLote<ResultadoDeStashDeCommits>>? resultado)
     {
-        if (resultado is null) return "Há outra operação em andamento.";
+        if (resultado is null) return Textos.Ler("FilaOutraOperacao");
         if (!resultado.EhOk)
-            return resultado.Erro == Core.Erro.Cancelado ? "Stash cancelado." : resultado.Erro.ToString();
+            return resultado.Erro == Core.Erro.Cancelado ? Textos.Ler("CherryStashCancelado") : resultado.Erro.ToString();
 
         var resumo = resultado.Valor;
         var criados = resumo.Itens.Sum(i => i.Resultado.Dados?.Criados ?? 0);
-        var texto = Core.Plural.De(criados, "stash criado", "stashes criados");
+        var texto = Core.Plural.De(criados, "StashesCriados");
         if (resumo.Erros > 0 || resumo.Avisos > 0 || resumo.Interrompido)
-            texto += $" · {Core.Saida.FormatadorDeResumo.Totais(resumo)}. Veja os detalhes na Saída.";
+            texto += " · " + Textos.Formatar("VejaDetalhesNaSaida", Core.Saida.FormatadorDeResumo.Totais(resumo));
         return texto;
     }
 
@@ -239,11 +240,11 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
         if (novos.Count == 0) return;
         var entrou = _fila.Adicionar(novos);
-        if (entrou < 0) Aviso?.Invoke("Fila de cherry-pick", "A fila está rodando: espere terminar ou pare a fila.", Situacao.Aviso);
+        if (entrou < 0) Aviso?.Invoke(Textos.Ler("InterfaceFilaDeCherryPick"), Textos.Ler("CherryFilaRodando"), Situacao.Aviso);
         else
         {
             foreach (var painel in Paineis) painel.DesmarcarTudo();
-            Aviso?.Invoke("Fila de cherry-pick", entrou == novos.Count ? $"{Core.Plural.De(entrou, "commit")} na fila." : $"{Core.Plural.De(entrou, "commit")} na fila; {novos.Count - entrou} já estavam nela.", Situacao.Ok);
+            Aviso?.Invoke(Textos.Ler("InterfaceFilaDeCherryPick"), entrou == novos.Count ? Textos.Formatar("CherryNaFila", Core.Plural.De(entrou, "Commits")) : Textos.Formatar("CherryNaFilaJaEstavam", Core.Plural.De(entrou, "Commits"), novos.Count - entrou), Situacao.Ok);
         }
     }
 

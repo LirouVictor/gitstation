@@ -33,7 +33,7 @@
       </WrapPanel>
     </WrapPanel>
     <c:GradePadrao x:Name="Commits" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserSortColumns="False"
-                   TituloVazio="Nenhum commit" DescricaoVazia="O arquivo não aparece no histórico desta revisão."
+                   TituloVazio="{loc:Texto NenhumCommit}" DescricaoVazia="{loc:Texto HistoricoArquivoForaDaRevisao}"
                    SelectionChanged="AoSelecionar" MouseDoubleClick="AoDuploClique">
       <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
       <c:GradePadrao.Columns>

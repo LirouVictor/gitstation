@@ -7,13 +7,14 @@ using GitStation.App.Modulos.Diff;
 using GitStation.Core;
 using GitStation.Core.Historico;
 using GitStation.Core.Projetos;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.CherryPick;
 
 public sealed record LinhaDeBuscaDeAlteracoes(Projeto Projeto, AlteracaoEncontrada? Alteracao, string? Erro = null)
 {
-    public string Titulo => Alteracao is { } a ? a.Assunto : $"Falha ao buscar em {Projeto.Nome}";
-    public string Detalhe => Alteracao is { } a ? $"{Projeto.Nome} · {a.Caminho} · {a.HashCurto} · {a.Data.ToLocalTime():dd/MM/yyyy}" : Erro ?? "";
+    public string Titulo => Alteracao is { } a ? a.Assunto : Textos.Formatar("BuscaFalhaEm", Projeto.Nome);
+    public string Detalhe => Alteracao is { } a ? $"{Projeto.Nome} · {a.Caminho} · {a.HashCurto} · {a.Data.ToLocalTime():d}" : Erro ?? "";
 }
 
 public partial class JanelaBuscaDeAlteracoes : JanelaBase, IJanelaComParametro
@@ -53,7 +54,7 @@ public partial class JanelaBuscaDeAlteracoes : JanelaBase, IJanelaComParametro
         Arquivo.ItemsSource = null;
         _projetos = distintos;
         _resultados.Clear();
-        Projetos.Text = distintos.Length == 1 ? distintos[0].Nome : $"{distintos.Length} projetos";
+        Projetos.Text = distintos.Length == 1 ? distintos[0].Nome : Textos.Formatar("BuscaProjetos", distintos.Length);
         Projetos.ToolTip = string.Join(", ", distintos.Select(p => p.Nome));
         Estado.Text = "";
         AtualizarBotoes();
@@ -90,7 +91,7 @@ public partial class JanelaBuscaDeAlteracoes : JanelaBase, IJanelaComParametro
         _resultados.Clear();
         (_consultados, _achados, _truncados, _falhas) = (0, 0, 0, 0);
         _textoBuscado = filtro.Valor.Texto;
-        Estado.Text = $"Consultando {_projetos.Length} projetos…";
+        Estado.Text = Textos.Formatar("BuscaConsultando", _projetos.Length);
         AtualizarBotoes();
         try
         {
@@ -99,15 +100,15 @@ public partial class JanelaBuscaDeAlteracoes : JanelaBase, IJanelaComParametro
                 if (_emCurso == execucao && !execucao.IsCancellationRequested) ExibirProjeto(projeto, resultado);
             }).Task, execucao.Token);
             if (_emCurso == execucao && _achados > 0) Estado.Text = Resumo();
-            else if (_emCurso == execucao && _falhas == 0) Estado.Text = "Nenhuma alteração encontrada nesse escopo.";
+            else if (_emCurso == execucao && _falhas == 0) Estado.Text = Textos.Ler("BuscaNenhuma");
         }
         catch (OperationCanceledException) when (execucao.IsCancellationRequested)
         {
-            if (_emCurso == execucao) Estado.Text = $"Busca cancelada · {Resumo()}";
+            if (_emCurso == execucao) Estado.Text = Textos.Formatar("BuscaCancelada", Resumo());
         }
         catch (Exception ex)
         {
-            if (_emCurso == execucao) Estado.Text = $"A busca foi interrompida. {ex.Message}";
+            if (_emCurso == execucao) Estado.Text = Textos.Formatar("BuscaInterrompida", ex.Message);
         }
         finally
         {
@@ -138,9 +139,9 @@ public partial class JanelaBuscaDeAlteracoes : JanelaBase, IJanelaComParametro
 
     string Resumo()
     {
-        var limite = _truncados == 0 ? "" : $" · limite atingido em {_truncados}; refine a busca";
-        var falhas = _falhas == 0 ? "" : $" · {_falhas} com falha";
-        return $"{_consultados}/{_projetos.Length} projetos · {Plural.De(_achados, "resultado")}{falhas}{limite}";
+        var limite = _truncados == 0 ? "" : Textos.Formatar("BuscaLimite", _truncados);
+        var falhas = _falhas == 0 ? "" : Textos.Formatar("BuscaComFalha", _falhas);
+        return Textos.Formatar("BuscaResumo", _consultados, _projetos.Length, Plural.De(_achados, "Resultados")) + falhas + limite;
     }
 
     void AoCancelar(object sender, RoutedEventArgs e)

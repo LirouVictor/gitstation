@@ -26,10 +26,10 @@ public sealed class LeitorDeDetalhes(IGit git)
         for (var i = 1; i < estados.Length; i += 2)
             porCaminho[estados[i]] = estados[i - 1].Trim() switch
             {
-                "A" => "Adicionado",
-                "D" => "Excluído",
-                "M" => "Modificado",
-                "T" => "Tipo alterado",
+                "A" => Mensagens.Ler("ArquivoAdicionado"),
+                "D" => Mensagens.Ler("ArquivoExcluido"),
+                "M" => Mensagens.Ler("ArquivoModificado"),
+                "T" => Mensagens.Ler("ArquivoTipoAlterado"),
                 var codigo => codigo,
             };
 
@@ -52,7 +52,7 @@ public sealed class LeitorDeDetalhes(IGit git)
         Curto = commit.Curto,
         Assunto = commit.Assunto,
         Autor = commit.Autor,
-        Data = commit.Data.ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture),
+        Data = commit.Data.ToString("g", System.Globalization.CultureInfo.CurrentCulture),
         Origem = origem,
     };
 }

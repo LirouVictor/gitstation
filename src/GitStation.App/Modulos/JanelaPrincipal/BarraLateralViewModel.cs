@@ -5,6 +5,7 @@ using GitStation.App.Controles;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Personalizacao;
 using GitStation.Core.Projetos;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -109,7 +110,7 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
 
     bool NomesDiferentes() => !Grupos.Select(g => (g.Id, g.Nome)).SequenceEqual(IdsVisiveis().Select(id => (id, NomeDoGrupo(id))));
 
-    string NomeDoGrupo(string id) => id == GruposEspeciais.Todos ? "Todos os projetos" : _configuracao.Catalogo.NomeDoGrupo(id);
+    string NomeDoGrupo(string id) => id == GruposEspeciais.Todos ? Textos.Ler("GrupoTodosOsProjetos") : _configuracao.Catalogo.NomeDoGrupo(id);
 
     IEnumerable<string> IdsVisiveis()
     {

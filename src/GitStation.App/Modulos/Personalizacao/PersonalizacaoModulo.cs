@@ -15,19 +15,19 @@ public sealed class PersonalizacaoModulo(IServicoDeJanelas janelas, ServicoDeApa
 {
     public const string IdAbrir = "personalizacao.abrir";
 
-    public string Nome => "Personalização";
+    public string Nome => "Personalizacao";
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {
         catalogo.Adicionar(Comando("paleta.abrir", Textos.Ler("AbrirPaleta"), "Geral", "Search", () =>
             Application.Current.Windows.OfType<JanelaBase>().FirstOrDefault(j => j.IsActive)?.AbrirPaleta(), "Ctrl+K"));
         // Mesmo id de antes (o atalho trocado pelo usuário continua valendo): abre as Configurações na seção Aparência.
-        catalogo.Adicionar(Comando(IdAbrir, Textos.Ler("ComandoPersonalizacaoTemaDestaqueFontesAtalhos"), "Aparência", "Color",
+        catalogo.Adicionar(Comando(IdAbrir, Textos.Ler("ComandoPersonalizacaoTemaDestaqueFontesAtalhos"), "Aparencia", "Color",
             () => janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id, Configuracoes.JanelaDeConfiguracoes.SecaoAparencia), "Ctrl+,"));
         catalogo.Adicionar(Comando("aparencia.sistema", Textos.Ler("ComandoTemaSeguirOWindowsClaroOuEscuro"), "Tema", "Desktop", () => Modo(ModoDeTema.Sistema)));
         catalogo.Adicionar(Comando("aparencia.claro", Textos.Ler("ComandoTemaSempreClaro"), "Tema", "WeatherSunny", () => Modo(ModoDeTema.Claro)));
         catalogo.Adicionar(Comando("aparencia.escuro", Textos.Ler("ComandoTemaSempreEscuro"), "Tema", "WeatherMoon", () => Modo(ModoDeTema.Escuro)));
-        catalogo.Adicionar(Comando("aparencia.reduzir-movimento", Textos.Ler("ComandoAlternarReduzirMovimento"), "Aparência", "Flash",
+        catalogo.Adicionar(Comando("aparencia.reduzir-movimento", Textos.Ler("ComandoAlternarReduzirMovimento"), "Aparencia", "Flash",
             () => aparencia.Alterar(p => p with { ReduzirMovimento = !p.ReduzirMovimento })));
     }
 

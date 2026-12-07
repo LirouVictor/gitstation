@@ -9,7 +9,7 @@ public sealed class RevertEmProjeto(
 {
     public override string Id => "git.revert";
 
-    public override string Nome => "Reverter commit";
+    public override string Nome => Mensagens.Ler("RevertNome");
 
     public override IReadOnlyList<Projeto> ProjetosAlvo(PlanoDeRevert opcoes) => [opcoes.Projeto];
 
@@ -17,7 +17,7 @@ public sealed class RevertEmProjeto(
     {
         var repo = projeto.Caminho;
         var branch = await consultas.BranchAtualAsync(repo, cancelar);
-        if (branch.Length == 0) return Resultado.Falha<PlanoDeRevert>("Faça checkout de uma branch antes de reverter.");
+        if (branch.Length == 0) return Resultado.Falha<PlanoDeRevert>(Mensagens.Ler("RevertFacaCheckout"));
         var head = await ResolverAsync(repo, "HEAD", cancelar);
         if (!head.EhOk) return Resultado.Falha<PlanoDeRevert>(head.Erro);
         var sha = await ResolverAsync(repo, revisao, cancelar);
@@ -37,13 +37,13 @@ public sealed class RevertEmProjeto(
     }
 
     protected override Erro? Validar(PlanoDeRevert plano, IReadOnlyList<Projeto> alvo) =>
-        plano.Pais.Count == 0 ? (plano.Pai is null ? null : new Erro("Este commit não é um merge."))
-        : plano.Pais.Any(p => p.Numero == plano.Pai) ? null : new Erro("Escolha o pai a preservar como base.");
+        plano.Pais.Count == 0 ? (plano.Pai is null ? null : new Erro(Mensagens.Ler("RevertNaoEhMerge")))
+        : plano.Pais.Any(p => p.Numero == plano.Pai) ? null : new Erro(Mensagens.Ler("RevertEscolhaPai"));
 
     protected override Task<Previa?> MontarPreviaAsync(PlanoDeRevert plano, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
         var pai = plano.Pais.FirstOrDefault(p => p.Numero == plano.Pai);
-        return Task.FromResult<Previa?>(new(Nome, "Cria um commit com as alterações inversas na branch atual.",
+        return Task.FromResult<Previa?>(new(Nome, Mensagens.Ler("RevertPergunta"),
             pai is null ? [plano.Projeto.Nome, plano.Branch, plano.Sha]
                 : [plano.Projeto.Nome, plano.Branch, plano.Sha, $"Pai {pai.Numero}: {pai.Sha} · {pai.Assunto}"]));
     }
@@ -54,21 +54,21 @@ public sealed class RevertEmProjeto(
         if (await consultas.OperacaoEmAndamentoAsync(repo, cancelar) is { Length: > 0 } andamento)
             return ResultadoDoProjeto<string>.Falha(andamento);
         if ((await consultas.PendenciasAsync(repo, cancelar)).Count > 0)
-            return ResultadoDoProjeto<string>.Falha("Guarde as alterações locais antes de reverter.");
+            return ResultadoDoProjeto<string>.Falha(Mensagens.Ler("RevertGuarde"));
 
         var head = await ResolverAsync(repo, "HEAD", cancelar);
         if (!head.EhOk) return ResultadoDoProjeto<string>.Falha(head.Erro);
         if (head.Valor != plano.Head || await consultas.BranchAtualAsync(repo, cancelar) != plano.Branch)
-            return ResultadoDoProjeto<string>.Falha("A branch ou o commit atual mudou depois da prévia.");
+            return ResultadoDoProjeto<string>.Falha(Mensagens.Ler("RevertMudou"));
         var args = Git.Em(repo).Comando("revert").Opcao("--no-edit");
         if (plano.Pai is int pai) args = args.Opcao("--mainline", pai.ToString(System.Globalization.CultureInfo.InvariantCulture));
         var revert = await git.ExecutarAsync(args.Caminhos([plano.Sha]), cancelar);
-        if (revert.EhOk) return ResultadoDoProjeto<string>.Ok(plano.Sha, "Commit de reversão criado.");
+        if (revert.EhOk) return ResultadoDoProjeto<string>.Ok(plano.Sha, Mensagens.Ler("RevertCriado"));
 
         if (!await consultas.RefVerificaAsync(repo, "REVERT_HEAD", CancellationToken.None)) return ResultadoDoProjeto<string>.Falha(revert.Erro);
         var abortou = await git.ExecutarAsync(Git.Em(repo).Comando("revert").Opcao("--abort"), CancellationToken.None);
         return abortou.EhOk
-            ? ResultadoDoProjeto<string>.Falha("Reversão interrompida", "O Git restaurou o estado anterior. Confira se o commit pode ser revertido sem conflitos.")
+            ? ResultadoDoProjeto<string>.Falha(Mensagens.Ler("RevertInterrompida"), Mensagens.Ler("RevertRestaurou"))
             : ResultadoDoProjeto<string>.Falha(abortou.Erro);
     }
 

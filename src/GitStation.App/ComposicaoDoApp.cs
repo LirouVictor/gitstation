@@ -135,8 +135,9 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<IArmazenamento<PreferenciasDaJanela>>(
             new Armazenamento<PreferenciasDaJanela>(pasta, PreferenciasDaJanela.Nome, padrao: () => new PreferenciasDaJanela()));
         servicos.AddSingleton<PreferenciasDaJanelaServico>();
-        servicos.AddSingleton(new OrigemDosProjetos(
-            modo.PastaDeProjetos is { } p ? $"Projetos: pasta de teste {Path.GetFullPath(p)}" : modo.GaleriaPrincipal ? "Projetos: dados de exemplo" : null));
+        // Fábrica: o texto é lido depois que o idioma da interface foi aplicado.
+        servicos.AddSingleton(_ => new OrigemDosProjetos(
+            modo.PastaDeProjetos is { } p ? Localizacao.Textos.Formatar("OrigemPastaDeTeste", Path.GetFullPath(p)) : modo.GaleriaPrincipal ? Localizacao.Textos.Ler("OrigemDadosDeExemplo") : null));
         servicos.AddSingleton<PedidosDaJanela>();
         servicos.AddSingleton<AcoesGit>();
         servicos.AddSingleton<AcoesDoProjeto>();
@@ -163,6 +164,7 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<ServicoDeAparencia>();
         servicos.AddSingleton<Icones.ServicoDeIcones>();
         servicos.AddSingleton<ServicoDeAtalhos>();
+        servicos.AddSingleton<Inicializacao.IReinicioDoApp, Inicializacao.ReinicioDoApp>();
         servicos.AddTransient<PersonalizacaoViewModel>();
         servicos.AddSingleton<ISeletorDeImagem, SeletorDeImagemWindows>();
         servicos.AddTransient<IconesViewModel>();

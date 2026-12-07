@@ -8,15 +8,7 @@ namespace GitStation.Core.Inicializacao;
 /// </summary>
 public sealed record ArgumentosDoApp(string? PastaDeDados, string? Tema, bool Minimizado, string? ArquivoDeMedicao, bool Ajuda)
 {
-    public const string Texto =
-        "GitStation.exe [opções]\n" +
-        "  --dados <pasta>          usa outra pasta de dados (padrão: %LOCALAPPDATA%\\GitStation)\n" +
-        "  --projetos <pasta>       usa os repositórios de uma pasta (teste)\n" +
-        "  --tema <id|claro|escuro> abre com esse tema (fica como escolha salva)\n" +
-        "  --bandeja                abre minimizado\n" +
-        "  --diff <repo> [arquivo]  janela de diff;  --conflito <repo>  janela de conflito\n" +
-        "  --medir-inicio <arquivo> grava o tempo e a memória da abertura e fecha\n" +
-        "  --ajuda                  mostra esta lista";
+    public static string Texto => Mensagens.Ler("ArgumentosAjuda");
 
     public static ArgumentosDoApp Ler(IReadOnlyList<string> argumentos)
     {

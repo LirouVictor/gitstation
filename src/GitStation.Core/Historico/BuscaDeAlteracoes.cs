@@ -26,11 +26,11 @@ public sealed class BuscaDeAlteracoes(IGit git)
         cancelar.ThrowIfCancellationRequested();
         var arquivo = filtro.Arquivo.Trim().Replace('\\', '/');
         if (arquivo.Length == 0 && string.IsNullOrWhiteSpace(filtro.Texto))
-            return Resultado.Falha<AlteracoesEncontradas>("Informe o arquivo ou o texto nas linhas alteradas.");
+            return Resultado.Falha<AlteracoesEncontradas>(Mensagens.Ler("BuscaInformeArquivoOuTexto"));
         if (arquivo.Contains('\0') || filtro.Texto.IndexOfAny(['\0', '\r', '\n']) >= 0)
-            return Resultado.Falha<AlteracoesEncontradas>("Use um caminho válido e um texto de uma linha.");
+            return Resultado.Falha<AlteracoesEncontradas>(Mensagens.Ler("BuscaCaminhoValido"));
         if (filtro.Desde > filtro.Ate)
-            return Resultado.Falha<AlteracoesEncontradas>("A data inicial precisa ser anterior ou igual à data final.");
+            return Resultado.Falha<AlteracoesEncontradas>(Mensagens.Ler("BuscaDataInicialAntes"));
 
         if (filtro is { PeriodoExato: true, Desde: not null } && await ValidarVersaoDoPeriodoExatoAsync(repo, cancelar) is { } erro)
             return Resultado.Falha<AlteracoesEncontradas>(erro);
@@ -70,12 +70,12 @@ public sealed class BuscaDeAlteracoes(IGit git)
         var linha = saida.PrimeiraLinha();
         if (!saida.Sucesso || !linha.StartsWith(prefixo, StringComparison.OrdinalIgnoreCase)
             || !Version.TryParse(string.Join('.', linha[prefixo.Length..].Split('.').Take(2)), out var versao))
-            return new Erro("Não foi possível confirmar a versão do Git para usar o período exato.",
-                AcaoSugerida: "Verifique a instalação do Git ou selecione outro período.");
+            return new Erro(Mensagens.Ler("BuscaVersaoDoGit"),
+                AcaoSugerida: Mensagens.Ler("BuscaVerifiqueGit"));
 
         return versao >= VersaoMinimaDoPeriodoExato ? null
-            : new Erro($"O período exato exige Git 2.37 ou mais recente. Versão instalada: {linha[prefixo.Length..]}.",
-                AcaoSugerida: "Atualize o Git ou selecione outro período.");
+            : new Erro(Mensagens.Formatar("BuscaGitAntigo", linha[prefixo.Length..]),
+                AcaoSugerida: Mensagens.Ler("BuscaAtualizeGit"));
     }
 
     async Task<Resultado<byte[]>> PontasPorNomeAsync(string repo, string trecho, CancellationToken cancelar)

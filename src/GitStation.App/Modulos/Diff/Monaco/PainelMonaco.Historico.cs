@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Windows;
 using GitStation.Core.Historico;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
@@ -24,8 +25,8 @@ public partial class PainelMonaco
             if (carga != _carga || !IsLoaded) return;
             if (!corresponde)
             {
-                await new DialogosDiff(Window.GetWindow(this)).InformarAsync("Histórico das linhas",
-                    "As linhas da prévia diferem do conteúdo gravado no commit. Abra o arquivo nessa revisão no Explorador para consultar o histórico.");
+                await new DialogosDiff(Window.GetWindow(this)).InformarAsync(Textos.Ler("MonacoTituloHistoricoLinhas"),
+                    Textos.Ler("MonacoLinhasDiferem"));
                 return;
             }
         }

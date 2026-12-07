@@ -63,10 +63,10 @@ public sealed class ConsultasGit(IGit git)
     /// <summary>Descrição da operação pela metade (rebase, cherry-pick, merge) ou vazio.</summary>
     public async Task<string> OperacaoEmAndamentoAsync(string repo, CancellationToken cancelar = default)
     {
-        if (await RebaseEmAndamentoAsync(repo, cancelar)) return "rebase em andamento";
-        if (await RefVerificaAsync(repo, "CHERRY_PICK_HEAD", cancelar)) return "cherry-pick em andamento";
-        if (await RefVerificaAsync(repo, "REVERT_HEAD", cancelar)) return "revert em andamento";
-        return await RefVerificaAsync(repo, "MERGE_HEAD", cancelar) ? "merge em andamento" : "";
+        if (await RebaseEmAndamentoAsync(repo, cancelar)) return Mensagens.Ler("EmAndamentoRebase");
+        if (await RefVerificaAsync(repo, "CHERRY_PICK_HEAD", cancelar)) return Mensagens.Ler("EmAndamentoCherryPick");
+        if (await RefVerificaAsync(repo, "REVERT_HEAD", cancelar)) return Mensagens.Ler("EmAndamentoRevert");
+        return await RefVerificaAsync(repo, "MERGE_HEAD", cancelar) ? Mensagens.Ler("EmAndamentoMerge") : "";
     }
 
     /// <summary>Branches e tags do remoto. Falha é ignorada: sem rede, a operação segue com o que já tem.</summary>

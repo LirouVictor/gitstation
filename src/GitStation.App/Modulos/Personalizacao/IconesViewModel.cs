@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Icones;
 using GitStation.App.Tema;
 using GitStation.Core.Personalizacao;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Personalizacao;
 
@@ -26,7 +27,7 @@ public sealed partial class ChipDeTema(string id, string nome, bool temIcone) : 
 /// </summary>
 public sealed partial class IconesViewModel : ObservableObject
 {
-    const string SemIcone = "Ícone padrão";
+    static string SemIcone => Textos.Ler("IconesPadrao");
 
     readonly IPreferenciasDeAparencia _preferencias;
     readonly ServicoDeIcones _servico;
@@ -45,7 +46,7 @@ public sealed partial class IconesViewModel : ObservableObject
     {
         (_preferencias, _servico, _seletor, _catalogo) = (preferencias, servico, seletor, temas);
         var proprios = preferencias.Valor.Icones.PorTema;
-        Temas = [new(IconesPersonalizados.TodosOsTemas, "Todos os temas (padrão)", Tem(proprios, IconesPersonalizados.TodosOsTemas)),
+        Temas = [new(IconesPersonalizados.TodosOsTemas, Textos.Ler("IconesTodosOsTemas"), Tem(proprios, IconesPersonalizados.TodosOsTemas)),
             .. temas.Todos.Select(t => new ChipDeTema(t.Id, t.Nome, Tem(proprios, t.Id)))];
         _temaSelecionado = Temas.FirstOrDefault(t => t.Id == temas.BuscarOuPadrao(null).Id) ?? Temas[0];
         CarregarPorItem(comandos, configuracao);
@@ -65,9 +66,9 @@ public sealed partial class IconesViewModel : ObservableObject
     public bool PodeUsarEmTodos => TemIcone && Id != IconesPersonalizados.TodosOsTemas;
 
     public string NomeDoArquivo => Caminho is { } c ? Path.GetFileName(c)
-        : Icones.OrigemDoApp(Id) is { } geral ? "Usa o ícone geral: " + Path.GetFileName(Icones.PorTema[geral]) : SemIcone;
+        : Icones.OrigemDoApp(Id) is { } geral ? Textos.Formatar("IconesUsaGeral", Path.GetFileName(Icones.PorTema[geral])) : SemIcone;
 
-    public string TextoDaZona => TemIcone ? "Trocar imagem" : "Escolher imagem";
+    public string TextoDaZona => Textos.Ler(TemIcone ? "IconesTrocar" : "IconesEscolher");
 
     /// <summary>Ícone que vale para o tema (o próprio ou o geral), nulo se vale o padrão do GitStation.</summary>
     string? Efetivo => Icones.DoApp(Id);
@@ -142,7 +143,7 @@ public sealed partial class IconesViewModel : ObservableObject
     {
         string? escolhido;
         try { escolhido = _seletor.Escolher(); }
-        catch (Exception ex) { Mensagem = "Não foi possível abrir a seleção de arquivo: " + ex.Message; return null; }
+        catch (Exception ex) { Mensagem = Textos.Formatar("IconesNaoAbriu", ex.Message); return null; }
         return escolhido is { } caminho && Validar(caminho) ? caminho : null;
     }
 
@@ -150,7 +151,7 @@ public sealed partial class IconesViewModel : ObservableObject
     {
         if (!IconesPersonalizados.ExtensaoValida(caminho) || _servico.Imagem(caminho) is null)
         {
-            Mensagem = "Esse arquivo não é uma imagem válida (use PNG, JPG, BMP, ICO ou GIF).";
+            Mensagem = Textos.Ler("IconesInvalido");
             return false;
         }
 

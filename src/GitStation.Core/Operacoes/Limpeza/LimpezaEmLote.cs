@@ -45,7 +45,7 @@ public sealed class LimpezaEmLote(
 
     public override string Id => "git.limpeza";
 
-    public override string Nome => "Limpeza de branches";
+    public override string Nome => Mensagens.Ler("LimpezaNome");
 
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeLimpeza opcoes)
     {
@@ -54,8 +54,8 @@ public sealed class LimpezaEmLote(
     }
 
     protected override Erro? Validar(OpcoesDeLimpeza opcoes, IReadOnlyList<Projeto> alvo) =>
-        (opcoes.Selecionadas ?? []).Count == 0 ? new Erro("Nenhuma branch marcada", null, "Marque ao menos uma branch na prévia.")
-        : !opcoes.Backup && !opcoes.ConfirmouExtra ? new Erro("Confirmação reforçada necessária", "A exclusão será feita sem backup.", "Confirme no diálogo.")
+        (opcoes.Selecionadas ?? []).Count == 0 ? new Erro(Mensagens.Ler("LimpezaNenhumaMarcada"), null, Mensagens.Ler("LimpezaMarqueUma"))
+        : !opcoes.Backup && !opcoes.ConfirmouExtra ? new Erro(Mensagens.Ler("LimpezaConfirmacao"), Mensagens.Ler("LimpezaSemBackup"), Mensagens.Ler("ConfirmeNoDialogo"))
         : base.Validar(opcoes, alvo);
 
     protected override async Task<OpcoesDeLimpeza> PrepararOpcoesAsync(OpcoesDeLimpeza opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
@@ -67,7 +67,7 @@ public sealed class LimpezaEmLote(
         var avisos = new List<string>();
         foreach (var projeto in alvo)
         {
-            if (!ConsultasGit.EhRepositorio(projeto.Caminho)) { avisos.Add($"{projeto.Nome}: pasta do projeto não encontrada"); continue; }
+            if (!ConsultasGit.EhRepositorio(projeto.Caminho)) { avisos.Add(Mensagens.Formatar("PastaDoProjetoNaoEncontrada", projeto.Nome)); continue; }
             var origin = opcoes.Remoto ? await ConsultarOriginAsync(projeto, avisos, cancelar) : null;
             itens.AddRange(await ListarProjetoAsync(projeto, opcoes, avisos, origin, cancelar));
         }
@@ -79,7 +79,7 @@ public sealed class LimpezaEmLote(
     {
         var marcadas = (opcoes.Selecionadas ?? []).ToHashSet(StringComparer.Ordinal);
         var itens = opcoes.Previa!.Where(i => i.Projeto.Caminho == projeto.Caminho && marcadas.Contains(i.Chave)).ToList();
-        if (itens.Count == 0) return ResultadoDoProjeto<ResultadoDeLimpeza>.Aviso("nenhuma das branches marcadas está mais disponível");
+        if (itens.Count == 0) return ResultadoDoProjeto<ResultadoDeLimpeza>.Aviso(Mensagens.Ler("LimpezaNenhumaDisponivel"));
 
         var atuais = (await ListarAsync([projeto], opcoes, cancelar)).Itens.ToDictionary(i => i.Chave, StringComparer.Ordinal);
 
@@ -90,18 +90,18 @@ public sealed class LimpezaEmLote(
             if (!atuais.TryGetValue(item.Chave, out var atual) || atual.Alvo != item.Alvo)
             {
                 falhas++;
-                partes.Add($"{item.Alvo.Nome} - a referência ou o critério de limpeza mudou depois da prévia");
+                partes.Add(Mensagens.Formatar("LimpezaMudou", item.Alvo.Nome));
                 continue;
             }
             var r = await exclusor.ExcluirAsync(projeto.Caminho, item.Alvo, backup, cancelar);
             backups.AddRange(r.Backups);
-            if (r.Falhou) { falhas++; partes.Add($"{item.Alvo.Nome} - {(r.Detalhe.Length > 0 ? r.Detalhe : "falhou")}"); }
+            if (r.Falhou) { falhas++; partes.Add($"{item.Alvo.Nome} - {(r.Detalhe.Length > 0 ? r.Detalhe : Mensagens.Ler("Falhou"))}"); }
             else { feitas++; partes.Add($"{item.Alvo.Nome} ({string.Join(" + ", r.Feito)})"); }
         }
 
         var dados = new ResultadoDeLimpeza(feitas, backups);
-        var texto = $"{Plural.De(feitas, "branch excluída", "branches excluídas")}: " + string.Join(", ", partes) + (backups.Count > 0 ? $" | backups: {string.Join(", ", backups)}" : "");
-        return falhas > 0 ? ResultadoDoProjeto<ResultadoDeLimpeza>.Falha(texto, null, "Veja a Saída.") with { Dados = dados } : ResultadoDoProjeto<ResultadoDeLimpeza>.Ok(dados, texto);
+        var texto = Mensagens.Formatar("LimpezaTexto", Plural.De(feitas, "BranchesExcluidas"), string.Join(", ", partes)) + (backups.Count > 0 ? Mensagens.Formatar("LimpezaBackups", string.Join(", ", backups)) : "");
+        return falhas > 0 ? ResultadoDoProjeto<ResultadoDeLimpeza>.Falha(texto, null, Mensagens.Ler("VejaASaida")) with { Dados = dados } : ResultadoDoProjeto<ResultadoDeLimpeza>.Ok(dados, texto);
     }
 
     async Task<RefsDoOrigin?> ConsultarOriginAsync(Projeto projeto, List<string> avisos, CancellationToken cancelar)
@@ -109,7 +109,7 @@ public sealed class LimpezaEmLote(
         var args = Git.Em(projeto.Caminho).Comando("fetch").Opcao("--prune").Argumento("origin").ComTimeout(ConsultasGit.TempoLongo);
         if (!(await git.ExecutarBrutoAsync(args, cancelar)).Sucesso)
         {
-            avisos.Add($"{projeto.Nome}: não foi possível atualizar as referências remotas do origin");
+            avisos.Add(Mensagens.Formatar("LimpezaSemFetch", projeto.Nome));
             return null;
         }
         var origin = await exclusor.LerOriginAsync(projeto.Caminho, cancelar);
@@ -124,7 +124,7 @@ public sealed class LimpezaEmLote(
         var (baseRef, baseSha) = await EscolherBaseAsync(repo, opcoes.Base.Trim(), cancelar);
         var baseNome = baseRef.Replace("refs/remotes/origin/", "", StringComparison.Ordinal).Replace("refs/heads/", "", StringComparison.Ordinal);
         if (opcoes.Mescladas && baseRef.Length == 0)
-            avisos.Add($"{projeto.Nome}: branch base {(opcoes.Base.Length > 0 ? $"\"{opcoes.Base}\" " : "")}não encontrada; não dá para saber o que está mesclado" + (opcoes.Inativas ? " (só as inativas serão listadas)" : ""));
+            avisos.Add(Mensagens.Formatar("LimpezaBaseNaoEncontrada", projeto.Nome, opcoes.Base.Length > 0 ? $"\"{opcoes.Base}\" " : "") + (opcoes.Inativas ? Mensagens.Ler("LimpezaSoInativas") : ""));
 
         var ramos = await LerRamosAsync(repo, cancelar);
         var mescladas = opcoes.Mescladas && baseSha.Length > 0 ? await LerMescladasAsync(repo, baseSha, cancelar) : new HashSet<string>();
@@ -137,7 +137,7 @@ public sealed class LimpezaEmLote(
             if (opcoes.PrefixoDoBackup.Trim().Length > 0 && nome.StartsWith(opcoes.PrefixoDoBackup.Trim(), StringComparison.Ordinal)) continue;
             var urlRemota = opcoes.Remoto && ramo.Remoto is not null && origin is not null && origin.Branches.GetValueOrDefault(nome) == ramo.Remoto.Sha ? origin.UrlDePush : null;
             if (opcoes.Remoto && ramo.Remoto is not null && origin is not null && urlRemota is null)
-                avisos.Add($"{projeto.Nome}: a referência de {nome} no destino de push diverge da referência consultada no fetch");
+                avisos.Add(Mensagens.Formatar("LimpezaDiverge", projeto.Nome, nome));
             if (Candidata(projeto, nome, ramo, opcoes, baseSha, baseNome, mescladas, urlRemota, baseRemotaConfere) is { } item) itens.Add(item);
         }
 
@@ -164,8 +164,8 @@ public sealed class LimpezaEmLote(
             UrlRemota = noRemoto ? urlRemota : null,
         };
         var motivos = new List<string>();
-        if (mescl) motivos.Add(mesmoCommit ? $"mesclada em {baseNome} (mesmo commit da base)" : $"mesclada em {baseNome}");
-        if (inativa) motivos.Add($"sem commits há {(int)(DateTime.Now - recentes.Data).TotalDays} dias");
+        if (mescl) motivos.Add(Mensagens.Formatar(mesmoCommit ? "LimpezaMescladaMesmo" : "LimpezaMesclada", baseNome));
+        if (inativa) motivos.Add(Plural.De((int)(DateTime.Now - recentes.Data).TotalDays, "SemCommitsHaDias"));
         return new(projeto, alvo, string.Join(" + ", motivos), recentes.Data, recentes.Autor, mescl, inativa, mescl && !mesmoCommit);
     }
 

@@ -11,11 +11,11 @@ public static class ServicosDeCredencial
     public const string Nexus = "nexus";
     public const string GitHub = "github";
 
-    public static IReadOnlyList<(string Id, string Nome, string RotuloDoSegredo)> Todos { get; } =
+    public static IReadOnlyList<(string Id, string Nome, string RotuloDoSegredo)> Todos =>
     [
-        (Jira, "Jira", "Token de acesso"),
-        (Nexus, "Nexus", "Senha"),
-        (GitHub, "GitHub (atualizações)", "Token de acesso"),
+        (Jira, "Jira", Mensagens.Ler("CredencialToken")),
+        (Nexus, "Nexus", Mensagens.Ler("CredencialSenha")),
+        (GitHub, Mensagens.Ler("CredencialGithub"), Mensagens.Ler("CredencialToken")),
     ];
 }
 
@@ -60,20 +60,20 @@ public sealed class CofreDeCredenciais(IArmazenamento<ArquivoDeCredenciais> arma
     /// <summary>Nunca lança: segredo de outro usuário ou corrompido devolve erro com a ação sugerida.</summary>
     public Resultado<string> Segredo(string servico)
     {
-        if (!Ler().Itens.TryGetValue(servico, out var c)) return Resultado.Falha<string>($"Não há credencial de {servico}", null, "Cadastre em Configurações > Credenciais.");
+        if (!Ler().Itens.TryGetValue(servico, out var c)) return Resultado.Falha<string>(Mensagens.Formatar("CredencialAusente", servico), null, Mensagens.Ler("CredencialCadastre"));
         try
         {
             return Resultado.Ok(protetor.Revelar(c.Protegido));
         }
         catch (Exception ex) when (ex is CryptographicException or FormatException)
         {
-            return Resultado.Falha<string>($"Não foi possível abrir a credencial de {servico}", "Ela foi gravada por outro usuário do Windows ou está corrompida.", "Cadastre de novo.");
+            return Resultado.Falha<string>(Mensagens.Formatar("CredencialNaoAbriu", servico), Mensagens.Ler("CredencialOutroUsuario"), Mensagens.Ler("CredencialCadastreDeNovo"));
         }
     }
 
     public Resultado<Nada> Guardar(string servico, string usuario, string segredo)
     {
-        if (string.IsNullOrWhiteSpace(segredo)) return Resultado.Falha<Nada>("Informe o segredo", null, "Para apagar, use Remover.");
+        if (string.IsNullOrWhiteSpace(segredo)) return Resultado.Falha<Nada>(Mensagens.Ler("CredencialInformeSegredo"), null, Mensagens.Ler("CredencialParaApagar"));
         var arquivo = Ler();
         var itens = new Dictionary<string, CredencialGuardada>(arquivo.Itens) { [servico] = new CredencialGuardada(usuario.Trim(), protetor.Proteger(segredo)) };
         return armazenamento.Salvar(new ArquivoDeCredenciais { Itens = itens });

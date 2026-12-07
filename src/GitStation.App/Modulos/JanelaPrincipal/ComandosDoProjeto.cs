@@ -16,7 +16,7 @@ public sealed class ComandosDoProjetoModulo(IServiceProvider servicos, IProjetos
 {
     public const string IdDoDiffDosMarcados = "git.diff-marcados";
 
-    public string Nome => "Projeto marcado";
+    public string Nome => "ProjetoMarcado";
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {

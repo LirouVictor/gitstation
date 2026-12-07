@@ -37,7 +37,7 @@ public partial class JanelaConflito : FluentWindow
         Closed += (_, _) => _leituraDaPrevia.Cancelar();
         Loaded += async (_, _) =>
         {
-            Title = Barra.Title = $"Resolver conflito - {Path.GetFileName(repo.TrimEnd('\\', '/'))}   •   {(await _servico.LerLadosAsync(repo)).Operacao} em andamento";
+            Title = Barra.Title = Textos.Formatar("ConflitoTituloJanela", Path.GetFileName(repo.TrimEnd('\\', '/')), (await _servico.LerLadosAsync(repo)).Operacao);
             await RecarregarAsync();
         };
     }
@@ -229,8 +229,7 @@ public partial class JanelaConflito : FluentWindow
             return;
         }
         Monaco.Visibility = Visibility.Collapsed;
-        Vazio.Text = "O editor de conflitos precisa do Microsoft Edge WebView2 Runtime, que não foi encontrado.\n" +
-            "Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou WinMerge em Configurações > Git.";
+        Vazio.Text = Textos.Ler("ConflitoSemWebView");
         Vazio.Visibility = Visibility.Visible;
     }
     Task<bool> ConfirmarDescarteAsync() =>

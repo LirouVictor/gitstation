@@ -12,10 +12,13 @@ namespace GitStation.App.Controles;
 public sealed class GradePadrao : DataGrid
 {
     public static readonly DependencyProperty TituloVazioProperty =
-        DependencyProperty.Register(nameof(TituloVazio), typeof(string), typeof(GradePadrao), new PropertyMetadata("Nenhum item"));
+        DependencyProperty.Register(nameof(TituloVazio), typeof(string), typeof(GradePadrao), new PropertyMetadata(null));
 
     public static readonly DependencyProperty DescricaoVaziaProperty =
         DependencyProperty.Register(nameof(DescricaoVazia), typeof(string), typeof(GradePadrao));
+
+    // O padrão vem do idioma da interface; a tela que define TituloVazio no XAML sobrepõe.
+    public GradePadrao() => SetCurrentValue(TituloVazioProperty, Localizacao.Textos.Ler("GradeNenhumItem"));
 
     public string TituloVazio
     {

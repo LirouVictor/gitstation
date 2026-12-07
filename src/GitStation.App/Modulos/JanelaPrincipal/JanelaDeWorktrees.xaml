@@ -7,7 +7,7 @@
   <DockPanel Margin="20,8,20,16">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
       <WrapPanel DockPanel.Dock="Right">
-        <c:Pilula x:Name="Atualizar" Texto="{loc:Texto Atualizar}" Icone="ArrowSync24" Click="AoAtualizar" Margin="0,0,6,0"/>
+        <c:Pilula x:Name="Atualizar" Texto="{loc:Texto AtualizarLista}" Icone="ArrowSync24" Click="AoAtualizar" Margin="0,0,6,0"/>
         <c:Pilula x:Name="Adicionar" Texto="{loc:Texto InterfaceAdicionarWorktree}" Icone="Add24" Tom="Verde" Click="AoAdicionar"/>
       </WrapPanel>
       <TextBlock Text="{loc:Texto InterfacePastasDeTrabalho}" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center"/>

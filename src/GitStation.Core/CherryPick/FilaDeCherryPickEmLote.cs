@@ -15,16 +15,16 @@ public sealed class FilaDeCherryPickEmLote(
 {
     public override string Id => "git.cherry-pick-fila";
 
-    public override string Nome => "Fila de cherry-pick";
+    public override string Nome => Mensagens.Ler("FilaDeCherryPick");
 
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDaFila opcoes) =>
         [.. servico.Fila.Itens.Where(i => !i.Resolvido).GroupBy(i => i.Caminho, StringComparer.OrdinalIgnoreCase).Select(g => g.First().ComoProjeto())];
 
     protected override Erro? Validar(OpcoesDaFila opcoes, IReadOnlyList<Projeto> alvo)
     {
-        if (servico.Rodando) return new Erro("A fila já está rodando");
-        if (alvo.Count == 0) return new Erro("A fila não tem commits pendentes", null, "Adicione commits pela janela Cherry-pick.");
-        return string.IsNullOrWhiteSpace(servico.Fila.Destino) ? new Erro("Informe a branch destino", null, "Preencha o destino da fila.") : null;
+        if (servico.Rodando) return new Erro(Mensagens.Ler("FilaJaRodando"));
+        if (alvo.Count == 0) return new Erro(Mensagens.Ler("FilaSemPendentes"), null, Mensagens.Ler("FilaAdicioneCommits"));
+        return string.IsNullOrWhiteSpace(servico.Fila.Destino) ? new Erro(Mensagens.Ler("FilaInformeDestino"), null, Mensagens.Ler("FilaPreenchaDestino")) : null;
     }
 
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDaFila opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
@@ -40,7 +40,7 @@ public sealed class FilaDeCherryPickEmLote(
     {
         var fila = servico.Fila;
         var itens = fila.Itens.Where(i => !i.Resolvido && string.Equals(i.Caminho, projeto.Caminho, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (itens.Count == 0) return ResultadoDoProjeto<ResultadoDaFila>.Aviso("nada pendente", new(0, 0, false));
+        if (itens.Count == 0) return ResultadoDoProjeto<ResultadoDaFila>.Aviso(Mensagens.Ler("FilaNadaPendente"), new(0, 0, false));
 
         int aplicados = 0, pulados = 0;
         foreach (var item in itens)
@@ -62,7 +62,7 @@ public sealed class FilaDeCherryPickEmLote(
             servico.Salvar();
         }
 
-        return ResultadoDoProjeto<ResultadoDaFila>.Ok(new(aplicados, pulados, false), $"{Plural.De(aplicados, "aplicado")}, {Plural.De(pulados, "pulado")}");
+        return ResultadoDoProjeto<ResultadoDaFila>.Ok(new(aplicados, pulados, false), $"{Plural.De(aplicados, "Aplicados")}, {Plural.De(pulados, "Pulados")}");
     }
 
     protected override Task<ConclusaoDoLote<ResultadoDaFila>> ConcluirAsync(
@@ -71,7 +71,7 @@ public sealed class FilaDeCherryPickEmLote(
         var fila = servico.Fila;
         if (fila.Estado == EstadoDaFila.Rodando) fila.Estado = fila.Pendentes == 0 ? EstadoDaFila.Concluida : EstadoDaFila.Parada;
         servico.Salvar();
-        var observacao = new ObservacaoDoLote("Os commits foram aplicados apenas localmente. Use o push quando quiser publicar.");
+        var observacao = new ObservacaoDoLote(Mensagens.Ler("FilaSoLocal"));
         return Task.FromResult(new ConclusaoDoLote<ResultadoDaFila> { Observacoes = [observacao] });
     }
 
@@ -80,13 +80,13 @@ public sealed class FilaDeCherryPickEmLote(
         fila.Estado = EstadoDaFila.Pausada;
         servico.Salvar();
         var dados = new ResultadoDaFila(aplicados, pulados, true);
-        return (ResultadoDoProjeto<ResultadoDaFila>.Falha(new Erro($"{item.Curto} - {item.Detalhe} (fila pausada)"), dados)) with { InterromperLote = true };
+        return (ResultadoDoProjeto<ResultadoDaFila>.Falha(new Erro(Mensagens.Formatar("FilaPausada", item.Curto, item.Detalhe)), dados)) with { InterromperLote = true };
     }
 
     ResultadoDoProjeto<ResultadoDaFila> Parar(FilaDeCherryPick fila, int aplicados, int pulados)
     {
         fila.Estado = EstadoDaFila.Parada;
         servico.Salvar();
-        return ResultadoDoProjeto<ResultadoDaFila>.Aviso("fila parada pelo usuário", new(aplicados, pulados, false)) with { InterromperLote = true };
+        return ResultadoDoProjeto<ResultadoDaFila>.Aviso(Mensagens.Ler("FilaParadaPeloUsuario"), new(aplicados, pulados, false)) with { InterromperLote = true };
     }
 }

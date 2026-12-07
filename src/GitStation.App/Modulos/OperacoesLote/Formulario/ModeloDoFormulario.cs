@@ -37,7 +37,7 @@ public sealed record CampoArquivosLocais(
     GitStation.App.Modulos.Diff.AcoesEmArquivosLocais Acoes,
     string ChaveDoEscopo,
     Func<GitStation.App.Modulos.Diff.AlvoDeArquivoLocal, string, bool> Inclui,
-    Func<string, bool> PermiteAlterar) : CampoDeFormulario("arquivos-locais", "Prévia dos arquivos do commit");
+    Func<string, bool> PermiteAlterar) : CampoDeFormulario("arquivos-locais", GitStation.App.Localizacao.Textos.Ler("FormPreviaArquivos"));
 
 public sealed class ItemMarcavel(string id, string texto, bool marcado)
 {

@@ -13,7 +13,7 @@ namespace GitStation.App.Modulos.OperacoesLote;
 public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDeBranch branch, AcoesDeManutencao manutencao, AcoesDeFerramentas ferramentas,
     AcoesDeEdicaoGit edicao, CoordenadorDeOperacoes coordenador, IProjetos projetos) : IModulo
 {
-    public string Nome => "Operações em lote";
+    public string Nome => "OperacoesEmLote";
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {

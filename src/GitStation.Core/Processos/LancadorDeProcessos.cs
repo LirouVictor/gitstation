@@ -66,7 +66,7 @@ public sealed class LancadorDeProcessos : ILancadorDeProcessos
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            return Resultado.Falha<IProcessoLongo>("Não consegui iniciar o processo", ex.Message, "Confira se a pasta está acessível e se o programa existe.");
+            return Resultado.Falha<IProcessoLongo>(Mensagens.Ler("ProcessoNaoIniciou"), ex.Message, Mensagens.Ler("ProcessoConfira"));
         }
 
         processo.BeginOutputReadLine();

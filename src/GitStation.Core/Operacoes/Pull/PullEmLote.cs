@@ -23,6 +23,6 @@ public sealed class PullEmLote(IProjetos projetos, IServicoDeDialogos dialogos, 
         var pull = await git.ExecutarAsync(Comando(projeto.Caminho), cancelar);
         if (!pull.EhOk) return ResultadoDoProjeto<ResultadoDePull>.Falha(pull.Erro);
 
-        return ResultadoDoProjeto<ResultadoDePull>.Ok(new(branch), "pull concluído" + (branch.Length > 0 ? " em " + branch : ""));
+        return ResultadoDoProjeto<ResultadoDePull>.Ok(new(branch), branch.Length > 0 ? Mensagens.Formatar("PullConcluidoEm", branch) : Mensagens.Ler("PullConcluido"));
     }
 }

@@ -5,3 +5,4 @@ global using GitStation.Core.Operacoes;
 global using GitStation.Core.Processos;
 global using GitStation.Core.Projetos;
 global using GitStation.Core.Repos;
+global using GitStation.Core.Localizacao;

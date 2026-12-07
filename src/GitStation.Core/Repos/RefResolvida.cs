@@ -7,8 +7,8 @@ public sealed record RefResolvida(string Ref, TipoDeRef Tipo)
 {
     public string Descricao => Tipo switch
     {
-        TipoDeRef.BranchLocal => "branch local",
-        TipoDeRef.BranchEmOrigin => "branch em origin",
+        TipoDeRef.BranchLocal => Mensagens.Ler("RefBranchLocal"),
+        TipoDeRef.BranchEmOrigin => Mensagens.Ler("RefBranchEmOrigin"),
         _ => "tag",
     };
 }

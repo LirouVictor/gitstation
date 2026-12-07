@@ -21,7 +21,7 @@ public sealed class StatusEmLote(IProjetos projetos, IServicoDeDialogos dialogos
         var arquivos = ArquivoAlterado.LerStatus(status.Valor.Texto)
             .Select(a => new LinhaDeConsulta($"{a.CodigoStatus} {a.Caminho}", Arquivo: a.Caminho)).ToArray();
         return arquivos.Length == 0
-            ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new(arquivos), "sem alterações")
-            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(Plural.De(arquivos.Length, "arquivo alterado", "arquivos alterados"), new(arquivos));
+            ? ResultadoDoProjeto<ResultadoDeConsulta>.Ok(new(arquivos), Mensagens.Ler("SemAlteracoes"))
+            : ResultadoDoProjeto<ResultadoDeConsulta>.Aviso(Plural.De(arquivos.Length, "ArquivosAlterados"), new(arquivos));
     }
 }

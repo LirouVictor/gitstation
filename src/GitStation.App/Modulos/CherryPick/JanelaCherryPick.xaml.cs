@@ -11,6 +11,7 @@ using GitStation.Core.Diff;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
 using Wpf.Ui.Controls;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.CherryPick;
 
@@ -218,7 +219,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         if (sender is not FrameworkElement { DataContext: PainelDeHistorico painel, Tag: DataGrid grade }) return;
         if (PainelDeHistorico.RevisoesParaComparar(grade.SelectedItems.OfType<LinhaDeCommit>()) is not { } revisoes)
         {
-            Avisar("Comparar estados", "Selecione dois commits deste projeto.", ControlAppearance.Caution);
+            Avisar(Textos.Ler("CherryCompararEstados"), Textos.Ler("CherrySelecioneDois"), ControlAppearance.Caution);
             return;
         }
         AbrirDiff(new(painel.Projeto.Caminho, Revisoes: revisoes));

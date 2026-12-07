@@ -47,14 +47,14 @@ public sealed partial class ServicoDiff(IGit git)
     internal static async Task<Resultado<RevisoesDoDiff>> PrepararIntervaloAsync(IGit git, string repo, RevisoesDoDiff revisoes, CancellationToken cancelar)
     {
         if (revisoes is not { Antes: { } antes, Stash: false })
-            return Resultado.Falha<RevisoesDoDiff>("Selecione dois commits para comparar o intervalo.");
+            return Resultado.Falha<RevisoesDoDiff>(Mensagens.Ler("DiffSelecioneDois"));
         if (revisoes.BaseDoIntervalo is not null) return Resultado.Ok(revisoes);
 
         var ancestral = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("merge-base").Opcao("--is-ancestor").Opcao("--end-of-options")
             .Argumento(antes).Argumento(revisoes.Depois), cancelar);
         if (!ancestral.Sucesso)
-            return Resultado.Falha<RevisoesDoDiff>("O Git não confirmou que o primeiro commit é ancestral do segundo.",
-                "Em clone raso, parte do histórico pode estar ausente.", "Use Comparar estados dos commits.");
+            return Resultado.Falha<RevisoesDoDiff>(Mensagens.Ler("DiffNaoAncestral"),
+                Mensagens.Ler("DiffCloneRaso"), Mensagens.Ler("DiffUseEstados"));
 
         // O commit bruto preserva o cabeçalho parent mesmo se o Git tratar a revisão como limite de um clone raso.
         var commit = await git.ExecutarAsync(Git.Em(repo).Comando("cat-file").Opcao("-p").Opcao("--end-of-options")
@@ -72,8 +72,8 @@ public sealed partial class ServicoDiff(IGit git)
             .Argumento(pai + "^{commit}"), cancelar);
         return baseDoIntervalo.EhOk
             ? Resultado.Ok(revisoes with { IncluirAntes = true, BaseDoIntervalo = baseDoIntervalo.Valor.PrimeiraLinha().Trim() })
-            : Resultado.Falha<RevisoesDoDiff>("O pai do primeiro commit não está disponível neste repositório.",
-                "Em clone raso, o intervalo precisa de mais histórico.", "Use Comparar estados dos commits.");
+            : Resultado.Falha<RevisoesDoDiff>(Mensagens.Ler("DiffPaiAusente"),
+                Mensagens.Ler("DiffCloneRasoIntervalo"), Mensagens.Ler("DiffUseEstados"));
     }
 
     // A árvore vazia o git conhece sem que exista no repositório: é a base quando o commit mais antigo é o raiz.
@@ -223,7 +223,7 @@ public sealed partial class ServicoDiff(IGit git)
     static Resultado<string> ValidarArquivoNovo(string repo, ArquivoAlterado arquivo, HashSet<ArquivoAlterado> atuais)
     {
         if (arquivo.Tipo != TipoAlteracao.Novo || !atuais.Contains(arquivo))
-            return Resultado.Falha<string>("O arquivo já não está na lista de arquivos novos. Atualize o diff.");
+            return Resultado.Falha<string>(Mensagens.Ler("DiffNaoEhMaisNovo"));
 
         try
         {
@@ -231,20 +231,20 @@ public sealed partial class ServicoDiff(IGit git)
             var caminho = Path.GetFullPath(arquivo.Caminho, raiz);
             var relativo = Path.GetRelativePath(raiz, caminho);
             if (Path.IsPathRooted(relativo) || relativo == ".." || relativo.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-                return Resultado.Falha<string>("O arquivo está fora do repositório.");
+                return Resultado.Falha<string>(Mensagens.Ler("DiffForaDoRepositorio"));
 
             var atributos = File.GetAttributes(caminho);
             if ((atributos & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
-                return Resultado.Falha<string>("Selecione um arquivo comum, sem links ou junções.");
+                return Resultado.Falha<string>(Mensagens.Ler("DiffArquivoComum"));
             for (var pasta = Path.GetDirectoryName(caminho); pasta is not null && !pasta.Equals(raiz, StringComparison.OrdinalIgnoreCase); pasta = Path.GetDirectoryName(pasta))
                 if (File.GetAttributes(pasta).HasFlag(FileAttributes.ReparsePoint))
-                    return Resultado.Falha<string>("O caminho do arquivo atravessa uma junção ou link.");
+                    return Resultado.Falha<string>(Mensagens.Ler("DiffAtravessaJuncao"));
 
             return Resultado.Ok(caminho);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            return Resultado.Falha<string>("Não foi possível localizar o arquivo novo.", ex.Message);
+            return Resultado.Falha<string>(Mensagens.Ler("DiffNaoLocalizouNovo"), ex.Message);
         }
     }
 
@@ -259,7 +259,7 @@ public sealed partial class ServicoDiff(IGit git)
     {
         var andamento = await new ConsultasGit(git).OperacaoEmAndamentoAsync(repo, cancelar);
         if (andamento.Length > 0)
-            return [.. arquivos.Select(_ => Resultado.Falha<Nada>(andamento, "Conclua ou aborte a operação antes de descartar alterações."))];
+            return [.. arquivos.Select(_ => Resultado.Falha<Nada>(andamento, Mensagens.Ler("DiffConcluaOuAborte")))];
 
         var nomes = arquivos.Select(a => a.Caminho).ToHashSet(StringComparer.Ordinal);
         var lista = await ListarEstadoAsync(repo, nomes.Contains, cancelar);
@@ -314,17 +314,17 @@ public sealed partial class ServicoDiff(IGit git)
     static Resultado<IReadOnlyList<string>> ValidarDescarte(string repo, ArquivoAlterado arquivo, HashSet<ArquivoAlterado> atuais)
     {
         if (arquivo.Assinatura is null || !atuais.Contains(arquivo))
-            return Resultado.Falha<IReadOnlyList<string>>("O conteúdo ou o status do arquivo mudou. Atualize a lista e tente novamente.");
+            return Resultado.Falha<IReadOnlyList<string>>(Mensagens.Ler("DiffStatusMudou"));
         if (arquivo.Tipo is TipoAlteracao.Novo or TipoAlteracao.EmConflito)
-            return Resultado.Falha<IReadOnlyList<string>>("Escolha um arquivo rastreado e sem conflito.");
+            return Resultado.Falha<IReadOnlyList<string>>(Mensagens.Ler("DiffArquivoRastreado"));
         if (Directory.Exists(Path.Combine(repo, arquivo.Caminho)))
-            return Resultado.Falha<IReadOnlyList<string>>("A ação aceita apenas arquivos.");
+            return Resultado.Falha<IReadOnlyList<string>>(Mensagens.Ler("DiffSoArquivos"));
 
         if (arquivo.Antigo is not { } antigo) return Resultado.Ok<IReadOnlyList<string>>([arquivo.Caminho]);
         var caminhoAntigo = Path.Combine(repo, antigo);
         if (!antigo.Equals(arquivo.Caminho, StringComparison.OrdinalIgnoreCase)
             && (File.Exists(caminhoAntigo) || Directory.Exists(caminhoAntigo)))
-            return Resultado.Falha<IReadOnlyList<string>>("O caminho anterior ao rename está ocupado.");
+            return Resultado.Falha<IReadOnlyList<string>>(Mensagens.Ler("DiffRenameOcupado"));
         return Resultado.Ok<IReadOnlyList<string>>([arquivo.Caminho, antigo]);
     }
 
@@ -361,7 +361,7 @@ public sealed partial class ServicoDiff(IGit git)
             return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
 
         var (atual, erro) = await LerSeExistirAsync(caminho, cancelar);
-        if (erro is not null) return Resultado.Falha<ModeloDiff>($"Não foi possível ler {arquivo.Nome}.", erro);
+        if (erro is not null) return Resultado.Falha<ModeloDiff>(Mensagens.Formatar("DiffNaoLeu", arquivo.Nome), erro);
         return (await MontarConteudoAsync(antes, atual, cancelar)).Mapear(m => ComOrigemLocal(m, referencia, revisao));
     }
 

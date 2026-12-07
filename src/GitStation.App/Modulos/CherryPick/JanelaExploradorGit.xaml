@@ -29,7 +29,7 @@
       </WrapPanel>
     </StackPanel>
     <DockPanel x:Name="BarraReflog" DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="Collapsed">
-      <c:Pilula DockPanel.Dock="Right" Texto="{loc:Texto Atualizar}" Icone="ArrowSync24" Click="AoAtualizarReflog"/>
+      <c:Pilula DockPanel.Dock="Right" Texto="{loc:Texto AtualizarLista}" Icone="ArrowSync24" Click="AoAtualizarReflog"/>
       <TextBlock Text="{loc:Texto InterfaceMovimentacoesDeHEAD}" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center"/>
     </DockPanel>
     <WrapPanel x:Name="FiltrosReflog" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,4">
@@ -65,7 +65,7 @@
               <StackPanel Margin="4,5" ToolTip="{Binding Rotulo}">
                 <TextBlock Text="{Binding Descricao}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                 <TextBlock Style="{StaticResource Texto.Legenda}" Margin="0,2,0,0">
-                  <Run Text="{Binding Seletor, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Data, Mode=OneWay, StringFormat='dd/MM/yyyy HH:mm'}"/>
+                  <Run Text="{Binding Seletor, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Data, Mode=OneWay, StringFormat=g}"/>
                 </TextBlock>
               </StackPanel>
             </DataTemplate>

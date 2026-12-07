@@ -73,7 +73,7 @@ public sealed class ServicoDeInstalacoes
     public async Task<Resultado<IReadOnlyList<VersaoDoFeed>>> ListarAsync(CancellationToken ct = default)
     {
         if (_gerente is null)
-            return Resultado.Falha<IReadOnlyList<VersaoDoFeed>>("Nenhuma origem de atualização configurada.", acao: "Informe a pasta de rede, a URL ou o GitHub em Sobre / Atualizações.");
+            return Resultado.Falha<IReadOnlyList<VersaoDoFeed>>(Mensagens.Ler("AtualizacaoSemOrigem"), acao: Mensagens.Ler("AtualizacaoInformeOrigem"));
         try
         {
             var atual = Situacao.VersaoAtual;
@@ -85,7 +85,7 @@ public sealed class ServicoDeInstalacoes
         catch (OperationCanceledException) { return Resultado.Falha<IReadOnlyList<VersaoDoFeed>>(Erro.Cancelado); }
         catch (Exception ex)
         {
-            return Resultado.Falha<IReadOnlyList<VersaoDoFeed>>("Não foi possível ler a origem de atualização.", ex.Message, "Confira se a pasta, a URL ou o token estão acessíveis.");
+            return Resultado.Falha<IReadOnlyList<VersaoDoFeed>>(Mensagens.Ler("AtualizacaoNaoLeuOrigem"), ex.Message, Mensagens.Ler("AtualizacaoConfiraOrigem"));
         }
     }
 
@@ -99,17 +99,17 @@ public sealed class ServicoDeInstalacoes
         Func<bool>? podeReiniciar = null, CancellationToken ct = default)
     {
         if (_gerente is not { Instalado: true } gerente)
-            return Resultado.Falha<Nada>("Este aplicativo está fora de uma instalação atualizável.", acao: "Abra o aplicativo instalado para atualizar.");
+            return Resultado.Falha<Nada>(Mensagens.Ler("AtualizacaoForaDeInstalacao"), acao: Mensagens.Ler("AtualizacaoAbraInstalado"));
         try
         {
             var feed = await ListarAsync(ct);
             if (!feed.EhOk) return Resultado.Falha<Nada>(feed.Erro);
-            if (feed.Valor.All(v => v.Versao != versao)) return Resultado.Falha<Nada>($"A versão {versao} não está mais na origem.");
+            if (feed.Valor.All(v => v.Versao != versao)) return Resultado.Falha<Nada>(Mensagens.Formatar("AtualizacaoVersaoSaiuDaOrigem", versao));
             await gerente.BaixarAsync(versao, progresso, ct);
             if (reiniciar)
             {
                 if (podeReiniciar?.Invoke() == false)
-                    return Resultado.Falha<Nada>("Há uma operação Git em andamento.", acao: "Aguarde a conclusão e tente atualizar novamente.");
+                    return Resultado.Falha<Nada>(Mensagens.Ler("AtualizacaoOperacaoGit"), acao: Mensagens.Ler("AtualizacaoAguardeConclusao"));
                 // 100% avisa a tela que vai instalar; a pausa dá tempo de o aviso aparecer antes de o app fechar.
                 progresso.Report(100);
                 await Task.Delay(TimeSpan.FromSeconds(1), ct);
@@ -120,7 +120,7 @@ public sealed class ServicoDeInstalacoes
         catch (OperationCanceledException) { return Resultado.Falha<Nada>(Erro.Cancelado); }
         catch (Exception ex)
         {
-            return Resultado.Falha<Nada>("A instalação da versão falhou.", ex.Message, "Tente de novo; a versão atual continua intacta.");
+            return Resultado.Falha<Nada>(Mensagens.Ler("AtualizacaoFalhou"), ex.Message, Mensagens.Ler("AtualizacaoTenteDeNovo"));
         }
     }
 

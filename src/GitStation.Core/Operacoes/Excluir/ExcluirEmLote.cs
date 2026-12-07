@@ -21,7 +21,7 @@ public sealed partial class ExcluirEmLote(
 {
     public override string Id => "git.excluir-branches";
 
-    public override string Nome => "Excluir branches / tags";
+    public override string Nome => Mensagens.Ler("ExcluirNome");
 
     /// <summary>main, master, develop ou release*: pedem confirmação reforçada.</summary>
     public static bool EhSensivel(string nome) => NomesSensiveis().IsMatch(nome.Trim());
@@ -39,7 +39,7 @@ public sealed partial class ExcluirEmLote(
         {
             if (!ConsultasGit.EhRepositorio(projeto.Caminho))
             {
-                lista.AddRange(opcoes.Nomes.Select(n => new PreviaDeExclusao(projeto, new AlvoDeExclusao(n) { Erro = "pasta do projeto não encontrada" })));
+                lista.AddRange(opcoes.Nomes.Select(n => new PreviaDeExclusao(projeto, new AlvoDeExclusao(n) { Erro = Mensagens.Ler("ExcluirPastaNaoEncontrada") })));
                 continue;
             }
 
@@ -53,9 +53,9 @@ public sealed partial class ExcluirEmLote(
     }
 
     protected override Erro? Validar(OpcoesDeExclusao opcoes, IReadOnlyList<Projeto> alvo) =>
-        opcoes.Nomes.Count == 0 ? new Erro("Informe ao menos um nome de branch ou tag")
-        : !opcoes.Local && !opcoes.Remoto ? new Erro("Escolha onde excluir", null, "Marque Local e/ou Remoto.")
-        : ExigeConfirmacaoExtra(opcoes) && !opcoes.ConfirmouExtra ? new Erro("Confirmação reforçada necessária", "Branch sensível (main, master, develop, release*) ou exclusão sem backup.", "Confirme no diálogo.")
+        opcoes.Nomes.Count == 0 ? new Erro(Mensagens.Ler("ExcluirInformeNome"))
+        : !opcoes.Local && !opcoes.Remoto ? new Erro(Mensagens.Ler("ExcluirEscolhaOnde"), null, Mensagens.Ler("ExcluirMarqueLocalRemoto"))
+        : ExigeConfirmacaoExtra(opcoes) && !opcoes.ConfirmouExtra ? new Erro(Mensagens.Ler("ExcluirConfirmacaoReforcada"), Mensagens.Ler("ExcluirBranchSensivel"), Mensagens.Ler("ExcluirConfirmeNoDialogo"))
         : base.Validar(opcoes, alvo);
 
     protected override async Task<OpcoesDeExclusao> PrepararOpcoesAsync(OpcoesDeExclusao opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
@@ -64,8 +64,8 @@ public sealed partial class ExcluirEmLote(
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDeExclusao opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
         var detalhes = opcoes.Previa.Select(i => $"{i.Projeto.Nome}: {Descrever(i.Alvo)}").ToList();
-        var texto = opcoes.Backup ? $"Cada item é copiado para {opcoes.PrefixoDoBackup}<nome>-<data> antes de ser apagado." : "SEM backup: o conteúdo apagado só volta pelo reflog.";
-        return Task.FromResult<Previa?>(new Previa("Excluir branches / tags", texto, detalhes));
+        var texto = opcoes.Backup ? Mensagens.Formatar("ExcluirComBackup", opcoes.PrefixoDoBackup) : Mensagens.Ler("ExcluirSemBackup");
+        return Task.FromResult<Previa?>(new Previa(Mensagens.Ler("ExcluirNome"), texto, detalhes));
     }
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeExclusao>> ExecutarEmProjeto(Projeto projeto, OpcoesDeExclusao opcoes, CancellationToken cancelar)
@@ -88,22 +88,22 @@ public sealed partial class ExcluirEmLote(
 
         var dados = new ResultadoDeExclusao(excluidos, backups);
         var mensagem = string.Join("; ", partes);
-        return falhas > 0 ? ResultadoDoProjeto<ResultadoDeExclusao>.Falha(mensagem, null, "Veja a Saída.") with { Dados = dados }
+        return falhas > 0 ? ResultadoDoProjeto<ResultadoDeExclusao>.Falha(mensagem, null, Mensagens.Ler("VejaASaida")) with { Dados = dados }
             : excluidos == 0 || avisos > 0 ? ResultadoDoProjeto<ResultadoDeExclusao>.Aviso(mensagem, dados)
             : ResultadoDoProjeto<ResultadoDeExclusao>.Ok(dados, mensagem);
     }
 
     static string Texto(AlvoDeExclusao alvo, ResultadoDaExclusao feito)
     {
-        var onde = feito.Feito.Count == 0 ? "nada foi excluído" : "excluída (" + string.Join(" + ", feito.Feito) + ")";
-        var backup = feito.Backups.Count > 0 ? $" | backup: {string.Join(", ", feito.Backups)} (restaurar: git switch -c {alvo.Nome} {feito.Backups[0]})" : "";
+        var onde = feito.Feito.Count == 0 ? Mensagens.Ler("ExcluirNadaExcluido") : Mensagens.Formatar("ExcluirExcluida", string.Join(" + ", feito.Feito));
+        var backup = feito.Backups.Count > 0 ? Mensagens.Formatar("ExcluirBackupRestaurar", string.Join(", ", feito.Backups), alvo.Nome, feito.Backups[0]) : "";
         return $"{alvo.Rotulo} - {onde}{backup}" + (feito.Detalhe.Length > 0 ? $" | {feito.Detalhe}" : "");
     }
 
     static string Descrever(AlvoDeExclusao a) =>
         a.Erro.Length > 0 ? $"{a.Nome} - {a.Erro}"
         : a.Tipo == TipoDeRefAlvo.Nenhum || a.Nada ? $"{a.Nome} - {a.Aviso}"
-        : $"{a.Rotulo} - excluir {string.Join(" + ", new[] { a.ExcluirLocal ? $"local {Curto(a.ShaLocal)}" : "", a.ExcluirRemoto ? $"origin {Curto(a.ShaRemoto)}" : "" }.Where(x => x.Length > 0))}";
+        : Mensagens.Formatar("ExcluirPrevia", a.Rotulo, string.Join(" + ", new[] { a.ExcluirLocal ? $"local {Curto(a.ShaLocal)}" : "", a.ExcluirRemoto ? $"origin {Curto(a.ShaRemoto)}" : "" }.Where(x => x.Length > 0)));
 
     static string Curto(string sha) => sha[..Math.Min(sha.Length, 9)];
 

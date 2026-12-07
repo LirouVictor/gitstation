@@ -8,13 +8,13 @@
               Title="{loc:Texto Branches}" Width="1040" Height="620" MinWidth="680" MinHeight="400" WindowStartupLocation="CenterOwner" FechaComEsc="True">
   <DockPanel Margin="16,4,16,16">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-      <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="{loc:Texto Atualizar}" Margin="8,0,0,0" Click="AoAtualizar" ToolTip="{loc:Texto InterfaceLerAsBranchesDeNovoF5}"/>
+      <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="{loc:Texto AtualizarLista}" Margin="8,0,0,0" Click="AoAtualizar" ToolTip="{loc:Texto InterfaceLerAsBranchesDeNovoF5}"/>
       <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Add24}" Content="{loc:Texto InterfaceNovaBranch}" Margin="8,0,0,0" Click="AoNova"/>
       <c:CampoDeBusca x:Name="Busca" PlaceholderText="{loc:Texto InterfaceFiltrarPorNomeOuMensagem}" TextChanged="AoFiltrar" AutomationProperties.Name="{loc:Texto InterfaceFiltrarBranches}"/>
     </DockPanel>
     <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Style="{StaticResource Texto.Legenda}" Margin="2,8,0,0"/>
     <c:GradePadrao x:Name="Grade" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
-                   TituloVazio="Nenhuma branch" DescricaoVazia="Nenhuma branch local com esse filtro."
+                   TituloVazio="{loc:Texto BranchesNenhuma}" DescricaoVazia="{loc:Texto BranchesNenhumaComFiltro}"
                    PreviewMouseRightButtonDown="AoCliqueDireito" ContextMenuOpening="AoAbrirMenu" MouseDoubleClick="AoDuploClique"
                    AutomationProperties.Name="{loc:Texto InterfaceBranchesLocais}">
       <c:GradePadrao.Columns>

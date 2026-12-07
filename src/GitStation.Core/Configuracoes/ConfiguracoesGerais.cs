@@ -14,7 +14,7 @@ public static class FerramentasDeDiff
     {
         Tortoise => "TortoiseGit",
         WinMerge => "WinMerge",
-        _ => "GitStation (interno)",
+        _ => Mensagens.Ler("DiffInterno"),
     };
 
     /// <summary>Valor desconhecido ou vazio vira o interno.</summary>
@@ -55,18 +55,18 @@ public sealed record AlinhamentoDeGrupo
 
     public Erro? Validar()
     {
-        var regra = Rotulo.Length > 0 ? $"Regra \"{Rotulo}\": " : "";
+        var regra = Rotulo.Length > 0 ? Mensagens.Formatar("RegraRotulo", Rotulo) : "";
         var temGrupo = !string.IsNullOrWhiteSpace(GrupoDestino);
         var temProjeto = !string.IsNullOrWhiteSpace(ProjetoDestino);
         if (Origens.Count == 0 || temGrupo == temProjeto)
-            return new Erro($"{regra}informe os projetos de origem e escolha um grupo ou um projeto de destino.");
+            return new Erro(Mensagens.Formatar("RegraOrigemEDestino", regra));
         if (temProjeto && !Path.IsPathFullyQualified(ProjetoDestino))
-            return new Erro($"{regra}selecione um projeto de destino do catálogo.");
+            return new Erro(Mensagens.Formatar("RegraProjetoDoCatalogo", regra));
         if (string.IsNullOrWhiteSpace(ArquivoXml) || Path.IsPathRooted(ArquivoXml)
             || ArquivoXml.Split('/', '\\').Any(p => p is ".." or "." or ""))
-            return new Erro($"{regra}informe o caminho do XML relativo à raiz do repositório.");
+            return new Erro(Mensagens.Formatar("RegraCaminhoDoXml", regra));
         if (Propriedade.Split('/').Any(string.IsNullOrWhiteSpace))
-            return new Erro($"{regra}informe o caminho da propriedade no XML, separado por barras.");
+            return new Erro(Mensagens.Formatar("RegraPropriedadeDoXml", regra));
         return null;
     }
 }
@@ -106,14 +106,14 @@ public sealed record RegraDeCheckout
     {
         if (!Ligada) return null;
         var todos = Todos;
-        if (todos.Count == 0) return new Erro("Adicione ao menos uma regra de checkout ou desligue o alinhamento.");
+        if (todos.Count == 0) return new Erro(Mensagens.Ler("RegraAoMenosUma"));
         foreach (var alinhamento in todos)
             if (alinhamento.Validar() is { } erro) return erro;
         var repetida = todos.SelectMany(a => a.Origens.Select(o => (Origem: o, Regra: a.Rotulo)))
             .GroupBy(x => x.Origem, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1);
         return repetida is null ? null
-            : new Erro($"O projeto {repetida.Key} é origem de mais de uma regra ({string.Join(", ", repetida.Select(x => x.Regra))}).",
-                null, "Cada projeto de origem só pode disparar uma regra.");
+            : new Erro(Mensagens.Formatar("RegraOrigemRepetida", repetida.Key, string.Join(", ", repetida.Select(x => x.Regra))),
+                null, Mensagens.Ler("RegraUmaPorOrigem"));
     }
 }
 
@@ -151,17 +151,17 @@ public sealed record ConfiguracoesGerais
     /// <summary>Nulo se pode gravar; senão, o motivo.</summary>
     public Erro? Validar()
     {
-        if (Git.FetchMinutos is < 1 or > 240) return new Erro("Intervalo do fetch inválido", $"{Git.FetchMinutos} minutos.", "Use de 1 a 240 minutos.");
-        if (!FerramentasDeDiff.Todas.Contains(Git.FerramentaDeDiff)) return new Erro("Ferramenta de diff desconhecida", Git.FerramentaDeDiff);
+        if (Git.FetchMinutos is < 1 or > 240) return new Erro(Mensagens.Ler("FetchIntervaloInvalido"), Mensagens.Formatar("FetchMinutos", Git.FetchMinutos), Mensagens.Ler("FetchUseDe1A240"));
+        if (!FerramentasDeDiff.Todas.Contains(Git.FerramentaDeDiff)) return new Erro(Mensagens.Ler("DiffFerramentaDesconhecida"), Git.FerramentaDeDiff);
         if (Ssh.Cliente == ClienteSsh.Plink)
         {
             if (Ssh.ExecutavelPlink.Length > 0 && (!Path.IsPathFullyQualified(Ssh.ExecutavelPlink)
                 || !string.Equals(Path.GetFileName(Ssh.ExecutavelPlink), "plink.exe", StringComparison.OrdinalIgnoreCase)
                 || !File.Exists(Ssh.ExecutavelPlink)))
-                return new Erro("Plink não encontrado", "Selecione o plink.exe do PuTTY ou deixe o campo vazio para usar o padrão.");
+                return new Erro(Mensagens.Ler("PlinkNaoEncontrado"), Mensagens.Ler("PlinkSelecione"));
             if (Ssh.ChavePpk.Length > 0 && (!Path.IsPathFullyQualified(Ssh.ChavePpk)
                 || !string.Equals(Path.GetExtension(Ssh.ChavePpk), ".ppk", StringComparison.OrdinalIgnoreCase) || !File.Exists(Ssh.ChavePpk)))
-                return new Erro("Chave .ppk não encontrada", "Escolha uma chave existente ou deixe o campo vazio para usar o Pageant.");
+                return new Erro(Mensagens.Ler("PpkNaoEncontrada"), Mensagens.Ler("PpkEscolha"));
         }
         return RegraDeCheckout.Validar();
     }

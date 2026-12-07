@@ -21,7 +21,7 @@ public sealed partial class PainelDeProgresso : ObservableObject
 
 public sealed record LinhaDoHistoricoDeVersoes(NotasDaVersao Entrada, bool EhAtual, bool EhMaisNova)
 {
-    public string DataFormatada => Entrada.Data?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "";
+    public string DataFormatada => Entrada.Data?.ToString("d", CultureInfo.CurrentCulture) ?? "";
 
     public bool SemNotas => Entrada.Secoes.Count == 0;
 }

@@ -1,0 +1,824 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ArmazenamentoNaoLeu" xml:space="preserve"><value>Could not read {0}.json</value></data>
+  <data name="ArmazenamentoCorrijaOuApague" xml:space="preserve"><value>Fix or delete the file {0}.</value></data>
+  <data name="ArmazenamentoVersaoMaisNova" xml:space="preserve"><value>{0}.json is from a newer version of GitStation</value></data>
+  <data name="ArmazenamentoAtualizeAntesDeGravar" xml:space="preserve"><value>Update GitStation before saving.</value></data>
+  <data name="ArmazenamentoNaoGravou" xml:space="preserve"><value>Could not save {0}.json</value></data>
+  <data name="ArmazenamentoConfiraPermissoes" xml:space="preserve"><value>Check permissions and disk space.</value></data>
+  <data name="ArmazenamentoArquivoVazio" xml:space="preserve"><value>Empty file.</value></data>
+  <data name="ArmazenamentoVersoes" xml:space="preserve"><value>File v{0}, program v{1}.</value></data>
+  <data name="ArmazenamentoAtualize" xml:space="preserve"><value>Update GitStation.</value></data>
+  <data name="ArmazenamentoSemDados" xml:space="preserve"><value>Missing 'dados' field.</value></data>
+  <data name="ArmazenamentoDadosNulos" xml:space="preserve"><value>Null data.</value></data>
+  <data name="ArmazenamentoAindaNaoExiste" xml:space="preserve"><value>{0}.json does not exist yet</value></data>
+  <data name="ArmazenamentoGraveUmaVez" xml:space="preserve"><value>Save the data once.</value></data>
+  <data name="HistoricoNotasDaVersao" xml:space="preserve"><value>Release notes</value></data>
+  <data name="AtualizacaoSemOrigem" xml:space="preserve"><value>No update source is configured.</value></data>
+  <data name="AtualizacaoInformeOrigem" xml:space="preserve"><value>Enter the network folder, the URL or GitHub in About / Updates.</value></data>
+  <data name="AtualizacaoNaoLeuOrigem" xml:space="preserve"><value>Could not read the update source.</value></data>
+  <data name="AtualizacaoConfiraOrigem" xml:space="preserve"><value>Check that the folder, the URL or the token are accessible.</value></data>
+  <data name="AtualizacaoForaDeInstalacao" xml:space="preserve"><value>This app is not running from an updatable installation.</value></data>
+  <data name="AtualizacaoAbraInstalado" xml:space="preserve"><value>Open the installed app to update.</value></data>
+  <data name="AtualizacaoVersaoSaiuDaOrigem" xml:space="preserve"><value>Version {0} is no longer in the source.</value></data>
+  <data name="AtualizacaoOperacaoGit" xml:space="preserve"><value>A Git operation is in progress.</value></data>
+  <data name="AtualizacaoAguardeConclusao" xml:space="preserve"><value>Wait for it to finish and try updating again.</value></data>
+  <data name="AtualizacaoFalhou" xml:space="preserve"><value>Installing the version failed.</value></data>
+  <data name="AtualizacaoTenteDeNovo" xml:space="preserve"><value>Try again; the current version is still intact.</value></data>
+  <data name="NaoVersionados_Um" xml:space="preserve"><value>{0} untracked</value></data>
+  <data name="NaoVersionados_Outros" xml:space="preserve"><value>{0} untracked</value></data>
+  <data name="EstadoSemUpstream" xml:space="preserve"><value>no upstream</value></data>
+  <data name="EstadoUpstreamIndisponivel" xml:space="preserve"><value>upstream unavailable</value></data>
+  <data name="EstadoEmDia" xml:space="preserve"><value>up to date</value></data>
+  <data name="EstadoPastaNaoEncontrada" xml:space="preserve"><value>folder not found</value></data>
+  <data name="EstadoNaoLeuStatus" xml:space="preserve"><value>could not read git status</value></data>
+  <data name="EmAndamentoRebase" xml:space="preserve"><value>rebase in progress</value></data>
+  <data name="EmAndamentoCherryPick" xml:space="preserve"><value>cherry-pick in progress</value></data>
+  <data name="EmAndamentoRevert" xml:space="preserve"><value>revert in progress</value></data>
+  <data name="EmAndamentoMerge" xml:space="preserve"><value>merge in progress</value></data>
+  <data name="HttpNaoFalou" xml:space="preserve"><value>Could not reach {0}</value></data>
+  <data name="HttpConfiraRede" xml:space="preserve"><value>Check the network/VPN and the server address.</value></data>
+  <data name="HttpDiscoCheio" xml:space="preserve"><value>The disk filled up during the download</value></data>
+  <data name="HttpFalhaAoBaixar" xml:space="preserve"><value>Download from {0} failed</value></data>
+  <data name="HttpLibereEspaco" xml:space="preserve"><value>Free up space and try again.</value></data>
+  <data name="HttpConfiraRedeDeNovo" xml:space="preserve"><value>Check the network/VPN and try again.</value></data>
+  <data name="GrupoSemGrupo" xml:space="preserve"><value>No group</value></data>
+  <data name="GrupoInvalido" xml:space="preserve"><value>Invalid group</value></data>
+  <data name="GrupoNomesUnicos" xml:space="preserve"><value>Group names and identifiers must be valid and unique: "{0}".</value></data>
+  <data name="GrupoProjetoVazio" xml:space="preserve"><value>Group "{0}" has an empty project or pattern.</value></data>
+  <data name="GrupoCorInvalida" xml:space="preserve"><value>Invalid color</value></data>
+  <data name="GrupoCorFormato" xml:space="preserve"><value>The color of group "{0}" must be #RRGGBB, or empty to follow the theme.</value></data>
+  <data name="ProjetosCaminhoInvalido" xml:space="preserve"><value>Invalid path</value></data>
+  <data name="ProjetosCaminhoAbsoluto" xml:space="preserve"><value>Search folders and repositories need an absolute path.</value></data>
+  <data name="ProtecaoOuTicket" xml:space="preserve"><value> or a ticket key (e.g. SALES-123: ...)</value></data>
+  <data name="ProtecaoMensagemVazia" xml:space="preserve"><value>The commit message is empty.</value></data>
+  <data name="ProtecaoForaDoPadrao" xml:space="preserve"><value>The message does not follow the team convention. Use {0}. E.g. "feat(sales): new orders screen".</value></data>
+  <data name="ErroCancelado" xml:space="preserve"><value>Canceled</value></data>
+  <data name="ErroCanceladoExplicacao" xml:space="preserve"><value>The operation was canceled before it finished.</value></data>
+  <data name="GitNaoIniciou" xml:space="preserve"><value>did not start</value></data>
+  <data name="GitTempoLimite" xml:space="preserve"><value>timed out</value></data>
+  <data name="GitCodigo" xml:space="preserve"><value>exit code {0}</value></data>
+  <data name="GitTerminou" xml:space="preserve"><value>[{0}] Git finished · {1} · {2:0.000} s</value></data>
+  <data name="GitLinhasOmitidas" xml:space="preserve"><value>[{0}] {1} more lines omitted.</value></data>
+  <data name="ResumoNaoExecutados" xml:space="preserve"><value>  Not run: {0}</value></data>
+  <data name="ResumoTotais" xml:space="preserve"><value>{0} ok, {1} with warnings, {2} with errors</value></data>
+  <data name="ResumoInterrompido" xml:space="preserve"><value> (interrupted)</value></data>
+  <data name="FilaCommitNaoEncontrado" xml:space="preserve"><value>commit not found in this project (run a fetch)</value></data>
+  <data name="FilaCommitDeMerge" xml:space="preserve"><value>merge commit: the queue does not apply it</value></data>
+  <data name="FilaConteudoJaExiste" xml:space="preserve"><value>the content already exists in the target</value></data>
+  <data name="FilaSemHeadAntes" xml:space="preserve"><value>could not identify HEAD before the cherry-pick</value></data>
+  <data name="ArquivosEmConflito_Um" xml:space="preserve"><value>{0} file in conflict</value></data>
+  <data name="ArquivosEmConflito_Outros" xml:space="preserve"><value>{0} files in conflict</value></data>
+  <data name="FilaFalhaNoCherryPick" xml:space="preserve"><value>cherry-pick failed</value></data>
+  <data name="FilaNaoCorresponde" xml:space="preserve"><value>The current cherry-pick does not match the queue item.</value></data>
+  <data name="FilaAindaConflito" xml:space="preserve"><value>There are still {0}: {1}. Resolve them and run git add.</value></data>
+  <data name="FilaSobraramMarcadores" xml:space="preserve"><value>Conflict markers (&lt;&lt;&lt;&lt;&lt;&lt;&lt; / &gt;&gt;&gt;&gt;&gt;&gt;&gt;) are left in: {0}.</value></data>
+  <data name="FilaAplicadoManual" xml:space="preserve"><value>applied with a manual resolution</value></data>
+  <data name="FilaNaoPulou" xml:space="preserve"><value>Could not skip the cherry-pick: {0}</value></data>
+  <data name="FilaResultadoVazio" xml:space="preserve"><value>empty result: the content already existed</value></data>
+  <data name="FilaNaoConcluiu" xml:space="preserve"><value>Could not finish the cherry-pick: {0}</value></data>
+  <data name="FilaSemItemAtivo" xml:space="preserve"><value>The queue has no active item.</value></data>
+  <data name="FilaPuladoPorVoce" xml:space="preserve"><value>skipped by you</value></data>
+  <data name="FilaPastaNaoEncontrada" xml:space="preserve"><value>{0}: folder not found</value></data>
+  <data name="FilaExternoPreservado" xml:space="preserve"><value>{0}: an external or unidentified cherry-pick was kept</value></data>
+  <data name="FilaNaoAbortou" xml:space="preserve"><value>could not abort the cherry-pick: {0}</value></data>
+  <data name="FilaAbortado" xml:space="preserve"><value>in-progress cherry-pick aborted</value></data>
+  <data name="FilaNadaADesfazer" xml:space="preserve"><value>nothing to undo</value></data>
+  <data name="FilaNaoRestauradoBranch" xml:space="preserve"><value>not restored (no longer on branch "{0}")</value></data>
+  <data name="FilaNaoRestauradoHead" xml:space="preserve"><value>not restored (HEAD could not be identified)</value></data>
+  <data name="FilaJaNoHeadInicial" xml:space="preserve"><value>was already at the initial HEAD</value></data>
+  <data name="FilaNaoRestauradoExternos" xml:space="preserve"><value>not restored (the history has external commits or commits not recorded in the queue)</value></data>
+  <data name="FilaNaoRestauradoOperacao" xml:space="preserve"><value>not restored (a Git operation is in progress)</value></data>
+  <data name="FilaNaoRestauradoAlteracoes" xml:space="preserve"><value>not restored (there are local changes or the status could not be read)</value></data>
+  <data name="FilaNaoRestauradoIgnorados" xml:space="preserve"><value>not restored (restoring could overwrite ignored local files)</value></data>
+  <data name="FilaNaoRestauradoMudou" xml:space="preserve"><value>not restored (the branch or HEAD changed during the check)</value></data>
+  <data name="FilaNaoRestaurou" xml:space="preserve"><value>could not restore</value></data>
+  <data name="FilaDesfeitoAoAbortar" xml:space="preserve"><value>undone when the queue was aborted</value></data>
+  <data name="FilaVoltouAoHead" xml:space="preserve"><value>"{0}" is back at the initial HEAD</value></data>
+  <data name="FilaConcluidoNoGit" xml:space="preserve"><value>applied (finished by you in git)</value></data>
+  <data name="ArquivoAdicionado" xml:space="preserve"><value>Added</value></data>
+  <data name="ArquivoExcluido" xml:space="preserve"><value>Deleted</value></data>
+  <data name="ArquivoModificado" xml:space="preserve"><value>Modified</value></data>
+  <data name="ArquivoTipoAlterado" xml:space="preserve"><value>Type changed</value></data>
+  <data name="FilaDeCherryPick" xml:space="preserve"><value>Cherry-pick queue</value></data>
+  <data name="FilaJaRodando" xml:space="preserve"><value>The queue is already running</value></data>
+  <data name="FilaSemPendentes" xml:space="preserve"><value>The queue has no pending commits</value></data>
+  <data name="FilaAdicioneCommits" xml:space="preserve"><value>Add commits from the Cherry-pick window.</value></data>
+  <data name="FilaInformeDestino" xml:space="preserve"><value>Enter the target branch</value></data>
+  <data name="FilaPreenchaDestino" xml:space="preserve"><value>Fill in the queue target.</value></data>
+  <data name="FilaNadaPendente" xml:space="preserve"><value>nothing pending</value></data>
+  <data name="Aplicados_Um" xml:space="preserve"><value>{0} applied</value></data>
+  <data name="Aplicados_Outros" xml:space="preserve"><value>{0} applied</value></data>
+  <data name="Pulados_Um" xml:space="preserve"><value>{0} skipped</value></data>
+  <data name="Pulados_Outros" xml:space="preserve"><value>{0} skipped</value></data>
+  <data name="FilaSoLocal" xml:space="preserve"><value>The commits were applied locally only. Push when you want to publish them.</value></data>
+  <data name="FilaPausada" xml:space="preserve"><value>{0} - {1} (queue paused)</value></data>
+  <data name="FilaParadaPeloUsuario" xml:space="preserve"><value>queue stopped by the user</value></data>
+  <data name="PreparoPastaNaoEncontrada" xml:space="preserve"><value>the project folder was not found</value></data>
+  <data name="PreparoRebaseOuMerge" xml:space="preserve"><value>a rebase/merge is in progress: finish or abort it first</value></data>
+  <data name="PreparoCherryPickDeFora" xml:space="preserve"><value>a cherry-pick from outside this queue is in progress: finish or abort it first</value></data>
+  <data name="PreparoForaDaBranch" xml:space="preserve"><value>the project is no longer on branch "{0}" (it is on "{1}"): switch back to it</value></data>
+  <data name="PreparoCherryPick" xml:space="preserve"><value>a cherry-pick is in progress: finish or abort it first</value></data>
+  <data name="PreparoBranchInvalida" xml:space="preserve"><value>invalid target branch name</value></data>
+  <data name="PreparoAlteracoesLocais" xml:space="preserve"><value>there are local changes in the folder (commit or stash them first)</value></data>
+  <data name="PreparoBranchNaoExiste" xml:space="preserve"><value>target branch "{0}" does not exist</value></data>
+  <data name="PreparoEhTag" xml:space="preserve"><value>"{0}" is a tag: the target must be a branch</value></data>
+  <data name="PreparoNaoTrocou" xml:space="preserve"><value>could not switch to "{0}"</value></data>
+  <data name="StashDosCommits" xml:space="preserve"><value>Stash the selected commits</value></data>
+  <data name="StashesCriados_Um" xml:space="preserve"><value>{0} stash created</value></data>
+  <data name="StashesCriados_Outros" xml:space="preserve"><value>{0} stashes created</value></data>
+  <data name="StashSemPai" xml:space="preserve"><value>, {0} without a parent commit (skipped)</value></data>
+  <data name="StashFalhas" xml:space="preserve"><value>{0}, {1} failed</value></data>
+  <data name="StashParaAplicar" xml:space="preserve"><value>To apply: Stash pop. The working folder and the branch were not changed.</value></data>
+  <data name="CredencialToken" xml:space="preserve"><value>Access token</value></data>
+  <data name="CredencialSenha" xml:space="preserve"><value>Password</value></data>
+  <data name="CredencialGithub" xml:space="preserve"><value>GitHub (updates)</value></data>
+  <data name="CredencialAusente" xml:space="preserve"><value>There is no credential for {0}</value></data>
+  <data name="CredencialCadastre" xml:space="preserve"><value>Add it in Settings &gt; Credentials.</value></data>
+  <data name="CredencialNaoAbriu" xml:space="preserve"><value>Could not open the credential for {0}</value></data>
+  <data name="CredencialOutroUsuario" xml:space="preserve"><value>It was saved by another Windows user or is corrupted.</value></data>
+  <data name="CredencialCadastreDeNovo" xml:space="preserve"><value>Add it again.</value></data>
+  <data name="CredencialInformeSegredo" xml:space="preserve"><value>Enter the secret</value></data>
+  <data name="CredencialParaApagar" xml:space="preserve"><value>To delete it, use Remove.</value></data>
+  <data name="DiffInterno" xml:space="preserve"><value>GitStation (built-in)</value></data>
+  <data name="RegraRotulo" xml:space="preserve"><value>Rule "{0}":</value></data>
+  <data name="RegraOrigemEDestino" xml:space="preserve"><value>{0}enter the source projects and choose a target group or project.</value></data>
+  <data name="RegraProjetoDoCatalogo" xml:space="preserve"><value>{0}select a target project from the catalog.</value></data>
+  <data name="RegraCaminhoDoXml" xml:space="preserve"><value>{0}enter the XML path relative to the repository root.</value></data>
+  <data name="RegraPropriedadeDoXml" xml:space="preserve"><value>{0}enter the property path in the XML, separated by slashes.</value></data>
+  <data name="RegraAoMenosUma" xml:space="preserve"><value>Add at least one checkout rule or turn off alignment.</value></data>
+  <data name="RegraOrigemRepetida" xml:space="preserve"><value>Project {0} is the source of more than one rule ({1}).</value></data>
+  <data name="RegraUmaPorOrigem" xml:space="preserve"><value>Each source project can trigger only one rule.</value></data>
+  <data name="FetchIntervaloInvalido" xml:space="preserve"><value>Invalid fetch interval</value></data>
+  <data name="FetchMinutos" xml:space="preserve"><value>{0} minutes.</value></data>
+  <data name="FetchUseDe1A240" xml:space="preserve"><value>Use 1 to 240 minutes.</value></data>
+  <data name="DiffFerramentaDesconhecida" xml:space="preserve"><value>Unknown diff tool</value></data>
+  <data name="PlinkNaoEncontrado" xml:space="preserve"><value>Plink not found</value></data>
+  <data name="PlinkSelecione" xml:space="preserve"><value>Select PuTTY's plink.exe or leave the field empty to use the default.</value></data>
+  <data name="PpkNaoEncontrada" xml:space="preserve"><value>.ppk key not found</value></data>
+  <data name="PpkEscolha" xml:space="preserve"><value>Choose an existing key or leave the field empty to use Pageant.</value></data>
+  <data name="LocalForaDoGit" xml:space="preserve"><value>Untracked</value></data>
+  <data name="LocalConflito" xml:space="preserve"><value>Conflict</value></data>
+  <data name="LocalStagingETrabalho" xml:space="preserve"><value>Staging and working tree</value></data>
+  <data name="LocalTrabalho" xml:space="preserve"><value>Working tree</value></data>
+  <data name="DescricaoNovo" xml:space="preserve"><value>new (outside git)</value></data>
+  <data name="DescricaoAdicionado" xml:space="preserve"><value>added</value></data>
+  <data name="DescricaoExcluido" xml:space="preserve"><value>deleted</value></data>
+  <data name="DescricaoRenomeado" xml:space="preserve"><value>renamed from {0}</value></data>
+  <data name="DescricaoEmConflito" xml:space="preserve"><value>in conflict</value></data>
+  <data name="DescricaoModificado" xml:space="preserve"><value>modified</value></data>
+  <data name="EdicaoSelecioneArquivo" xml:space="preserve"><value>Select a file from the working tree.</value></data>
+  <data name="CaminhoAtravessaLink" xml:space="preserve"><value>The path goes through a link.</value></data>
+  <data name="EdicaoMudouNoDisco" xml:space="preserve"><value>The file changed on disk. Reopen the diff.</value></data>
+  <data name="EdicaoCodificacao" xml:space="preserve"><value>Could not save the file in its original encoding.</value></data>
+  <data name="ConflitoMudou" xml:space="preserve"><value>The conflict changed since the preview.</value></data>
+  <data name="ConflitoAtualizeLista" xml:space="preserve"><value>Refresh the file list and open the conflict again.</value></data>
+  <data name="ConflitoNaoConferiu" xml:space="preserve"><value>Could not check {0}.</value></data>
+  <data name="ArquivoForaDaArea" xml:space="preserve"><value>The file is outside the repository's working tree.</value></data>
+  <data name="WinMergeHeadAtual" xml:space="preserve"><value>HEAD (current commit)</value></data>
+  <data name="WinMergeSeusArquivos" xml:space="preserve"><value>Your files</value></data>
+  <data name="ConflitoNaoGravou" xml:space="preserve"><value>Could not save {0}.</value></data>
+  <data name="LadoCommit" xml:space="preserve"><value>Commit</value></data>
+  <data name="LadoUsarDoCommit" xml:space="preserve"><value>Use from commit</value></data>
+  <data name="LadoBranch" xml:space="preserve"><value>Branch</value></data>
+  <data name="LadoUsarDaBranch" xml:space="preserve"><value>Use from branch</value></data>
+  <data name="LadoSeuCommit" xml:space="preserve"><value>   (your commit being reapplied)</value></data>
+  <data name="LadoNovaBase" xml:space="preserve"><value>New base</value></data>
+  <data name="LadoUsarDaNovaBase" xml:space="preserve"><value>Use from new base</value></data>
+  <data name="LadoNovaBaseCurto" xml:space="preserve"><value>new base</value></data>
+  <data name="LadoOndeAplica" xml:space="preserve"><value>   (where the commit is being applied)</value></data>
+  <data name="LadoComoEstaHoje" xml:space="preserve"><value>as it is today</value></data>
+  <data name="LadoManter" xml:space="preserve"><value>Keep {0}</value></data>
+  <data name="LadoSendoAplicado" xml:space="preserve"><value>   (what is being applied)</value></data>
+  <data name="LadoReversao" xml:space="preserve"><value>Revert</value></data>
+  <data name="LadoUsarDaReversao" xml:space="preserve"><value>Use from revert</value></data>
+  <data name="LadoReversaoCurto" xml:space="preserve"><value>revert</value></data>
+  <data name="LadoDesfazendo" xml:space="preserve"><value>undoing {0}</value></data>
+  <data name="LadoBranchMesclada" xml:space="preserve"><value>merged branch</value></data>
+  <data name="LadoUsarDa" xml:space="preserve"><value>Use from {0}</value></data>
+  <data name="LadoSendoMesclada" xml:space="preserve"><value>   (being merged)</value></data>
+  <data name="LadoUsarDoStash" xml:space="preserve"><value>Use from stash</value></data>
+  <data name="LadoStashAplicado" xml:space="preserve"><value>change being applied (stash pop / apply)</value></data>
+  <data name="PatchConteudoMudou" xml:space="preserve"><value>The content changed since it was opened. Refresh the diff before copying.</value></data>
+  <data name="PatchSemAlteracoes" xml:space="preserve"><value>Git found no changes in this scope. Refresh the diff.</value></data>
+  <data name="TortoiseNaoEncontrado" xml:space="preserve"><value>TortoiseGit not found</value></data>
+  <data name="TortoiseInstale" xml:space="preserve"><value>Install TortoiseGit, set its folder in Settings or choose another diff tool in Settings &gt; Git.</value></data>
+  <data name="WinMergeNaoEncontrado" xml:space="preserve"><value>WinMerge not found</value></data>
+  <data name="WinMergeInstale" xml:space="preserve"><value>Install WinMerge (winmerge.org), set its path in Settings or choose another diff tool.</value></data>
+  <data name="WinMergeSeuLado" xml:space="preserve"><value>Your side</value></data>
+  <data name="WinMergeBase" xml:space="preserve"><value>Base</value></data>
+  <data name="WinMergeEntrando" xml:space="preserve"><value>Incoming</value></data>
+  <data name="DiffRevisaoInvalida" xml:space="preserve"><value>Invalid revision for the external tool</value></data>
+  <data name="ConflitoUU" xml:space="preserve"><value>changed on both sides</value></data>
+  <data name="ConflitoAA" xml:space="preserve"><value>created on both sides</value></data>
+  <data name="ConflitoDU" xml:space="preserve"><value>deleted on one side, changed on the other</value></data>
+  <data name="ConflitoAU" xml:space="preserve"><value>created on one side</value></data>
+  <data name="ConflitoDD" xml:space="preserve"><value>deleted on both sides</value></data>
+  <data name="Conflitos_Um" xml:space="preserve"><value>{0} conflict</value></data>
+  <data name="Conflitos_Outros" xml:space="preserve"><value>{0} conflicts</value></data>
+  <data name="ConflitoSemEscolha" xml:space="preserve"><value>There are still {0} without a choice.</value></data>
+  <data name="ConflitoEscolhaTodos" xml:space="preserve"><value>Choose a side (or edit the result) in all of them before saving.</value></data>
+  <data name="ConflitoRestaurado" xml:space="preserve"><value>The file was restored. Fix the git problem and try saving again.</value></data>
+  <data name="ConflitoConfiraIndice" xml:space="preserve"><value>Check the file and the index in the repository before trying again.</value></data>
+  <data name="ConflitoNaoMarcou" xml:space="preserve"><value>Could not mark the conflict as resolved (git add).</value></data>
+  <data name="ConflitoNaoJuntou" xml:space="preserve"><value>Could not merge the file versions.</value></data>
+  <data name="DiffEscolhaLinha" xml:space="preserve"><value>Choose a line of the file.</value></data>
+  <data name="DiffLinhaSemCommit" xml:space="preserve"><value>Local line, not committed yet.</value></data>
+  <data name="DiffArquivoMudou" xml:space="preserve"><value>The file changed. Refresh the diff.</value></data>
+  <data name="DiffConcluaOperacao" xml:space="preserve"><value>Finish the Git operation in progress before discarding.</value></data>
+  <data name="DiffHeadMudou" xml:space="preserve"><value>The branch or HEAD changed since it was opened. Refresh the diff.</value></data>
+  <data name="DiffConteudoMudou" xml:space="preserve"><value>The content changed since it was opened. Refresh the diff.</value></data>
+  <data name="DiffTrechoSemAlteracoes" xml:space="preserve"><value>The selected range has no applicable changes.</value></data>
+  <data name="DiffSelecioneDois" xml:space="preserve"><value>Select two commits to compare the range.</value></data>
+  <data name="DiffNaoAncestral" xml:space="preserve"><value>Git did not confirm that the first commit is an ancestor of the second.</value></data>
+  <data name="DiffCloneRaso" xml:space="preserve"><value>In a shallow clone, part of the history may be missing.</value></data>
+  <data name="DiffUseEstados" xml:space="preserve"><value>Use Compare commit states.</value></data>
+  <data name="DiffPaiAusente" xml:space="preserve"><value>The parent of the first commit is not available in this repository.</value></data>
+  <data name="DiffCloneRasoIntervalo" xml:space="preserve"><value>In a shallow clone, the range needs more history.</value></data>
+  <data name="DiffNaoEhMaisNovo" xml:space="preserve"><value>The file is no longer in the list of new files. Refresh the diff.</value></data>
+  <data name="DiffForaDoRepositorio" xml:space="preserve"><value>The file is outside the repository.</value></data>
+  <data name="DiffArquivoComum" xml:space="preserve"><value>Select a regular file, without links or junctions.</value></data>
+  <data name="DiffAtravessaJuncao" xml:space="preserve"><value>The file path goes through a junction or link.</value></data>
+  <data name="DiffNaoLocalizouNovo" xml:space="preserve"><value>Could not locate the new file.</value></data>
+  <data name="DiffConcluaOuAborte" xml:space="preserve"><value>Finish or abort the operation before discarding changes.</value></data>
+  <data name="DiffStatusMudou" xml:space="preserve"><value>The file's content or status changed. Refresh the list and try again.</value></data>
+  <data name="DiffArquivoRastreado" xml:space="preserve"><value>Choose a tracked file without conflicts.</value></data>
+  <data name="DiffSoArquivos" xml:space="preserve"><value>This action accepts files only.</value></data>
+  <data name="DiffRenameOcupado" xml:space="preserve"><value>The path before the rename is taken.</value></data>
+  <data name="DiffNaoLeu" xml:space="preserve"><value>Could not read {0}.</value></data>
+  <data name="NotaFimDeLinha" xml:space="preserve"><value>line ending {0} → {1}</value></data>
+  <data name="NotaSoEspacos" xml:space="preserve"><value>whitespace / tabs only</value></data>
+  <data name="NotaGanhouBom" xml:space="preserve"><value>BOM added</value></data>
+  <data name="NotaPerdeuBom" xml:space="preserve"><value>BOM removed</value></data>
+  <data name="NotaSemQuebra" xml:space="preserve"><value>no newline</value></data>
+  <data name="LinhasMudaram_Um" xml:space="preserve"><value>{0} line changed</value></data>
+  <data name="LinhasMudaram_Outros" xml:space="preserve"><value>{0} lines changed</value></data>
+  <data name="AvisoSoFimDeLinha" xml:space="preserve"><value>{0} only the line ending ({1} → {2})</value></data>
+  <data name="AvisoSoEspacos" xml:space="preserve"><value>{0} only whitespace/tabs</value></data>
+  <data name="AvisoGanhouBom" xml:space="preserve"><value>the file gained a BOM (invisible UTF-8 mark at the start)</value></data>
+  <data name="AvisoPerdeuBom" xml:space="preserve"><value>the file lost its BOM</value></data>
+  <data name="AvisoCodificacao" xml:space="preserve"><value>the encoding changed ({0} → {1})</value></data>
+  <data name="AvisoInvisivel" xml:space="preserve"><value>⚠  {0}.  Git shows this as a change, even with no visible difference.</value></data>
+  <data name="BuscaInformeArquivoOuTexto" xml:space="preserve"><value>Enter the file or the text in the changed lines.</value></data>
+  <data name="BuscaCaminhoValido" xml:space="preserve"><value>Use a valid path and a single-line text.</value></data>
+  <data name="BuscaDataInicialAntes" xml:space="preserve"><value>The start date must be on or before the end date.</value></data>
+  <data name="BuscaVersaoDoGit" xml:space="preserve"><value>Could not confirm the Git version to use the exact period.</value></data>
+  <data name="BuscaVerifiqueGit" xml:space="preserve"><value>Check the Git installation or select another period.</value></data>
+  <data name="BuscaGitAntigo" xml:space="preserve"><value>The exact period requires Git 2.37 or newer. Installed version: {0}.</value></data>
+  <data name="BuscaAtualizeGit" xml:space="preserve"><value>Update Git or select another period.</value></data>
+  <data name="DataAgora" xml:space="preserve"><value>now</value></data>
+  <data name="DataHaMinutos" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="DataHaHoras" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="DataOntem" xml:space="preserve"><value>yesterday</value></data>
+  <data name="DataHaDias" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="HaSemanas_Um" xml:space="preserve"><value>{0} week ago</value></data>
+  <data name="HaSemanas_Outros" xml:space="preserve"><value>{0} weeks ago</value></data>
+  <data name="HaMeses_Um" xml:space="preserve"><value>{0} month ago</value></data>
+  <data name="HaMeses_Outros" xml:space="preserve"><value>{0} months ago</value></data>
+  <data name="HaAnos_Um" xml:space="preserve"><value>{0} year ago</value></data>
+  <data name="HaAnos_Outros" xml:space="preserve"><value>{0} years ago</value></data>
+  <data name="ArquivoGrandeParaBlame" xml:space="preserve"><value>File too large for blame.</value></data>
+  <data name="ArquivoGrandeParaPrevia" xml:space="preserve"><value>File too large to preview.</value></data>
+  <data name="HistoricoLinha" xml:space="preserve"><value>Line {0}</value></data>
+  <data name="HistoricoLinhas" xml:space="preserve"><value>Lines {0}–{1}</value></data>
+  <data name="HistoricoSelecioneTrecho" xml:space="preserve"><value>Select a range in a text file.</value></data>
+  <data name="HistoricoNenhumaBranch" xml:space="preserve"><value>(no branch)</value></data>
+  <data name="ArgumentosAjuda" xml:space="preserve"><value>GitStation.exe [options]
+  --dados &lt;folder&gt;         uses another data folder (default: %LOCALAPPDATA%\GitStation)
+  --projetos &lt;folder&gt;      uses the repositories in a folder (testing)
+  --tema &lt;id|claro|escuro&gt; opens with this theme (kept as the saved choice)
+  --bandeja                opens minimized
+  --diff &lt;repo&gt; [file]     diff window;  --conflito &lt;repo&gt;  conflict window
+  --medir-inicio &lt;file&gt;    records startup time and memory, then closes
+  --ajuda                  shows this list</value></data>
+  <data name="AtalhoVazio" xml:space="preserve"><value>Empty shortcut</value></data>
+  <data name="AtalhoDuasTeclas" xml:space="preserve"><value>Shortcut with two keys: "{0}"</value></data>
+  <data name="AtalhoTeclaDesconhecida" xml:space="preserve"><value>Unknown key: "{0}"</value></data>
+  <data name="AtalhoSemTecla" xml:space="preserve"><value>Shortcut "{0}" has no key</value></data>
+  <data name="AtalhoIncluaTecla" xml:space="preserve"><value>Include a key, for example Ctrl+K.</value></data>
+  <data name="AtalhoAtrapalhaDigitacao" xml:space="preserve"><value>"{0}" would get in the way of typing</value></data>
+  <data name="AtalhoUseCtrlOuAlt" xml:space="preserve"><value>Combine it with Ctrl or Alt.</value></data>
+  <data name="AtalhoComandoDesconhecido" xml:space="preserve"><value>Unknown command: {0}</value></data>
+  <data name="AtalhoJaEhDe" xml:space="preserve"><value>{0} is already the shortcut for "{1}"</value></data>
+  <data name="AtalhoRemovaDoOutro" xml:space="preserve"><value>Remove the shortcut from the other command or choose another one.</value></data>
+  <data name="ProcessoNaoIniciou" xml:space="preserve"><value>Could not start the process</value></data>
+  <data name="ProcessoConfira" xml:space="preserve"><value>Check that the folder is accessible and the program exists.</value></data>
+  <data name="ProcessoNaoIniciouArquivo" xml:space="preserve"><value>Could not start '{0}': {1}</value></data>
+  <data name="CloneDestinoOcupado" xml:space="preserve"><value>Target folder is not empty</value></data>
+  <data name="CloneEscolhaVazia" xml:space="preserve"><value>Choose an empty folder to clone into.</value></data>
+  <data name="RemotoAusente" xml:space="preserve"><value>the project has no remote {0}</value></data>
+  <data name="RemotoPushVazio" xml:space="preserve"><value>remote {0} has an empty push URL</value></data>
+  <data name="RemotoVariosPush" xml:space="preserve"><value>{0} has more than one push URL; use a remote with a single target</value></data>
+  <data name="RemotoNaoConsultou" xml:space="preserve"><value>could not read the push target of {0}</value></data>
+  <data name="RemotoNaoFixou" xml:space="preserve"><value>could not pin the push URL of {0}</value></data>
+  <data name="FalhaChaveDoHost" xml:space="preserve"><value>The server key{0} is unknown or has changed. Connect once from a terminal (ssh -T git@{1}) to confirm the key.</value></data>
+  <data name="FalhaServidor" xml:space="preserve"><value>server</value></data>
+  <data name="FalhaAcesso" xml:space="preserve"><value>The server{0} refused access. Check that the SSH key is loaded (Pageant/ssh-agent) or the HTTPS credentials, and that you have permission on the repository.</value></data>
+  <data name="FalhaRepositorio" xml:space="preserve"><value>The remote repository was not found{0}. Check the origin URL (git remote -v) and the permission.</value></data>
+  <data name="FalhaEmHost" xml:space="preserve"><value> at {0}</value></data>
+  <data name="FalhaSshArgumentos" xml:space="preserve"><value>SSH received arguments meant for another program (GIT_SSH_VARIANT does not match the ssh in use); this is not a network problem.</value></data>
+  <data name="FalhaRede" xml:space="preserve"><value>No connection to {0}: the computer could not reach it (internet, VPN or DNS down). Nothing was changed in the project.</value></data>
+  <data name="FalhaServidorDoRepositorio" xml:space="preserve"><value>the repository server</value></data>
+  <data name="GitIndisponivel" xml:space="preserve"><value>Git unavailable</value></data>
+  <data name="GitInstale" xml:space="preserve"><value>Install Git for Windows or check the PATH.</value></data>
+  <data name="GitDemorou" xml:space="preserve"><value>git {0} took too long</value></data>
+  <data name="GitTempoAtingido" xml:space="preserve"><value>The time limit was reached.</value></data>
+  <data name="GitTenteDeNovoRede" xml:space="preserve"><value>Try again or check the network.</value></data>
+  <data name="GitFalhou" xml:space="preserve"><value>git {0} failed (exit code {1})</value></data>
+  <data name="GitNaoEhRepositorio" xml:space="preserve"><value>Folder is not a Git repository</value></data>
+  <data name="GitSemPastaGit" xml:space="preserve"><value>There is no .git in this folder.</value></data>
+  <data name="GitConfiraCaminho" xml:space="preserve"><value>Check the project path.</value></data>
+  <data name="GitChaveDesconhecida" xml:space="preserve"><value>Unknown server key</value></data>
+  <data name="GitConfirmeChave" xml:space="preserve"><value>Confirm the key by connecting once from a terminal.</value></data>
+  <data name="GitRepositorioNaoEncontrado" xml:space="preserve"><value>Remote repository not found</value></data>
+  <data name="GitConfiraOrigin" xml:space="preserve"><value>Check the origin URL.</value></data>
+  <data name="GitSemConexao" xml:space="preserve"><value>No connection to the remote</value></data>
+  <data name="GitVerifiqueRede" xml:space="preserve"><value>Check the network or the VPN.</value></data>
+  <data name="GitConflitoDeMerge" xml:space="preserve"><value>Merge conflict</value></data>
+  <data name="GitArquivosComConflito" xml:space="preserve"><value>There are files with conflicts.</value></data>
+  <data name="GitResolvaConflitos" xml:space="preserve"><value>Resolve the conflicts and continue.</value></data>
+  <data name="GitChaveRecusada" xml:space="preserve"><value>SSH key refused</value></data>
+  <data name="GitCarregueChave" xml:space="preserve"><value>Load the key in Pageant and try again.</value></data>
+  <data name="GitAutenticacaoRecusada" xml:space="preserve"><value>Authentication refused</value></data>
+  <data name="GitConfiraCredenciais" xml:space="preserve"><value>Check the remote credentials.</value></data>
+  <data name="GitSshIncompativel" xml:space="preserve"><value>Incompatible SSH configuration</value></data>
+  <data name="GitConfiraSsh" xml:space="preserve"><value>Check core.sshCommand, GIT_SSH and GIT_SSH_VARIANT.</value></data>
+  <data name="StashNaoIdentificado" xml:space="preserve"><value>Could not identify the stash that was created.</value></data>
+  <data name="StashConfiraLista" xml:space="preserve"><value>Check the changes and the stash list.</value></data>
+  <data name="AmbienteGitNaoEncontrado" xml:space="preserve"><value>git not found</value></data>
+  <data name="AmbienteSshPlink" xml:space="preserve"><value>SSH: Plink (PuTTY, .ppk key or Pageant)</value></data>
+  <data name="AmbienteSshUsuario" xml:space="preserve"><value>SSH: user configuration</value></data>
+  <data name="UpstreamSumiu" xml:space="preserve"><value>upstream gone</value></data>
+  <data name="BranchAFrente" xml:space="preserve"><value>{0} ahead</value></data>
+  <data name="BranchAtras" xml:space="preserve"><value>{0} behind</value></data>
+  <data name="RefBranchLocal" xml:space="preserve"><value>local branch</value></data>
+  <data name="RefBranchEmOrigin" xml:space="preserve"><value>branch on origin</value></data>
+  <data name="EmAndamentoConcluirMerge" xml:space="preserve"><value>Finish the merge (commit)</value></data>
+  <data name="EmAndamentoContinuar" xml:space="preserve"><value>Continue the {0}</value></data>
+  <data name="EmAndamentoOperacao" xml:space="preserve"><value>Operation in progress</value></data>
+  <data name="EmAndamentoPularCommit" xml:space="preserve"><value>Skip commit</value></data>
+  <data name="EmAndamentoPularDescarta" xml:space="preserve"><value>{0}: the current commit and the resolutions made for it will be discarded.</value></data>
+  <data name="EmAndamentoAbortar" xml:space="preserve"><value>Abort {0}</value></data>
+  <data name="EmAndamentoAbortarVolta" xml:space="preserve"><value>Returns {0} to its state before the {1} and discards the resolutions made during it.</value></data>
+  <data name="EmAndamentoNenhuma" xml:space="preserve"><value>No operation in progress.</value></data>
+  <data name="EmAndamentoSemPular" xml:space="preserve"><value>{0} has no "skip": finish or abort it.</value></data>
+  <data name="EmAndamentoAbortado" xml:space="preserve"><value>aborted</value></data>
+  <data name="EmAndamentoCommitPulado" xml:space="preserve"><value>commit skipped</value></data>
+  <data name="EmAndamentoContinuado" xml:space="preserve"><value>continued</value></data>
+  <data name="EmAndamentoFeito" xml:space="preserve"><value>{0} {1}.</value></data>
+  <data name="ExcluirNome" xml:space="preserve"><value>Delete branches / tags</value></data>
+  <data name="ExcluirPastaNaoEncontrada" xml:space="preserve"><value>project folder not found</value></data>
+  <data name="ExcluirInformeNome" xml:space="preserve"><value>Enter at least one branch or tag name</value></data>
+  <data name="ExcluirEscolhaOnde" xml:space="preserve"><value>Choose where to delete</value></data>
+  <data name="ExcluirMarqueLocalRemoto" xml:space="preserve"><value>Check Local and/or Remote.</value></data>
+  <data name="ExcluirConfirmacaoReforcada" xml:space="preserve"><value>Extra confirmation required</value></data>
+  <data name="ExcluirBranchSensivel" xml:space="preserve"><value>Sensitive branch (main, master, develop, release*) or deletion without backup.</value></data>
+  <data name="ExcluirConfirmeNoDialogo" xml:space="preserve"><value>Confirm in the dialog.</value></data>
+  <data name="ExcluirComBackup" xml:space="preserve"><value>Each item is copied to {0}&lt;name&gt;-&lt;date&gt; before it is deleted.</value></data>
+  <data name="ExcluirSemBackup" xml:space="preserve"><value>NO backup: deleted content can only be recovered through the reflog.</value></data>
+  <data name="VejaASaida" xml:space="preserve"><value>See the Output.</value></data>
+  <data name="ExcluirNadaExcluido" xml:space="preserve"><value>nothing was deleted</value></data>
+  <data name="ExcluirExcluida" xml:space="preserve"><value>deleted ({0})</value></data>
+  <data name="ExcluirBackupRestaurar" xml:space="preserve"><value> | backup: {0} (restore: git switch -c {1} {2})</value></data>
+  <data name="ExcluirPrevia" xml:space="preserve"><value>{0} - delete {1}</value></data>
+  <data name="ExclusaoPushMudou" xml:space="preserve"><value>The origin push URL changed after the preview.</value></data>
+  <data name="ExclusaoOriginRecusou" xml:space="preserve"><value>origin refused to delete {0}. The reference may have changed after the preview.</value></data>
+  <data name="ExclusaoProtecao" xml:space="preserve"><value>Branch protection blocked the deletion.</value></data>
+  <data name="ExclusaoLocalMudou" xml:space="preserve"><value>The local reference changed after the preview. Open the operation again.</value></data>
+  <data name="ExclusaoEmUso" xml:space="preserve"><value>The branch is in use in a working folder.</value></data>
+  <data name="ExclusaoRemotaMudou" xml:space="preserve"><value>The remote reference changed after the preview. Open the operation again.</value></data>
+  <data name="ExclusaoGitRecusou" xml:space="preserve"><value>Git refused the local deletion. The reference may have changed after the preview.</value></data>
+  <data name="ExclusaoBackupFalhou" xml:space="preserve"><value>could not create/push the backup; nothing was deleted</value></data>
+  <data name="ExclusaoBackupInvalido" xml:space="preserve"><value>invalid backup name ({0}); nothing was deleted</value></data>
+  <data name="ExclusaoBackupNaoCriado" xml:space="preserve"><value>could not create the backup; nothing was deleted</value></data>
+  <data name="ExclusaoBackupNaoEnviado" xml:space="preserve"><value>could not push the backup to origin; nothing was deleted</value></data>
+  <data name="ExclusaoBloqueada" xml:space="preserve"><value>BLOCKED: protected branch (Settings &gt; Branch protection)</value></data>
+  <data name="ExclusaoBranchAtual" xml:space="preserve"><value>it is the current branch: check out another one to delete it locally</value></data>
+  <data name="ExclusaoNada" xml:space="preserve"><value>nothing to delete in the chosen modes</value></data>
+  <data name="ExclusaoNaoEncontrado" xml:space="preserve"><value>not found as a branch or a tag</value></data>
+  <data name="ExclusaoSoNoComputador" xml:space="preserve"><value> on origin (it exists only on this computer: check Local)</value></data>
+  <data name="ExclusaoSoNoOrigin" xml:space="preserve"><value> on this computer (it exists on origin: check Remote)</value></data>
+  <data name="Commits_Um" xml:space="preserve"><value>{0} commit</value></data>
+  <data name="Commits_Outros" xml:space="preserve"><value>{0} commits</value></data>
+  <data name="Branches_Um" xml:space="preserve"><value>{0} branch</value></data>
+  <data name="Branches_Outros" xml:space="preserve"><value>{0} branches</value></data>
+  <data name="Tags_Um" xml:space="preserve"><value>{0} tag</value></data>
+  <data name="Tags_Outros" xml:space="preserve"><value>{0} tags</value></data>
+  <data name="NaoEnviadosNome" xml:space="preserve"><value>Unpushed commits</value></data>
+  <data name="NaoEnviadosAFrente" xml:space="preserve"><value>{0}: {1} ahead of {2}</value></data>
+  <data name="NaoEnviadosSoAqui" xml:space="preserve"><value>{0}: {1} only here (branch never published)</value></data>
+  <data name="NaoEnviadosTudoEnviado" xml:space="preserve"><value>everything pushed</value></data>
+  <data name="NaoEnviadosResumo" xml:space="preserve"><value>{0} with unpushed commits</value></data>
+  <data name="CopiaIndisponivel" xml:space="preserve"><value>(unavailable)</value></data>
+  <data name="DoctorEscolha" xml:space="preserve"><value>Choose what to discard</value></data>
+  <data name="DoctorE" xml:space="preserve"><value> and </value></data>
+  <data name="DoctorReverter" xml:space="preserve"><value>discard the changes to tracked files</value></data>
+  <data name="DoctorApagarNovos" xml:space="preserve"><value>delete the new files</value></data>
+  <data name="DoctorComStash" xml:space="preserve"><value>First, everything is saved in a stash (recoverable with Stash pop).</value></data>
+  <data name="DoctorSemStash" xml:space="preserve"><value>NO safety stash: whatever is discarded will NOT come back.</value></data>
+  <data name="DoctorVai" xml:space="preserve"><value>This will {0}. {1}</value></data>
+  <data name="DoctorNadaParaDescartar" xml:space="preserve"><value>nothing to discard</value></data>
+  <data name="DoctorResetFalhou" xml:space="preserve"><value>reset --hard failed</value></data>
+  <data name="DoctorCleanFalhou" xml:space="preserve"><value>clean -fd failed</value></data>
+  <data name="DoctorDescartadas" xml:space="preserve"><value>changes discarded</value></data>
+  <data name="DoctorSemStashFeito" xml:space="preserve"><value> (no stash)</value></data>
+  <data name="DoctorGuardadas" xml:space="preserve"><value> | saved in stash "{0}"</value></data>
+  <data name="DoctorStashFalhou" xml:space="preserve"><value>could not save the safety stash</value></data>
+  <data name="MultiRemotoNome" xml:space="preserve"><value>Push to several remotes</value></data>
+  <data name="MultiRemotoInforme" xml:space="preserve"><value>Enter at least one remote</value></data>
+  <data name="MultiRemotoForcado" xml:space="preserve"><value>Force push to several remotes</value></data>
+  <data name="MultiRemotoReescrito" xml:space="preserve"><value>The history of the listed references may be rewritten. If one of them changes, the push to that target will be refused.</value></data>
+  <data name="MultiRemotoConfira" xml:space="preserve"><value>Check the references the commit will be pushed to.</value></data>
+  <data name="MultiRemotoEnviada" xml:space="preserve"><value>{0} pushed to {1}</value></data>
+  <data name="MultiRemotoNaoEnviada" xml:space="preserve"><value>{0} was not pushed</value></data>
+  <data name="MultiRemotoFalhou" xml:space="preserve"><value> | failed: {0}</value></data>
+  <data name="PushDetachedIgnorado" xml:space="preserve"><value>detached HEAD - skipped</value></data>
+  <data name="PushBloqueado" xml:space="preserve"><value>BLOCKED: protected branch ({0})</value></data>
+  <data name="MultiRemotoSemTags" xml:space="preserve"><value>Could not list the local tags.</value></data>
+  <data name="TagEmMassaNome" xml:space="preserve"><value>Create tag in bulk</value></data>
+  <data name="TagNomeInvalido" xml:space="preserve"><value>Invalid tag name: "{0}"</value></data>
+  <data name="TagCriarPergunta" xml:space="preserve"><value>Create tag "{0}" {1}{2}? Existing tags are never moved.</value></data>
+  <data name="TagAPartirDe" xml:space="preserve"><value>from "{0}"</value></data>
+  <data name="TagNoCommitAtual" xml:space="preserve"><value>on the current commit</value></data>
+  <data name="TagEEnviar" xml:space="preserve"><value> and push it to origin</value></data>
+  <data name="TagJaExiste" xml:space="preserve"><value>tag {0} already exists - it was not moved</value></data>
+  <data name="TagOrigemNaoExiste" xml:space="preserve"><value>"{0}" does not exist</value></data>
+  <data name="TagNaoCriou" xml:space="preserve"><value>Could not create the tag</value></data>
+  <data name="TagCriadaLocal" xml:space="preserve"><value>tag {0} created (local only)</value></data>
+  <data name="TagCriadaEnviada" xml:space="preserve"><value>tag {0} created and pushed</value></data>
+  <data name="TagPushFalhou" xml:space="preserve"><value>tag {0} created, but the push failed: {1}</value></data>
+  <data name="PushNovaBranch" xml:space="preserve"><value>new branch</value></data>
+  <data name="PushForcadoExigePrevia" xml:space="preserve"><value>A force push requires confirming the Push preview.</value></data>
+  <data name="PushSemCommits" xml:space="preserve"><value>the branch has no commits to push</value></data>
+  <data name="PushMudouDepoisDaPrevia" xml:space="preserve"><value>The branch, the local commit or the target changed after the preview. Open Push again.</value></data>
+  <data name="PushAindaNaoExiste" xml:space="preserve"><value>the branch does not exist on the remote yet (check "publish new branch")</value></data>
+  <data name="PushRemotoTem" xml:space="preserve"><value>{0} has {1} that you do not have</value></data>
+  <data name="PushFacaPull" xml:space="preserve"><value>Pull or rebase first.</value></data>
+  <data name="PushPublicadaEm" xml:space="preserve"><value>branch published to {0}</value></data>
+  <data name="PushEnviadoPara" xml:space="preserve"><value>pushed to {0}</value></data>
+  <data name="PushPublicadaUpstream" xml:space="preserve"><value>branch published to {0} (upstream set)</value></data>
+  <data name="PushEnviadoUpstream" xml:space="preserve"><value>pushed to {0} (upstream set)</value></data>
+  <data name="PushSemUpstream" xml:space="preserve"><value>push to {0} finished, but the upstream could not be set</value></data>
+  <data name="PushNaoComparou" xml:space="preserve"><value>could not compare the local commit with the remote SHA from the preview</value></data>
+  <data name="PushBloqueioProtegida" xml:space="preserve"><value>BLOCKED: protected branch (Settings &gt; Branch protection)</value></data>
+  <data name="PushStale" xml:space="preserve"><value>the reference on {0} changed after the preview. Open Push again.</value></data>
+  <data name="PushProtegidaEm" xml:space="preserve"><value>protected branch on {0}</value></data>
+  <data name="PushNaoFastForward" xml:space="preserve"><value>{0} refused: it has new commits. Pull or rebase first.</value></data>
+  <data name="PushSemAcesso" xml:space="preserve"><value>no access to {0} (SSH key/credentials or network)</value></data>
+  <data name="PushRecusado" xml:space="preserve"><value>{0} refused the push. Check the Output for details.</value></data>
+  <data name="PushForcado" xml:space="preserve"><value>Force push</value></data>
+  <data name="PushReescrito" xml:space="preserve"><value>The history of the listed reference may be rewritten. If it changes, the push will be refused.</value></data>
+  <data name="PushAusenteDaPrevia" xml:space="preserve"><value>project missing from the preview</value></data>
+  <data name="PushIgnorado" xml:space="preserve"><value>skipped - {0}</value></data>
+  <data name="PushMarqueNova" xml:space="preserve"><value>{0} - check the option to publish the new branch</value></data>
+  <data name="PushNadaParaEnviar" xml:space="preserve"><value>{0} - nothing to push</value></data>
+  <data name="PushErro" xml:space="preserve"><value>{0} - {1}</value></data>
+  <data name="CommitsEnviados_Um" xml:space="preserve"><value>{0} commit pushed</value></data>
+  <data name="CommitsEnviados_Outros" xml:space="preserve"><value>{0} commits pushed</value></data>
+  <data name="PushConcluaOuAborte" xml:space="preserve"><value>{0} - finish or abort it first</value></data>
+  <data name="PushDetached" xml:space="preserve"><value>detached HEAD - check out a branch</value></data>
+  <data name="PushMarqueParaPublicar" xml:space="preserve"><value>check the option to publish</value></data>
+  <data name="PushOriginTem" xml:space="preserve"><value>origin has {0} that you do not have</value></data>
+  <data name="PushNada" xml:space="preserve"><value>nothing to push</value></data>
+  <data name="AlinhamentoIncompleto" xml:space="preserve"><value>Checkout of {0} incomplete. The target was left unchanged.</value></data>
+  <data name="AlinhamentoNaoLeu" xml:space="preserve"><value>{0}: could not read {1} in {2} at the selected commit.</value></data>
+  <data name="AlinhamentoDivergentes" xml:space="preserve"><value>Diverging versions: {0}</value></data>
+  <data name="AlinhamentoDestinoIndisponivel" xml:space="preserve"><value>The target project is unavailable or is a source of the rule: {0}</value></data>
+  <data name="AlinhamentoGrupoVazio" xml:space="preserve"><value>The target group has no eligible repositories.</value></data>
+  <data name="AlinhamentoTagIndisponivel" xml:space="preserve"><value>{0}: tag {1} unavailable.</value></data>
+  <data name="AlinhamentoTituloRegra" xml:space="preserve"><value>Align dependencies: {0}</value></data>
+  <data name="AlinhamentoTitulo" xml:space="preserve"><value>Align dependencies after checkout</value></data>
+  <data name="AlinhamentoPergunta" xml:space="preserve"><value>Check out tag {0} in detached HEAD in the projects below?</value></data>
+  <data name="AlinhamentoIndica" xml:space="preserve"><value>{0} points to {1}</value></data>
+  <data name="AlinhamentoDestino" xml:space="preserve"><value>Target: {0}</value></data>
+  <data name="AlinhamentoCancelado" xml:space="preserve"><value>Alignment canceled.</value></data>
+  <data name="AlinhamentoAlinhado" xml:space="preserve"><value>Aligned to tag {0} (detached HEAD).</value></data>
+  <data name="HaAlteracoesLocais" xml:space="preserve"><value>there are local changes</value></data>
+  <data name="AutoStashFalhou" xml:space="preserve"><value>auto-stash failed: {0}</value></data>
+  <data name="AutoStashGuardadas" xml:space="preserve"><value>pending changes of "{0}" saved (auto-stash); they come back on checkout of "{0}"</value></data>
+  <data name="AutoStashMantido" xml:space="preserve"><value>auto-stash of "{0}" kept. The current branch changed.</value></data>
+  <data name="AutoStashSemLista" xml:space="preserve"><value>Could not read the stashes.</value></data>
+  <data name="AutoStashRestauradas" xml:space="preserve"><value>saved pending changes of "{0}" were restored</value></data>
+  <data name="AutoStashRestauradasNaLista" xml:space="preserve"><value>pending changes of "{0}" were restored. The entry is still in the stash list.</value></data>
+  <data name="AutoStashNaoRestaurado" xml:space="preserve"><value>auto-stash of "{0}" not restored. Check the conflicts and the stash list.</value></data>
+  <data name="CheckoutInformeBranch" xml:space="preserve"><value>Enter the branch</value></data>
+  <data name="CheckoutNaoExiste" xml:space="preserve"><value>"{0}" does not exist (local branch, origin or tag)</value></data>
+  <data name="CheckoutFalhou" xml:space="preserve"><value>Checkout failed</value></data>
+  <data name="CheckoutVerifique" xml:space="preserve"><value>Check local changes.</value></data>
+  <data name="CheckoutTagDetached" xml:space="preserve"><value>tag "{0}" - detached HEAD</value></data>
+  <data name="MesclarNome" xml:space="preserve"><value>Merge branch</value></data>
+  <data name="BranchNomeInvalido" xml:space="preserve"><value>Invalid branch name: "{0}"</value></data>
+  <data name="DetachedSemBranch" xml:space="preserve"><value>detached HEAD - no current branch</value></data>
+  <data name="FacaCheckoutAntes" xml:space="preserve"><value>Check out a branch first.</value></data>
+  <data name="ConcluaOuAborteAntes" xml:space="preserve"><value>{0} - finish or abort it first</value></data>
+  <data name="MesclarJaEsta" xml:space="preserve"><value>already on {0}: use Pull</value></data>
+  <data name="BranchNaoExiste" xml:space="preserve"><value>branch {0} does not exist</value></data>
+  <data name="GuardeOuMarque" xml:space="preserve"><value>Stash the changes or check the option.</value></data>
+  <data name="StashAntesDoMerge" xml:space="preserve"><value>GitStation: before merging {0} into {1}</value></data>
+  <data name="StashNaoRestauradoMensagem" xml:space="preserve"><value>; could not restore the stash. The changes are still saved.</value></data>
+  <data name="StashNaoRestaurado" xml:space="preserve"><value>Stash not restored</value></data>
+  <data name="StashAlteracoesGuardadas" xml:space="preserve"><value>The changes are still saved.</value></data>
+  <data name="StashVejaLista" xml:space="preserve"><value>See git stash list.</value></data>
+  <data name="StashDevolvidas" xml:space="preserve"><value>; the changes were brought back and the entry is still in the stash list</value></data>
+  <data name="MesclarMesclada" xml:space="preserve"><value>{0} merged into {1}</value></data>
+  <data name="MesclarFalhouSemIniciar" xml:space="preserve"><value>the merge failed before starting</value></data>
+  <data name="MesclarConflitoAo" xml:space="preserve"><value>Conflict merging {0} into {1}</value></data>
+  <data name="MesclarContinuar" xml:space="preserve"><value>Continue this project's merge and move on to the next ones</value></data>
+  <data name="MesclarAbortarESeguir" xml:space="preserve"><value>Abort this project's merge and move on to the next ones</value></data>
+  <data name="MesclarAbortarTudo" xml:space="preserve"><value>Abort this merge and skip the remaining projects</value></data>
+  <data name="AindaHaConflitos" xml:space="preserve"><value>There are still files in conflict. Resolve them and run git add before continuing.</value></data>
+  <data name="MesclarSolucaoManual" xml:space="preserve"><value>{0} merged into {1}, with a manual resolution</value></data>
+  <data name="MesclarAbortado" xml:space="preserve"><value>merge aborted by the user</value></data>
+  <data name="BranchVoltou" xml:space="preserve"><value>The branch is back to its previous state.</value></data>
+  <data name="MesclarAbortadoRestantes" xml:space="preserve"><value>merge aborted by the user - remaining projects not processed</value></data>
+  <data name="AmendNome" xml:space="preserve"><value>Amend last commit</value></data>
+  <data name="AmendFacaCheckout" xml:space="preserve"><value>Check out a branch before amending the commit.</value></data>
+  <data name="AmendNaoLeu" xml:space="preserve"><value>Could not read the last commit.</value></data>
+  <data name="AmendInformeMensagem" xml:space="preserve"><value>Enter the commit message.</value></data>
+  <data name="AmendRemotasConhecidas" xml:space="preserve"><value>The confirmation uses the remote references known locally.</value></data>
+  <data name="AmendJaNoRemoto" xml:space="preserve"><value>The commit is already on remote branches. Amending it rewrites the local branch and the next push may need force-with-lease.</value></data>
+  <data name="AmendMudou" xml:space="preserve"><value>The commit, the branch, the staging area or the remote references changed. Open the amend again.</value></data>
+  <data name="AmendCorrigido" xml:space="preserve"><value>Last commit amended locally.</value></data>
+  <data name="CommitInformeMensagem" xml:space="preserve"><value>Enter the commit message</value></data>
+  <data name="CommitUmEscopo" xml:space="preserve"><value>Choose a single scope for the commit</value></data>
+  <data name="CommitIgnoradoDetached" xml:space="preserve"><value>skipped - detached HEAD: enter a new branch</value></data>
+  <data name="CommitSemStaging" xml:space="preserve"><value>no staged changes</value></data>
+  <data name="CommitSemAlteracoes" xml:space="preserve"><value>no changes to commit</value></data>
+  <data name="CommitHaNaoVersionados" xml:space="preserve"><value> (there are {0}: check the option to include them)</value></data>
+  <data name="ArquivosNaoVersionados_Um" xml:space="preserve"><value>{0} untracked file</value></data>
+  <data name="ArquivosNaoVersionados_Outros" xml:space="preserve"><value>{0} untracked files</value></data>
+  <data name="CommitNaoCriouBranch" xml:space="preserve"><value>Could not create branch {0}</value></data>
+  <data name="CommitNaoPreparou" xml:space="preserve"><value>Could not stage the files (git add)</value></data>
+  <data name="CommitFalhou" xml:space="preserve"><value>commit failed - {0}</value></data>
+  <data name="CommitHook" xml:space="preserve"><value>A hook or git configuration? See the Output.</value></data>
+  <data name="CommitTexto" xml:space="preserve"><value>commit {0} on {1} ({2})</value></data>
+  <data name="Arquivos_Um" xml:space="preserve"><value>{0} file</value></data>
+  <data name="Arquivos_Outros" xml:space="preserve"><value>{0} files</value></data>
+  <data name="CommitSoNesteComputador" xml:space="preserve"><value>The commits stayed on this computer only. Use the Push button to publish them.</value></data>
+  <data name="CommitPushIgnorado" xml:space="preserve"><value>{0}  |  push skipped: {1} does not exist on origin yet. Check the publish new branch option to push it.</value></data>
+  <data name="CommitPushOk" xml:space="preserve"><value>{0}  |  push: {1}</value></data>
+  <data name="CommitPushFalhou" xml:space="preserve"><value>{0}  |  push failed: {1}</value></data>
+  <data name="CommitGitRecusou" xml:space="preserve"><value>git refused the commit</value></data>
+  <data name="CommitConcluaAntes" xml:space="preserve"><value>{0} - finish or abort it before committing</value></data>
+  <data name="RebasePausado" xml:space="preserve"><value>Rebase paused. Resume it from the project menu.</value></data>
+  <data name="RebaseAbortado" xml:space="preserve"><value>rebase aborted by the user</value></data>
+  <data name="RebaseAbortadoRestantes" xml:space="preserve"><value>rebase aborted by the user - remaining projects not processed</value></data>
+  <data name="RebaseSolucaoManual" xml:space="preserve"><value>{0} rebased onto {1}, with a manual resolution</value></data>
+  <data name="RebaseNaoConcluido" xml:space="preserve"><value>rebase not finished - aborted manually</value></data>
+  <data name="RebaseProblema" xml:space="preserve"><value>Problem rebasing {0} onto {1}</value></data>
+  <data name="RebaseContinuar" xml:space="preserve"><value>Continue this project's rebase and move on to the next ones</value></data>
+  <data name="RebaseAbortarESeguir" xml:space="preserve"><value>Abort this project's rebase and move on to the next ones</value></data>
+  <data name="RebaseAbortarTudo" xml:space="preserve"><value>Abort this rebase and skip the remaining projects</value></data>
+  <data name="RebasePergunta" xml:space="preserve"><value>Rebase onto "{0}"? The current branch history will be rewritten.</value></data>
+  <data name="RebaseDetached" xml:space="preserve"><value>detached HEAD - no current branch to rebase</value></data>
+  <data name="RebaseJaHavia" xml:space="preserve"><value>a rebase was already in progress</value></data>
+  <data name="ConcluaOuAborte" xml:space="preserve"><value>Finish or abort it first.</value></data>
+  <data name="StashAntesDoRebase" xml:space="preserve"><value>GitStation: before rebasing {0} onto {1}</value></data>
+  <data name="RebaseReescreve" xml:space="preserve"><value>Rebase rewrites history: to publish a branch that was already on origin, use git push --force-with-lease.</value></data>
+  <data name="RebaseJaEstavaSemOrigin" xml:space="preserve"><value>already on {0}, which does not exist on origin - nothing to update</value></data>
+  <data name="RebaseJaEstavaPull" xml:space="preserve"><value>already on {0} - pulled</value></data>
+  <data name="RebaseJaEstavaSemFf" xml:space="preserve"><value>already on {0} and the pull is not a fast-forward</value></data>
+  <data name="ResolvaManualmente" xml:space="preserve"><value>Resolve it manually.</value></data>
+  <data name="RebaseRebaseada" xml:space="preserve"><value>{0} rebased onto {1}</value></data>
+  <data name="RebaseFalhouSemIniciar" xml:space="preserve"><value>the rebase failed before starting</value></data>
+  <data name="RebaseSemOriginLocal" xml:space="preserve"><value>{0} does not exist on origin - used the local branch, without pull</value></data>
+  <data name="RebaseDivergiu" xml:space="preserve"><value>local {0} diverged from origin - rebased onto origin/{0}</value></data>
+  <data name="CherryPickProblema" xml:space="preserve"><value>Problem cherry-picking {0} - {1}</value></data>
+  <data name="CherryPickContinuar" xml:space="preserve"><value>Continue - finishes or redoes this cherry-pick and moves on</value></data>
+  <data name="CherryPickPular" xml:space="preserve"><value>Skip this commit</value></data>
+  <data name="CherryPickAbortarTudo" xml:space="preserve"><value>Abort this and the remaining cherry-picks</value></data>
+  <data name="CherryPickPlano" xml:space="preserve"><value>{0}: {1} on {2}</value></data>
+  <data name="CherryPickPergunta" xml:space="preserve"><value>Apply {0}?</value></data>
+  <data name="CherryPickNenhum" xml:space="preserve"><value>no commit to apply</value></data>
+  <data name="CherryPickFalhouCheckout" xml:space="preserve"><value>failed - checkout of target "{0}"</value></data>
+  <data name="CherryPickSoLocal" xml:space="preserve"><value>The commits were applied locally only. Use push when you want to publish them.</value></data>
+  <data name="NaoExecutados_Um" xml:space="preserve"><value>{0} not run</value></data>
+  <data name="NaoExecutados_Outros" xml:space="preserve"><value>{0} not run</value></data>
+  <data name="CherryPickDetached" xml:space="preserve"><value>is in detached HEAD - enter a target branch</value></data>
+  <data name="BranchAtualSufixo" xml:space="preserve"><value>{0} (current branch)</value></data>
+  <data name="CherryPickDestinoNaoExiste" xml:space="preserve"><value>target branch "{0}" does not exist</value></data>
+  <data name="CherryPickDestinoTag" xml:space="preserve"><value>"{0}" is a tag - the target must be a branch</value></data>
+  <data name="LimpezaNome" xml:space="preserve"><value>Branch cleanup</value></data>
+  <data name="LimpezaNenhumaMarcada" xml:space="preserve"><value>No branch selected</value></data>
+  <data name="LimpezaMarqueUma" xml:space="preserve"><value>Select at least one branch in the preview.</value></data>
+  <data name="LimpezaConfirmacao" xml:space="preserve"><value>Extra confirmation required</value></data>
+  <data name="LimpezaSemBackup" xml:space="preserve"><value>The deletion will be done without a backup.</value></data>
+  <data name="ConfirmeNoDialogo" xml:space="preserve"><value>Confirm in the dialog.</value></data>
+  <data name="PastaDoProjetoNaoEncontrada" xml:space="preserve"><value>{0}: project folder not found</value></data>
+  <data name="LimpezaNenhumaDisponivel" xml:space="preserve"><value>none of the selected branches is available anymore</value></data>
+  <data name="LimpezaMudou" xml:space="preserve"><value>{0} - the reference or the cleanup criterion changed after the preview</value></data>
+  <data name="Falhou" xml:space="preserve"><value>failed</value></data>
+  <data name="LimpezaTexto" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="LimpezaBackups" xml:space="preserve"><value> | backups: {0}</value></data>
+  <data name="BranchesExcluidas_Um" xml:space="preserve"><value>{0} branch deleted</value></data>
+  <data name="BranchesExcluidas_Outros" xml:space="preserve"><value>{0} branches deleted</value></data>
+  <data name="LimpezaSemFetch" xml:space="preserve"><value>{0}: could not update the remote references of origin</value></data>
+  <data name="LimpezaBaseNaoEncontrada" xml:space="preserve"><value>{0}: base branch {1}not found; cannot tell what is merged</value></data>
+  <data name="LimpezaSoInativas" xml:space="preserve"><value> (only inactive ones will be listed)</value></data>
+  <data name="LimpezaDiverge" xml:space="preserve"><value>{0}: the reference of {1} on the push target differs from the one read on fetch</value></data>
+  <data name="LimpezaMescladaMesmo" xml:space="preserve"><value>merged into {0} (same commit as the base)</value></data>
+  <data name="LimpezaMesclada" xml:space="preserve"><value>merged into {0}</value></data>
+  <data name="SemCommitsHaDias_Um" xml:space="preserve"><value>no commits for {0} day</value></data>
+  <data name="SemCommitsHaDias_Outros" xml:space="preserve"><value>no commits for {0} days</value></data>
+  <data name="StashPulado" xml:space="preserve"><value>skipped - no stash name</value></data>
+  <data name="StashNadaGuardado" xml:space="preserve"><value>nothing saved - there were only untracked files</value></data>
+  <data name="StashCriado" xml:space="preserve"><value>stash "{0}" created</value></data>
+  <data name="StashComoVer" xml:space="preserve"><value>To see them: git stash list. To recover: Stash pop.</value></data>
+  <data name="StashPopNome" xml:space="preserve"><value>Apply stashes</value></data>
+  <data name="StashSumiu" xml:space="preserve"><value>The stash is gone or appears more than once. Refresh the list before deleting.</value></data>
+  <data name="StashPosicaoMudou" xml:space="preserve"><value>The stash position changed. Refresh the list before deleting.</value></data>
+  <data name="NaoConsultou" xml:space="preserve"><value>Could not read {0}</value></data>
+  <data name="StashPopParcial" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="StashPopConflito" xml:space="preserve"><value>Conflict or failure in "{0}"; it stays in the list.</value></data>
+  <data name="ResolvaConflitos" xml:space="preserve"><value>Resolve the conflicts.</value></data>
+  <data name="StashesAplicados_Um" xml:space="preserve"><value>{0} stash applied</value></data>
+  <data name="StashesAplicados_Outros" xml:space="preserve"><value>{0} stashes applied</value></data>
+  <data name="StashMantidos" xml:space="preserve"><value> (kept in the list)</value></data>
+  <data name="SyncNome" xml:space="preserve"><value>Pull with stash</value></data>
+  <data name="PastaNaoEncontrada" xml:space="preserve"><value>folder not found</value></data>
+  <data name="SyncDetached" xml:space="preserve"><value>detached HEAD - check out a branch</value></data>
+  <data name="SyncEmAndamento" xml:space="preserve"><value>an operation is in progress - finish or abort it first</value></data>
+  <data name="SyncPullNaoFeito" xml:space="preserve"><value>The pull was not done.</value></data>
+  <data name="SyncDevolvidas" xml:space="preserve"><value>Your local changes were brought back.</value></data>
+  <data name="SyncDevolvidasNaLista" xml:space="preserve"><value>The changes were brought back and the entry is still in the stash list.</value></data>
+  <data name="SyncContinuamNoStash" xml:space="preserve"><value>Your changes are still in the stash (git stash list).</value></data>
+  <data name="SyncPullFalhou" xml:space="preserve"><value>pull failed</value></data>
+  <data name="SyncPullOkSemStash" xml:space="preserve"><value>pull ok, but could not restore the stash</value></data>
+  <data name="SyncAtualizadaNaLista" xml:space="preserve"><value>{0} updated and changes brought back. The entry is still in the stash list.</value></data>
+  <data name="SyncAtualizada" xml:space="preserve"><value>{0} updated</value></data>
+  <data name="SyncPreservadas" xml:space="preserve"><value> (your local changes were preserved)</value></data>
+  <data name="DefinirOriginNome" xml:space="preserve"><value>Set the branch origin</value></data>
+  <data name="DefinirOriginPergunta" xml:space="preserve"><value>The current branch of each project will be linked to origin:</value></data>
+  <data name="DefinirOriginDetached" xml:space="preserve"><value>detached HEAD - no branch to link</value></data>
+  <data name="DefinirOriginJaTem" xml:space="preserve"><value>{0} already has origin</value></data>
+  <data name="DefinirOriginAcompanha" xml:space="preserve"><value>{0} now tracks origin/{0}</value></data>
+  <data name="DefinirOriginNaoExiste" xml:space="preserve"><value>{0} does not exist on origin (check "publish" to create it there)</value></data>
+  <data name="DefinirOriginPublicada" xml:space="preserve"><value>{0} published on origin (upstream set)</value></data>
+  <data name="DefinirOriginNaoPublicou" xml:space="preserve"><value>Could not publish the branch</value></data>
+  <data name="DefinirOriginDetachedIgnorado" xml:space="preserve"><value>detached HEAD (skipped)</value></data>
+  <data name="DefinirOriginJaTemNada" xml:space="preserve"><value>{0} already has origin (nothing to do)</value></data>
+  <data name="DefinirOriginSeraPublicada" xml:space="preserve"><value>{0} does not exist on origin: it will be published (push -u)</value></data>
+  <data name="DefinirOriginIgnorada" xml:space="preserve"><value>{0} does not exist on origin (skipped)</value></data>
+  <data name="DesfazerNome" xml:space="preserve"><value>Undo last commit</value></data>
+  <data name="DesfazerHeadMudou" xml:space="preserve"><value>HEAD changed after the preview; nothing was undone</value></data>
+  <data name="DesfazerJaNoOrigin" xml:space="preserve"><value>{0} is already on origin - not undone (check to allow it; the next push will need force)</value></data>
+  <data name="DesfazerResetFalhou" xml:space="preserve"><value>the reset failed</value></data>
+  <data name="DesfazerNaAreaDeTrabalho" xml:space="preserve"><value>in the working tree</value></data>
+  <data name="DesfazerNaStaging" xml:space="preserve"><value>staged (ready for a new commit)</value></data>
+  <data name="DesfazerTexto" xml:space="preserve"><value>undid {0} "{1}" - changes kept {2} | to redo: git reset --soft {0}</value></data>
+  <data name="DesfazerContinuaNoOrigin" xml:space="preserve"><value> | the commit is still on origin: the next push will need --force-with-lease</value></data>
+  <data name="DesfazerDetached" xml:space="preserve"><value>detached HEAD: check out a branch</value></data>
+  <data name="DesfazerSemCommits" xml:space="preserve"><value>there are no commits on this branch</value></data>
+  <data name="DesfazerPrimeiro" xml:space="preserve"><value>it is the first commit of the repository (there is no previous commit)</value></data>
+  <data name="DesfazerAvisoOrigin" xml:space="preserve"><value>already on origin: after undoing, the push will need force</value></data>
+  <data name="DesfazerAvisoMerge" xml:space="preserve"><value>merge commit: goes back to the 1st parent</value></data>
+  <data name="CombinarDoisCommits" xml:space="preserve"><value>Select at least two commits.</value></data>
+  <data name="CombinarConsecutivos" xml:space="preserve"><value>Select consecutive commits in the current branch history.</value></data>
+  <data name="CombinarMensagemInvalida" xml:space="preserve"><value>Enter a valid commit message.</value></data>
+  <data name="CombinarReviseIntervalo" xml:space="preserve"><value>Review the range of commits to combine.</value></data>
+  <data name="CombinarBranchMudou" xml:space="preserve"><value>The branch or the current commit changed. Review the combination again.</value></data>
+  <data name="CombinarRemotasMudaram" xml:space="preserve"><value>The remote references changed. Review the combination again.</value></data>
+  <data name="CombinarFeito" xml:space="preserve"><value>Commits combined. Backup of the previous state: {0}.</value></data>
+  <data name="CombinarSeORebase" xml:space="preserve"><value>If the rebase is still in progress, abort it before trying again with the revised message. Backup: {0}.</value></data>
+  <data name="CombinarSemNomeBackup" xml:space="preserve"><value>Could not choose a name for the backup branch.</value></data>
+  <data name="CombinarConcluaAntes" xml:space="preserve"><value>Finish the operation in progress before combining commits.</value></data>
+  <data name="CombinarGuardeAntes" xml:space="preserve"><value>Stash or commit the local changes before combining commits.</value></data>
+  <data name="CombinarSobrescritos" xml:space="preserve"><value>Untracked files would be overwritten by the combination: {0}. Move or delete these files first.</value></data>
+  <data name="InterativoFacaCheckout" xml:space="preserve"><value>Check out a branch before the interactive rebase.</value></data>
+  <data name="InterativoAncestral" xml:space="preserve"><value>The base must be an ancestor of the current commit.</value></data>
+  <data name="InterativoMerges" xml:space="preserve"><value>There are merges in the range. Choose a base after the last merge.</value></data>
+  <data name="InterativoNenhum" xml:space="preserve"><value>No commit above this base.</value></data>
+  <data name="InterativoLinhaInvalida" xml:space="preserve"><value>Action, repeated hash or unknown hash: {0}</value></data>
+  <data name="InterativoIncluaTodos" xml:space="preserve"><value>Include all commits in the plan. Use drop to remove one.</value></data>
+  <data name="InterativoSquash" xml:space="preserve"><value>Squash and fixup need a previous commit in the plan.</value></data>
+  <data name="InterativoMudou" xml:space="preserve"><value>The branch or the current commit changed. Build the plan again.</value></data>
+  <data name="InterativoConclua" xml:space="preserve"><value>Finish the operation in progress before the rebase.</value></data>
+  <data name="BisectConclua" xml:space="preserve"><value>Finish the operation in progress before starting another bisect.</value></data>
+  <data name="BisectRevisoesIguais" xml:space="preserve"><value>Choose different revisions for the good and the bad point.</value></data>
+  <data name="BisectPastaLimpa" xml:space="preserve"><value>Bisect needs a clean working tree.</value></data>
+  <data name="BisectNenhum" xml:space="preserve"><value>No bisect is in progress.</value></data>
+  <data name="BisectRevisaoMudou" xml:space="preserve"><value>The revision under test changed. Check the current commit before recording the result.</value></data>
+  <data name="WorktreeCaminhoAbsoluto" xml:space="preserve"><value>Enter the absolute path of the new folder.</value></data>
+  <data name="WorktreeNomeInvalido" xml:space="preserve"><value>Enter a valid literal name for the new branch.</value></data>
+  <data name="WorktreeEscolhaBranch" xml:space="preserve"><value>Choose an existing local branch or enter the name of a new branch.</value></data>
+  <data name="WorktreeEscolhaDesbloqueada" xml:space="preserve"><value>Choose a linked, unlocked worktree.</value></data>
+  <data name="WorktreeRevisaoMudou" xml:space="preserve"><value>The worktree revision changed. Confirm again after refreshing the list.</value></data>
+  <data name="WorktreeTemAlteracoes" xml:space="preserve"><value>The worktree has changes or local files, including ignored ones. Keep them safe before removing the folder.</value></data>
+  <data name="WorktreeEscolha" xml:space="preserve"><value>Choose a linked worktree.</value></data>
+  <data name="WorktreeJaNoEstado" xml:space="preserve"><value>The worktree is already in the requested state.</value></data>
+  <data name="Concluido" xml:space="preserve"><value>Done.</value></data>
+  <data name="RemotosNome" xml:space="preserve"><value>Manage remotes</value></data>
+  <data name="RemotosNaoLeu" xml:space="preserve"><value>Could not read the remote addresses.</value></data>
+  <data name="RemotosNomeInvalido" xml:space="preserve"><value>Enter a valid remote name.</value></data>
+  <data name="RemotosNomeNovo" xml:space="preserve"><value>Enter a new, valid name.</value></data>
+  <data name="RemotosEnderecoInvalido" xml:space="preserve"><value>Enter a valid address.</value></data>
+  <data name="RemotosSemCredenciais" xml:space="preserve"><value>Enter the URL without credentials. Use the Git credential manager.</value></data>
+  <data name="RemotosAdiciona" xml:space="preserve"><value>Adds a remote to the local configuration.</value></data>
+  <data name="RemotosRenomeia" xml:space="preserve"><value>Renames the remote to {0} and updates its local references.</value></data>
+  <data name="RemotosAltera" xml:space="preserve"><value>Changes the first fetch address. Additional addresses and the explicit push URL are kept.</value></data>
+  <data name="RemotosMudou" xml:space="preserve"><value>The remote configuration changed after the preview. Open the edit again.</value></data>
+  <data name="RemotosJaExiste" xml:space="preserve"><value>A remote with the new name already exists.</value></data>
+  <data name="RemotosDuplicado" xml:space="preserve"><value>The first address is duplicated. Fix the repeated addresses and try again.</value></data>
+  <data name="RemotosAtualizado" xml:space="preserve"><value>Remote configuration updated.</value></data>
+  <data name="RenomearNome" xml:space="preserve"><value>Rename branch</value></data>
+  <data name="RenomearDetached" xml:space="preserve"><value>detached HEAD - no current branch to rename</value></data>
+  <data name="RenomearIgual" xml:space="preserve"><value>the new name is the same as the current one</value></data>
+  <data name="RenomearLocalNaoExiste" xml:space="preserve"><value>local branch "{0}" does not exist</value></data>
+  <data name="RenomearJaExiste" xml:space="preserve"><value>branch "{0}" already exists (local or origin)</value></data>
+  <data name="RenomearNaoRenomeou" xml:space="preserve"><value>Could not rename</value></data>
+  <data name="RenomearSoLocal" xml:space="preserve"><value>{0} renamed to {1} (local only)</value></data>
+  <data name="RenomearProtegida" xml:space="preserve"><value>{0} renamed to {1} locally only - a protected branch is not renamed on origin</value></data>
+  <data name="RenomearOriginRecusou" xml:space="preserve"><value>Origin refused the new name; the local rename was undone</value></data>
+  <data name="RenomearPublicada" xml:space="preserve"><value>{0} renamed to {1} and published</value></data>
+  <data name="RenomearLocalEOrigin" xml:space="preserve"><value>{0} renamed to {1} (local and origin)</value></data>
+  <data name="RenomearNaoApagou" xml:space="preserve"><value>{0} published, but origin did not allow deleting "{1}": {2}</value></data>
+  <data name="ResetNome" xml:space="preserve"><value>Reset to this commit</value></data>
+  <data name="ResetFacaCheckout" xml:space="preserve"><value>Check out a branch before the reset</value></data>
+  <data name="ResetConfirmar" xml:space="preserve"><value>Confirm reset --{0}</value></data>
+  <data name="ResetBranch" xml:space="preserve"><value>Branch: {0}</value></data>
+  <data name="ResetDe" xml:space="preserve"><value>From: {0}</value></data>
+  <data name="ResetPara" xml:space="preserve"><value>To: {0}</value></data>
+  <data name="ResetMudou" xml:space="preserve"><value>The branch or the current commit changed after the preview. Open the reset again.</value></data>
+  <data name="ResetConcluido" xml:space="preserve"><value>Local reset done.</value></data>
+  <data name="ResetConcluidoBackup" xml:space="preserve"><value>Local reset done. Previous commit saved in {0}.</value></data>
+  <data name="ResetSoft" xml:space="preserve"><value>Moves the local branch and keeps the index and the files as they are.</value></data>
+  <data name="ResetMixed" xml:space="preserve"><value>Moves the local branch and resets the staging area to the target commit. Keeps the working tree files.</value></data>
+  <data name="ResetHard" xml:space="preserve"><value>Moves the local branch and discards changes to tracked files, including staged ones. Untracked files that block the reset may also be removed. The backup keeps the previous commit, without the local changes.</value></data>
+  <data name="ArquivosAlteradosNome" xml:space="preserve"><value>Changed files</value></data>
+  <data name="SemAlteracoes" xml:space="preserve"><value>no changes</value></data>
+  <data name="ArquivosAlterados_Um" xml:space="preserve"><value>{0} changed file</value></data>
+  <data name="ArquivosAlterados_Outros" xml:space="preserve"><value>{0} changed files</value></data>
+  <data name="DivergenciaNome" xml:space="preserve"><value>Divergence from origin</value></data>
+  <data name="DivergenciaDetached" xml:space="preserve"><value>detached HEAD - no branch to compare</value></data>
+  <data name="DivergenciaSemUpstream" xml:space="preserve"><value>{0} - no upstream (branch never published)</value></data>
+  <data name="DivergenciaAFrente" xml:space="preserve"><value>↑ ahead</value></data>
+  <data name="DivergenciaAtras" xml:space="preserve"><value>↓ behind</value></data>
+  <data name="DivergenciaEmDia" xml:space="preserve"><value>{0} - up to date with origin</value></data>
+  <data name="DivergenciaDivergiu" xml:space="preserve"><value>{0} - diverged</value></data>
+  <data name="FetchSemRemoto" xml:space="preserve"><value>No remote configured</value></data>
+  <data name="FetchAtualizado" xml:space="preserve"><value>Updated</value></data>
+  <data name="FetchJaAtualizado" xml:space="preserve"><value>Already up to date</value></data>
+  <data name="FetchComando" xml:space="preserve"><value>Fetch the selected projects</value></data>
+  <data name="PullRebaseNome" xml:space="preserve"><value>Pull with rebase</value></data>
+  <data name="PullRebasePergunta" xml:space="preserve"><value>Updates the branch from upstream and reapplies the local commits on top of it. Stash local changes before continuing.</value></data>
+  <data name="PullFacaCheckout" xml:space="preserve"><value>Check out a branch before the pull.</value></data>
+  <data name="PullSemUpstream" xml:space="preserve"><value>The current branch has no upstream.</value></data>
+  <data name="PullDefinaUpstream" xml:space="preserve"><value>Set the remote and the branch it should track.</value></data>
+  <data name="PullRebaseOk" xml:space="preserve"><value>{0} updated with rebase onto {1}</value></data>
+  <data name="PullConcluido" xml:space="preserve"><value>pull done</value></data>
+  <data name="PullConcluidoEm" xml:space="preserve"><value>pull done on {0}</value></data>
+  <data name="RevertNome" xml:space="preserve"><value>Revert commit</value></data>
+  <data name="RevertFacaCheckout" xml:space="preserve"><value>Check out a branch before reverting.</value></data>
+  <data name="RevertNaoEhMerge" xml:space="preserve"><value>This commit is not a merge.</value></data>
+  <data name="RevertEscolhaPai" xml:space="preserve"><value>Choose the parent to keep as the base.</value></data>
+  <data name="RevertPergunta" xml:space="preserve"><value>Creates a commit with the inverse changes on the current branch.</value></data>
+  <data name="RevertGuarde" xml:space="preserve"><value>Stash the local changes before reverting.</value></data>
+  <data name="RevertMudou" xml:space="preserve"><value>The branch or the current commit changed after the preview.</value></data>
+  <data name="RevertCriado" xml:space="preserve"><value>Revert commit created.</value></data>
+  <data name="RevertInterrompida" xml:space="preserve"><value>Revert interrupted</value></data>
+  <data name="RevertRestaurou" xml:space="preserve"><value>Git restored the previous state. Check whether the commit can be reverted without conflicts.</value></data>
+  <data name="CriarBranchNome" xml:space="preserve"><value>New branch</value></data>
+  <data name="CriarBranchJaExiste" xml:space="preserve"><value>branch "{0}" already exists</value></data>
+  <data name="CriarBranchUseCheckout" xml:space="preserve"><value>Use checkout.</value></data>
+  <data name="CriarBranchBaseNaoExiste" xml:space="preserve"><value>base "{0}" does not exist</value></data>
+  <data name="CriarBranchNaoCriou" xml:space="preserve"><value>Could not create the branch</value></data>
+  <data name="CriarBranchCriada" xml:space="preserve"><value>{0} created</value></data>
+  <data name="CriarBranchPublicada" xml:space="preserve"><value>{0} created and published</value></data>
+  <data name="CriarBranchPushFalhou" xml:space="preserve"><value>{0} created, but the push failed: {1}</value></data>
+  <data name="BuscarCommitNome" xml:space="preserve"><value>Find commit</value></data>
+  <data name="BuscarCommitInforme" xml:space="preserve"><value>Enter what to search for</value></data>
+  <data name="Cancelado" xml:space="preserve"><value>Canceled.</value></data>
+  <data name="ParandoAposAtual" xml:space="preserve"><value>Stopping after the current project…</value></data>
+  <data name="NenhumProjetoMarcado" xml:space="preserve"><value>No project selected</value></data>
+  <data name="MarqueUmProjeto" xml:space="preserve"><value>Select at least one project in the grid.</value></data>
+  <data name="FalhaAoConcluirLote" xml:space="preserve"><value>Failed to finish the batch: {0}</value></data>
+  <data name="FalhaInesperada" xml:space="preserve"><value>Unexpected failure</value></data>
+  <data name="ProtecaoBloqueada" xml:space="preserve"><value>'{0}' blocked by branch protection</value></data>
+  <data name="ProtecaoBranchEm" xml:space="preserve"><value>Protected branch in: {0}</value></data>
+  <data name="ProtecaoMude" xml:space="preserve"><value>Switch branches in these projects or adjust the protection.</value></data>
+  <data name="ConvencaoFora" xml:space="preserve"><value>Commit message does not follow the convention</value></data>
+  <data name="ConvencaoAjuste" xml:space="preserve"><value>Adjust the message.</value></data>
+  <data name="Submodulo" xml:space="preserve"><value>{0} (submodule)</value></data>
+  <data name="ProjetosConfigInvalida" xml:space="preserve"><value>Invalid project configuration; using the recovery copy. The original was kept. {0}</value></data>
+  <data name="Alterados_Um" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="Alterados_Outros" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="Linhas_Um" xml:space="preserve"><value>{0} line</value></data>
+  <data name="Linhas_Outros" xml:space="preserve"><value>{0} lines</value></data>
+  <data name="ArquivosNovos_Um" xml:space="preserve"><value>{0} new file</value></data>
+  <data name="ArquivosNovos_Outros" xml:space="preserve"><value>{0} new files</value></data>
+  <data name="CommitsAplicados_Um" xml:space="preserve"><value>{0} commit applied</value></data>
+  <data name="CommitsAplicados_Outros" xml:space="preserve"><value>{0} commits applied</value></data>
+  <data name="CommitsEncontrados_Um" xml:space="preserve"><value>{0} commit found</value></data>
+  <data name="CommitsEncontrados_Outros" xml:space="preserve"><value>{0} commits found</value></data>
+  <data name="Mudancas_Um" xml:space="preserve"><value>{0} change</value></data>
+  <data name="Mudancas_Outros" xml:space="preserve"><value>{0} changes</value></data>
+  <data name="BranchesLocais_Um" xml:space="preserve"><value>{0} local branch</value></data>
+  <data name="BranchesLocais_Outros" xml:space="preserve"><value>{0} local branches</value></data>
+  <data name="Resultados_Um" xml:space="preserve"><value>{0} result</value></data>
+  <data name="Resultados_Outros" xml:space="preserve"><value>{0} results</value></data>
+  <data name="FimDeLinhaMisto" xml:space="preserve"><value>mixed</value></data>
+</root>

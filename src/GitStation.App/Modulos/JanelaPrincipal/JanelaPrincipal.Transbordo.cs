@@ -23,7 +23,7 @@ public partial class JanelaPrincipal
         var menu = CriarMenu(mais.Menu);
         var acoes = _modelo.Acoes.Acoes.ToDictionary(a => a.Definicao.Texto);
         var transbordadas = BarraDePilulas.Transbordadas.OfType<Pilula>()
-            .Select(p => acoes.GetValueOrDefault(p.Texto)).OfType<AcaoDaBarra>().ToList();
+            .Select(p => acoes.GetValueOrDefault(p.Tag as string ?? "")).OfType<AcaoDaBarra>().ToList();
         if (transbordadas.Count == 0) return menu;
 
         menu.Items.Insert(0, new Separator());
@@ -36,7 +36,7 @@ public partial class JanelaPrincipal
         var d = acao.Definicao;
         var entrada = new Wpf.Ui.Controls.MenuItem
         {
-            Header = d.Texto,
+            Header = d.Rotulo,
             Icon = new SymbolIcon(FabricaDeComandos.Icone(d.Icone)),
             IsEnabled = acao.Habilitada,
             ToolTip = acao.Motivo ?? d.Dica,

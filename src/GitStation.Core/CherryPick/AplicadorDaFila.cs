@@ -10,27 +10,27 @@ public sealed class AplicadorDaFila(IGit git, ConsultasGit consultas)
         var repo = item.Caminho;
         if (!await consultas.RefVerificaAsync(repo, item.Hash + "^{commit}", cancelar))
         {
-            Definir(item, EstadoDoItem.Erro, "commit não encontrado neste projeto (faça um fetch)");
+            Definir(item, EstadoDoItem.Erro, Mensagens.Ler("FilaCommitNaoEncontrado"));
             return;
         }
 
         var pais = (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--parents").Opcao("-n", "1").Argumento(item.Hash), cancelar)).PrimeiraLinha();
         if (pais.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 2)
         {
-            Definir(item, EstadoDoItem.Pulado, "commit de merge: não é aplicado pela fila");
+            Definir(item, EstadoDoItem.Pulado, Mensagens.Ler("FilaCommitDeMerge"));
             return;
         }
 
         if (await JaAplicadoAsync(repo, item.Hash, cancelar))
         {
-            Definir(item, EstadoDoItem.Pulado, "o conteúdo já existe no destino");
+            Definir(item, EstadoDoItem.Pulado, Mensagens.Ler("FilaConteudoJaExiste"));
             return;
         }
 
         var antes = await HeadAsync(repo, cancelar);
         if (antes.Length == 0)
         {
-            Definir(item, EstadoDoItem.Erro, "não foi possível identificar o HEAD antes do cherry-pick");
+            Definir(item, EstadoDoItem.Erro, Mensagens.Ler("FilaSemHeadAntes"));
             return;
         }
         (item.HeadAntes, item.HeadAplicado) = (antes, "");
@@ -51,7 +51,7 @@ public sealed class AplicadorDaFila(IGit git, ConsultasGit consultas)
     async Task AposSucessoAsync(ItemDaFila item, string antes, CancellationToken cancelar)
     {
         var depois = await HeadAsync(item.Caminho, cancelar);
-        if (depois == antes) Definir(item, EstadoDoItem.Pulado, "o conteúdo já existe no destino");
+        if (depois == antes) Definir(item, EstadoDoItem.Pulado, Mensagens.Ler("FilaConteudoJaExiste"));
         else
         {
             item.HeadAplicado = depois;
@@ -68,12 +68,12 @@ public sealed class AplicadorDaFila(IGit git, ConsultasGit consultas)
             if (arquivos.Count > 0)
             {
                 item.Arquivos = [.. arquivos];
-                Definir(item, EstadoDoItem.Conflito, $"{Plural.De(arquivos.Count, "arquivo")} em conflito");
+                Definir(item, EstadoDoItem.Conflito, Plural.De(arquivos.Count, "ArquivosEmConflito"));
                 return;
             }
         }
 
-        var primeira = erro.ToString().Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? "falha no cherry-pick";
+        var primeira = erro.ToString().Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? Mensagens.Ler("FilaFalhaNoCherryPick");
         Definir(item, EstadoDoItem.Erro, primeira.Length > 140 ? primeira[..137] + "..." : primeira);
     }
 

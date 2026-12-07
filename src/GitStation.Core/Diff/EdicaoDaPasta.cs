@@ -18,12 +18,12 @@ public static class EdicaoDaPasta
         var caminho = Path.GetFullPath(arquivo, raiz);
         var relativo = Path.GetRelativePath(raiz, caminho);
         if (Path.IsPathRooted(relativo) || relativo.Split(Path.DirectorySeparatorChar).Any(p => p == ".." || p.Equals(".git", StringComparison.OrdinalIgnoreCase)))
-            return Resultado.Falha<Nada>("Selecione um arquivo da área de trabalho.");
+            return Resultado.Falha<Nada>(Mensagens.Ler("EdicaoSelecioneArquivo"));
         var temporario = Path.Combine(Path.GetDirectoryName(caminho)!, Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             for (string? p = caminho; p is not null && !p.Equals(raiz, StringComparison.OrdinalIgnoreCase); p = Path.GetDirectoryName(p))
-                if (File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint)) return Resultado.Falha<Nada>("O caminho atravessa um link.");
+                if (File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint)) return Resultado.Falha<Nada>(Mensagens.Ler("CaminhoAtravessaLink"));
             byte[] Codificar(string conteudo)
             {
                 var codificacao = (Encoding)original.Codificacao.Clone();
@@ -34,16 +34,16 @@ public static class EdicaoDaPasta
             var esperado = Codificar(Texto(original));
             await File.WriteAllBytesAsync(temporario, Codificar(texto));
             using var leitura = new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-            if (leitura.Length != esperado.Length) return Resultado.Falha<Nada>("O arquivo mudou no disco. Reabra o diff.");
+            if (leitura.Length != esperado.Length) return Resultado.Falha<Nada>(Mensagens.Ler("EdicaoMudouNoDisco"));
             var atual = new byte[esperado.Length];
             await leitura.ReadExactlyAsync(atual);
-            if (!atual.AsSpan().SequenceEqual(esperado)) return Resultado.Falha<Nada>("O arquivo mudou no disco. Reabra o diff.");
+            if (!atual.AsSpan().SequenceEqual(esperado)) return Resultado.Falha<Nada>(Mensagens.Ler("EdicaoMudouNoDisco"));
             File.Replace(temporario, caminho, null);
             return Resultado.Ok();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or EncoderFallbackException)
         {
-            return Resultado.Falha<Nada>("Não foi possível salvar o arquivo na codificação original.", ex.Message);
+            return Resultado.Falha<Nada>(Mensagens.Ler("EdicaoCodificacao"), ex.Message);
         }
         finally { if (File.Exists(temporario)) File.Delete(temporario); }
     }

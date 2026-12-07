@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.Core.Comandos;
 using GitStation.Core.Interacao;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Controles;
 
@@ -53,7 +54,7 @@ public sealed partial class PaletaDeComandosViewModel(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            await dialogos.MostrarErroAsync(new Core.Erro($"Não foi possível executar \"{item.Comando.Texto}\"", ex.Message));
+            await dialogos.MostrarErroAsync(new Core.Erro(Textos.Formatar("PaletaNaoExecutou", item.Comando.Texto), ex.Message));
         }
     }
 }

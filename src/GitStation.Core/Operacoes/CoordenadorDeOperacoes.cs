@@ -41,7 +41,7 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
             using var escopo = saida.IniciarEscopoGit();
             var resultado = await executor.ExecutarAsync(operacao, opcoes, new SinaisDoLote(_abortar.Token, _pararApos.Token));
             if (resultado.EhOk) return resultado;
-            if (resultado.Erro == Erro.Cancelado) saida.Escrever("Cancelado.", TipoDeLinha.Fraco);
+            if (resultado.Erro == Erro.Cancelado) saida.Escrever(Mensagens.Ler("Cancelado"), TipoDeLinha.Fraco);
             else saida.Escrever(resultado.Erro.ToString(), TipoDeLinha.Erro);
             return resultado;
         }
@@ -66,7 +66,7 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
     {
         if (!EmAndamento || PararSolicitado) return;
         _pararApos!.Cancel();
-        saida.Escrever("Parando após o projeto atual…", TipoDeLinha.Aviso);
+        saida.Escrever(Mensagens.Ler("ParandoAposAtual"), TipoDeLinha.Aviso);
         Alterado?.Invoke();
     }
 

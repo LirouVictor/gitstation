@@ -164,16 +164,15 @@ public static class DataRelativa
     public static string Texto(DateTimeOffset data, DateTimeOffset agora)
     {
         var passou = agora - data;
-        if (passou < TimeSpan.FromMinutes(1)) return "agora";
-        if (passou < TimeSpan.FromHours(1)) return $"há {(int)passou.TotalMinutes} min";
-        if (passou < TimeSpan.FromDays(1)) return $"há {(int)passou.TotalHours} h";
+        if (passou < TimeSpan.FromMinutes(1)) return Mensagens.Ler("DataAgora");
+        if (passou < TimeSpan.FromHours(1)) return Mensagens.Formatar("DataHaMinutos", (int)passou.TotalMinutes);
+        if (passou < TimeSpan.FromDays(1)) return Mensagens.Formatar("DataHaHoras", (int)passou.TotalHours);
         var dias = (int)passou.TotalDays;
-        if (dias == 1) return "ontem";
-        if (dias < 7) return $"há {dias} dias";
-        if (dias < 30) return Plural(dias / 7, "semana", "semanas");
-        if (dias < 365) return Plural(Math.Max(1, dias / 30), "mês", "meses");
-        return Plural(dias / 365, "ano", "anos");
+        if (dias == 1) return Mensagens.Ler("DataOntem");
+        if (dias < 7) return Mensagens.Formatar("DataHaDias", dias);
+        if (dias < 30) return Core.Plural.De(dias / 7, "HaSemanas");
+        if (dias < 365) return Core.Plural.De(Math.Max(1, dias / 30), "HaMeses");
+        return Core.Plural.De(dias / 365, "HaAnos");
     }
 
-    static string Plural(int n, string um, string varios) => $"há {n} {(n == 1 ? um : varios)}";
 }

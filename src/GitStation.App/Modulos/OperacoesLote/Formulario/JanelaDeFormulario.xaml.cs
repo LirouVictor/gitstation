@@ -111,7 +111,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
     void AdicionarVarios(CampoVarios campo)
     {
         var valores = new System.Collections.ObjectModel.ObservableCollection<string>(campo.Valores);
-        var caixa = new CampoComSugestoes { ItemsSource = campo.Opcoes, Placeholder = campo.Dica, ToolTip = "Enter ou clique na sugestão adiciona" };
+        var caixa = new CampoComSugestoes { ItemsSource = campo.Opcoes, Placeholder = campo.Dica, ToolTip = Textos.Ler("FormVariosDica") };
         var chips = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
         void Desenhar()
         {
@@ -186,7 +186,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             Style = (Style)FindResource("Lista.Virtualizada"),
             ItemTemplate = (DataTemplate)FindResource("ProjetoDaPreviaDePush"),
         };
-        AutomationProperties.SetName(lista, "Projetos no push");
+        AutomationProperties.SetName(lista, Textos.Ler("FormProjetosNoPush"));
         ScrollViewer.SetHorizontalScrollBarVisibility(lista, ScrollBarVisibility.Disabled);
         Corpo.Children.Add(lista);
     }

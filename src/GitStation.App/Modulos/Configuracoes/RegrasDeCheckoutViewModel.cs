@@ -3,6 +3,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.Core.Configuracoes;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Configuracoes;
 
@@ -14,9 +15,9 @@ public sealed record DestinoDeCheckout(string Id, string Nome, bool EhProjeto)
     internal static DestinoDeCheckout? Salvo(AlinhamentoDeGrupo regra)
     {
         if (!string.IsNullOrWhiteSpace(regra.ProjetoDestino))
-            return new(regra.ProjetoDestino, $"Projeto indisponível · {Path.GetFileName(regra.ProjetoDestino)} ({regra.ProjetoDestino})", true);
+            return new(regra.ProjetoDestino, Textos.Formatar("RegraProjetoIndisponivel", Path.GetFileName(regra.ProjetoDestino), regra.ProjetoDestino), true);
         return string.IsNullOrWhiteSpace(regra.GrupoDestino) ? null
-            : new(regra.GrupoDestino, $"Grupo indisponível · {regra.GrupoDestino}", false);
+            : new(regra.GrupoDestino, Textos.Formatar("RegraGrupoIndisponivel", regra.GrupoDestino), false);
     }
 }
 

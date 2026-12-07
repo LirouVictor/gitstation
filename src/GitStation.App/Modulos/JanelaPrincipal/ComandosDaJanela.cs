@@ -23,7 +23,7 @@ public sealed class ComandosDaJanelaModulo(AcoesGit acoes, PedidosDaJanela pedid
     public static readonly IReadOnlyList<string> EmBreve =
     [];
 
-    public string Nome => "Janela principal";
+    public string Nome => "JanelaPrincipal";
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {

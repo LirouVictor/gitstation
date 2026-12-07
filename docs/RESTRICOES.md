@@ -62,7 +62,9 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 ## Interface
 
+- Idioma: `IdiomasDaInterface.Aplicar` roda no `App.OnStartup` depois do `ComposicaoDoApp.Montar`. Texto lido durante a composição (construtor de singleton, campo estático tocado ali) sai no idioma do Windows; leia na hora de mostrar ou registre o serviço por fábrica (ver `OrigemDosProjetos`). Valor salvo ou comparado é id estável, não texto traduzido (lista em [TRADUCAO.md](TRADUCAO.md)). Plural vai sempre para `Mensagens.resx`, mesmo usado só pelo app.
 - O modelo de `ContextMenu` do WPF UI não tem rolagem: quando o menu não cabe abaixo nem acima do alvo, o WPF o encolhe à tela e os últimos itens somem (o Mais da barra flutuante, com as pílulas transbordadas). O `Superficies.xaml` repete o modelo com os itens num `ScrollViewer`; o `MenuDeContextoTests` confere.
+- `StringFormat` de data e número no XAML formata pelo `Language` do elemento, en-US por padrão, e não pela `CurrentCulture`. O `App.OnStartup` sobrescreve o `FrameworkElement.LanguageProperty` com a cultura do Windows uma vez só (`OverrideMetadata` de novo lança exceção); as galerias, que retornam antes, ficam em en-US.
 - Um `Popup` WPF pode ficar na posição antiga quando a janela que contém o `PlacementTarget` se move. O `CampoComSugestoes` fecha a lista em `LocationChanged` da janela e solta a inscrição em `Unloaded`.
 
 - DataGrid com uma coluna `*` e pouco espaço espreme as colunas de largura fixa até ~20 px em vez de rolar. Ponha `MinWidth` em todas as colunas (ver a grade de commits do histórico).

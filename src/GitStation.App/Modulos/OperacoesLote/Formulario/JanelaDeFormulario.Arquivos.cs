@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GitStation.App.Modulos.Diff;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.OperacoesLote.Formulario;
 
@@ -21,7 +22,7 @@ public partial class JanelaDeFormulario
         bool _marcado;
         public AlvoDeArquivoLocal Alvo { get; } = alvo;
         public GrupoDeArquivos Grupo { get; } = new(alvo.Repositorio);
-        public string Pasta => Alvo.Arquivo.Pasta is { Length: > 0 } pasta ? pasta : "Raiz do repositório";
+        public string Pasta => Alvo.Arquivo.Pasta is { Length: > 0 } pasta ? pasta : Textos.Ler("FormRaizDoRepositorio");
         public bool PodeMarcar { get; } = podeAlterar &&
             (AcoesEmArquivosLocais.PodeAlterar(alvo.Arquivo, true) || AcoesEmArquivosLocais.PodeAlterar(alvo.Arquivo, false));
         public bool Marcado { get => _marcado; set => SetProperty(ref _marcado, value); }
@@ -37,15 +38,15 @@ public partial class JanelaDeFormulario
         var lista = CriarListaDaPrevia();
         var barra = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
 
-        var diff = new Button { Content = "Ver diff", Margin = new Thickness(0, 0, 6, 0) };
+        var diff = new Button { Content = Textos.Ler("InterfaceVerDiff"), Margin = new Thickness(0, 0, 6, 0) };
         var acoes = new Wpf.Ui.Controls.Button
         {
-            Content = "Ações dos marcados",
+            Content = Textos.Ler("FormAcoesDosMarcados"),
             Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.ChevronDown16 },
         };
-        var marcarNovos = new Wpf.Ui.Controls.MenuItem { Header = "Marcar arquivos novos" };
-        var excluir = new Wpf.Ui.Controls.MenuItem { Header = "Excluir novos…" };
-        var descartar = new Wpf.Ui.Controls.MenuItem { Header = "Descartar alterações…" };
+        var marcarNovos = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("FormMarcarNovos") };
+        var excluir = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("FormExcluirNovos") };
+        var descartar = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("FormDescartar") };
         var menu = new ContextMenu { PlacementTarget = acoes, Placement = PlacementMode.Bottom,
             Items = { marcarNovos, new Separator(), excluir, descartar } };
         acoes.ContextMenu = menu;
@@ -77,9 +78,9 @@ public partial class JanelaDeFormulario
                 visao.GroupDescriptions.Add(new PropertyGroupDescription(nameof(LinhaDeArquivo.Grupo)));
             lista.ItemsSource = visao;
             lista.SelectedItem = linhas.Find(l => l.Alvo == selecionado);
-            instrucao.Text = linhas.Count == 0 ? "Nenhum arquivo neste escopo."
-                : podeAlterar ? "O escopo acima define o que entra no commit. Use as caixas para marcar alvos das ações de arquivo."
-                : "O commit usa as versões em staging.";
+            instrucao.Text = linhas.Count == 0 ? Textos.Ler("FormNenhumArquivo")
+                : podeAlterar ? Textos.Ler("FormEscopoDefine")
+                : Textos.Ler("FormUsaStaging");
             AtualizarBotoes();
         }
 
@@ -145,7 +146,7 @@ public partial class JanelaDeFormulario
             ItemTemplate = (DataTemplate)FindResource("LinhaDaPreviaDeCommit"),
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
-        AutomationProperties.SetName(lista, "Prévia dos arquivos do commit");
+        AutomationProperties.SetName(lista, Textos.Ler("FormPreviaArquivos"));
         ScrollViewer.SetHorizontalScrollBarVisibility(lista, ScrollBarVisibility.Disabled);
         VirtualizingPanel.SetIsVirtualizingWhenGrouping(lista, true);
         lista.GroupStyle.Add(new GroupStyle { HeaderTemplate = (DataTemplate)FindResource("GrupoDaPreviaDeCommit") });

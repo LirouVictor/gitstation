@@ -18,51 +18,51 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
         var ativo = await LerRefAsync(repo, "CHERRY_PICK_HEAD", cancelar);
         if (ativo.Length == 0) return (await ConcluidoPorForaAsync(item, cancelar), "");
         if (!await EhDaFilaAsync(item, ativo, cancelar))
-            return (Retomada.Erro, "O cherry-pick atual não corresponde ao item da fila.");
+            return (Retomada.Erro, Mensagens.Ler("FilaNaoCorresponde"));
 
         var conflitos = await ArquivosEmConflitoAsync(repo, cancelar);
         if (conflitos.Count > 0)
         {
             item.Arquivos = [.. conflitos];
             servico.Salvar();
-            return (Retomada.AindaConflito, $"Ainda há {Plural.De(conflitos.Count, "arquivo")} em conflito: {Resumo(conflitos)}. Resolva e faça git add.");
+            return (Retomada.AindaConflito, Mensagens.Formatar("FilaAindaConflito", Plural.De(conflitos.Count, "ArquivosEmConflito"), Resumo(conflitos)));
         }
 
         if (!ignorarMarcadores && await ComMarcadoresAsync(repo, cancelar) is { Count: > 0 } marcados)
-            return (Retomada.Marcadores, $"Sobraram marcadores de conflito (<<<<<<< / >>>>>>>) em: {Resumo(marcados)}.");
+            return (Retomada.Marcadores, Mensagens.Formatar("FilaSobraramMarcadores", Resumo(marcados)));
 
         var continuar = await git.ExecutarAsync(Git.Em(repo).Config("core.editor", "true").Comando("cherry-pick").Opcao("--continue"), cancelar);
         if (continuar.EhOk)
         {
             item.HeadAplicado = await LerRefAsync(repo, "HEAD", cancelar);
-            Concluir(item, EstadoDoItem.Aplicado, "aplicado com solução manual");
+            Concluir(item, EstadoDoItem.Aplicado, Mensagens.Ler("FilaAplicadoManual"));
             return (Retomada.Pronto, "");
         }
 
         if (await consultas.IndiceVazioAsync(repo, cancelar))
         {
             var pulou = await git.ExecutarAsync(Git.Em(repo).Comando("cherry-pick").Opcao("--skip"), cancelar);
-            if (!pulou.EhOk) return (Retomada.Erro, "Não foi possível pular o cherry-pick: " + pulou.Erro.Causa);
-            Concluir(item, EstadoDoItem.Pulado, "resultado vazio: o conteúdo já existia");
+            if (!pulou.EhOk) return (Retomada.Erro, Mensagens.Formatar("FilaNaoPulou", pulou.Erro.Causa));
+            Concluir(item, EstadoDoItem.Pulado, Mensagens.Ler("FilaResultadoVazio"));
             return (Retomada.Pronto, "");
         }
 
-        return (Retomada.Erro, "Não foi possível concluir o cherry-pick: " + continuar.Erro.Causa);
+        return (Retomada.Erro, Mensagens.Formatar("FilaNaoConcluiu", continuar.Erro.Causa));
     }
 
     /// <summary>Descarta o cherry-pick em andamento do item e segue.</summary>
     public async Task<string?> PularAsync(CancellationToken cancelar = default)
     {
-        if (Fila.ItemAtual is not { Resolvido: false } item) return "A fila não tem item ativo.";
+        if (Fila.ItemAtual is not { Resolvido: false } item) return Mensagens.Ler("FilaSemItemAtivo");
         if (await EncerrarCherryPickAsync(item, "--skip", cancelar) is { } erro) return erro;
-        Concluir(item, EstadoDoItem.Pulado, "pulado por você");
+        Concluir(item, EstadoDoItem.Pulado, Mensagens.Ler("FilaPuladoPorVoce"));
         return null;
     }
 
     /// <summary>Item com erro volta a pendente. Se o git ficou em cherry-pick, ele é abortado para o item recomeçar limpo.</summary>
     public async Task<string?> TentarDeNovoAsync(CancellationToken cancelar = default)
     {
-        if (Fila.ItemAtual is not { Resolvido: false } item) return "A fila não tem item ativo.";
+        if (Fila.ItemAtual is not { Resolvido: false } item) return Mensagens.Ler("FilaSemItemAtivo");
         if (await EncerrarCherryPickAsync(item, "--abort", cancelar) is { } erro) return erro;
         (item.Estado, item.Detalhe, item.Arquivos) = (EstadoDoItem.Pendente, "", []);
         Fila.Estado = EstadoDaFila.Parada;
@@ -96,52 +96,52 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
 
     async Task<(string Mensagem, bool FalhouAbortar)> AbortarProjetoAsync(string repo, string nome, bool restaurar, CancellationToken cancelar)
     {
-        if (!ConsultasGit.EhRepositorio(repo)) return ($"{nome}: pasta não encontrada", false);
+        if (!ConsultasGit.EhRepositorio(repo)) return (Mensagens.Formatar("FilaPastaNaoEncontrada", nome), false);
         var partes = new List<string>();
         var ativo = await LerRefAsync(repo, "CHERRY_PICK_HEAD", cancelar);
         if (ativo.Length > 0)
         {
             var item = Fila.ItemAtual;
             if (item is null || !string.Equals(item.Caminho, repo, StringComparison.OrdinalIgnoreCase) || !await EhDaFilaAsync(item, ativo, cancelar))
-                return ($"{nome}: cherry-pick externo ou sem identificação segura foi preservado", false);
+                return (Mensagens.Formatar("FilaExternoPreservado", nome), false);
             var abortou = await git.ExecutarAsync(Git.Em(repo).Comando("cherry-pick").Opcao("--abort"), cancelar);
             if (!abortou.EhOk)
             {
-                (item.Estado, item.Detalhe) = (EstadoDoItem.Erro, "não foi possível abortar o cherry-pick: " + abortou.Erro.Causa);
+                (item.Estado, item.Detalhe) = (EstadoDoItem.Erro, Mensagens.Formatar("FilaNaoAbortou", abortou.Erro.Causa));
                 return ($"{nome}: {item.Detalhe}", true);
             }
-            partes.Add("cherry-pick em andamento abortado");
+            partes.Add(Mensagens.Ler("FilaAbortado"));
         }
 
         if (restaurar && Fila.HeadInicial.TryGetValue(repo, out var head)) partes.Add(await RestaurarAsync(repo, head, cancelar));
-        return ($"{nome}: {(partes.Count > 0 ? string.Join("; ", partes) : "nada a desfazer")}", false);
+        return ($"{nome}: {(partes.Count > 0 ? string.Join("; ", partes) : Mensagens.Ler("FilaNadaADesfazer"))}", false);
     }
 
     async Task<string> RestaurarAsync(string repo, string head, CancellationToken cancelar)
     {
         var atual = await consultas.BranchAtualAsync(repo, cancelar);
         var hoje = await LerRefAsync(repo, "HEAD", cancelar);
-        if (atual != Fila.Destino) return $"não restaurado (não está mais na branch \"{Fila.Destino}\")";
-        if (head.Length == 0 || hoje.Length == 0) return "não restaurado (HEAD sem identificação)";
-        if (hoje == head) return "já estava no HEAD inicial";
+        if (atual != Fila.Destino) return Mensagens.Formatar("FilaNaoRestauradoBranch", Fila.Destino);
+        if (head.Length == 0 || hoje.Length == 0) return Mensagens.Ler("FilaNaoRestauradoHead");
+        if (hoje == head) return Mensagens.Ler("FilaJaNoHeadInicial");
         var aplicados = Fila.Itens.Where(i => string.Equals(i.Caminho, repo, StringComparison.OrdinalIgnoreCase) && i.Estado == EstadoDoItem.Aplicado).ToList();
         if (!await SoCommitsDaFilaAsync(repo, head, hoje, aplicados, cancelar))
-            return "não restaurado (o histórico contém commits externos ou sem registro na fila)";
+            return Mensagens.Ler("FilaNaoRestauradoExternos");
         if ((await consultas.OperacaoEmAndamentoAsync(repo, cancelar)).Length > 0 ||
             await consultas.RefVerificaAsync(repo, "REVERT_HEAD", cancelar))
-            return "não restaurado (há uma operação Git em andamento)";
+            return Mensagens.Ler("FilaNaoRestauradoOperacao");
         var status = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("status").Opcao("--porcelain").Opcao("--untracked-files=all").Opcao("--ignore-submodules=none"), cancelar);
-        if (!status.Sucesso || status.Texto.Length > 0) return "não restaurado (há alterações locais ou não foi possível consultar o status)";
+        if (!status.Sucesso || status.Texto.Length > 0) return Mensagens.Ler("FilaNaoRestauradoAlteracoes");
         if (await ArquivosIgnoradosEmRiscoAsync(repo, hoje, head, cancelar))
-            return "não restaurado (a restauração pode sobrescrever arquivos locais ignorados)";
+            return Mensagens.Ler("FilaNaoRestauradoIgnorados");
         if (await LerRefAsync(repo, "HEAD", cancelar) != hoje || await consultas.BranchAtualAsync(repo, cancelar) != atual)
-            return "não restaurado (a branch ou o HEAD mudou durante a verificação)";
-        if (!(await git.ExecutarAsync(Git.Em(repo).Comando("reset").Opcao("--keep").Argumento(head), cancelar)).EhOk) return "não foi possível restaurar";
+            return Mensagens.Ler("FilaNaoRestauradoMudou");
+        if (!(await git.ExecutarAsync(Git.Em(repo).Comando("reset").Opcao("--keep").Argumento(head), cancelar)).EhOk) return Mensagens.Ler("FilaNaoRestaurou");
 
         foreach (var item in aplicados)
-            (item.Estado, item.Detalhe) = (EstadoDoItem.Desfeito, "desfeito ao abortar a fila");
+            (item.Estado, item.Detalhe) = (EstadoDoItem.Desfeito, Mensagens.Ler("FilaDesfeitoAoAbortar"));
         servico.Salvar();
-        return $"\"{Fila.Destino}\" voltou ao HEAD inicial";
+        return Mensagens.Formatar("FilaVoltouAoHead", Fila.Destino);
     }
 
     async Task<bool> ArquivosIgnoradosEmRiscoAsync(string repo, string atual, string inicial, CancellationToken cancelar)
@@ -176,7 +176,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
     {
         var ativo = await LerRefAsync(item.Caminho, "CHERRY_PICK_HEAD", cancelar);
         if (ativo.Length == 0) return null;
-        if (!await EhDaFilaAsync(item, ativo, cancelar)) return "O cherry-pick atual não corresponde ao item da fila.";
+        if (!await EhDaFilaAsync(item, ativo, cancelar)) return Mensagens.Ler("FilaNaoCorresponde");
         var resultado = await git.ExecutarAsync(Git.Em(item.Caminho).Comando("cherry-pick").Opcao(opcao), cancelar);
         return resultado.EhOk ? null : resultado.Erro.Causa;
     }
@@ -203,7 +203,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
             && corpo.Split('\n', StringSplitOptions.TrimEntries).Contains($"(cherry picked from commit {item.Hash})", StringComparer.OrdinalIgnoreCase))
         {
             item.HeadAplicado = await LerRefAsync(repo, "HEAD", cancelar);
-            Concluir(item, EstadoDoItem.Aplicado, "aplicado (concluído por você no git)");
+            Concluir(item, EstadoDoItem.Aplicado, Mensagens.Ler("FilaConcluidoNoGit"));
         }
         else
         {

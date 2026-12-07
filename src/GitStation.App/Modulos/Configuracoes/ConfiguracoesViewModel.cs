@@ -19,7 +19,7 @@ public sealed record OpcaoDeLista(string Id, string Nome);
 public sealed partial class ConfiguracoesViewModel : ObservableObject
 {
     public static readonly IReadOnlyList<string> Secoes =
-        ["Git", "Caminhos", "Proteção de branches", "Aparência e interface", "Atalhos", "Ícones", "Projetos", "Grupos", "Atualizações", "SSH", "Regras de checkout", "Importar e exportar"];
+        ["git", "caminhos", "protecao", "aparencia", "atalhos", "icones", "projetos", "grupos", "atualizacoes", "ssh", "checkout", "transferencia"];
 
     readonly ServicoDeConfiguracoes _configuracoes;
     readonly ProtecaoDeBranches _protecao;
@@ -50,10 +50,10 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     IReadOnlyList<DestinoDeCheckout> DestinosDeCheckout() =>
     [
-        .. _projetos.Catalogo.Grupos.Select(g => new DestinoDeCheckout(g.Id, $"Grupo · {g.Nome}", false)),
+        .. _projetos.Catalogo.Grupos.Select(g => new DestinoDeCheckout(g.Id, Textos.Formatar("ConfigDestinoGrupo", g.Nome), false)),
         .. _projetos.Projetos.OrderBy(p => p.Nome, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(p => p.Caminho, StringComparer.OrdinalIgnoreCase)
-            .Select(p => new DestinoDeCheckout(p.Caminho, $"Projeto · {p.Nome} ({p.Caminho})", true)),
+            .Select(p => new DestinoDeCheckout(p.Caminho, Textos.Formatar("ConfigDestinoProjeto", p.Nome, p.Caminho), true)),
     ];
 
     /// <summary>Seção "Regras de checkout": várias regras, cada uma com suas origens e seu destino.</summary>
@@ -135,7 +135,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     bool _fetchComTags;
 
     [ObservableProperty]
-    string _versaoDoGit = "git: verificando…";
+    string _versaoDoGit = Textos.Ler("ConfigVerificandoGit");
 
     [ObservableProperty]
     string _winMerge = "";
@@ -197,12 +197,12 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         var geral = MontarGerais(minutos);
         var protecao = MontarProtecao();
         if (geral.Validar() is { } invalida) { Avisar(invalida.ToString(), true); return; }
-        if (ValidarCommit && protecao.Tipos.Count == 0) { Avisar("Informe ao menos um tipo de commit (feat, fix…).", true); return; }
+        if (ValidarCommit && protecao.Tipos.Count == 0) { Avisar(Textos.Ler("ConfigInformeTipo"), true); return; }
 
         var falhas = new List<string>();
         void Aplicar(string quem, Resultado<Nada> r) { if (!r.EhOk) falhas.Add($"{quem}: {r.Erro}"); }
-        Aplicar("Configurações", _configuracoes.Salvar(geral));
-        Aplicar("Proteção de branches", _protecao.Salvar(protecao));
+        Aplicar(Textos.Ler("Configuracoes"), _configuracoes.Salvar(geral));
+        Aplicar(Textos.Ler("ProtecaoBranches"), _protecao.Salvar(protecao));
         _preferencias.Alterar(p => p with { FetchAutomatico = FetchAutomatico, SaidaRecolhida = SaidaRecolhida });
 
         if (falhas.Count == 0)

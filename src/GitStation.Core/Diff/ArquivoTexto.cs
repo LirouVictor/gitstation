@@ -10,15 +10,19 @@ public sealed record ArquivoTexto(
 {
     public string NomeCodificacao => Codificacoes.Nome(Codificacao);
 
-    /// <summary>"LF", "CRLF" ou "misto". A última linha sem quebra não conta.</summary>
+    public const string FimMisto = "misto";
+
+    /// <summary>"LF", "CRLF" ou <see cref="FimMisto"/> (identificador; na tela use <see cref="NomeDoFim"/>). A última linha sem quebra não conta.</summary>
     public string FimDominante
     {
         get
         {
             var (lf, crlf) = (Fins.Count(f => f == FimDeLinha.Lf), Fins.Count(f => f == FimDeLinha.CrLf));
-            return crlf == 0 ? "LF" : lf == 0 ? "CRLF" : "misto";
+            return crlf == 0 ? "LF" : lf == 0 ? "CRLF" : FimMisto;
         }
     }
+
+    public static string NomeDoFim(string fim) => fim == FimMisto ? Mensagens.Ler("FimDeLinhaMisto") : fim;
 
     public static ArquivoTexto De(byte[] bytes)
     {

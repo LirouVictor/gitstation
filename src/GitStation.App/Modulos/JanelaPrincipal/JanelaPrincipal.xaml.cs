@@ -148,7 +148,7 @@ public partial class JanelaPrincipal : JanelaBase
     /// <summary>Botão direito no cabeçalho da grade: escolher as colunas opcionais.</summary>
     void PreencherMenuDoCabecalho(System.Windows.Controls.ContextMenu menu)
     {
-        var pasta = new Wpf.Ui.Controls.MenuItem { Header = "Mostrar a coluna Pasta", IsCheckable = true, IsChecked = _preferencias.Valor.MostrarPasta };
+        var pasta = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("GradeMostrarPasta"), IsCheckable = true, IsChecked = _preferencias.Valor.MostrarPasta };
         if (ActualWidth < PreferenciasDaJanela.LarguraMinimaParaPasta) pasta.ToolTip = Textos.Ler("GradeColunaJanelaMaisLarga");
         pasta.Click += (_, _) =>
         {
@@ -158,7 +158,7 @@ public partial class JanelaPrincipal : JanelaBase
         menu.Items.Clear();
         menu.Items.Add(pasta);
         menu.Items.Add(Grade.LayoutDasColunas!.ItemParaRestaurar());
-        menu.Items.Add(Entrada("Restaurar ordem dos projetos", "ArrowUndo", _modelo.Grade.RestaurarOrdem));
+        menu.Items.Add(Entrada(Textos.Ler("GradeRestaurarOrdem"), "ArrowUndo", _modelo.Grade.RestaurarOrdem));
     }
 
     // Fila de cherry-pick de uma sessão anterior: avisa ao abrir para o usuário retomar pelo menu Mais.
@@ -223,7 +223,7 @@ public partial class JanelaPrincipal : JanelaBase
     Pilula CriarPilula(AcaoDaBarra acao)
     {
         var d = acao.Definicao;
-        var pilula = new Pilula { Texto = d.Texto, Icone = FabricaDeComandos.Icone(d.Icone), Tom = d.Tom, Preenchida = d.Destaque, IdDoIcone = d.IdPrincipal ?? "pilula:" + d.Texto };
+        var pilula = new Pilula { Texto = d.Rotulo, Tag = d.Texto, Icone = FabricaDeComandos.Icone(d.Icone), Tom = d.Tom, Preenchida = d.Destaque, IdDoIcone = d.IdPrincipal ?? "pilula:" + d.Texto };
         ToolTipService.SetShowOnDisabled(pilula, true);
         LigarMenuDaPilula(d.Texto, pilula);
         if (d.Texto == OrganizacaoDaBarra.Obrigatoria) LigarTransbordo(acao, pilula);
@@ -233,7 +233,7 @@ public partial class JanelaPrincipal : JanelaBase
         void Atualizar()
         {
             pilula.IsEnabled = acao.Habilitada;
-            pilula.ToolTip = acao.Motivo ?? d.Dica ?? d.Texto;
+            pilula.ToolTip = acao.Motivo ?? d.Dica ?? d.Rotulo;
             if (acao.TemMenu) pilula.Menu = CriarMenu(acao.Menu);
         }
 
@@ -257,13 +257,13 @@ public partial class JanelaPrincipal : JanelaBase
     void AtualizarRegraDeCheckout()
     {
         var ligada = _configuracoes.Atual.RegraDeCheckout.Ligada;
-        var estado = ligada ? "Ligada" : "Desligada";
+        var estado = Textos.Ler(ligada ? "RegraLigada" : "RegraDesligada");
         _atualizandoInterruptorDaRegra = true;
         try { InterruptorDaRegra.IsChecked = ligada; }
         finally { _atualizandoInterruptorDaRegra = false; }
         AtalhoRegraCompacto.Tag = ligada; // no trilho, o fundo de seleção marca "ligada", como o Fetch automático
-        AtalhoRegraCompacto.ToolTip = $"Regra de checkout · {estado}";
-        System.Windows.Automation.AutomationProperties.SetName(AtalhoRegraCompacto, $"Regra de checkout, {estado}");
+        AtalhoRegraCompacto.ToolTip = Textos.Formatar("RegraDica", estado);
+        System.Windows.Automation.AutomationProperties.SetName(AtalhoRegraCompacto, Textos.Formatar("RegraNomeAcessivel", estado));
     }
 
     void AoAlternarRegraDeCheckout(object sender, MouseButtonEventArgs e) => AlternarRegraDeCheckout();
@@ -290,7 +290,7 @@ public partial class JanelaPrincipal : JanelaBase
         }
 
         var resultado = _configuracoes.Salvar(atual with { RegraDeCheckout = regra });
-        if (!resultado.EhOk) Notificar("Regra de checkout", resultado.Erro.ToString(), true);
+        if (!resultado.EhOk) Notificar(Textos.Ler("RegraCheckout"), resultado.Erro.ToString(), true);
         AtualizarRegraDeCheckout();
     }
 

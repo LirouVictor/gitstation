@@ -19,7 +19,7 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
 {
     public override string Id => "git.stash-pop";
 
-    public override string Nome => "Aplicar stashes";
+    public override string Nome => Mensagens.Ler("StashPopNome");
 
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeStashPop opcoes) =>
         [.. opcoes.Itens.Select(i => i.Projeto).DistinctBy(p => p.Caminho)];
@@ -33,12 +33,12 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
         var lista = await git.ExecutarAsync(Git.Em(repo).Comando("stash").Argumento("list").Opcao("--format=%H"), cancelar);
         if (!lista.EhOk) return Resultado.Falha<Nada>(lista.Erro);
         var posicoes = lista.Valor.Linhas().Select((hash, i) => (hash, i)).Where(p => p.hash == entrada.Hash).ToArray();
-        if (posicoes.Length != 1) return Resultado.Falha<Nada>("O stash sumiu ou aparece mais de uma vez. Atualize a lista antes de excluir.");
+        if (posicoes.Length != 1) return Resultado.Falha<Nada>(Mensagens.Ler("StashSumiu"));
 
         var seletor = $"stash@{{{posicoes[0].i}}}";
         var atual = await git.ExecutarAsync(Git.Em(repo).Comando("rev-parse").Opcao("--verify").Argumento(seletor), cancelar);
         if (!atual.EhOk || atual.Valor.Texto.Trim() != entrada.Hash)
-            return Resultado.Falha<Nada>("A posição do stash mudou. Atualize a lista antes de excluir.");
+            return Resultado.Falha<Nada>(Mensagens.Ler("StashPosicaoMudou"));
         return (await git.ExecutarAsync(Git.Em(repo).Comando("stash").Argumento("drop").Argumento(seletor), cancelar)).Mapear(_ => new Nada());
     }
 
@@ -58,7 +58,7 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
             var lista = await git.ExecutarAsync(args, cancelar);
             if (!lista.EhOk)
             {
-                if (exigirSucesso) return Resultado.Falha<IReadOnlyList<EntradaDeStash>>($"Não foi possível consultar {projeto.Nome}", lista.Erro.ToString());
+                if (exigirSucesso) return Resultado.Falha<IReadOnlyList<EntradaDeStash>>(Mensagens.Formatar("NaoConsultou", projeto.Nome), lista.Erro.ToString());
                 continue;
             }
             foreach (var linha in lista.Valor.Linhas())
@@ -83,12 +83,12 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
         {
             if (!await AplicarAsync(projeto.Caminho, entrada.Hash, opcoes.Manter, cancelar))
                 return ResultadoDoProjeto<ResultadoDeStashPop>.Falha(
-                    new Erro($"{aplicados} de {Plural.De(entradas.Count, "aplicado")}", $"Conflito ou falha em \"{entrada.Mensagem}\"; ele continua na lista.", "Resolva os conflitos."),
+                    new Erro(Mensagens.Formatar("StashPopParcial", aplicados, Plural.De(entradas.Count, "Aplicados")), Mensagens.Formatar("StashPopConflito", entrada.Mensagem), Mensagens.Ler("ResolvaConflitos")),
                     new(aplicados, entradas.Count));
             aplicados++;
         }
 
-        return ResultadoDoProjeto<ResultadoDeStashPop>.Ok(new(aplicados, entradas.Count), Plural.De(aplicados, "stash aplicado", "stashes aplicados") + (opcoes.Manter ? " (mantidos na lista)" : ""));
+        return ResultadoDoProjeto<ResultadoDeStashPop>.Ok(new(aplicados, entradas.Count), Plural.De(aplicados, "StashesAplicados") + (opcoes.Manter ? Mensagens.Ler("StashMantidos") : ""));
     }
 
     async Task<bool> AplicarAsync(string repo, string hash, bool manter, CancellationToken cancelar)

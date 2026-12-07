@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:p="clr-namespace:GitStation.App.Modulos.Personalizacao"
-             xmlns:loc="clr-namespace:GitStation.App.Localizacao">
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
+             xmlns:c="clr-namespace:GitStation.App.Controles">
   <!-- Seção "Aparência e interface" das Configurações (era a janela de Personalização). Mesmo molde das outras seções:
        rótulo pequeno em cima de cada opção e ajuda embaixo. DataContext: PersonalizacaoViewModel. -->
   <UserControl.Resources>
@@ -22,7 +23,24 @@
     <TextBlock Text="{loc:Texto IdiomaInterface}" Style="{StaticResource Rotulo}"/>
     <ComboBox x:Name="IdiomaDaInterface" ItemsSource="{x:Static loc:IdiomasDaInterface.Disponiveis}" SelectedItem="{Binding Idioma, Mode=TwoWay}" DisplayMemberPath="Nome"
               MinWidth="220" HorizontalAlignment="Left" AutomationProperties.Name="{loc:Texto IdiomaInterface}"/>
-    <TextBlock Text="{loc:Texto IdiomaAoReiniciar}" Style="{StaticResource Ajuda}"/>
+    <TextBlock Text="{loc:Texto IdiomaAoReiniciar}" Style="{StaticResource Ajuda}"
+               Visibility="{Binding PrecisaReiniciarParaIdioma, Converter={x:Static c:Conversores.OcultoSe}}"/>
+    <!-- Mesmo molde do aviso de atualização da janela principal: cartão com o texto e a ação principal à direita.
+         O texto sai no idioma em uso e no escolhido, para quem trocou para um idioma que lê melhor. -->
+    <Border x:Name="AvisoDeReinicio" Style="{StaticResource Cartao.Padrao}" Margin="0,8,0,0" Padding="10" HorizontalAlignment="Left" MaxWidth="560"
+            Visibility="{Binding PrecisaReiniciarParaIdioma, Converter={x:Static c:Conversores.VisivelSe}}"
+            AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding AvisoDeIdioma}">
+      <DockPanel>
+        <ui:Button x:Name="ReiniciarAgora" DockPanel.Dock="Right" Appearance="Primary" Margin="12,0,0,0" VerticalAlignment="Center"
+                   Content="{Binding TextoDoReiniciar}" Command="{Binding ReiniciarAgoraCommand}"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding AvisoDeIdioma}" Style="{StaticResource Texto.Corpo}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding AvisoDeIdiomaNoEscolhido}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+          <TextBlock Text="{Binding MensagemDeReinicio}" Style="{StaticResource Texto.Legenda}" Foreground="{DynamicResource Tema.Vermelho}" TextWrapping="Wrap" Margin="0,4,0,0"
+                     Visibility="{Binding TemMensagemDeReinicio, Converter={x:Static c:Conversores.VisivelSe}}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
 
     <TextBlock Text="{loc:Texto Tema}" Style="{StaticResource Rotulo}"/>
     <StackPanel Orientation="Horizontal">

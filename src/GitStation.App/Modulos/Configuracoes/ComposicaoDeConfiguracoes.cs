@@ -13,11 +13,11 @@ namespace GitStation.App.Modulos.Configuracoes;
 /// <summary>Comando de Configurações: a paleta Ctrl+K e o cartão da barra lateral abrem a mesma janela.</summary>
 public sealed class ConfiguracoesModulo(IServicoDeJanelas janelas) : IModulo
 {
-    public string Nome => "Configurações";
+    public string Nome => "Configuracoes";
 
     public void Registrar(ICatalogoDeComandos catalogo)
     {
-        catalogo.Adicionar(new Comando("config.abrir", Textos.Ler("Configuracoes"), Abrir(JanelaDeConfiguracoes.Id), "Configurações", "Settings"));
+        catalogo.Adicionar(new Comando("config.abrir", Textos.Ler("Configuracoes"), Abrir(JanelaDeConfiguracoes.Id), "Configuracoes", "Settings"));
     }
 
     Func<CancellationToken, Task> Abrir(string id, object? parametro = null) => _ =>

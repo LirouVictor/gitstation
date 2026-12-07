@@ -1,6 +1,7 @@
 using GitStation.Core;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.Core.Personalizacao;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Personalizacao;
 
@@ -12,7 +13,7 @@ public sealed partial class PersonalizacaoViewModel
     /// <summary>Chamado pela tela com o gesto digitado no campo de captura.</summary>
     public void DefinirAtalho(Gesto gesto)
     {
-        if (Selecionada is null) { MensagemDeAtalho = "Escolha um comando na lista."; return; }
+        if (Selecionada is null) { MensagemDeAtalho = Textos.Ler("AtalhosEscolhaComando"); return; }
         Gravar(m => m.Definir(Selecionada.Id, gesto.ToString()), $"{Selecionada.Texto}: {gesto}");
     }
 
@@ -20,18 +21,18 @@ public sealed partial class PersonalizacaoViewModel
     void RemoverAtalho()
     {
         if (Selecionada is null) return;
-        Gravar(m => m.Definir(Selecionada.Id, ""), $"{Selecionada.Texto}: sem atalho");
+        Gravar(m => m.Definir(Selecionada.Id, ""), Textos.Formatar("AtalhosSemAtalho", Selecionada.Texto));
     }
 
     [RelayCommand]
     void RestaurarAtalho()
     {
         if (Selecionada is null) return;
-        Gravar(m => { m.Restaurar(Selecionada.Id); return Resultado.Ok(); }, $"{Selecionada.Texto}: atalho padrão");
+        Gravar(m => { m.Restaurar(Selecionada.Id); return Resultado.Ok(); }, Textos.Formatar("AtalhosPadrao", Selecionada.Texto));
     }
 
     [RelayCommand]
-    void RestaurarTodosOsAtalhos() => Gravar(m => { m.RestaurarTodos(); return Resultado.Ok(); }, "Todos os atalhos voltaram ao padrão.");
+    void RestaurarTodosOsAtalhos() => Gravar(m => { m.RestaurarTodos(); return Resultado.Ok(); }, Textos.Ler("AtalhosTodosPadrao"));
 
     void Gravar(Func<MapaDeAtalhos, Resultado<Nada>> mudanca, string aviso)
     {
@@ -56,7 +57,7 @@ public sealed partial class PersonalizacaoViewModel
         foreach (var c in _comandos.Todos.OrderBy(c => c.Grupo, StringComparer.CurrentCultureIgnoreCase).ThenBy(c => c.Texto, StringComparer.CurrentCultureIgnoreCase))
         {
             var linha = new LinhaDeAtalho(c.Id, c.Texto, c.Grupo, mapa.Efetivo(c.Id), mapa.Personalizado(c.Id));
-            if (termos.All(t => $"{c.Texto} {c.Grupo} {linha.Atalho}".Contains(t, StringComparison.CurrentCultureIgnoreCase))) Atalhos.Add(linha);
+            if (termos.All(t => $"{c.Texto} {Controles.BuscaDeComandos.NomeDoGrupo(c.Grupo)} {linha.Atalho}".Contains(t, StringComparison.CurrentCultureIgnoreCase))) Atalhos.Add(linha);
         }
 
         Selecionada = Atalhos.FirstOrDefault(l => l.Id == anterior);

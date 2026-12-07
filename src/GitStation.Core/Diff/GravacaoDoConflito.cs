@@ -29,7 +29,7 @@ internal static class GravacaoDoConflito
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return Resultado.Falha<Nada>($"Não foi possível gravar {Path.GetFileName(caminho)}.", e.Message);
+            return Resultado.Falha<Nada>(Mensagens.Formatar("ConflitoNaoGravou", Path.GetFileName(caminho)), e.Message);
         }
         finally
         {

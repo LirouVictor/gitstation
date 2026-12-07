@@ -167,7 +167,7 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
     public async Task JaResolviAsync()
     {
         var (resultado, texto) = await _controle.RetomarAsync();
-        if (resultado == Retomada.Marcadores && await _dialogos.ConfirmarAsync(new Previa("Marcadores de conflito", texto + " Continuar mesmo assim?", [])))
+        if (resultado == Retomada.Marcadores && await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("FilaMarcadores"), Textos.Formatar("FilaContinuarMesmoAssim", texto), [])))
             (resultado, texto) = await _controle.RetomarAsync(ignorarMarcadores: true);
 
         Mensagem = texto;
@@ -195,7 +195,7 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
         var detalhe = VoltarAoAbortar ? Textos.Ler("FilaAbortarComRollback") : Textos.Ler("FilaAbortarSemRollback");
         if (!await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("FilaAbortarTitulo"), Textos.Ler("FilaAbortarDescricao"), [detalhe]))) return;
         var relatorio = await _controle.AbortarAsync(VoltarAoAbortar);
-        var titulo = _servico.Fila.Estado == EstadoDaFila.Abortada ? "Fila abortada" : "A fila continua pausada";
+        var titulo = _servico.Fila.Estado == EstadoDaFila.Abortada ? Textos.Ler("FilaAbortadaTitulo") : Textos.Ler("FilaContinuaPausada");
         await _dialogos.InformarAsync(titulo, string.Join("\n", relatorio));
         Sincronizar();
     }

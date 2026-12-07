@@ -46,7 +46,7 @@ public sealed class ClienteHttp : IClienteHttp, IDisposable
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
         {
-            return Resultado.Falha<RespostaHttp>($"Não foi possível falar com {url.Host}", ex.Message, "Confira a rede/VPN e o endereço do servidor.");
+            return Resultado.Falha<RespostaHttp>(Mensagens.Formatar("HttpNaoFalou", url.Host), ex.Message, Mensagens.Ler("HttpConfiraRede"));
         }
     }
 
@@ -83,8 +83,8 @@ public sealed class ClienteHttp : IClienteHttp, IDisposable
         {
             Apagar(parcial);
             var disco = ex is IOException && ex.Message.Contains("space", StringComparison.OrdinalIgnoreCase);
-            return Resultado.Falha<int>(disco ? "O disco encheu durante o download" : $"Falha ao baixar de {url.Host}", ex.Message,
-                disco ? "Libere espaço e tente de novo." : "Confira a rede/VPN e tente de novo.");
+            return Resultado.Falha<int>(disco ? Mensagens.Ler("HttpDiscoCheio") : Mensagens.Formatar("HttpFalhaAoBaixar", url.Host), ex.Message,
+                disco ? Mensagens.Ler("HttpLibereEspaco") : Mensagens.Ler("HttpConfiraRedeDeNovo"));
         }
     }
 

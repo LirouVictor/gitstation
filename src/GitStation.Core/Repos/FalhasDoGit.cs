@@ -75,19 +75,19 @@ public static class FalhasDoGit
 
         if (Contem(baixo, _sinaisDeChaveDoHost))
             return new(TipoDeFalhaGit.ChaveDoHost, host,
-                $"A chave do servidor{noHost} não é conhecida ou mudou. Conecte uma vez por um terminal (ssh -T git@{(host.Length > 0 ? host : "servidor")}) para confirmar a chave.");
+                Mensagens.Formatar("FalhaChaveDoHost", noHost, host.Length > 0 ? host : Mensagens.Ler("FalhaServidor")));
         if (Contem(baixo, _sinaisDeAcesso))
             return new(TipoDeFalhaGit.Acesso, host,
-                $"O servidor{noHost} recusou o acesso. Confira se a chave SSH está carregada (Pageant/ssh-agent) ou as credenciais HTTPS, e se você tem permissão no repositório.");
+                Mensagens.Formatar("FalhaAcesso", noHost));
         if (RepositorioNaoExiste(baixo))
             return new(TipoDeFalhaGit.Repositorio, host,
-                $"O repositório remoto não foi encontrado{(host.Length > 0 ? " em " + host : "")}. Confira o endereço do origin (git remote -v) e a permissão.");
+                Mensagens.Formatar("FalhaRepositorio", host.Length > 0 ? Mensagens.Formatar("FalhaEmHost", host) : ""));
         if (EnderecoLocalInvalido(t, host))
             return new(TipoDeFalhaGit.ConfiguracaoSsh, host,
-                "O SSH recebeu argumentos de outro programa (GIT_SSH_VARIANT não combina com o ssh em uso); não é problema de rede.");
+                Mensagens.Ler("FalhaSshArgumentos"));
         if (Contem(baixo, _sinaisDeRede) || _sshFalhou.IsMatch(baixo))
             return new(TipoDeFalhaGit.Rede, host,
-                $"Sem conexão com {(host.Length > 0 ? host : "o servidor do repositório")}: o computador não conseguiu alcançá-lo (internet, VPN ou DNS fora do ar). Nada foi alterado no projeto.");
+                Mensagens.Formatar("FalhaRede", host.Length > 0 ? host : Mensagens.Ler("FalhaServidorDoRepositorio")));
         return new(TipoDeFalhaGit.Desconhecida, host, "");
     }
 

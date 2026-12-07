@@ -140,7 +140,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         QuantidadeSelecionada = selecionadas.Count;
         if (!SomenteConsulta || RevisoesParaComparar(selecionadas) is not { } revisoes) return;
 
-        DicaDoIntervalo = "Verificando se os commits formam um intervalo…";
+        DicaDoIntervalo = Textos.Ler("HistoricoVerificandoIntervalo");
         using var cancelar = new CancellationTokenSource();
         _intervaloEmCurso = cancelar;
         try
@@ -149,7 +149,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
             if (cancelar.IsCancellationRequested) return;
             IntervaloValidado = validado.EhOk ? validado.Valor : null;
             DicaDoIntervalo = validado.EhOk
-                ? "Compara o estado anterior ao primeiro commit com o estado do segundo e mostra o saldo das mudanças."
+                ? Textos.Ler("HistComparaIntervalo")
                 : validado.Erro.ToString();
         }
         catch (OperationCanceledException) when (cancelar.IsCancellationRequested) { }
@@ -276,12 +276,12 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         MostraBranches = !MostraBranches;
         if (!MostraBranches) return;
         Branches = [];
-        EstadoDasBranches = "Procurando branches…";
+        EstadoDasBranches = Textos.Ler("HistoricoProcurandoBranches");
         var resultado = await leitor.ConsultarBranchesDoCommitAsync(Projeto.Caminho, linha.Commit.Hash);
         if (Selecionada != linha || !MostraBranches) return;
         Branches = resultado.ValorOu([]);
         EstadoDasBranches = !resultado.EhOk ? resultado.Erro.ToString()
-            : Branches.Count == 0 ? "Nenhuma branch contém este commit." : $"Branches que contêm o commit ({Branches.Count})";
+            : Branches.Count == 0 ? Textos.Ler("HistNenhumaBranch") : Textos.Formatar("HistBranchesQueContem", Branches.Count);
     }
 
     [ObservableProperty]
@@ -317,7 +317,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         {
             var d = await detalhes.LerAsync(Projeto.Caminho, linha.Commit.Hash, cancelar.Token);
             if (cancelar.IsCancellationRequested) return;
-            var cabecalho = $"{linha.Commit.Hash}\n{linha.Autor} <{linha.Commit.Email}> · {linha.Data:dd/MM/yyyy HH:mm}\n\n";
+            var cabecalho = $"{linha.Commit.Hash}\n{linha.Autor} <{linha.Commit.Email}> · {linha.Data:g}\n\n";
             DetalheTexto = cabecalho + d.Mensagem;
             ArquivosDoCommit = d.Arquivos;
         }

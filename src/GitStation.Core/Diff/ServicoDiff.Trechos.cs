@@ -13,9 +13,9 @@ public sealed partial class ServicoDiff
         var lista = await ListarLocaisAsync(repo, escopo, cancelar);
         if (!lista.EhOk) return Resultado.Falha<Nada>(lista.Erro);
         if (arquivo.Tipo != TipoAlteracao.Modificado || !lista.Valor.Contains(arquivo))
-            return Resultado.Falha<Nada>("O arquivo mudou. Atualize o diff.");
+            return Resultado.Falha<Nada>(Mensagens.Ler("DiffArquivoMudou"));
         if (acao == AcaoTrecho.Descartar && (await new ConsultasGit(git).OperacaoEmAndamentoAsync(repo, cancelar)).Length > 0)
-            return Resultado.Falha<Nada>("Conclua a operação Git em andamento antes de descartar.");
+            return Resultado.Falha<Nada>(Mensagens.Ler("DiffConcluaOperacao"));
         var comando = Git.Em(repo).Opcao("--literal-pathspecs").Comando("diff").Opcao("--no-ext-diff").Opcao("--no-textconv")
             .Opcao("--no-color").Opcao("--src-prefix=a/").Opcao("--dst-prefix=b/").Opcao("--unified=99999999");
         if (acao == AcaoTrecho.Retirar) comando = comando.Opcao("--cached");
@@ -26,11 +26,11 @@ public sealed partial class ServicoDiff
         var atual = await MontarLocalAsync(repo, arquivo, escopo, cancelar);
         if (!atual.EhOk) return Resultado.Falha<Nada>(atual.Erro);
         if (string.IsNullOrEmpty(previa.ReferenciaLocal) || previa.ReferenciaLocal != atual.Valor.ReferenciaLocal)
-            return Resultado.Falha<Nada>("A branch ou o HEAD mudou desde a abertura. Atualize o diff.");
+            return Resultado.Falha<Nada>(Mensagens.Ler("DiffHeadMudou"));
         if (!Igual(previa.Esquerda, atual.Valor.Esquerda) || !Igual(previa.Direita, atual.Valor.Direita))
-            return Resultado.Falha<Nada>("O conteúdo mudou desde a abertura. Atualize o diff.");
+            return Resultado.Falha<Nada>(Mensagens.Ler("DiffConteudoMudou"));
         var patch = FiltrarPatch(diff.Valor.Saida, previa, inverter, inverter ? direita : esquerda, inverter ? esquerda : direita);
-        if (patch is null) return Resultado.Falha<Nada>("O trecho selecionado não contém alterações aplicáveis.");
+        if (patch is null) return Resultado.Falha<Nada>(Mensagens.Ler("DiffTrechoSemAlteracoes"));
         var aplicar = Git.Em(repo).Comando("apply").Opcao("--whitespace=nowarn");
         if (acao != AcaoTrecho.Descartar) aplicar = aplicar.Opcao("--cached");
         var resultado = await git.ExecutarAsync(aplicar.ComEntrada(patch), cancelar);

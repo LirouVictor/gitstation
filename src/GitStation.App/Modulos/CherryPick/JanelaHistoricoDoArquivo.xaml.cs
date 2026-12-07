@@ -30,9 +30,9 @@ public sealed record LinhaDoHistoricoDoArquivo(CommitDoArquivo Commit, string Qu
 
     public static IReadOnlyList<LinhaDoHistoricoDoArquivo> Montar(IReadOnlyList<CommitDoArquivo> commits, string caminhoAtual, DateTimeOffset agora) =>
         [.. commits.Select(c => new LinhaDoHistoricoDoArquivo(c, DataRelativa.Texto(c.Data, agora),
-            c.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture))
+            c.Data.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
         {
-            Renome = c.CaminhoAnterior is { } antigo ? $"renomeado de {Path.GetFileName(antigo)}"
+            Renome = c.CaminhoAnterior is { } antigo ? Textos.Formatar("HistRenomeadoDe", Path.GetFileName(antigo))
                 : c.Caminho != caminhoAtual ? Path.GetFileName(c.Caminho) : "",
         })];
 
@@ -139,7 +139,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         Commits.ItemsSource = linhas;
         if (linhas.Length == 0)
         {
-            MostrarMensagem(Commits.DescricaoVazia ?? "Nenhum commit encontrado.");
+            MostrarMensagem(Commits.DescricaoVazia ?? Textos.Ler("HistNenhumCommit"));
             return;
         }
         Commits.SelectedItem = linhas.FirstOrDefault(l => l.Commit.Hash == selecionado) ?? linhas[0];

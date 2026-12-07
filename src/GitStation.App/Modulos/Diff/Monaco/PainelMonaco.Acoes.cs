@@ -21,13 +21,13 @@ public partial class PainelMonaco
         _mudancas = [.. m.GetProperty("mudancas").EnumerateArray().Select(c => new MudancaMonaco(
             c.GetProperty("eIni").GetInt32(), c.GetProperty("eFim").GetInt32(), c.GetProperty("dIni").GetInt32(), c.GetProperty("dFim").GetInt32()))];
         if (_mudancas.Count == 0) DefinirFicha(Textos.Ler("DiffSemMudancas"));
-        else if (_atual < 0) DefinirFicha(_mudancas.Count == 1 ? "1 mudança" : $"{_mudancas.Count} mudanças");
+        else if (_atual < 0) DefinirFicha(Core.Plural.De(_mudancas.Count, "Mudancas"));
     }
 
     void AoMudancaAtual(int indice, int total)
     {
         _atual = indice;
-        DefinirFicha($"Mudança {indice + 1} de {total}");
+        DefinirFicha(Textos.Formatar("MonacoMudancaDe", indice + 1, total));
     }
 
     void AoSelecionar(JsonElement m)
@@ -95,7 +95,7 @@ public partial class PainelMonaco
             return;
         }
         try { Clipboard.SetText(patch.Valor); }
-        catch (System.Runtime.InteropServices.ExternalException ex) { await dialogos.InformarAsync("Falha ao copiar patch", ex.Message); }
+        catch (System.Runtime.InteropServices.ExternalException ex) { await dialogos.InformarAsync(Textos.Ler("MonacoFalhaPatch"), ex.Message); }
     }
 
     void ConfigurarTrechos(ArquivoAlterado arquivo)
@@ -103,9 +103,9 @@ public partial class PainelMonaco
         var local = PermiteEditar && _revisoes is null && arquivo.Tipo == TipoAlteracao.Modificado && _escopo != EscopoDoDiff.Todas;
         AcoesTrecho.Visibility = local ? Visibility.Visible : Visibility.Collapsed;
         var retirar = _escopo == EscopoDoDiff.Staging;
-        AcaoIndice.Texto = retirar ? "Retirar da staging" : "Adicionar à staging";
+        AcaoIndice.Texto = Textos.Ler(retirar ? "MonacoRetirarStaging" : "MonacoAdicionarStaging");
         AcaoIndice.Icone = retirar ? Wpf.Ui.Controls.SymbolRegular.Subtract24 : Wpf.Ui.Controls.SymbolRegular.Add24;
-        AcaoIndice.ToolTip = retirar ? "Retira a seleção ou a mudança atual da staging" : "Adiciona a seleção ou a mudança atual à staging";
+        AcaoIndice.ToolTip = Textos.Ler(retirar ? "MonacoRetiraDica" : "MonacoAdicionaDica");
         DescartarTrecho.Visibility = _escopo == EscopoDoDiff.AreaDeTrabalho ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -114,7 +114,7 @@ public partial class PainelMonaco
         if (_arquivo is not { } arquivo || _modelo is not { } modelo || _servico is null) return;
         if (Sujo)
         {
-            await new DialogosDiff(Window.GetWindow(this)).InformarAsync("Salve antes", "Grave a edição do lado direito antes de mexer na staging.");
+            await new DialogosDiff(Window.GetWindow(this)).InformarAsync(Textos.Ler("MonacoSalveAntes"), Textos.Ler("MonacoGraveAntes"));
             return;
         }
         var acao = sender == DescartarTrecho ? AcaoTrecho.Descartar : _escopo == EscopoDoDiff.Staging ? AcaoTrecho.Retirar : AcaoTrecho.Adicionar;
@@ -124,8 +124,8 @@ public partial class PainelMonaco
         AcoesTrecho.IsEnabled = false;
         try
         {
-            if (acao == AcaoTrecho.Descartar && !await dialogos.ConfirmarAsync(new("Descartar trecho",
-                    $"Perder as alterações selecionadas de {arquivo.Caminho} na área de trabalho?", []))) return;
+            if (acao == AcaoTrecho.Descartar && !await dialogos.ConfirmarAsync(new(Textos.Ler("MonacoDescartarTrecho"),
+                    Textos.Formatar("MonacoPerderSelecionadas", arquivo.Caminho), []))) return;
             var resultado = await _servico.AplicarTrechoAsync(_repo, arquivo, modelo, acao, esquerda, direita);
             if (!resultado.EhOk) await dialogos.MostrarErroAsync(resultado.Erro);
             else AlterouArquivo?.Invoke();

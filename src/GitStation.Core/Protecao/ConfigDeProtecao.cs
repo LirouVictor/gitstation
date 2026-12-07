@@ -30,7 +30,7 @@ public sealed record ConfigDeProtecao
         !string.IsNullOrEmpty(branch) && new Operacoes.Decoradores.RegrasDeProtecao(Branches).Protegida(branch);
 
     public string DescricaoDoPadrao() =>
-        string.Join(", ", Tipos.Select(t => t + ":")) + (AceitarTicket ? " ou chave de ticket (ex: VENDAS-123: ...)" : "");
+        string.Join(", ", Tipos.Select(t => t + ":")) + (AceitarTicket ? Mensagens.Ler("ProtecaoOuTicket") : "");
 
     /// <summary>Nulo se a mensagem está ok (ou se a validação está desligada); senão, o motivo.</summary>
     public string? ValidarMensagem(string? mensagem)
@@ -38,12 +38,12 @@ public sealed record ConfigDeProtecao
         if (!ValidarCommit) return null;
 
         var primeira = (mensagem ?? "").Replace("\r", "").Split('\n').FirstOrDefault(l => l.Trim().Length > 0)?.Trim() ?? "";
-        if (primeira.Length == 0) return "A mensagem do commit está vazia.";
+        if (primeira.Length == 0) return Mensagens.Ler("ProtecaoMensagemVazia");
 
         var tipos = string.Join('|', Tipos.Select(Regex.Escape));
         if (Regex.IsMatch(primeira, "^(" + tipos + @")(\([^)\r\n]+\))?!?: \S.*", RegexOptions.IgnoreCase)) return null;
         if (AceitarTicket && Regex.IsMatch(primeira, @"^[A-Za-z][A-Za-z0-9]*-\d+\b.*\S")) return null;
 
-        return $"A mensagem não segue o padrão da equipe. Use {DescricaoDoPadrao()}. Ex: \"feat(vendas): nova tela de pedidos\".";
+        return Mensagens.Formatar("ProtecaoForaDoPadrao", DescricaoDoPadrao());
     }
 }

@@ -9,7 +9,7 @@ public sealed class ResetEmProjeto(
     : OperacaoEmLote<PlanoDeReset, string>(projetos, dialogos, progresso)
 {
     public override string Id => "git.reset";
-    public override string Nome => "Reset para este commit";
+    public override string Nome => Mensagens.Ler("ResetNome");
     public override bool Destrutiva => true;
 
     public override IReadOnlyList<Projeto> ProjetosAlvo(PlanoDeReset opcoes) => [opcoes.Projeto];
@@ -18,7 +18,7 @@ public sealed class ResetEmProjeto(
     {
         var repo = projeto.Caminho;
         var branch = await consultas.BranchAtualAsync(repo, cancelar);
-        if (branch.Length == 0) return Resultado.Falha<PlanoDeReset>("Faça checkout de uma branch antes do reset");
+        if (branch.Length == 0) return Resultado.Falha<PlanoDeReset>(Mensagens.Ler("ResetFacaCheckout"));
         var head = await ResolverAsync(repo, "HEAD", cancelar);
         if (!head.EhOk) return Resultado.Falha<PlanoDeReset>(head.Erro);
         var destino = await ResolverAsync(repo, revisao, cancelar);
@@ -27,8 +27,8 @@ public sealed class ResetEmProjeto(
     }
 
     protected override Task<Previa?> MontarPreviaAsync(PlanoDeReset opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
-        Task.FromResult<Previa?>(new Previa($"Confirmar reset --{opcoes.Modo.ToString().ToLowerInvariant()}", Efeito(opcoes.Modo),
-            [opcoes.Projeto.Nome, $"Branch: {opcoes.Branch}", $"De: {opcoes.Head}", $"Para: {opcoes.Destino}"]));
+        Task.FromResult<Previa?>(new Previa(Mensagens.Formatar("ResetConfirmar", opcoes.Modo.ToString().ToLowerInvariant()), Efeito(opcoes.Modo),
+            [opcoes.Projeto.Nome, Mensagens.Formatar("ResetBranch", opcoes.Branch), Mensagens.Formatar("ResetDe", opcoes.Head), Mensagens.Formatar("ResetPara", opcoes.Destino)]));
 
     protected override async Task<ResultadoDoProjeto<string>> ExecutarEmProjeto(Projeto projeto, PlanoDeReset opcoes, CancellationToken cancelar)
     {
@@ -38,7 +38,7 @@ public sealed class ResetEmProjeto(
         var head = await ResolverAsync(repo, "HEAD", cancelar);
         if (!head.EhOk) return ResultadoDoProjeto<string>.Falha(head.Erro);
         if (head.Valor != opcoes.Head || await consultas.BranchAtualAsync(repo, cancelar) != opcoes.Branch)
-            return ResultadoDoProjeto<string>.Falha("A branch ou o commit atual mudou depois da prévia. Abra o reset novamente.");
+            return ResultadoDoProjeto<string>.Falha(Mensagens.Ler("ResetMudou"));
 
         string? backup = null;
         if (opcoes.Modo == ModoDeReset.Hard)
@@ -52,7 +52,7 @@ public sealed class ResetEmProjeto(
             .Opcao("--" + opcoes.Modo.ToString().ToLowerInvariant()).Argumento(opcoes.Destino).Opcao("--"), cancelar);
         if (!reset.EhOk) return ResultadoDoProjeto<string>.Falha(reset.Erro);
         return ResultadoDoProjeto<string>.Ok(opcoes.Destino,
-            backup is null ? "Reset local concluído." : $"Reset local concluído. Commit anterior guardado em {backup}.");
+            backup is null ? Mensagens.Ler("ResetConcluido") : Mensagens.Formatar("ResetConcluidoBackup", backup));
     }
 
     async Task<Resultado<string>> ResolverAsync(string repo, string revisao, CancellationToken cancelar)
@@ -64,8 +64,8 @@ public sealed class ResetEmProjeto(
 
     public static string Efeito(ModoDeReset modo) => modo switch
     {
-        ModoDeReset.Soft => "Move a branch local e mantém o índice e os arquivos como estão.",
-        ModoDeReset.Mixed => "Move a branch local e limpa a staging para o commit de destino. Mantém os arquivos da área de trabalho.",
-        _ => "Move a branch local e descarta alterações de arquivos rastreados, inclusive na staging. Arquivos não rastreados que bloqueiem o reset também podem ser removidos. O backup guarda o commit anterior, sem as alterações locais.",
+        ModoDeReset.Soft => Mensagens.Ler("ResetSoft"),
+        ModoDeReset.Mixed => Mensagens.Ler("ResetMixed"),
+        _ => Mensagens.Ler("ResetHard"),
     };
 }

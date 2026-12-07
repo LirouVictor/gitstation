@@ -93,7 +93,7 @@ public sealed record CatalogoDeProjetos
 
     public GrupoDeProjetos? Obter(string id) => Grupos.FirstOrDefault(g => g.Id == id);
 
-    public string NomeDoGrupo(string id) => id == GruposEspeciais.SemGrupo ? "Sem grupo" : Obter(id)?.Nome ?? id;
+    public string NomeDoGrupo(string id) => id == GruposEspeciais.SemGrupo ? Mensagens.Ler("GrupoSemGrupo") : Obter(id)?.Nome ?? id;
 
     public CatalogoDeProjetos AdicionarAoGrupo(string nome, IReadOnlyList<string> caminhos)
     {
@@ -156,15 +156,15 @@ public sealed record CatalogoDeProjetos
         foreach (var grupo in Grupos)
         {
             if (string.IsNullOrWhiteSpace(grupo.Nome) || !nomes.Add(grupo.Nome.Trim()) || !IdValido(grupo.Id) || !ids.Add(grupo.Id))
-                return new Erro("Grupo inválido", $"Nomes e identificadores de grupos devem ser válidos e únicos: \"{grupo.Nome}\".");
+                return new Erro(Mensagens.Ler("GrupoInvalido"), Mensagens.Formatar("GrupoNomesUnicos", grupo.Nome));
             if (grupo.Projetos.Concat(grupo.Padroes).Any(string.IsNullOrWhiteSpace))
-                return new Erro("Grupo inválido", $"O grupo \"{grupo.Nome}\" tem projeto ou padrão vazio.");
+                return new Erro(Mensagens.Ler("GrupoInvalido"), Mensagens.Formatar("GrupoProjetoVazio", grupo.Nome));
             if (grupo.Cor.Length > 0 && !Regex.IsMatch(grupo.Cor, "^#[0-9a-fA-F]{6}$"))
-                return new Erro("Cor inválida", $"A cor do grupo \"{grupo.Nome}\" deve ser #RRGGBB, ou vazia para acompanhar o tema.");
+                return new Erro(Mensagens.Ler("GrupoCorInvalida"), Mensagens.Formatar("GrupoCorFormato", grupo.Nome));
         }
 
         return PastasDeBusca.Concat(Repositorios).Any(p => !Path.IsPathRooted(p))
-            ? new Erro("Caminho inválido", "Pastas de busca e repositórios precisam de caminho absoluto.")
+            ? new Erro(Mensagens.Ler("ProjetosCaminhoInvalido"), Mensagens.Ler("ProjetosCaminhoAbsoluto"))
             : null;
     }
 

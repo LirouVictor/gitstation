@@ -8,7 +8,7 @@ internal sealed record PlanoDePush(string Branch, string Head, string Remoto, st
 
     public bool Nova => ShaRemoto.Length == 0;
 
-    public string Descricao => $"{Destino} ({(Nova ? "nova branch" : ShaRemoto[..9])})";
+    public string Descricao => $"{Destino} ({(Nova ? Mensagens.Ler("PushNovaBranch") : ShaRemoto[..9])})";
 }
 
 /// <summary>Prepara o destino e envia só a revisão prevista, usando o SHA remoto confirmado como lease.</summary>
@@ -16,7 +16,7 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
 {
     public async Task<Resultado<string>> EnviarAsync(string repo, string branch, bool forcar, bool publicarNova, CancellationToken cancelar)
     {
-        if (forcar) return Resultado.Falha<string>("O push forçado exige a confirmação da prévia de Push.");
+        if (forcar) return Resultado.Falha<string>(Mensagens.Ler("PushForcadoExigePrevia"));
         var plano = await PrepararAsync(repo, branch, "origin", usarUpstream: true, cancelar);
         return plano.EhOk ? await EnviarAsync(repo, plano.Valor, forcar, publicarNova, [], cancelar) : Resultado.Falha<string>(plano.Erro);
     }
@@ -24,7 +24,7 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
     internal async Task<Resultado<PlanoDePush>> PrepararAsync(string repo, string branch, string remoto, bool usarUpstream, CancellationToken cancelar)
     {
         var head = await HeadAsync(repo, branch, cancelar);
-        if (head.Length == 0) return Resultado.Falha<PlanoDePush>("a branch não tem commits para enviar");
+        if (head.Length == 0) return Resultado.Falha<PlanoDePush>(Mensagens.Ler("PushSemCommits"));
 
         var (referencia, definirUpstream) = await DestinoAsync(repo, branch, remoto, usarUpstream, cancelar);
         if (Protegida(branch, referencia)) return Resultado.Falha<PlanoDePush>(Bloqueio);
@@ -42,10 +42,10 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
     {
         if (Protegida(plano.Branch, plano.Ref)) return Resultado.Falha<string>(Bloqueio);
         if (!await ContinuaValidoAsync(repo, plano, cancelar))
-            return Resultado.Falha<string>("A branch, o commit local ou o destino mudou depois da prévia. Abra o Push novamente.");
-        if (plano.Nova && !publicarNova) return Resultado.Falha<string>("a branch ainda não existe no remoto (marque \"publicar branch nova\")");
+            return Resultado.Falha<string>(Mensagens.Ler("PushMudouDepoisDaPrevia"));
+        if (plano.Nova && !publicarNova) return Resultado.Falha<string>(Mensagens.Ler("PushAindaNaoExiste"));
         if (!forcar && plano.Behind > 0)
-            return Resultado.Falha<string>($"o {plano.Remoto} tem {Plural.De(plano.Behind, "commit")} que você não tem", acao: "Faça pull ou rebase antes.");
+            return Resultado.Falha<string>(Mensagens.Formatar("PushRemotoTem", plano.Remoto, Plural.De(plano.Behind, "Commits")), acao: Mensagens.Ler("PushFacaPull"));
 
         // O lease explícito também vincula um push comum à ponta da prévia. O teste de ancestralidade acima impede que ele force uma atualização.
         var destino = await DestinoRemoto.ComandoPushAsync(git, repo, plano.Remoto, plano.Url, cancelar);
@@ -58,11 +58,11 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
 
     async Task<Resultado<string>> ConcluirAsync(string repo, PlanoDePush plano, CancellationToken cancelar)
     {
-        if (!plano.DefinirUpstream) return Resultado.Ok(plano.Nova ? $"branch publicada em {plano.Destino}" : $"enviado para {plano.Destino}");
+        if (!plano.DefinirUpstream) return Resultado.Ok(plano.Nova ? Mensagens.Formatar("PushPublicadaEm", plano.Destino) : Mensagens.Formatar("PushEnviadoPara", plano.Destino));
         var vinculo = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("branch").Opcao("--set-upstream-to=" + plano.Destino).Caminhos([plano.Branch]), cancelar);
         return vinculo.Sucesso
-            ? Resultado.Ok(plano.Nova ? $"branch publicada em {plano.Destino} (upstream definido)" : $"enviado para {plano.Destino} (upstream definido)")
-            : Resultado.Falha<string>($"push concluído em {plano.Destino}, mas não foi possível configurar o upstream");
+            ? Resultado.Ok(plano.Nova ? Mensagens.Formatar("PushPublicadaUpstream", plano.Destino) : Mensagens.Formatar("PushEnviadoUpstream", plano.Destino))
+            : Resultado.Falha<string>(Mensagens.Formatar("PushSemUpstream", plano.Destino));
     }
 
     async Task<bool> ContinuaValidoAsync(string repo, PlanoDePush plano, CancellationToken cancelar)
@@ -100,7 +100,7 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
         var partes = saida.PrimeiraLinha().Split('\t');
         return saida.Sucesso && partes.Length == 2 && int.TryParse(partes[0], out var ahead) && int.TryParse(partes[1], out var behind)
             ? Resultado.Ok((ahead, behind))
-            : Resultado.Falha<(int, int)>("não foi possível comparar o commit local com o SHA remoto da prévia");
+            : Resultado.Falha<(int, int)>(Mensagens.Ler("PushNaoComparou"));
     }
 
     async Task<string> HeadAsync(string repo, string branch, CancellationToken cancelar)
@@ -112,16 +112,16 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
 
     bool Protegida(string branch, string referencia) => regras.ProtegidaParaPush(branch) || regras.ProtegidaParaPush(referencia[11..]);
 
-    const string Bloqueio = "BLOQUEADO: branch protegida (Configurações > Proteção de branches)";
+    static string Bloqueio => Mensagens.Ler("PushBloqueioProtegida");
 
     static string Traduzir(string texto, string remoto)
     {
         bool Tem(string trecho) => texto.Contains(trecho, StringComparison.OrdinalIgnoreCase);
-        if (Tem("stale info")) return $"a referência em {remoto} mudou depois da prévia. Abra o Push novamente.";
-        if (Tem("protected branch")) return $"branch protegida em {remoto}";
-        if (Tem("non-fast-forward")) return $"{remoto} recusou: há commits novos lá. Faça pull ou rebase antes.";
+        if (Tem("stale info")) return Mensagens.Formatar("PushStale", remoto);
+        if (Tem("protected branch")) return Mensagens.Formatar("PushProtegidaEm", remoto);
+        if (Tem("non-fast-forward")) return Mensagens.Formatar("PushNaoFastForward", remoto);
         if (Tem("could not read from remote") || Tem("permission denied") || Tem("does not appear to be a git repository"))
-            return $"sem acesso a {remoto} (chave SSH/credenciais ou rede)";
-        return $"{remoto} recusou o push. Consulte a Saída para ver os detalhes.";
+            return Mensagens.Formatar("PushSemAcesso", remoto);
+        return Mensagens.Formatar("PushRecusado", remoto);
     }
 }

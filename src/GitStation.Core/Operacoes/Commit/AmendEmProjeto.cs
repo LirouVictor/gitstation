@@ -16,7 +16,7 @@ public sealed class AmendEmProjeto(IProjetos projetos, IServicoDeDialogos dialog
     : OperacaoEmLote<OpcoesDeAmend, string>(projetos, dialogos, progresso)
 {
     public override string Id => "git.amend";
-    public override string Nome => "Corrigir último commit";
+    public override string Nome => Mensagens.Ler("AmendNome");
     public override bool Destrutiva => true;
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeAmend opcoes) => [opcoes.Previa.Projeto];
 
@@ -26,11 +26,11 @@ public sealed class AmendEmProjeto(IProjetos projetos, IServicoDeDialogos dialog
         if (await consultas.OperacaoEmAndamentoAsync(repo, cancelar) is { Length: > 0 } andamento)
             return Resultado.Falha<PreviaDeAmend>(andamento);
         var branch = await consultas.BranchAtualAsync(repo, cancelar);
-        if (branch.Length == 0) return Resultado.Falha<PreviaDeAmend>("Faça checkout de uma branch antes de corrigir o commit.");
+        if (branch.Length == 0) return Resultado.Falha<PreviaDeAmend>(Mensagens.Ler("AmendFacaCheckout"));
         var log = await git.ExecutarAsync(Git.Em(repo).Comando("log").Opcao("-1").Opcao("--format=%H%x00%B").Argumento("HEAD").Opcao("--"), cancelar);
         if (!log.EhOk) return Resultado.Falha<PreviaDeAmend>(log.Erro);
         var partes = log.Valor.Texto.Split('\0', 2);
-        if (partes.Length != 2) return Resultado.Falha<PreviaDeAmend>("Não foi possível ler o último commit.");
+        if (partes.Length != 2) return Resultado.Falha<PreviaDeAmend>(Mensagens.Ler("AmendNaoLeu"));
         var staging = await git.ExecutarAsync(Git.Em(repo).Comando("diff").Opcao("--cached").Opcao("--raw").Opcao("--no-renames")
             .Opcao("--no-abbrev").Opcao("-z").Argumento(partes[0]).Opcao("--"), cancelar);
         if (!staging.EhOk) return Resultado.Falha<PreviaDeAmend>(staging.Erro);
@@ -42,13 +42,13 @@ public sealed class AmendEmProjeto(IProjetos projetos, IServicoDeDialogos dialog
     }
 
     protected override Erro? Validar(OpcoesDeAmend opcoes, IReadOnlyList<Projeto> alvo) =>
-        string.IsNullOrWhiteSpace(opcoes.Mensagem) ? new Erro("Informe a mensagem do commit.") : null;
+        string.IsNullOrWhiteSpace(opcoes.Mensagem) ? new Erro(Mensagens.Ler("AmendInformeMensagem")) : null;
 
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDeAmend opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
         var previa = opcoes.Previa;
-        var aviso = previa.Remotas.Count == 0 ? "A confirmação usa as referências remotas conhecidas localmente."
-            : "O commit já aparece em branches remotas. Corrigi-lo reescreve a branch local e um novo push pode exigir force-with-lease.";
+        var aviso = previa.Remotas.Count == 0 ? Mensagens.Ler("AmendRemotasConhecidas")
+            : Mensagens.Ler("AmendJaNoRemoto");
         return Task.FromResult<Previa?>(new(Nome, aviso, [previa.Projeto.Nome, previa.Branch, previa.Head,
             .. previa.Remotas, .. previa.ArquivosEmStaging]));
     }
@@ -60,10 +60,10 @@ public sealed class AmendEmProjeto(IProjetos projetos, IServicoDeDialogos dialog
         var anterior = opcoes.Previa;
         if (atual.Valor.Branch != anterior.Branch || atual.Valor.Head != anterior.Head ||
             atual.Valor.Staging != anterior.Staging || !atual.Valor.Remotas.SequenceEqual(anterior.Remotas))
-            return ResultadoDoProjeto<string>.Falha("O commit, a branch, a staging ou as referências remotas mudaram. Abra a correção novamente.");
+            return ResultadoDoProjeto<string>.Falha(Mensagens.Ler("AmendMudou"));
 
         var falha = await CommitEmLote.CommitarAsync(git, projeto.Caminho, opcoes.Mensagem, cancelar, amend: true);
-        return falha is null ? ResultadoDoProjeto<string>.Ok(anterior.Head, "Último commit corrigido localmente.")
+        return falha is null ? ResultadoDoProjeto<string>.Ok(anterior.Head, Mensagens.Ler("AmendCorrigido"))
             : ResultadoDoProjeto<string>.Falha(falha);
     }
 }

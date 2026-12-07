@@ -24,7 +24,7 @@ public sealed class FetchEmLote(IProjetos projetos, IServicoDeDialogos dialogos,
         var remotos = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("remote"), cancelar);
         if (!remotos.EhOk) return ResultadoDoProjeto<ResultadoDeFetch>.Falha(remotos.Erro);
         if (remotos.Valor.Texto.Trim().Length == 0)
-            return ResultadoDoProjeto<ResultadoDeFetch>.Aviso("Sem remoto configurado");
+            return ResultadoDoProjeto<ResultadoDeFetch>.Aviso(Mensagens.Ler("FetchSemRemoto"));
 
         var args = Git.Em(projeto.Caminho).Comando("fetch").Opcao("--all");
         if (opcoes.Prune) args = args.Opcao("--prune");
@@ -40,6 +40,6 @@ public sealed class FetchEmLote(IProjetos projetos, IServicoDeDialogos dialogos,
 
         // o git escreve o que baixou no stderr; sem texto, já estava atualizado
         var novidades = fetch.Valor.TextoErro.Trim().Length > 0 || fetch.Valor.Texto.Trim().Length > 0;
-        return ResultadoDoProjeto<ResultadoDeFetch>.Ok(new(novidades), novidades ? "Atualizado" : "Já estava atualizado");
+        return ResultadoDoProjeto<ResultadoDeFetch>.Ok(new(novidades), Mensagens.Ler(novidades ? "FetchAtualizado" : "FetchJaAtualizado"));
     }
 }

@@ -69,7 +69,7 @@ public static partial class HistoricoDeVersoes
     static ReadOnlyCollection<SecaoDasNotas> LerSecoes(IEnumerable<string> linhas)
     {
         var secoes = new List<SecaoDasNotas>();
-        var titulo = "Notas da versão";
+        var titulo = Mensagens.Ler("HistoricoNotasDaVersao");
         var itens = new List<string>();
         foreach (var texto in linhas)
         {

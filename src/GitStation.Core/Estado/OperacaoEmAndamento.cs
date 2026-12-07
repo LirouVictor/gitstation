@@ -7,10 +7,10 @@ public static class OperacaoEmAndamento
     {
         var git = PastaGit(repo);
         if (git is null) return "";
-        if (Directory.Exists(Path.Combine(git, "rebase-merge")) || Directory.Exists(Path.Combine(git, "rebase-apply"))) return "rebase em andamento";
-        if (File.Exists(Path.Combine(git, "CHERRY_PICK_HEAD"))) return "cherry-pick em andamento";
-        if (File.Exists(Path.Combine(git, "REVERT_HEAD"))) return "revert em andamento";
-        return File.Exists(Path.Combine(git, "MERGE_HEAD")) ? "merge em andamento" : "";
+        if (Directory.Exists(Path.Combine(git, "rebase-merge")) || Directory.Exists(Path.Combine(git, "rebase-apply"))) return Mensagens.Ler("EmAndamentoRebase");
+        if (File.Exists(Path.Combine(git, "CHERRY_PICK_HEAD"))) return Mensagens.Ler("EmAndamentoCherryPick");
+        if (File.Exists(Path.Combine(git, "REVERT_HEAD"))) return Mensagens.Ler("EmAndamentoRevert");
+        return File.Exists(Path.Combine(git, "MERGE_HEAD")) ? Mensagens.Ler("EmAndamentoMerge") : "";
     }
 
     /// <summary>A pasta .git; em worktree e submódulo, <c>.git</c> é um arquivo "gitdir: caminho".</summary>

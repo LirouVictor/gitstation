@@ -36,10 +36,10 @@ public sealed class LeitorDeEstado(IGit git)
 
     public async Task<EstadoDoProjeto> LerAsync(Projeto projeto, CancellationToken cancelar = default)
     {
-        if (!ConsultasGit.EhRepositorio(projeto.Caminho)) return new(projeto) { Falha = "pasta não encontrada" };
+        if (!ConsultasGit.EhRepositorio(projeto.Caminho)) return new(projeto) { Falha = Mensagens.Ler("EstadoPastaNaoEncontrada") };
 
         var saida = await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("status").Opcao("--porcelain=v2").Opcao("--branch"), cancelar);
-        if (!saida.Sucesso) return new(projeto) { Falha = "não foi possível ler o status do git" };
+        if (!saida.Sucesso) return new(projeto) { Falha = Mensagens.Ler("EstadoNaoLeuStatus") };
 
         var s = StatusPorcelainV2.Interpretar(saida.Texto);
         return new EstadoDoProjeto(projeto)

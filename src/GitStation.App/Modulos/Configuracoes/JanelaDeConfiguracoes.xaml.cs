@@ -18,11 +18,13 @@ namespace GitStation.App.Modulos.Configuracoes;
 /// <summary>Só liga eventos da tela (troca de seção, caixas de arquivo, PasswordBox) ao <see cref="ConfiguracoesViewModel"/>.</summary>
 public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 {
-    public const string SecaoAparencia = "Aparência e interface";
-    public const string SecaoRegrasDeCheckout = "Regras de checkout";
-    public const string SecaoAtualizacoes = "Atualizações";
-    public const string SecaoProjetos = "Projetos";
-    public const string SecaoGrupos = "Grupos";
+    // Identificadores das seções (ConfiguracoesViewModel.Secoes); o título exibido vem dos Textos.
+    public const string SecaoAparencia = "aparencia";
+    public const string SecaoRegrasDeCheckout = "checkout";
+    public const string SecaoAtualizacoes = "atualizacoes";
+    public const string SecaoProjetos = "projetos";
+    public const string SecaoGrupos = "grupos";
+    public const string SecaoTransferencia = "transferencia";
     public const string Id = "config.janela";
 
 
@@ -117,13 +119,13 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 
     void AoEscolherPlink(object sender, RoutedEventArgs e)
     {
-        var caixa = new OpenFileDialog { Title = "Escolha o Plink do PuTTY", Filter = "Plink (plink.exe)|plink.exe" };
+        var caixa = new OpenFileDialog { Title = Textos.Ler("ConfigEscolhaPlink"), Filter = "Plink (plink.exe)|plink.exe" };
         if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).ExecutavelPlink = caixa.FileName;
     }
 
     void AoEscolherPpk(object sender, RoutedEventArgs e)
     {
-        var caixa = new OpenFileDialog { Title = "Escolha a chave do PuTTY", Filter = "Chave do PuTTY (*.ppk)|*.ppk" };
+        var caixa = new OpenFileDialog { Title = Textos.Ler("ConfigEscolhaChave"), Filter = Textos.Ler("ConfigFiltroChave") };
         if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).ChavePpk = caixa.FileName;
     }
 
@@ -135,7 +137,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 
     void AoEscolherTortoise(object sender, RoutedEventArgs e)
     {
-        var caixa = new OpenFolderDialog { Title = "Pasta bin do TortoiseGit" };
+        var caixa = new OpenFolderDialog { Title = Textos.Ler("ConfigPastaTortoise") };
         if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).TortoiseGit = caixa.FolderName;
     }
 }

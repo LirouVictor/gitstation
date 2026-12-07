@@ -1,5 +1,6 @@
 using System.Windows.Automation;
 using GitStation.App.Modulos.Personalizacao;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -7,22 +8,22 @@ public partial class JanelaPrincipal
 {
     void LigarDicasDeAtalho(ServicoDeAtalhos atalhos)
     {
-        const string buscarProjeto = "Buscar projeto";
+        var buscarProjeto = Textos.Ler("AtalhoBuscarProjeto");
         var rotuloDaBusca = buscarProjeto;
         void Atualizar()
         {
             var mapa = atalhos.Mapa;
             string Dica(string texto, string comando) => mapa.Efetivo(comando) is { } gesto ? $"{texto} ({gesto})" : texto;
 
-            CampoDeComandos.Content = Dica("Buscar comando ou ação…", "paleta.abrir");
+            CampoDeComandos.Content = Dica(Textos.Ler("AtalhoBuscarComando"), "paleta.abrir");
             AutomationProperties.SetAcceleratorKey(CampoDeComandos, mapa.Efetivo("paleta.abrir") ?? "");
             rotuloDaBusca = Dica(buscarProjeto, "janela.buscar-projetos");
             CampoDeBusca.ToolTip = rotuloDaBusca;
             AutomationProperties.SetAcceleratorKey(CampoDeBusca, mapa.Efetivo("janela.buscar-projetos") ?? "");
             AtualizarRotuloDaBusca();
-            BotaoBarra.ToolTip = Dica("Recolher ou expandir a barra lateral", "janela.barra-lateral");
-            LogoDoTrilho.ToolTip = Dica("Expandir a barra lateral", "janela.barra-lateral");
-            BotaoAtualizarStatus.ToolTip = Dica("Ler a situação de novo", "janela.atualizar");
+            BotaoBarra.ToolTip = Dica(Textos.Ler("AtalhoRecolherBarra"), "janela.barra-lateral");
+            LogoDoTrilho.ToolTip = Dica(Textos.Ler("AtalhoExpandirBarra"), "janela.barra-lateral");
+            BotaoAtualizarStatus.ToolTip = Dica(Textos.Ler("AtalhoLerDeNovo"), "janela.atualizar");
         }
 
         void AtualizarRotuloDaBusca() => CampoDeBusca.PlaceholderText = Cabecalho.EmUmaLinha ? buscarProjeto : rotuloDaBusca;

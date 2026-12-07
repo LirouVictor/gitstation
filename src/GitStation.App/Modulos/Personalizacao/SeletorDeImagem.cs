@@ -1,5 +1,6 @@
 using System.Windows;
 using Microsoft.Win32;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Personalizacao;
 
@@ -13,11 +14,11 @@ public interface ISeletorDeImagem
 /// <summary>Seletor do Windows, filtrado pelas extensões que o app aceita; abre sobre a janela ativa.</summary>
 public sealed class SeletorDeImagemWindows : ISeletorDeImagem
 {
-    public const string Filtro = "Imagens e GIF|*.png;*.jpg;*.jpeg;*.bmp;*.ico;*.gif|Todos os arquivos|*.*";
+    public static string Filtro => Textos.Ler("SeletorFiltro");
 
     public string? Escolher()
     {
-        var dialogo = new OpenFileDialog { Title = "Escolher ícone", Filter = Filtro, CheckFileExists = true };
+        var dialogo = new OpenFileDialog { Title = Textos.Ler("SeletorTitulo"), Filter = Filtro, CheckFileExists = true };
         var dono = Application.Current?.Windows.OfType<Window>().FirstOrDefault(j => j.IsActive);
         var ok = dono is null ? dialogo.ShowDialog() : dialogo.ShowDialog(dono);
         return ok == true ? dialogo.FileName : null;

@@ -8,19 +8,19 @@ public sealed record LadosConflito
 {
     public string Operacao { get; init; } = "conflito";
 
-    public string TituloEntrando { get; init; } = "Commit";
+    public string TituloEntrando { get; init; } = Mensagens.Ler("LadoCommit");
 
     public string DetalheEntrando { get; init; } = "";
 
-    public string UsarEntrando { get; init; } = "Usar do commit";
+    public string UsarEntrando { get; init; } = Mensagens.Ler("LadoUsarDoCommit");
 
     public string CurtoEntrando { get; init; } = "commit";
 
-    public string TituloAtual { get; init; } = "Branch";
+    public string TituloAtual { get; init; } = Mensagens.Ler("LadoBranch");
 
     public string DetalheAtual { get; init; } = "";
 
-    public string UsarAtual { get; init; } = "Usar da branch";
+    public string UsarAtual { get; init; } = Mensagens.Ler("LadoUsarDaBranch");
 
     public string CurtoAtual { get; init; } = "branch";
 }
@@ -38,51 +38,51 @@ public sealed class LeitorDeLados(IGit git)
             return new()
             {
                 Operacao = "rebase",
-                DetalheEntrando = await Commit("REBASE_HEAD") + "   (o seu commit sendo reaplicado)",
-                TituloAtual = "Nova base",
-                UsarAtual = "Usar da nova base",
-                CurtoAtual = "nova base",
-                DetalheAtual = await Commit("HEAD") + "   (onde o commit está sendo aplicado)",
+                DetalheEntrando = await Commit("REBASE_HEAD") + Mensagens.Ler("LadoSeuCommit"),
+                TituloAtual = Mensagens.Ler("LadoNovaBase"),
+                UsarAtual = Mensagens.Ler("LadoUsarDaNovaBase"),
+                CurtoAtual = Mensagens.Ler("LadoNovaBaseCurto"),
+                DetalheAtual = await Commit("HEAD") + Mensagens.Ler("LadoOndeAplica"),
             };
         }
         // Os lados levam o nome do que são (develop, feature/x, commit, stash) em vez de "atual" e "o que entra".
         var branch = await SaidaAsync(repo, cancelar, "rev-parse", "--abbrev-ref", "HEAD");
-        var lados = new LadosConflito { DetalheAtual = "como está hoje" };
+        var lados = new LadosConflito { DetalheAtual = Mensagens.Ler("LadoComoEstaHoje") };
         if (branch.Length > 0 && branch != "HEAD")
-            lados = lados with { TituloAtual = branch, UsarAtual = $"Manter a {branch}", CurtoAtual = branch };
+            lados = lados with { TituloAtual = branch, UsarAtual = Mensagens.Formatar("LadoManter", branch), CurtoAtual = branch };
         if (Tem("CHERRY_PICK_HEAD"))
-            return lados with { Operacao = "cherry-pick", DetalheEntrando = await Commit("CHERRY_PICK_HEAD") + "   (o que está sendo aplicado)" };
+            return lados with { Operacao = "cherry-pick", DetalheEntrando = await Commit("CHERRY_PICK_HEAD") + Mensagens.Ler("LadoSendoAplicado") };
         if (Tem("REVERT_HEAD"))
         {
             return lados with
             {
                 Operacao = "revert",
-                TituloEntrando = "Reversão",
-                UsarEntrando = "Usar da reversão",
-                CurtoEntrando = "reversão",
-                DetalheEntrando = "desfazendo " + await Commit("REVERT_HEAD"),
+                TituloEntrando = Mensagens.Ler("LadoReversao"),
+                UsarEntrando = Mensagens.Ler("LadoUsarDaReversao"),
+                CurtoEntrando = Mensagens.Ler("LadoReversaoCurto"),
+                DetalheEntrando = Mensagens.Formatar("LadoDesfazendo", await Commit("REVERT_HEAD")),
             };
         }
         if (Tem("MERGE_HEAD"))
         {
             var mensagem = PrimeiraLinha(Path.Combine(pastaGit, "MERGE_MSG"));
-            var nome = BranchDaMensagem(mensagem) ?? "branch mesclada";
+            var nome = BranchDaMensagem(mensagem) ?? Mensagens.Ler("LadoBranchMesclada");
             return lados with
             {
                 Operacao = "merge",
                 TituloEntrando = nome,
-                UsarEntrando = $"Usar da {nome}",
+                UsarEntrando = Mensagens.Formatar("LadoUsarDa", nome),
                 CurtoEntrando = nome,
-                DetalheEntrando = await Commit("MERGE_HEAD") + "   (sendo mesclada)",
+                DetalheEntrando = await Commit("MERGE_HEAD") + Mensagens.Ler("LadoSendoMesclada"),
             };
         }
         return lados with
         {
             Operacao = "stash",
             TituloEntrando = "Stash",
-            UsarEntrando = "Usar do stash",
+            UsarEntrando = Mensagens.Ler("LadoUsarDoStash"),
             CurtoEntrando = "stash",
-            DetalheEntrando = "alteração sendo aplicada (stash pop / apply)",
+            DetalheEntrando = Mensagens.Ler("LadoStashAplicado"),
         };
     }
 

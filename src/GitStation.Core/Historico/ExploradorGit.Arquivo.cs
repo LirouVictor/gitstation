@@ -43,7 +43,7 @@ public sealed partial class ExploradorGit
         var tamanho = await git.ExecutarAsync(comando.Opcao("-s").Argumento(objeto), cancelar);
         if (!tamanho.EhOk) return Resultado.Falha<byte[]>(tamanho.Erro);
         if (!long.TryParse(tamanho.Valor.Texto.Trim(), out var bytes) || bytes > LimiteDoBlame)
-            return Resultado.Falha<byte[]>("Arquivo grande demais para o blame.");
+            return Resultado.Falha<byte[]>(Mensagens.Ler("ArquivoGrandeParaBlame"));
         cancelar.ThrowIfCancellationRequested();
         return (await git.ExecutarAsync(comando.Argumento("blob").Argumento(objeto), cancelar)).Mapear(s => s.Saida);
     }

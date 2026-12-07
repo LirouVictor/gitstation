@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using GitStation.Core;
 using GitStation.Core.Historico;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.CherryPick;
 
@@ -21,7 +22,7 @@ public partial class JanelaBuscaDeAlteracoes
     internal Resultado<FiltroDeAlteracoes> ObterFiltro()
     {
         var branch = FiltrarBranches ? NomeDaBranch.Text.Trim() : null;
-        if (branch is "") return Resultado.Falha<FiltroDeAlteracoes>("Informe um trecho do nome da branch.");
+        if (branch is "") return Resultado.Falha<FiltroDeAlteracoes>(Textos.Ler("FiltroInformeBranch"));
 
         DateTimeOffset? desde = Periodo.SelectedIndex switch
         {
@@ -33,11 +34,11 @@ public partial class JanelaBuscaDeAlteracoes
         if (FiltrarIntervalo)
         {
             if (!LerData(DataInicial, out var de) || !LerData(DataFinal, out var final))
-                return Resultado.Falha<FiltroDeAlteracoes>("Informe uma data válida em De ou Até.");
+                return Resultado.Falha<FiltroDeAlteracoes>(Textos.Ler("FiltroDataInvalida"));
             if (de is null && final is null)
-                return Resultado.Falha<FiltroDeAlteracoes>("Informe pelo menos uma das datas do intervalo.");
+                return Resultado.Falha<FiltroDeAlteracoes>(Textos.Ler("FiltroUmaData"));
             if (de > final)
-                return Resultado.Falha<FiltroDeAlteracoes>("A data inicial precisa ser anterior ou igual à data final.");
+                return Resultado.Falha<FiltroDeAlteracoes>(Textos.Ler("FiltroDataOrdem"));
             desde = de is { } inicio ? ComFuso(inicio, _relogio.LocalTimeZone) : null;
             ate = final is { } fim ? ComFuso(fim.AddHours(23).AddMinutes(59).AddSeconds(59), _relogio.LocalTimeZone) : null;
         }

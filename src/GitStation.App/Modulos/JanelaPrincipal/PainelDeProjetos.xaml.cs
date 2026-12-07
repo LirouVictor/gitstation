@@ -26,7 +26,7 @@ public sealed partial class LinhaDeProjeto(Projeto projeto, string grupo) : Obse
 
     public string FonteDaVersao => Projeto.FonteDaVersao is { } fonte
         ? fonte.Propriedade.Length == 0 ? fonte.Arquivo : $"{fonte.Arquivo} · {fonte.Propriedade}"
-        : "Sem fonte configurada";
+        : Textos.Ler("ProjetosSemFonte");
 
     [ObservableProperty]
     string _versao = projeto.FonteDaVersao is null ? "—" : "Lendo…";
@@ -36,7 +36,7 @@ public sealed partial class LinhaDeProjeto(Projeto projeto, string grupo) : Obse
 public partial class PainelDeProjetos : UserControl
 {
     public const string Id = "projetos.gerenciar";
-    const string SemGrupo = "Sem grupo";
+    static string SemGrupo => Core.Localizacao.Mensagens.Ler("GrupoSemGrupo");
 
     readonly IConfiguracaoDeProjetos _configuracao;
     readonly IServicoDeDialogos _dialogos;

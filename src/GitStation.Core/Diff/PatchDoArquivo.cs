@@ -20,9 +20,9 @@ public sealed partial class ServicoDiff
         var atual = await MontarLocalAsync(repo, arquivo, escopo);
         if (!atual.EhOk) return Resultado.Falha<string>(atual.Erro);
         if (!Igual(modelo.Esquerda, atual.Valor.Esquerda) || !Igual(modelo.Direita, atual.Valor.Direita))
-            return Resultado.Falha<string>("O conteúdo mudou desde a abertura. Atualize o diff antes de copiar.");
+            return Resultado.Falha<string>(Mensagens.Ler("PatchConteudoMudou"));
         var bytes = saida.Valor.Saida;
-        return bytes.Length == 0 ? Resultado.Falha<string>("O Git não encontrou alterações neste escopo. Atualize o diff.")
+        return bytes.Length == 0 ? Resultado.Falha<string>(Mensagens.Ler("PatchSemAlteracoes"))
             : Resultado.Ok(Codificacoes.Detectar(bytes).GetString(bytes));
     }
 }

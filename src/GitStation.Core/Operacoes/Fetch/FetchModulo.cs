@@ -7,7 +7,7 @@ public sealed class FetchModulo(FetchEmLote fetch, IExecutorDeOperacoes executor
 
     public void Registrar(ICatalogoDeComandos catalogo) =>
         catalogo.Adicionar(new Comando(
-            fetch.Id, "Fetch dos projetos marcados",
+            fetch.Id, Mensagens.Ler("FetchComando"),
             cancelar => executor.ExecutarAsync(fetch, new OpcoesDeFetch(), new SinaisDoLote(cancelar, default)),
             Grupo: "Git", Icone: "ArrowSync", Atalho: "Ctrl+F"));
 }

@@ -38,13 +38,13 @@ public sealed class PreparadorDeCherryPick(ConsultasGit consultas, LeitorDeHisto
         if (nome.Length == 0)
         {
             nome = await consultas.BranchAtualAsync(projeto.Caminho, cancelar);
-            if (nome.Length == 0) return new(projeto, "", [], "está em detached HEAD - informe uma branch destino");
-            nome += " (branch atual)";
+            if (nome.Length == 0) return new(projeto, "", [], Mensagens.Ler("CherryPickDetached"));
+            nome = Mensagens.Formatar("BranchAtualSufixo", nome);
         }
 
         var lista = new List<CommitResumido>();
         foreach (var c in commits)
-            lista.Add(new(c.Hash, c.Curto, c.Data.ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture), c.Autor, c.Assunto, await historico.OndeEstaAsync(projeto.Caminho, c.Hash, cancelar)));
+            lista.Add(new(c.Hash, c.Curto, c.Data.ToString("g", System.Globalization.CultureInfo.CurrentCulture), c.Autor, c.Assunto, await historico.OndeEstaAsync(projeto.Caminho, c.Hash, cancelar)));
         return new(projeto, nome, lista);
     }
 
@@ -54,13 +54,13 @@ public sealed class PreparadorDeCherryPick(ConsultasGit consultas, LeitorDeHisto
         {
             var atual = await consultas.BranchAtualAsync(repo, cancelar);
             return atual.Length == 0
-                ? (null, "", "está em detached HEAD - informe uma branch destino")
-                : ("HEAD", atual + " (branch atual)", null);
+                ? (null, "", Mensagens.Ler("CherryPickDetached"))
+                : ("HEAD", Mensagens.Formatar("BranchAtualSufixo", atual), null);
         }
 
         var alvo = await consultas.ResolverCheckoutAsync(repo, destino, cancelar);
-        if (alvo is null) return (null, "", $"a branch destino \"{destino}\" não existe");
-        if (alvo.Tipo == TipoDeRef.Tag) return (null, "", $"\"{destino}\" é uma tag - o destino precisa ser uma branch");
+        if (alvo is null) return (null, "", Mensagens.Formatar("CherryPickDestinoNaoExiste", destino));
+        if (alvo.Tipo == TipoDeRef.Tag) return (null, "", Mensagens.Formatar("CherryPickDestinoTag", destino));
 
         return (alvo.Tipo == TipoDeRef.BranchLocal ? "refs/heads/" + destino : alvo.Ref, $"{destino} ({alvo.Descricao})", null);
     }

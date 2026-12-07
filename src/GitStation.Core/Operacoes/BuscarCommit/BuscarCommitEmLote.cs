@@ -18,10 +18,10 @@ public sealed class BuscarCommitEmLote(IProjetos projetos, IServicoDeDialogos di
 {
     public override string Id => "git.buscar-commit";
 
-    public override string Nome => "Buscar commit";
+    public override string Nome => Mensagens.Ler("BuscarCommitNome");
 
     protected override Erro? Validar(OpcoesDeBuscaDeCommit opcoes, IReadOnlyList<Projeto> alvo) =>
-        string.IsNullOrWhiteSpace(opcoes.Termo) ? new Erro("Informe o que procurar") : base.Validar(opcoes, alvo);
+        string.IsNullOrWhiteSpace(opcoes.Termo) ? new Erro(Mensagens.Ler("BuscarCommitInforme")) : base.Validar(opcoes, alvo);
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeBuscaDeCommit>> ExecutarEmProjeto(Projeto projeto, OpcoesDeBuscaDeCommit opcoes, CancellationToken cancelar)
     {
@@ -45,6 +45,6 @@ public sealed class BuscarCommitEmLote(IProjetos projetos, IServicoDeDialogos di
         var achados = new List<CommitAchado>();
         foreach (var hash in hashes)
             achados.Add(new(await historico.LerCommitAsync(repo, hash, "format:%d/%m/%Y %H:%M", cancelar), await historico.BranchesDoCommitAsync(repo, hash, cancelar)));
-        return ResultadoDoProjeto<ResultadoDeBuscaDeCommit>.Ok(new(achados), Plural.De(achados.Count, "commit"));
+        return ResultadoDoProjeto<ResultadoDeBuscaDeCommit>.Ok(new(achados), Plural.De(achados.Count, "Commits"));
     }
 }

@@ -67,7 +67,7 @@ public partial class PainelBlameMonaco : UserControl
                 curto = c.Hash[..Math.Min(7, c.Hash.Length)],
                 autor = c.Autor,
                 email = c.Email,
-                data = c.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
+                data = c.Data.ToLocalTime().ToString("g", CultureInfo.CurrentCulture),
                 relativa = DataRelativa.Texto(c.Data, agora),
                 mensagem = blame.Mensagem(c),
                 idade = Math.Round(idades.GetValueOrDefault(c.Hash), 3),

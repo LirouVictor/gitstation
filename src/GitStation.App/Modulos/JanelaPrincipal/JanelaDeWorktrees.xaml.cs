@@ -6,6 +6,7 @@ using GitStation.Core;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
+using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -37,7 +38,7 @@ public partial class JanelaDeWorktrees : JanelaBase, IJanelaComParametro
         }
         if (_projeto?.Caminho != projeto.Caminho) Pastas.ItemsSource = null;
         _projeto = projeto;
-        Title = $"Worktrees · {projeto.Nome}";
+        Title = Textos.Formatar("WorktreesTitulo", projeto.Nome);
         _ = AtualizarAsync();
     }
 
@@ -48,7 +49,7 @@ public partial class JanelaDeWorktrees : JanelaBase, IJanelaComParametro
     void AtualizarAcoes()
     {
         var selecionada = Pastas.SelectedItem as WorktreeGit;
-        Caminho.Text = selecionada?.Caminho ?? "Selecione uma pasta de trabalho.";
+        Caminho.Text = selecionada?.Caminho ?? Textos.Ler("WorktreesSelecione");
         Abrir.IsEnabled = !_ocupada && selecionada is not null;
         Bloquear.Texto = selecionada?.Bloqueada == true ? "Desbloquear" : "Bloquear";
         Bloquear.IsEnabled = !_ocupada && selecionada is { Principal: false };
@@ -63,7 +64,7 @@ public partial class JanelaDeWorktrees : JanelaBase, IJanelaComParametro
         if (Pastas.SelectedItem is not WorktreeGit pasta) return;
         if (!Directory.Exists(pasta.Caminho))
         {
-            await _dialogos.InformarAsync("Pasta indisponível", pasta.Caminho);
+            await _dialogos.InformarAsync(Textos.Ler("WorktreesIndisponivel"), pasta.Caminho);
             return;
         }
         await _protecao.Proteger(() =>
@@ -93,7 +94,7 @@ public partial class JanelaDeWorktrees : JanelaBase, IJanelaComParametro
         var caminho = (Pastas.SelectedItem as WorktreeGit)?.Caminho;
         _ocupada = true;
         AtualizarAcoes();
-        Estado.Text = "Aguarde…";
+        Estado.Text = Textos.Ler("Aguarde");
         try
         {
             await _protecao.Proteger(async () =>
@@ -106,14 +107,14 @@ public partial class JanelaDeWorktrees : JanelaBase, IJanelaComParametro
                     Pastas.SelectedItem = lista.Valor.FirstOrDefault(p => p.Caminho == caminho)
                         ?? (lista.Valor.Count > 0 ? lista.Valor[0] : null);
                 }
-                Estado.Text = erro?.ToString() ?? (lista.EhOk ? $"{lista.Valor.Count} pastas de trabalho" : lista.Erro.ToString());
+                Estado.Text = erro?.ToString() ?? (lista.EhOk ? Textos.Formatar("WorktreesContagem", lista.Valor.Count) : lista.Erro.ToString());
             });
         }
         finally
         {
             _ocupada = false;
             AtualizarAcoes();
-            if (Estado.Text == "Aguarde…") Estado.Text = "Use Atualizar para consultar as pastas novamente.";
+            if (Estado.Text == Textos.Ler("Aguarde")) Estado.Text = Textos.Ler("WorktreesUseAtualizar");
             if (_projetoPendente is { } pendente)
             {
                 _projetoPendente = null;
