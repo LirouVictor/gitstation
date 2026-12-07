@@ -276,6 +276,8 @@
     <!-- Expander com o ToggleButton "HeaderSite": com ele o GroupItemAutomationPeer dá ao grupo o padrão ExpandCollapse e põe
          o foco do botão no grupo (o leitor de tela anuncia "WEB, expandido"). Com um ToggleButton solto o grupo não era acionável. -->
     <Style x:Key="ExpanderDoGrupoDaGrade" TargetType="Expander">
+      <!-- Sem isto vale o Foreground do estilo de sistema do Expander (preto), que as linhas do grupo herdam. -->
+      <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Expander">
@@ -642,7 +644,15 @@
             </DataGridTemplateColumn>
             <DataGridTemplateColumn x:Name="ColunaProjeto" Header="{loc:Texto Projeto}" c:PreferenciasDeColunas.Id="projeto" Width="1.6*" MinWidth="65" CellTemplate="{StaticResource CelulaProjeto}"/>
             <DataGridTemplateColumn x:Name="ColunaBranch" Header="{loc:Texto BranchAtual}" c:PreferenciasDeColunas.Id="branch" Width="1.3*" MinWidth="65" CellTemplate="{StaticResource CelulaBranch}"/>
-            <DataGridTextColumn x:Name="ColunaVersao" Header="{loc:Texto Versao}" c:PreferenciasDeColunas.Id="versao" Binding="{Binding Versao}" Width="0.75*" MinWidth="65" IsReadOnly="True"/>
+            <DataGridTextColumn x:Name="ColunaVersao" Header="{loc:Texto Versao}" c:PreferenciasDeColunas.Id="versao" Binding="{Binding Versao}" Width="0.75*" MinWidth="65" IsReadOnly="True">
+              <DataGridTextColumn.ElementStyle>
+                <Style TargetType="TextBlock">
+                  <Setter Property="VerticalAlignment" Value="Center"/>
+                  <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                  <Setter Property="Foreground" Value="{DynamicResource Tema.TextoFraco}"/>
+                </Style>
+              </DataGridTextColumn.ElementStyle>
+            </DataGridTextColumn>
             <DataGridTemplateColumn x:Name="ColunaSituacao" Header="{loc:Texto Situacao}" c:PreferenciasDeColunas.Id="situacao" Width="1.9*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate><ItemsControl ItemsSource="{Binding EtiquetasResumidas}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center" ClipToBounds="True"
