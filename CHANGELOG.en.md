@@ -1,5 +1,29 @@
 # GitStation release history
 
+## 0.2.37 - 2026-12-07
+
+### Added
+
+- Root folder in Settings > Repositories: the app lists the repositories it found in its subfolders and one level below, all checked. Unchecked ones stay hidden, and a new repository in the folder shows up on its own. Hidden… reopens the list.
+- README in English, with screenshots of the English interface.
+
+### Improved
+
+- Confirmations that delete, discard or abandon something show the Confirm button in red.
+- The release history follows the interface language, and the release notes come in Portuguese and English.
+- The protected branches check queries the projects in parallel.
+- Git runs with messages in English, so conflicts and errors are recognized the same way on any installation.
+
+### Fixed
+
+- Remove project on a repository from the root folder or a search folder now hides it. Before, it came back on the next read.
+- A failure in a task started by a button, menu or shortcut shows up on screen instead of staying only in the log.
+- English interface: the date in the commit history is no longer cut off, and the conflict notice in the result and the blame summary are translated.
+
+### Removed
+
+- The root folder no longer sorts repositories into web, framework and pda or creates groups: the groups are only the ones you make. An old group that received projects on its own now keeps those projects in its list, and the previous catalog stays in projetos-backup.json.
+
 ## 0.2.36 - 2026-12-07
 
 ### Added

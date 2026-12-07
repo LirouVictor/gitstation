@@ -1,5 +1,29 @@
 # Histórico de versões do GitStation
 
+## 0.2.37 - 2026-12-07
+
+### Adicionado
+
+- Pasta raiz em Configurações > Projetos: o app lista os repositórios que achou nas subpastas dela e um nível abaixo, todos marcados. Os desmarcados ficam ocultos, e repositório novo na pasta aparece sozinho. Ocultos… reabre a lista.
+- README em inglês, com capturas da interface em inglês.
+
+### Melhorado
+
+- Confirmações que apagam, descartam ou abandonam algo mostram o botão Confirmar em vermelho.
+- O histórico de versões aparece no idioma da interface, e as notas da release vêm em português e em inglês.
+- O aviso de branches protegidas consulta os projetos em paralelo.
+- O git roda com mensagens em inglês, para que conflitos e erros sejam reconhecidos do mesmo jeito em qualquer instalação.
+
+### Corrigido
+
+- Remover projeto num repositório da pasta raiz ou de uma pasta de busca o deixa oculto. Antes ele voltava na leitura seguinte.
+- Falha numa tarefa disparada por botão, menu ou atalho aparece na tela, em vez de ficar só no log.
+- Interface em inglês: a data do histórico de commits não é mais cortada, e o aviso de conflito no resultado e a ficha do blame saem traduzidos.
+
+### Removido
+
+- A pasta raiz não separa mais os repositórios em web, framework e pda nem cria grupos: os grupos são só os que você monta. Grupo antigo que recebia projetos sozinho passa a ter esses projetos na lista, e o catálogo anterior fica em projetos-backup.json.
+
 ## 0.2.36 - 2026-12-07
 
 ### Adicionado
