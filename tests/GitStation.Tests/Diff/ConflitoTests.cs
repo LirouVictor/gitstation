@@ -298,6 +298,41 @@ public sealed class ConflitoTests : IDisposable
     }
 
     [Fact]
+    public void Marca_sai_no_idioma_da_interface_e_a_de_qualquer_idioma_continua_pendente()
+    {
+        var anterior = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            var ingles = JuncaoConflito.TextoDaMarca(2, 3);
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+            var portugues = JuncaoConflito.TextoDaMarca(1, 3);
+
+            ingles.Should().Be("    ⚠  Conflict 2 of 3   —   pick a side or edit here");
+            portugues.Should().Be("    ⚠  Conflito 1 de 3   —   escolha um lado ou edite aqui", "arquivo marcado antes da tradução tem este texto");
+            JuncaoConflito.Pendentes(["a", portugues, "b", ingles, "Conflict 9 of 9 sem o aviso"]).Should().Equal(new Dictionary<int, int> { [1] = 1, [2] = 3 });
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = anterior;
+        }
+    }
+
+    [Fact]
+    public void Expressao_do_conflito_js_le_a_marca_nos_dois_idiomas()
+    {
+        var pasta = new DirectoryInfo(AppContext.BaseDirectory);
+        while (pasta is not null && !File.Exists(Path.Combine(pasta.FullName, "GitStation.sln"))) pasta = pasta.Parent;
+        var fonte = File.ReadAllText(Path.Combine(pasta!.FullName, "src", "GitStation.App", "Monaco", "conflito.js"));
+        var corpo = System.Text.RegularExpressions.Regex.Match(fonte, @"const MARCA = /(?<re>.+)/;").Groups["re"].Value;
+        var marca = new System.Text.RegularExpressions.Regex(corpo);
+
+        foreach (var (texto, numero) in new[] { ("    ⚠  Conflito 3 de 4   —   escolha um lado ou edite aqui", "3"), ("    ⚠  Conflict 2 of 4   —   pick a side or edit here", "2") })
+            marca.Match(texto).Groups[1].Value.Should().Be(numero, texto);
+        marca.IsMatch("Conflict 2 of 4").Should().BeFalse("sem o aviso não é marca");
+    }
+
+    [Fact]
     public void Analise_separa_o_conflito_de_uma_alteracao_vizinha_ja_juntada()
     {
         string[] atual = ["inicio", "config antiga", "lado atual", "fim"];

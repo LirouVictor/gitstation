@@ -404,6 +404,9 @@
   <data name="ExclusaoSoNoOrigin" xml:space="preserve"><value> on this computer (it exists on origin: check Remote)</value></data>
   <data name="Commits_Um" xml:space="preserve"><value>{0} commit</value></data>
   <data name="Commits_Outros" xml:space="preserve"><value>{0} commits</value></data>
+  <data name="Blocos_Um" xml:space="preserve"><value>{0} block</value></data>
+  <data name="Blocos_Outros" xml:space="preserve"><value>{0} blocks</value></data>
+  <data name="ConflitoMarca" xml:space="preserve"><value>    ⚠  Conflict {0} of {1}   —   pick a side or edit here</value></data>
   <data name="Branches_Um" xml:space="preserve"><value>{0} branch</value></data>
   <data name="Branches_Outros" xml:space="preserve"><value>{0} branches</value></data>
   <data name="Tags_Um" xml:space="preserve"><value>{0} tag</value></data>

@@ -32,7 +32,7 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         InitializeComponent();
         Painel.LigarTemaDoEditor(temaDoEditor);
         Painel.PediuCommit += AoPedirCommit;
-        Painel.Carregou += blocos => Ficha.Text = $"{_resumo}   •   {(blocos == 1 ? "1 bloco" : $"{blocos} blocos")}";
+        Painel.Carregou += blocos => Ficha.Text = Juntar(_resumo, Core.Plural.De(blocos, "Blocos"));
         Loaded += async (_, _) => await CarregarAsync();
         Closed += (_, _) => _leituraDaPrevia.Cancelar();
     }
@@ -66,8 +66,8 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
             return;
         }
         var commits = blame.Valor.Blocos.Select(b => b.Commit.Hash).Distinct().Count();
-        _resumo = $"{Curta(pedido.Revisao)}   •   {(commits == 1 ? "1 commit" : $"{commits} commits")}";
-        Ficha.Text = _resumo + "   •   Carregando…";
+        _resumo = Resumo(pedido.Revisao, commits);
+        Ficha.Text = Juntar(_resumo, Textos.Ler("Carregando"));
         if (Diff.Monaco.PainelBlameMonaco.TextoDoArquivo(blame.Valor.Conteudo) is not { } texto)
         {
             Ficha.Text = Curta(pedido.Revisao);
@@ -89,6 +89,10 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         Status.Text = texto ?? "";
         Status.Visibility = texto is null ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    internal static string Resumo(string revisao, int commits) => Juntar(Curta(revisao), Core.Plural.De(commits, "Commits"));
+
+    internal static string Juntar(string antes, string depois) => $"{antes}   •   {depois}";
 
     static string Curta(string revisao) => revisao.Length >= 40 && revisao.All(Uri.IsHexDigit) ? revisao[..9] : revisao;
 

@@ -1,5 +1,6 @@
 using GitStation.Core;
 using GitStation.Core.Estado;
+using GitStation.Core.Localizacao;
 using GitStation.Core.Projetos;
 
 namespace GitStation.App.Galeria;
@@ -66,9 +67,10 @@ public sealed class LeitorDeExemplo : ILeitorDeSituacao
             new(exemplos[2]) { Branch = "main", TemUpstream = true, Behind = 4 },
             new(exemplos[3]) { Branch = "", Detached = true, Head = "a1b2c3d", NaoVersionados = 2 },
             new(exemplos[4]) { Branch = "release-9.4", TemUpstream = true },
-            new(exemplos[5]) { Branch = "feature/TKT-77", Operacao = "rebase em andamento", Alteracoes = 1, TemUpstream = true, Ahead = 1 },
+            // Os mesmos textos que o LeitorDeEstado gravaria, no idioma da interface.
+            new(exemplos[5]) { Branch = "feature/TKT-77", Operacao = Mensagens.Ler("EmAndamentoRebase"), Alteracoes = 1, TemUpstream = true, Ahead = 1 },
             new(exemplos[6]) { Branch = "develop", TemUpstream = true },
-            new(exemplos[7]) { Branch = "develop", Falha = "pasta não encontrada" },
+            new(exemplos[7]) { Branch = "develop", Falha = Mensagens.Ler("EstadoPastaNaoEncontrada") },
             new(exemplos[8]) { Branch = "master" },
         ];
         string[] versoes = ["9.4.1", "9.4.1", "9.4.0", "9.3.8", "9.4.1", "9.4.1", "2.1.0", "", "1.0.0"];

@@ -127,6 +127,8 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         if (sender is not GradePadrao grade) return;
         if (_soConsulta) grade.Columns[0].Visibility = Visibility.Collapsed;
         if (grade.LayoutDasColunas is not null) return;
+        // Antes do layout salvo: o padrão de "Restaurar colunas" já sai com a largura que cabe a data no idioma da tela.
+        if (grade.Columns.FirstOrDefault(c => PreferenciasDeColunas.GetId(c) == "data") is { } data) LarguraDeData.Ajustar(grade, data, "g");
         grade.LayoutDasColunas = new(grade, _preferencias, GradeComLayout.Commits, fixas: 1);
         grade.LayoutDasColunas.AdicionarMenuAoCabecalho();
     }

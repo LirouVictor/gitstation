@@ -6,7 +6,8 @@
 import { criarRealceDeConflito, filtrarLinhasDoConflito } from './realce-conflito.js';
 import { texto } from './localizacao.js';
 
-const MARCA = /^\s*⚠ {2}Conflito (\d+) de \d+/;
+// Mesma expressão do JuncaoConflito.Marca (C#): a marca vem no idioma da interface, e a de outro idioma continua valendo.
+const MARCA = /^\s*⚠ {2}(?:Conflito|Conflict) (\d+) (?:de|of) \d+/;
 
 function ligarDivisoria() {
     const divisoria = document.getElementById('divisoria-conflito');

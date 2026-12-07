@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using GitStation.Core.Localizacao;
 
 namespace GitStation.Core.Diff;
 
@@ -33,7 +34,11 @@ public sealed partial class JuncaoConflito
 
     public IReadOnlyList<ConflitoTexto> Conflitos { get; }
 
-    public static string TextoDaMarca(int numero, int total) => $"    ⚠  Conflito {numero} de {total}   —   escolha um lado ou edite aqui";
+    /// <summary>
+    /// No idioma da interface. A marca de outro idioma continua valendo (<see cref="Pendentes"/> e o <c>conflito.js</c> leem as duas):
+    /// um resultado aberto em português e salvo depois em inglês não perde os conflitos pendentes.
+    /// </summary>
+    public static string TextoDaMarca(int numero, int total) => Mensagens.Formatar("ConflitoMarca", numero, total);
 
     /// <summary>Linhas que ainda são aviso de conflito: número do conflito → linha (base 0).</summary>
     public static Dictionary<int, int> Pendentes(IReadOnlyList<string> linhas)
@@ -79,6 +84,7 @@ public sealed partial class JuncaoConflito
         return new(resultado, lista);
     }
 
-    [GeneratedRegex(@"^\s*⚠  Conflito (\d+) de \d+")]
+    // Mesma expressão do MARCA do Monaco/conflito.js: mudou uma, mude a outra.
+    [GeneratedRegex(@"^\s*⚠  (?:Conflito|Conflict) (\d+) (?:de|of) \d+")]
     private static partial Regex Marca();
 }

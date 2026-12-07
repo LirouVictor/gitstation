@@ -61,6 +61,11 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - `MigracaoDasFamilias` roda ao abrir o catálogo: grupo com `Familia` e `DescobertaAutomatica` recebe na lista `Projetos` o que a regra antiga daria (menos os `ProjetosExcluidos`) e perde a descoberta automática; o catálogo de antes fica em `projetos-backup.json`. Sem grupo assim, devolve a mesma instância e o arquivo não é regravado.
 - `Ocultos` guarda só os desmarcados da raiz e das pastas de busca, para repositório novo aparecer sozinho. Não esconde o que está em `Repositorios` nem em `Projetos` de um grupo. O Remover de Configurações > Projetos usa `CatalogoDeProjetos.SemProjeto`: se o caminho é achado pela raiz ou pela busca, ele também entra nos ocultos, senão voltaria na próxima leitura.
 
+## Tradução
+
+- A linha de aviso do conflito no resultado (`JuncaoConflito.TextoDaMarca`, chave `ConflitoMarca`) sai no idioma da interface, mas é a fonte da verdade do que está pendente: a expressão em `JuncaoConflito.Marca` e o `MARCA` do `Monaco/conflito.js` aceitam o português e o inglês. Mudou o texto ou incluiu um idioma, mude as duas expressões juntas (o `ConflitoTests` lê a do `conflito.js`).
+- Coluna de data com largura fixa corta o formato `g` do inglês ("12/28/2026 10:58 PM"). Use `LarguraDeData.Ajustar` antes de montar o layout salvo da grade, para o padrão de "Restaurar colunas" já sair largo.
+
 ## Ambiente
 
 - A pasta do repositório pode ter sido criada por outro usuário do Windows (o sandbox do Codex). O git recusa com "dubious ownership". Para só consultar, use `git -c safe.directory=* ...`. Para trabalhar direto, o dono da pasta deve ser liberado com `git config --global --add safe.directory <pasta>`.
