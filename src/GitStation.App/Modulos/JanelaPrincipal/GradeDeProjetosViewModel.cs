@@ -165,7 +165,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             if (_reler)
             {
                 _reler = false;
-                _ = LerAsync();
+                LerAsync().SemEsperar();
             }
         }
     }
@@ -193,7 +193,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         {
             Reconstruir();
             if (Lendo) _reler = true;
-            else _ = LerAsync();
+            else LerAsync().SemEsperar();
         }
     }
 

@@ -47,7 +47,7 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         Title = Textos.Formatar("BlameTitulo", nome, pedido.Projeto.Nome);
         NomeDoArquivo.Text = nome;
         CaminhoDoArquivo.Text = $"{pedido.Caminho}   •   {pedido.Projeto.Nome}";
-        if (IsLoaded) _ = CarregarAsync();
+        if (IsLoaded) CarregarAsync().SemEsperar();
     }
 
     internal Task CarregarAsync() => _pedido is { } pedido
@@ -96,7 +96,7 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
     {
         if (_pedido is not { } pedido) return;
         var repo = pedido.Projeto.Caminho;
-        _ = _diff.AbrirAsync(todos ? new AlvoDoDiff(repo, Revisoes: new(hash)) : new AlvoDoDiff(repo, caminho, new RevisoesDoDiff(hash)), this);
+        _diff.AbrirAsync(todos ? new AlvoDoDiff(repo, Revisoes: new(hash)) : new AlvoDoDiff(repo, caminho, new RevisoesDoDiff(hash)), this).SemEsperar();
     }
 
     void AoHistorico(object sender, RoutedEventArgs e)

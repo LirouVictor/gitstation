@@ -107,7 +107,7 @@ public sealed class AcoesDoProjeto(
     public Task ControlarEmAndamentoAsync(Projeto projeto, PassoDaOperacao passo) =>
         acoes.Proteger(() => acoes.Rodar(emAndamento, new PedidoDeControle(projeto, passo)));
 
-    public void ResolverConflitos(Projeto projeto) => _ = conflitos.AbrirAsync(projeto.Caminho, Application.Current.MainWindow);
+    public void ResolverConflitos(Projeto projeto) => conflitos.AbrirAsync(projeto.Caminho, Application.Current.MainWindow).SemEsperar();
 
     public Task AbrirPastaAsync(Projeto projeto) => acoes.Proteger(() =>
     {
@@ -225,13 +225,13 @@ public sealed class AcoesDoProjeto(
 
         saida.Escrever(Textos.Formatar("ProjAbrindoWinMerge", projeto.Nome), TipoDeLinha.Fraco);
         // o git difftool só termina quando o WinMerge fecha: roda sem segurar a tela
-        _ = Task.Run(async () =>
+        Task.Run(async () =>
         {
             var comando = Git.Em(projeto.Caminho).Config("difftool.gitstation-winmerge.cmd", FerramentasExternasDeDiff.ComandoDoWinMerge(exe))
                 .Comando("difftool").Opcao("--dir-diff").Opcao("-y").Opcao("--tool=gitstation-winmerge").Argumento("HEAD").ComTimeout(TimeSpan.FromHours(8));
             var resultado = await git.ExecutarBrutoAsync(comando);
             if (!resultado.Sucesso) saida.Escrever(Textos.Formatar("ProjWinMergeNaoAbriu", projeto.Nome, resultado.TextoErro.Trim()), TipoDeLinha.Erro);
-        });
+        }).SemEsperar();
     }
 
     void Copiar(string texto, string aviso)

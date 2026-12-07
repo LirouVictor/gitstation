@@ -49,7 +49,7 @@ public partial class PainelMonaco
 
     void AoTecla(string tecla)
     {
-        if (tecla == "Salvar") _ = SalvarAsync();
+        if (tecla == "Salvar") SalvarAsync().SemEsperar();
         else PediuTecla?.Invoke(tecla);
     }
 }

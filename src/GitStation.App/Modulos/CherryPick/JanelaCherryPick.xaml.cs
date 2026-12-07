@@ -57,8 +57,8 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => CampoBusca.Focus()), Key.F, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(AoAlternarLayoutComando), Key.L, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => _ = AoCherryPickComando()), Key.Enter, ModifierKeys.Control));
-        InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => _ = _modelo.CarregarAsync()), Key.F5, ModifierKeys.None));
-        Loaded += (_, _) => _ = _modelo.CarregarAsync();
+        InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => _modelo.CarregarAsync().SemEsperar()), Key.F5, ModifierKeys.None));
+        Loaded += (_, _) => _modelo.CarregarAsync().SemEsperar();
         Closed += (_, _) => _modelo.Dispose();
     }
 
@@ -119,7 +119,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         BarraDeBuscaNoHistorico.Visibility = Visibility.Visible;
         BotaoLayout.Visibility = projetos.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         _modelo.ConsultarProjetos(projetos);
-        if (IsLoaded) _ = _modelo.CarregarAsync();
+        if (IsLoaded) _modelo.CarregarAsync().SemEsperar();
     }
 
     void AoCarregarGradeDeCommits(object sender, RoutedEventArgs e)
@@ -243,7 +243,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
             AbrirDiff(new(painel.Projeto.Caminho));
     }
 
-    void AbrirDiff(AlvoDoDiff alvo) => _ = _diff.AbrirAsync(alvo, this);
+    void AbrirDiff(AlvoDoDiff alvo) => _diff.AbrirAsync(alvo, this).SemEsperar();
 
     async void AoReset(object sender, RoutedEventArgs e)
     {

@@ -287,7 +287,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     [ObservableProperty]
     IReadOnlyList<ArquivoDoCommit> _arquivosDoCommit = [];
 
-    partial void OnSelecionadaChanged(LinhaDeCommit? value) => _ = CarregarDetalheAsync(value);
+    partial void OnSelecionadaChanged(LinhaDeCommit? value) => CarregarDetalheAsync(value).SemEsperar();
 
     LinhaDeCommit Linha(int indice)
     {

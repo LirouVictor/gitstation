@@ -119,7 +119,7 @@ public sealed partial class FilaViewModel : ObservableObject, IDisposable
         _servico.Mudou += AoMudar;
         _coordenador.Alterado += AoMudar;
         Sincronizar();
-        _ = CarregarSugestoesAsync();
+        CarregarSugestoesAsync().SemEsperar();
     }
 
     public ObservableCollection<PassoDaFila> Passos { get; } = [];

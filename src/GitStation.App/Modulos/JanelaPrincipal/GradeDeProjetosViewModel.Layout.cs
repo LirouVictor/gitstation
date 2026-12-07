@@ -66,7 +66,7 @@ public sealed partial class GradeDeProjetosViewModel
             MostrarOutrosGrupos();
         }
 
-        if (lerCommits && !Lendo) _ = LerUltimosCommitsAsync([.. _todos.Select(i => i.Projeto)]);
+        if (lerCommits && !Lendo) LerUltimosCommitsAsync([.. _todos.Select(i => i.Projeto)]).SemEsperar();
     }
 
     /// <summary>Um <see cref="GrupoDaGrade"/> por grupo da lateral, na ordem dela; "Sem grupo" no fim. Guarda o recolhido entre reconstruções.</summary>

@@ -72,7 +72,7 @@ public partial class JanelaPrincipal : JanelaBase
 
         LigarLayoutOpcional(aparencia);
         Loaded += AoCarregar;
-        Activated += (_, _) => _ = _modelo.Grade.AtualizarAoFocarAsync();
+        Activated += (_, _) => _modelo.Grade.AtualizarAoFocarAsync().SemEsperar();
     }
 
     public AnimadorBarraLateral Animador { get; }
@@ -107,7 +107,7 @@ public partial class JanelaPrincipal : JanelaBase
         Grade.ItemContainerGenerator.StatusChanged += (_, _) => Dispatcher.BeginInvoke(MedirGrade, System.Windows.Threading.DispatcherPriority.Loaded);
         AplicarAlturas();
         AtualizarFolga();
-        _ = _modelo.Grade.LerAsync();
+        _modelo.Grade.LerAsync().SemEsperar();
         AvisarFilaPendente();
     }
 
@@ -200,7 +200,7 @@ public partial class JanelaPrincipal : JanelaBase
     {
         switch (id)
         {
-            case "janela.atualizar": _ = _modelo.Grade.AtualizarAsync(); break;
+            case "janela.atualizar": _modelo.Grade.AtualizarAsync().SemEsperar(); break;
             case "janela.buscar-projetos": CampoDeBusca.Focus(); CampoDeBusca.SelectAll(); break;
             case "janela.barra-lateral": AlternarBarra(); break;
             case "janela.saida": _modelo.Saida.Alternar(); break;

@@ -31,9 +31,9 @@ internal sealed class VerificacaoAutomatica : IDisposable
         _ = _relogio.Dispatcher.InvokeAsync(AoDisparar, DispatcherPriority.Background);
     }
 
-    void AoDisparar(object? remetente, EventArgs argumentos) => _ = ConsultarAsync();
+    void AoDisparar(object? remetente, EventArgs argumentos) => ConsultarAsync().SemEsperar();
 
-    void AoDisparar() => _ = ConsultarAsync();
+    void AoDisparar() => ConsultarAsync().SemEsperar();
 
     async Task ConsultarAsync()
     {

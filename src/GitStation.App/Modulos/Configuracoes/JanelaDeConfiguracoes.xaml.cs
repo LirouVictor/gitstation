@@ -67,12 +67,12 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         if (parametro is AcaoDeCadastro cadastro)
         {
             Navegacao.SelectedValue = SecaoProjetos;
-            _ = Dispatcher.InvokeAsync(() => cadastro == AcaoDeCadastro.Adicionar ? _projetos.AdicionarAsync() : _projetos.ClonarAsync());
+            _ = Dispatcher.InvokeAsync(() => (cadastro == AcaoDeCadastro.Adicionar ? _projetos.AdicionarAsync() : _projetos.ClonarAsync()).SemEsperar());
         }
         if (parametro is PedidoDeAtualizacao pedido)
         {
             Navegacao.SelectedValue = SecaoAtualizacoes;
-            _ = pedido.Versao is { } versao ? _atualizacoes.InstalarVersaoAsync(versao) : _atualizacoes.VerificarAsync();
+            (pedido.Versao is { } versao ? _atualizacoes.InstalarVersaoAsync(versao) : _atualizacoes.VerificarAsync()).SemEsperar();
         }
     }
 

@@ -43,7 +43,7 @@ public partial class PaletaDeComandos : UserControl
             Modelo?.Reiniciar();
             _fechando = false;
             Visibility = Visibility.Visible;
-            _ = ServicoDeTransicao.EntrarAsync(Animador, Fora);
+            ServicoDeTransicao.EntrarAsync(Animador, Fora).SemEsperar();
         }
 
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>

@@ -24,7 +24,7 @@ public partial class JanelaExploradorGit
         BuscaDeArquivo.IsEnabled = false;
         var focar = new CommunityToolkit.Mvvm.Input.RelayCommand(FocarBusca);
         InputBindings.Add(new KeyBinding(focar, Key.P, ModifierKeys.Control));
-        BuscaDeArquivo.Confirmou += texto => _ = AbrirArquivoAsync(texto);
+        BuscaDeArquivo.Confirmou += texto => AbrirArquivoAsync(texto).SemEsperar();
         ArquivoMonaco.PediuBuscaDeArquivo += FocarBusca;
         PreviewKeyDown += AoTeclaDoEditor;
         Conteudo.PreviewMouseWheel += AoRolarEditor;

@@ -153,13 +153,13 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     public async Task CarregarAsync()
     {
         _carregou = true;
-        _ = CarregarRevisoesAsync();
+        CarregarRevisoesAsync().SemEsperar();
         if (_consulta)
         {
             await CarregarConsultaAsync(atualizar: true);
             return;
         }
-        _ = CarregarSugestoesAsync();
+        CarregarSugestoesAsync().SemEsperar();
         await Task.WhenAll(Paineis.Select(p => p.CarregarAsync(Escopo, MostrarMerges, atualizarBranches: true)));
         Filtrar();
     }
@@ -286,15 +286,15 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     void AoMudarEscopo()
     {
         if (_restaurando) return;
-        if (!_consulta) _ = RecarregarAsync();
-        else if (_carregou) _ = CarregarConsultaAsync();
+        if (!_consulta) RecarregarAsync().SemEsperar();
+        else if (_carregou) CarregarConsultaAsync().SemEsperar();
     }
 
     partial void OnLadoALadoChanged(bool value)
     {
         OnPropertyChanged(nameof(AbasVisiveis));
         AtualizarVisibilidade();
-        if (_consulta && _carregou) _ = CarregarConsultaAsync();
+        if (_consulta && _carregou) CarregarConsultaAsync().SemEsperar();
     }
 
     partial void OnPainelAtualChanging(PainelDeHistorico? oldValue, PainelDeHistorico? newValue)
@@ -312,7 +312,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         (Autor, De, Ate) = (estado.Filtro.Autor, estado.Filtro.De, estado.Filtro.Ate);
         (Escopo, MostrarMerges) = (estado.Escopo, estado.Merges);
         _restaurando = false;
-        if (_carregou) _ = CarregarConsultaAsync();
+        if (_carregou) CarregarConsultaAsync().SemEsperar();
     }
 
     FiltrosDaAba EstadoDaAba(PainelDeHistorico painel) => _filtros.GetValueOrDefault(painel) ?? new(new());
@@ -369,7 +369,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     {
         if (_consulta)
         {
-            if (_carregou) _ = CarregarConsultaAsync();
+            if (_carregou) CarregarConsultaAsync().SemEsperar();
             return;
         }
         var filtro = new FiltroHistorico(Texto, Autor, De, Ate);

@@ -107,7 +107,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
             Monaco.PrepararRealceDaBusca();
         }
         Commits.DescricaoVazia = pedido.Trecho is null ? Textos.Ler("HistoricoArquivoForaDaRevisao") : Textos.Ler("HistoricoSemCommitsDasLinhas");
-        if (IsLoaded) _ = CarregarAsync();
+        if (IsLoaded) CarregarAsync().SemEsperar();
     }
 
     internal Task CarregarAsync() => _leituraDoHistorico.LerAsync(CarregarAsync);
@@ -226,7 +226,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     void AoCommitInteiro(object sender, RoutedEventArgs e)
     {
         if (_pedido is { } pedido && Selecionada is { } linha)
-            _ = _diff.AbrirAsync(new AlvoDoDiff(pedido.Projeto.Caminho, Revisoes: new(linha.Commit.Hash)), this);
+            _diff.AbrirAsync(new AlvoDoDiff(pedido.Projeto.Caminho, Revisoes: new(linha.Commit.Hash)), this).SemEsperar();
     }
 
     void AoDuploClique(object sender, MouseButtonEventArgs e) => AoCommitInteiro(sender, e);

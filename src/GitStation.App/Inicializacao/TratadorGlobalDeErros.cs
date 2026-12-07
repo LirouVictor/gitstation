@@ -20,7 +20,11 @@ public sealed class TratadorGlobalDeErros(ILogger log, string pastaDeLogs, Actio
             Registrar(e.Exception, "tarefa");
             e.SetObserved();
         };
+        LigarTarefasSemEsperar();
     }
+
+    /// <summary>Erro de tarefa disparada com <see cref="TarefasSemEsperar.SemEsperar"/> passa por aqui: log e aviso ao usuário.</summary>
+    public void LigarTarefasSemEsperar() => TarefasSemEsperar.AoFalhar = erro => Tratar(erro, "tarefa");
 
     /// <summary>Registra e avisa. Devolve true quando o app pode seguir.</summary>
     public bool Tratar(Exception? erro, string origem)

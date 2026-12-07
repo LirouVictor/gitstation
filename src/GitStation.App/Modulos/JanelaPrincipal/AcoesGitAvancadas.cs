@@ -58,7 +58,7 @@ public sealed class AcoesGitAvancadas(GitAvancado git, SugestoesDeBranches suges
         campos.Add(arquivos.Count == 0
             ? new CampoInformacao("arquivos", Textos.Ler("Arquivos"), [Textos.Ler("CombinarSemArquivos")])
             : new CampoInformacao("arquivos", Textos.Ler("CombinarArquivos"), [.. arquivos.Select(a => $"{a.Caminho} · {a.Descricao}")],
-                (dona, i) => _ = diff.AbrirAsync(new(projeto.Caminho, arquivos[i].Caminho, previa.Revisoes), dona, modal: true)));
+                (dona, i) => diff.AbrirAsync(new(projeto.Caminho, arquivos[i].Caminho, previa.Revisoes), dona, modal: true).SemEsperar()));
         return new(Textos.Ler("CombinarCommits"), Textos.Formatar("CombinarContexto", projeto.Nome, plano.Branch),
             campos, Textos.Ler("CombinarConfirmar"), Largura: 820, Altura: 700);
     }

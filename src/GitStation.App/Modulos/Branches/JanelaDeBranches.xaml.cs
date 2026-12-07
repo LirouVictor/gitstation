@@ -69,7 +69,7 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
         if (parametro is not Projeto projeto) return;
         _projeto = projeto;
         Title = Textos.Formatar("BranchesTitulo", projeto.Nome);
-        if (IsLoaded) _ = RecarregarAsync();
+        if (IsLoaded) RecarregarAsync().SemEsperar();
     }
 
     public async Task RecarregarAsync()

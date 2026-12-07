@@ -29,7 +29,7 @@ public partial class JanelaDeBisect : JanelaBase, IJanelaComParametro
     {
         (_git, _acoes, _protecao, _dialogos, _sugestoes, _diff) = (git, acoes, protecao, dialogos, sugestoes, diff);
         InitializeComponent();
-        Activated += (_, _) => { if (IsLoaded) _ = AtualizarAsync(); };
+        Activated += (_, _) => { if (IsLoaded) AtualizarAsync().SemEsperar(); };
     }
 
     public void Receber(object? parametro)
@@ -50,7 +50,7 @@ public partial class JanelaDeBisect : JanelaBase, IJanelaComParametro
         }
         _projeto = projeto;
         Title = $"Bisect · {projeto.Nome}";
-        _ = AtualizarAsync();
+        AtualizarAsync().SemEsperar();
     }
 
     protected override bool PodeFechar() => !_ocupada;

@@ -74,7 +74,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         (_salvas, _temaSalvo) = (Preferencias, _tema.Escolhido.Id);
         FontesDoEditor = [FamiliaDoEditor];
         Reconstruir();
-        _ = CarregarFontesAsync();
+        CarregarFontesAsync().SemEsperar();
     }
 
     public IReadOnlyList<FamiliaDeTema> Familias { get; }

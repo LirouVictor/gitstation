@@ -102,7 +102,7 @@ public sealed partial class SobreViewModel : ObservableObject
     {
         if (_recarregando) return;
         _servico.DefinirCanal(value ? CanalDeAtualizacao.Beta : CanalDeAtualizacao.Estavel);
-        _ = VerificarAsync();
+        VerificarAsync().SemEsperar();
     }
 
     void Recarregar()
@@ -184,7 +184,7 @@ public sealed partial class SobreViewModel : ObservableObject
     {
         _servico.DefinirOrigem(Origem);
         Recarregar();
-        _ = VerificarAsync();
+        VerificarAsync().SemEsperar();
     }
 
     [RelayCommand]

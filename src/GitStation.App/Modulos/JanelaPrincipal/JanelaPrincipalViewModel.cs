@@ -90,7 +90,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         };
         Saida.LinhasDaGrade = Grade.LinhasEquivalentes;
         AtualizarMensagemDeSelecao();
-        _ = CarregarAmbienteAsync(ambiente);
+        CarregarAmbienteAsync(ambiente).SemEsperar();
         ConfigurarTemporizador();
     }
 
@@ -177,7 +177,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         FracaoDoProgresso = passo is null || passo.Total == 0 ? 0 : (double)(passo.Fase == FaseDoProjeto.Terminou ? passo.Indice : passo.Indice - 1) / passo.Total;
         TextoDoProgresso = passo is null ? _coordenador.Operacao : $"{_coordenador.Operacao}: {passo.Indice}/{passo.Total} {passo.Projeto}";
         if (EmOperacao) Mensagem = PararSolicitado ? Textos.Formatar("OperacaoParandoAposAtual", _coordenador.Operacao) : TextoDoProgresso;
-        else if (_emOperacaoAnterior) _ = TerminouAsync();
+        else if (_emOperacaoAnterior) TerminouAsync().SemEsperar();
         _emOperacaoAnterior = EmOperacao;
     });
 
@@ -216,7 +216,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     void AoDispararFetch()
     {
         _agenda.Avancar();
-        _ = FetchAutomaticoAgoraAsync();
+        FetchAutomaticoAgoraAsync().SemEsperar();
     }
 
     TimeSpan IntervaloConfigurado() => _configuracoes is null ? _agenda.Intervalo : AgendaDoFetch.IntervaloDe(_configuracoes.Atual);

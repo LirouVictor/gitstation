@@ -109,7 +109,7 @@ public sealed class AcoesDeManutencao(
 
     void AbrirDiff(Window dona, string repo, string hash)
     {
-        _ = diff.AbrirAsync(new(repo, Revisoes: new(hash)), dona, modal: true);
+        diff.AbrirAsync(new(repo, Revisoes: new(hash)), dona, modal: true).SemEsperar();
     }
 
     async Task ExecutarLimpezaAsync(OpcoesDeLimpeza opcoes, PreviaDeLimpeza previa)

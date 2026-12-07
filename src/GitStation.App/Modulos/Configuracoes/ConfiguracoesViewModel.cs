@@ -38,7 +38,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         _projetos = projetos;
         Diffs = FerramentasDeDiff.Todas.Select(d => new OpcaoDeLista(d, FerramentasDeDiff.Nome(d))).ToList();
         Carregar();
-        _ = CarregarAmbienteAsync();
+        CarregarAmbienteAsync().SemEsperar();
     }
 
     public IReadOnlyList<OpcaoDeLista> Diffs { get; }
@@ -210,7 +210,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
             _estadoSalvo = EstadoEditado();
             Aparencia.MarcarComoSalvo();
             Avisar(Textos.Ler("ConfigSalvas"));
-            _ = CarregarAmbienteAsync();
+            CarregarAmbienteAsync().SemEsperar();
         }
         else Avisar(string.Join(" | ", falhas), true);
     }

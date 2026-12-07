@@ -30,9 +30,9 @@ public partial class JanelaConflito : FluentWindow
         Icones.IconeDaJanela.Ligar(this);
         Animador = new AnimadorLista(ColunaLista, 54, 280);
         Animador.Terminou += Lista.AoMudarEstado;
-        Lista.Escolheu += a => _ = AbrirAsync(a);
-        Monaco.PediuSalvar += () => _ = SalvarAsync();
-        Lista.PediuAtualizar += () => _ = AtualizarAsync();
+        Lista.Escolheu += a => AbrirAsync(a).SemEsperar();
+        Monaco.PediuSalvar += () => SalvarAsync().SemEsperar();
+        Lista.PediuAtualizar += () => AtualizarAsync().SemEsperar();
         Lista.PediuRecolher += Animador.Alternar;
         Closed += (_, _) => _leituraDaPrevia.Cancelar();
         Loaded += async (_, _) =>
@@ -155,7 +155,7 @@ public partial class JanelaConflito : FluentWindow
         e.Cancel = true;
         if (_confirmandoFechamento) return;
         _confirmandoFechamento = true;
-        _ = Dispatcher.InvokeAsync(ConfirmarFechamentoAsync);
+        _ = Dispatcher.InvokeAsync(() => ConfirmarFechamentoAsync().SemEsperar());
     }
 
     Task AbrirAsync(ArquivoAlterado arquivo) => _leituraDaPrevia.LerAsync(cancelar => AbrirAsync(arquivo, cancelar));

@@ -21,7 +21,7 @@ public partial class JanelaSobre : JanelaBase, IJanelaComParametro
     public void Receber(object? parametro)
     {
         if (parametro is not PedidoDeAtualizacao pedido) return;
-        _ = pedido.Versao is { } versao ? Modelo.InstalarVersaoAsync(versao) : Modelo.VerificarAsync();
+        (pedido.Versao is { } versao ? Modelo.InstalarVersaoAsync(versao) : Modelo.VerificarAsync()).SemEsperar();
     }
 
     protected override bool PodeFechar() => Modelo.IndicePainel != 1;

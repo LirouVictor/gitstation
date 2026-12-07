@@ -58,7 +58,7 @@ public partial class PainelMonaco
         return _texto.Task;
     }
 
-    void AoSalvar(object sender, RoutedEventArgs e) => _ = SalvarAsync();
+    void AoSalvar(object sender, RoutedEventArgs e) => SalvarAsync().SemEsperar();
 
     /// <summary>Grava o lado direito na área de trabalho, na codificação e no BOM originais. Falso se não gravou.</summary>
     internal async Task<bool> SalvarAsync()

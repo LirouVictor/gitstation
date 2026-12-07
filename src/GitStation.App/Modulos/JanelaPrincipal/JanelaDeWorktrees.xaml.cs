@@ -39,7 +39,7 @@ public partial class JanelaDeWorktrees : JanelaBase, IJanelaComParametro
         if (_projeto?.Caminho != projeto.Caminho) Pastas.ItemsSource = null;
         _projeto = projeto;
         Title = Textos.Formatar("WorktreesTitulo", projeto.Nome);
-        _ = AtualizarAsync();
+        AtualizarAsync().SemEsperar();
     }
 
     protected override bool PodeFechar() => !_ocupada;

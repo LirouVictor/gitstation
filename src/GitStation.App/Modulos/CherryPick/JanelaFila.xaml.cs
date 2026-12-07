@@ -50,7 +50,7 @@ public partial class JanelaFila : JanelaBase
     void AoVerDiff(object sender, RoutedEventArgs e)
     {
         if (Passo(sender)?.Item is not { } item) return;
-        _ = _diff.AbrirAsync(new(item.Caminho, Revisoes: new(item.Hash)), this);
+        _diff.AbrirAsync(new(item.Caminho, Revisoes: new(item.Hash)), this).SemEsperar();
     }
 
     void AoTeclaNaLista(object sender, KeyEventArgs e)

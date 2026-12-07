@@ -76,7 +76,7 @@ public partial class JanelaDiff
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
             {
-                _ = new DialogosDiff(dona).InformarAsync(Textos.Ler("DiffNaoAbriuFerramenta"), ex.Message);
+                new DialogosDiff(dona).InformarAsync(Textos.Ler("DiffNaoAbriuFerramenta"), ex.Message).SemEsperar();
             }
         }
 
@@ -86,11 +86,11 @@ public partial class JanelaDiff
             if (git is null) return;
             var nome = System.IO.Path.GetFileName(alvo.Repo.TrimEnd('\\', '/'));
             saida?.Escrever(Textos.Formatar("ProjAbrindoWinMerge", nome), TipoDeLinha.Fraco);
-            _ = Task.Run(async () =>
+            Task.Run(async () =>
             {
                 var resultado = await git.ExecutarBrutoAsync(difftool.Comando);
                 if (!resultado.Sucesso) saida?.Escrever(Textos.Formatar("ProjWinMergeNaoAbriu", nome, resultado.TextoErro.Trim()), TipoDeLinha.Erro);
-            });
+            }).SemEsperar();
         }
     }
 }

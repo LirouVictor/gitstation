@@ -20,7 +20,7 @@ public partial class JanelaDiff
     {
         Monaco.Configurar(servico, repo);
         Monaco.PermiteEditar = permiteEditar;
-        Monaco.AlterouArquivo += () => _ = RecarregarAsync();
+        Monaco.AlterouArquivo += () => RecarregarAsync().SemEsperar();
         Monaco.PediuTecla += AoTeclaDoMonaco;
         Closing += AoFecharComEdicao;
         Closed += (_, _) =>
@@ -133,7 +133,7 @@ public partial class JanelaDiff
 
     void AoTeclaDoMonaco(string tecla)
     {
-        if (tecla == "F5") _ = RecarregarAsync();
+        if (tecla == "F5") RecarregarAsync().SemEsperar();
         else if (tecla == "ProximoArquivo") Lista.NavegarArquivo(1);
         else if (tecla == "ArquivoAnterior") Lista.NavegarArquivo(-1);
     }

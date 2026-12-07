@@ -67,11 +67,11 @@ public partial class JanelaDiff : FluentWindow
             Lista.PermiteDescartar = false;
             Monaco.ConfigurarRevisoes(revisoes);
         }
-        Lista.Escolheu += a => _ = MostrarArquivoAsync(a);
-        Lista.PediuDescartar += a => _ = AlterarArquivosAsync([a], a.Tipo == TipoAlteracao.Novo);
+        Lista.Escolheu += a => MostrarArquivoAsync(a).SemEsperar();
+        Lista.PediuDescartar += a => AlterarArquivosAsync([a], a.Tipo == TipoAlteracao.Novo).SemEsperar();
         Lista.MarcacaoMudou += AtualizarAcoesMarcadas;
         AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
-        Lista.PediuAtualizar += () => _ = RecarregarAsync();
+        Lista.PediuAtualizar += () => RecarregarAsync().SemEsperar();
         Lista.PediuRecolher += Animador.Alternar;
         Loaded += async (_, _) =>
         {
@@ -258,7 +258,7 @@ public partial class JanelaDiff : FluentWindow
         }
         else if (e.Key == Key.F5)
         {
-            _ = RecarregarAsync();
+            RecarregarAsync().SemEsperar();
             e.Handled = true;
         }
         else if (e.Key == Key.B && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))

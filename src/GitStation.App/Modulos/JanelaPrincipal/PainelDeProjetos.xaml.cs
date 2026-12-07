@@ -55,7 +55,7 @@ public partial class PainelDeProjetos : UserControl
         Atualizar();
         IsVisibleChanged += (_, _) =>
         {
-            if (IsVisible) _ = LerVersoesAsync();
+            if (IsVisible) LerVersoesAsync().SemEsperar();
             else _leituraDeVersoes++;
         };
     }
@@ -68,7 +68,7 @@ public partial class PainelDeProjetos : UserControl
             .ToList();
         Lista.ItemsSource = linhas;
         foreach (var linha in linhas.Where(l => selecionadas.Contains(l.Caminho))) Lista.SelectedItems.Add(linha);
-        if (IsVisible) _ = LerVersoesAsync();
+        if (IsVisible) LerVersoesAsync().SemEsperar();
     }
 
     Task LerVersoesAsync() => _acoes.Proteger(async () =>

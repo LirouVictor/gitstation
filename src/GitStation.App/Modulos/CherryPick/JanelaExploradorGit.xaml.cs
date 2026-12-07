@@ -69,8 +69,8 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         PainelReflog.Visibility = BarraReflog.Visibility;
         FiltrosReflog.Visibility = BarraReflog.Visibility;
         BuscaDeArquivo.Visibility = pedido.Reflog ? Visibility.Collapsed : Visibility.Visible;
-        if (!pedido.Reflog) _ = CarregarSugestoesAsync(pedido);
-        if (IsLoaded) _ = RecarregarAsync();
+        if (!pedido.Reflog) CarregarSugestoesAsync(pedido).SemEsperar();
+        if (IsLoaded) RecarregarAsync().SemEsperar();
     }
 
     async Task CarregarSugestoesAsync(PedidoExploradorGit pedido)
@@ -293,7 +293,7 @@ public partial class JanelaExploradorGit : JanelaBase, IJanelaComParametro
         AbrirDiff(new(pedido.Projeto.Caminho, arquivo.Caminho, new(commit.Valor, _commit)));
     }
 
-    void AbrirDiff(AlvoDoDiff alvo) => _ = _diff.AbrirAsync(alvo, this);
+    void AbrirDiff(AlvoDoDiff alvo) => _diff.AbrirAsync(alvo, this).SemEsperar();
 
     void AoDiffDoReflog(object sender, RoutedEventArgs e)
     {

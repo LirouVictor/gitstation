@@ -61,7 +61,7 @@ public sealed class AcoesDeFerramentas(
                 (dona, indice) =>
                 {
                     if (indice < 0 || indice >= clicaveis.Length || clicaveis[indice] is not { Projeto: { } projeto, Detalhe: { } item }) return;
-                    _ = diff.AbrirAsync(item.Hash is { } hash ? new(projeto.Caminho, Revisoes: new(hash)) : new(projeto.Caminho, item.Arquivo!), dona, modal: true);
+                    diff.AbrirAsync(item.Hash is { } hash ? new(projeto.Caminho, Revisoes: new(hash)) : new(projeto.Caminho, item.Arquivo!), dona, modal: true).SemEsperar();
                 }));
         await Perguntar(new(titulo, Textos.Ler("FerrTambemNaSaida"), campos, Textos.Ler("Fechar"), Largura: 800, Altura: 640));
     }

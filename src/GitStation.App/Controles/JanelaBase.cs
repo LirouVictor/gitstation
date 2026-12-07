@@ -49,7 +49,7 @@ public class JanelaBase : FluentWindow
         FecharCommand = new RelayCommand(Close);
         HospedeDeTransicao.SetServico(this, contexto.Transicao);
         SetResourceReference(StyleProperty, "Janela.Base");
-        Loaded += (_, _) => { IconeDaJanela.Ligar(this); _ = AnimarEntradaAsync(); };
+        Loaded += (_, _) => { IconeDaJanela.Ligar(this); AnimarEntradaAsync().SemEsperar(); };
         Deactivated += (_, _) => Paleta?.Fechar();
         CabeNaTela.Ligar(this);
     }
@@ -259,7 +259,7 @@ public class JanelaBase : FluentWindow
 
         e.Cancel = true;
         Fechando = true;
-        _ = FecharAnimadoAsync();
+        FecharAnimadoAsync().SemEsperar();
     }
 
     async Task FecharAnimadoAsync()
