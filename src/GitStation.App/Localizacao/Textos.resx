@@ -482,8 +482,8 @@
   <data name="InterfaceNomeDaBranchDeRecuperacao" xml:space="preserve"><value>Nome da branch de recuperação</value></data>
   <data name="InterfaceCriarBranchNesteCommit" xml:space="preserve"><value>Criar branch neste commit</value></data>
   <data name="InterfaceFilaDeCherryPick" xml:space="preserve"><value>Fila de cherry-pick</value></data>
-  <data name="InterfaceCriarBranchDeBackupAntesDe" xml:space="preserve"><value>Criar branch de backup antes de aplicar</value></data>
-  <data name="InterfaceGuardaOHEADDoDestinoEm" xml:space="preserve"><value>Guarda o HEAD do destino em backup/cherry-&lt;destino&gt;-&lt;data e hora&gt; antes do primeiro commit</value></data>
+  <data name="InterfaceCriarBranchDeBackupAntesDe" xml:space="preserve"><value>Criar branch de backup (apagada se tudo der certo)</value></data>
+  <data name="InterfaceGuardaOHEADDoDestinoEm" xml:space="preserve"><value>Guarda o HEAD do destino em backup/cherry-&lt;destino&gt;-&lt;data e hora&gt; antes do primeiro commit. Quando a fila termina, a branch é apagada nos projetos em que tudo foi aplicado ou pulado. Se a fila for abortada ou algo falhar, ela fica.</value></data>
   <data name="InterfaceAvancarODestinoPeloOrigin" xml:space="preserve"><value>Avançar o destino pelo origin</value></data>
   <data name="InterfaceFastForwardDaBranchDestinoCom" xml:space="preserve"><value>Fast-forward da branch destino com a do origin antes de começar (nada é enviado)</value></data>
   <data name="InterfaceIniciarContinuar" xml:space="preserve"><value>Iniciar / continuar</value></data>

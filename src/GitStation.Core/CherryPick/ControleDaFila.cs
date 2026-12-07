@@ -3,7 +3,7 @@ namespace GitStation.Core.CherryPick;
 public enum Retomada { Pronto, AindaConflito, Marcadores, Erro }
 
 /// <summary>O que o usuário decide depois que a fila pausou num conflito ou erro.</summary>
-public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit consultas)
+public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit consultas, BackupsDaFila backups)
 {
     FilaDeCherryPick Fila => servico.Fila;
 
@@ -16,7 +16,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
         if (Fila.ItemAtual is not { } item) return (Retomada.Pronto, "");
         var repo = item.Caminho;
         var ativo = await LerRefAsync(repo, "CHERRY_PICK_HEAD", cancelar);
-        if (ativo.Length == 0) return (await ConcluidoPorForaAsync(item, cancelar), "");
+        if (ativo.Length == 0) return await ConcluidoPorForaAsync(item, cancelar);
         if (!await EhDaFilaAsync(item, ativo, cancelar))
             return (Retomada.Erro, Mensagens.Ler("FilaNaoCorresponde"));
 
@@ -36,7 +36,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
         {
             item.HeadAplicado = await LerRefAsync(repo, "HEAD", cancelar);
             Concluir(item, EstadoDoItem.Aplicado, Mensagens.Ler("FilaAplicadoManual"));
-            return (Retomada.Pronto, "");
+            return (Retomada.Pronto, await BackupsSeConcluiuAsync());
         }
 
         if (await consultas.IndiceVazioAsync(repo, cancelar))
@@ -44,7 +44,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
             var pulou = await git.ExecutarAsync(Git.Em(repo).Comando("cherry-pick").Opcao("--skip"), cancelar);
             if (!pulou.EhOk) return (Retomada.Erro, Mensagens.Formatar("FilaNaoPulou", pulou.Erro.Causa));
             Concluir(item, EstadoDoItem.Pulado, Mensagens.Ler("FilaResultadoVazio"));
-            return (Retomada.Pronto, "");
+            return (Retomada.Pronto, await BackupsSeConcluiuAsync());
         }
 
         return (Retomada.Erro, Mensagens.Formatar("FilaNaoConcluiu", continuar.Erro.Causa));
@@ -56,7 +56,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
         if (Fila.ItemAtual is not { Resolvido: false } item) return Mensagens.Ler("FilaSemItemAtivo");
         if (await EncerrarCherryPickAsync(item, "--skip", cancelar) is { } erro) return erro;
         Concluir(item, EstadoDoItem.Pulado, Mensagens.Ler("FilaPuladoPorVoce"));
-        return null;
+        return await BackupsSeConcluiuAsync() is { Length: > 0 } relatorio ? relatorio : null;
     }
 
     /// <summary>Item com erro volta a pendente. Se o git ficou em cherry-pick, ele é abortado para o item recomeçar limpo.</summary>
@@ -193,7 +193,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
     }
 
     // Sem cherry-pick em andamento: o usuário concluiu pelo git (commit com a linha -x) ou abortou.
-    async Task<Retomada> ConcluidoPorForaAsync(ItemDaFila item, CancellationToken cancelar)
+    async Task<(Retomada, string)> ConcluidoPorForaAsync(ItemDaFila item, CancellationToken cancelar)
     {
         var repo = item.Caminho;
         var corpo = (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("log").Opcao("-1").Opcao("--format=%B"), cancelar)).Texto;
@@ -204,6 +204,7 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
         {
             item.HeadAplicado = await LerRefAsync(repo, "HEAD", cancelar);
             Concluir(item, EstadoDoItem.Aplicado, Mensagens.Ler("FilaConcluidoNoGit"));
+            return (Retomada.Pronto, await BackupsSeConcluiuAsync());
         }
         else
         {
@@ -212,15 +213,24 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
             servico.Salvar();
         }
 
-        return Retomada.Pronto;
+        return (Retomada.Pronto, "");
     }
 
     void Concluir(ItemDaFila item, EstadoDoItem estado, string detalhe)
     {
         (item.Estado, item.Detalhe, item.Arquivos) = (estado, detalhe, []);
         Fila.Atual = Math.Min(Fila.Itens.IndexOf(item) + 1, Fila.Itens.Count);
-        Fila.Estado = EstadoDaFila.Parada;
+        Fila.Estado = Fila.Pendentes == 0 ? EstadoDaFila.Concluida : EstadoDaFila.Parada;
         servico.Salvar();
+    }
+
+    /// <summary>O último commit resolvido aqui conclui a fila sem passar pelo motor: os backups saem neste ponto.</summary>
+    async Task<string> BackupsSeConcluiuAsync()
+    {
+        if (Fila.Estado != EstadoDaFila.Concluida) return "";
+        var relatorio = await backups.RemoverAsync(Fila, CancellationToken.None);
+        servico.Salvar();
+        return string.Join("\n", relatorio.Select(o => o.Texto));
     }
 
     async Task<List<string>> ArquivosEmConflitoAsync(string repo, CancellationToken cancelar) =>

@@ -24,7 +24,8 @@ public sealed class ServicoDaFila(IArmazenamento<FilaDeCherryPick> armazenamento
         var fila = Fila;
         if (fila.Estado == EstadoDaFila.Rodando) return -1;
         if (fila.Estado is EstadoDaFila.Concluida or EstadoDaFila.Abortada)
-            (fila.Itens, fila.HeadInicial, fila.Backups, fila.Estado, fila.Atual) = ([], new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase), EstadoDaFila.Montando, 0);
+            (fila.Itens, fila.HeadInicial, fila.Backups, fila.CommitsDosBackups, fila.Estado, fila.Atual) =
+                ([], new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase), EstadoDaFila.Montando, 0);
 
         var entrou = 0;
         foreach (var item in novos)
@@ -101,6 +102,7 @@ public sealed class ServicoDaFila(IArmazenamento<FilaDeCherryPick> armazenamento
         fila.Itens.RemoveAll(i => i.Hash.Length == 0 || i.Caminho.Length == 0);
         fila.HeadInicial = new(fila.HeadInicial, StringComparer.OrdinalIgnoreCase);
         fila.Backups = new(fila.Backups, StringComparer.OrdinalIgnoreCase);
+        fila.CommitsDosBackups = new(fila.CommitsDosBackups, StringComparer.OrdinalIgnoreCase);
         if (fila.Estado == EstadoDaFila.Rodando) fila.Estado = EstadoDaFila.Parada;
         if (fila.Atual < 0 || fila.Atual > fila.Itens.Count) fila.Atual = 0;
         return fila;

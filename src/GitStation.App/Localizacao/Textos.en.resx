@@ -482,8 +482,8 @@
   <data name="InterfaceNomeDaBranchDeRecuperacao" xml:space="preserve"><value>Recovery branch name</value></data>
   <data name="InterfaceCriarBranchNesteCommit" xml:space="preserve"><value>Create branch at this commit</value></data>
   <data name="InterfaceFilaDeCherryPick" xml:space="preserve"><value>Cherry-pick queue</value></data>
-  <data name="InterfaceCriarBranchDeBackupAntesDe" xml:space="preserve"><value>Create a backup branch before applying</value></data>
-  <data name="InterfaceGuardaOHEADDoDestinoEm" xml:space="preserve"><value>Saves the target HEAD to backup/cherry-&lt;target&gt;-&lt;timestamp&gt; before the first commit</value></data>
+  <data name="InterfaceCriarBranchDeBackupAntesDe" xml:space="preserve"><value>Create a backup branch (deleted if everything succeeds)</value></data>
+  <data name="InterfaceGuardaOHEADDoDestinoEm" xml:space="preserve"><value>Saves the target HEAD to backup/cherry-&lt;target&gt;-&lt;timestamp&gt; before the first commit. When the queue finishes, the branch is deleted in the projects where everything was applied or skipped. If the queue is aborted or something fails, it stays.</value></data>
   <data name="InterfaceAvancarODestinoPeloOrigin" xml:space="preserve"><value>Fast-forward target from origin</value></data>
   <data name="InterfaceFastForwardDaBranchDestinoCom" xml:space="preserve"><value>Fast-forwards the target from origin before starting, without pushing</value></data>
   <data name="InterfaceIniciarContinuar" xml:space="preserve"><value>Start / resume</value></data>

@@ -18,9 +18,12 @@ public sealed class FilaDeCherryPickTests : NucleoGitBase
     ServicoDaFila NovoServico() => new(new Armazenamento<FilaDeCherryPick>(new PastaDeDados(_dados), CherryPickExtensions.ArquivoDaFila));
 
     FilaDeCherryPickEmLote Fila() =>
-        new(Projetos, Dialogos, Progresso, _servico, new PreparoDoProjeto(GitExec, Consultas), new AplicadorDaFila(GitExec, Consultas));
+        new(Projetos, Dialogos, Progresso, _servico, new PreparoDoProjeto(GitExec, Consultas), new AplicadorDaFila(GitExec, Consultas),
+            new BackupsDaFila(GitExec));
 
-    ControleDaFila Controle() => new(_servico, GitExec, Consultas);
+    ControleDaFila Controle() => new(_servico, GitExec, Consultas, new BackupsDaFila(GitExec));
+
+    string Backups() => Repo.Rodar("branch", "--list", "backup/cherry-develop-*");
 
     /// <summary>Cria a branch ativ a partir da develop com os commits dados (arquivo, conteúdo, mensagem) e volta para a main.</summary>
     List<ItemDaFila> Atividade(params (string Arquivo, string Conteudo, string Mensagem)[] commits)
@@ -39,10 +42,24 @@ public sealed class FilaDeCherryPickTests : NucleoGitBase
         return itens;
     }
 
-    async Task<ResultadoDoProjeto<ResultadoDaFila>> Rodar(string destino = "develop", bool backup = true)
+    async Task<ResultadoDoProjeto<ResultadoDaFila>> Rodar(string destino = "develop", bool backup = true) => Unico(await RodarLote(destino, backup));
+
+    async Task<Resultado<ResumoDoLote<ResultadoDaFila>>> RodarLote(string destino = "develop", bool backup = true, Func<bool>? parar = null)
     {
         _servico.Configurar(destino, backup, atualizarDestino: true);
-        return Unico(await Fila().ExecutarAsync(new OpcoesDaFila()));
+        return await Fila().ExecutarAsync(new OpcoesDaFila(parar));
+    }
+
+    /// <summary>Dois commits na fila, parando depois do primeiro: o backup já existe e a fila ainda não terminou.</summary>
+    async Task<List<ItemDaFila>> FilaParadaNoMeio()
+    {
+        var itens = Atividade(("p.txt", "p\n", "VENDAS-9 p"), ("q.txt", "q\n", "VENDAS-9 q"));
+        _servico.Adicionar(itens);
+        var passos = 0;
+        await RodarLote(parar: () => passos++ > 0);
+        _servico.Fila.Estado.Should().Be(EstadoDaFila.Parada);
+        Backups().Should().NotBeEmpty();
+        return itens;
     }
 
     [Fact]
@@ -60,12 +77,122 @@ public sealed class FilaDeCherryPickTests : NucleoGitBase
         resultado.Situacao.Should().Be(Situacao.Ok, resultado.Mensagem);
         itens.Select(i => i.Estado).Should().Equal(EstadoDoItem.Pulado, EstadoDoItem.Aplicado, EstadoDoItem.Aplicado);
         Repo.Rodar("log", "-2", "--format=%B", "develop").Should().Contain($"cherry picked from commit {itens[1].Hash}").And.Contain(itens[2].Hash);
-        Repo.Rodar("branch", "--list", "backup/cherry-develop-*").Should().NotBeEmpty();
+        Backups().Should().BeEmpty("a fila terminou bem: o backup sai sozinho");
         Repo.Rodar("ls-remote", "origin", "refs/heads/develop").Should().NotContain(Repo.Rodar("rev-parse", "develop"));
         var gravada = NovoServico().Fila;
         gravada.Estado.Should().Be(EstadoDaFila.Concluida);
         gravada.Itens.Select(i => i.Estado).Should().Equal(EstadoDoItem.Pulado, EstadoDoItem.Aplicado, EstadoDoItem.Aplicado);
         gravada.Itens[^1].HeadAplicado.Should().Be(Repo.Rodar("rev-parse", "develop"));
+        gravada.Backups.Should().BeEmpty();
+        gravada.CommitsDosBackups.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Fila_concluida_apaga_o_backup_e_diz_no_resumo()
+    {
+        _servico.Adicionar(Atividade(("a.txt", "a\n", "VENDAS-5 a")));
+
+        var resumo = (await RodarLote()).Valor;
+
+        Backups().Should().BeEmpty();
+        Repo.Rodar("config", "--local", "--list").Should().NotContain("branch.backup/");
+        resumo.Observacoes.Should().Contain(o => o.Texto.Contains("removido", StringComparison.Ordinal) && o.Situacao == null);
+    }
+
+    [Fact]
+    public async Task Fila_abortada_mantem_o_backup()
+    {
+        await FilaParadaNoMeio();
+
+        await Controle().AbortarAsync(restaurar: true);
+
+        _servico.Fila.Estado.Should().Be(EstadoDaFila.Abortada);
+        Backups().Should().NotBeEmpty();
+        _servico.Fila.Backups.Should().ContainSingle();
+        Repo.Rodar("ls-remote", "--heads", "origin", "backup/*").Should().BeEmpty("o backup da fila é só local");
+    }
+
+    [Fact]
+    public async Task Backup_que_mudou_de_commit_nao_e_apagado()
+    {
+        await FilaParadaNoMeio();
+        var nome = _servico.Fila.Backups.Values.Single();
+        Repo.Rodar("branch", "-f", nome, "main");
+
+        var resumo = (await RodarLote()).Valor;
+
+        _servico.Fila.Estado.Should().Be(EstadoDaFila.Concluida);
+        Repo.Rodar("rev-parse", nome).Should().Be(Repo.Rodar("rev-parse", "main"));
+        resumo.Observacoes.Should().Contain(o => o.Texto.Contains("mudou de commit", StringComparison.Ordinal) && o.Situacao == Situacao.Aviso);
+    }
+
+    [Fact]
+    public async Task Fila_antiga_sem_commit_do_backup_carrega_e_nao_apaga()
+    {
+        var itens = await FilaParadaNoMeio();
+        var arquivo = Path.Combine(_dados, CherryPickExtensions.ArquivoDaFila + ".json");
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(arquivo))!.AsObject();
+        json["dados"]!.AsObject().Remove("commitsDosBackups").Should().BeTrue("o campo existe na fila nova");
+        File.WriteAllText(arquivo, json.ToJsonString());
+        _servico = NovoServico();
+        _servico.Fila.Itens.Should().HaveCount(itens.Count, "a fila antiga carrega");
+
+        var resumo = (await RodarLote()).Valor;
+
+        _servico.Fila.Estado.Should().Be(EstadoDaFila.Concluida);
+        Backups().Should().NotBeEmpty();
+        resumo.Observacoes.Should().Contain(o => o.Texto.Contains("não anotava", StringComparison.Ordinal) && o.Situacao == Situacao.Aviso);
+    }
+
+    [Fact]
+    public async Task Projeto_com_erro_mantem_o_backup_dele_e_apaga_o_dos_outros()
+    {
+        // A fila só chega a Concluída sem pendentes; aqui ela é montada à mão para ver a decisão por projeto.
+        using var outro = RepositorioDescartavel.Criar();
+        static string Backup(RepositorioDescartavel r)
+        {
+            r.Rodar("branch", "backup/cherry-develop-teste");
+            return r.Rodar("rev-parse", "backup/cherry-develop-teste");
+        }
+        var fila = new FilaDeCherryPick { Estado = EstadoDaFila.Concluida };
+        fila.Itens.Add(new ItemDaFila { Projeto = "bom", Caminho = Repo.Caminho, Hash = "1", Estado = EstadoDoItem.Aplicado });
+        fila.Itens.Add(new ItemDaFila { Projeto = "ruim", Caminho = outro.Caminho, Hash = "2", Estado = EstadoDoItem.Erro });
+        (fila.Backups[Repo.Caminho], fila.CommitsDosBackups[Repo.Caminho]) = ("backup/cherry-develop-teste", Backup(Repo));
+        (fila.Backups[outro.Caminho], fila.CommitsDosBackups[outro.Caminho]) = ("backup/cherry-develop-teste", Backup(outro));
+
+        var relatorio = await new BackupsDaFila(GitExec).RemoverAsync(fila);
+
+        Backups().Should().BeEmpty();
+        outro.Rodar("branch", "--list", "backup/cherry-develop-*").Should().NotBeEmpty();
+        fila.Backups.Keys.Should().Equal(outro.Caminho);
+        relatorio.Select(o => (o.Texto, o.Situacao)).Should().Equal(
+            ("bom: backup backup/cherry-develop-teste removido", (Situacao?)null),
+            ("ruim: backup backup/cherry-develop-teste mantido: nem todos os commits do projeto foram aplicados ou pulados", Situacao.Aviso));
+    }
+
+    [Fact]
+    public async Task Fila_fechada_pelo_ja_resolvi_no_ultimo_commit_conclui_e_apaga_o_backup()
+    {
+        Repo.Rodar("checkout", "develop");
+        Repo.Commitar("x.txt", "base\n", "base x");
+        Repo.Rodar("push", "origin", "develop");
+        var item = Atividade(("x.txt", "ativ\n", "VENDAS-6 muda x"))[0];
+        Repo.Rodar("checkout", "develop");
+        Repo.Commitar("x.txt", "develop\n", "develop muda x");
+        Repo.Rodar("push", "origin", "develop");
+        Repo.Rodar("checkout", "main");
+        _servico.Adicionar([item]);
+        (await Rodar()).Situacao.Should().Be(Situacao.Erro);
+        Backups().Should().NotBeEmpty("pausada por conflito, o backup fica");
+
+        Escrever("x.txt", "resolvido\n");
+        Repo.Rodar("add", "x.txt");
+        var (retomada, mensagem) = await Controle().RetomarAsync();
+
+        retomada.Should().Be(Retomada.Pronto);
+        _servico.Fila.Estado.Should().Be(EstadoDaFila.Concluida);
+        mensagem.Should().Contain("removido");
+        Backups().Should().BeEmpty();
     }
 
     [Fact]

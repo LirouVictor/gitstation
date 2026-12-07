@@ -61,6 +61,9 @@ public sealed class FilaDeCherryPick
     /// <summary>Caminho do projeto para a branch de backup criada.</summary>
     public Dictionary<string, string> Backups { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Caminho do projeto para o commit em que o backup foi criado: só sai a branch que continua nele. Fila de versão antiga não tem.</summary>
+    public Dictionary<string, string> CommitsDosBackups { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     public DateTime Criada { get; set; } = DateTime.Now;
 
     public int Aplicados => Itens.Count(i => i.Estado == EstadoDoItem.Aplicado);

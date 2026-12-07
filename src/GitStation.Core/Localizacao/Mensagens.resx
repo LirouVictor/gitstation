@@ -116,6 +116,15 @@
   <data name="FilaSoLocal" xml:space="preserve"><value>Os commits foram aplicados apenas localmente. Use o push quando quiser publicar.</value></data>
   <data name="FilaPausada" xml:space="preserve"><value>{0} - {1} (fila pausada)</value></data>
   <data name="FilaParadaPeloUsuario" xml:space="preserve"><value>fila parada pelo usuário</value></data>
+  <data name="FilaBackupRemovido" xml:space="preserve"><value>{0}: backup {1} removido</value></data>
+  <data name="FilaBackupMantido" xml:space="preserve"><value>{0}: backup {1} mantido: {2}</value></data>
+  <data name="FilaBackupJaApagado" xml:space="preserve"><value>{0}: backup {1} já tinha sido apagado</value></data>
+  <data name="FilaBackupIncompleto" xml:space="preserve"><value>nem todos os commits do projeto foram aplicados ou pulados</value></data>
+  <data name="FilaBackupSemCommit" xml:space="preserve"><value>a fila é de uma versão que não anotava o commit do backup</value></data>
+  <data name="FilaBackupMudou" xml:space="preserve"><value>a branch mudou de commit depois de criada</value></data>
+  <data name="FilaBackupEmUso" xml:space="preserve"><value>a branch está em uso num worktree</value></data>
+  <data name="FilaBackupGitRecusou" xml:space="preserve"><value>o git não apagou a branch</value></data>
+  <data name="FilaBackupSemPasta" xml:space="preserve"><value>a pasta do projeto não foi encontrada</value></data>
   <data name="PreparoPastaNaoEncontrada" xml:space="preserve"><value>a pasta do projeto não foi encontrada</value></data>
   <data name="PreparoRebaseOuMerge" xml:space="preserve"><value>há um rebase/merge em andamento: conclua ou aborte antes</value></data>
   <data name="PreparoCherryPickDeFora" xml:space="preserve"><value>há um cherry-pick em andamento que não é desta fila: conclua ou aborte antes</value></data>

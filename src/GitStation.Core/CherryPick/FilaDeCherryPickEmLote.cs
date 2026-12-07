@@ -10,7 +10,8 @@ public sealed record ResultadoDaFila(int Aplicados, int Pulados, bool Pausou);
 /// pausa a fila inteira deixando o git em cherry-pick em andamento. Nada é enviado ao origin.
 /// </summary>
 public sealed class FilaDeCherryPickEmLote(
-    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, ServicoDaFila servico, PreparoDoProjeto preparo, AplicadorDaFila aplicador)
+    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, ServicoDaFila servico, PreparoDoProjeto preparo, AplicadorDaFila aplicador,
+    BackupsDaFila backups)
     : OperacaoEmLote<OpcoesDaFila, ResultadoDaFila>(projetos, dialogos, progresso)
 {
     public override string Id => "git.cherry-pick-fila";
@@ -65,14 +66,15 @@ public sealed class FilaDeCherryPickEmLote(
         return ResultadoDoProjeto<ResultadoDaFila>.Ok(new(aplicados, pulados, false), $"{Plural.De(aplicados, "Aplicados")}, {Plural.De(pulados, "Pulados")}");
     }
 
-    protected override Task<ConclusaoDoLote<ResultadoDaFila>> ConcluirAsync(
+    protected override async Task<ConclusaoDoLote<ResultadoDaFila>> ConcluirAsync(
         OpcoesDaFila opcoes, IReadOnlyList<ItemDoLote<ResultadoDaFila>> itens, bool interrompido, CancellationToken cancelar)
     {
         var fila = servico.Fila;
         if (fila.Estado == EstadoDaFila.Rodando) fila.Estado = fila.Pendentes == 0 ? EstadoDaFila.Concluida : EstadoDaFila.Parada;
+        // Só com a fila concluída; o que não sair vira aviso no resumo, sem marcar a fila como falha.
+        var relatorio = await backups.RemoverAsync(fila, CancellationToken.None);
         servico.Salvar();
-        var observacao = new ObservacaoDoLote(Mensagens.Ler("FilaSoLocal"));
-        return Task.FromResult(new ConclusaoDoLote<ResultadoDaFila> { Observacoes = [observacao] });
+        return new ConclusaoDoLote<ResultadoDaFila> { Observacoes = [new(Mensagens.Ler("FilaSoLocal")), .. relatorio] };
     }
 
     ResultadoDoProjeto<ResultadoDaFila> Pausar(FilaDeCherryPick fila, ItemDaFila item, int aplicados, int pulados)

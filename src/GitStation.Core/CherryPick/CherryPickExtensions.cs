@@ -12,6 +12,7 @@ public static class CherryPickExtensions
         .AddSingleton<ServicoDaFila>()
         .AddSingleton<PreparoDoProjeto>()
         .AddSingleton<AplicadorDaFila>()
+        .AddSingleton<BackupsDaFila>()
         .AddSingleton<ControleDaFila>()
         .AddSingleton<LeitorDeDetalhes>()
         .AddSingleton<StashDeCommitsEmLote>()

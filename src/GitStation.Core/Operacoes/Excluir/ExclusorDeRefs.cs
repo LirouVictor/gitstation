@@ -131,7 +131,7 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
         if (alvo.Tipo == TipoDeRefAlvo.Branch && regras.ProtegidaParaExclusao(alvo.Nome)) return Mensagens.Ler("ExclusaoProtecao");
         if (alvo.ExcluirLocal && (alvo.ShaLocal.Length == 0 || await LerShaLocalAsync(repo, alvo.Ref, cancelar) != alvo.ShaLocal))
             return Mensagens.Ler("ExclusaoLocalMudou");
-        if (alvo.ExcluirLocal && alvo.Tipo == TipoDeRefAlvo.Branch && await EmUsoAsync(repo, alvo.Ref, cancelar))
+        if (alvo.ExcluirLocal && alvo.Tipo == TipoDeRefAlvo.Branch && await BranchEmUso.VerificarAsync(git, repo, alvo.Ref, cancelar))
             return Mensagens.Ler("ExclusaoEmUso");
         if (!conferirRemoto || !alvo.ExcluirRemoto) return null;
         if (!await IrParaMesmoDestinoAsync(repo, alvo, cancelar)) return Mensagens.Ler("ExclusaoPushMudou");
@@ -149,37 +149,6 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
         if (alvo.Tipo == TipoDeRefAlvo.Branch)
             await git.ExecutarBrutoAsync(Git.Em(repo).Comando("config").Opcao("--local").Opcao("--remove-section").Caminhos(["branch." + alvo.Nome]), cancelar);
         return null;
-    }
-
-    async Task<bool> EmUsoAsync(string repo, string referencia, CancellationToken cancelar)
-    {
-        var args = Git.Em(repo).Comando("worktree").Argumento("list").Opcao("--porcelain").Opcao("-z");
-        var saida = await git.ExecutarBrutoAsync(args, cancelar);
-        if (!saida.Sucesso) return true;
-        string? pasta = null;
-        foreach (var campo in saida.Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (campo == "branch " + referencia) return true;
-            if (campo.StartsWith("worktree ", StringComparison.Ordinal)) pasta = campo[9..];
-            if (campo == "detached" && pasta is not null && Directory.Exists(pasta) && await OperacaoUsaBranchAsync(pasta, referencia, cancelar)) return true;
-        }
-        return false;
-    }
-
-    // No rebase e no bisect, a branch em uso pode não ser o HEAD do worktree.
-    async Task<bool> OperacaoUsaBranchAsync(string pasta, string referencia, CancellationToken cancelar)
-    {
-        var args = Git.Em(pasta).Comando("rev-parse").Opcao("--path-format=absolute")
-            .Opcao("--git-path", "rebase-merge/head-name").Opcao("--git-path", "rebase-apply/head-name").Opcao("--git-path", "BISECT_START");
-        var saida = await git.ExecutarBrutoAsync(args, cancelar);
-        if (!saida.Sucesso) return true;
-        foreach (var caminho in saida.Linhas())
-        {
-            if (!File.Exists(caminho)) continue;
-            var branch = (await File.ReadAllTextAsync(caminho, cancelar)).Trim();
-            if (branch == referencia || branch == referencia[11..]) return true;
-        }
-        return false;
     }
 
     async Task<bool> IrParaMesmoDestinoAsync(string repo, AlvoDeExclusao alvo, CancellationToken cancelar)

@@ -51,6 +51,6 @@ public sealed class PreparoDoProjeto(IGit git, ConsultasGit consultas)
     {
         var limpo = new string([.. fila.Destino.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '-')]);
         var nome = $"backup/cherry-{limpo}-{DateTime.Now:yyyyMMdd-HHmmss}";
-        if ((await git.ExecutarAsync(Git.Em(repo).Comando("branch").Argumento(nome).Argumento(head), cancelar)).EhOk) fila.Backups[repo] = nome;
+        if ((await git.ExecutarAsync(Git.Em(repo).Comando("branch").Argumento(nome).Argumento(head), cancelar)).EhOk) (fila.Backups[repo], fila.CommitsDosBackups[repo]) = (nome, head);
     }
 }

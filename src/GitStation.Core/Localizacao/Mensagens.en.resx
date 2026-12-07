@@ -116,6 +116,15 @@
   <data name="FilaSoLocal" xml:space="preserve"><value>The commits were applied locally only. Push when you want to publish them.</value></data>
   <data name="FilaPausada" xml:space="preserve"><value>{0} - {1} (queue paused)</value></data>
   <data name="FilaParadaPeloUsuario" xml:space="preserve"><value>queue stopped by the user</value></data>
+  <data name="FilaBackupRemovido" xml:space="preserve"><value>{0}: backup {1} removed</value></data>
+  <data name="FilaBackupMantido" xml:space="preserve"><value>{0}: backup {1} kept: {2}</value></data>
+  <data name="FilaBackupJaApagado" xml:space="preserve"><value>{0}: backup {1} had already been deleted</value></data>
+  <data name="FilaBackupIncompleto" xml:space="preserve"><value>not every commit of the project was applied or skipped</value></data>
+  <data name="FilaBackupSemCommit" xml:space="preserve"><value>the queue comes from a version that did not record the backup commit</value></data>
+  <data name="FilaBackupMudou" xml:space="preserve"><value>the branch moved to another commit after it was created</value></data>
+  <data name="FilaBackupEmUso" xml:space="preserve"><value>the branch is checked out in a worktree</value></data>
+  <data name="FilaBackupGitRecusou" xml:space="preserve"><value>git did not delete the branch</value></data>
+  <data name="FilaBackupSemPasta" xml:space="preserve"><value>the project folder was not found</value></data>
   <data name="PreparoPastaNaoEncontrada" xml:space="preserve"><value>the project folder was not found</value></data>
   <data name="PreparoRebaseOuMerge" xml:space="preserve"><value>a rebase/merge is in progress: finish or abort it first</value></data>
   <data name="PreparoCherryPickDeFora" xml:space="preserve"><value>a cherry-pick from outside this queue is in progress: finish or abort it first</value></data>
