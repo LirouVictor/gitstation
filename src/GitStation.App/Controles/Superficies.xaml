@@ -95,6 +95,16 @@
   <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
     <Setter Property="Padding" Value="0,5,11,6"/>
   </Style>
+  <!-- Caixa de marcar dentro da célula de uma grade (DataGridTemplateColumn): a caixa do tema, centrada, marcando com um clique.
+       Sem foco próprio: o foco fica na grade, e o Espaço nas linhas selecionadas é tratado por ela. Não use DataGridCheckBoxColumn:
+       o estilo padrão dela mostra a caixa branca nativa do Windows e só alterna no segundo clique. -->
+  <Style x:Key="Grade.CaixaDeMarcar" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Focusable" Value="False"/>
+  </Style>
   <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
     <Setter Property="Padding" Value="0,5,11,6"/>
   </Style>

@@ -171,7 +171,14 @@
                              Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" SelectionChanged="AoMudarSelecaoDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
                 <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
                 <c:GradePadrao.Columns>
-                  <DataGridCheckBoxColumn Binding="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" Width="34" MinWidth="34" CanUserSort="False"/>
+                  <!-- Caixa comum na célula, como na grade principal: marca com um clique. A DataGridCheckBoxColumn só alternava no
+                       segundo clique (o primeiro seleciona a célula). Coluna só leitura para o clique não pôr a célula em edição e
+                       recriar a caixa no meio dele; o binding grava pela própria caixa. -->
+                  <DataGridTemplateColumn Width="34" MinWidth="34" CanUserSort="False" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate><CheckBox Style="{StaticResource Grade.CaixaDeMarcar}" IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}"/></DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
                   <DataGridTemplateColumn Header="{loc:Texto Grafo}" c:PreferenciasDeColunas.Id="grafo" Width="64" MinWidth="64" IsReadOnly="True">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate><h:DesenhoDoGrafo Linha="{Binding Grafo}" Height="28"/></DataTemplate>

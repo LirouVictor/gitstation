@@ -270,7 +270,9 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     void AoDuploClique(object sender, MouseButtonEventArgs e)
     {
         if (_soConsulta || sender is not System.Windows.Controls.DataGrid { DataContext: PainelDeHistorico painel }) return;
-        if (e.OriginalSource is DependencyObject origem && ProcurarAcima<DataGridRow>(origem)?.Item is LinhaDeCommit linha) PainelDeHistorico.Alternar([linha]);
+        // Duplo clique na própria caixa: cada clique já alternou; alternar de novo desfaria o segundo.
+        if (e.OriginalSource is DependencyObject origem && ProcurarAcima<System.Windows.Controls.CheckBox>(origem) is null
+            && ProcurarAcima<DataGridRow>(origem)?.Item is LinhaDeCommit linha) PainelDeHistorico.Alternar([linha]);
     }
 
     static T? ProcurarAcima<T>(DependencyObject? filho) where T : DependencyObject
