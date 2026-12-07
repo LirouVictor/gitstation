@@ -31,15 +31,18 @@ public sealed partial class SobreViewModel : ObservableObject
 {
     readonly ServicoDeInstalacoes _servico;
     readonly CoordenadorDeOperacoes? _operacoes;
+    readonly Inicializacao.IReinicioDoApp? _reinicio;
     readonly PainelDeRepouso _repouso = new();
     string? _alvo;
     string? _versaoAnterior;
     bool _recarregando;
 
-    public SobreViewModel(ServicoDeInstalacoes servico, ModoDeInicio? modo = null, CoordenadorDeOperacoes? operacoes = null)
+    public SobreViewModel(ServicoDeInstalacoes servico, ModoDeInicio? modo = null, CoordenadorDeOperacoes? operacoes = null,
+        Inicializacao.IReinicioDoApp? reinicio = null)
     {
         _servico = servico;
         _operacoes = operacoes;
+        _reinicio = reinicio;
         GitStation = modo is not null;
         _painel = _repouso;
         Recarregar();
@@ -237,10 +240,22 @@ public sealed partial class SobreViewModel : ObservableObject
         var progresso = new Progress<int>(p => (Progresso.Percentual, Progresso.Texto) = (p, p >= 100
             ? Textos.Formatar("AtualizacaoInstalando", versao)
             : Textos.Formatar("AtualizacaoBaixandoProgresso", versao, p)));
-        var r = await _servico.InstalarAsync(versao, progresso, podeReiniciar: () => _operacoes?.EmAndamento != true);
+        var r = await _servico.InstalarAsync(versao, progresso, antesDeReiniciar: AntesDeReiniciarAsync);
         if (!r.EhOk) Erro = r.Erro.ToString();
         (Painel, IndicePainel) = (_repouso, 0);
         Ocupado = false;
+    }
+
+    /// <summary>
+    /// O app fecha sem passar pelas janelas ao aplicar a atualização: elas fecham antes, pelo caminho normal, para que
+    /// diff, conflito e Configurações perguntem sobre o que não foi salvo.
+    /// </summary>
+    async Task<Erro?> AntesDeReiniciarAsync()
+    {
+        if (_operacoes?.EmAndamento == true) return new Erro(Textos.Ler("AtualizacaoAguardarGit"));
+        if (_reinicio is not null && !await _reinicio.FecharJanelasAsync())
+            return new Erro(Textos.Ler("AtualizacaoJanelaAberta"), null, Textos.Ler("AtualizacaoSalveEInstale"));
+        return null;
     }
 
     void AtualizarBotoes()

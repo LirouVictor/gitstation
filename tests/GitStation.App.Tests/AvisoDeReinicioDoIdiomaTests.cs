@@ -22,6 +22,8 @@ public sealed class AvisoDeReinicioDoIdiomaTests
             Pedidos++;
             return Task.FromResult(resposta);
         }
+
+        public Task<bool> FecharJanelasAsync() => Task.FromResult(true);
     }
 
     [Fact]

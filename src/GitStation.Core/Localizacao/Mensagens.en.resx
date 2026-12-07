@@ -25,8 +25,6 @@
   <data name="AtualizacaoForaDeInstalacao" xml:space="preserve"><value>This app is not running from an updatable installation.</value></data>
   <data name="AtualizacaoAbraInstalado" xml:space="preserve"><value>Open the installed app to update.</value></data>
   <data name="AtualizacaoVersaoSaiuDaOrigem" xml:space="preserve"><value>Version {0} is no longer in the source.</value></data>
-  <data name="AtualizacaoOperacaoGit" xml:space="preserve"><value>A Git operation is in progress.</value></data>
-  <data name="AtualizacaoAguardeConclusao" xml:space="preserve"><value>Wait for it to finish and try updating again.</value></data>
   <data name="AtualizacaoFalhou" xml:space="preserve"><value>Installing the version failed.</value></data>
   <data name="AtualizacaoTenteDeNovo" xml:space="preserve"><value>Try again; the current version is still intact.</value></data>
   <data name="NaoVersionados_Um" xml:space="preserve"><value>{0} untracked</value></data>

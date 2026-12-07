@@ -151,6 +151,34 @@ public sealed class ServicoDeInstalacoesTests : IDisposable
     }
 
     [Fact]
+    public async Task Instalar_nao_reinicia_quando_algo_ficou_aberto_depois_do_download()
+    {
+        var (servico, gerente, _) = Criar("1.0.0", feed: ["1.0.0", "1.0.1"]);
+        var r = await servico.InstalarAsync("1.0.1", new SemProgresso(),
+            antesDeReiniciar: () => Task.FromResult<Erro?>(new Erro("janela aberta")));
+        Assert.False(r.EhOk);
+        Assert.Equal("janela aberta", r.Erro.Causa);
+        Assert.Equal(["1.0.1"], gerente.Baixadas);
+        Assert.Null(gerente.Aplicada);
+    }
+
+    [Fact]
+    public async Task Instalar_reinicia_depois_de_fechar_o_que_estava_aberto()
+    {
+        var (servico, gerente, _) = Criar("1.0.0", feed: ["1.0.0", "1.0.1"]);
+        var fechou = false;
+        var r = await servico.InstalarAsync("1.0.1", new SemProgresso(), antesDeReiniciar: () =>
+        {
+            Assert.Equal(["1.0.1"], gerente.Baixadas);
+            fechou = true;
+            return Task.FromResult<Erro?>(null);
+        });
+        Assert.True(r.EhOk);
+        Assert.True(fechou);
+        Assert.Equal("1.0.1", gerente.Aplicada);
+    }
+
+    [Fact]
     public async Task Instalar_versao_que_saiu_do_feed_falha_sem_baixar()
     {
         var (servico, gerente, _) = Criar("1.1.0", feed: ["1.1.0"]);

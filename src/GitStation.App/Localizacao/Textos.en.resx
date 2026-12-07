@@ -420,6 +420,8 @@
   <data name="AtualizacaoFalhou" xml:space="preserve"><value>Could not check for updates.</value></data>
   <data name="AtualizacaoConfirmarVolta" xml:space="preserve"><value>Roll back from {0} to {1}? GitStation will download that version and restart.</value></data>
   <data name="AtualizacaoAguardarGit" xml:space="preserve"><value>Wait for the current Git operation to finish before installing the update.</value></data>
+  <data name="AtualizacaoJanelaAberta" xml:space="preserve"><value>The update was downloaded but not installed: a window is still open.</value></data>
+  <data name="AtualizacaoSalveEInstale" xml:space="preserve"><value>Save or discard its changes and install again.</value></data>
   <data name="AtualizacaoBaixando" xml:space="preserve"><value>Downloading version {0}…</value></data>
   <data name="AtualizacaoBaixandoProgresso" xml:space="preserve"><value>Downloading version {0}… {1}%</value></data>
   <data name="AtualizacaoInstalando" xml:space="preserve"><value>Installing version {0}. GitStation will restart in a few seconds.</value></data>

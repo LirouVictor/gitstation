@@ -11,6 +11,12 @@ public interface IReinicioDoApp
 {
     /// <summary>Null quando o fechamento começou; senão, o motivo para mostrar ao usuário (vazio: alguém desistiu de fechar).</summary>
     Task<string?> ReiniciarAsync();
+
+    /// <summary>
+    /// Fecha as janelas avulsas pelo caminho normal, para que as edições não salvas perguntem antes. Falso se alguma
+    /// ficou aberta (o usuário desistiu ou a janela ainda está perguntando).
+    /// </summary>
+    Task<bool> FecharJanelasAsync();
 }
 
 /// <summary>
@@ -24,12 +30,19 @@ public sealed class ReinicioDoApp(CoordenadorDeOperacoes operacoes) : IReinicioD
     {
         if (operacoes.EmAndamento) return Textos.Ler("ReiniciarAguardarGit");
         if (Application.Current is not App app || app.MainWindow is not { } principal) return "";
-        foreach (var janela in app.Windows.OfType<Window>().Where(j => j != principal).ToList())
-            if (!await FecharAsync(janela)) return "";
+        if (!await FecharJanelasAsync()) return "";
         app.ReabrirAoSair = true;
         if (await FecharAsync(principal)) return null;
         app.ReabrirAoSair = false;
         return "";
+    }
+
+    public async Task<bool> FecharJanelasAsync()
+    {
+        if (Application.Current is not { } app) return true;
+        foreach (var janela in app.Windows.OfType<Window>().Where(j => j != app.MainWindow).ToList())
+            if (!await FecharAsync(janela)) return false;
+        return true;
     }
 
     static Task<bool> FecharAsync(Window janela)

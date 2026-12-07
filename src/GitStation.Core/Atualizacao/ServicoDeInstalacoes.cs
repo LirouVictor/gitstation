@@ -95,8 +95,12 @@ public sealed class ServicoDeInstalacoes
         .OrderByDescending(v => v.Versao, VersaoSemantica.Comparador).FirstOrDefault()?.Versao;
 
     /// <summary>Baixa a versão (a mais nova ou uma anterior) e, se pedido, aplica e reinicia. Sobe ou volta: o feed decide.</summary>
+    /// <param name="antesDeReiniciar">
+    /// Chamado depois do download e antes de o app fechar, para encerrar o que está aberto (edições não salvas
+    /// perguntam). Devolve o motivo para não reiniciar, ou nulo para seguir.
+    /// </param>
     public async Task<Resultado<Nada>> InstalarAsync(string versao, IProgress<int> progresso, bool reiniciar = true,
-        Func<bool>? podeReiniciar = null, CancellationToken ct = default)
+        Func<Task<Erro?>>? antesDeReiniciar = null, CancellationToken ct = default)
     {
         if (_gerente is not { Instalado: true } gerente)
             return Resultado.Falha<Nada>(Mensagens.Ler("AtualizacaoForaDeInstalacao"), acao: Mensagens.Ler("AtualizacaoAbraInstalado"));
@@ -108,8 +112,8 @@ public sealed class ServicoDeInstalacoes
             await gerente.BaixarAsync(versao, progresso, ct);
             if (reiniciar)
             {
-                if (podeReiniciar?.Invoke() == false)
-                    return Resultado.Falha<Nada>(Mensagens.Ler("AtualizacaoOperacaoGit"), acao: Mensagens.Ler("AtualizacaoAguardeConclusao"));
+                if (antesDeReiniciar is not null && await antesDeReiniciar() is { } motivo)
+                    return Resultado.Falha<Nada>(motivo);
                 // 100% avisa a tela que vai instalar; a pausa dá tempo de o aviso aparecer antes de o app fechar.
                 progresso.Report(100);
                 await Task.Delay(TimeSpan.FromSeconds(1), ct);

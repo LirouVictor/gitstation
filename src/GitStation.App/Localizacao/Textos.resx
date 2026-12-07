@@ -420,6 +420,8 @@
   <data name="AtualizacaoFalhou" xml:space="preserve"><value>Não foi possível verificar.</value></data>
   <data name="AtualizacaoConfirmarVolta" xml:space="preserve"><value>Voltar de {0} para {1}? O GitStation vai baixar essa versão e reiniciar.</value></data>
   <data name="AtualizacaoAguardarGit" xml:space="preserve"><value>Aguarde a operação Git em andamento para instalar a atualização.</value></data>
+  <data name="AtualizacaoJanelaAberta" xml:space="preserve"><value>A atualização foi baixada, mas não foi instalada: uma janela ficou aberta.</value></data>
+  <data name="AtualizacaoSalveEInstale" xml:space="preserve"><value>Salve ou descarte as alterações dela e instale de novo.</value></data>
   <data name="AtualizacaoBaixando" xml:space="preserve"><value>Baixando a versão {0}…</value></data>
   <data name="AtualizacaoBaixandoProgresso" xml:space="preserve"><value>Baixando a versão {0}… {1}%</value></data>
   <data name="AtualizacaoInstalando" xml:space="preserve"><value>Instalando a versão {0}. O GitStation fecha e abre de novo sozinho em alguns segundos.</value></data>

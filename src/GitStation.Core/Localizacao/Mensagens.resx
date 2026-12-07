@@ -25,8 +25,6 @@
   <data name="AtualizacaoForaDeInstalacao" xml:space="preserve"><value>Este aplicativo está fora de uma instalação atualizável.</value></data>
   <data name="AtualizacaoAbraInstalado" xml:space="preserve"><value>Abra o aplicativo instalado para atualizar.</value></data>
   <data name="AtualizacaoVersaoSaiuDaOrigem" xml:space="preserve"><value>A versão {0} não está mais na origem.</value></data>
-  <data name="AtualizacaoOperacaoGit" xml:space="preserve"><value>Há uma operação Git em andamento.</value></data>
-  <data name="AtualizacaoAguardeConclusao" xml:space="preserve"><value>Aguarde a conclusão e tente atualizar novamente.</value></data>
   <data name="AtualizacaoFalhou" xml:space="preserve"><value>A instalação da versão falhou.</value></data>
   <data name="AtualizacaoTenteDeNovo" xml:space="preserve"><value>Tente de novo; a versão atual continua intacta.</value></data>
   <data name="NaoVersionados_Um" xml:space="preserve"><value>{0} não versionado</value></data>
