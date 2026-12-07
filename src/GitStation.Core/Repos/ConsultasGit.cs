@@ -69,13 +69,20 @@ public sealed class ConsultasGit(IGit git)
         return await RefVerificaAsync(repo, "MERGE_HEAD", cancelar) ? Mensagens.Ler("EmAndamentoMerge") : "";
     }
 
-    /// <summary>Branches e tags do remoto. Falha é ignorada: sem rede, a operação segue com o que já tem.</summary>
     /// <summary>
-    /// Um fetch só, com branches e tags: eram dois, e cada um abria nova conexão SSH com o servidor. O <c>--prune</c> não
-    /// apaga tags locais quando elas vêm por <c>--tags</c> (só com <c>--prune-tags</c>), então o efeito é o mesmo.
+    /// Branches e tags do remoto. Falha é ignorada: sem rede, a operação segue com o que já tem. Um fetch só, com branches e
+    /// tags: eram dois, e cada um abria nova conexão SSH com o servidor. O <c>--prune</c> não apaga tags locais quando elas vêm
+    /// por <c>--tags</c> (só com <c>--prune-tags</c>), então o efeito é o mesmo.
     /// </summary>
-    public async Task AtualizarRefsAsync(string repo, CancellationToken cancelar = default) =>
-        await Bruto(Git.Em(repo).Comando("fetch").Opcao("--all").Opcao("--prune").Opcao("--tags").Opcao("--quiet").ComTimeout(TempoLongo), cancelar);
+    /// <returns>
+    /// As tags que o git recusou por já existirem aqui em outro commit (o resto foi atualizado). Sem <c>--quiet</c>: com ele o
+    /// git cala as linhas "would clobber existing tag" e só sobra o código de saída.
+    /// </returns>
+    public async Task<IReadOnlyList<string>> AtualizarRefsAsync(string repo, CancellationToken cancelar = default)
+    {
+        var saida = await Bruto(Git.Em(repo).Comando("fetch").Opcao("--all").Opcao("--prune").Opcao("--tags").ComTimeout(TempoLongo), cancelar);
+        return saida.Sucesso ? [] : FalhasDoGit.TagsRecusadas(saida.TextoErro);
+    }
 
     public async Task<bool> NomeDeBranchValidoAsync(string nome, CancellationToken cancelar = default) =>
         !string.IsNullOrWhiteSpace(nome) &&

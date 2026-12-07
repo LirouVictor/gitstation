@@ -22,6 +22,12 @@ public sealed record Previa(string Titulo, string Mensagem, IReadOnlyList<string
 {
     /// <summary>Apaga, reescreve ou abandona algo: o botão de confirmar aparece em vermelho.</summary>
     public bool Destrutiva { get; init; }
+
+    /// <summary>Texto do botão de confirmar quando a pergunta é uma escolha ("Usar a do origin"); nulo, o padrão.</summary>
+    public string? Confirmar { get; init; }
+
+    /// <summary>Texto do botão de recusar; nulo, "Cancelar".</summary>
+    public string? Recusar { get; init; }
 }
 
 /// <summary>Único caminho para caixas de diálogo: nada de <c>MessageBox</c> direto.</summary>

@@ -76,6 +76,16 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
             new CampoCaixa("backup", "Fazer backup das que ainda não tiveram merge (backup/<nome>-<data>)", true),
         ], "Excluir marcadas", Largura: 760, Altura: 500));
 
+        yield return ("tags-divergentes", new(Localizacao.Textos.Ler("ComandoAtualizarTagsDivergentes"), Localizacao.Textos.Ler("FerrTagsDivergentesTexto"),
+        [
+            new CampoLista("tags", Localizacao.Textos.Ler("FerrTagsDivergentesLista"),
+            [
+                new("1", "loja-core: 9.061-9\n    Local: 3ba8945ed 2026-11-30 \"Versão 9.061-9\"\n    Origin: f1f761d9b 2026-12-04 \"Corrige o cálculo do frete\"", true),
+                new("2", "loja-web: 9.061-9\n    Local: 7c0d1e2f3 2026-11-30 \"Versão 9.061-9\"\n    Origin: 0a9b8c7d6 (commit ainda não baixado)", true),
+            ]),
+            new CampoCaixa("enviarBackup", Localizacao.Textos.Ler("OperacaoEnviarBackupAoOrigin"), Ajuda: Localizacao.Textos.Ler("FerrTagsBackupAjuda")),
+        ], Localizacao.Textos.Ler("FerrAtualizarMarcadas"), Largura: 820, Altura: 600));
+
         yield return ("configuracoes", new("Configurações", "Valem só dentro do GitStation: nenhum hook é instalado nos repositórios.",
         [
             new CampoCaixa("bloquearPush", "Proteção de branches: bloquear push", true),

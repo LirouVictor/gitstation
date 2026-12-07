@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace GitStation.Core.Repos;
 
-public enum TipoDeFalhaGit { Desconhecida, Rede, Acesso, ChaveDoHost, Repositorio, ConfiguracaoSsh }
+public enum TipoDeFalhaGit { Desconhecida, Rede, Acesso, ChaveDoHost, Repositorio, ConfiguracaoSsh, TagDivergente }
 
 /// <param name="Mensagem">Explicação em português; vazia quando a falha não foi reconhecida.</param>
 public sealed record FalhaGit(TipoDeFalhaGit Tipo, string Host, string Mensagem);
@@ -13,6 +13,7 @@ public static class FalhasDoGit
 {
     static readonly Regex _octal = new(@"(?:\\[0-3][0-7]{2})+", RegexOptions.Compiled);
     static readonly Regex _getaddrinfo = new(@"getaddrinfo:\s*([^:\s]+):", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    static readonly Regex _tagRecusada = new(@"\[rejected\]\s+\S+\s+->\s+(\S+)\s+\(would clobber existing tag\)", RegexOptions.Compiled);
     static readonly Regex _sshFalhou = new("ssh: .*(failure|timed out|refused|unreachable)", RegexOptions.Compiled);
 
     static readonly Regex[] _hosts =
@@ -88,8 +89,15 @@ public static class FalhasDoGit
         if (Contem(baixo, _sinaisDeRede) || _sshFalhou.IsMatch(baixo))
             return new(TipoDeFalhaGit.Rede, host,
                 Mensagens.Formatar("FalhaRede", host.Length > 0 ? host : Mensagens.Ler("FalhaServidorDoRepositorio")));
+        // Depois de rede: com o servidor fora, a tag recusada não é o problema.
+        if (TagsRecusadas(t) is { Count: > 0 } tags)
+            return new(TipoDeFalhaGit.TagDivergente, host, Mensagens.Formatar("FalhaTagDivergente", string.Join(", ", tags)));
         return new(TipoDeFalhaGit.Desconhecida, host, "");
     }
+
+    /// <summary>Tags que o fetch recusou ("would clobber existing tag"): já existem aqui, em outro commit, e o git não as move.</summary>
+    public static IReadOnlyList<string> TagsRecusadas(string saidaDoFetch) =>
+        [.. _tagRecusada.Matches(saidaDoFetch).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal)];
 
     /// <summary>Servidor de uma URL de remoto (<c>ssh://git@host/...</c>, <c>git@host:org/repo</c>, <c>https://host/...</c>).</summary>
     public static string HostDaUrl(string url)

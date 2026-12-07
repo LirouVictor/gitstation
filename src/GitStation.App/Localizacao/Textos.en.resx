@@ -1382,4 +1382,11 @@ Log: {1}</value></data>
   <data name="PaletaTenteOutrasPalavras" xml:space="preserve"><value>Try different words.</value></data>
   <data name="BranchesNenhuma" xml:space="preserve"><value>No branches</value></data>
   <data name="BranchesNenhumaComFiltro" xml:space="preserve"><value>No local branch matches this filter.</value></data>
+  <data name="ComandoAtualizarTagsDivergentes" xml:space="preserve"><value>Update diverging tags</value></data>
+  <data name="FerrProcurandoTags" xml:space="preserve"><value>Diverging tags: comparing local tags with origin's…</value></data>
+  <data name="FerrNenhumaTagDivergente" xml:space="preserve"><value>No local tag diverges from origin in the selected projects.</value></data>
+  <data name="FerrTagsDivergentesLista" xml:space="preserve"><value>Local tags on a different commit than origin's</value></data>
+  <data name="FerrTagsDivergentesTexto" xml:space="preserve"><value>Git does not move a tag that already exists: these stayed on the old commit. The selected ones go to origin's commit, one at a time; the old local one goes to backup/tag-*.</value></data>
+  <data name="FerrTagsBackupAjuda" xml:space="preserve"><value>Unchecked, the backup stays only on this computer.</value></data>
+  <data name="FerrAtualizarMarcadas" xml:space="preserve"><value>Update selected</value></data>
 </root>

@@ -10,6 +10,7 @@ using GitStation.Core.Operacoes.DefinirOrigin;
 using GitStation.Core.Operacoes.Diagnostico;
 using GitStation.Core.Operacoes.Status;
 using GitStation.Core.Operacoes.Ferramentas;
+using GitStation.Core.Operacoes.Tags;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
 using GitStation.Core.Saida;
@@ -22,12 +23,13 @@ public sealed class AcoesDeFerramentas(
     AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, SaidaDeOperacoes saida, SugestoesDeBranches sugestoes,
     DivergenciaEmLote divergencia, ArquivosAlteradosEmLote arquivos, CommitsNaoEnviadosEmLote naoEnviados, TagEmMassaEmLote tag, CheckoutEmLote checkout,
     GitDoctorEmLote doctor, PushMultiRemotoEmLote pushMulti, CopiaDosMarcados copia, DefinirOriginEmLote definirOrigin, StatusEmLote status,
-    JanelaDiff.Fabrica diff)
+    AtualizarTagsEmLote tagsDivergentes, JanelaDiff.Fabrica diff)
 {
     static string[] NomesDasFerramentas =>
     [
         Textos.Ler("ComandoCriarTagEmMassa"), Textos.Ler("ComandoMudarABranchDeTODOSOsProjetos"), Textos.Ler("ComandoCommitsNaoEnviados"), Textos.Ler("ComandoGitDoctorDescartarAlteracoesLocais"),
         Textos.Ler("ComandoPushEmVariosRemotos"), Textos.Ler("FerrCopiarDosMarcados"), Textos.Ler("ComandoDefinirOOriginDaBranchSemUpstream"),
+        Textos.Ler("ComandoAtualizarTagsDivergentes"),
     ];
 
     bool Livre => projetos.Marcados.Count > 0 && !coordenador.EmAndamento;
@@ -82,6 +84,7 @@ public sealed class AcoesDeFerramentas(
             4 => PushMultiAsync(),
             5 => CopiarAsync(),
             6 => DefinirOriginAsync(),
+            7 => TagsDivergentesAsync(),
             _ => Task.CompletedTask,
         };
         await tarefa;
@@ -112,6 +115,30 @@ public sealed class AcoesDeFerramentas(
             new CampoCaixa("enviar", Textos.Ler("FerrEnviarAoOrigin"), true),
         ], Textos.Ler("FerrCriarTag"), Altura: 460)) is not RespostaDeFormulario r) return;
         await acoes.Rodar(tag, new OpcoesDeTag(r.Texto("nome"), r.Texto("mensagem"), r.Texto("de"), r.Caixa("enviar")));
+    });
+
+    /// <summary>Lista as tags locais que apontam para outro commit que a do origin; atualiza só as marcadas, com backup local.</summary>
+    public Task TagsDivergentesAsync() => acoes.Proteger(async () =>
+    {
+        if (!Livre) return;
+        saida.Escrever(Textos.Ler("FerrProcurandoTags"), TipoDeLinha.Fraco);
+        var previa = await tagsDivergentes.ListarAsync(projetos.Marcados);
+        foreach (var aviso in previa.Avisos) saida.Escrever(aviso, TipoDeLinha.Aviso);
+        if (previa.Itens.Count == 0)
+        {
+            await Perguntar(new(Textos.Ler("ComandoAtualizarTagsDivergentes"), Textos.Ler("FerrNenhumaTagDivergente"),
+                [new CampoInformacao("avisos", Textos.Ler("OperacaoAvisos"), previa.Avisos)], Textos.Ler("Fechar"), Altura: 340));
+            return;
+        }
+
+        var campos = new List<CampoDeFormulario>();
+        if (previa.Avisos.Count > 0) campos.Add(new CampoInformacao("avisos", Textos.Ler("OperacaoAvisos"), previa.Avisos));
+        campos.Add(new CampoLista("tags", Textos.Ler("FerrTagsDivergentesLista"),
+            [.. previa.Itens.Select(i => new ItemMarcavel(i.Chave, string.Join("\n", i.Tag.Lados.Select(l => "    " + l).Prepend($"{i.Projeto.Nome}: {i.Tag.Nome}")), true))]));
+        campos.Add(new CampoCaixa("enviarBackup", Textos.Ler("OperacaoEnviarBackupAoOrigin"), Ajuda: Textos.Ler("FerrTagsBackupAjuda")));
+        if (await Perguntar(new(Textos.Ler("ComandoAtualizarTagsDivergentes"), Textos.Ler("FerrTagsDivergentesTexto"), campos,
+            Textos.Ler("FerrAtualizarMarcadas"), Largura: 820, Altura: 600)) is not RespostaDeFormulario r) return;
+        await acoes.Rodar(tagsDivergentes, new OpcoesDeAtualizarTags(previa.Itens, r.Lista("tags"), r.Caixa("enviarBackup")));
     });
 
     public Task MudarBranchDeTodosAsync() => acoes.Proteger(async () =>

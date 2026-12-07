@@ -1,12 +1,15 @@
 using System.Xml;
 using System.Xml.Linq;
 using GitStation.Core.Configuracoes;
+using GitStation.Core.Operacoes.Tags;
 
 namespace GitStation.Core.Operacoes.Checkout;
 
 public sealed class AlinhamentoDeCheckout(
     ServicoDeConfiguracoes configuracoes, IProjetos projetos, IGit git, ConsultasGit consultas, IServicoDeDialogos dialogos)
 {
+    readonly TagsDoOrigin _tags = new(git);
+
     /// <summary>
     /// Roda cada regra cujas origens estão entre os projetos trocados, uma de cada vez, no destino de cada regra.
     /// </summary>
@@ -71,11 +74,12 @@ public sealed class AlinhamentoDeCheckout(
         var impedimentos = new List<string>();
         foreach (var destino in destinos)
         {
-            var commit = await git.ExecutarBrutoAsync(Git.Em(destino.Caminho).Comando("rev-parse")
-                .Opcao("--verify").Opcao("--end-of-options").Argumento(tag + "^{commit}"), cancelar);
-            if (!commit.Sucesso) impedimentos.Add(Mensagens.Formatar("AlinhamentoTagIndisponivel", destino.Nome, versoes[0].Versao));
+            var commit = await CommitDaTagAsync(destino, tag, cancelar);
+            if (commit.Length == 0) impedimentos.Add(Mensagens.Formatar("AlinhamentoTagIndisponivel", destino.Nome, versoes[0].Versao));
             else if (await ImpedimentoAsync(destino, cancelar) is { } motivo) impedimentos.Add($"{destino.Nome}: {motivo}");
-            else plano.Add((destino, commit.PrimeiraLinha().Trim()));
+            else if (await _tags.DecidirAsync(destino.Caminho, destino.Nome, versoes[0].Versao, dialogos, cancelar) is { Erro: { } erroDaTag })
+                impedimentos.Add($"{destino.Nome}: {erroDaTag.Causa}");
+            else plano.Add((destino, await CommitDaTagAsync(destino, tag, cancelar)));
         }
 
         if (impedimentos.Count > 0) return new() { Observacoes = [.. impedimentos.Select(m => new ObservacaoDoLote(m, Situacao.Aviso))] };
@@ -104,6 +108,14 @@ public sealed class AlinhamentoDeCheckout(
             if (!troca.EhOk) break;
         }
         return new() { Itens = resultados };
+    }
+
+    // Lido de novo depois da pergunta da tag divergente: se o usuário escolheu a do origin, o commit mudou.
+    async Task<string> CommitDaTagAsync(Projeto destino, string tag, CancellationToken cancelar)
+    {
+        var commit = await git.ExecutarBrutoAsync(Git.Em(destino.Caminho).Comando("rev-parse")
+            .Opcao("--verify").Opcao("--end-of-options").Argumento(tag + "^{commit}"), cancelar);
+        return commit.Sucesso ? commit.PrimeiraLinha().Trim() : "";
     }
 
     async Task<string?> ImpedimentoAsync(Projeto projeto, CancellationToken cancelar)

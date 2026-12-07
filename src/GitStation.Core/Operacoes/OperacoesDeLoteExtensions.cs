@@ -34,6 +34,7 @@ public static class OperacoesDeLoteExtensions
             .AddSingleton<ArquivosAlteradosEmLote>()
             .AddSingleton<CommitsNaoEnviadosEmLote>()
             .AddSingleton<TagEmMassaEmLote>()
+            .AddSingleton<Tags.AtualizarTagsEmLote>()
             .AddSingleton<GitDoctorEmLote>()
             .AddSingleton<PushMultiRemotoEmLote>()
             .AddSingleton<DefinirOriginEmLote>()

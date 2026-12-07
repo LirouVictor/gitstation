@@ -38,6 +38,7 @@ public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDe
         Git("mais.diagnostico", Textos.Ler("ComandoDiagnosticoDivergenciaEArquivosAlterados"), ferramentas.DiagnosticoAsync, "Stethoscope", "Mais");
         Git("mais.ferramentas", Textos.Ler("ComandoFerramentasTagEmMassaGitDoctorRemotos"), ferramentas.FerramentasAsync, "Wrench", "Mais");
         Git("ferramentas.tag-em-massa", Textos.Ler("ComandoCriarTagEmMassa"), ferramentas.TagAsync, "Tag", "Ferramentas");
+        Git("ferramentas.tags-divergentes", Textos.Ler("ComandoAtualizarTagsDivergentes"), ferramentas.TagsDivergentesAsync, "Tag", "Ferramentas");
         Git("ferramentas.branch-de-todos", Textos.Ler("ComandoMudarABranchDeTODOSOsProjetos"), ferramentas.MudarBranchDeTodosAsync, "BranchFork", "Ferramentas");
         Git("ferramentas.nao-enviados", Textos.Ler("ComandoCommitsNaoEnviados"), ferramentas.NaoEnviadosAsync, "ArrowUpload", "Ferramentas");
         Git("ferramentas.git-doctor", Textos.Ler("ComandoGitDoctorDescartarAlteracoesLocais"), ferramentas.GitDoctorAsync, "Wrench", "Ferramentas");

@@ -1,3 +1,5 @@
+using GitStation.Core.Operacoes.Tags;
+
 namespace GitStation.Core.Operacoes.Checkout;
 
 /// <param name="Branch">Nome da branch ou tag; "origin/x" quer a branch do remoto.</param>
@@ -22,6 +24,8 @@ public sealed class CheckoutEmLote(
 
     public override string Nome => "Checkout";
 
+    readonly TagsDoOrigin _tags = new(git);
+
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeCheckout opcoes) =>
         opcoes.TodosOsProjetos ? ProjetosConhecidos.Todos : base.ProjetosAlvo(opcoes);
 
@@ -33,7 +37,7 @@ public sealed class CheckoutEmLote(
         var repo = projeto.Caminho;
         var guardado = opcoes.AutoStash ? await autoStash.GuardarAsync(repo, opcoes.Nome, cancelar) : new PassoDeAutoStash(null, null);
         if (guardado.Falhou) return ResultadoDoProjeto<ResultadoDeCheckout>.Falha(guardado.Nota!);
-        var resultado = await TrocarAsync(repo, opcoes, cancelar);
+        var resultado = await TrocarAsync(repo, projeto.Nome, opcoes, cancelar);
 
         var restaurado = resultado.Dados switch
         {
@@ -50,7 +54,7 @@ public sealed class CheckoutEmLote(
         OpcoesDeCheckout opcoes, IReadOnlyList<ItemDoLote<ResultadoDeCheckout>> itens, bool interrompido, CancellationToken cancelar) =>
         alinhamento?.AplicarAsync(itens, interrompido, cancelar) ?? base.ConcluirAsync(opcoes, itens, interrompido, cancelar);
 
-    async Task<ResultadoDoProjeto<ResultadoDeCheckout>> TrocarAsync(string repo, OpcoesDeCheckout opcoes, CancellationToken cancelar)
+    async Task<ResultadoDoProjeto<ResultadoDeCheckout>> TrocarAsync(string repo, string nomeDoProjeto, OpcoesDeCheckout opcoes, CancellationToken cancelar)
     {
         var fezFetch = false;
         while (true)
@@ -61,8 +65,11 @@ public sealed class CheckoutEmLote(
 
             if (alvo is not null)
             {
+                // Tag que diverge do origin: pergunta qual usar em vez de ir em silêncio para o commit antigo.
+                var decisao = alvo.Tipo == TipoDeRef.Tag ? await _tags.DecidirAsync(repo, nomeDoProjeto, opcoes.Nome, Dialogos, cancelar) : new(false, null);
+                if (decisao.Erro is { } erroDaTag) return ResultadoDoProjeto<ResultadoDeCheckout>.Falha(erroDaTag, new(false));
                 var troca = await git.ExecutarAsync(ComandoDeTroca(repo, opcoes.Nome, alvo), cancelar);
-                if (troca.EhOk) return Trocou(opcoes.Nome, alvo);
+                if (troca.EhOk) return ComNota(Trocou(opcoes.Nome, alvo), decisao.Nota);
                 if (fezFetch) return ResultadoDoProjeto<ResultadoDeCheckout>.Falha(new Erro(Mensagens.Ler("CheckoutFalhou"), troca.Erro.ToString(), Mensagens.Ler("CheckoutVerifique")), new(false));
             }
 
@@ -93,6 +100,9 @@ public sealed class CheckoutEmLote(
         alvo.Tipo == TipoDeRef.Tag
             ? ResultadoDoProjeto<ResultadoDeCheckout>.Aviso(Mensagens.Formatar("CheckoutTagDetached", nome), new(true, alvo.Tipo))
             : ResultadoDoProjeto<ResultadoDeCheckout>.Ok(new(true, alvo.Tipo), $"{nome} ({alvo.Descricao})");
+
+    static ResultadoDoProjeto<ResultadoDeCheckout> ComNota(ResultadoDoProjeto<ResultadoDeCheckout> resultado, string? nota) =>
+        nota is null ? resultado : resultado with { Mensagem = $"{resultado.Mensagem}; {nota}" };
 
     static ResultadoDoProjeto<ResultadoDeCheckout> ComNotas(ResultadoDoProjeto<ResultadoDeCheckout> resultado, PassoDeAutoStash guardado, PassoDeAutoStash restaurado)
     {

@@ -8,6 +8,7 @@
 
 ### Corrigido
 
+- Tag que mudou de commit no origin não fica mais para trás em silêncio. O git nunca move uma tag local que já existe ("would clobber existing tag"): o Fetch com tags agora termina com aviso, e não com erro, mostrando a tag, o commit local e o do origin (hash, data e assunto), e as branches vêm normalmente. A nova ação Atualizar tags divergentes (Ferramentas, menu do projeto e paleta) lista as tags que divergem, com uma caixa por tag, e leva só as marcadas para o commit do origin, uma por vez. A tag local antiga fica em backup/tag-*, só neste computador (a menos que você marque enviar o backup), e se a tag mudou de novo desde a prévia nada é alterado. No checkout ou no alinhamento por tag, se a tag local diverge do origin, o app pergunta se usa a do origin (com backup) ou mantém a local.
 - Fechar o app no meio da leitura dos projetos encerra o git que estava lendo. Antes ele seguia rodando por alguns instantes com a pasta do projeto em uso, e nesse tempo o Windows não deixava apagar nem renomear a pasta.
 
 ## 0.2.38 - 2026-12-07

@@ -18,7 +18,7 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
     public async Task<bool> ConfirmarAsync(Previa previa)
     {
         var conteudo = () => new ConteudoDeMensagem(TipoDeSelo.Pergunta, previa.Titulo, previa.Mensagem, detalhes: previa.Detalhes);
-        return await MostrarAsync(conteudo, Textos.Ler("DialogoConfirmar"), Textos.Ler("Cancelar"), previa.Destrutiva) == ContentDialogResult.Primary;
+        return await MostrarAsync(conteudo, previa.Confirmar ?? Textos.Ler("DialogoConfirmar"), previa.Recusar ?? Textos.Ler("Cancelar"), previa.Destrutiva) == ContentDialogResult.Primary;
     }
 
     public Task InformarAsync(string titulo, string mensagem) =>

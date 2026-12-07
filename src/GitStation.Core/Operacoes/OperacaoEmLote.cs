@@ -21,6 +21,9 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
     /// <summary>Todos os projetos conhecidos, para operações que não usam só os marcados (ex.: "mudar a branch de TODOS").</summary>
     protected IProjetos ProjetosConhecidos => projetos;
 
+    /// <summary>Para perguntas no meio da execução (uma tag que diverge do origin, por exemplo).</summary>
+    protected IServicoDeDialogos Dialogos => dialogos;
+
     public abstract string Id { get; }
 
     public abstract string Nome { get; }

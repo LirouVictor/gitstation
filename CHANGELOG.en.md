@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- A tag that moved to another commit on origin no longer stays behind silently. Git never moves a local tag that already exists ("would clobber existing tag"): Fetch with tags now ends with a warning instead of an error, showing the tag, the local commit and origin's (hash, date and subject), and the branches come normally. The new Update diverging tags action (Tools, project menu and palette) lists the diverging tags, with one checkbox per tag, and moves only the selected ones to origin's commit, one at a time. The old local tag goes to backup/tag-*, only on this computer (unless you choose to send the backup), and if the tag changed again since the preview nothing is changed. On a checkout or alignment by tag, if the local tag diverges from origin, the app asks whether to use origin's (with backup) or keep the local one.
 - Closing the app while the projects are being read stops the git process that was reading them. Before, it kept running for a few moments with the project folder in use, and during that time Windows would not let you delete or rename the folder.
 
 ## 0.2.38 - 2026-12-07

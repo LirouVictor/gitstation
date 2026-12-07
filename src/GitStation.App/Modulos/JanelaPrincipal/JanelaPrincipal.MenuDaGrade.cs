@@ -127,6 +127,7 @@ public partial class JanelaPrincipal
         foreach (var (id, nome) in AcoesDoProjeto.SoNeste) git.Items.Add(Comando(id, nome));
         git.Items.Add(Comando("git.amend", Localizacao.Textos.Ler("AmendMenu")));
         git.Items.Add(Comando("git.remotos", Localizacao.Textos.Ler("RemotosMenu")));
+        git.Items.Add(Comando("ferramentas.tags-divergentes", Textos.Ler("ComandoAtualizarTagsDivergentes")));
         menu.Items.Add(git);
 
         var desfazer = Submenu(Textos.Ler("ComandoDesfazerEDescartar"), "ArrowUndo");

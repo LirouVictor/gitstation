@@ -62,6 +62,42 @@ public sealed class AlinhamentoDeCheckoutTests : NucleoGitBase
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Tag_do_destino_que_diverge_do_origin_pergunta_qual_usar_antes_de_alinhar(bool usarDoOrigin)
+    {
+        using var framework = RepositorioDescartavel.Criar();
+        Projetos.Adicionar(framework.ComoProjeto("dependencia") with { Grupos = ["dependencias"] });
+        var local = framework.Rodar("rev-parse", "HEAD");
+        framework.Rodar("tag", "5.055-1");
+        framework.Rodar("push", "origin", "5.055-1");
+        framework.Commitar("movida.txt", "nova\n", "tag movida no origin");
+        var doOrigin = framework.Rodar("rev-parse", "HEAD");
+        framework.Rodar("push", "-f", "origin", "HEAD:refs/tags/5.055-1");
+        framework.Rodar("reset", "--hard", local);
+
+        Repo.Rodar("checkout", "-b", "feature/alvo");
+        Repo.Commitar("pom.xml", "<project><properties><framework.version>5.055-1</framework.version></properties></project>", "informa a versão");
+        Repo.Rodar("checkout", "main");
+        var configuracoes = new ServicoDeConfiguracoes(new PastaDeDados(Path.Combine(Repo.Raiz, "configuracao-do-teste")));
+        configuracoes.Salvar(new ConfiguracoesGerais
+        {
+            RegraDeCheckout = new RegraDeCheckout { Ligada = true, Origens = [Projeto.Nome], Propriedade = "properties/framework.version", GrupoDestino = "dependencias" },
+        }).EhOk.Should().BeTrue();
+        // A primeira pergunta é a da tag; a segunda, a do alinhamento (sempre sim).
+        Dialogos.AoConfirmar = p => Dialogos.RespostaDaConfirmacao = Dialogos.Previas.Count > 1 || usarDoOrigin;
+
+        var checkout = new CheckoutEmLote(Projetos, Dialogos, Progresso, GitExec, Consultas,
+            new AutoStash(GitExec, Consultas), new AlinhamentoDeCheckout(configuracoes, Projetos, GitExec, Consultas, Dialogos));
+        (await checkout.ExecutarAsync(new OpcoesDeCheckout("feature/alvo"))).EhOk.Should().BeTrue();
+
+        Dialogos.Previas.Should().HaveCount(2);
+        Dialogos.Previas[0].Titulo.Should().Contain("5.055-1");
+        framework.Rodar("rev-parse", "HEAD").Should().Be(usarDoOrigin ? doOrigin : local, "nunca vai em silêncio para o commit antigo");
+        framework.Rodar("rev-parse", "5.055-1^{commit}").Should().Be(usarDoOrigin ? doOrigin : local);
+    }
+
     [Fact]
     public async Task Versoes_divergentes_sao_informadas_sem_solicitar_checkout()
     {

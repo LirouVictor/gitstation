@@ -836,4 +836,33 @@
   <data name="Resultados_Um" xml:space="preserve"><value>{0} resultado</value></data>
   <data name="Resultados_Outros" xml:space="preserve"><value>{0} resultados</value></data>
   <data name="FimDeLinhaMisto" xml:space="preserve"><value>misto</value></data>
+  <data name="TagCommitNaoBaixado" xml:space="preserve"><value>{0} (commit ainda não baixado)</value></data>
+  <data name="TagDivergenteLinha" xml:space="preserve"><value>{0}: local {1} | origin {2}</value></data>
+  <data name="TagMudouDesdeAPrevia" xml:space="preserve"><value>a tag {0} mudou desde a prévia - nada foi alterado</value></data>
+  <data name="TagVejaDeNovo" xml:space="preserve"><value>Abra Atualizar tags divergentes de novo para ver o estado atual.</value></data>
+  <data name="TagNaoAtualizou" xml:space="preserve"><value>Não foi possível atualizar a tag {0}</value></data>
+  <data name="TagBackupEm" xml:space="preserve"><value>A tag local antiga está em {0}.</value></data>
+  <data name="TagMudouDuranteAtualizacao" xml:space="preserve"><value>a tag {0} mudou no origin durante a atualização e agora está em {1}</value></data>
+  <data name="TagBackupNaoEnviado" xml:space="preserve"><value>o backup {0} ficou só neste computador ({1})</value></data>
+  <data name="TagDivergeTitulo" xml:space="preserve"><value>A tag {0} diverge do origin</value></data>
+  <data name="TagDivergePergunta" xml:space="preserve"><value>Em {0}, a tag {1} local aponta para outro commit que a do origin. Qual usar?</value></data>
+  <data name="TagLadoLocal" xml:space="preserve"><value>Local: {0}</value></data>
+  <data name="TagLadoOrigin" xml:space="preserve"><value>Origin: {0}</value></data>
+  <data name="TagUsarDoOrigin" xml:space="preserve"><value>Usar a do origin (atualiza a tag local, com backup)</value></data>
+  <data name="TagManterLocal" xml:space="preserve"><value>Manter a local</value></data>
+  <data name="TagMantidaLocal" xml:space="preserve"><value>tag {0} local mantida em {1} (diverge do origin)</value></data>
+  <data name="TagAtualizadaComBackup" xml:space="preserve"><value>tag {0} atualizada para {1} do origin (backup local em {2})</value></data>
+  <data name="FalhaTagDivergente" xml:space="preserve"><value>A tag local {0} aponta para outro commit que a do origin, e o git não substitui uma tag que já existe.</value></data>
+  <data name="GitTagDivergente" xml:space="preserve"><value>Tag local diverge do origin</value></data>
+  <data name="GitUseAtualizarTags" xml:space="preserve"><value>Use Ferramentas &gt; Atualizar tags divergentes para trazer a do origin com backup da local.</value></data>
+  <data name="FetchTagsDivergentes" xml:space="preserve"><value>branches atualizadas; {0} do origin não veio porque a local aponta para outro commit (use Atualizar tags divergentes): {1}</value></data>
+  <data name="TagsDivergentes_Um" xml:space="preserve"><value>{0} tag divergente</value></data>
+  <data name="TagsDivergentes_Outros" xml:space="preserve"><value>{0} tags divergentes</value></data>
+  <data name="TagsDivergentesNome" xml:space="preserve"><value>Atualizar tags divergentes</value></data>
+  <data name="TagsDivergentesNenhumaMarcada" xml:space="preserve"><value>Nenhuma tag marcada</value></data>
+  <data name="TagsDivergentesPergunta" xml:space="preserve"><value>Levar {0} para o commit do origin, uma por vez? {1}</value></data>
+  <data name="TagsDivergentesBackupLocal" xml:space="preserve"><value>Cada tag local antiga fica em backup/tag-*, só neste computador.</value></data>
+  <data name="TagsDivergentesBackupNoOrigin" xml:space="preserve"><value>Cada tag local antiga fica em backup/tag-*, também enviado ao origin.</value></data>
+  <data name="TagBackupInvalido" xml:space="preserve"><value>nome de backup inválido ou já usado ({0}); a tag não foi alterada</value></data>
+  <data name="TagBackupNaoCriado" xml:space="preserve"><value>não foi possível criar o backup; a tag não foi alterada</value></data>
 </root>
