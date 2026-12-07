@@ -50,6 +50,44 @@ public class ProcessoRunnerTests
     }
 
     [Fact]
+    public async Task Cancelar_encerra_o_processo_ja_no_Cancel_e_solta_a_pasta_de_trabalho()
+    {
+        var pasta = Directory.CreateTempSubdirectory("gitstation-pasta-de-trabalho-").FullName;
+        try
+        {
+            using var cts = new CancellationTokenSource();
+            var execucao = _runner.ExecutarAsync(new ComandoProcesso("cmd.exe", ["/c", "ping -n 30 127.0.0.1 >nul"], pasta), cts.Token);
+            await Task.Delay(500);
+            EmUso(pasta).Should().BeTrue("o processo tem a pasta como pasta de trabalho");
+
+            // Sem esperar a execução: quem cancela (o app fechando) pode não ter mais quem rode a continuação do await.
+            cts.Cancel();
+            EmUso(pasta).Should().BeFalse("o Cancel() já encerrou o processo e a árvore dele");
+
+            (await execucao).Cancelado.Should().BeTrue();
+        }
+        finally
+        {
+            Directory.Delete(pasta, recursive: true);
+        }
+    }
+
+    // Renomear a pasta falha enquanto algum processo a tem como pasta de trabalho.
+    static bool EmUso(string pasta)
+    {
+        try
+        {
+            Directory.Move(pasta, pasta + "-x");
+            Directory.Move(pasta + "-x", pasta);
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+    }
+
+    [Fact]
     public async Task Ambiente_define_e_remove_variaveis()
     {
         Environment.SetEnvironmentVariable("GITSTATION_TESTE_REMOVER", "x");

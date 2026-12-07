@@ -25,6 +25,9 @@ public sealed class ProcessoRunner : IProcessoRunner
         using var limite = new CancellationTokenSource();
         if (comando.Timeout is { } t) limite.CancelAfter(t);
         using var junto = CancellationTokenSource.CreateLinkedTokenSource(cancelar, limite.Token);
+        // Encerra já no Cancel(), não na continuação do await (que pode estar na fila de um dispatcher que não roda mais): o processo
+        // tem a pasta do projeto como pasta de trabalho e a mantém em uso, e quem cancela (o app fechando) espera a pasta livre.
+        using var aoCancelar = cancelar.Register(() => Encerrar(processo, esperar: true));
         try
         {
             await processo.WaitForExitAsync(junto.Token);
@@ -76,10 +79,15 @@ public sealed class ProcessoRunner : IProcessoRunner
         }
     }
 
-    static void Encerrar(Process processo)
+    static void Encerrar(Process processo, bool esperar = false)
     {
-        try { processo.Kill(entireProcessTree: true); }
-        catch (InvalidOperationException) { /* já terminou */ }
+        try
+        {
+            processo.Kill(entireProcessTree: true);
+            // O Kill só pede o fim; a pasta de trabalho é solta quando o processo termina de fato.
+            if (esperar) processo.WaitForExit(2000);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) { /* já terminou ou está terminando */ }
     }
 
     static async Task<byte[]> LerTudoAsync(Stream fluxo)

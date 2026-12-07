@@ -4,6 +4,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 ## Git
 
+- Processo git roda com a pasta do projeto como pasta de trabalho, e o Windows não deixa apagar nem renomear uma pasta que é a pasta de trabalho de algum processo. Leitura em segundo plano precisa de um token cancelado ao descartar (a grade cancela no `Dispose`), e o `ProcessoRunner` encerra a árvore do processo já no `Cancel()`, sem depender da continuação do await (o dispatcher pode não rodá-la mais). Foi o "arquivo em uso" ao apagar a pasta temporária nos testes de janela.
 - Branch de backup não vai ao origin sem a opção explícita do usuário. Hoje só Excluir e Limpeza podem enviar (`OpcoesDeBackup.EnviarAoOrigin`, desmarcado por padrão, caixa "Enviar o backup também para o origin"); reset, combinar commits e a fila de cherry-pick criam o backup só local. Funcionalidade nova que cria backup segue a mesma regra: local por padrão e, se a branch apagada existia só no origin, a cópia local sai do sha remoto lido na prévia.
 - Ao recarregar o diff local, cancele a prévia em andamento antes de consultar o Git e só exiba um resultado se o arquivo ainda estiver selecionado. O estado vazio precisa esconder também o WebView2.
 

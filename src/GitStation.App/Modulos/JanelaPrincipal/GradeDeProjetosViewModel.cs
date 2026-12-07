@@ -29,6 +29,9 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     readonly IPreferenciasDeAparencia? _aparencia;
     readonly ILeitorDeUltimoCommit? _leitorDeCommits;
     readonly Dictionary<string, SituacaoDoProjeto> _lidas = new(StringComparer.OrdinalIgnoreCase);
+
+    // Cancelado no Dispose: o git da leitura tem a pasta do projeto como pasta de trabalho e a prende enquanto roda.
+    readonly CancellationTokenSource _encerrar = new();
     List<ItemDeProjeto> _todos = [];
     DateTimeOffset _ultimaLeitura = DateTimeOffset.MinValue;
     bool _sincronizando;
@@ -97,6 +100,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     public void Dispose()
     {
+        _encerrar.Cancel();
         _projetos.Alterado -= AoAlterarProjetos;
         if (_aparencia is not null) _aparencia.Alterado -= AplicarAparencia;
     }
@@ -139,7 +143,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     /// <summary>Lê o estado de todos os projetos. Não faz nada durante uma operação (ela mesma pede a leitura ao terminar).</summary>
     public async Task LerAsync(IReadOnlyList<Projeto>? prioritarios = null)
     {
-        if (_coordenador.EmAndamento) return;
+        if (_coordenador.EmAndamento || _encerrar.IsCancellationRequested) return;
         if (Lendo)
         {
             if (prioritarios is not null) _reler = true;
@@ -159,10 +163,14 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             _ultimaLeitura = _relogio.GetUtcNow();
             Lida?.Invoke();
         }
+        catch (OperationCanceledException) when (_encerrar.IsCancellationRequested)
+        {
+            // App fechando: a leitura foi interrompida de propósito.
+        }
         finally
         {
             Lendo = false;
-            if (_reler)
+            if (_reler && !_encerrar.IsCancellationRequested)
             {
                 _reler = false;
                 LerAsync().SemEsperar();
@@ -173,7 +181,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     async Task LerProjetosAsync(Projeto[] projetos)
     {
         if (projetos.Length == 0) return;
-        var atuais = (await _leitor.LerTodosAsync(projetos)).ToDictionary(s => s.Projeto.Caminho, StringComparer.OrdinalIgnoreCase);
+        var atuais = (await _leitor.LerTodosAsync(projetos, _encerrar.Token)).ToDictionary(s => s.Projeto.Caminho, StringComparer.OrdinalIgnoreCase);
         foreach (var (caminho, situacao) in atuais) _lidas[caminho] = situacao;
         foreach (var item in _todos)
             if (atuais.TryGetValue(item.Caminho, out var lida) && lida.Projeto.FonteDaVersao == item.Projeto.FonteDaVersao)

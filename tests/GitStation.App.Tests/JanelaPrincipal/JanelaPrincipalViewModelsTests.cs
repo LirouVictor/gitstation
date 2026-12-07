@@ -78,6 +78,36 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
 
     GradeDeProjetosViewModel Grade() => new(_projetos, _configuracao, _leitor, _coordenador, _relogio);
 
+    /// <summary>Leitura que só termina quando cancelada, como um git demorado.</summary>
+    sealed class LeitorQueEspera : ILeitorDeSituacao
+    {
+        public TaskCompletionSource<CancellationToken> Iniciou { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<IReadOnlyList<SituacaoDoProjeto>> LerTodosAsync(IReadOnlyList<Projeto> projetos, CancellationToken cancelar = default)
+        {
+            Iniciou.TrySetResult(cancelar);
+            await Task.Delay(Timeout.Infinite, cancelar);
+            return [];
+        }
+    }
+
+    [Fact]
+    public async Task Descartar_a_grade_cancela_a_leitura_em_andamento_sem_erro_e_sem_reler()
+    {
+        var leitor = new LeitorQueEspera();
+        var grade = new GradeDeProjetosViewModel(_projetos, _configuracao, leitor, _coordenador, _relogio);
+        var leitura = grade.LerAsync();
+        var token = await leitor.Iniciou.Task;
+        token.CanBeCanceled.Should().BeTrue("o git da leitura prende a pasta do projeto: fechar o app precisa interrompê-lo");
+
+        grade.Dispose();
+
+        token.IsCancellationRequested.Should().BeTrue();
+        await leitura.WaitAsync(TimeSpan.FromSeconds(5)); // sem OperationCanceledException
+        grade.Lendo.Should().BeFalse();
+        await grade.AtualizarAsync(); // descartada, não lê de novo
+    }
+
     [Fact]
     public async Task Atualizacao_apos_operacao_le_alvos_antes_dos_demais_e_atualizacao_manual_le_todos_juntos()
     {

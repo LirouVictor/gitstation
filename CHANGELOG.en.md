@@ -1,5 +1,11 @@
 # GitStation release history
 
+## In development
+
+### Fixed
+
+- Closing the app while the projects are being read stops the git process that was reading them. Before, it kept running for a few moments with the project folder in use, and during that time Windows would not let you delete or rename the folder.
+
 ## 0.2.38 - 2026-12-07
 
 ### Added

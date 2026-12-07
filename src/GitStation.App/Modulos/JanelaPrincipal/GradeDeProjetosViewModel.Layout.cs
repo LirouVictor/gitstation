@@ -133,7 +133,9 @@ public sealed partial class GradeDeProjetosViewModel
     async Task LerUltimosCommitsAsync(Projeto[] projetos)
     {
         if (_leitorDeCommits is null || projetos.Length == 0) return;
-        var lidos = await _leitorDeCommits.LerTodosAsync(projetos);
+        IReadOnlyDictionary<string, UltimoCommit> lidos;
+        try { lidos = await _leitorDeCommits.LerTodosAsync(projetos, _encerrar.Token); }
+        catch (OperationCanceledException) when (_encerrar.IsCancellationRequested) { return; }
         var agora = _relogio.GetUtcNow();
         var caminhos = projetos.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var item in _todos.Where(i => caminhos.Contains(i.Caminho)))

@@ -1,5 +1,11 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+### Corrigido
+
+- Fechar o app no meio da leitura dos projetos encerra o git que estava lendo. Antes ele seguia rodando por alguns instantes com a pasta do projeto em uso, e nesse tempo o Windows não deixava apagar nem renomear a pasta.
+
 ## 0.2.38 - 2026-12-07
 
 ### Adicionado
