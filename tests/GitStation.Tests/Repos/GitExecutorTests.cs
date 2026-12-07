@@ -26,6 +26,48 @@ public class GitExecutorTests
     }
 
     [Fact]
+    public async Task Fixa_as_mensagens_do_git_em_ingles_sem_mexer_na_codificacao()
+    {
+        var runner = new RunnerFalso();
+        var ssh = new SshFixo(new() { ["LANGUAGE"] = "pt_BR", ["LC_MESSAGES"] = "pt_BR.UTF-8" });
+
+        await new GitExecutor(runner, ssh).ExecutarAsync(Git.Em("repo").Comando("merge"));
+
+        var ambiente = runner.Comandos.Single().Ambiente;
+        ambiente.Should().Contain("LANGUAGE", "en_US:en").And.Contain("LC_MESSAGES", "en_US.UTF-8");
+        ambiente.Should().NotContainKey("LC_ALL").And.NotContainKey("LC_CTYPE").And.NotContainKey("LANG");
+    }
+
+    [Theory]
+    [InlineData("CONFLICT (content): Merge conflict in a.txt")]
+    [InlineData("CONFLITO (conteúdo): Conflito de mesclagem em a.txt")]
+    public async Task Conflito_e_reconhecido_em_ingles_e_em_portugues(string saida)
+    {
+        var git = new GitExecutor(new RunnerFalso(_ => RunnerFalso.Saida(1, texto: saida)), new SshFixo([]));
+
+        var r = await git.ExecutarAsync(Git.Em("r").Comando("merge"));
+
+        r.Erro.Causa.Should().Be("Conflito de merge");
+    }
+
+    [Fact]
+    public async Task Git_real_reconhece_o_conflito_e_mantem_acentos_nos_caminhos()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Rodar("checkout", "-b", "outra");
+        repo.Commitar("ação.txt", "um\n", "Lado outra");
+        repo.Rodar("checkout", "main");
+        repo.Commitar("ação.txt", "dois\n", "Lado main");
+        var git = GitDeTeste.Criar();
+
+        var merge = await git.ExecutarAsync(Git.Em(repo.Caminho).Comando("merge").Argumento("outra"));
+        var status = await git.ExecutarAsync(Git.Em(repo.Caminho).Comando("status").Opcao("--porcelain"));
+
+        merge.Erro.Causa.Should().Be("Conflito de merge");
+        status.Valor.Texto.Should().Contain("AA ação.txt");
+    }
+
+    [Fact]
     public async Task Log_detalhado_remove_credenciais_dos_argumentos_e_da_saida()
     {
         var console = new GitStation.Core.Saida.SaidaDeOperacoes { DetalharGit = true };

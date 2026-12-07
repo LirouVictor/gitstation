@@ -14,6 +14,10 @@ public sealed class GitExecutor(IProcessoRunner runner, IAmbienteSsh ssh, string
         ["GIT_SEQUENCE_EDITOR"] = "true",
         ["GIT_PAGER"] = "cat",
         ["GIT_MERGE_AUTOEDIT"] = "no",
+        // Mensagens do git sempre em inglês: GitErros e FalhasDoGit comparam trechos delas, e um Git for Windows
+        // instalado com tradução responderia em português. Só as mensagens: LC_CTYPE (acentos em caminhos) fica como está.
+        ["LANGUAGE"] = "en_US:en",
+        ["LC_MESSAGES"] = "en_US.UTF-8",
     };
 
     public async Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default)

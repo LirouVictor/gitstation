@@ -19,6 +19,7 @@ public static class GitErros
     static string? Detalhe(string erro) => erro.Trim() is { Length: > 0 } detalhe ? detalhe : null;
 
     // A ordem importa: SSH configurado errado vem antes de "rede", e "conflito" só depois de todas as falhas de remoto.
+    // O git roda em inglês (GitExecutor); "conflito" fica de reforço para saída que chegue traduzida.
     static Erro? Conhecido(string texto, string hostPadrao)
     {
         if (texto.Contains("getaddrinfo: atch", StringComparison.OrdinalIgnoreCase)) return SshIncompativel();
@@ -33,7 +34,7 @@ public static class GitErros
             TipoDeFalhaGit.Acesso => Acesso(texto, falha),
             TipoDeFalhaGit.Repositorio => new Erro(Mensagens.Ler("GitRepositorioNaoEncontrado"), falha.Mensagem, Mensagens.Ler("GitConfiraOrigin")),
             TipoDeFalhaGit.Rede => new Erro(Mensagens.Ler("GitSemConexao"), falha.Mensagem, Mensagens.Ler("GitVerifiqueRede")),
-            _ => texto.Contains("conflict", StringComparison.OrdinalIgnoreCase)
+            _ => texto.Contains("conflict", StringComparison.OrdinalIgnoreCase) || texto.Contains("conflito", StringComparison.OrdinalIgnoreCase)
                 ? new Erro(Mensagens.Ler("GitConflitoDeMerge"), Mensagens.Ler("GitArquivosComConflito"), Mensagens.Ler("GitResolvaConflitos"))
                 : null,
         };
