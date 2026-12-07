@@ -10,6 +10,7 @@ O GitStation fala português do Brasil (padrão) e inglês. O idioma é escolhid
 | `src/GitStation.Core/Localizacao/Mensagens.resx` | Mensagens geradas pelo Core: resultado de operação, prévia, aviso, erro explicado, nota do diff, **todas as formas de plural** | `Mensagens.Ler`, `Mensagens.Formatar`, `Plural.De` |
 | `*.en.resx` ao lado de cada um | A mesma chave, em inglês | — |
 | `src/GitStation.App/Monaco/textos.js` | Textos internos do Monaco em português (índices do NLS do monaco-editor). Em inglês o Monaco usa os próprios textos | — |
+| `CHANGELOG.md` e `CHANGELOG.en.md` (raiz) | Notas de cada versão, em português e em inglês, incluídas no Core (`GitStation.Changelog` e `GitStation.Changelog.en`) | `HistoricoDeVersoes.Incorporado` escolhe pelo idioma da interface; versão que faltar no inglês aparece em português |
 
 Chave nova entra no `.resx` português **e** em todas as traduções, com os mesmos marcadores `{0}`, `{1}`. O teste `ArquivosDeTraducaoTests` acusa chave faltando, texto vazio e marcador diferente.
 
@@ -41,6 +42,10 @@ Exibição usa o formato da cultura do Windows (`"d"`, `"g"`, `CultureInfo.Curre
 - Trechos da saída do git que o código compara (`FalhasDoGit`, git em português) e os marcadores de conflito (`ConflitoTexto`).
 
 O `LiteraisEmPortuguesTests` varre os `.cs` do App e do Core e falha em literal com acento fora disso; nos `.xaml` do App, falha em atributo com acento que não use `{loc:Texto}`. A lista de exceções do teste é curta e cada item diz o motivo; exceção que deixa de ser usada também falha. Frase sem acento passa despercebida: revise o diff.
+
+## Notas de versão
+
+Cada release registra as duas versões: a seção `## X.Y.Z - AAAA-MM-DD` entra em `CHANGELOG.md` e em `CHANGELOG.en.md`, com a mesma data. O `release.yml` recusa a tag se faltar uma delas e grava nas notas da release e do pacote o português, uma linha `### English` e o inglês. O app (`HistoricoDeVersoes.DoFeed`) mostra só a parte do idioma da interface; versões até a 0.2.36 não conhecem a marca e mostram as duas, sem sujeira (o título `English` fica sem itens e é pulado). O `HistoricoDeVersoesTests` compara versões e datas dos dois arquivos.
 
 ## Incluir um idioma
 

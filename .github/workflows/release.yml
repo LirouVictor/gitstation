@@ -34,15 +34,25 @@ jobs:
       - name: Preparar as notas da versão
         shell: pwsh
         run: |
+          # O pacote e a release levam as duas línguas: português, depois "### English" e o trecho do CHANGELOG.en.md.
+          # O app (HistoricoDeVersoes.DoFeed) mostra a parte do idioma da interface; versões antigas mostram as duas.
           $versao = [regex]::Escape($env:GITSTATION_RELEASE_VERSION)
-          $changelog = Get-Content -Raw -Encoding UTF8 -LiteralPath 'CHANGELOG.md'
-          $secoes = [regex]::Matches($changelog, "(?ms)^## $versao - (?<data>\d{4}-\d{2}-\d{2})\r?\n(?<notas>.*?)(?=^## |\z)")
-          if ($secoes.Count -ne 1 -or $secoes[0].Groups['notas'].Value -notmatch '(?m)^- \S') {
-            throw "Inclua uma seção com notas para a versão $env:GITSTATION_RELEASE_VERSION em CHANGELOG.md."
+          $secoes = @{}
+          foreach ($arquivoDoChangelog in 'CHANGELOG.md', 'CHANGELOG.en.md') {
+            $changelog = Get-Content -Raw -Encoding UTF8 -LiteralPath $arquivoDoChangelog
+            $achadas = [regex]::Matches($changelog, "(?ms)^## $versao - (?<data>\d{4}-\d{2}-\d{2})\r?\n(?<notas>.*?)(?=^## |\z)")
+            if ($achadas.Count -ne 1 -or $achadas[0].Groups['notas'].Value -notmatch '(?m)^- \S') {
+              throw "Inclua uma seção com notas para a versão $env:GITSTATION_RELEASE_VERSION em $arquivoDoChangelog."
+            }
+            [void][DateOnly]::ParseExact($achadas[0].Groups['data'].Value, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
+            $secoes[$arquivoDoChangelog] = $achadas[0]
           }
-          [void][DateOnly]::ParseExact($secoes[0].Groups['data'].Value, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
+          if ($secoes['CHANGELOG.md'].Groups['data'].Value -ne $secoes['CHANGELOG.en.md'].Groups['data'].Value) {
+            throw "A data da versão $env:GITSTATION_RELEASE_VERSION difere entre CHANGELOG.md e CHANGELOG.en.md."
+          }
+          $notas = $secoes['CHANGELOG.md'].Value.TrimEnd() + "`n`n### English`n`n" + $secoes['CHANGELOG.en.md'].Groups['notas'].Value.Trim()
           $arquivo = Join-Path $env:RUNNER_TEMP 'notas-gitstation.md'
-          Set-Content -LiteralPath $arquivo -Value $secoes[0].Value.TrimEnd() -Encoding utf8
+          Set-Content -LiteralPath $arquivo -Value $notas -Encoding utf8
           "GITSTATION_RELEASE_NOTES=$arquivo" >> $env:GITHUB_ENV
       - name: Gerar os pacotes Windows x64
         shell: pwsh

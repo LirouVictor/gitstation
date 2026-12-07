@@ -47,7 +47,7 @@ As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de ca
 1. Baixe `GitStationApp-win-Setup.exe` na página de [releases](https://github.com/LirouVictor/gitstation/releases) e execute.
 2. Ative **Verificar atualizações automaticamente** em **Configurações → Atualizações** para receber o aviso na tela principal. Você também pode usar **Verificar atualizações** nessa mesma tela. Clique em **Atualizar** para instalar.
 
-O **Histórico de versões**, na mesma tela, mostra as mudanças de cada versão e pode ser consultado offline. As notas também estão no [CHANGELOG.md](CHANGELOG.md).
+O **Histórico de versões**, na mesma tela, mostra as mudanças de cada versão no idioma da interface e pode ser consultado offline. As notas também estão no [CHANGELOG.md](CHANGELOG.md) (português) e no [CHANGELOG.en.md](CHANGELOG.en.md) (inglês).
 
 Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitStation`, separados da instalação.
 
@@ -203,4 +203,4 @@ Onde fica cada tela e cada operação: [`docs/MAPA.md`](docs/MAPA.md). Contratos
 
 `./publicar.ps1 -Versao X.Y.Z` gera os pacotes em `artifacts/releases`. Uma tag `vX.Y.Z` dispara o workflow `.github/workflows/release.yml`, que compila, testa e publica o instalador e o feed de atualização nas releases deste repositório, com o `GITHUB_TOKEN` do próprio workflow.
 
-Antes de criar a tag, mova as notas de **Em desenvolvimento** para uma seção `## X.Y.Z - AAAA-MM-DD` no [CHANGELOG.md](CHANGELOG.md). Use subtítulos `###` como **Adicionado**, **Melhorado** e **Corrigido**, com itens iniciados por `- `. O workflow usa a seção da tag para preencher as notas do GitHub e do pacote, e o GitStation inclui o histórico completo.
+Antes de criar a tag, mova as notas de **Em desenvolvimento** para uma seção `## X.Y.Z - AAAA-MM-DD` no [CHANGELOG.md](CHANGELOG.md) e escreva a mesma seção, com a mesma data, em inglês no [CHANGELOG.en.md](CHANGELOG.en.md). Use subtítulos `###` como **Adicionado**, **Melhorado** e **Corrigido** (**Added**, **Improved** e **Fixed** no inglês), com itens iniciados por `- `. O workflow recusa a tag se faltar uma das duas e junta as duas línguas nas notas do GitHub e do pacote; o GitStation inclui o histórico completo e mostra o do idioma da interface.

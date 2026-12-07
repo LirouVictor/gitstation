@@ -1,0 +1,521 @@
+# GitStation release history
+
+## 0.2.36 - 2026-12-07
+
+### Added
+
+- Full English interface: screens, menus, notices, operation results and error messages. Choose the language in Settings > Appearance and interface.
+- When you change the language, Settings explains that it takes effect after a restart and offers Restart now, with the notice in both languages.
+
+### Improved
+
+- Dates and numbers follow the Windows regional format.
+- Counts agree with the quantity in both languages ("1 file", "3 files").
+
+### Fixed
+
+- The More menu of the floating action bar hid its last items when the screen was short on space. Menus now scroll.
+
+## 0.2.35 - 2026-12-06
+
+### Added
+
+- Other groups in the row option in Settings > Appearance: a project that belongs to more than one group gets a tag next to its name with its other groups (for example, "also in Web"). Off by default.
+
+### Improved
+
+- The floating action bar always stays on a single line. Actions that do not fit go to the top of the More menu and return to the bar when the window widens.
+- In the sidebar, every group whose projects are all selected appears selected, and the count of a partly selected group is highlighted.
+
+## 0.2.34 - 2026-12-05
+
+### Improved
+
+- Keyboard focus shows a crisp outline on the group header of the grid and on the sidebar items (groups, Activity, cards and the icons of the collapsed sidebar), the same as on the pills.
+- Screen readers announce the groups, Activity, Settings and the icons of the collapsed sidebar as named buttons, and can invoke them.
+- With the sidebar collapsed, the Automatic fetch tooltip shows how long until the next one.
+- With detailed rows, the Project column is wider so the name is not cut off.
+- The floating action bar fades the rows that pass underneath it.
+
+## 0.2.33 - 2026-12-05
+
+### Added
+
+- Layout options for the projects screen in Settings > Appearance, all off by default: a floating action bar that appears when projects are selected, a grid grouped by group with headers that collapse and expand, detailed rows with the Last commit column, and the Output collapsed into a strip with the summary of the last operation and the Open log button.
+- The sidebar shows the health of each group (clean, changed and needing attention), the session activity (clicking an operation opens the Output at it) and the time until the next automatic fetch.
+
+### Fixed
+
+- Automatic fetch follows the interval in Settings > Git (it used to be always 5 minutes) and restarts the countdown when the interval changes, without restarting the app.
+
+## 0.2.32 - 2026-12-04
+
+### Improved
+
+- Deleting new files and discarding changes in batch is much faster: the status is read once per repository and the Recycle Bin receives all files in a single operation.
+- Create branch, checkout, rebase and cherry-pick run a single fetch (branches and tags together) instead of two.
+- The commit and push previews query up to six projects at the same time.
+
+### Fixed
+
+- The action buttons of the commit history no longer touch each other when they wrap onto two lines.
+
+## 0.2.31 - 2026-12-04
+
+### Added
+
+- Squash consecutive commits from the history, with message editing, file review and per-file diff.
+- Search in the stash list and sorting by date, newest first by default.
+- Option to check for updates when enabling it, when GitStation opens and every six hours while it is open.
+
+### Fixed
+
+- The grid header follows the accent color when the theme changes.
+
+### Improved
+
+- The English translation covers more screens, menus, the project status in the grid and the forms of the main Git operations.
+
+## 0.2.30 - 2026-12-04
+
+### Added
+
+- Amend last commit for a project, with the previous message, a preview of the staging area and a warning when the commit appears in known remote references.
+- Manage remotes to add, rename and change the fetch URL of a remote.
+- Revert merge with an explicit choice of the parent used as the base.
+- Language selector in Settings, with Portuguese and a preview of English.
+
+### Fixed
+
+- The local diff clears the preview when the last change is discarded and selects a remaining file when there is one.
+- The release history shows old notes without the bold markers.
+
+### Improved
+
+- The main history shows the first commits while it loads the rest of the query.
+- The grid refreshes the projects that took part in the operation first and then checks the others.
+- The English preview includes the diff and conflict editor controls, as well as the Monaco menus and notices.
+
+## 0.2.28 - 2026-12-03
+
+### Fixed
+
+- Diff selected projects respects the tool chosen in Settings. With TortoiseGit or WinMerge, it opens the diff of each selected project.
+- Commit with push only publishes new branches when Publish the new branch to origin is checked. Without that permission, it keeps the commit local and explains why the push was skipped.
+- The search for changes with an exact period warns when the Git version is older than 2.37.
+- Monaco accepts undo, redo, choose and save messages before the diff is created.
+
+### Improved
+
+- The documentation describes the temporary name and the URL that the `pre-push` hook receives with older Git versions.
+- The release runs the same checks as the `main` CI, including the Monaco bundle, the skill copies and the tests. The line history test waits for the editor menu to open.
+
+### Removed
+
+- Removed the Previous installations card from the About / Updates screen and the detection of old installations.
+
+## 0.2.27 - 2026-12-03
+
+### Fixed
+
+- With focus in the Monaco code, Ctrl+A selects all the text of the active pane, including in the Repository Explorer.
+- Removed the search and font size bar from Monaco. Ctrl+F, Ctrl+Plus, Ctrl+Minus and Ctrl+0 are still available from the keyboard.
+
+## 0.2.26 - 2026-12-03
+
+### Added
+
+- Diff selected projects in the More menu, with one tab per project and the file selection remembered in each tab.
+- Text search and font size controls in the shared Monaco bar, including the file history and line history previews.
+
+### Improved
+
+- The Output pane lets you select and copy parts of the log with Ctrl+C.
+- Ctrl+Plus, Ctrl+Minus and Ctrl+0 adjust the Monaco font even when the focus is on the file or commit list.
+
+### Fixed
+
+- The commit form suggests the ticket key of the branch followed by a space.
+
+## 0.2.25 - 2026-12-03
+
+### Added
+
+- History of the selected lines on the last commit side of the local diff.
+
+### Fixed
+
+- The context menu of the built-in editor loads the commands in Portuguese.
+- Publishing new branches starts unchecked in the Push form.
+- Push uses a temporary destination with a single URL when Git cannot clear the remote's list of URLs.
+
+## 0.2.24 - 2026-12-03
+
+### Added
+
+- History of the selected lines in text files in the Explorer and in revision diffs, with the diff positioned at the change when a commit is chosen.
+
+### Improved
+
+- The diff opened from the history search has a counter and arrows to step through the occurrences of the text in the changed lines.
+
+### Fixed
+
+- Closing the diff and the Explorer returns focus to GitStation before the window closes, so another application does not flash for an instant.
+
+## 0.2.23 - 2026-12-03
+
+### Added
+
+- Search by file and by text in the changed lines of the history projects, with period and scope filters, progressive results and highlighting in the built-in diff.
+- File path suggestions, custom date range and search in the branches whose name contains a given text.
+
+## 0.2.22 - 2026-12-02
+
+### Improved
+
+- Interactive rebase can start from the history. The plan has controls to reorder commits, choose actions, view diffs and check which commits will be combined.
+- Bisect keeps the commit under test, the diff, the answers and the result in a pane that can stay open while you test.
+- Worktrees lets you open, lock, unlock and remove the selected folder from the list itself.
+- The reflog has search by message, branch or hash, and filters by operation type and date.
+- Stashes lets you apply the selected entry or the checked items in batch. Files are queried when a stash is selected, and the diff is loaded on demand.
+
+### Fixed
+
+- The Monaco editors keep the reading position when resized and when line wrapping changes in the diff.
+- The Browse this revision button in the Explorer uses the navigation arrow aligned with the text.
+
+## 0.2.21 - 2026-12-02
+
+### Added
+
+- Release history in Settings → Updates, with the changes of each version and offline access.
+
+### Improved
+
+- The notes of each new version are published on GitHub and ship with the update package.
+
+## 0.2.20 - 2026-12-02
+
+### Fixed
+
+- The stable public update now uses GitHub's direct download links, without depending on the releases list or the API quota.
+
+## 0.2.19 - 2026-12-02
+
+### Release
+
+- New release with the features of 0.2.18 and the updater check recorded in the release procedure.
+
+## 0.2.18 - 2026-12-02
+
+### Added
+
+- Option to put the projects header on a single line when there is room.
+- GitStation UI/UX guide and skill for Codex and Claude Code.
+
+### Improved
+
+- Cherry-pick separates the destination of an immediate apply from the destination configured in the queue and gives more room to the commit messages.
+- The queue highlights conflict resolution and gathers the counters and the progress in a compact strip.
+
+### Fixed
+
+- Restarting a commit in conflict asks for confirmation before discarding the resolution in progress.
+
+## 0.2.17 - 2026-12-02
+
+### Fixed
+
+- Fixed the search in Blame and the syntax colors in the Monaco editors.
+
+## 0.2.16 - 2026-12-01
+
+### Improved
+
+- The Explorer now uses the unified Monaco preview, with more responsive file reading and cancellation of outdated previews.
+
+## 0.2.15 - 2026-12-01
+
+### Added
+
+- Content search and zoom in the editors.
+- Reordering projects by dragging in the main grid.
+
+### Improved
+
+- The operation formerly called Sync is now called Pull with stash.
+
+## 0.2.14 - 2026-12-01
+
+### Added
+
+- The grid layout and the project order are saved.
+
+### Improved
+
+- The Commit file preview, the presentation of the Push destinations and the distinction of conflicts in the editor are clearer.
+
+### Fixed
+
+- The state of the diff windows is now preserved correctly.
+
+## 0.2.13 - 2026-12-01
+
+### Added
+
+- Text search in all history tabs, and individual destinations in the checkout rules, which can also be turned off.
+
+### Improved
+
+- Operations show their result in the active window. The graph and the branch map are more compact.
+
+### Fixed
+
+- Suggestions in checkout and in the file search.
+
+## 0.2.12 - 2026-11-30
+
+### Added
+
+- Publishing and updating through the official GitStation repository.
+- Repository discovery from the root folder, without requiring fixed project names.
+
+## 0.2.11 - 2026-11-30
+
+### Maintenance
+
+- The editor font selection test now works regardless of the fonts installed on Windows.
+
+## 0.2.10 - 2026-11-30
+
+### Improved
+
+- Adjustments to the context menu and to the columns of the projects grid. The action to open the diff in the external editor was removed from the diff lines.
+
+### Fixed
+
+- Closing windows with the Windows animation, responsive deletion of new files in the diff and preservation of the selected font in the settings.
+
+## 0.2.9 - 2026-11-30
+
+### Improved
+
+- Windows adapt to the work area of the monitor they open on. The command search was centered and the clear selection button was standardized.
+
+## 0.2.8 - 2026-11-30
+
+### Improved
+
+- Cherry-pick and stash show the result in their own windows. The Output, the group colors and the editor sample are easier to read.
+- The SSH guide now explains how to set up and test the connection in GitStation.
+
+## 0.2.7 - 2026-11-29
+
+### Improved
+
+- The file history can be expanded on demand. The search, the tracking and resuming batch projects received adjustments.
+- Settings transfer preserves the external editor and the local badges.
+
+### Fixed
+
+- Discard revalidates the content and the diff preserves pending edits. Damaged configuration files are preserved.
+
+## 0.2.6 - 2026-11-29
+
+### Maintenance
+
+- Validation of the Monaco bundle is consistent on Windows and the Blame test no longer depends on the time it runs.
+
+## 0.2.5 - 2026-11-29
+
+### Improved
+
+- Adjustments to the Git flows, the history and the interface. CI now checks the build, the tests and the Monaco bundle.
+
+## 0.2.4 - 2026-11-29
+
+### Improved
+
+- The purple of the logo is consistent in the app and in the installer, in the light and dark themes.
+
+### Fixed
+
+- The inclusive comparison of two commits now includes the changes of both the oldest and the newest commit.
+
+## 0.2.3 - 2026-11-28
+
+### Improved
+
+- Blame and file history use Monaco and follow the editor font and theme.
+- The history only offers the comparison of two commits when exactly two are selected.
+- The blue of the logo was standardized in the app, the icon and the installer.
+
+## 0.2.2 - 2026-11-28
+
+### Added
+
+- File search with suggestions in the Explorer, and customization of the editor font, size and ligatures.
+
+### Improved
+
+- Appearance, shortcuts and icons were brought together in Settings. Standalone windows and buttons received Windows integration adjustments.
+
+## 0.2.1 - 2026-11-28
+
+### Improved
+
+- GitStation icon on the windows and the taskbar, actions as pills and finishing touches to the diff and conflict panes.
+- The Monaco theme now highlights methods, constants, JSON and brackets.
+
+## 0.2.0 - 2026-11-28
+
+### Added
+
+- GitStation visual identity with a hexagonal logo, color families, a brand strip and a light sidebar option.
+- Theme selection for the diff and conflict editor.
+
+### Improved
+
+- Integrated title bar, contrast adjustments and consistent colors in the buttons, the graph and the settings.
+
+## 0.1.18 - 2026-11-27
+
+### Fixed
+
+- The Output stays visible when the window shrinks. The maximized window fills the screen and the status bar truncates long texts with an ellipsis.
+
+## 0.1.17 - 2026-11-27
+
+### Improved
+
+- Monaco uses less memory with the diff minimized. The old diff view was removed.
+
+### Fixed
+
+- Redo in the conflict editor follows the selection of hunks again.
+
+## 0.1.16 - 2026-11-27
+
+### Added
+
+- Monaco in the diff and in the built-in conflict editor. The external diff and conflict tool can be chosen in Settings.
+
+### Improved
+
+- The conflict editor identifies the sides by branch name.
+
+## 0.1.15 - 2026-11-27
+
+### Added
+
+- Side-by-side or unified diff, line wrapping, adjustable context, keyboard navigation and editing of the working copy.
+- Stage, unstage and discard by hunk or line, as well as authorship lookup, history and copying the patch.
+
+### Fixed
+
+- The search includes removed lines and reveals the results in the diff views. Line operations revalidate the branch and HEAD.
+
+## 0.1.14 - 2026-11-27
+
+### Added
+
+- Local branch management and actions to continue or abort Git operations left halfway.
+- Selection of all local change files in the diff.
+
+## 0.1.13 - 2026-11-27
+
+### Added
+
+- Several checkout alignment rules, each with its own sources and destination group.
+
+## 0.1.12 - 2026-11-26
+
+### Improved
+
+- Syntax highlighting in the Explorer and in the diff, palette over the search field and a smaller project menu with submenus.
+- Update and installation with the GitStation presentation.
+
+### Fixed
+
+- Navigation and scrolling between changes in the diff.
+
+## 0.1.11 - 2026-11-26
+
+### Improved
+
+- More compact grid and history, windows fitted to the work area and dialog buttons with a clearer hierarchy.
+- The checkout rule became a switch in the sidebar. Usage profiles were removed.
+
+## 0.1.10 - 2026-11-26
+
+### Improved
+
+- The application is now called GitStation.
+
+### Fixed
+
+- Adjustments to the cherry-pick and clone flows.
+
+## 0.1.9 - 2026-11-26
+
+### Added
+
+- Settings backup, with refinements to the application flows.
+
+## 0.1.8 - 2026-11-26
+
+### Improved
+
+- File review and navigation in the Explorer, history and cherry-pick queue.
+- Advanced actions to work with changes and Git operations.
+
+## 0.1.7 - 2026-11-26
+
+### Maintenance
+
+- Interface tests now share the same WPF dispatcher.
+
+## 0.1.6 - 2026-11-26
+
+### Improved
+
+- Broader Git flows, history queries and project organization.
+
+## 0.1.5 - 2026-11-26
+
+### Improved
+
+- Adjustments to the diff, the commit history and the application navigation.
+
+## 0.1.4 - 2026-11-26
+
+### Added
+
+- Alignment of dependencies by tag when switching branches.
+
+### Improved
+
+- Reorganization of the interface controls.
+
+## 0.1.3 - 2026-11-25
+
+### Improved
+
+- Adjustments to the history, the diff, SSH and the update flow.
+
+## 0.1.2 - 2026-11-25
+
+### Added
+
+- Importing repositories from a folder.
+
+### Improved
+
+- Improved history and discard changes flow.
+
+## 0.1.1 - 2026-11-25
+
+### Added
+
+- First version of the Git client for Windows, with a projects dashboard, clone, repository initialization, merge, revert, history and reset.

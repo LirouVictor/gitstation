@@ -8,19 +8,37 @@ public sealed record SecaoDasNotas(string Titulo, IReadOnlyList<string> Itens);
 
 public sealed record NotasDaVersao(string Versao, DateOnly? Data, IReadOnlyList<SecaoDasNotas> Secoes);
 
-/// <summary>Lê o formato do CHANGELOG.md incluído no aplicativo e das notas que acompanham o pacote.</summary>
+/// <summary>
+/// Lê o formato do CHANGELOG.md (português) e do CHANGELOG.en.md incluídos no aplicativo, e das notas que acompanham
+/// o pacote. As notas do pacote trazem as duas línguas: o trecho em inglês começa na linha <see cref="MarcaDoIngles"/>.
+/// </summary>
 public static partial class HistoricoDeVersoes
 {
-    static readonly Lazy<IReadOnlyList<NotasDaVersao>> _incorporado = new(Carregar);
+    /// <summary>Separa, nas notas do pacote, o trecho em português do trecho em inglês (o release.yml escreve assim).</summary>
+    public const string MarcaDoIngles = "### English";
 
-    public static IReadOnlyList<NotasDaVersao> Incorporado => _incorporado.Value;
+    static readonly Lazy<IReadOnlyList<NotasDaVersao>> _portugues = new(() => Carregar("GitStation.Changelog"));
+    static readonly Lazy<IReadOnlyList<NotasDaVersao>> _ingles = new(() => Carregar("GitStation.Changelog.en"));
+    static readonly Lazy<IReadOnlyList<NotasDaVersao>> _inglesComReserva = new(() => ComReserva(_ingles.Value, _portugues.Value));
 
-    static IReadOnlyList<NotasDaVersao> Carregar()
+    /// <summary>Histórico no idioma da interface; versão que faltar no inglês aparece em português.</summary>
+    public static IReadOnlyList<NotasDaVersao> Incorporado => EmIngles ? _inglesComReserva.Value : _portugues.Value;
+
+    static bool EmIngles => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    static IReadOnlyList<NotasDaVersao> Carregar(string nome)
     {
-        using var recurso = typeof(HistoricoDeVersoes).Assembly.GetManifestResourceStream("GitStation.Changelog");
+        using var recurso = typeof(HistoricoDeVersoes).Assembly.GetManifestResourceStream(nome);
         if (recurso is null) return [];
         using var leitor = new StreamReader(recurso);
         return Ler(leitor);
+    }
+
+    internal static IReadOnlyList<NotasDaVersao> ComReserva(IReadOnlyList<NotasDaVersao> traduzido, IReadOnlyList<NotasDaVersao> portugues)
+    {
+        var porVersao = traduzido.ToDictionary(v => v.Versao, StringComparer.Ordinal);
+        return [.. portugues.Select(v => porVersao.GetValueOrDefault(v.Versao) ?? v),
+            .. traduzido.Where(v => !portugues.Any(p => p.Versao == v.Versao))];
     }
 
     internal static IReadOnlyList<NotasDaVersao> Ler(TextReader leitor)
@@ -47,14 +65,26 @@ public static partial class HistoricoDeVersoes
         }
     }
 
-    public static NotasDaVersao DoFeed(string versao, string? markdown)
+    public static NotasDaVersao DoFeed(string versao, string? markdown) => DoFeed(versao, markdown, EmIngles);
+
+    internal static NotasDaVersao DoFeed(string versao, string? markdown, bool emIngles)
     {
         if (string.IsNullOrWhiteSpace(markdown)) return new(versao, null, []);
-        var linhas = markdown.Trim().Split('\n');
+        var linhas = NoIdioma(markdown.Trim().Split('\n'), emIngles);
         if (LerCabecalho(linhas[0]) is { } v && v.Versao == versao)
             return new(versao, v.Data, LerSecoes(linhas.Skip(1)));
 
         return new(versao, null, LerSecoes(linhas));
+    }
+
+    // Sem a marca (notas antigas), vale o texto todo. Com ela, o cabeçalho "## X - data" do começo vale para as duas.
+    static string[] NoIdioma(string[] linhas, bool emIngles)
+    {
+        var marca = Array.FindIndex(linhas, l => l.Trim() == MarcaDoIngles);
+        if (marca < 0) return linhas;
+        var ingles = linhas[(marca + 1)..];
+        if (!emIngles || !ingles.Any(l => l.TrimStart().StartsWith("- ", StringComparison.Ordinal))) return linhas[..marca];
+        return LerCabecalho(linhas[0]) is null ? ingles : [linhas[0], .. ingles];
     }
 
     static (string Versao, DateOnly Data)? LerCabecalho(string linha)
