@@ -62,6 +62,53 @@ public sealed class DecoradoresTests : IDisposable
         op.Execucoes.Should().Be(0);
     }
 
+    // Responde o rev-parse com a branch de cada caminho, demorando mais nos primeiros, e conta quantos rodam juntos.
+    sealed class GitDeBranches(IReadOnlyDictionary<string, (string Branch, int Demora)> porCaminho) : IGit
+    {
+        int _emAndamento;
+
+        public int MaximoAoMesmoTempo { get; private set; }
+
+        public async Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default)
+        {
+            var agora = Interlocked.Increment(ref _emAndamento);
+            lock (porCaminho) MaximoAoMesmoTempo = Math.Max(MaximoAoMesmoTempo, agora);
+            var (branch, demora) = porCaminho[args.Repositorio];
+            await Task.Delay(demora, cancelar);
+            Interlocked.Decrement(ref _emAndamento);
+            return new SaidaProcesso(0, System.Text.Encoding.UTF8.GetBytes(branch + "\n"), [], TimeSpan.Zero);
+        }
+
+        public async Task<Resultado<SaidaProcesso>> ExecutarAsync(GitArgs args, CancellationToken cancelar = default) =>
+            Resultado.Ok(await ExecutarBrutoAsync(args, cancelar));
+    }
+
+    [Fact]
+    public async Task Protecao_consulta_os_projetos_em_paralelo_e_lista_na_ordem_dos_projetos()
+    {
+        var projetos = new ProjetosEmMemoria();
+        var git = new GitDeBranches(new Dictionary<string, (string, int)>
+        {
+            [@"C:\p\c"] = ("main", 300),
+            [@"C:\p\a"] = ("feature/x", 200),
+            [@"C:\p\b"] = ("release-1", 100),
+            [@"C:\p\d"] = ("develop", 10),
+        });
+        foreach (var nome in new[] { "c", "a", "b", "d" })
+        {
+            projetos.Adicionar(new Projeto(nome, $@"C:\p\{nome}"));
+            projetos.Marcar($@"C:\p\{nome}", true);
+        }
+
+        var regras = new RegrasDeProtecao(["main", "release*", "develop"]);
+        var op = new OperacaoSimples(projetos, destrutiva: true);
+        var r = await new ExecutorComProtecao(new ExecutorDeOperacoes(), git, regras).ExecutarAsync(op, 1);
+
+        r.Erro.Explicacao.Should().Contain("c (main), b (release-1), d (develop)");
+        git.MaximoAoMesmoTempo.Should().BeGreaterThan(1);
+        op.Execucoes.Should().Be(0);
+    }
+
     [Fact]
     public async Task Operacao_destrutiva_em_branch_livre_executa()
     {

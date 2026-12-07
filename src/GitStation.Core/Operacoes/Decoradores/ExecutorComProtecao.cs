@@ -44,17 +44,17 @@ public sealed class ExecutorComProtecao(IExecutorDeOperacoes interno, IGit git, 
         return await interno.ExecutarAsync(operacao, opcoes, sinais);
     }
 
+    // Um rev-parse por projeto, vários ao mesmo tempo (como as prévias); os nomes saem na ordem dos projetos.
     async Task<List<string>> ProjetosProtegidosAsync(IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
-        var protegidos = new List<string>();
-        foreach (var projeto in alvo)
+        var protegidos = await EmParalelo.MapearAsync(alvo, async (projeto, c) =>
         {
             var args = Git.Em(projeto.Caminho).Comando("rev-parse").Opcao("--abbrev-ref").Argumento("HEAD");
-            var saida = await git.ExecutarBrutoAsync(args, cancelar);
+            var saida = await git.ExecutarBrutoAsync(args, c);
             var branch = saida.Texto.Trim();
-            if (saida.Sucesso && regras.Protegida(branch)) protegidos.Add($"{projeto.Nome} ({branch})");
-        }
+            return saida.Sucesso && regras.Protegida(branch) ? $"{projeto.Nome} ({branch})" : null;
+        }, cancelar);
 
-        return protegidos;
+        return [.. protegidos.OfType<string>()];
     }
 }
