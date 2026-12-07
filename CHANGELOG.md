@@ -1,5 +1,21 @@
 # Histórico de versões do GitStation
 
+## 0.2.36 - 2026-12-07
+
+### Adicionado
+
+- Interface completa em inglês: telas, menus, avisos, resultados das operações e mensagens de erro. Escolha o idioma em Configurações > Aparência e interface.
+- Ao trocar o idioma, as Configurações avisam que ele vale depois de reiniciar e oferecem Reiniciar agora, com o aviso nos dois idiomas.
+
+### Melhorado
+
+- Datas e números aparecem no formato regional do Windows.
+- As contagens concordam com a quantidade nos dois idiomas ("1 arquivo", "3 arquivos").
+
+### Corrigido
+
+- O menu Mais da barra de ações flutuante escondia os últimos itens quando faltava espaço na tela. Agora os menus rolam.
+
 ## 0.2.35 - 2026-12-06
 
 ### Adicionado
