@@ -43,6 +43,7 @@ public sealed class ConflitoTests : IDisposable
         lados.Operacao.Should().Be("cherry-pick");
         lados.DetalheEntrando.Should().Contain("outra");
         lados.TituloAtual.Should().Be("main");
+        (lados.RevisaoAtual, lados.RevisaoEntrando).Should().Be(("HEAD", "CHERRY_PICK_HEAD"));
         lista.Should().ContainSingle().Which.CodigoStatus.Should().Be("UU");
         var arquivo = (await _servico.CarregarAsync(_repo.Caminho, "p.txt")).Valor;
         arquivo.Atual.Should().Equal("a", "B MAIN", "c");
@@ -63,6 +64,7 @@ public sealed class ConflitoTests : IDisposable
         lados.UsarEntrando.Should().Be("Usar da outra");
         lados.TituloAtual.Should().Be("main");
         lados.UsarAtual.Should().Be("Manter a main");
+        lados.ConsultaEntrando("UU").Should().Be(new ConsultaDoLado("MERGE_HEAD", null));
     }
 
     [Fact]
@@ -76,6 +78,7 @@ public sealed class ConflitoTests : IDisposable
 
         lados.Operacao.Should().Be("rebase");
         lados.TituloAtual.Should().Be("Nova base");
+        (lados.RevisaoAtual, lados.RevisaoEntrando).Should().Be(("HEAD", "REBASE_HEAD"));
         lados.DetalheEntrando.Should().Contain("outra");
     }
 
@@ -91,6 +94,7 @@ public sealed class ConflitoTests : IDisposable
 
         lados.Operacao.Should().Be("revert");
         lados.TituloEntrando.Should().Be("Reversão");
+        lados.ConsultaEntrando("UU").Disponivel.Should().BeFalse("a reversão não é um commit com o conteúdo que vem");
     }
 
     [Fact]

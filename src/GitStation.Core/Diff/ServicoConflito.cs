@@ -26,7 +26,7 @@ public sealed record EscolhaDeConflito(ArquivoAlterado Arquivo, FormaDeResolver 
 }
 
 /// <summary>Lê os lados de um conflito e grava a solução. Só o repositório informado é tocado.</summary>
-public sealed class ServicoConflito(IGit git)
+public sealed partial class ServicoConflito(IGit git)
 {
     readonly LeitorDeLados _lados = new(git);
     readonly LeitorDoEstadoDoConflito _estado = new(git);
@@ -53,28 +53,15 @@ public sealed class ServicoConflito(IGit git)
     /// <summary>Conflito de texto abre o editor; binário ou excluído de um lado pede a escolha de quem fica.</summary>
     public async Task<FormaDeResolver> ClassificarAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
     {
-        if (arquivo.CodigoStatus == "DD") return FormaDeResolver.Excluir;
-        if (arquivo.CodigoStatus is not ("UU" or "AA")) return FormaDeResolver.ManterOuExcluir;
-        var atual = await EstagioAsync(repo, 2, arquivo.Caminho, cancelar);
-        var entrando = await EstagioAsync(repo, 3, arquivo.Caminho, cancelar);
-        return Codificacoes.Binario(atual ?? []) || Codificacoes.Binario(entrando ?? []) ? FormaDeResolver.EscolherLado : FormaDeResolver.Texto;
+        if (arquivo.CodigoStatus is not ("UU" or "AA")) return Classificar(arquivo.CodigoStatus, null, null);
+        var lados = await Task.WhenAll(EstagioAsync(repo, 2, arquivo.Caminho, cancelar), EstagioAsync(repo, 3, arquivo.Caminho, cancelar));
+        return Classificar(arquivo.CodigoStatus, lados[0], lados[1]);
     }
 
     public async Task<Resultado<ArquivoEmConflito>> CarregarAsync(string repo, string arquivo, CancellationToken cancelar = default)
     {
-        var antes = await _estado.LerAsync(repo, arquivo, cancelar);
-        if (!antes.EhOk) return Resultado.Falha<ArquivoEmConflito>(antes.Erro);
-
-        var atual = await EstagioAsync(repo, 2, arquivo, cancelar) ?? [];
-        var entrando = await EstagioAsync(repo, 3, arquivo, cancelar) ?? [];
-        var origem = await EstagioAsync(repo, 1, arquivo, cancelar) ?? [];
-        if (cancelar.IsCancellationRequested) return Resultado.Falha<ArquivoEmConflito>(Erro.Cancelado);
-        var (a, e, b) = (ArquivoTexto.De(atual), ArquivoTexto.De(entrando), ArquivoTexto.De(origem));
-        var juncao = await JuntarAsync(a, b, e, cancelar);
-        var lados = await _lados.LerAsync(repo, cancelar);
-        var erro = await RevalidarAsync(repo, arquivo, antes.Valor, cancelar);
-        return erro is not null ? Resultado.Falha<ArquivoEmConflito>(erro)
-            : juncao.Mapear(j => new ArquivoEmConflito(arquivo, a.Linhas, e.Linhas, b.Linhas, j, FormatoArquivo.De(atual), lados) { Estado = antes.Valor });
+        var leitura = await LerAsync(repo, arquivo, cancelar);
+        return leitura.EhOk ? await MontarAsync(repo, arquivo, leitura.Valor, cancelar) : Resultado.Falha<ArquivoEmConflito>(leitura.Erro);
     }
 
     /// <summary>Grava como o arquivo era e marca resolvido.</summary>
@@ -94,15 +81,8 @@ public sealed class ServicoConflito(IGit git)
 
     public async Task<Resultado<EscolhaDeConflito>> PrepararEscolhaAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
     {
-        var antes = await _estado.LerAsync(repo, arquivo.Caminho, cancelar);
-        if (!antes.EhOk) return Resultado.Falha<EscolhaDeConflito>(antes.Erro);
-
-        var forma = await ClassificarAsync(repo, arquivo, cancelar);
-        if (cancelar.IsCancellationRequested) return Resultado.Falha<EscolhaDeConflito>(Erro.Cancelado);
-        var lados = await _lados.LerAsync(repo, cancelar);
-        var erro = await RevalidarAsync(repo, arquivo.Caminho, antes.Valor, cancelar);
-        return erro is not null ? Resultado.Falha<EscolhaDeConflito>(erro)
-            : Resultado.Ok(new EscolhaDeConflito(arquivo, forma, lados) { Estado = antes.Valor });
+        var leitura = await LerAsync(repo, arquivo.Caminho, cancelar);
+        return leitura.EhOk ? await EscolhaAsync(repo, arquivo, leitura.Valor, cancelar) : Resultado.Falha<EscolhaDeConflito>(leitura.Erro);
     }
 
     /// <summary>Binário ou excluído de um lado: fica um lado inteiro, ou o arquivo sai.</summary>

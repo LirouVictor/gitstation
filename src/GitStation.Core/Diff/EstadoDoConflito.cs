@@ -23,12 +23,14 @@ internal sealed class LeitorDoEstadoDoConflito(IGit git)
 
     public async Task<Resultado<EstadoDoConflito>> LerAsync(string repo, string arquivo, CancellationToken cancelar)
     {
-        var refs = await git.ExecutarAsync(Git.Em(repo).Comando("rev-parse").Opcao("--absolute-git-dir").Argumento("HEAD"), cancelar);
+        // Os dois só leem: rodam juntos (um processo de git custa ~50 ms no Windows).
+        var lendoRefs = git.ExecutarAsync(Git.Em(repo).Comando("rev-parse").Opcao("--absolute-git-dir").Argumento("HEAD"), cancelar);
+        var lendoIndice = git.ExecutarAsync(Comando(repo, "ls-files").Opcao("--unmerged").Opcao("-z").Caminhos([arquivo]), cancelar);
+        var (refs, indice) = (await lendoRefs, await lendoIndice);
         if (!refs.EhOk) return Resultado.Falha<EstadoDoConflito>(refs.Erro);
         var linhas = refs.Valor.Linhas();
         if (linhas.Count != 2) return Resultado.Falha<EstadoDoConflito>(Mudou);
 
-        var indice = await git.ExecutarAsync(Comando(repo, "ls-files").Opcao("--unmerged").Opcao("-z").Caminhos([arquivo]), cancelar);
         if (!indice.EhOk) return Resultado.Falha<EstadoDoConflito>(indice.Erro);
         if (indice.Valor.Saida.Length == 0) return Resultado.Falha<EstadoDoConflito>(Mudou);
 

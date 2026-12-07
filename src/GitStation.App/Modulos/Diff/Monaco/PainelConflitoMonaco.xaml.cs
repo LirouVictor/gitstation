@@ -44,7 +44,8 @@ public partial class PainelConflitoMonaco : UserControl
     /// <summary>Antes de abrir o editor.</summary>
     internal void LigarTemaDoEditor(ServicoDoTemaDoEditor? tema) => _ponte.TemaDoEditor = tema;
 
-    internal void Mostrar(ArquivoEmConflito arquivo)
+    /// <param name="codigo">Código XY do git status: diz se o arquivo existe em cada lado (blame e histórico).</param>
+    internal void Mostrar(ArquivoEmConflito arquivo, string codigo = "UU")
     {
         Arquivo = arquivo;
         TemAlteracao = false;
@@ -62,6 +63,7 @@ public partial class PainelConflitoMonaco : UserControl
         _total = arquivo.Juncao.Conflitos.Count;
         _escolha = null;
         CabecalhoAtual.Text = lados.TituloAtual + (lados.DetalheAtual.Length > 0 ? $"   •   {lados.DetalheAtual}" : "") + "   •   " + somenteLeitura;
+        DefinirConsultas(codigo);
         // Onde cada conflito está nos painéis de cima, para revelá-lo ao navegar no resultado.
         var posicoes = AnaliseConflito.Analisar(arquivo.Atual, arquivo.Entrando, arquivo.Juncao.Resultado, arquivo.Juncao.Conflitos)
             .Pendentes.ToDictionary(p => p.Numero);

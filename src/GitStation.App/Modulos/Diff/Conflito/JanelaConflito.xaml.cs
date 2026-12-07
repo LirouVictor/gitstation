@@ -48,7 +48,7 @@ public partial class JanelaConflito : FluentWindow
 
     public sealed class Fabrica(ServicoConflito servico,
         JanelaPrincipal.PreferenciasDaJanelaServico? preferencias = null, Core.Configuracoes.ServicoDeConfiguracoes? configuracoes = null,
-        Core.Repos.IGit? git = null, Monaco.ServicoDoTemaDoEditor? temaDoEditor = null)
+        Core.Repos.IGit? git = null, Monaco.ServicoDoTemaDoEditor? temaDoEditor = null, IServicoDeJanelas? janelas = null)
     {
         /// <summary>
         /// Resolve na ferramenta de Configurações > Git e só volta quando ela fecha, como a janela do GitStation (modal):
@@ -110,6 +110,7 @@ public partial class JanelaConflito : FluentWindow
             var janela = new JanelaConflito(servico, repo);
             janela.Monaco.LigarTemaDoEditor(temaDoEditor);
             janela.Monaco.LigarPreferencias(preferencias);
+            if (janelas is not null) janela.LigarConsultas(janelas);
             return janela;
         }
     }
@@ -173,26 +174,20 @@ public partial class JanelaConflito : FluentWindow
                 return;
             }
         }
-        var previa = await _servico.PrepararEscolhaAsync(_repo, arquivo, cancelar);
+        // Uma leitura só classifica e carrega (antes eram duas, ~20 processos de git em série por troca de arquivo).
+        var abertura = await _servico.AbrirAsync(_repo, arquivo, cancelar);
         if (cancelar.IsCancellationRequested) return;
-        if (!previa.EhOk)
+        if (!abertura.EhOk)
         {
-            await _dialogos.MostrarErroAsync(previa.Erro);
+            await _dialogos.MostrarErroAsync(abertura.Erro);
             return;
         }
-        if (previa.Valor.Forma == FormaDeResolver.Texto)
+        if (abertura.Valor is AberturaDoConflito.Texto texto)
         {
-            var carga = await _servico.CarregarAsync(_repo, arquivo.Caminho, cancelar);
-            if (cancelar.IsCancellationRequested) return;
-            if (!carga.EhOk)
-            {
-                await _dialogos.MostrarErroAsync(carga.Erro);
-                return;
-            }
-            await MostrarTextoAsync(carga.Valor, cancelar);
+            await MostrarTextoAsync(texto.Arquivo, arquivo.CodigoStatus, cancelar);
             return;
         }
-        await ResolverSemTextoAsync(previa.Valor);
+        await ResolverSemTextoAsync(((AberturaDoConflito.Escolha)abertura.Valor).Previa);
     }
 
     /// <summary>Binário ou excluído de um lado não dá para juntar: pergunta quem fica e já marca resolvido.</summary>
@@ -217,14 +212,14 @@ public partial class JanelaConflito : FluentWindow
     bool TemAlteracao => Monaco.TemAlteracao;
 
     /// <summary>Resolve no Monaco (três painéis). Sem WebView2 Runtime, explica como seguir com uma ferramenta externa.</summary>
-    async Task MostrarTextoAsync(ArquivoEmConflito arquivo, CancellationToken cancelar)
+    async Task MostrarTextoAsync(ArquivoEmConflito arquivo, string codigo, CancellationToken cancelar)
     {
         Monaco.Visibility = Visibility.Visible;
         var iniciou = await Monaco.IniciarAsync();
         if (cancelar.IsCancellationRequested) return;
         if (iniciou)
         {
-            Monaco.Mostrar(arquivo);
+            Monaco.Mostrar(arquivo, codigo);
             _mostrado = arquivo.Caminho;
             return;
         }

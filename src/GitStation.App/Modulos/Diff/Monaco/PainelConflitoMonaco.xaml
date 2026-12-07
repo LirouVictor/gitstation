@@ -63,8 +63,25 @@
 
         <Grid Grid.Row="1" Margin="0,0,0,4">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <TextBlock x:Name="CabecalhoEntrando" Grid.Column="1" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
-            <TextBlock x:Name="CabecalhoAtual" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+            <!-- Blame e histórico do arquivo por painel de cima: o atual no HEAD, o que vem no commit que está entrando. O resultado não tem. -->
+            <DockPanel Grid.Column="1">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <c:Pilula x:Name="BlameEntrando" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="Blame" Icone="PersonNote24" Tom="Amarelo"
+                              Margin="0,0,4,0" ToolTipService.ShowOnDisabled="True" Click="AoBlame"/>
+                    <c:Pilula x:Name="HistoricoEntrando" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto InterfaceHistoricoDoArquivo}" Icone="History24" Tom="Roxo"
+                              Margin="0" ToolTipService.ShowOnDisabled="True" Click="AoHistorico"/>
+                </StackPanel>
+                <TextBlock x:Name="CabecalhoEntrando" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
+            </DockPanel>
+            <DockPanel Margin="0,0,8,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <c:Pilula x:Name="BlameAtual" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="Blame" Icone="PersonNote24" Tom="Amarelo"
+                              Margin="0,0,4,0" ToolTipService.ShowOnDisabled="True" Click="AoBlame"/>
+                    <c:Pilula x:Name="HistoricoAtual" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto InterfaceHistoricoDoArquivo}" Icone="History24" Tom="Roxo"
+                              Margin="0" ToolTipService.ShowOnDisabled="True" Click="AoHistorico"/>
+                </StackPanel>
+                <TextBlock x:Name="CabecalhoAtual" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+            </DockPanel>
         </Grid>
 
         <Grid x:Name="Area" Grid.Row="2">

@@ -39,7 +39,10 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
 
     public void Abrir(string janelaId, object? parametro = null) => Tela.Invoke(() =>
     {
-        if (_abertas.TryGetValue(janelaId, out var aberta) && aberta is not JanelaBase { Fechando: true })
+        // Desabilitada = presa atrás de um diálogo modal aberto depois dela (o editor de conflito, por exemplo; o ShowDialog
+        // desliga as outras janelas no Win32, sem mexer no IsEnabled do WPF): reaproveitá-la
+        // a deixaria inalcançável. Abre outra, com a janela ativa de dona.
+        if (_abertas.TryGetValue(janelaId, out var aberta) && aberta is not JanelaBase { Fechando: true } && Alcancavel(aberta))
         {
             (aberta as IJanelaComParametro)?.Receber(parametro);
             aberta.Activate();
@@ -126,6 +129,14 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
         }
         return null;
     }
+
+    internal static bool Alcancavel(Window janela) =>
+        janela.IsEnabled && new WindowInteropHelper(janela).Handle is var handle && (handle == IntPtr.Zero || IsWindowEnabled(handle));
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool IsWindowEnabled(IntPtr janela);
 
     [DllImport("dwmapi.dll", ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

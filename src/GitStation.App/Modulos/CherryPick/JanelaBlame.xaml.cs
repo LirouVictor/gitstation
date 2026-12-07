@@ -11,7 +11,11 @@ using GitStation.Core.Projetos;
 namespace GitStation.App.Modulos.CherryPick;
 
 /// <summary>Um arquivo numa revisão (blame e histórico do arquivo). <see cref="Linha"/> &gt; 0 leva o blame até ela.</summary>
-public sealed record PedidoDeArquivoGit(Projeto Projeto, string Revisao, string Caminho, int Linha = 0, IntervaloDeLinhas? Trecho = null);
+/// <see cref="Lado"/>: o lado do conflito de onde veio o pedido (develop, feature/x...), mostrado junto do caminho.
+public sealed record PedidoDeArquivoGit(Projeto Projeto, string Revisao, string Caminho, int Linha = 0, IntervaloDeLinhas? Trecho = null, string? Lado = null)
+{
+    internal string SufixoDoLado => Lado is null ? "" : $"   •   {Lado} ({Revisao})";
+}
 
 /// <summary>Blame de um arquivo no Monaco, no tema e na fonte do editor da Personalização.</summary>
 public partial class JanelaBlame : JanelaBase, IJanelaComParametro
@@ -46,7 +50,7 @@ public partial class JanelaBlame : JanelaBase, IJanelaComParametro
         var nome = Path.GetFileName(pedido.Caminho);
         Title = Textos.Formatar("BlameTitulo", nome, pedido.Projeto.Nome);
         NomeDoArquivo.Text = nome;
-        CaminhoDoArquivo.Text = $"{pedido.Caminho}   •   {pedido.Projeto.Nome}";
+        CaminhoDoArquivo.Text = $"{pedido.Caminho}   •   {pedido.Projeto.Nome}{pedido.SufixoDoLado}";
         if (IsLoaded) CarregarAsync().SemEsperar();
     }
 

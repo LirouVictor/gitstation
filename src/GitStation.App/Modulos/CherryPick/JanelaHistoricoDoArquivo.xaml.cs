@@ -99,7 +99,8 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         var nome = Path.GetFileName(pedido.Caminho);
         Title = $"{(pedido.Trecho is null ? Textos.Ler("InterfaceHistoricoDoArquivo") : Textos.Ler("HistoricoDasLinhas"))} · {nome} · {pedido.Projeto.Nome}";
         NomeDoArquivo.Text = nome;
-        CaminhoDoArquivo.Text = Textos.Formatar("HistoricoArquivoAteRevisao", pedido.Caminho, pedido.Projeto.Nome, Curta(pedido.Revisao));
+        CaminhoDoArquivo.Text = Textos.Formatar("HistoricoArquivoAteRevisao", pedido.Caminho, pedido.Projeto.Nome, Curta(pedido.Revisao))
+            + (pedido.Lado is null ? "" : $"   •   {pedido.Lado}");
         ColunaDeContagem.Visibility = pedido.Trecho is null ? Visibility.Visible : Visibility.Collapsed;
         if (pedido.Trecho is { } trecho)
         {
