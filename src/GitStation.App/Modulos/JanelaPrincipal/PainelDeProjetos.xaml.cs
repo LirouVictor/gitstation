@@ -68,6 +68,7 @@ public partial class PainelDeProjetos : UserControl
             .ToList();
         Lista.ItemsSource = linhas;
         foreach (var linha in linhas.Where(l => selecionadas.Contains(l.Caminho))) Lista.SelectedItems.Add(linha);
+        MostrarRaiz();
         if (IsVisible) LerVersoesAsync().SemEsperar();
     }
 
@@ -261,20 +262,6 @@ public partial class PainelDeProjetos : UserControl
         if (nome.Length == 0 || nome.Equals(SemGrupo, StringComparison.OrdinalIgnoreCase)) return (catalogo, SemGrupo);
         var nomeExistente = catalogo.Grupos.FirstOrDefault(g => g.Nome.Equals(nome, StringComparison.OrdinalIgnoreCase))?.Nome;
         return (catalogo.AdicionarAoGrupo(nome, caminhos), nomeExistente ?? nome);
-    }
-
-    async void AoRemover(object sender, RoutedEventArgs e)
-    {
-        if (Lista.SelectedItems.Count != 1 || Lista.SelectedItem is not LinhaDeProjeto linha) return;
-        bool Diferente(string caminho) => !caminho.Equals(linha.Caminho, StringComparison.OrdinalIgnoreCase);
-        var catalogo = _configuracao.Catalogo;
-        await Salvar(catalogo with
-        {
-            Repositorios = [.. catalogo.Repositorios.Where(Diferente)],
-            Grupos = [.. catalogo.Grupos.Select(g => g with { Projetos = [.. g.Projetos.Where(Diferente)] })],
-            PastasDeBusca = [.. catalogo.PastasDeBusca.Where(Diferente)],
-            FontesDeVersao = catalogo.DefinirFonteDaVersao(linha.Caminho, null).FontesDeVersao,
-        });
     }
 
     async Task<bool> Salvar(CatalogoDeProjetos catalogo)

@@ -173,7 +173,8 @@ public sealed class LayoutOpcionalTests : IDisposable
 
         public Resultado<Nada> SalvarModoBeta(bool ligado) => _exemplo.SalvarModoBeta(ligado);
 
-        public Resultado<Nada> SalvarRaiz(string raiz) => _exemplo.SalvarRaiz(raiz);
+        public Resultado<Nada> SalvarRaiz(string raiz, IReadOnlyCollection<string> encontrados, IReadOnlyCollection<string> mostrados) =>
+            _exemplo.SalvarRaiz(raiz, encontrados, mostrados);
     }
 
     [Fact]

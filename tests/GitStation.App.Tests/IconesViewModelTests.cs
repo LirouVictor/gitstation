@@ -40,7 +40,7 @@ public sealed class IconesViewModelTests : IDisposable
         public bool Ligado => false;
         public Resultado<Nada> Salvar(CatalogoDeProjetos catalogo) => Resultado.Ok();
         public Resultado<Nada> SalvarModoBeta(bool ligado) => Resultado.Ok();
-        public Resultado<Nada> SalvarRaiz(string raiz) => Resultado.Ok();
+        public Resultado<Nada> SalvarRaiz(string raiz, IReadOnlyCollection<string> encontrados, IReadOnlyCollection<string> mostrados) => Resultado.Ok();
         public event EventHandler? Alterado { add { } remove { } }
     }
 

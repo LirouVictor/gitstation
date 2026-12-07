@@ -580,6 +580,23 @@
   <data name="InterfaceClonar" xml:space="preserve"><value>Clonar…</value></data>
   <data name="InterfaceInicializar" xml:space="preserve"><value>Inicializar…</value></data>
   <data name="InterfaceRemoverProjeto" xml:space="preserve"><value>Remover projeto</value></data>
+  <data name="InterfaceEscolherPastaRaiz" xml:space="preserve"><value>Pasta raiz…</value></data>
+  <data name="InterfaceRepositoriosOcultos" xml:space="preserve"><value>Ocultos…</value></data>
+  <data name="InterfaceTirarPastaRaiz" xml:space="preserve"><value>Tirar pasta raiz</value></data>
+  <data name="ProjetoSemRaiz" xml:space="preserve"><value>Sem pasta raiz. Com uma, os repositórios das subpastas dela (e um nível abaixo) entram no dashboard sozinhos.</value></data>
+  <data name="ProjetoRaizAtual" xml:space="preserve"><value>Pasta raiz: {0}</value></data>
+  <data name="ProjetoRaizEscolher" xml:space="preserve"><value>Escolha a pasta raiz dos repositórios</value></data>
+  <data name="ProjetoRaizTitulo" xml:space="preserve"><value>Repositórios da pasta raiz</value></data>
+  <data name="ProjetoRaizDescricao" xml:space="preserve"><value>Encontrados em {0}. Desmarque os que não devem aparecer no dashboard. Repositórios novos nessa pasta aparecem sozinhos.</value></data>
+  <data name="ProjetoRaizConfirmar" xml:space="preserve"><value>Usar esta pasta</value></data>
+  <data name="ProjetoRaizSemRepositorios" xml:space="preserve"><value>Nenhuma subpasta, nem um nível abaixo, contém um repositório Git.</value></data>
+  <data name="ProjetoMostrarNoDashboard" xml:space="preserve"><value>Mostrar no dashboard</value></data>
+  <data name="ProjetoOcultosTitulo" xml:space="preserve"><value>Repositórios ocultos</value></data>
+  <data name="ProjetoOcultosDescricao" xml:space="preserve"><value>Repositórios achados pela pasta raiz e pelas pastas de busca. Os desmarcados ficam fora do dashboard.</value></data>
+  <data name="ProjetoOcultosNenhum" xml:space="preserve"><value>A pasta raiz e as pastas de busca não acharam nenhum repositório.</value></data>
+  <data name="ProjetoOcultosSalvar" xml:space="preserve"><value>Salvar</value></data>
+  <data name="ProjetoTirarRaizTitulo" xml:space="preserve"><value>Tirar a pasta raiz</value></data>
+  <data name="ProjetoTirarRaizMensagem" xml:space="preserve"><value>Os repositórios achados só por ela saem do dashboard. Nada é apagado do disco, e os adicionados à mão continuam.</value></data>
   <data name="InterfaceOperacao" xml:space="preserve"><value>Operação</value></data>
   <data name="InterfaceImagemOuGIFPNGJPGBMP" xml:space="preserve"><value>Imagem ou GIF (PNG, JPG, BMP, ICO, GIF). O ícone vale por tema; o zoom escolhido fica gravado junto com ele.</value></data>
   <data name="InterfaceIconePorComandoGrupoEProjeto" xml:space="preserve"><value>Ícone por comando, grupo e projeto (avançado)</value></data>

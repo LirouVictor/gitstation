@@ -27,11 +27,20 @@ public static class CatalogoDePasta
                     (porGrupo.TryGetValue(familia, out var lista) ? lista : porGrupo[familia] = []).Add(neta);
         }
 
-        var grupos = CatalogoDeProjetos.Padrao().Grupos
+        var grupos = GruposDasPastas
             .Select(g => g with { Projetos = porGrupo.GetValueOrDefault(g.Familia) ?? [] })
             .ToList();
         return new CatalogoDeProjetos { Grupos = grupos, Repositorios = avulsos };
     }
+
+    /// <summary>Um grupo por subpasta, com a lista de projetos explícita (a família só dá o tom da cor).</summary>
+    public static IReadOnlyList<GrupoDeProjetos> GruposDasPastas { get; } =
+    [
+        new(Familias.Web, Familias.Web) { Familia = Familias.Web, Jdk = "17", DescobertaAutomatica = false },
+        new(Familias.Framework, Familias.Framework) { Familia = Familias.Framework, Jdk = "17", DescobertaAutomatica = false },
+        new(Familias.App, "APP / PDA") { Familia = Familias.App, Jdk = "8", DescobertaAutomatica = false },
+        new(Familias.FrameworkTc, Familias.FrameworkTc) { Familia = Familias.FrameworkTc, Jdk = "8", DescobertaAutomatica = false },
+    ];
 
     static IEnumerable<string> Subpastas(string pasta)
     {

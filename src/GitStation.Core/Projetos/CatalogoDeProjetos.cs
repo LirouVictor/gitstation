@@ -20,8 +20,11 @@ public static class GruposEspeciais
 }
 
 /// <param name="Id">Fixo; o nome pode mudar.</param>
-/// <param name="Familia">Família técnica; vazia em grupos criados pelo usuário.</param>
-/// <param name="DescobertaAutomatica">Recebe os projetos que a descoberta por pasta raiz associa à família.</param>
+/// <param name="Familia">Família técnica dos grupos antigos (só dá o tom da cor); vazia em grupos criados pelo usuário.</param>
+/// <param name="DescobertaAutomatica">
+/// Formato antigo: o grupo de família recebia o que a pasta raiz achava em <c>web</c>, <c>framework</c> e <c>pda</c>. A
+/// <see cref="MigracaoDasFamilias"/> passa esses projetos para a lista do grupo e desliga a chave; a raiz não atribui grupo.
+/// </param>
 public sealed record GrupoDeProjetos(string Id, string Nome)
 {
     public string Cor { get; init; } = "";
@@ -49,8 +52,11 @@ public sealed record CatalogoDeProjetos
     /// <summary>Sem raiz por padrão: os projetos vêm dos grupos, das pastas de busca e dos repositórios avulsos.</summary>
     public const string RaizPadrao = "";
 
-    /// <summary>Pasta com <c>web</c>, <c>framework</c> e <c>pda</c>; vazia desliga essa descoberta.</summary>
+    /// <summary>Pasta com os repositórios nas subpastas ou um nível abaixo; vazia desliga essa descoberta.</summary>
     public string Raiz { get; init; } = "";
+
+    /// <summary>Repositórios que a raiz ou as pastas de busca acham e o usuário escolheu não mostrar (caminhos completos).</summary>
+    public IReadOnlyList<string> Ocultos { get; init; } = [];
 
     public bool ModoBeta { get; init; }
 
@@ -79,19 +85,41 @@ public sealed record CatalogoDeProjetos
     /// <summary>Caminho do projeto para o id do grupo principal.</summary>
     public IReadOnlyDictionary<string, string> Principais { get; init; } = new Dictionary<string, string>();
 
-    public static CatalogoDeProjetos Padrao() => new()
-    {
-        Raiz = RaizPadrao,
-        Grupos =
-        [
-            new(Familias.Web, Familias.Web) { Familia = Familias.Web, Jdk = "17" },
-            new(Familias.Framework, Familias.Framework) { Familia = Familias.Framework, Jdk = "17" },
-            new(Familias.App, "APP / PDA") { Familia = Familias.App, Jdk = "8" },
-            new(Familias.FrameworkTc, Familias.FrameworkTc) { Familia = Familias.FrameworkTc, Jdk = "8" },
-        ],
-    };
+    /// <summary>Sem grupos: os grupos são só os que o usuário cria.</summary>
+    public static CatalogoDeProjetos Padrao() => new() { Raiz = RaizPadrao };
 
     public GrupoDeProjetos? Obter(string id) => Grupos.FirstOrDefault(g => g.Id == id);
+
+    /// <summary>
+    /// Dos repositórios <paramref name="considerados"/> (o que a raiz ou a busca acharam), oculta os que não estão em
+    /// <paramref name="mostrados"/> e volta a mostrar os outros. Ocultos fora dessa lista ficam como estão.
+    /// </summary>
+    public CatalogoDeProjetos ComOcultos(IReadOnlyCollection<string> considerados, IReadOnlyCollection<string> mostrados)
+    {
+        var comparador = StringComparer.OrdinalIgnoreCase;
+        var visiveis = mostrados.ToHashSet(comparador);
+        var lista = considerados.ToHashSet(comparador);
+        return this with
+        {
+            Ocultos = [.. Ocultos.Where(o => !lista.Contains(o)).Concat(considerados.Where(c => !visiveis.Contains(c))).Distinct(comparador)],
+        };
+    }
+
+    /// <summary>
+    /// Tira o projeto do catálogo: das listas explícitas, dos grupos e da fonte de versão. Se ele veio da raiz ou de uma
+    /// pasta de busca (<paramref name="descoberto"/>), também entra nos ocultos; senão a próxima leitura o traria de volta.
+    /// </summary>
+    public CatalogoDeProjetos SemProjeto(string caminho, bool descoberto)
+    {
+        bool Diferente(string outro) => !outro.Equals(caminho, StringComparison.OrdinalIgnoreCase);
+        return DefinirFonteDaVersao(caminho, null) with
+        {
+            Repositorios = [.. Repositorios.Where(Diferente)],
+            Grupos = [.. Grupos.Select(g => g with { Projetos = [.. g.Projetos.Where(Diferente)] })],
+            PastasDeBusca = [.. PastasDeBusca.Where(Diferente)],
+            Ocultos = descoberto && Ocultos.All(Diferente) ? [.. Ocultos, caminho] : Ocultos,
+        };
+    }
 
     public string NomeDoGrupo(string id) => id == GruposEspeciais.SemGrupo ? Mensagens.Ler("GrupoSemGrupo") : Obter(id)?.Nome ?? id;
 
@@ -124,7 +152,7 @@ public sealed record CatalogoDeProjetos
         var caminhosMantidos = anterior.Projetos.Where(p => !idsConhecidos.Contains(p));
         var membrosAtuais = conhecidos.Where(p => p.Grupos.Contains(id)).Select(p => p.Caminho);
         var removidos = membrosAtuais.Except(selecionados, comparador).ToArray();
-        var temRegra = anterior.Padroes.Count > 0 || (anterior.DescobertaAutomatica && anterior.Familia.Length > 0);
+        var temRegra = anterior.Padroes.Count > 0;
         var atualizado = anterior with
         {
             Nome = nome.Trim(),
@@ -163,7 +191,7 @@ public sealed record CatalogoDeProjetos
                 return new Erro(Mensagens.Ler("GrupoCorInvalida"), Mensagens.Formatar("GrupoCorFormato", grupo.Nome));
         }
 
-        return PastasDeBusca.Concat(Repositorios).Any(p => !Path.IsPathRooted(p))
+        return PastasDeBusca.Concat(Repositorios).Concat(Ocultos).Any(p => !Path.IsPathRooted(p))
             ? new Erro(Mensagens.Ler("ProjetosCaminhoInvalido"), Mensagens.Ler("ProjetosCaminhoAbsoluto"))
             : null;
     }

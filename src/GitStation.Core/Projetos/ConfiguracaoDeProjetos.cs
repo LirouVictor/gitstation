@@ -24,8 +24,11 @@ public interface IConfiguracaoDeProjetos : IModoBeta
 
     Resultado<Nada> SalvarModoBeta(bool ligado);
 
-    /// <summary>Troca a pasta raiz e procura de novo os projetos reconhecidos.</summary>
-    Resultado<Nada> SalvarRaiz(string raiz);
+    /// <summary>
+    /// Troca a pasta raiz (vazia tira a raiz). Dos repositórios <paramref name="encontrados"/> nela, os que não estão em
+    /// <paramref name="mostrados"/> vão para os ocultos.
+    /// </summary>
+    Resultado<Nada> SalvarRaiz(string raiz, IReadOnlyCollection<string> encontrados, IReadOnlyCollection<string> mostrados);
 
     event EventHandler? Alterado;
 }
@@ -74,7 +77,11 @@ public sealed class ConfiguracaoDeProjetos : IConfiguracaoDeProjetos
 
     public Resultado<Nada> SalvarModoBeta(bool ligado) => Salvar(Catalogo with { ModoBeta = ligado });
 
-    public Resultado<Nada> SalvarRaiz(string raiz) => Salvar(DescobertaDeProjetos.Redescobrir(Catalogo, raiz));
+    public Resultado<Nada> SalvarRaiz(string raiz, IReadOnlyCollection<string> encontrados, IReadOnlyCollection<string> mostrados)
+    {
+        var catalogo = string.IsNullOrWhiteSpace(raiz) ? Catalogo with { Raiz = "" } : DescobertaDeProjetos.Redescobrir(Catalogo, raiz);
+        return Salvar(catalogo.ComOcultos(encontrados, mostrados));
+    }
 
     void Carregar()
     {
@@ -82,12 +89,14 @@ public sealed class ConfiguracaoDeProjetos : IConfiguracaoDeProjetos
         var lido = _principal.Carregar();
         var problema = lido.EhOk ? lido.Valor.Validar() : lido.Erro;
         var catalogo = problema is null ? lido.Valor : Recuperar(problema);
+        var migrado = problema is null ? MigracaoDasFamilias.Migrar(catalogo) : catalogo;
         var principaisAntes = catalogo.Principais;
 
-        Aplicar(catalogo);
+        Aplicar(migrado);
 
         // Em recuperação nada é gravado sozinho: o original inválido fica para o usuário corrigir.
-        if (problema is null && (!existia || MudouPrincipais(principaisAntes))) _principal.Salvar(Catalogo);
+        if (problema is null && !ReferenceEquals(migrado, catalogo) && existia) _backup.Salvar(catalogo);
+        if (problema is null && (!existia || !ReferenceEquals(migrado, catalogo) || MudouPrincipais(principaisAntes))) _principal.Salvar(Catalogo);
     }
 
     CatalogoDeProjetos Recuperar(Erro problema)

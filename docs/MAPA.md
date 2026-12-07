@@ -10,6 +10,7 @@ Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e
 | Barra de pílulas (Fetch, Pull, Commit...) e personalização | `JanelaPrincipal/BarraDeAcoesViewModel`, `OrganizacaoDaBarra`, `JanelaPrincipal.PersonalizarBarra` | `Comandos/` (catálogo) |
 | Menu de contexto do projeto | `JanelaPrincipal/JanelaPrincipal.MenuDaGrade`, `AcoesDoProjeto` | — |
 | Cadastrar, clonar e inicializar repositórios | `JanelaPrincipal/PainelDeProjetos` | `Projetos/` (`CatalogoDeProjetos`, `ResolvedorDeProjetos`), `Repos/ClonagemDeRepositorio` |
+| Pasta raiz, repositórios ocultos e Remover projeto | `JanelaPrincipal/PainelDeProjetos.Raiz` | `Projetos/ResolvedorDeProjetos` (`RepositoriosDaRaiz`, `Descobertos`), `CatalogoDeProjetos` (`Ocultos`, `ComOcultos`, `SemProjeto`), `MigracaoDasFamilias` |
 | Grupos | `Configuracoes/PainelDeGrupos` | `Projetos/CatalogoDeProjetos` |
 | Coluna Versão (arquivo e propriedade por projeto) | `JanelaPrincipal/GradeDeProjetosViewModel` | `Estado/ArquivoDeVersao` |
 | Painel Saída e log detalhado do Git | `JanelaPrincipal/SaidaViewModel` | `Saida/` (`SaidaDeOperacoes`, `DetalhesDoGit`) |

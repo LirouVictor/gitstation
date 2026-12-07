@@ -4,7 +4,17 @@
              xmlns:loc="clr-namespace:GitStation.App.Localizacao">
   <Grid Margin="0,4,8,0">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <TextBlock Text="{loc:Texto InterfaceSelecioneOsProjetosDigiteOuEscolha}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
+    <StackPanel>
+      <TextBlock Text="{loc:Texto InterfaceSelecioneOsProjetosDigiteOuEscolha}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
+      <DockPanel x:Name="LinhaDaRaiz" Margin="0,8,0,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Content="{loc:Texto InterfaceEscolherPastaRaiz}" Click="AoEscolherRaiz" Margin="8,0,0,0"/>
+          <Button Content="{loc:Texto InterfaceRepositoriosOcultos}" Click="AoEditarOcultos" Margin="8,0,0,0"/>
+          <Button x:Name="TirarRaiz" Content="{loc:Texto InterfaceTirarPastaRaiz}" Click="AoTirarRaiz" Margin="8,0,0,0"/>
+        </StackPanel>
+        <TextBlock x:Name="RaizAtual" Style="{StaticResource Texto.Corpo}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </StackPanel>
     <ListBox x:Name="Lista" Grid.Row="1" Margin="0,8" Style="{StaticResource Lista.Virtualizada}" SelectionMode="Extended"
              HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar">
       <ListBox.ItemTemplate>

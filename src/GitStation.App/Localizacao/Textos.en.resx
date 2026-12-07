@@ -580,6 +580,23 @@
   <data name="InterfaceClonar" xml:space="preserve"><value>Clone…</value></data>
   <data name="InterfaceInicializar" xml:space="preserve"><value>Initialize…</value></data>
   <data name="InterfaceRemoverProjeto" xml:space="preserve"><value>Remove project</value></data>
+  <data name="InterfaceEscolherPastaRaiz" xml:space="preserve"><value>Root folder…</value></data>
+  <data name="InterfaceRepositoriosOcultos" xml:space="preserve"><value>Hidden…</value></data>
+  <data name="InterfaceTirarPastaRaiz" xml:space="preserve"><value>Remove root folder</value></data>
+  <data name="ProjetoSemRaiz" xml:space="preserve"><value>No root folder. With one, the repositories in its subfolders (and one level below) join the dashboard on their own.</value></data>
+  <data name="ProjetoRaizAtual" xml:space="preserve"><value>Root folder: {0}</value></data>
+  <data name="ProjetoRaizEscolher" xml:space="preserve"><value>Choose the repositories' root folder</value></data>
+  <data name="ProjetoRaizTitulo" xml:space="preserve"><value>Repositories in the root folder</value></data>
+  <data name="ProjetoRaizDescricao" xml:space="preserve"><value>Found in {0}. Uncheck the ones that should not appear on the dashboard. New repositories in this folder appear on their own.</value></data>
+  <data name="ProjetoRaizConfirmar" xml:space="preserve"><value>Use this folder</value></data>
+  <data name="ProjetoRaizSemRepositorios" xml:space="preserve"><value>No subfolder, nor one level below, contains a Git repository.</value></data>
+  <data name="ProjetoMostrarNoDashboard" xml:space="preserve"><value>Show on the dashboard</value></data>
+  <data name="ProjetoOcultosTitulo" xml:space="preserve"><value>Hidden repositories</value></data>
+  <data name="ProjetoOcultosDescricao" xml:space="preserve"><value>Repositories found by the root folder and the search folders. Unchecked ones stay off the dashboard.</value></data>
+  <data name="ProjetoOcultosNenhum" xml:space="preserve"><value>The root folder and the search folders found no repository.</value></data>
+  <data name="ProjetoOcultosSalvar" xml:space="preserve"><value>Save</value></data>
+  <data name="ProjetoTirarRaizTitulo" xml:space="preserve"><value>Remove the root folder</value></data>
+  <data name="ProjetoTirarRaizMensagem" xml:space="preserve"><value>Repositories found only through it leave the dashboard. Nothing is deleted from disk, and the ones added by hand stay.</value></data>
   <data name="InterfaceOperacao" xml:space="preserve"><value>Operation</value></data>
   <data name="InterfaceImagemOuGIFPNGJPGBMP" xml:space="preserve"><value>Image or GIF (PNG, JPG, BMP, ICO, GIF). Each theme saves its own icon and zoom level.</value></data>
   <data name="InterfaceIconePorComandoGrupoEProjeto" xml:space="preserve"><value>Icons per command, group, and project (advanced)</value></data>

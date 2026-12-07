@@ -6,11 +6,12 @@ namespace GitStation.Core.Projetos;
 public sealed record ProjetosResolvidos(
     IReadOnlyList<Projeto> Projetos, IReadOnlyDictionary<string, string> Principais, IReadOnlyList<string> Avisos);
 
-/// <summary>Do catálogo para a lista de projetos: pasta raiz, repositórios avulsos, pastas de busca e regras dos grupos.</summary>
+/// <summary>
+/// Do catálogo para a lista de projetos: pasta raiz, repositórios avulsos, pastas de busca e regras dos grupos. A raiz e as pastas
+/// de busca só descobrem repositórios (os ocultos ficam de fora); grupo é sempre um que o usuário criou.
+/// </summary>
 public static class ResolvedorDeProjetos
 {
-    sealed record Achado(string Caminho, string Familia);
-
     /// <summary>Curingas <c>*</c> e <c>?</c>, sem diferenciar maiúsculas.</summary>
     public static bool Casa(string nome, string padrao) =>
         Regex.IsMatch(nome, "^" + Regex.Escape(padrao).Replace("\\*", ".*").Replace("\\?", ".") + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -19,16 +20,18 @@ public static class ResolvedorDeProjetos
 
     public static ProjetosResolvidos Resolver(CatalogoDeProjetos catalogo)
     {
-        var achados = new List<Achado>();
+        var achados = new List<string>();
         var avisos = new List<string>();
         var vistos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var ocultos = catalogo.Ocultos.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        void Adicionar(string caminho, string familia)
+        void Adicionar(string caminho, bool descoberto)
         {
             try
             {
                 var completo = Normalizar(caminho);
-                if (ConsultasGit.EhRepositorio(completo) && vistos.Add(completo)) achados.Add(new(completo, familia));
+                if (descoberto && ocultos.Contains(completo)) return;
+                if (ConsultasGit.EhRepositorio(completo) && vistos.Add(completo)) achados.Add(completo);
             }
             catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
             {
@@ -36,17 +39,44 @@ public static class ResolvedorDeProjetos
             }
         }
 
-        DescobrirNaRaiz(catalogo.Raiz, Adicionar);
+        foreach (var caminho in RepositoriosDaRaiz(catalogo.Raiz)) Adicionar(caminho, descoberto: true);
+        // Cadastrado à mão (avulso ou num grupo) aparece mesmo que a raiz o tenha oculto.
         foreach (var caminho in catalogo.Repositorios.Concat(catalogo.Grupos.SelectMany(g => g.Projetos).Where(Path.IsPathRooted)))
-            Adicionar(caminho, "");
+            Adicionar(caminho, descoberto: false);
 
         var visitadas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var raiz in catalogo.PastasDeBusca) Buscar(raiz, c => Adicionar(c, ""), visitadas, avisos);
+        foreach (var raiz in catalogo.PastasDeBusca) Buscar(raiz, c => Adicionar(c, descoberto: true), visitadas, avisos);
 
         var principais = new Dictionary<string, string>(catalogo.Principais, StringComparer.OrdinalIgnoreCase);
         var fontes = new Dictionary<string, FonteDaVersao>(catalogo.FontesDeVersao, StringComparer.OrdinalIgnoreCase);
-        var projetos = achados.ConvertAll(a => Montar(a, catalogo, principais) with { FonteDaVersao = fontes.GetValueOrDefault(a.Caminho) });
+        var projetos = achados.ConvertAll(a => Montar(a, catalogo, principais) with { FonteDaVersao = fontes.GetValueOrDefault(a) });
         return new(projetos, principais, avisos);
+    }
+
+    /// <summary>
+    /// Repositórios da pasta raiz: as subpastas que são repositório e, nas que não são, as subpastas delas (um nível abaixo, como
+    /// <c>raiz\web\loja</c>). Pastas que começam com ponto ficam de fora.
+    /// </summary>
+    public static IReadOnlyList<string> RepositoriosDaRaiz(string raiz)
+    {
+        if (string.IsNullOrWhiteSpace(raiz)) return [];
+        var achados = new List<string>();
+        foreach (var filha in Subpastas(raiz))
+        {
+            if (ConsultasGit.EhRepositorio(filha)) achados.Add(Normalizar(filha));
+            else achados.AddRange(Subpastas(filha).Where(ConsultasGit.EhRepositorio).Select(Normalizar));
+        }
+
+        return achados;
+    }
+
+    /// <summary>Tudo o que a raiz e as pastas de busca encontram, ocultos inclusive: é a lista para escolher o que aparece.</summary>
+    public static IReadOnlyList<string> Descobertos(CatalogoDeProjetos catalogo)
+    {
+        var achados = new List<string>(RepositoriosDaRaiz(catalogo.Raiz));
+        var visitadas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pasta in catalogo.PastasDeBusca) Buscar(pasta, achados.Add, visitadas, []);
+        return [.. achados.Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
     public static (IReadOnlyList<string> Caminhos, IReadOnlyList<string> Avisos) DescobrirRepositorios(string raiz)
@@ -57,47 +87,33 @@ public static class ResolvedorDeProjetos
         return (caminhos.Order(StringComparer.OrdinalIgnoreCase).ToArray(), avisos);
     }
 
-    static Projeto Montar(Achado achado, CatalogoDeProjetos catalogo, Dictionary<string, string> principais)
+    static Projeto Montar(string caminho, CatalogoDeProjetos catalogo, Dictionary<string, string> principais)
     {
-        var nome = Path.GetFileName(achado.Caminho);
-        var porRegra = catalogo.Grupos.Where(g => PorRegra(g, achado.Caminho, nome)).ToList();
-        var familia = achado.Familia.Length > 0 ? achado.Familia : porRegra.Find(g => g.Familia.Length > 0)?.Familia ?? "";
-
-        string[] grupos = [.. catalogo.Grupos
-            .Where(g => porRegra.Contains(g) || (g.DescobertaAutomatica && g.Familia.Length > 0 && g.Familia == achado.Familia))
-            .Where(g => !g.ProjetosExcluidos.Contains(achado.Caminho, StringComparer.OrdinalIgnoreCase))
-            .Select(g => g.Id)];
-        var principal = principais.TryGetValue(achado.Caminho, out var salvo) && grupos.Contains(salvo)
+        var nome = Path.GetFileName(caminho);
+        var doProjeto = catalogo.Grupos
+            .Where(g => PorRegra(g, caminho, nome) && !g.ProjetosExcluidos.Contains(caminho, StringComparer.OrdinalIgnoreCase))
+            .ToList();
+        string[] grupos = [.. doProjeto.Select(g => g.Id)];
+        var familia = doProjeto.Find(g => g.Familia.Length > 0)?.Familia ?? "";
+        var principal = principais.TryGetValue(caminho, out var salvo) && grupos.Contains(salvo)
             ? salvo
             : grupos.FirstOrDefault() ?? GruposEspeciais.SemGrupo;
 
-        principais[achado.Caminho] = principal;
-        return new Projeto(nome, achado.Caminho, grupos) { GrupoPrincipal = principal, Familia = familia };
+        principais[caminho] = principal;
+        return new Projeto(nome, caminho, grupos) { GrupoPrincipal = principal, Familia = familia };
     }
 
     static bool PorRegra(GrupoDeProjetos grupo, string caminho, string nome) =>
         grupo.Projetos.Any(p => p.Equals(caminho, StringComparison.OrdinalIgnoreCase) || p.Equals(nome, StringComparison.OrdinalIgnoreCase)) ||
         grupo.Padroes.Any(p => Casa(nome, p));
 
-    // Organização da pasta raiz: web\*, framework\* e pda\* (no pda, as pastas framework* vão para FRAMEWORK-TC).
-    static void DescobrirNaRaiz(string raiz, Action<string, string> adicionar)
-    {
-        if (string.IsNullOrWhiteSpace(raiz)) return;
-        foreach (var pasta in Subpastas(Path.Combine(raiz, "web"))) adicionar(pasta, Familias.Web);
-        foreach (var pasta in Subpastas(Path.Combine(raiz, "framework"))) adicionar(pasta, Familias.Framework);
-        var pda = Subpastas(Path.Combine(raiz, "pda")).ToList();
-        foreach (var pasta in pda.Where(p => !EhFrameworkDoApp(p))) adicionar(pasta, Familias.App);
-        foreach (var pasta in pda.Where(EhFrameworkDoApp)) adicionar(pasta, Familias.FrameworkTc);
-    }
-
-    static bool EhFrameworkDoApp(string pasta) =>
-        Path.GetFileName(pasta).StartsWith("framework", StringComparison.OrdinalIgnoreCase);
-
-    static IEnumerable<string> Subpastas(string pasta)
+    internal static IEnumerable<string> Subpastas(string pasta)
     {
         try
         {
-            return Directory.Exists(pasta) ? Directory.GetDirectories(pasta).Order(StringComparer.OrdinalIgnoreCase) : [];
+            return Directory.Exists(pasta)
+                ? Directory.GetDirectories(pasta).Where(p => !Path.GetFileName(p).StartsWith('.')).Order(StringComparer.OrdinalIgnoreCase)
+                : [];
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {

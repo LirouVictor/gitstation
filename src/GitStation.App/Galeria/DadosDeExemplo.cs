@@ -16,7 +16,7 @@ public sealed class ConfiguracaoDeExemplo : IConfiguracaoDeProjetos
 
     public ConfiguracaoDeExemplo()
     {
-        var padrao = CatalogoDeProjetos.Padrao();
+        var padrao = CatalogoDeProjetos.Padrao() with { Grupos = CatalogoDePasta.GruposDasPastas };
         Catalogo = padrao;
         Projetos =
         [
@@ -50,7 +50,7 @@ public sealed class ConfiguracaoDeExemplo : IConfiguracaoDeProjetos
         return Resultado.Ok();
     }
 
-    public Resultado<Nada> SalvarRaiz(string raiz) => Resultado.Ok();
+    public Resultado<Nada> SalvarRaiz(string raiz, IReadOnlyCollection<string> encontrados, IReadOnlyCollection<string> mostrados) => Resultado.Ok();
 }
 
 /// <summary>Uma situacao para cada tipo de linha que a grade sabe mostrar.</summary>

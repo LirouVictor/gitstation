@@ -66,6 +66,8 @@ Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitSt
 
 Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. **Clonar** baixa um repositório numa pasta vazia e **Inicializar** cria um repositório numa pasta local.
 
+**Pasta raiz…** escolhe uma pasta cujos repositórios entram no dashboard sozinhos: os das subpastas dela e os um nível abaixo (`raiz\projeto` e `raiz\cliente\projeto`). O app mostra a lista do que encontrou, toda marcada; os desmarcados ficam ocultos. Repositório novo nessa pasta aparece sem pedir nada. **Ocultos…** reabre a lista para mostrar ou esconder de novo, e **Remover projeto** num repositório da pasta raiz o põe entre os ocultos. A pasta raiz não cria grupos: os grupos são só os que você monta.
+
 Na grade de projetos e no histórico, arraste os cabeçalhos para mudar a ordem das colunas e as divisórias para ajustar a largura. Cada tela lembra seu layout. No menu do cabeçalho, escolha **Restaurar colunas padrão** para desfazer esses ajustes.
 
 Para mudar a ordem dos projetos, arraste a alça ao lado do nome até a posição desejada. A linha de destaque indica onde soltar. O menu **Posição na lista** também oferece comandos de movimento. Para recuperar a ordem original, escolha **Restaurar ordem dos projetos** no menu do cabeçalho.

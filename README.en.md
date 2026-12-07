@@ -67,6 +67,8 @@ The app data (projects, groups, preferences) is kept in `%LOCALAPPDATA%\GitStati
 
 In **Settings → Projects**, use **Add folder** to register a repository or to look for repositories in the subfolders. **Clone** downloads a repository into an empty folder and **Initialize** creates a repository in a local folder.
 
+**Root folder…** picks a folder whose repositories join the dashboard on their own: those in its subfolders and one level below (`root\project` and `root\client\project`). The app shows the list of what it found, all checked; unchecked ones stay hidden. A new repository in that folder shows up without any step. **Hidden…** reopens the list to show or hide them again, and **Remove project** on a repository from the root folder puts it among the hidden ones. The root folder does not create groups: the groups are only the ones you make.
+
 In the projects grid and in the history, drag the headers to change the column order and the dividers to adjust the width. Each screen remembers its layout. In the header menu, choose **Restore default columns** to undo these adjustments.
 
 To change the order of the projects, drag the handle next to the name to the desired position. The highlight line shows where to drop it. The **Position in the list** menu also offers move commands. To get the original order back, choose **Restore project order** in the header menu.

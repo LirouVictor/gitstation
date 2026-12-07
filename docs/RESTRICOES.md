@@ -55,6 +55,12 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 - O WebView2 pode inicializar o controle e falhar ao iniciar GPU ou renderizador em processos isolados pelo sandbox. Se todos os testes do Monaco expirarem, confira `ProcessFailed` e repita em um processo Windows normal com dados de teste antes de atribuir a falha ao bundle.
 - No Monaco, o mesmo deslocamento vertical em pixels pode referir-se a outra linha após a quebra do texto ou o redimensionamento. Capture a posição lógica antes do layout, recalcule a altura depois e descarte a âncora se o modelo mudou.
 
+## Projetos
+
+- A pasta raiz acha repositórios em `raiz\*` e, quando a subpasta não é repositório, em `raiz\*\*` (pastas começando com `.` ficam de fora). Não atribui grupo nem família: grupo vem só de `Projetos` explícito ou de `Padroes` do próprio grupo. Até a 0.2.36 a raiz seguia `web`, `framework` e `pda` (com `pda\framework*` no FRAMEWORK-TC) e os grupos com `Familia` e `DescobertaAutomatica` recebiam esses projetos sozinhos.
+- `MigracaoDasFamilias` roda ao abrir o catálogo: grupo com `Familia` e `DescobertaAutomatica` recebe na lista `Projetos` o que a regra antiga daria (menos os `ProjetosExcluidos`) e perde a descoberta automática; o catálogo de antes fica em `projetos-backup.json`. Sem grupo assim, devolve a mesma instância e o arquivo não é regravado.
+- `Ocultos` guarda só os desmarcados da raiz e das pastas de busca, para repositório novo aparecer sozinho. Não esconde o que está em `Repositorios` nem em `Projetos` de um grupo. O Remover de Configurações > Projetos usa `CatalogoDeProjetos.SemProjeto`: se o caminho é achado pela raiz ou pela busca, ele também entra nos ocultos, senão voltaria na próxima leitura.
+
 ## Ambiente
 
 - A pasta do repositório pode ter sido criada por outro usuário do Windows (o sandbox do Codex). O git recusa com "dubious ownership". Para só consultar, use `git -c safe.directory=* ...`. Para trabalhar direto, o dono da pasta deve ser liberado com `git config --global --add safe.directory <pasta>`.
