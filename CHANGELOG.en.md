@@ -1,6 +1,6 @@
 # GitStation release history
 
-## In development
+## 0.2.38 - 2026-12-07
 
 ### Added
 
