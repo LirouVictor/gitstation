@@ -859,6 +859,8 @@
   <data name="OperacaoExcluirNesteComputadorLocal" xml:space="preserve"><value>Delete locally</value></data>
   <data name="OperacaoExcluirTambemNoOriginRemoto" xml:space="preserve"><value>Also delete from origin</value></data>
   <data name="OperacaoCriarBackupBackupNomeDataAntes" xml:space="preserve"><value>Create a backup (backup/&lt;name&gt;-&lt;date&gt;) before deleting</value></data>
+  <data name="OperacaoEnviarBackupAoOrigin" xml:space="preserve"><value>Also push the backup to origin</value></data>
+  <data name="OperacaoEnviarBackupAoOriginAjuda" xml:space="preserve"><value>Applies to what is deleted on origin. Unchecked, the backup stays on this computer only.</value></data>
   <data name="OperacaoEscolhaAoMenosUmaBranchOu" xml:space="preserve"><value>Choose at least one branch or tag.</value></data>
   <data name="OperacaoHaBranchSensivelMainMasterDevelop" xml:space="preserve"><value>The list includes a sensitive branch (main, master, develop, or release*).</value></data>
   <data name="OperacaoAExclusaoSeraFeitaSEMBackup" xml:space="preserve"><value>The selected refs will be deleted without a backup.</value></data>

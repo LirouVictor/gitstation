@@ -389,6 +389,8 @@
   <data name="ExcluirBranchSensivel" xml:space="preserve"><value>Sensitive branch (main, master, develop, release*) or deletion without backup.</value></data>
   <data name="ExcluirConfirmeNoDialogo" xml:space="preserve"><value>Confirm in the dialog.</value></data>
   <data name="ExcluirComBackup" xml:space="preserve"><value>Each item is copied to {0}&lt;name&gt;-&lt;date&gt; before it is deleted.</value></data>
+  <data name="BackupSoLocal" xml:space="preserve"><value>The backup stays on this computer only.</value></data>
+  <data name="BackupTambemNoOrigin" xml:space="preserve"><value>The backup is also pushed to origin.</value></data>
   <data name="ExcluirSemBackup" xml:space="preserve"><value>NO backup: deleted content can only be recovered through the reflog.</value></data>
   <data name="VejaASaida" xml:space="preserve"><value>See the Output.</value></data>
   <data name="ExcluirNadaExcluido" xml:space="preserve"><value>nothing was deleted</value></data>

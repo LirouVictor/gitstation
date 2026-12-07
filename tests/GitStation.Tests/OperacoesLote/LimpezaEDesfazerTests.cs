@@ -56,6 +56,28 @@ public sealed class LimpezaEDesfazerTests : NucleoGitBase
         Branches().Should().NotContain(b => b.StartsWith("backup/", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Limpeza_no_origin_so_envia_o_backup_com_a_opcao(bool enviar)
+    {
+        var opcoes = new OpcoesDeLimpeza(Mescladas: false, Inativas: true, Dias: 0, Local: false, Remoto: true) { EnviarBackup = enviar };
+        var operacao = new LimpezaEmLote(Projetos, Dialogos, Progresso, GitExec, Consultas,
+            new ExclusorDeRefs(GitExec, Consultas, new RegrasDeProtecao([])), new RegrasDeProtecao([]));
+        var previa = await operacao.ListarAsync([Projeto], opcoes);
+        var item = previa.Itens.Single(i => i.Alvo.Nome == "feature/exemplo");
+        item.Alvo.DispensaBackup.Should().BeFalse("não tem merge: precisa de backup");
+
+        var resultado = Unico(await operacao.ExecutarAsync(opcoes with { Selecionadas = [item.Chave] }));
+
+        resultado.Situacao.Should().Be(Situacao.Ok, resultado.Mensagem);
+        Repo.Rodar("ls-remote", "--heads", "origin", "feature/exemplo").Should().BeEmpty();
+        Branches().Should().Contain(b => b.StartsWith("backup/feature-exemplo-", StringComparison.Ordinal));
+        var noOrigin = Repo.Rodar("ls-remote", "--heads", "origin", "backup/*");
+        if (enviar) noOrigin.Should().NotBeEmpty();
+        else noOrigin.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Limpeza_sem_selecao_e_recusada()
     {

@@ -37,10 +37,11 @@ public sealed class AcoesDeManutencao(
             new CampoTexto("dias", Textos.Ler("ManutDiasInatividade"), "90"),
             new CampoCaixa("local", Textos.Ler("ManutNesteComputador"), true),
             new CampoCaixa("remoto", Textos.Ler("ManutNoOrigin")),
-        ], Textos.Ler("VerPrevia"), Altura: 560)) is not RespostaDeFormulario r) return;
+            new CampoCaixa("enviarBackup", Textos.Ler("OperacaoEnviarBackupAoOrigin"), Ajuda: Textos.Ler("OperacaoEnviarBackupAoOriginAjuda"), DependeDe: "remoto"),
+        ], Textos.Ler("VerPrevia"), Altura: 620)) is not RespostaDeFormulario r) return;
 
         var dias = int.TryParse(r.Texto("dias"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var d) && d > 0 ? d : 90;
-        var opcoes = new OpcoesDeLimpeza(r.Texto("base"), r.Caixa("mescladas"), r.Caixa("inativas"), dias, r.Caixa("local"), r.Caixa("remoto"));
+        var opcoes = new OpcoesDeLimpeza(r.Texto("base"), r.Caixa("mescladas"), r.Caixa("inativas"), dias, r.Caixa("local"), r.Caixa("remoto")) { EnviarBackup = r.Caixa("remoto") && r.Caixa("enviarBackup") };
         saida.Escrever(Textos.Ler("ManutProcurando"), TipoDeLinha.Fraco);
         var previa = await limpeza.ListarAsync(projetos.Marcados, opcoes);
         foreach (var aviso in previa.Avisos) saida.Escrever(aviso, TipoDeLinha.Aviso);

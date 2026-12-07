@@ -41,7 +41,9 @@ public sealed record RefsDoOrigin(IReadOnlyDictionary<string, string> Branches, 
 
 /// <param name="Backup">Antes de apagar, copia o conteúdo para uma branch nova; se o backup falhar nada é apagado.</param>
 /// <param name="Prefixo">Prefixo da branch de backup (ex.: <c>backup/</c>).</param>
-public sealed record OpcoesDeBackup(bool Backup, string Prefixo, DateTime Data);
+/// <param name="EnviarAoOrigin">Só com ele o backup vai ao origin (quando a branch é apagada lá). Sem ele, o backup é só local, mesmo
+/// quando a branch existia só no origin: a cópia sai do sha remoto lido na prévia.</param>
+public sealed record OpcoesDeBackup(bool Backup, string Prefixo, DateTime Data, bool EnviarAoOrigin = false);
 
 public sealed record ResultadoDaExclusao(IReadOnlyList<string> Feito, IReadOnlyList<string> Backups, bool Falhou, string Detalhe = "");
 
@@ -185,7 +187,7 @@ public sealed class ExclusorDeRefs(IGit git, ConsultasGit consultas, IRegrasDePr
             criados.Add(nome);
         }
 
-        return alvo.ExcluirRemoto ? await EnviarBackupsAsync(repo, alvo, criados, cancelar) : null;
+        return alvo.ExcluirRemoto && opcoes.EnviarAoOrigin ? await EnviarBackupsAsync(repo, alvo, criados, cancelar) : null;
     }
 
     async Task<string?> EnviarBackupsAsync(string repo, AlvoDeExclusao alvo, List<string> backups, CancellationToken cancelar)

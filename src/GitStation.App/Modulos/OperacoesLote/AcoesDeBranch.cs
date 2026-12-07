@@ -63,7 +63,8 @@ public sealed class AcoesDeBranch(
             new CampoCaixa("local", Textos.Ler("OperacaoExcluirNesteComputadorLocal"), true),
             new CampoCaixa("remoto", Textos.Ler("OperacaoExcluirTambemNoOriginRemoto")),
             new CampoCaixa("backup", Textos.Ler("OperacaoCriarBackupBackupNomeDataAntes"), true),
-        ], Textos.Ler("VerPrevia"), Altura: 460)) is not RespostaDeFormulario r) return;
+            new CampoCaixa("enviarBackup", Textos.Ler("OperacaoEnviarBackupAoOrigin"), Ajuda: Textos.Ler("OperacaoEnviarBackupAoOriginAjuda"), DependeDe: "backup"),
+        ], Textos.Ler("VerPrevia"), Altura: 520)) is not RespostaDeFormulario r) return;
 
         var nomes = r.Lista("nomes").SelectMany(ExcluirEmLote.SepararNomes).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (nomes.Count == 0)
@@ -72,7 +73,7 @@ public sealed class AcoesDeBranch(
             return;
         }
 
-        var opcoes = new OpcoesDeExclusao(nomes, r.Caixa("local"), r.Caixa("remoto"), r.Caixa("backup"));
+        var opcoes = new OpcoesDeExclusao(nomes, r.Caixa("local"), r.Caixa("remoto"), r.Caixa("backup")) { EnviarBackup = r.Caixa("backup") && r.Caixa("enviarBackup") };
         if (ExcluirEmLote.ExigeConfirmacaoExtra(opcoes))
         {
             var motivo = opcoes.Backup ? Textos.Ler("OperacaoHaBranchSensivelMainMasterDevelop") : Textos.Ler("OperacaoAExclusaoSeraFeitaSEMBackup");

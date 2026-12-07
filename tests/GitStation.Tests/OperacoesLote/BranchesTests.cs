@@ -35,9 +35,39 @@ public sealed class BranchesTests : NucleoGitBase
     }
 
     [Fact]
-    public async Task Excluir_remoto_apaga_no_origin_e_envia_o_backup()
+    public async Task Excluir_remoto_com_backup_e_sem_envio_deixa_o_backup_so_local()
     {
+        var sha = Repo.Rodar("rev-parse", "feature/exemplo");
+
         var item = Unico(await Excluir(new RegrasDeProtecao([])).ExecutarAsync(Opcoes("feature/exemplo", remoto: true)));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Repo.Rodar("ls-remote", "--heads", "origin", "feature/exemplo").Should().BeEmpty();
+        Repo.Rodar("ls-remote", "--heads", "origin", "backup/*").Should().BeEmpty("sem a opção, backup não vai ao origin");
+        Repo.Rodar("rev-parse", Branches().Single(b => b.StartsWith("backup/feature-exemplo-", StringComparison.Ordinal))).Should().Be(sha);
+    }
+
+    [Fact]
+    public async Task Excluir_so_no_origin_sem_envio_cria_o_backup_local_do_sha_remoto()
+    {
+        Repo.Rodar("checkout", "feature/exemplo");
+        Repo.Commitar("so-no-origin.txt", "x\n", "só no origin");
+        Repo.Rodar("push", "origin", "feature/exemplo");
+        var remoto = Repo.Rodar("rev-parse", "feature/exemplo");
+        Repo.Rodar("checkout", "main");
+        Repo.Rodar("branch", "-D", "feature/exemplo");
+
+        var item = Unico(await Excluir(new RegrasDeProtecao([])).ExecutarAsync(new OpcoesDeExclusao(["feature/exemplo"], Local: false, Remoto: true)));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Repo.Rodar("ls-remote", "--heads", "origin", "feature/exemplo", "backup/*").Should().BeEmpty();
+        Repo.Rodar("rev-parse", Branches().Single(b => b.StartsWith("backup/feature-exemplo-", StringComparison.Ordinal))).Should().Be(remoto);
+    }
+
+    [Fact]
+    public async Task Excluir_remoto_com_a_opcao_de_envio_manda_o_backup_ao_origin()
+    {
+        var item = Unico(await Excluir(new RegrasDeProtecao([])).ExecutarAsync(Opcoes("feature/exemplo", remoto: true) with { EnviarBackup = true }));
 
         item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
         Repo.Rodar("ls-remote", "--heads", "origin", "feature/exemplo").Should().BeEmpty();
@@ -100,7 +130,8 @@ public sealed class BranchesTests : NucleoGitBase
         item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
         Repo.Rodar("tag", "--list", "r1").Should().BeEmpty();
         Repo.Rodar("ls-remote", "--tags", "origin", "r1").Should().BeEmpty();
-        Repo.Rodar("ls-remote", "--heads", "origin", "backup/tag-r1-*").Should().NotBeEmpty();
+        Repo.Rodar("ls-remote", "--heads", "origin", "backup/tag-r1-*").Should().BeEmpty("sem a opção, o backup fica só local");
+        Branches().Should().Contain(b => b.StartsWith("backup/tag-r1-", StringComparison.Ordinal));
     }
 
     [Fact]

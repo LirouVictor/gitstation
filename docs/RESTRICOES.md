@@ -4,6 +4,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 ## Git
 
+- Branch de backup não vai ao origin sem a opção explícita do usuário. Hoje só Excluir e Limpeza podem enviar (`OpcoesDeBackup.EnviarAoOrigin`, desmarcado por padrão, caixa "Enviar o backup também para o origin"); reset, combinar commits e a fila de cherry-pick criam o backup só local. Funcionalidade nova que cria backup segue a mesma regra: local por padrão e, se a branch apagada existia só no origin, a cópia local sai do sha remoto lido na prévia.
 - Ao recarregar o diff local, cancele a prévia em andamento antes de consultar o Git e só exiba um resultado se o arquivo ainda estiver selecionado. O estado vazio precisa esconder também o WebView2.
 
 - Descartar um arquivo rastreado exige o registro de status v2 da prévia (inclui os objetos de HEAD e do índice) e o SHA-256 do conteúdo local. Tanto a lista do diff quanto o formulário de commit precisam usar o mesmo leitor.

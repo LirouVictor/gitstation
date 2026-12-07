@@ -389,6 +389,8 @@
   <data name="ExcluirBranchSensivel" xml:space="preserve"><value>Branch sensível (main, master, develop, release*) ou exclusão sem backup.</value></data>
   <data name="ExcluirConfirmeNoDialogo" xml:space="preserve"><value>Confirme no diálogo.</value></data>
   <data name="ExcluirComBackup" xml:space="preserve"><value>Cada item é copiado para {0}&lt;nome&gt;-&lt;data&gt; antes de ser apagado.</value></data>
+  <data name="BackupSoLocal" xml:space="preserve"><value>O backup fica só neste computador.</value></data>
+  <data name="BackupTambemNoOrigin" xml:space="preserve"><value>O backup também é enviado ao origin.</value></data>
   <data name="ExcluirSemBackup" xml:space="preserve"><value>SEM backup: o conteúdo apagado só volta pelo reflog.</value></data>
   <data name="VejaASaida" xml:space="preserve"><value>Veja a Saída.</value></data>
   <data name="ExcluirNadaExcluido" xml:space="preserve"><value>nada foi excluído</value></data>

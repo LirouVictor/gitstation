@@ -859,6 +859,8 @@
   <data name="OperacaoExcluirNesteComputadorLocal" xml:space="preserve"><value>Excluir neste computador (local)</value></data>
   <data name="OperacaoExcluirTambemNoOriginRemoto" xml:space="preserve"><value>Excluir também no origin (remoto)</value></data>
   <data name="OperacaoCriarBackupBackupNomeDataAntes" xml:space="preserve"><value>Criar backup (backup/&lt;nome&gt;-&lt;data&gt;) antes de apagar</value></data>
+  <data name="OperacaoEnviarBackupAoOrigin" xml:space="preserve"><value>Enviar o backup também para o origin</value></data>
+  <data name="OperacaoEnviarBackupAoOriginAjuda" xml:space="preserve"><value>Vale para o que for apagado no origin. Desmarcado, o backup fica só neste computador.</value></data>
   <data name="OperacaoEscolhaAoMenosUmaBranchOu" xml:space="preserve"><value>Escolha ao menos uma branch ou tag.</value></data>
   <data name="OperacaoHaBranchSensivelMainMasterDevelop" xml:space="preserve"><value>Há branch sensível (main, master, develop ou release*) na lista.</value></data>
   <data name="OperacaoAExclusaoSeraFeitaSEMBackup" xml:space="preserve"><value>A exclusão será feita SEM backup.</value></data>

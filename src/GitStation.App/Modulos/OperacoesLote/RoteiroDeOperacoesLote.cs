@@ -62,6 +62,7 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
             new CampoCaixa("local", "Excluir neste computador (local)", true),
             new CampoCaixa("remoto", "Excluir também no origin (remoto)"),
             new CampoCaixa("backup", "Criar backup (backup/<nome>-<data>) antes de apagar", true),
+            new CampoCaixa("enviarBackup", "Enviar o backup também para o origin", DependeDe: "backup"),
         ], "Ver prévia", Altura: 500));
 
         yield return ("limpeza", new("Limpeza de branches", "Marque o que deve ser excluído.",

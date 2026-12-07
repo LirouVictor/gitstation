@@ -10,7 +10,11 @@ namespace GitStation.Core.Operacoes.Limpeza;
 public sealed record OpcoesDeLimpeza(
     string Base = "", bool Mescladas = true, bool Inativas = false, int Dias = 90, bool Local = true, bool Remoto = false,
     bool Backup = true, string PrefixoDoBackup = "backup/", IReadOnlyList<string>? Selecionadas = null, bool ConfirmouExtra = false,
-    IReadOnlyList<ItemDeLimpeza>? Previa = null);
+    IReadOnlyList<ItemDeLimpeza>? Previa = null)
+{
+    /// <summary>Também envia o backup ao origin quando a branch é apagada lá. Desligado, o backup fica só neste computador.</summary>
+    public bool EnviarBackup { get; init; }
+}
 
 /// <summary>Uma branch candidata. Mescladas vêm marcadas, exceto as de mesmo commit da base; só-inativas vêm desmarcadas.</summary>
 public sealed record ItemDeLimpeza(Projeto Projeto, AlvoDeExclusao Alvo, string Motivo, DateTime Ultimo, string Autor, bool Mesclada, bool Inativa, bool MarcarPadrao)
@@ -83,7 +87,7 @@ public sealed class LimpezaEmLote(
 
         var atuais = (await ListarAsync([projeto], opcoes, cancelar)).Itens.ToDictionary(i => i.Chave, StringComparer.Ordinal);
 
-        var backup = new OpcoesDeBackup(opcoes.Backup, opcoes.PrefixoDoBackup, DateTime.Now);
+        var backup = new OpcoesDeBackup(opcoes.Backup, opcoes.PrefixoDoBackup, DateTime.Now, opcoes.EnviarBackup);
         var (feitas, falhas, backups, partes) = (0, 0, new List<string>(), new List<string>());
         foreach (var item in itens)
         {

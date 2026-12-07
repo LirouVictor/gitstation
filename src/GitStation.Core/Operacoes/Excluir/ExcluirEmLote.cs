@@ -7,6 +7,9 @@ namespace GitStation.Core.Operacoes.Excluir;
 public sealed record OpcoesDeExclusao(
     IReadOnlyList<string> Nomes, bool Local = true, bool Remoto = false, bool Backup = true, string PrefixoDoBackup = "backup/", bool ConfirmouExtra = false)
 {
+    /// <summary>Também envia o backup ao origin quando a branch é apagada lá. Desligado, o backup fica só neste computador.</summary>
+    public bool EnviarBackup { get; init; }
+
     internal IReadOnlyList<PreviaDeExclusao> Previa { get; init; } = [];
 }
 
@@ -64,14 +67,16 @@ public sealed partial class ExcluirEmLote(
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDeExclusao opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
         var detalhes = opcoes.Previa.Select(i => $"{i.Projeto.Nome}: {Descrever(i.Alvo)}").ToList();
-        var texto = opcoes.Backup ? Mensagens.Formatar("ExcluirComBackup", opcoes.PrefixoDoBackup) : Mensagens.Ler("ExcluirSemBackup");
+        var texto = opcoes.Backup
+            ? Mensagens.Formatar("ExcluirComBackup", opcoes.PrefixoDoBackup) + " " + Mensagens.Ler(opcoes.Remoto && opcoes.EnviarBackup ? "BackupTambemNoOrigin" : "BackupSoLocal")
+            : Mensagens.Ler("ExcluirSemBackup");
         return Task.FromResult<Previa?>(new Previa(Mensagens.Ler("ExcluirNome"), texto, detalhes) { Destrutiva = true });
     }
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeExclusao>> ExecutarEmProjeto(Projeto projeto, OpcoesDeExclusao opcoes, CancellationToken cancelar)
     {
         var alvos = opcoes.Previa.Where(i => i.Projeto.Caminho == projeto.Caminho).Select(i => i.Alvo);
-        var backup = new OpcoesDeBackup(opcoes.Backup, opcoes.PrefixoDoBackup, DateTime.Now);
+        var backup = new OpcoesDeBackup(opcoes.Backup, opcoes.PrefixoDoBackup, DateTime.Now, opcoes.EnviarBackup);
         var partes = new List<string>();
         var backups = new List<string>();
         var (excluidos, falhas, avisos) = (0, 0, 0);
