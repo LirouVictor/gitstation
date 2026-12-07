@@ -6,6 +6,8 @@
 
 <p align="center">Cliente Git para Windows feito para quem trabalha com vários repositórios e projetos ao mesmo tempo.</p>
 
+<p align="center"><strong>Português</strong> · <a href="README.en.md">English</a></p>
+
 O GitStation junta num painel só todos os repositórios que você acompanha: mostra a branch e a situação de cada um, roda Fetch, Pull, Checkout, Commit e Push em lote nos projetos marcados e abre histórico, diff, conflito e explorador de qualquer um deles sem sair do app. Usa o Git do Windows; a interface é WPF e o motor é .NET 10.
 
 <p align="center">
