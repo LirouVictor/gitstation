@@ -85,7 +85,6 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoMudarGrade(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(GradeDeProjetosViewModel.Busca)) AtualizarListaDeComandos();
         if (e.PropertyName == nameof(GradeDeProjetosViewModel.TemFonteDeVersao)) AtualizarColunaVersao();
         if (e.PropertyName is nameof(GradeDeProjetosViewModel.QuantidadeMarcada) or nameof(GradeDeProjetosViewModel.Total)
             or nameof(GradeDeProjetosViewModel.TextoForaDaBusca)) Cabecalho.InvalidateMeasure();

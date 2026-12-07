@@ -83,7 +83,8 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         _coordenador.Alterado += AoMudarOperacao;
         _projetos.Alterado += AoMudarSelecao;
         Grade.Lida += () => BarraLateral.AtualizarSaude(Grade.Saude());
-        Grade.Visiveis.CollectionChanged += (_, _) => Saida.LinhasDaGrade = Grade.LinhasEquivalentes;
+        // Uma vez por filtragem (o Filtrar avisa LinhasEquivalentes no fim), não a cada linha que entra ou sai: cada troca
+        // recalcula a altura da grade e da Saída.
         Grade.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(GradeDeProjetosViewModel.LinhasEquivalentes)) Saida.LinhasDaGrade = Grade.LinhasEquivalentes;

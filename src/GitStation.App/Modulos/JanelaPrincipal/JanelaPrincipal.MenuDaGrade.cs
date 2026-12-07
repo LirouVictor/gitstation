@@ -32,6 +32,7 @@ public partial class JanelaPrincipal
 
     void FocarGrade()
     {
+        AplicarBuscaPendente();
         if (Grade.Items.Count == 0) return;
         if (Grade.SelectedItem is null) Grade.SelectedIndex = 0;
         Grade.ScrollIntoView(Grade.SelectedItem);

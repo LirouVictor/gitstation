@@ -530,9 +530,11 @@
               <DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate>
             </ui:Button.ContentTemplate>
           </ui:Button>
-          <!-- Opção Busca única: no lugar do botão da paleta, filtra a grade e lista abaixo os comandos que batem. -->
+          <!-- Opção Busca única: no lugar do botão da paleta, filtra a grade e lista abaixo os comandos que batem.
+               Delay=150 nas duas buscas: a grade filtra numa pausa da digitação, não a cada tecla; a lista de comandos e o texto
+               respondem na hora (TextChanged), e Enter, setas e Esc aplicam a busca pendente na hora. -->
           <c:CampoDeBusca x:Name="BuscaUnica" Visibility="Collapsed" HorizontalAlignment="Stretch" MaxWidth="680" Margin="128,0"
-                          Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="AoTeclaNaBuscaUnica"
+                          Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}" PreviewKeyDown="AoTeclaNaBuscaUnica" TextChanged="AoDigitarNaBuscaUnica"
                           LostKeyboardFocus="AoSairDaBuscaUnica"/>
         </Grid>
         <Border x:Name="AvisoDeAtualizacao" Visibility="Collapsed" Style="{StaticResource Cartao.Padrao}" Margin="16,8,16,0" Padding="10">
@@ -552,7 +554,7 @@
           <Border Width="4" Height="20" CornerRadius="2" Background="{DynamicResource Tema.Destaque}" VerticalAlignment="Center" Margin="0,1,9,0"/>
           <TextBlock Text="{loc:Texto Projetos}" Style="{StaticResource Texto.Titulo}" VerticalAlignment="Center"/>
         </StackPanel>
-        <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="2" Width="{Binding ActualWidth, ElementName=EspacoDaBusca}" MaxWidth="280" HorizontalAlignment="Right" VerticalAlignment="Center" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="{loc:Texto BuscarProjeto}" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged}"/>
+        <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="2" Width="{Binding ActualWidth, ElementName=EspacoDaBusca}" MaxWidth="280" HorizontalAlignment="Right" VerticalAlignment="Center" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="{loc:Texto BuscarProjeto}" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}"/>
         <Border x:Name="EspacoDaBusca" Grid.Column="2" IsHitTestVisible="False"/>
         <ui:Button x:Name="BotaoAtualizarStatus" Grid.Column="3" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="{loc:Texto AtualizarStatus}" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}"/>
 

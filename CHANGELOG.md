@@ -2,6 +2,10 @@
 
 ## Em desenvolvimento
 
+### Melhorado
+
+- A busca de projeto e a busca única ficaram mais leves ao digitar. A grade filtra numa pausa da digitação (150 ms), e não a cada tecla, e só tira ou devolve as linhas que mudam, em vez de refazer a grade inteira. A lista de comandos da busca única continua respondendo na hora, e Enter aplica a busca na hora. Com 50 projetos, cada tecla custava de 34 a 98 ms (picos de até 900 ms) e agora custa de 2 a 22 ms.
+
 ### Corrigido
 
 - Fechar o app no meio da leitura dos projetos encerra o git que estava lendo. Antes ele seguia rodando por alguns instantes com a pasta do projeto em uso, e nesse tempo o Windows não deixava apagar nem renomear a pasta.

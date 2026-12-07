@@ -61,7 +61,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         _projetos.Alterado += AoAlterarProjetos;
     }
 
-    public ObservableCollection<ItemDeProjeto> Visiveis { get; } = [];
+    public ColecaoSincronizada<ItemDeProjeto> Visiveis { get; } = [];
 
     public int Total => _todos.Count;
     public bool SemProjetos => Total == 0;
@@ -131,6 +131,9 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     [RelayCommand]
     public void LimparBusca() => Busca = "";
+
+    /// <summary>Algum projeto bate com o texto (sem esperar a grade filtrar, que vem depois de uma pausa na digitação).</summary>
+    public bool AlgumCorresponde(string busca) => _todos.Any(i => i.Corresponde(busca.Trim()));
 
     /// <summary>F5 ou botão Atualizar: lê de novo, mesmo dentro do intervalo.</summary>
     [RelayCommand]
@@ -254,11 +257,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     {
         var busca = Busca.Trim();
         var alvo = ProjetosNaOrdem().Where(i => i.Corresponde(busca)).ToList();
-        if (!alvo.SequenceEqual(Visiveis))
-        {
-            Visiveis.Clear();
-            foreach (var item in alvo) Visiveis.Add(item);
-        }
+        if (!alvo.SequenceEqual(Visiveis)) Visiveis.Sincronizar(alvo);
 
         OnPropertyChanged(nameof(SemLinhas));
         OnPropertyChanged(nameof(TituloVazio));

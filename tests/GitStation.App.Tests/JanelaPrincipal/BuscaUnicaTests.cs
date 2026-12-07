@@ -67,6 +67,16 @@ public sealed class BuscaUnicaTests
         janela.BotaoAtualizarStatus.Content.Should().NotBeNull();
         await Comando("janela.buscar-projetos");
         Focado().Should().BeSameAs(janela.CampoDeBusca, "Ctrl+F foca a busca de projeto");
+        // A busca de projeto também espera a pausa da digitação, mas Enter aplica na hora.
+        janela.CampoDeBusca.Text = "zzz";
+        modelo.Grade.Busca.Should().BeEmpty();
+        janela.CampoDeBusca.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(janela.CampoDeBusca)!, 0, Key.Enter)
+        {
+            RoutedEvent = Keyboard.PreviewKeyDownEvent,
+        });
+        modelo.Grade.Busca.Should().Be("zzz");
+        modelo.Grade.LimparBusca();
+        await Ocioso();
         janela.AbrirPaleta();
         (paleta.Aberta, paleta.SoLista).Should().Be((true, false), "Ctrl+K abre a paleta de sempre");
         paleta.Fechar();
@@ -90,9 +100,15 @@ public sealed class BuscaUnicaTests
         lista.Itens.Should().HaveCount(BuscaDeComandos.Filtrar(catalogo.Todos, "").Count);
         lista.Selecionado.Should().BeNull("com a busca vazia, Enter não executa nada sozinho");
 
-        // Digitar filtra a grade; sem comando que bata, a lista fecha.
-        janela.BuscaUnica.Text = "zzz-projeto";
+        // Digitar filtra a grade numa pausa da digitação (uma vez por rajada); sem comando que bata, a lista fecha na hora.
+        var filtragens = 0;
+        modelo.Grade.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(GradeDeProjetosViewModel.Busca)) filtragens++; };
+        foreach (var tecla in new[] { "z", "zz", "zzz", "zzz-", "zzz-projeto" }) janela.BuscaUnica.Text = tecla;
+        paleta.Aberta.Should().BeFalse("a lista de comandos não espera a pausa");
+        (modelo.Grade.Busca, filtragens).Should().Be(("", 0), "a grade ainda não filtrou");
+        await Task.Delay(400);
         await Ocioso();
+        filtragens.Should().Be(1, "uma filtragem por rajada de teclas");
         modelo.Grade.Busca.Should().Be("zzz-projeto");
         modelo.Grade.TituloVazio.Should().Contain("zzz-projeto", "a grade mostra a busca sem resultados");
         paleta.Aberta.Should().BeFalse();

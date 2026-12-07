@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.IO;
 using GitStation.App.Controles;
 using GitStation.App.Galeria;
@@ -89,6 +90,35 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
             await Task.Delay(Timeout.Infinite, cancelar);
             return [];
         }
+    }
+
+    [Fact]
+    public void Filtrar_mexe_so_nas_linhas_que_mudam_e_avisa_a_altura_uma_vez_por_filtragem()
+    {
+        using var grade = Grade();
+        var todos = grade.Visiveis.ToList();
+        var lojas = todos.Count(i => i.Corresponde("loja"));
+        (lojas, todos.Count - lojas).Should().Match<(int, int)>(c => c.Item1 > 0 && c.Item2 > 0, "os dados de exemplo têm projetos dos dois tipos");
+        var avisos = new List<NotifyCollectionChangedAction>();
+        var alturas = 0;
+        grade.Visiveis.CollectionChanged += (_, e) => avisos.Add(e.Action);
+        grade.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(GradeDeProjetosViewModel.LinhasEquivalentes)) alturas++; };
+
+        grade.Busca = "loja";
+        avisos.Should().HaveCount(todos.Count - lojas).And.OnlyContain(a => a == NotifyCollectionChangedAction.Remove, "quem bate continua com a linha já criada");
+        alturas.Should().Be(1, "a altura da grade e da Saída é recalculada uma vez por filtragem, não por linha");
+
+        avisos.Clear();
+        grade.Busca = "";
+        avisos.Should().HaveCount(todos.Count - lojas).And.OnlyContain(a => a == NotifyCollectionChangedAction.Add);
+        grade.Visiveis.Should().Equal(todos, "cada linha volta ao seu lugar");
+        alturas.Should().Be(2);
+
+        grade.Busca = "nada-assim";
+        grade.SemLinhas.Should().BeTrue();
+        grade.TituloVazio.Should().Contain("nada-assim", "a busca sem resultados continua avisando");
+        grade.AlgumCorresponde("nada-assim").Should().BeFalse();
+        grade.AlgumCorresponde("loja").Should().BeTrue("a lista de comandos sabe se algum projeto bate antes da grade filtrar");
     }
 
     [Fact]

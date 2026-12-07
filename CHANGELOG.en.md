@@ -2,6 +2,10 @@
 
 ## In development
 
+### Improved
+
+- Typing in the project search and in the single search is lighter. The grid filters on a pause in typing (150 ms) instead of on every key, and only removes or restores the rows that change instead of rebuilding the whole grid. The single search command list still responds right away, and Enter applies the search right away. With 50 projects, each key took 34 to 98 ms (peaks of up to 900 ms) and now takes 2 to 22 ms.
+
 ### Fixed
 
 - Closing the app while the projects are being read stops the git process that was reading them. Before, it kept running for a few moments with the project folder in use, and during that time Windows would not let you delete or rename the folder.

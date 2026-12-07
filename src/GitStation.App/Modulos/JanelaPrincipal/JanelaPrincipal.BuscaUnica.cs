@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using GitStation.App.Controles;
 using GitStation.App.Localizacao;
@@ -60,7 +62,7 @@ public partial class JanelaPrincipal
     void AtualizarListaDeComandos(bool mostrarTodos = false)
     {
         if (!_buscaUnica || Paleta is not { } paleta || ModeloDaLista is not { } lista) return;
-        var texto = _modelo.Grade.Busca.Trim();
+        var texto = BuscaUnica.Text.Trim();
         if (texto.Length == 0 && !mostrarTodos)
         {
             paleta.Fechar();
@@ -75,9 +77,19 @@ public partial class JanelaPrincipal
         }
 
         // A grade sempre filtra; o comando só vem escolhido (Enter executa) quando nenhum projeto bate com o texto.
-        lista.Selecionado = texto.Length > 0 && _modelo.Grade.Visiveis.Count == 0 ? lista.Itens[0] : null;
+        lista.Selecionado = texto.Length > 0 && !_modelo.Grade.AlgumCorresponde(texto) ? lista.Itens[0] : null;
         MostrarListaDeComandos();
     }
+
+    /// <summary>Enter, setas e Esc não esperam a pausa da digitação: a grade filtra já com o que está no campo.</summary>
+    void AplicarBuscaPendente()
+    {
+        foreach (var campo in new TextBox[] { BuscaUnica, CampoDeBusca })
+            BindingOperations.GetBindingExpression(campo, TextBox.TextProperty)?.UpdateSource();
+    }
+
+    // A lista de comandos acompanha cada tecla; a grade espera a pausa da digitação (Delay do binding).
+    void AoDigitarNaBuscaUnica(object sender, TextChangedEventArgs e) => AtualizarListaDeComandos();
 
     void AoTeclaNaBuscaUnica(object sender, KeyEventArgs e)
     {
@@ -100,6 +112,7 @@ public partial class JanelaPrincipal
         if (e.Key == Key.Escape && _buscaUnica && NaBuscaUnica(e.OriginalSource) && (BuscaUnica.Text.Length > 0 || Paleta is { Aberta: true }))
         {
             Paleta?.Fechar();
+            BuscaUnica.Text = "";
             _modelo.Grade.LimparBusca();
             e.Handled = true;
             return;
