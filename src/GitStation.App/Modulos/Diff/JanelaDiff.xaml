@@ -22,7 +22,7 @@
         <!-- Mesma faixa e barra das outras janelas (JanelaBase): sem isso a barra fica no cinza padrão do WPF UI. -->
         <StackPanel>
             <gs:FaixaDoLogo/>
-            <ui:TitleBar x:Name="Barra" Background="{DynamicResource Tema.Fundo}" ButtonsForeground="{DynamicResource Tema.Texto}"/>
+            <ui:TitleBar x:Name="Barra" Padding="10,4,0,4" Background="{DynamicResource Tema.Fundo}" ButtonsForeground="{DynamicResource Tema.Texto}"/>
         </StackPanel>
         <ListBox x:Name="AbasDosProjetos" Grid.Row="1" Margin="10,0,10,8" Visibility="Collapsed"
                  Style="{StaticResource Lista.Virtualizada}" ScrollViewer.HorizontalScrollBarVisibility="Auto"

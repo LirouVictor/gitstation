@@ -25,7 +25,9 @@
                   <c:FaixaDoLogo/>
                   <!-- Mesma cor do fundo da janela, para não destoar. Com TituloIntegrado (gatilho abaixo) ela desce para a linha do
                        conteúdo, sem título nem fundo: o conteúdo sobe até o topo e só os botões aparecem, no canto direito. -->
-                  <ui:TitleBar x:Name="PART_Barra" Grid.Row="1" Title="{TemplateBinding Title}" ShowMaximize="{TemplateBinding MostrarMaximizar}"
+                  <!-- O WPF UI soma o Padding dos dois lados antes do título (32 px). Com 16 à esquerda e nada à direita, o título
+                       começa nos mesmos 16 px do conteúdo das janelas (AlinhamentoDoTituloTests). -->
+                  <ui:TitleBar x:Name="PART_Barra" Grid.Row="1" Padding="16,4,0,4" Title="{TemplateBinding Title}" ShowMaximize="{TemplateBinding MostrarMaximizar}"
                                ShowMinimize="{TemplateBinding MostrarMinimizar}" Background="{DynamicResource Tema.Fundo}"
                                ButtonsForeground="{DynamicResource Tema.Texto}"/>
                   <!-- Tamanho do texto da Personalização: zoom do conteúdo (LayoutTransform), igual em controles nossos e do WPF UI. -->

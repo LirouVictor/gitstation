@@ -5,7 +5,7 @@
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               Title="Stashes" Width="980" Height="580" MinWidth="740" MinHeight="380" WindowStartupLocation="CenterOwner" MostrarMinimizar="False">
-  <Grid Margin="20,8,20,16">
+  <Grid Margin="16,8,16,16">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <TextBlock x:Name="Instrucao" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
     <Grid Grid.Row="1" Margin="0,8">

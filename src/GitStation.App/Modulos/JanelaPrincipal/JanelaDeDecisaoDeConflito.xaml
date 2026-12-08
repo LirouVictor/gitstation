@@ -6,7 +6,7 @@
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:local="clr-namespace:GitStation.App.Modulos.JanelaPrincipal"
               Title="{loc:Texto InterfaceConflito}" Width="640" Height="500" WindowStartupLocation="CenterOwner" MostrarMinimizar="False" MostrarMaximizar="False" FechaComEsc="True">
-  <Grid Margin="20,8,20,16">
+  <Grid Margin="16,8,16,16">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>

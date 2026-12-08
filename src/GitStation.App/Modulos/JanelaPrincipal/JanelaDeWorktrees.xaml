@@ -4,7 +4,7 @@
               xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               xmlns:c="clr-namespace:GitStation.App.Controles"
               Title="Worktrees" Width="820" Height="500" MinWidth="610" MinHeight="350">
-  <DockPanel Margin="20,8,20,16">
+  <DockPanel Margin="16,8,16,16">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
       <WrapPanel DockPanel.Dock="Right">
         <c:Pilula x:Name="Atualizar" Texto="{loc:Texto AtualizarLista}" Icone="ArrowSync24" Click="AoAtualizar" Margin="0,0,6,0"/>

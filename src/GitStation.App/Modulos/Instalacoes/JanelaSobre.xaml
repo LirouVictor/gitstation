@@ -5,5 +5,5 @@
               xmlns:c="clr-namespace:GitStation.App.Controles"
               xmlns:m="clr-namespace:GitStation.App.Modulos.Instalacoes"
               Title="{loc:Texto InterfaceSobreAtualizacoes}" Width="760" Height="860" MinWidth="620" MinHeight="560" WindowStartupLocation="CenterOwner">
-  <m:PainelDeAtualizacoes Margin="20,0,12,4"/>
+  <m:PainelDeAtualizacoes Margin="16,0,8,4"/>
 </c:JanelaBase>
