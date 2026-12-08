@@ -7,6 +7,10 @@
 - Buscar commit, cherry-pick a partir do histórico ou por nome, adicionar à fila e a lista de tags divergentes leem vários commits num processo git só, e não um por commit: com 30 commits, de cerca de 2,3 s para 0,13 s.
 - "Ver branches que contêm" no histórico responde na hora, com as branches que a grade já leu.
 
+### Corrigido
+
+- A tela de branches não mostra mais a lista do projeto anterior ao trocar de projeto, e as sugestões de destino do cherry-pick não se repetem a cada recarga.
+
 ## 0.2.41 - 2026-12-08
 
 ### Adicionado

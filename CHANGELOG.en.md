@@ -7,6 +7,10 @@
 - Find commit, cherry-pick from history or by name, add to queue and the diverged tags list read many commits in a single git process instead of one per commit: with 30 commits, from about 2.3 s to 0.13 s.
 - "Show branches containing" in history answers instantly, using the branches the grid already read.
 
+### Fixed
+
+- The branches window no longer shows the previous project's list after switching projects, and cherry-pick target suggestions no longer repeat on every reload.
+
 ## 0.2.41 - 2026-12-08
 
 ### Added

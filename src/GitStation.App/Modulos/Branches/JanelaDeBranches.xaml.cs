@@ -45,6 +45,8 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
     readonly AcoesDoProjeto _doProjeto;
     readonly AcoesDeBranch _branch;
     readonly AcoesGit _acoes;
+    // A janela é reaproveitada para outro projeto: a lista de um projeto que chega depois da troca não pode aparecer no outro.
+    readonly LeituraDePrevia _leitura = new();
     Projeto? _projeto;
     IReadOnlyList<LinhaDeBranch> _todas = [];
 
@@ -54,6 +56,7 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
         (_leitor, _doProjeto, _branch, _acoes) = (leitor, doProjeto, branch, acoes);
         InitializeComponent();
         Loaded += async (_, _) => await RecarregarAsync();
+        Closed += (_, _) => _leitura.Cancelar();
         PreviewKeyDown += async (_, e) =>
         {
             if (e.Key != Key.F5) return;
@@ -67,15 +70,24 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
     public void Receber(object? parametro)
     {
         if (parametro is not Projeto projeto) return;
+        if (_projeto is { } anterior && anterior.Caminho != projeto.Caminho)
+        {
+            _todas = [];
+            Grade.ItemsSource = null;
+            Status.Text = Textos.Ler("Carregando");
+        }
         _projeto = projeto;
         Title = Textos.Formatar("BranchesTitulo", projeto.Nome);
         if (IsLoaded) RecarregarAsync().SemEsperar();
     }
 
-    public async Task RecarregarAsync()
+    public Task RecarregarAsync() => _leitura.LerAsync(RecarregarAsync);
+
+    async Task RecarregarAsync(CancellationToken cancelar)
     {
         if (_projeto is not { } projeto) return;
-        var lidas = await _leitor.ListarAsync(projeto.Caminho);
+        var lidas = await _leitor.ListarAsync(projeto.Caminho, cancelar);
+        if (cancelar.IsCancellationRequested || !ReferenceEquals(projeto, _projeto)) return;
         if (!lidas.EhOk)
         {
             Status.Text = lidas.Erro.ToString();
