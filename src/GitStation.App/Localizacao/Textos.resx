@@ -555,7 +555,8 @@
   <data name="InterfaceGuardarERestaurarAlteracoesAutomaticamenteAuto" xml:space="preserve"><value>Guardar e restaurar alterações automaticamente (auto-stash)</value></data>
   <data name="InterfaceDescricaoDoConflito" xml:space="preserve"><value>Descrição do conflito</value></data>
   <data name="InterfaceArquivosEmConflito" xml:space="preserve"><value>Arquivos em conflito</value></data>
-  <data name="InterfaceResolvaOsArquivosOEditorDo" xml:space="preserve"><value>Resolva os arquivos (o editor do GitStation já faz o git add) e escolha como seguir. Fechar a janela ou Esc aborta e devolve o repositório ao estado anterior.</value></data>
+  <data name="InterfaceResolvaOsArquivosOEditorDo" xml:space="preserve"><value>Resolva os arquivos (o editor do GitStation já faz o git add) e escolha como seguir.</value></data>
+  <data name="ConflitoFecharFazOMesmoQue" xml:space="preserve"><value>Fechar a janela ou apertar Esc tem o mesmo efeito de "{0}".</value></data>
   <data name="InterfaceResolverAqui2" xml:space="preserve"><value>Resolver aqui…</value></data>
   <data name="InterfaceAbreOEditorDeConflitoDo" xml:space="preserve"><value>Abre o editor de conflito do GitStation</value></data>
   <data name="InterfaceResolverDepois" xml:space="preserve"><value>Resolver depois</value></data>

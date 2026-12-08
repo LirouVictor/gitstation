@@ -7,6 +7,7 @@ using System.Windows.Threading;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Tema;
 using GitStation.Core.Interacao;
+using GitStation.Core.Localizacao;
 using GitStation.Core.Projetos;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -33,7 +34,7 @@ public sealed class RoteiroDeParidadeGit(IServiceProvider servicos, IServicoDeTe
 
             var janela = servicos.GetRequiredService<JanelaDeDecisaoDeConflito>();
             janela.Receber(new ConflitoDoGit("Merge", item.Projeto, $"Conflito no merge de develop em {item.Branch}", "M  src/Cliente.java\nUU src/Pedido.java\nUD pom.xml\nAA docs/nota.md\nR  docs/antigo.md -> docs/leia-me.md", "Ainda há arquivos em conflito. Resolva e faça git add antes de continuar.",
-                "Já resolvi: continuar", "Pular este projeto", "Abortar (todos)"));
+                Mensagens.Ler("MesclarContinuar"), Mensagens.Ler("MesclarAbortarESeguir"), Mensagens.Ler("MesclarAbortarTudo")));
             await CapturarAsync(janela, dono, Path.Combine(destino, $"decisao-de-conflito-{id}.png"));
             resultado.Add($"ok: decisão de conflito ({id}) capturada");
         }

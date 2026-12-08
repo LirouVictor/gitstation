@@ -39,6 +39,7 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
         BotaoContinuar.Content = conflito.TextoContinuar;
         BotaoPular.Content = conflito.TextoPular;
         BotaoAbortar.Content = conflito.TextoAbortar;
+        DicaDeFechar.Text = Textos.Formatar("ConflitoFecharFazOMesmoQue", conflito.TextoAbortar);
         BotaoPausar.Visibility = conflito.PermitePausar ? Visibility.Visible : Visibility.Collapsed;
     }
 

@@ -25,6 +25,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        TextoDoBotaoDanger.Aplicar(this);
         _argumentos = GitStation.Core.Inicializacao.ArgumentosDoApp.Ler(e.Args);
         if (Modulos.CherryPick.GaleriaCherryPick.Iniciar(this, e.Args)) return;
         if (Modulos.Diff.GaleriaIconeIniciais.Iniciar(this, e.Args)) return;
