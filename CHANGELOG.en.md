@@ -1,16 +1,23 @@
 # GitStation release history
 
-## In development
+## 0.2.41 - 2026-12-08
 
 ### Added
 
 - The interactive rebase plan accepts commits from another branch or tag: "Insert commit…" (in the toolbar and on right-click) suggests recent commits the branch does not have, and the plan text takes "pick" with the hash, branch or tag. The commit is applied like a cherry-pick, shows where it came from and leaves the plan with Delete. Merge commits and commits already on the branch are refused with the reason.
 - "Cancel now" in the status bar during an operation: stops the git of the current project (like Ctrl+C in a terminal) and does not start the next ones. If the interrupted git leaves index.lock behind, the app removes it. "Stop after the current project" is still there when another project comes next.
 
+### Changed
+
+- Batch dialogs (such as Commit), Personalization icons and About now have a single scroll: the list fills the remaining space, with no scroll bar inside another.
+- Window titles are aligned with the content.
+
 ### Fixed
 
 - With the floating action bar on, the grid left an empty strip between the last project and the Output even with no project checked. The bar's space is now reserved only while it shows.
 - In the interactive rebase, switching between commits that change the same file did not switch the diff, which kept showing the previous commit.
+- In the history of the marked repositories, "Search all repositories" applied the branch only to the current tab's repository. Now the branch, search, author and dates apply to every repository, and a repository without that branch shows "Branch not found" and names the missing branch.
+- The icon of "Explore commit", "Open in Explorer", "Open file at this revision" and "Explore repository" looked crooked. It is now a page with a magnifier.
 
 ## 0.2.40 - 2026-12-08
 
