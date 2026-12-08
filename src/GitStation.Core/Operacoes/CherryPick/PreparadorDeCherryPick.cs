@@ -32,7 +32,9 @@ public sealed class PreparadorDeCherryPick(ConsultasGit consultas, LeitorDeHisto
     }
 
     /// <summary>Plano a partir de commits escolhidos no histórico. O chamador ordena, do mais antigo para o mais novo.</summary>
-    public async Task<PlanoDeCherryPick> DeCommitsAsync(Projeto projeto, IEnumerable<CommitLinha> commits, string destino = "", CancellationToken cancelar = default)
+    /// <param name="mapa">O mapa de branches que a grade do histórico já montou, para não perguntar ao git de novo.</param>
+    public async Task<PlanoDeCherryPick> DeCommitsAsync(Projeto projeto, IEnumerable<CommitLinha> commits, string destino = "",
+        MapaBranches? mapa = null, CancellationToken cancelar = default)
     {
         var nome = destino.Trim();
         if (nome.Length == 0)
@@ -42,9 +44,10 @@ public sealed class PreparadorDeCherryPick(ConsultasGit consultas, LeitorDeHisto
             nome = Mensagens.Formatar("BranchAtualSufixo", nome);
         }
 
-        var lista = new List<CommitResumido>();
-        foreach (var c in commits)
-            lista.Add(new(c.Hash, c.Curto, c.Data.ToString("g", System.Globalization.CultureInfo.CurrentCulture), c.Autor, c.Assunto, await historico.OndeEstaAsync(projeto.Caminho, c.Hash, cancelar)));
+        var escolhidos = commits.ToArray();
+        var origens = await historico.OndeEstaoAsync(projeto.Caminho, escolhidos.Select(c => c.Hash), mapa, cancelar);
+        List<CommitResumido> lista = [.. escolhidos.Select(c => new CommitResumido(c.Hash, c.Curto,
+            c.Data.ToString("g", System.Globalization.CultureInfo.CurrentCulture), c.Autor, c.Assunto, origens[c.Hash]))];
         return new(projeto, nome, lista);
     }
 
@@ -72,15 +75,13 @@ public sealed class PreparadorDeCherryPick(ConsultasGit consultas, LeitorDeHisto
 
         var foraDoDestino = PorNome(repo, termo).Opcao("--all").Opcao("--date-order").Opcao("--reverse").Opcao("--not").Argumento(referencia);
         var vistos = new HashSet<string>();
-        var commits = new List<CommitResumido>();
+        var hashes = new List<string>();
         foreach (var (patchId, hash) in await PatchIdsAsync(repo, foraDoDestino, cancelar))
-        {
-            if (aplicados.Contains(patchId) || !vistos.Add(patchId)) continue;
-            var commit = await historico.LerCommitAsync(repo, hash, cancelar: cancelar);
-            commits.Add(commit with { Origem = await historico.OndeEstaAsync(repo, commit.Hash, cancelar) });
-        }
+            if (!aplicados.Contains(patchId) && vistos.Add(patchId)) hashes.Add(hash);
 
-        return commits;
+        var commits = await historico.LerCommitsAsync(repo, hashes, cancelar: cancelar);
+        var origens = await historico.OndeEstaoAsync(repo, hashes, cancelar: cancelar);
+        return [.. commits.Select(c => c with { Origem = origens[c.Hash] })];
     }
 
     static GitArgs PorNome(string repo, string termo) =>

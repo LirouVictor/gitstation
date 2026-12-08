@@ -119,6 +119,32 @@ public sealed class ConsultasGit(IGit git)
         return await Bruto(destino.ComEntrada([(byte)'\n', .. saida.Saida]), cancelar);
     }
 
+    /// <summary>
+    /// Um <c>git log</c> para vários commits, pela entrada padrão: no Windows cada processo git custa ~50 ms, e um por commit
+    /// somava segundos. Devolve, por hash completo, o texto de <paramref name="formato"/>. Commit que não existe aqui fica de fora
+    /// (<c>--ignore-missing</c>). O primeiro hash vai duas vezes: se o console puser a assinatura UTF-8 (BOM) no começo da
+    /// entrada, só a primeira cópia se perde (ver <see cref="EncadearAsync"/>).
+    /// </summary>
+    /// <param name="opcoes">Opções extras do log, como <c>--date=short</c>.</param>
+    public async Task<IReadOnlyDictionary<string, string>> CommitsAsync(
+        string repo, IEnumerable<string> hashes, string formato, IEnumerable<string>? opcoes = null, CancellationToken cancelar = default)
+    {
+        var lista = hashes.Where(h => h.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
+        var lidos = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (lista.Length == 0) return lidos;
+        var args = Git.Em(repo).Comando("log").Opcao("--no-walk=unsorted").Opcao("--ignore-missing").Opcao("--stdin");
+        foreach (var opcao in opcoes ?? []) args = args.Opcao(opcao);
+        var entrada = System.Text.Encoding.ASCII.GetBytes(lista[0] + "\n" + string.Join('\n', lista) + "\n");
+        var saida = await Bruto(args.Opcao("--format=%H%x00" + formato + "%x1e").ComEntrada(entrada).ComTimeout(TempoLongo), cancelar);
+        if (!saida.Sucesso) return lidos;
+        foreach (var registro in saida.Texto.Split('\x1e'))
+        {
+            var partes = registro.TrimStart('\n', '\r').Split('\0', 2);
+            if (partes.Length == 2 && partes[0].Length >= 7) lidos[partes[0]] = partes[1].TrimEnd('\n', '\r');
+        }
+        return lidos;
+    }
+
     async Task<RefResolvida?> ResolverTagAsync(string repo, string nome, CancellationToken cancelar) =>
         await RefExisteAsync(repo, "refs/tags/" + nome, cancelar) ? new("refs/tags/" + nome, TipoDeRef.Tag) : null;
 

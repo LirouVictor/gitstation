@@ -235,8 +235,12 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     {
         var novos = new List<ItemDaFila>();
         foreach (var painel in Paineis)
-            foreach (var commit in painel.Marcados)
-                novos.Add(LeitorDeDetalhes.ParaItem(painel.Projeto, commit, await _leitor.OndeEstaAsync(painel.Projeto.Caminho, commit.Hash)));
+        {
+            var marcados = painel.Marcados;
+            if (marcados.Count == 0) continue;
+            var origens = await _leitor.OndeEstaoAsync(painel.Projeto.Caminho, marcados.Select(c => c.Hash), painel.Mapa);
+            novos.AddRange(marcados.Select(commit => LeitorDeDetalhes.ParaItem(painel.Projeto, commit, origens[commit.Hash])));
+        }
 
         if (novos.Count == 0) return;
         var entrou = _fila.Adicionar(novos);
@@ -387,15 +391,19 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     {
         var planos = new List<PlanoDeCherryPick>();
         foreach (var painel in Paineis.Where(p => p.QuantidadeMarcados > 0))
-            planos.Add(await _preparador.DeCommitsAsync(painel.Projeto, painel.Marcados, Destino));
+            planos.Add(await _preparador.DeCommitsAsync(painel.Projeto, painel.Marcados, Destino, painel.Mapa));
         return planos;
     }
 
+    // Cada recarga (depois de um rebase ou de combinar) lia de novo e somava os nomes aos que já estavam na lista.
     async Task CarregarSugestoesAsync()
     {
-        var nomes = await _sugestoes.BasesAsync(Paineis.Select(p => p.Projeto));
+        var paineis = Paineis;
+        var nomes = await _sugestoes.BasesAsync(paineis.Select(p => p.Projeto));
+        if (!ReferenceEquals(Paineis, paineis)) return;
         System.Windows.Application.Current.Dispatcher.Invoke(() =>
         {
+            Sugestoes.Clear();
             foreach (var n in nomes) Sugestoes.Add(n);
         });
     }

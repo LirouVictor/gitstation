@@ -47,15 +47,16 @@ public sealed class TagsDoOrigin(IGit git)
         var origin = await LerOriginAsync(repo, cancelar);
         if (!origin.EhOk) return Resultado.Falha<IReadOnlyList<TagDivergente>>(origin.Erro);
         var locais = await LerLocaisAsync(repo, cancelar);
-        var lista = new List<TagDivergente>();
+        var pares = new List<(string Nome, string Local, string Origin)>();
         foreach (var (nome, commitDoOrigin) in origin.Valor.OrderBy(t => t.Key, StringComparer.Ordinal))
         {
             if (!locais.TryGetValue(nome, out var commitLocal)) continue;
             if (commitLocal == commitDoOrigin && recusadas?.Contains(nome) != true) continue;
-            lista.Add(new(nome, await DescreverAsync(repo, commitLocal, cancelar), await DescreverAsync(repo, commitDoOrigin, cancelar)));
+            pares.Add((nome, commitLocal, commitDoOrigin));
         }
 
-        return Resultado.Ok<IReadOnlyList<TagDivergente>>(lista);
+        var descritos = await _consultas.CommitsAsync(repo, pares.SelectMany(p => new[] { p.Local, p.Origin }), "%cs%x00%s", cancelar: cancelar);
+        return Resultado.Ok<IReadOnlyList<TagDivergente>>([.. pares.Select(p => new TagDivergente(p.Nome, Descrever(descritos, p.Local), Descrever(descritos, p.Origin)))]);
     }
 
     /// <summary>A tag diverge do origin? Nulo se não, se o origin não tem a tag ou se não deu para consultar (sem rede).</summary>
@@ -162,11 +163,7 @@ public sealed class TagsDoOrigin(IGit git)
         (await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-parse").Opcao("--verify").Opcao("--quiet").Opcao("--end-of-options")
             .Argumento($"refs/tags/{nome}^{{commit}}"), cancelar)).PrimeiraLinha().Trim();
 
-    async Task<CommitDaTag> DescreverAsync(string repo, string hash, CancellationToken cancelar)
-    {
-        var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("log").Opcao("-1").Opcao("--no-walk")
-            .Opcao("--format=%cs%x00%s").Opcao("--end-of-options").Argumento(hash), cancelar);
-        var partes = saida.Sucesso ? saida.PrimeiraLinha().Split('\0') : [];
-        return partes.Length == 2 ? new(hash, partes[0], partes[1]) : new(hash);
-    }
+    /// <summary>Data e assunto lidos de uma vez para todas as tags; o commit do origin pode ainda não ter vindo no fetch.</summary>
+    static CommitDaTag Descrever(IReadOnlyDictionary<string, string> descritos, string hash) =>
+        descritos.TryGetValue(hash, out var texto) && texto.Split('\0') is { Length: 2 } partes ? new(hash, partes[0], partes[1]) : new(hash);
 }

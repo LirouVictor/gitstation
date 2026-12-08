@@ -169,6 +169,9 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
 
     public int QuantidadeMarcados => _marcados.Count;
 
+    /// <summary>Branches de cada commit, quando já lidas: responde "onde está" sem rodar git.</summary>
+    public MapaBranches? Mapa => _mapa;
+
     public event Action? MarcacaoMudou;
 
     /// <summary>Marcados do mais antigo para o mais novo, que é a ordem de aplicar.</summary>
@@ -286,7 +289,8 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         if (!MostraBranches) return;
         Branches = [];
         EstadoDasBranches = Textos.Ler("HistoricoProcurandoBranches");
-        var resultado = await leitor.ConsultarBranchesDoCommitAsync(Projeto.Caminho, linha.Commit.Hash);
+        var resultado = _mapa is { } mapa ? GitStation.Core.Resultado.Ok(mapa.De(linha.Commit.Hash))
+            : await leitor.ConsultarBranchesDoCommitAsync(Projeto.Caminho, linha.Commit.Hash);
         if (Selecionada != linha || !MostraBranches) return;
         Branches = resultado.ValorOu([]);
         EstadoDasBranches = !resultado.EhOk ? resultado.Erro.ToString()

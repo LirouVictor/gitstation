@@ -44,6 +44,41 @@ public sealed class LeitorDeHistorico(IGit git)
             : new(partes[0], partes[1], partes[2], partes[3], partes[4]);
     }
 
+    /// <summary>Vários commits num processo só, na ordem pedida. Hash que não se lê volta só com o hash, como em <see cref="LerCommitAsync"/>.</summary>
+    /// <param name="formatoDeData">Valor de <c>--date</c> do git.</param>
+    public async Task<IReadOnlyList<CommitResumido>> LerCommitsAsync(
+        string repo, IReadOnlyList<string> hashes, string formatoDeData = "short", CancellationToken cancelar = default)
+    {
+        var lidos = await new ConsultasGit(git).CommitsAsync(repo, hashes, "%h%x1f%ad%x1f%an%x1f%s", ["--date=" + formatoDeData], cancelar);
+        return [.. hashes.Select(hash => lidos.TryGetValue(hash, out var texto) && texto.Split(Separador) is { Length: 4 } p
+            ? new CommitResumido(hash, p[0], p[1], p[2], p[3])
+            : new CommitResumido(hash, hash[..Math.Min(9, hash.Length)], "", "", ""))];
+    }
+
+    /// <summary>
+    /// Branches de cada commit. Com até <see cref="CommitsSemMapa"/> commits, um <c>branch --contains</c> por commit; acima disso,
+    /// o <see cref="MapaBranches"/> responde todos com dois processos. Quem já tem o mapa (a grade do histórico) o passa e não roda nenhum.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> BranchesDosCommitsAsync(
+        string repo, IEnumerable<string> hashes, MapaBranches? mapa = null, CancellationToken cancelar = default)
+    {
+        var lista = hashes.Distinct(StringComparer.Ordinal).ToArray();
+        if (mapa is null && lista.Length > CommitsSemMapa && await MontarMapaAsync(repo, cancelar) is { EhOk: true } montado)
+            mapa = montado.Valor;
+        var branches = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        foreach (var hash in lista)
+            branches[hash] = mapa?.De(hash) ?? await BranchesDoCommitAsync(repo, hash, cancelar);
+        return branches;
+    }
+
+    /// <summary>O texto de <see cref="OndeEstaAsync"/> para vários commits, com o custo de <see cref="BranchesDosCommitsAsync"/>.</summary>
+    public async Task<IReadOnlyDictionary<string, string>> OndeEstaoAsync(
+        string repo, IEnumerable<string> hashes, MapaBranches? mapa = null, CancellationToken cancelar = default) =>
+        (await BranchesDosCommitsAsync(repo, hashes, mapa, cancelar)).ToDictionary(p => p.Key, p => ResumoBranches(BranchesLimpas(p.Value)), StringComparer.Ordinal);
+
+    /// <summary>Até aqui, um processo por commit sai mais barato que montar o mapa (que percorre o histórico das branches).</summary>
+    internal const int CommitsSemMapa = 2;
+
     public async Task<IReadOnlyList<string>> BranchesDoCommitAsync(string repo, string hash, CancellationToken cancelar = default) =>
         (await ConsultarBranchesDoCommitAsync(repo, hash, cancelar)).ValorOu([]);
 
