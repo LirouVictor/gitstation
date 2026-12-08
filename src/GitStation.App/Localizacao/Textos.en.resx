@@ -57,7 +57,7 @@
   <data name="BuscarHistoricoDica" xml:space="preserve"><value>Message, hash, or author (Ctrl+F)</value></data>
   <data name="BuscarProjeto" xml:space="preserve"><value>Find a repository</value></data>
   <data name="BuscarSegundoPlano" xml:space="preserve"><value>Run git fetch --all in the background</value></data>
-  <data name="BuscaTodasAbasDica" xml:space="preserve"><value>Apply text search to all tabs while keeping each repository&apos;s other filters.</value></data>
+  <data name="BuscaTodasAbasDica" xml:space="preserve"><value>Apply the search and the branch, author and date filters to all repositories.</value></data>
   <data name="CabecalhoProjetos" xml:space="preserve"><value>Repository header</value></data>
   <data name="CabecalhoProjetosDica" xml:space="preserve"><value>Puts the title, actions, and search in one row when space allows.</value></data>
   <data name="CadastrarChaveSsh" xml:space="preserve"><value>Check that the matching public key is registered in your GitHub account. Then choose Save in this window.</value></data>
@@ -249,6 +249,8 @@
   <data name="HistoricoCherryPick" xml:space="preserve"><value>Cherry-pick history</value></data>
   <data name="HistoricoParcial" xml:space="preserve"><value>Partial history. {0}</value></data>
   <data name="HistoricoRecorte" xml:space="preserve"><value>{0} in the initial results · {1}</value></data>
+  <data name="HistoricoSemReferencia" xml:space="preserve"><value>This repository has no branch or tag named {0}.</value></data>
+  <data name="HistoricoSemReferenciaStatus" xml:space="preserve"><value>Branch not found</value></data>
   <data name="Icones" xml:space="preserve"><value>Icons</value></data>
   <data name="IdiomaAoReiniciar" xml:space="preserve"><value>The language takes effect when GitStation restarts.</value></data>
   <data name="IdiomaInterface" xml:space="preserve"><value>Interface language</value></data>

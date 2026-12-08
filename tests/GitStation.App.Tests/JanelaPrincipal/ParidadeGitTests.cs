@@ -277,7 +277,7 @@ public sealed class ParidadeGitTests
     }
 
     [Fact]
-    public void Busca_em_todos_carrega_aba_oculta_e_preserva_escopo_e_buscas_locais()
+    public void Busca_em_todos_aplica_texto_e_branch_em_todas_as_abas_e_devolve_os_filtros_de_cada_uma()
     {
         using var core = RepositorioDescartavel.Criar();
         using var web = RepositorioDescartavel.Criar();
@@ -302,18 +302,24 @@ public sealed class ParidadeGitTests
                 await modelo.CarregarAsync();
                 segundo.Visao.Should().BeNull();
 
+                // A branch digitada na aba atual vale para todos os projetos, não só para o primeiro.
                 modelo.PesquisarEmTodosProjetos = true;
                 modelo.Texto = "busca-comum";
+                modelo.Escopo = "recorte";
                 await EsperarVisaoAsync(segundo, "busca-comum web");
-                primeiro.Visao!.Cast<LinhaDeCommit>().Select(l => l.Assunto).Should().Equal("busca-comum core");
+                await EsperarAsync(() => primeiro.Status == "Branch não encontrada");
+                primeiro.Visao.Should().BeNull();
+                primeiro.DescricaoDoVazio.Should().Be("Este projeto não tem a branch ou tag recorte.");
                 modelo.PainelAtual = segundo;
                 (modelo.Texto, modelo.Escopo).Should().Be(("busca-comum", "recorte"));
 
+                // Desmarcar devolve a cada aba os filtros que ela tinha antes.
                 modelo.PesquisarEmTodosProjetos = false;
                 await EsperarVisaoAsync(segundo, "Commit inicial");
+                (modelo.Texto, modelo.Escopo).Should().Be(("Commit inicial", "recorte"));
                 modelo.PainelAtual = primeiro;
-                modelo.Texto.Should().Be("local-core");
-                primeiro.Visao!.Cast<LinhaDeCommit>().Should().BeEmpty();
+                (modelo.Texto, modelo.Escopo).Should().Be(("local-core", "HEAD"));
+                await EsperarAsync(() => primeiro.Visao is { } visao && !visao.Cast<LinhaDeCommit>().Any());
             });
         }
         finally
@@ -322,10 +328,12 @@ public sealed class ParidadeGitTests
         }
     }
 
-    static async Task EsperarVisaoAsync(PainelDeHistorico painel, string assunto)
+    static async Task EsperarVisaoAsync(PainelDeHistorico painel, string assunto) =>
+        await EsperarAsync(() => painel.Visao?.Cast<LinhaDeCommit>().Select(l => l.Assunto).SequenceEqual([assunto]) == true);
+
+    static async Task EsperarAsync(Func<bool> condicao)
     {
         using var prazo = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-        while (painel.Visao?.Cast<LinhaDeCommit>().Select(l => l.Assunto).SequenceEqual([assunto]) != true)
-            await Task.Delay(30, prazo.Token);
+        while (!condicao()) await Task.Delay(30, prazo.Token);
     }
 }

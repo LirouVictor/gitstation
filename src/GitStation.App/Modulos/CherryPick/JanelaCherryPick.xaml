@@ -167,7 +167,7 @@
               </StackPanel>
               <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
                              SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="False"
-                             TituloVazio="{loc:Texto NenhumCommit}" DescricaoVazia="{loc:Texto AjusteOsFiltros}"
+                             TituloVazio="{loc:Texto NenhumCommit}" DescricaoVazia="{Binding DescricaoDoVazio}"
                              Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" SelectionChanged="AoMudarSelecaoDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique"
                              ContextMenuOpening="AoAbrirMenuDoCommit">
                 <c:GradePadrao.ContextMenu><ContextMenu/></c:GradePadrao.ContextMenu>

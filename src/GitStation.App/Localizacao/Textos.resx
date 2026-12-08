@@ -57,7 +57,7 @@
   <data name="BuscarHistoricoDica" xml:space="preserve"><value>Mensagem, hash ou autor (Ctrl+F)</value></data>
   <data name="BuscarProjeto" xml:space="preserve"><value>Buscar projeto</value></data>
   <data name="BuscarSegundoPlano" xml:space="preserve"><value>Rodar git fetch --all em segundo plano</value></data>
-  <data name="BuscaTodasAbasDica" xml:space="preserve"><value>Aplica a busca por texto a todas as abas e mantém os demais filtros de cada projeto.</value></data>
+  <data name="BuscaTodasAbasDica" xml:space="preserve"><value>Aplica a busca e os filtros de branch, autor e datas a todos os projetos.</value></data>
   <data name="CabecalhoProjetos" xml:space="preserve"><value>Cabeçalho de projetos</value></data>
   <data name="CabecalhoProjetosDica" xml:space="preserve"><value>Reúne título, ações e busca em uma linha quando há espaço.</value></data>
   <data name="CadastrarChaveSsh" xml:space="preserve"><value>No GitHub, confira se a chave pública correspondente está cadastrada na sua conta. Depois, clique em Salvar nesta janela.</value></data>
@@ -249,6 +249,8 @@
   <data name="HistoricoCherryPick" xml:space="preserve"><value>Cherry-pick - histórico</value></data>
   <data name="HistoricoParcial" xml:space="preserve"><value>Histórico parcial. {0}</value></data>
   <data name="HistoricoRecorte" xml:space="preserve"><value>{0} no recorte inicial · {1}</value></data>
+  <data name="HistoricoSemReferencia" xml:space="preserve"><value>Este projeto não tem a branch ou tag {0}.</value></data>
+  <data name="HistoricoSemReferenciaStatus" xml:space="preserve"><value>Branch não encontrada</value></data>
   <data name="Icones" xml:space="preserve"><value>Ícones</value></data>
   <data name="IdiomaAoReiniciar" xml:space="preserve"><value>O idioma passa a valer quando o GitStation reinicia.</value></data>
   <data name="IdiomaInterface" xml:space="preserve"><value>Idioma da interface</value></data>

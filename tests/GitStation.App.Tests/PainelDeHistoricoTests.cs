@@ -109,4 +109,35 @@ public sealed class PainelDeHistoricoTests
             painel.Status.Should().Be(erro);
         });
     }
+
+    [Fact]
+    public void Projeto_sem_a_branch_pedida_diz_que_nao_tem_e_volta_ao_normal_na_proxima_leitura()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            using var painel = new PainelDeHistorico(repo.ComoProjeto(), new LeitorDeHistorico(GitDeTeste.Criar()), null!, somenteConsulta: true);
+
+            await painel.CarregarAsync("origin/tarefa-inexistente", merges: true);
+            painel.Visao.Should().BeNull();
+            painel.Status.Should().Be("Branch não encontrada");
+            painel.DescricaoDoVazio.Should().Be("Este projeto não tem a branch ou tag origin/tarefa-inexistente.");
+
+            await painel.CarregarAsync("HEAD", merges: true);
+            painel.Visao!.Cast<LinhaDeCommit>().Should().NotBeEmpty();
+            painel.DescricaoDoVazio.Should().Be("Ajuste os filtros ou espere a leitura do histórico.");
+        });
+    }
+
+    [Fact]
+    public void Pesquisa_em_todos_os_projetos_le_as_abas_ocultas_quando_ha_branch_ou_filtro()
+    {
+        static JanelaCherryPickViewModel.FiltrosDaAba Filtros(string texto = "", string escopo = "HEAD") => new(new(texto), escopo);
+
+        JanelaCherryPickViewModel.LerAbasOcultas(emTodos: true, Filtros(escopo: "origin/tarefa")).Should().BeTrue();
+        JanelaCherryPickViewModel.LerAbasOcultas(emTodos: true, Filtros(escopo: "")).Should().BeTrue();
+        JanelaCherryPickViewModel.LerAbasOcultas(emTodos: true, Filtros(texto: "TAREFA-1")).Should().BeTrue();
+        JanelaCherryPickViewModel.LerAbasOcultas(emTodos: true, Filtros()).Should().BeFalse();
+        JanelaCherryPickViewModel.LerAbasOcultas(emTodos: false, Filtros(escopo: "origin/tarefa")).Should().BeFalse();
+    }
 }

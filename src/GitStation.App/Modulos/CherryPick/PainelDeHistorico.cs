@@ -83,6 +83,10 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     [ObservableProperty]
     string _status = Textos.Ler("Carregando");
 
+    /// <summary>Texto da grade vazia: diz quando o projeto não tem a branch ou tag pedida.</summary>
+    [ObservableProperty]
+    string _descricaoDoVazio = Textos.Ler("AjusteOsFiltros");
+
     [ObservableProperty]
     LinhaDeCommit? _selecionada;
 
@@ -177,6 +181,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
             _leituraDoMapa = Task.Run(() => leitor.MontarMapaAsync(Projeto.Caminho));
         var mapa = _leituraDoMapa;
         Status = Textos.Ler("Carregando");
+        DescricaoDoVazio = Textos.Ler("AjusteOsFiltros");
         _situacaoParcial = null;
         var lido = SomenteConsulta
             ? await leitor.LerPrimeirosAsync(Projeto.Caminho, escopo, merges, LimiteInicial + 1)
@@ -199,7 +204,11 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         if (leitura != _leitura) return;
         if (!lido.EhOk)
         {
-            (_commits, _indice, _grafoCompleto, Status) = ([], null, null, lido.Erro.Causa);
+            var semReferencia = !string.IsNullOrWhiteSpace(escopo) && !await leitor.ReferenciaExisteAsync(Projeto.Caminho, escopo);
+            if (leitura != _leitura) return;
+            (_commits, _indice, _grafoCompleto) = ([], null, null);
+            Status = semReferencia ? Textos.Ler("HistoricoSemReferenciaStatus") : lido.Erro.Causa;
+            if (semReferencia) DescricaoDoVazio = Textos.Formatar("HistoricoSemReferencia", escopo.Trim());
             Visao = null;
             return;
         }

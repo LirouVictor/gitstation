@@ -27,6 +27,13 @@ public sealed class LeitorDeHistorico(IGit git)
         return saida.Mapear<IReadOnlyList<CommitLinha>>(s => [.. s.Linhas().Select(Interpretar).OfType<CommitLinha>()]);
     }
 
+    /// <summary>Se o ref aponta para um commit neste repositório: separa "projeto sem esta branch" de outra falha do log.</summary>
+    public async Task<bool> ReferenciaExisteAsync(string repo, string referencia, CancellationToken cancelar = default)
+    {
+        var args = Git.Em(repo).Comando("rev-parse").Opcao("--verify").Opcao("--quiet").Opcao("--end-of-options").Argumento(referencia.Trim() + "^{commit}");
+        return (await git.ExecutarBrutoAsync(args, cancelar)).Sucesso;
+    }
+
     /// <param name="formatoDeData">Valor de <c>--date</c> do git.</param>
     public async Task<CommitResumido> LerCommitAsync(string repo, string hash, string formatoDeData = "short", CancellationToken cancelar = default)
     {

@@ -36,7 +36,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     bool _carregou;
     bool _restaurando;
 
-    sealed record FiltrosDaAba(FiltroHistorico Filtro, string Escopo = "HEAD", bool Merges = true);
+    internal sealed record FiltrosDaAba(FiltroHistorico Filtro, string Escopo = "HEAD", bool Merges = true);
 
     [ObservableProperty]
     string _texto = "";
@@ -263,13 +263,14 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     partial void OnPesquisarEmTodosProjetosChanging(bool value)
     {
         if (value && !_restaurando && PainelAtual is { } painel)
-            _filtros[painel] = CapturarFiltros();
+            _filtros[painel] = FiltrosAtuais();
     }
 
+    // Desmarcar devolve à aba atual os filtros que ela tinha antes da pesquisa em todos os projetos.
     partial void OnPesquisarEmTodosProjetosChanged(bool value)
     {
         if (_restaurando) return;
-        if (!value && PainelAtual is { } painel) Texto = EstadoDaAba(painel).Filtro.Texto;
+        if (!value && PainelAtual is { } painel) Restaurar(EstadoDaAba(painel));
         Reagendar();
     }
 
@@ -299,39 +300,45 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     partial void OnPainelAtualChanging(PainelDeHistorico? oldValue, PainelDeHistorico? newValue)
     {
-        if (_consulta && !_restaurando && oldValue is not null) _filtros[oldValue] = CapturarFiltros();
+        if (_consulta && !_restaurando && !PesquisarEmTodosProjetos && oldValue is not null) _filtros[oldValue] = FiltrosAtuais();
     }
 
     partial void OnPainelAtualChanged(PainelDeHistorico? value)
     {
         AtualizarVisibilidade();
         if (!_consulta || _restaurando || value is null) return;
-        var estado = EstadoDaAba(value);
+        // Na pesquisa em todos os projetos os filtros valem para todas as abas: trocar de aba não mexe neles.
+        if (!PesquisarEmTodosProjetos) Restaurar(EstadoDaAba(value));
+        if (_carregou) CarregarConsultaAsync().SemEsperar();
+    }
+
+    void Restaurar(FiltrosDaAba estado)
+    {
         _restaurando = true;
-        if (!PesquisarEmTodosProjetos) Texto = estado.Filtro.Texto;
-        (Autor, De, Ate) = (estado.Filtro.Autor, estado.Filtro.De, estado.Filtro.Ate);
+        (Texto, Autor, De, Ate) = (estado.Filtro.Texto, estado.Filtro.Autor, estado.Filtro.De, estado.Filtro.Ate);
         (Escopo, MostrarMerges) = (estado.Escopo, estado.Merges);
         _restaurando = false;
-        if (_carregou) CarregarConsultaAsync().SemEsperar();
     }
 
     FiltrosDaAba EstadoDaAba(PainelDeHistorico painel) => _filtros.GetValueOrDefault(painel) ?? new(new());
 
-    FiltrosDaAba CapturarFiltros()
-    {
-        var texto = PesquisarEmTodosProjetos && PainelAtual is { } painel ? EstadoDaAba(painel).Filtro.Texto : Texto;
-        return new(new(texto, Autor, De, Ate), Escopo, MostrarMerges);
-    }
+    FiltrosDaAba FiltrosAtuais() => new(new(Texto, Autor, De, Ate), Escopo, MostrarMerges);
+
+    /// <summary>As abas ocultas só leem na pesquisa em todos os projetos e quando há o que procurar, para o resultado já estar lá.</summary>
+    internal static bool LerAbasOcultas(bool emTodos, FiltrosDaAba atuais) =>
+        emTodos && (atuais.Filtro != new FiltroHistorico() || atuais.Escopo.Trim() != "HEAD");
 
     Task CarregarConsultaAsync(bool atualizar = false)
     {
         if (PainelAtual is null) return Task.CompletedTask;
-        _filtros[PainelAtual] = CapturarFiltros();
-        var buscarNasAbasOcultas = PesquisarEmTodosProjetos && !string.IsNullOrWhiteSpace(Texto);
+        var atuais = FiltrosAtuais();
+        if (!PesquisarEmTodosProjetos) _filtros[PainelAtual] = atuais;
+        var buscarNasAbasOcultas = LerAbasOcultas(PesquisarEmTodosProjetos, atuais);
         return Task.WhenAll(Paineis.Select(async painel =>
         {
-            var estado = EstadoDaAba(painel);
-            painel.Filtrar(PesquisarEmTodosProjetos ? estado.Filtro with { Texto = Texto } : estado.Filtro);
+            // Com "Pesquisar em todos os projetos", todas as abas usam os filtros da tela, branch incluída; sem ele, cada uma os seus.
+            var estado = PesquisarEmTodosProjetos ? atuais : EstadoDaAba(painel);
+            painel.Filtrar(estado.Filtro);
             if (!buscarNasAbasOcultas && !Visivel(painel)) return;
             var chave = (estado.Escopo, estado.Merges);
             if (!atualizar && _leituras.TryGetValue(painel, out var anterior) && anterior == chave) return;
