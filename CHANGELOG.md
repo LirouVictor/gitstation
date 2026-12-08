@@ -1,9 +1,20 @@
 # Histórico de versões do GitStation
 
-## Em desenvolvimento
+## 0.2.42 - 2026-12-08
+
+### Adicionado
+
+- O menu do cabeçalho da grade de projetos oculta e mostra colunas. Nas linhas detalhadas, a opção Pasta põe a pasta embaixo do nome do projeto.
+- Os grupos da lateral mudam de ordem arrastando (com uma linha que mostra onde entram) ou por "Mover para cima" e "Mover para baixo" no botão direito. A grade agrupada e Configurações > Grupos seguem a mesma ordem; "Sem grupo" e "Todos os projetos" ficam fixos.
 
 ### Alterado
 
+- A coluna Versão só aparece quando há uma fonte de versão configurada; vazia, ela apertava a coluna Situação.
+- O cabeçalho das grades vai até a borda, por cima da barra de rolagem, num tom só.
+- Com a busca única, "Atualizar status" fica ao lado da busca, só com o ícone. Com a barra flutuante, a linha do título some e a Saída não passa mais por baixo da barra de status.
+- O botão ⋯ da linha de projeto fica centralizado e só aparece com o mouse em cima da linha.
+- No conflito em lote, as decisões ficam uma por linha, com a mesma largura, e o botão de abortar vem por último e separado. A dica diz que fechar a janela ou apertar Esc tem o mesmo efeito de abortar.
+- Os botões de ação perigosa (como Excluir e Abortar) têm texto branco em todo o app.
 - Buscar commit, cherry-pick a partir do histórico ou por nome, adicionar à fila e a lista de tags divergentes leem vários commits num processo git só, e não um por commit: com 30 commits, de cerca de 2,3 s para 0,13 s.
 - "Ver branches que contêm" no histórico responde na hora, com as branches que a grade já leu.
 

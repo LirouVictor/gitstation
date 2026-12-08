@@ -1,9 +1,20 @@
 # GitStation release history
 
-## In development
+## 0.2.42 - 2026-12-08
+
+### Added
+
+- The project grid header menu hides and shows columns. In detailed rows, the Folder option puts the folder below the project name.
+- Sidebar groups can be reordered by dragging (a line shows where they go) or with "Move up" and "Move down" in the right-click menu. The grouped grid and Settings > Groups follow the same order; "No group" and "All projects" stay fixed.
 
 ### Changed
 
+- The Version column only appears when a version source is configured; when empty, it squeezed the Status column.
+- Grid headers reach the edge, over the scroll bar, in a single tone.
+- With the single search, "Refresh status" sits next to the search, icon only. With the floating bar, the title row goes away and the Output no longer runs under the status bar.
+- The ⋯ button on a project row is centered and only shows while the mouse is over the row.
+- In the batch conflict window, decisions are one per row with the same width, and the abort button comes last and apart. The hint says closing the window or pressing Esc does the same as aborting.
+- Dangerous action buttons (such as Delete and Abort) have white text throughout the app.
 - Find commit, cherry-pick from history or by name, add to queue and the diverged tags list read many commits in a single git process instead of one per commit: with 30 commits, from about 2.3 s to 0.13 s.
 - "Show branches containing" in history answers instantly, using the branches the grid already read.
 
