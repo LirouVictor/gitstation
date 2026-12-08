@@ -13,6 +13,16 @@ Abra a raiz do repositório no agente. No Codex, invoque `$gitstation-ui-ux`. No
 - Preserve comandos, bindings, foco, navegação por teclado e virtualização. Em barras e menus, reutilize o catálogo para manter os comandos alinhados com a paleta Ctrl+K. Para animações, siga o padrão existente de opacidade e `RenderTransform`. Consulte as [restrições](RESTRICOES.md) antes de mexer na barra de título, em janelas do diff ou na integração com WebView2.
 - Em operações Git, mantenha visíveis o alvo, a seleção, a prévia e os resultados. Preserve confirmações e revalidações. Histórico e cherry-pick compartilham janela e ViewModel. Qualquer ajuste na seleção, nos filtros ou na grade pede verificação dos fluxos afetados, incluindo a ordem usada pelo grafo.
 
+### Acabamento antes de mostrar
+
+Antes de entregar ou mostrar uma tela, capture-a e confira os pontos abaixo. Corrija o que encontrar sem esperar que o usuário aponte.
+
+- Nenhum controle encosta na borda do cartão ou do painel que o contém. Barras embutidas, como a do diff, também precisam de margem interna.
+- A seleção ou o hover com cantos arredondados não pode encostar no canto de um cartão quadrado. Dê margem à lista para não sobrar fundo nos cantos.
+- Grupos de botões precisam de espaço visível entre si e em relação aos separadores. Botões do mesmo grupo também não ficam colados.
+- Use cor só onde ela já tem significado no app, como nas etiquetas de estado e de ação, no tom da pílula e na borda do cartão no tom da etiqueta. Evite enfeites genéricos, como faixas ou palitos coloridos na lateral de cartões, gradientes, sombras fortes e emojis.
+- Uma área de leitura importante, como o diff, não pode ficar espremida. Se a janela precisa dividir a largura, ofereça um jeito de ampliá-la.
+
 Fork, GitKraken, GitHub Desktop, Rider, VS Code e Fluent Design servem como referências conceituais para densidade, grafos, painéis, editores e interação desktop. A UI/UX Pro Max, quando disponível no ambiente do agente, pode complementar as consultas sobre WPF e acessibilidade. Aplique as decisões ao design system e aos fluxos do GitStation.
 
 ## Auditar e validar
