@@ -21,7 +21,7 @@ public sealed class GradePadrao : DataGrid
     public GradePadrao()
     {
         SetCurrentValue(TituloVazioProperty, Localizacao.Textos.Ler("GradeNenhumItem"));
-        // Uma grade que nasce escondida (aba, painel recolhido) sÃ³ monta o template quando aparece: tenta de novo nessa hora.
+        // Uma grade que nasce escondida (aba, painel recolhido) só monta o template quando aparece: tenta de novo nessa hora.
         Loaded += (_, _) => PreencherCantoDoCabecalho();
         IsVisibleChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(PreencherCantoDoCabecalho, System.Windows.Threading.DispatcherPriority.Loaded); };
     }
