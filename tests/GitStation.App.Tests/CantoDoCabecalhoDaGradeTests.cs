@@ -51,7 +51,7 @@ public sealed class CantoDoCabecalhoDaGradeTests
                 var cabecalhos = Visuais.Descendentes(cabecalho).OfType<DataGridColumnHeader>().ToList();
                 var preenchimento = cabecalhos.Single(c => c.Column is null);
                 preenchimento.Background.Should().BeSameAs(grade.FindResource("Grade.FundoDoCabecalho"));
-                preenchimento.ActualWidth.Should().BeApproximately(cabecalho.ActualWidth, 0.5);
+                FimVisivelDoPreenchimento(cabecalho, grade).Should().BeApproximately(fimDaBarra, 0.5);
                 cabecalhos.Where(c => c.Column is not null).Select(c => (c.Background as SolidColorBrush)?.Color.A).Should().AllBeEquivalentTo((byte?)0);
             }
             finally
@@ -59,6 +59,20 @@ public sealed class CantoDoCabecalhoDaGradeTests
                 janela.Close();
             }
         });
+    }
+
+    /// <summary>
+    /// Onde a cor do cabeçalho de preenchimento termina na tela. O ActualWidth dele não serve: o painel das colunas guarda a maior
+    /// largura já arranjada (a janela que encolhe deixa o preenchimento mais largo que o cabeçalho), e o que aparece é cortado pelo
+    /// recorte do próprio cabeçalho.
+    /// </summary>
+    static double FimVisivelDoPreenchimento(DataGridColumnHeadersPresenter cabecalho, FrameworkElement grade)
+    {
+        var preenchimento = Visuais.Descendentes(cabecalho).OfType<DataGridColumnHeader>().Single(c => c.Column is null);
+        var fim = preenchimento.TranslatePoint(new Point(preenchimento.ActualWidth, 0), cabecalho).X;
+        if (LayoutInformation.GetLayoutClip(cabecalho) is { } recorte) fim = Math.Min(fim, recorte.Bounds.Right);
+        else if (cabecalho.ClipToBounds) fim = Math.Min(fim, cabecalho.ActualWidth);
+        return cabecalho.TranslatePoint(new Point(fim, 0), grade).X;
     }
 
     [Fact]
@@ -80,6 +94,9 @@ public sealed class CantoDoCabecalhoDaGradeTests
                 janela.WindowStartupLocation = WindowStartupLocation.Manual;
                 janela.Left = -3000;
                 janela.Height = 700;
+                // Numa tela de 1024 px (a do runner do CI) o CabeNaTela encolhe a janela no Loaded, depois do primeiro layout a
+                // 1280. O preenchimento guarda a largura maior, e quem limita a cor à borda é o recorte do cabeçalho.
+                janela.Loaded += (_, _) => janela.Width = 1008;
                 janela.Show();
                 try
                 {
@@ -89,10 +106,9 @@ public sealed class CantoDoCabecalhoDaGradeTests
                     var barra = Visuais.Descendentes(grade).OfType<ScrollBar>().Single(b => b.Orientation == Orientation.Vertical);
                     barra.ActualWidth.Should().BeGreaterThan(0, "com 40 commits a grade rola");
                     var cabecalho = Visuais.Descendentes(grade).OfType<DataGridColumnHeadersPresenter>().Single();
-                    cabecalho.TranslatePoint(new Point(cabecalho.ActualWidth, 0), grade).X
-                        .Should().BeApproximately(barra.TranslatePoint(new Point(barra.ActualWidth, 0), grade).X, 0.5);
-                    Visuais.Descendentes(cabecalho).OfType<DataGridColumnHeader>().Single(c => c.Column is null).ActualWidth
-                        .Should().BeApproximately(cabecalho.ActualWidth, 0.5, "o preenchimento colorido vai até a borda");
+                    var fimDaBarra = barra.TranslatePoint(new Point(barra.ActualWidth, 0), grade).X;
+                    cabecalho.TranslatePoint(new Point(cabecalho.ActualWidth, 0), grade).X.Should().BeApproximately(fimDaBarra, 0.5);
+                    FimVisivelDoPreenchimento(cabecalho, grade).Should().BeApproximately(fimDaBarra, 0.5, "o preenchimento colorido vai até a borda");
                 }
                 finally { janela.Close(); }
             });
