@@ -30,7 +30,7 @@ public sealed class ComandosDoProjetoModulo(IServiceProvider servicos, IProjetos
         Projeto("projeto.diff", Textos.Ler("ComandoVerDiffDasAlteracoesDoProjetoMarcado"), "DocumentSplitHint", (a, p) => a.VerDiffAsync(p));
         catalogo.Adicionar(new Comando(IdDoDiffDosMarcados, Textos.Ler("ComandoDiffDosProjetosMarcados"), _ => Acoes().VerDiffDosMarcadosAsync(),
             "Mais", "DocumentSplitHint", Habilitado: () => projetos.Marcados.Count > 0));
-        Projeto("projeto.explorar", Textos.Ler("ComandoExplorarORepositorioDoProjetoMarcado"), "FolderSearch", (a, p) => Sincrono(() => a.Explorar(p)));
+        Projeto("projeto.explorar", Textos.Ler("ComandoExplorarORepositorioDoProjetoMarcado"), "DocumentSearch", (a, p) => Sincrono(() => a.Explorar(p)));
         Projeto("projeto.reflog", Textos.Ler("ComandoReflogDoProjetoMarcado"), "Timeline", (a, p) => Sincrono(() => a.Explorar(p, reflog: true)));
         Projeto("projeto.reset", Textos.Ler("ComandoResetDoProjetoMarcadoParaUmCommit"), "ArrowReset", (a, p) => a.ResetAsync(p));
         Projeto("projeto.rebase-interativo", Textos.Ler("ComandoRebaseInterativoNoProjetoMarcado"), "ArrowRepeatAll", (a, p) => a.Avancadas.RebaseAsync(p));

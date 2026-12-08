@@ -258,7 +258,7 @@
                 <c:Pilula Texto="{loc:Texto CombinarCommits}" Icone="Merge24" Tom="Roxo" Click="AoCombinarCommits"
                           Tag="{Binding ElementName=GradeCommits}" Style="{StaticResource AcaoSoNoHistorico}"
                           IsEnabled="{Binding PodeCombinar}" ToolTip="{loc:Texto CombinarSelecaoDica}" ToolTipService.ShowOnDisabled="True"/>
-                <c:Pilula Texto="{loc:Texto InterfaceExplorarCommit}" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
+                <c:Pilula Texto="{loc:Texto InterfaceExplorarCommit}" Icone="DocumentSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
                 <c:Pilula Texto="{loc:Texto InterfaceRebaseAPartirDesteCommit}" Icone="ArrowRepeatAll24" Tom="Roxo" Click="AoRebaseDoCommit"
                           ToolTip="{loc:Texto MontarPlanoBranchDica}">
                   <c:Pilula.Style>

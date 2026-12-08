@@ -111,7 +111,7 @@ public partial class JanelaPrincipal
 
         menu.Items.Add(Entrada(Textos.Formatar("GradeVerDiffComFerramenta", _doProjeto.NomeDaFerramentaDeDiff), "DocumentSplitHint", () => _doProjeto.VerDiffAsync(projeto).SemEsperar()));
         menu.Items.Add(Entrada(Localizacao.Textos.Ler("VerHistorico"), "History", () => _doProjeto.AbrirHistorico(projeto)));
-        menu.Items.Add(Entrada(Localizacao.Textos.Ler("ExplorarRepositorio"), "FolderSearch", () => _doProjeto.Explorar(projeto)));
+        menu.Items.Add(Entrada(Localizacao.Textos.Ler("ExplorarRepositorio"), "DocumentSearch", () => _doProjeto.Explorar(projeto)));
         menu.Items.Add(Entrada("Reflog", "Timeline", () => _doProjeto.Explorar(projeto, reflog: true)));
         menu.Items.Add(Entrada(Localizacao.Textos.Ler("BranchesLocais"), "BranchFork", () => _doProjeto.AbrirBranches(projeto)));
         var ordem = Submenu(Textos.Ler("ComandoPosicaoNaLista"), "ArrowSort");

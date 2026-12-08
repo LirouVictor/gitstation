@@ -20,7 +20,7 @@
       </Border>
       <c:Pilula Texto="{loc:Texto InterfaceHistoricoDoArquivo}" Icone="History24" Tom="Roxo" Style="{StaticResource AcaoDiff}" Click="AoHistorico"
                 ToolTip="{loc:Texto InterfaceCommitsQueMexeramNesteArquivoCom}"/>
-      <c:Pilula Texto="{loc:Texto InterfaceAbrirNoExplorador}" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoDiff}" Click="AoExplorador"
+      <c:Pilula Texto="{loc:Texto InterfaceAbrirNoExplorador}" Icone="DocumentSearch24" Tom="Verde" Style="{StaticResource AcaoDiff}" Click="AoExplorador"
                 ToolTip="{loc:Texto InterfaceAbreOArquivoNestaRevisaoNo}"/>
     </WrapPanel>
     <TextBlock DockPanel.Dock="Bottom" Margin="2,6,0,0" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"

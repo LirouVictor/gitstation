@@ -24,7 +24,7 @@
       </Border>
       <Button x:Name="Anteriores" Content="{loc:Texto InterfaceCarregarAnteriores}" Visibility="Collapsed" Click="AoCarregarAnteriores" Margin="0,0,6,4"/>
       <WrapPanel x:Name="AcoesDoCommit" IsEnabled="False">
-        <c:Pilula Texto="{loc:Texto InterfaceAbrirArquivoNestaRevisao}" Icone="FolderSearch24" Tom="Verde" Style="{StaticResource AcaoDiff}" Click="AoAbrirNaRevisao"
+        <c:Pilula Texto="{loc:Texto InterfaceAbrirArquivoNestaRevisao}" Icone="DocumentSearch24" Tom="Verde" Style="{StaticResource AcaoDiff}" Click="AoAbrirNaRevisao"
                   ToolTip="{loc:Texto InterfaceAbreOArquivoComoEstavaNeste}"/>
         <c:Pilula Texto="{loc:Texto InterfaceBlameNestaRevisao}" Icone="PersonNote24" Tom="Amarelo" Style="{StaticResource AcaoDiff}" Click="AoBlame"
                   ToolTip="{loc:Texto InterfaceQuemEscreveuCadaLinhaComoO}"/>
