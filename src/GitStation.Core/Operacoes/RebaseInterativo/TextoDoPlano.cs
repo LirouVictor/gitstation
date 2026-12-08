@@ -39,28 +39,52 @@ public static class TextoDoPlano
     }
 
     /// <summary>Lê e valida o texto; o erro aponta a primeira linha com problema.</summary>
-    public static LeituraDoTexto Ler(string texto, IReadOnlyList<CommitResumido> commits)
+    /// <param name="commits">Commits que o texto pode citar: os do plano e os de fora já resolvidos.</param>
+    /// <param name="obrigatorios">Commits que não podem sumir do texto (os da branch); sem eles, todos os de <paramref name="commits"/>.</param>
+    /// <param name="apelidos">Referência escrita no texto (branch, tag, hash) já resolvida para o hash inteiro.</param>
+    public static LeituraDoTexto Ler(string texto, IReadOnlyList<CommitResumido> commits, IReadOnlyCollection<string>? obrigatorios = null,
+        IReadOnlyDictionary<string, string>? apelidos = null)
     {
         var passos = new List<PassoDoPlano>();
         var vistos = new HashSet<string>(StringComparer.Ordinal);
-        var linhas = texto.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        var linhas = Linhas(texto);
         for (var i = 0; i < linhas.Length; i++)
         {
             var linha = linhas[i].Trim();
             if (linha.Length == 0 || linha.StartsWith('#')) continue;
-            var (passo, erro) = LerLinha(linha, commits);
+            var (passo, erro) = LerLinha(linha, commits, apelidos);
             if (erro is not null) return Falha(i + 1, erro);
             if (passo!.EhCommit && !vistos.Add(passo.Hash))
                 return Falha(i + 1, Mensagens.Formatar("PlanoCommitRepetido", PlanoDeRebase.Curto(passo.Hash)));
             passos.Add(passo);
         }
 
-        var faltando = commits.FirstOrDefault(c => !vistos.Contains(c.Hash));
+        var exigidos = obrigatorios ?? [.. commits.Select(c => c.Hash)];
+        var faltando = commits.FirstOrDefault(c => exigidos.Contains(c.Hash) && !vistos.Contains(c.Hash));
         if (faltando is not null) return Falha(0, Mensagens.Formatar("PlanoCommitFaltando", faltando.Curto));
-        return PlanoDeRebase.Validar(passos, commits.Select(c => c.Hash)) is { } invalido ? Falha(0, invalido.Causa) : new(passos, null);
+        var deFora = commits.Select(c => c.Hash).Where(h => !exigidos.Contains(h));
+        return PlanoDeRebase.Validar(passos, exigidos, deFora) is { } invalido ? Falha(0, invalido.Causa) : new(passos, null);
     }
 
-    static (PassoDoPlano? Passo, string? Erro) LerLinha(string linha, IReadOnlyList<CommitResumido> commits)
+    /// <summary>
+    /// Referências de commit que o texto cita e que não são de nenhum dos <paramref name="commits"/>, com a linha (de 1):
+    /// podem ser um commit de outra branch ou tag, a resolver no git antes de <see cref="Ler"/>.
+    /// </summary>
+    public static IReadOnlyList<(int Linha, string Referencia)> ReferenciasDeFora(string texto, IReadOnlyList<CommitResumido> commits)
+    {
+        var achadas = new List<(int, string)>();
+        var linhas = Linhas(texto);
+        for (var i = 0; i < linhas.Length; i++)
+        {
+            var partes = linhas[i].Trim().Split([' ', '\t'], 3, StringSplitOptions.RemoveEmptyEntries);
+            if (partes.Length < 2 || partes[0].StartsWith('#') || !Acoes.TryGetValue(partes[0], out var acao)
+                || acao is AcaoDoPasso.Exec or AcaoDoPasso.Break) continue;
+            if (Achados(partes[1], commits).Count == 0) achadas.Add((i + 1, partes[1]));
+        }
+        return achadas;
+    }
+
+    static (PassoDoPlano? Passo, string? Erro) LerLinha(string linha, IReadOnlyList<CommitResumido> commits, IReadOnlyDictionary<string, string>? apelidos)
     {
         var partes = linha.Split([' ', '\t'], 2, StringSplitOptions.RemoveEmptyEntries);
         if (!Acoes.TryGetValue(partes[0], out var acao)) return (null, Mensagens.Formatar("PlanoAcaoInvalida", partes[0]));
@@ -70,9 +94,15 @@ public static class TextoDoPlano
 
         var referencia = resto.Split([' ', '\t'], 2)[0];
         if (referencia.Length == 0) return (null, Mensagens.Ler("PlanoLinhaSemCommit"));
-        var achados = referencia.Length < 4 ? [] : commits.Where(c => c.Hash.StartsWith(referencia, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+        var achados = Achados(referencia, commits);
+        if (achados.Count == 0 && apelidos?.GetValueOrDefault(referencia) is { } hash && commits.Any(c => c.Hash == hash)) return (new(acao, hash), null);
         return achados.Count == 1 ? (new(acao, achados[0].Hash), null) : (null, Mensagens.Formatar("PlanoCommitDesconhecido", referencia));
     }
+
+    static List<CommitResumido> Achados(string referencia, IReadOnlyList<CommitResumido> commits) =>
+        referencia.Length < 4 ? [] : [.. commits.Where(c => c.Hash.StartsWith(referencia, StringComparison.OrdinalIgnoreCase)).Take(2)];
+
+    static string[] Linhas(string texto) => texto.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
 
     static LeituraDoTexto Falha(int linha, string mensagem) => new([], new(linha, mensagem));
 }

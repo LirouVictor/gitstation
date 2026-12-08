@@ -11,7 +11,7 @@ public sealed class ExecucaoDoRebase(IGit git, ConsultasGit consultas, GitAvanca
     public async Task<Resultado<EstadoDoRebase>> IniciarAsync(string repo, PedidoDeRebase pedido, CancellationToken ct = default)
     {
         var plano = pedido.Previa.Plano;
-        if (PlanoDeRebase.Validar(pedido.Passos, plano.Commits.Select(c => c.Hash)) is { } invalido)
+        if (PlanoDeRebase.Validar(pedido.Passos, plano.Commits.Select(c => c.Hash), pedido.Previa.HashesDeFora) is { } invalido)
             return Resultado.Falha<EstadoDoRebase>(invalido);
         var atual = await avancado.PlanejarRebaseAsync(repo, plano.Base, ct);
         if (!atual.EhOk) return Resultado.Falha<EstadoDoRebase>(atual.Erro);

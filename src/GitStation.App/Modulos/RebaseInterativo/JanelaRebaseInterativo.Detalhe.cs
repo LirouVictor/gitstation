@@ -38,7 +38,7 @@ public partial class JanelaRebaseInterativo
     void MostrarCommit(LinhaDoPlano linha, string hash)
     {
         var commit = linha.Commit!;
-        DadosDoCommit.Text = $"{commit.Curto} · {commit.Autor} · {commit.Data}";
+        DadosDoCommit.Text = linha.DeFora ? $"{commit.Curto} · {commit.Autor} · {commit.Data} · {linha.Procedencia}" : $"{commit.Curto} · {commit.Autor} · {commit.Data}";
         var grupo = _editor!.Resultado.Commits.FirstOrDefault(c => c.Hash == hash || c.Juntos.Any(j => j.Hash == hash));
         Mensagem.Visibility = Visibility.Visible;
         if (grupo is { MensagemEditavel: true })
@@ -119,6 +119,9 @@ public partial class JanelaRebaseInterativo
         var revisoes = _revisoesDoDetalhe;
         var arquivos = await _servicoDiff.ListarRevisoesAsync(projeto.Caminho, revisoes);
         if (!ReferenceEquals(revisoes, _revisoesDoDetalhe)) return;
+        // O arquivo é um record: com o mesmo caminho e estado no commit anterior, a lista manteria a seleção sem avisar a
+        // troca, e o diff ficaria o do outro commit. Sem seleção antes, escolher o primeiro sempre lê o diff de novo.
+        Arquivos.SelectedIndex = -1;
         Arquivos.ItemsSource = arquivos.EhOk ? arquivos.Valor : [];
         if (!arquivos.EhOk) LimparDiff(arquivos.Erro.Causa);
         else if (arquivos.Valor.Count == 0) LimparDiff(Textos.Ler("RebaseCommitSemArquivos"));

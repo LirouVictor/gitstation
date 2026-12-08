@@ -24,14 +24,23 @@ public static class PlanoDeRebase
     static readonly string[] PrefixosDeFixup = ["fixup! ", "amend! "];
     const string PrefixoDeSquash = "squash! ";
 
-    /// <summary>Cada commit esperado aparece uma vez, o primeiro commit mantido não é squash/fixup e todo exec tem comando.</summary>
-    public static Erro? Validar(IReadOnlyList<PassoDoPlano> passos, IEnumerable<string> esperados)
+    /// <summary>
+    /// Cada commit esperado aparece uma vez, o primeiro commit mantido não é squash/fixup e todo exec tem comando.
+    /// <paramref name="deFora"/> são commits de outra branch ou tag que o usuário pôs no plano: entram como os outros, mas
+    /// podem sair dele sem drop.
+    /// </summary>
+    public static Erro? Validar(IReadOnlyList<PassoDoPlano> passos, IEnumerable<string> esperados, IEnumerable<string>? deFora = null)
     {
         var faltando = esperados.ToHashSet(StringComparer.Ordinal);
+        var permitidos = (deFora ?? []).ToHashSet(StringComparer.Ordinal);
+        var vistos = new HashSet<string>(StringComparer.Ordinal);
         foreach (var passo in passos)
         {
             if (passo.Acao == AcaoDoPasso.Exec && string.IsNullOrWhiteSpace(passo.Comando)) return new(Mensagens.Ler("PlanoExecSemComando"));
-            if (passo.EhCommit && !faltando.Remove(passo.Hash)) return new(Mensagens.Formatar("PlanoCommitRepetido", Curto(passo.Hash)));
+            if (!passo.EhCommit) continue;
+            if (!vistos.Add(passo.Hash)) return new(Mensagens.Formatar("PlanoCommitRepetido", Curto(passo.Hash)));
+            if (!faltando.Remove(passo.Hash) && !permitidos.Contains(passo.Hash))
+                return new(Mensagens.Formatar("PlanoCommitDesconhecido", Curto(passo.Hash)));
         }
         if (faltando.Count > 0) return new(Mensagens.Formatar("PlanoCommitFaltando", Curto(faltando.First())));
         var primeiro = passos.FirstOrDefault(p => p.EhCommit && p.Acao != AcaoDoPasso.Drop);

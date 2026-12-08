@@ -1,5 +1,17 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+### Adicionado
+
+- No rebase interativo, o plano aceita commits de outra branch ou tag: "Inserir commit…" (na barra e no botão direito) sugere os commits recentes que a branch não tem, e no texto do plano vale "pick" com o hash, a branch ou a tag. O commit entra como um cherry-pick, mostra de onde veio e sai do plano pelo Delete. Merge e commit que já está na branch são recusados com o motivo.
+- "Cancelar agora" na barra de status durante uma operação: interrompe o git do projeto atual (como um Ctrl+C no terminal) e não começa os próximos. Se o git interrompido deixar o index.lock, o app o remove. "Parar após o projeto atual" continua lá quando há outro projeto depois deste.
+
+### Corrigido
+
+- Com a barra de ações flutuante ligada, a grade deixava uma faixa vazia entre o último projeto e a Saída mesmo sem projeto marcado. O espaço da barra agora só é reservado quando ela aparece.
+- No rebase interativo, trocar entre commits que mudam o mesmo arquivo não trocava o diff, que ficava o do commit anterior.
+
 ## 0.2.40 - 2026-12-08
 
 ### Alterado

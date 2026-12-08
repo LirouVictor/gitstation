@@ -22,7 +22,7 @@ public partial class JanelaRebaseInterativo
     async void AoIniciar(object sender, RoutedEventArgs e)
     {
         GravarMensagem();
-        if (!VoltarDoTexto()) return;
+        if (!await VoltarDoTextoAsync()) return;
         if (_editor is not { Erro: null } editor || _projeto is not { } projeto) return;
         if (editor.Previa.ExigePushForcado && !await _dialogos.ConfirmarAsync(new Previa(Textos.Ler("RebaseConfirmarTitulo"),
                 Textos.Formatar("RebaseConfirmarPushForcado", string.Join(", ", editor.Previa.Remotas)), [])))

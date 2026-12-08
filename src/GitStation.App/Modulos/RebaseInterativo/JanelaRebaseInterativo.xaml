@@ -104,6 +104,7 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <c:Pilula x:Name="InserirCommit" Texto="{loc:Texto RebaseInserirCommit}" ToolTip="{loc:Texto RebaseInserirCommitDica}" Icone="Add24" Click="AoInserirCommit" Margin="0,0,8,6"/>
       <Rectangle Style="{StaticResource Separador}"/>
       <c:Pilula x:Name="Subir" Compacta="True" Texto="{loc:Texto RebaseSubir}" ToolTip="{loc:Texto RebaseSubirDica}" Icone="ArrowUp24" Click="AoSubir" Margin="0,0,8,6"/>
       <c:Pilula x:Name="Descer" Compacta="True" Texto="{loc:Texto RebaseDescer}" ToolTip="{loc:Texto RebaseDescerDica}" Icone="ArrowDown24" Click="AoDescer" Margin="0,0,16,6"/>
@@ -153,7 +154,7 @@
                 <TextBlock Text="⋮⋮" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" Cursor="SizeAll"/>
                 <TextBlock Grid.Column="1" Text="{Binding Curto}" Style="{StaticResource Texto.Legenda}" FontFamily="{StaticResource Fonte.Mono}" VerticalAlignment="Center"/>
                 <c:Etiqueta Grid.Column="2" Texto="{Binding Acao.Rotulo}" Tom="{Binding Acao.Tom}"/>
-                <TextBlock Grid.Column="3" Text="{Binding Texto}" ToolTip="{Binding Texto}" Style="{StaticResource TextoDaLinha}"/>
+                <TextBlock Grid.Column="3" Text="{Binding Texto}" ToolTip="{Binding Dica}" Style="{StaticResource TextoDaLinha}"/>
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>

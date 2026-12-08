@@ -1,5 +1,17 @@
 # GitStation release history
 
+## In development
+
+### Added
+
+- The interactive rebase plan accepts commits from another branch or tag: "Insert commit…" (in the toolbar and on right-click) suggests recent commits the branch does not have, and the plan text takes "pick" with the hash, branch or tag. The commit is applied like a cherry-pick, shows where it came from and leaves the plan with Delete. Merge commits and commits already on the branch are refused with the reason.
+- "Cancel now" in the status bar during an operation: stops the git of the current project (like Ctrl+C in a terminal) and does not start the next ones. If the interrupted git leaves index.lock behind, the app removes it. "Stop after the current project" is still there when another project comes next.
+
+### Fixed
+
+- With the floating action bar on, the grid left an empty strip between the last project and the Output even with no project checked. The bar's space is now reserved only while it shows.
+- In the interactive rebase, switching between commits that change the same file did not switch the diff, which kept showing the previous commit.
+
 ## 0.2.40 - 2026-12-08
 
 ### Changed

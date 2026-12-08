@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using GitStation.App.Controles;
 using GitStation.App.Localizacao;
 using GitStation.Core.Operacoes.RebaseInterativo;
 
@@ -49,11 +50,11 @@ public partial class JanelaRebaseInterativo
         }
     }
 
-    /// <summary>Delete tira exec e break do plano; nos commits, marca Descartar (o commit nunca some da lista).</summary>
-    void RemoverOuDescartar()
+    /// <summary>Delete tira exec, break e commit de fora do plano; nos commits da branch, marca Descartar (eles nunca somem da lista).</summary>
+    internal void RemoverOuDescartar()
     {
         var selecionadas = Selecionadas();
-        if (selecionadas.All(i => !_linhas[i].EhCommit)) _editor!.Remover(selecionadas);
+        if (selecionadas.All(i => _editor!.PodeRemover(_linhas[i].Passo))) _editor!.Remover(selecionadas);
         else _editor!.DefinirAcao(selecionadas, AcaoDoPasso.Drop);
     }
 
@@ -130,10 +131,11 @@ public partial class JanelaRebaseInterativo
         foreach (var acao in AcaoVisual.Todas.Where(a => temCommit || a.Acao is AcaoDoPasso.Exec or AcaoDoPasso.Break))
             menu.Items.Add(Item(acao.Acao is AcaoDoPasso.Exec or AcaoDoPasso.Break ? Textos.Formatar("RebaseInserirDepois", acao.Rotulo) : acao.Rotulo,
                 acao.Letra, () => AplicarAcao(acao.Acao)));
+        menu.Items.Add(Item(Textos.Ler("RebaseInserirCommit"), "", () => InserirCommitAsync().SemEsperar()));
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(Textos.Ler("RebaseSubir"), "Alt+↑", () => Mover(-1), Subir.IsEnabled));
         menu.Items.Add(Item(Textos.Ler("RebaseDescer"), "Alt+↓", () => Mover(1), Descer.IsEnabled));
-        if (selecionadas.All(i => !_linhas[i].EhCommit))
+        if (selecionadas.All(i => _editor.PodeRemover(_linhas[i].Passo)))
             menu.Items.Add(Item(Textos.Ler("RebaseRemoverPasso"), "Del", () => _editor.Remover(selecionadas)));
     }
 

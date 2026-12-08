@@ -720,7 +720,9 @@
   <data name="PlanoAcaoInvalida" xml:space="preserve"><value>"{0}" is not an action. Use pick, reword, edit, squash, fixup, drop, exec or break.</value></data>
   <data name="PlanoBreakSozinho" xml:space="preserve"><value>Break takes nothing after it.</value></data>
   <data name="PlanoLinhaSemCommit" xml:space="preserve"><value>The commit is missing after the action.</value></data>
-  <data name="PlanoCommitDesconhecido" xml:space="preserve"><value>"{0}" is not one of the commits in the rebase (or matches more than one).</value></data>
+  <data name="PlanoCommitDesconhecido" xml:space="preserve"><value>"{0}" is not a commit in this repository (or starts more than one hash in the plan). Use a hash, a branch or a tag.</value></data>
+  <data name="PlanoCommitJaNaBranch" xml:space="preserve"><value>"{0}" is already on the branch: only a commit from another branch or tag can be added here.</value></data>
+  <data name="PlanoCommitDeMerge" xml:space="preserve"><value>"{0}" is a merge commit and cannot go into an interactive rebase.</value></data>
   <data name="RebaseGuardeAntes" xml:space="preserve"><value>Stash or commit the local changes before the rebase.</value></data>
   <data name="RebaseSobrescritos" xml:space="preserve"><value>Untracked files would be overwritten by the rebase: {0}. Move or delete these files first.</value></data>
   <data name="RebaseNaoComecou" xml:space="preserve"><value>The rebase did not start. The branch is as it was.</value></data>

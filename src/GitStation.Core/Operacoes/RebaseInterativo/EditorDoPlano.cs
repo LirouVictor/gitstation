@@ -1,5 +1,8 @@
 namespace GitStation.Core.Operacoes.RebaseInterativo;
 
+/// <summary>Resolve uma referência (hash, branch ou tag) para um commit de fora do plano.</summary>
+public delegate Task<Resultado<CommitDeFora>> ResolvedorDeCommit(string referencia, CancellationToken ct);
+
 /// <summary>
 /// O plano sendo montado na tela, com desfazer e refazer. Cada mudança (ação, ordem, mensagem, texto colado) é um passo
 /// do histórico; a tela só lê <see cref="Passos"/> e <see cref="Resultado"/> depois de cada uma.
@@ -14,7 +17,7 @@ public sealed class EditorDoPlano(PreviaDoRebase previa)
 
     public event Action? Mudou;
 
-    public PreviaDoRebase Previa { get; } = previa;
+    public PreviaDoRebase Previa { get; private set; } = previa;
 
     public IReadOnlyList<PassoDoPlano> Passos => _atual.Passos;
 
@@ -26,7 +29,7 @@ public sealed class EditorDoPlano(PreviaDoRebase previa)
 
     public ResultadoDoPlano Resultado => PlanoDeRebase.Montar(Passos, Previa.Mensagens, MensagensEditadas);
 
-    public Erro? Erro => PlanoDeRebase.Validar(Passos, Previa.Plano.Commits.Select(c => c.Hash));
+    public Erro? Erro => PlanoDeRebase.Validar(Passos, Previa.Plano.Commits.Select(c => c.Hash), Previa.HashesDeFora);
 
     public string Texto => TextoDoPlano.Escrever(Passos, Previa.Commits);
 
@@ -66,9 +69,12 @@ public sealed class EditorDoPlano(PreviaDoRebase previa)
 
     public void InserirBreak(int posicao) => Inserir(posicao, new(AcaoDoPasso.Break));
 
+    /// <summary>Exec, break e commit de fora saem do plano; os commits da branch só saem por drop.</summary>
+    public bool PodeRemover(PassoDoPlano passo) => !passo.EhCommit || Previa.EhDeFora(passo.Hash);
+
     public void Remover(IEnumerable<int> posicoes)
     {
-        var alvo = posicoes.Where(i => i >= 0 && i < Passos.Count && !Passos[i].EhCommit).ToHashSet();
+        var alvo = posicoes.Where(i => i >= 0 && i < Passos.Count && PodeRemover(Passos[i])).ToHashSet();
         if (alvo.Count > 0) Aplicar([.. Passos.Where((_, i) => !alvo.Contains(i))], MensagensEditadas);
     }
 
@@ -116,12 +122,37 @@ public sealed class EditorDoPlano(PreviaDoRebase previa)
 
     bool _ultimoFoiAutosquash;
 
-    /// <summary>Volta da aba de texto: só troca o plano se o texto estiver certo.</summary>
-    public LeituraDoTexto AplicarTexto(string texto)
+    /// <summary>
+    /// Volta da aba de texto: só troca o plano se o texto estiver certo. Referência que não é de nenhum commit conhecido
+    /// (hash, branch ou tag de fora) passa pelo <paramref name="resolver"/>; a que ele aceita entra como commit de fora.
+    /// </summary>
+    public async Task<LeituraDoTexto> AplicarTextoAsync(string texto, ResolvedorDeCommit? resolver = null, CancellationToken ct = default)
     {
-        var leitura = TextoDoPlano.Ler(texto, Previa.Commits);
-        if (leitura.EhOk && !leitura.Passos.SequenceEqual(Passos)) Aplicar(leitura.Passos, MensagensEditadas);
+        var apelidos = new Dictionary<string, string>(StringComparer.Ordinal);
+        var previa = Previa;
+        foreach (var (linha, referencia) in TextoDoPlano.ReferenciasDeFora(texto, previa.Commits))
+        {
+            if (resolver is null || apelidos.ContainsKey(referencia)) continue;
+            var resolvido = await resolver(referencia, ct);
+            if (!resolvido.EhOk) return new([], new(linha, resolvido.Erro.Causa));
+            apelidos[referencia] = resolvido.Valor.Commit.Hash;
+            previa = previa.ComCommitDeFora(resolvido.Valor);
+        }
+
+        var leitura = TextoDoPlano.Ler(texto, previa.Commits, [.. previa.Plano.Commits.Select(c => c.Hash)], apelidos);
+        if (!leitura.EhOk) return leitura;
+        Previa = previa;
+        if (!leitura.Passos.SequenceEqual(Passos)) Aplicar(leitura.Passos, MensagensEditadas);
         return leitura;
+    }
+
+    /// <summary>"Inserir commit…": um commit de outra branch ou tag entra como pick antes da <paramref name="posicao"/>.</summary>
+    public bool InserirDeFora(int posicao, CommitDeFora deFora)
+    {
+        if (Passos.Any(p => p.EhCommit && p.Hash == deFora.Commit.Hash)) return false;
+        Previa = Previa.ComCommitDeFora(deFora);
+        Inserir(posicao, new(AcaoDoPasso.Pick, deFora.Commit.Hash));
+        return true;
     }
 
     public void Desfazer() => Trocar(_desfazer, _refazer);

@@ -1,4 +1,5 @@
 using GitStation.Core.Historico;
+using GitStation.Core.Localizacao;
 using GitStation.Core.Operacoes.RebaseInterativo;
 
 namespace GitStation.Tests.NucleoGit;
@@ -212,6 +213,77 @@ public sealed class RebaseInterativoTests : NucleoGitBase
         Repo.Rodar("update-ref", "refs/remotes/origin/rebase-enviada", Head());
         (await PrepararAsync(inicio)).Remotas.Should().Contain("origin/rebase-enviada");
     }
+
+    [Fact]
+    public async Task Texto_aceita_commit_de_outra_branch_pela_branch_e_executa_como_pick()
+    {
+        var inicio = Head();
+        var branch = Repo.Rodar("branch", "--show-current");
+        Repo.Rodar("checkout", "-q", "-b", "outra");
+        Repo.Commitar("x.txt", "x\n", "Da outra\n\nCorpo da outra");
+        var daOutra = Head();
+        Repo.Rodar("checkout", "-q", branch);
+        Repo.Commitar("a.txt", "a\n", "Primeiro");
+        Repo.Commitar("b.txt", "b\n", "Segundo");
+        var previa = await PrepararAsync(inicio);
+        var editor = new EditorDoPlano(previa);
+        ResolvedorDeCommit resolver = (referencia, ct) => Preparo.ResolverCommitAsync(Repo.Caminho, previa.Plano, referencia, ct);
+
+        var sugestoes = await Preparo.CommitsDeForaAsync(Repo.Caminho, previa.Plano);
+        sugestoes.Should().ContainSingle(c => c.Hash == daOutra).Which.Origem.Should().Be("outra");
+
+        var linhas = editor.Texto.Split('\n');
+        var texto = $"{linhas[0]}\npick outra\n{linhas[1]}\n";
+        (await editor.AplicarTextoAsync(texto)).Erro!.Linha.Should().Be(2, "sem resolver, o commit de fora não é aceito");
+        var leitura = await editor.AplicarTextoAsync(texto, resolver);
+        leitura.EhOk.Should().BeTrue(leitura.Erro?.Mensagem);
+        editor.Passos.Select(p => p.Hash).Should().Equal(previa.Commits[0].Hash, daOutra, previa.Commits[1].Hash);
+        editor.Erro.Should().BeNull();
+        editor.Previa.EhDeFora(daOutra).Should().BeTrue();
+        editor.Texto.Should().Contain("Da outra", "volta ao texto com o hash curto e o assunto");
+        editor.Resultado.Commits[1].Mensagem.Should().Be("Da outra\n\nCorpo da outra");
+
+        // Sai do texto sem drop (não é da branch) e volta pelo começo do hash.
+        (await editor.AplicarTextoAsync(TextoDoPlano.Escrever([editor.Passos[0], editor.Passos[2]], previa.Commits), resolver)).EhOk.Should().BeTrue();
+        editor.Passos.Should().HaveCount(2);
+        (await editor.AplicarTextoAsync(editor.Texto + $"pick {daOutra[..10]}\n", resolver)).EhOk.Should().BeTrue();
+
+        var estado = await Execucao.IniciarAsync(Repo.Caminho, new(editor.Previa, editor.Passos, editor.MensagensEditadas, new(Backup: false)));
+        estado.Valor.Situacao.Should().Be(SituacaoDoRebase.Concluido, estado.Valor.Detalhe);
+        Repo.Rodar("log", "--format=%s", $"{inicio}..HEAD").Split('\n').Should().Equal("Da outra", "Segundo", "Primeiro");
+        Repo.Rodar("rev-parse", "outra").Should().Be(daOutra, "a outra branch não muda");
+    }
+
+    [Fact]
+    public async Task Commit_de_fora_recusa_o_que_ja_esta_na_branch_merge_e_referencia_que_nao_existe()
+    {
+        var inicio = Head();
+        var branch = Repo.Rodar("branch", "--show-current");
+        Repo.Rodar("checkout", "-q", "-b", "lado");
+        Repo.Commitar("l.txt", "l\n", "Do lado");
+        Repo.Rodar("checkout", "-q", "-b", "juncao", inicio);
+        Repo.Commitar("j.txt", "j\n", "Da junção");
+        Repo.Rodar("merge", "-q", "--no-ff", "-m", "Merge do lado", "lado");
+        Repo.Rodar("checkout", "-q", branch);
+        Repo.Commitar("a.txt", "a\n", "Primeiro");
+        var previa = await PrepararAsync(inicio);
+        var editor = new EditorDoPlano(previa);
+        ResolvedorDeCommit resolver = (referencia, ct) => Preparo.ResolverCommitAsync(Repo.Caminho, previa.Plano, referencia, ct);
+
+        async Task<ErroNoTexto?> Ler(string referencia) => (await editor.AplicarTextoAsync(editor.Texto + $"pick {referencia}\n", resolver)).Erro;
+
+        (await Ler(inicio[..10]))!.Mensagem.Should().Be(Mensagens.Formatar("PlanoCommitJaNaBranch", inicio[..10]));
+        (await Ler("juncao"))!.Mensagem.Should().Be(Mensagens.Formatar("PlanoCommitDeMerge", "juncao"));
+        var erro = (await Ler("--nao-existe"))!;
+        (erro.Linha, erro.Mensagem).Should().Be((2, Mensagens.Formatar("PlanoCommitDesconhecido", "--nao-existe")));
+        editor.Passos.Should().ContainSingle("nada entrou no plano");
+        editor.InserirDeFora(1, (await Preparo.ResolverCommitAsync(Repo.Caminho, previa.Plano, "lado")).Valor).Should().BeTrue();
+        editor.InserirDeFora(0, (await Preparo.ResolverCommitAsync(Repo.Caminho, previa.Plano, "lado")).Valor).Should().BeFalse("já está no plano");
+        editor.Remover([1]);
+        editor.Passos.Should().ContainSingle();
+        editor.Remover([0]);
+        editor.Passos.Should().ContainSingle("commit da branch só sai por drop");
+    }
 }
 
 public sealed class TextoDoPlanoTests
@@ -343,18 +415,18 @@ public sealed class EditorDoPlanoTests
     }
 
     [Fact]
-    public void Autosquash_texto_exec_e_mensagem_entram_no_historico()
+    public async Task Autosquash_texto_exec_e_mensagem_entram_no_historico()
     {
         var editor = Novo();
         editor.Autosquash();
         Ordem(editor).Should().Equal("a:Pick", "c:Fixup", "b:Pick", "d:Pick");
         editor.InserirExec(4, "dotnet test");
         editor.Texto.Should().EndWith("exec dotnet test\n");
-        editor.AplicarTexto("pick aaaa111\nfixup cccc333\nsquash bbbb222\npick dddd444\nbreak").EhOk.Should().BeTrue();
+        (await editor.AplicarTextoAsync("pick aaaa111\nfixup cccc333\nsquash bbbb222\npick dddd444\nbreak")).EhOk.Should().BeTrue();
         editor.Resultado.Commits[0].Mensagem.Should().Be("Primeiro\n\nSegundo");
         editor.DefinirMensagem(Commits[0].Hash, "Junto");
         editor.Resultado.Commits[0].Mensagem.Should().Be("Junto");
-        editor.AplicarTexto("pick aaaa111\nsqush bbbb222").Erro!.Linha.Should().Be(2);
+        (await editor.AplicarTextoAsync("pick aaaa111\nsqush bbbb222")).Erro!.Linha.Should().Be(2);
         editor.Passos.Should().HaveCount(5, "texto com erro não troca o plano");
         editor.Remover([4]);
         editor.Passos.Should().HaveCount(4);

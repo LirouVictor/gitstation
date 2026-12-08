@@ -1390,7 +1390,7 @@ Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or choose TortoiseGit or 
   <data name="RebaseColunaCommit" xml:space="preserve"><value>Commit</value></data>
   <data name="RebaseColunaAcao" xml:space="preserve"><value>Action</value></data>
   <data name="RebaseColunaMensagem" xml:space="preserve"><value>Message</value></data>
-  <data name="RebaseDicaDaLista" xml:space="preserve"><value>Letters change the action (P R E S F D), Alt+arrows or dragging reorder, Delete drops. Right-click shows everything.</value></data>
+  <data name="RebaseDicaDaLista" xml:space="preserve"><value>Letters change the action (P R E S F D), Alt+arrows or dragging reorder, Delete drops (a commit from another branch leaves the plan). Right-click shows everything.</value></data>
   <data name="RebaseComoFica" xml:space="preserve"><value>Result</value></data>
   <data name="RebaseForaDoResultado" xml:space="preserve"><value>Dropped: {0}</value></data>
   <data name="RebaseCommitFinalNumero" xml:space="preserve"><value>Commit {0}</value></data>
@@ -1456,6 +1456,15 @@ Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or choose TortoiseGit or 
   <data name="RebaseExecutando" xml:space="preserve"><value>Running…</value></data>
   <data name="RebaseInserirDepois" xml:space="preserve"><value>{0} after this</value></data>
   <data name="RebaseRemoverPasso" xml:space="preserve"><value>Remove this step</value></data>
+  <data name="RebaseInserirCommit" xml:space="preserve"><value>Insert commit…</value></data>
+  <data name="RebaseInserirCommitDica" xml:space="preserve"><value>Adds a commit from another branch or tag to the plan, after the selection. It is applied like a cherry-pick.</value></data>
+  <data name="RebaseInserirCommitTitulo" xml:space="preserve"><value>Insert commit into the plan</value></data>
+  <data name="RebaseInserirCommitDescricao" xml:space="preserve"><value>Choose a recent commit from another branch or tag, or type the hash, branch or tag. It goes in as a pick after the selected line, and Delete takes it out of the plan.</value></data>
+  <data name="RebaseInserirCommitCampo" xml:space="preserve"><value>Commit, branch or tag</value></data>
+  <data name="RebaseInserirCommitConfirmar" xml:space="preserve"><value>Insert</value></data>
+  <data name="RebaseInserirCommitJaNoPlano" xml:space="preserve"><value>Commit {0} is already in the plan.</value></data>
+  <data name="RebaseDeOrigem" xml:space="preserve"><value>from {0}</value></data>
+  <data name="RebaseDeFora" xml:space="preserve"><value>from outside the branch</value></data>
   <data name="RebaseAtalhoReescrever" xml:space="preserve"><value>Rewrite</value></data>
   <data name="RebaseAtalhoEditarMensagem" xml:space="preserve"><value>Edit message…</value></data>
   <data name="RebaseAtalhoSquashComAnterior" xml:space="preserve"><value>Squash into previous…</value></data>

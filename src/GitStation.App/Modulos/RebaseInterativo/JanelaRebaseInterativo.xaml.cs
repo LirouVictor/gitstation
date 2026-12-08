@@ -30,16 +30,19 @@ public partial class JanelaRebaseInterativo : JanelaBase, IJanelaComParametro, I
     readonly ServicoDiff _servicoDiff;
     readonly JanelaConflito.Fabrica _conflitos;
     readonly IServicoDeDialogos _dialogos;
+    readonly IServicoDeJanelas _janelas;
+    readonly PreparoDoRebase _preparo;
     Projeto? _projeto;
     EditorDoPlano? _editor;
     IReadOnlyList<LinhaDoPlano> _linhas = [];
     bool _atualizando;
 
     public JanelaRebaseInterativo(ContextoDeJanela contexto, ExecucaoDoRebase execucao, ServicoDiff servicoDiff,
-        JanelaConflito.Fabrica conflitos, IServicoDeDialogos dialogos, PreferenciasDaJanelaServico? preferencias = null,
+        JanelaConflito.Fabrica conflitos, IServicoDeDialogos dialogos, IServicoDeJanelas janelas, PreparoDoRebase preparo,
+        PreferenciasDaJanelaServico? preferencias = null,
         ServicoDoTemaDoEditor? temaDoEditor = null) : base(contexto)
     {
-        (_execucao, _servicoDiff, _conflitos, _dialogos) = (execucao, servicoDiff, conflitos, dialogos);
+        (_execucao, _servicoDiff, _conflitos, _dialogos, _janelas, _preparo) = (execucao, servicoDiff, conflitos, dialogos, janelas, preparo);
         InitializeComponent();
         BotoesDeAcao.ItemsSource = AcaoVisual.Todas;
         Monaco.LigarTemaDoEditor(temaDoEditor);
@@ -88,7 +91,8 @@ public partial class JanelaRebaseInterativo : JanelaBase, IJanelaComParametro, I
         var antes = selecionar ?? Selecionadas();
         var resultado = editor.Resultado;
         var porHash = editor.Previa.Commits.ToDictionary(c => c.Hash, StringComparer.Ordinal);
-        _linhas = [.. editor.Passos.Select((p, i) => new LinhaDoPlano(i, p, porHash.GetValueOrDefault(p.Hash), MensagemDaLinha(p, resultado, porHash)))];
+        _linhas = [.. editor.Passos.Select((p, i) => new LinhaDoPlano(i, p, porHash.GetValueOrDefault(p.Hash), MensagemDaLinha(p, resultado, porHash),
+            p.EhCommit && editor.Previa.EhDeFora(p.Hash)))];
         _atualizando = true;
         Lista.ItemsSource = _linhas;
         // As linhas são records (igualdade por valor): a lista nova pode "manter" a seleção antiga por igualdade.
@@ -98,12 +102,12 @@ public partial class JanelaRebaseInterativo : JanelaBase, IJanelaComParametro, I
         _atualizando = false;
 
         Finais.ItemsSource = resultado.Commits.Select((c, i) => Final(c, i + 1)).ToList();
-        ContagemFinal.Text = $"{editor.Previa.Commits.Count} → {resultado.Commits.Count}";
+        ContagemFinal.Text = $"{editor.Previa.Plano.Commits.Count} → {resultado.Commits.Count}";
         Descartados.Text = resultado.Descartados.Count == 0 ? ""
             : Textos.Formatar("RebaseForaDoResultado", string.Join(", ", resultado.Descartados.Select(h => porHash[h].Curto)));
         var erro = editor.Erro;
         Iniciar.IsEnabled = erro is null;
-        Resumo.Text = erro?.Causa ?? Textos.Formatar("RebaseResumo", editor.Previa.Commits.Count, resultado.Commits.Count);
+        Resumo.Text = erro?.Causa ?? Textos.Formatar("RebaseResumo", editor.Previa.Plano.Commits.Count, resultado.Commits.Count);
         Resumo.ToolTip = Resumo.Text;
         Desfazer.IsEnabled = editor.PodeDesfazer;
         Refazer.IsEnabled = editor.PodeRefazer;

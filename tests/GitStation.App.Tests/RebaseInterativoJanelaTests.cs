@@ -46,15 +46,15 @@ public sealed class RebaseInterativoJanelaTests
             janela.AbaTexto.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             janela.NaAbaDeTexto.Should().BeTrue();
             janela.TextoDoPlano.Text = "pick 0000000 Não existe\n";
+            // O hash que não é do plano é procurado no git (pode ser de outra branch): a volta para a lista espera essa busca.
             janela.AbaLista.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await EsperarAsync(() => janela.ErroDoTexto.Visibility == Visibility.Visible);
             janela.NaAbaDeTexto.Should().BeTrue("texto errado não volta para a lista");
-            janela.ErroDoTexto.Visibility.Should().Be(Visibility.Visible);
             janela.MensagemDoErroDoTexto.Text.Should().Contain("1");
 
             janela.TextoDoPlano.Text = janela.Editor!.Texto;
             janela.AbaLista.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-            janela.NaAbaDeTexto.Should().BeFalse();
-            await Task.CompletedTask;
+            await EsperarAsync(() => !janela.NaAbaDeTexto);
         });
     }
 
@@ -102,6 +102,55 @@ public sealed class RebaseInterativoJanelaTests
             (await Git(repo, "log", "--format=%s", "-2")).Should().Be(antes);
             // Só o índice: o git do app segue o core.autocrlf do sistema e o dos testes não, então a pasta difere em CRLF.
             (await Git(repo, "diff", "--cached", "--name-only")).Should().BeEmpty();
+        });
+    }
+
+    [Fact]
+    public void Trocar_de_commit_com_o_mesmo_arquivo_troca_o_diff()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        // Os dois commits modificam o mesmo arquivo: na lista de arquivos, as duas linhas são iguais.
+        repo.Commitar("a.txt", "a0\n", "Base");
+        repo.Commitar("a.txt", "a1\n", "Primeiro");
+        repo.Commitar("a.txt", "a2\n", "Segundo");
+        ComJanelaDoRebase(repo, "HEAD~2", async janela =>
+        {
+            janela.Lista.SelectedIndex = 0;
+            await EsperarAsync(() => janela.Monaco.CabecalhoDir.Text.Contains(janela.Linhas[0].Curto, StringComparison.Ordinal));
+            janela.Lista.SelectedIndex = 1;
+            await EsperarAsync(() => janela.Monaco.CabecalhoDir.Text.Contains(janela.Linhas[1].Curto, StringComparison.Ordinal));
+        });
+    }
+
+    [Fact]
+    public void Texto_aceita_commit_de_outra_branch_e_a_linha_mostra_de_onde_veio()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        var branch = repo.Rodar("branch", "--show-current");
+        repo.Rodar("checkout", "-q", "-b", "outra");
+        repo.Commitar("x.txt", "x\n", "Da outra");
+        repo.Rodar("checkout", "-q", branch);
+        repo.Commitar("a.txt", "a\n", "Primeiro");
+        repo.Commitar("b.txt", "b\n", "Segundo");
+        ComJanelaDoRebase(repo, "HEAD~2", async janela =>
+        {
+            janela.AbaTexto.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            janela.InserirCommit.IsEnabled.Should().BeFalse("no texto, o commit de fora entra pela linha");
+            janela.TextoDoPlano.Text = janela.Editor!.Texto + "pick outra\n";
+            (await janela.VoltarDoTextoAsync()).Should().BeTrue(janela.MensagemDoErroDoTexto.Text);
+
+            janela.Linhas.Select(l => (l.Commit!.Assunto, l.DeFora)).Should().Equal(("Primeiro", false), ("Segundo", false), ("Da outra", true));
+            janela.Linhas[2].Procedencia.Should().Be(Textos.Formatar("RebaseDeOrigem", "outra"));
+            janela.ContagemFinal.Text.Should().Be("2 → 3");
+            janela.Iniciar.IsEnabled.Should().BeTrue();
+            janela.InserirCommit.IsEnabled.Should().BeTrue();
+
+            janela.Lista.SelectedIndex = 2;
+            janela.RemoverOuDescartar();
+            janela.Linhas.Should().HaveCount(2, "o commit de fora sai do plano sem drop");
+            janela.Lista.SelectedIndex = 0;
+            janela.RemoverOuDescartar();
+            janela.Linhas[0].Passo.Acao.Should().Be(AcaoDoPasso.Drop, "o commit da branch fica, marcado para descartar");
         });
     }
 

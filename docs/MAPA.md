@@ -33,7 +33,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Merge, rebase, cherry-pick ou revert pela metade (continuar, pular, abortar) | `Operacoes/EmAndamento` (menu: `JanelaPrincipal.MenuDaGrade`) |
 | Merge de branch local (`ComDevelopEmLote`, id `git.merge-local`) | `Operacoes/ComDevelop` |
 | Rebase | `Operacoes/Rebase` (`RebaseEmLote`, `ConflitoDeRebase`) |
-| Rebase interativo (plano, texto do plano, execução guiada, backup, autosquash; atalhos no botão direito do histórico) | Core: `Operacoes/RebaseInterativo` (`EditorDoPlano`, `TextoDoPlano`, `PreparoDoRebase`, `ExecucaoDoRebase`); App: `Modulos/RebaseInterativo/JanelaRebaseInterativo`, coordenação em `JanelaPrincipal/AcoesGitAvancadas.Rebase` e menu em `CherryPick/JanelaCherryPick.Rebase` |
+| Rebase interativo (plano, texto do plano, commit de outra branch ou tag, execução guiada, backup, autosquash; atalhos no botão direito do histórico) | Core: `Operacoes/RebaseInterativo` (`EditorDoPlano`, `TextoDoPlano`, `PreparoDoRebase`, `ExecucaoDoRebase`); App: `Modulos/RebaseInterativo/JanelaRebaseInterativo`, coordenação em `JanelaPrincipal/AcoesGitAvancadas.Rebase` e menu em `CherryPick/JanelaCherryPick.Rebase` |
 | Bisect, worktrees, combinar commits | `Operacoes/GitAvancado*` (telas: `JanelaPrincipal/JanelaDeBisect`, `JanelaDeWorktrees` e coordenação em `AcoesGitAvancadas`) |
 | Reset soft/mixed/hard, revert, desfazer último commit | `Operacoes/Reset`, `Operacoes/Revert`, `Operacoes/DesfazerCommit` |
 | Stash e stash pop/apply | `Operacoes/Stash` (telas: `JanelaPrincipal/JanelaDeStash*`) |

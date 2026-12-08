@@ -28,7 +28,8 @@ public sealed record AcaoVisual(AcaoDoPasso Acao, string Rotulo, TomDeCor Tom, S
 }
 
 /// <summary>Uma linha da lista do plano. É refeita a cada mudança do <see cref="EditorDoPlano"/>.</summary>
-public sealed record LinhaDoPlano(int Posicao, PassoDoPlano Passo, CommitResumido? Commit, string Mensagem)
+/// <param name="DeFora">Commit de outra branch ou tag que o usuário pôs no plano.</param>
+public sealed record LinhaDoPlano(int Posicao, PassoDoPlano Passo, CommitResumido? Commit, string Mensagem, bool DeFora = false)
 {
     public AcaoVisual Acao => AcaoVisual.De(Passo.Acao);
 
@@ -45,7 +46,13 @@ public sealed record LinhaDoPlano(int Posicao, PassoDoPlano Passo, CommitResumid
 
     public bool EhCommit => Passo.EhCommit;
 
-    public string NomeAcessivel => $"{Acao.Rotulo} · {Curto} · {Texto}";
+    /// <summary>De onde veio o commit de fora: a branch ou tag escolhida, ou só "de fora" quando entrou pelo hash.</summary>
+    public string Procedencia => !DeFora ? "" : Commit?.Origem is { Length: > 0 } origem ? Textos.Formatar("RebaseDeOrigem", origem) : Textos.Ler("RebaseDeFora");
+
+    /// <summary>A mensagem e, no commit de fora, de onde ele veio (a lista não tem largura para os dois).</summary>
+    public string Dica => DeFora ? $"{Texto} · {Procedencia}" : Texto;
+
+    public string NomeAcessivel => DeFora ? $"{Acao.Rotulo} · {Curto} · {Texto} · {Procedencia}" : $"{Acao.Rotulo} · {Curto} · {Texto}";
 }
 
 /// <summary>Um commit da coluna "Como fica".</summary>

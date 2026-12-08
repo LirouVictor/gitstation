@@ -1390,7 +1390,7 @@ Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou 
   <data name="RebaseColunaCommit" xml:space="preserve"><value>Commit</value></data>
   <data name="RebaseColunaAcao" xml:space="preserve"><value>Ação</value></data>
   <data name="RebaseColunaMensagem" xml:space="preserve"><value>Mensagem</value></data>
-  <data name="RebaseDicaDaLista" xml:space="preserve"><value>Letras trocam a ação (P R E S F D), Alt+setas ou arrastar reordenam, Delete descarta. Botão direito mostra tudo.</value></data>
+  <data name="RebaseDicaDaLista" xml:space="preserve"><value>Letras trocam a ação (P R E S F D), Alt+setas ou arrastar reordenam, Delete descarta (o commit de outra branch sai do plano). Botão direito mostra tudo.</value></data>
   <data name="RebaseComoFica" xml:space="preserve"><value>Como fica</value></data>
   <data name="RebaseForaDoResultado" xml:space="preserve"><value>Descartados: {0}</value></data>
   <data name="RebaseCommitFinalNumero" xml:space="preserve"><value>Commit {0}</value></data>
@@ -1456,6 +1456,15 @@ Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou 
   <data name="RebaseExecutando" xml:space="preserve"><value>Executando…</value></data>
   <data name="RebaseInserirDepois" xml:space="preserve"><value>{0} depois daqui</value></data>
   <data name="RebaseRemoverPasso" xml:space="preserve"><value>Remover este passo</value></data>
+  <data name="RebaseInserirCommit" xml:space="preserve"><value>Inserir commit…</value></data>
+  <data name="RebaseInserirCommitDica" xml:space="preserve"><value>Põe no plano, depois da seleção, um commit de outra branch ou tag. Ele entra como um cherry-pick.</value></data>
+  <data name="RebaseInserirCommitTitulo" xml:space="preserve"><value>Inserir commit no plano</value></data>
+  <data name="RebaseInserirCommitDescricao" xml:space="preserve"><value>Escolha um commit recente de outra branch ou tag, ou digite o hash, a branch ou a tag. Ele entra como pick depois da linha selecionada, e o Delete o tira do plano.</value></data>
+  <data name="RebaseInserirCommitCampo" xml:space="preserve"><value>Commit, branch ou tag</value></data>
+  <data name="RebaseInserirCommitConfirmar" xml:space="preserve"><value>Inserir</value></data>
+  <data name="RebaseInserirCommitJaNoPlano" xml:space="preserve"><value>O commit {0} já está no plano.</value></data>
+  <data name="RebaseDeOrigem" xml:space="preserve"><value>de {0}</value></data>
+  <data name="RebaseDeFora" xml:space="preserve"><value>de fora da branch</value></data>
   <data name="RebaseAtalhoReescrever" xml:space="preserve"><value>Reescrever</value></data>
   <data name="RebaseAtalhoEditarMensagem" xml:space="preserve"><value>Editar mensagem…</value></data>
   <data name="RebaseAtalhoSquashComAnterior" xml:space="preserve"><value>Squash com o anterior…</value></data>
