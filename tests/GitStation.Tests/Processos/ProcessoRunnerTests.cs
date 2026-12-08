@@ -62,6 +62,9 @@ public class ProcessoRunnerTests
 
             // Sem esperar a execução: quem cancela (o app fechando) pode não ter mais quem rode a continuação do await.
             cts.Cancel();
+            // O Windows solta a pasta quando o processo termina de sair, alguns milissegundos depois do kill. A espera é
+            // feita sem aguardar a execução, então quem soltou foi o Cancel(), não o fim do await.
+            for (var i = 0; i < 40 && EmUso(pasta); i++) Thread.Sleep(50);
             EmUso(pasta).Should().BeFalse("o Cancel() já encerrou o processo e a árvore dele");
 
             (await execucao).Cancelado.Should().BeTrue();

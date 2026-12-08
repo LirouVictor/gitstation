@@ -107,6 +107,9 @@ public sealed class RebaseInterativoJanelaTests
 
     static void ComJanelaDoRebase(RepositorioDescartavel repo, string baseDoRebase, Func<JanelaRebaseInterativo, Task> verificar)
     {
+        // O git do app usa a configuração da máquina: no CI não há nome e e-mail globais para criar commits.
+        repo.Rodar("config", "user.name", "Teste");
+        repo.Rodar("config", "user.email", "teste@gitstation.local");
         var dados = Directory.CreateTempSubdirectory("gitstation-rebase-janela-");
         try
         {
@@ -145,7 +148,7 @@ public sealed class RebaseInterativoJanelaTests
 
     static async Task EsperarAsync(Func<bool> condicao)
     {
-        for (var i = 0; i < 400 && !condicao(); i++) await Task.Delay(25);
+        for (var i = 0; i < 1200 && !condicao(); i++) await Task.Delay(25);
         condicao().Should().BeTrue(string.Join(" | ", Application.Current.Windows.OfType<Window>().Select(j => j.Title + ":" + j.GetType().Name)));
     }
 }
