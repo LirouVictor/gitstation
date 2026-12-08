@@ -21,6 +21,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
     readonly List<CampoLista> _listas = [];
     readonly List<(CampoVarios Campo, System.Collections.ObjectModel.ObservableCollection<string> Valores, CampoComSugestoes Caixa)> _varios = [];
     bool _executandoAcaoDeArquivo;
+    ListBox? _ultimaLista;
 
     public JanelaDeFormulario(ContextoDeJanela contexto) : base(contexto) => InitializeComponent();
 
@@ -36,11 +37,35 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             if (campo.DependeDe is { } chave)
                 VincularCaixa(caixa, _caixas.Single(c => c.Campo.Chave == chave).Caixa);
         }
+        AjustarRolagem();
+    }
+
+    void Incluir(UIElement elemento)
+    {
+        Corpo.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetRow(elemento, Corpo.RowDefinitions.Count - 1);
+        Corpo.Children.Add(elemento);
+        if (elemento is ListBox lista) _ultimaLista = lista;
+    }
+
+    /// <summary>
+    /// Uma rolagem só no diálogo. Com lista, ela ocupa a altura que sobra e rola sozinha, sem a rolagem do formulário
+    /// por fora (eram duas barras, uma dentro da outra, e o topo do formulário sumia ao rolar). Sem lista, o formulário rola.
+    /// </summary>
+    void AjustarRolagem()
+    {
+        if (_ultimaLista is null) return;
+        Corpo.RowDefinitions[Grid.GetRow(_ultimaLista)].Height = new GridLength(1, GridUnitType.Star);
+        _ultimaLista.ClearValue(MaxHeightProperty);
+        Rolagem.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+        Corpo.Margin = new Thickness(0);
+        // Com a lista ocupando a sobra, a janela pode crescer até quase a altura da tela: mais arquivos à vista.
+        MaxHeight = Math.Max(MaxHeight, Math.Min(940, SystemParameters.WorkArea.Height - 40));
     }
 
     void Adicionar(CampoDeFormulario campo)
     {
-        if (campo is not CampoCaixa) Corpo.Children.Add(Rotulo(campo.Rotulo));
+        if (campo is not CampoCaixa) Incluir(Rotulo(campo.Rotulo));
         switch (campo)
         {
             case CampoTexto texto: AdicionarTexto(texto); break;
@@ -66,25 +91,25 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         if (campo.VariasLinhas)
             (caixa.AcceptsReturn, caixa.TextWrapping, caixa.MinHeight, caixa.MaxHeight, caixa.VerticalScrollBarVisibility) = (true, TextWrapping.Wrap, 90, 180, ScrollBarVisibility.Auto);
         _textos.Add((campo, caixa));
-        Corpo.Children.Add(caixa);
+        Incluir(caixa);
         if (campo.Aviso.Length == 0) return;
         AutomationProperties.SetHelpText(caixa, campo.Aviso);
         var aviso = Rotulo(campo.Aviso);
         aviso.Margin = new Thickness(0, 4, 0, 0);
         aviso.SetResourceReference(TextBlock.ForegroundProperty, "Tema.Laranja");
-        Corpo.Children.Add(aviso);
+        Incluir(aviso);
     }
 
     void AdicionarCaixa(CampoCaixa campo)
     {
         var caixa = new CheckBox { Content = campo.Rotulo, IsChecked = campo.Valor, Margin = new Thickness(0, 8, 0, 0) };
         _caixas.Add((campo, caixa));
-        Corpo.Children.Add(caixa);
+        Incluir(caixa);
         if (campo.Ajuda.Length == 0) return;
         AutomationProperties.SetHelpText(caixa, campo.Ajuda);
         var ajuda = Rotulo(campo.Ajuda);
         ajuda.Margin = new Thickness(28, 0, 0, 0);
-        Corpo.Children.Add(ajuda);
+        Incluir(ajuda);
     }
 
     static void VincularCaixa(CheckBox caixa, CheckBox requisito)
@@ -105,7 +130,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         var combo = new CampoComSugestoes { ItemsSource = campo.Opcoes, Text = campo.Valor };
         AutomationProperties.SetName(combo, campo.Rotulo);
         _escolhas.Add((campo, combo));
-        Corpo.Children.Add(combo);
+        Incluir(combo);
     }
 
     void AdicionarVarios(CampoVarios campo)
@@ -132,15 +157,15 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         valores.CollectionChanged += (_, _) => Desenhar();
         Desenhar();
         _varios.Add((campo, valores, caixa));
-        Corpo.Children.Add(caixa);
-        Corpo.Children.Add(chips);
+        Incluir(caixa);
+        Incluir(chips);
     }
 
     void AdicionarOpcoes(CampoOpcoes campo)
     {
         var combo = new ComboBox { ItemsSource = campo.Opcoes, SelectedItem = campo.Opcoes.Contains(campo.Valor) ? campo.Valor : (campo.Opcoes.Count > 0 ? campo.Opcoes[0] : null) };
         _opcoes.Add((campo, combo));
-        Corpo.Children.Add(combo);
+        Incluir(combo);
     }
 
     void AdicionarInformacao(CampoInformacao campo)
@@ -152,7 +177,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             Style = (Style)FindResource("Lista.Virtualizada"),
             ItemTemplate = Modelo("<TextBlock xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Text='{Binding}' TextWrapping='Wrap' Margin='2'/>"),
         };
-        Corpo.Children.Add(lista);
+        Incluir(lista);
         if (campo.AbrirLinha is not { } abrir) return;
         var botao = new Button { Content = Textos.Ler("InterfaceVerDiff"), IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
         lista.SelectionChanged += (_, _) => botao.IsEnabled = lista.SelectedIndex >= 0;
@@ -162,13 +187,13 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             if (e.OriginalSource is DependencyObject origem && ItemsControl.ContainerFromElement(lista, origem) is ListBoxItem)
                 abrir(this, lista.SelectedIndex);
         };
-        Corpo.Children.Add(botao);
+        Incluir(botao);
     }
 
     void AdicionarLista(CampoLista campo)
     {
         _listas.Add(campo);
-        Corpo.Children.Add(new ListBox
+        Incluir(new ListBox
         {
             ItemsSource = campo.Itens,
             MaxHeight = 240,
@@ -188,7 +213,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         };
         AutomationProperties.SetName(lista, Textos.Ler("FormProjetosNoPush"));
         ScrollViewer.SetHorizontalScrollBarVisibility(lista, ScrollBarVisibility.Disabled);
-        Corpo.Children.Add(lista);
+        Incluir(lista);
     }
 
     static DataTemplate Modelo(string conteudo) =>

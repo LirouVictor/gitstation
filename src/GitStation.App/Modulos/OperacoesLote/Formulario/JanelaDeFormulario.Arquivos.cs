@@ -131,9 +131,9 @@ public partial class JanelaDeFormulario
         excluir.Click += async (_, _) => await AlterarAsync(true);
         descartar.Click += async (_, _) => await AlterarAsync(false);
 
-        Corpo.Children.Add(instrucao);
-        Corpo.Children.Add(barra);
-        Corpo.Children.Add(lista);
+        Incluir(instrucao);
+        Incluir(barra);
+        Incluir(lista);
         Exibir();
     }
 

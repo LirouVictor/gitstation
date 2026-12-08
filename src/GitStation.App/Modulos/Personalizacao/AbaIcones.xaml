@@ -16,6 +16,7 @@
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
+  <!-- Uma rolagem só: as linhas de ícone crescem dentro da página, sem lista com barra própria dentro dela. -->
   <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0">
     <StackPanel>
       <TextBlock Text="{loc:Texto InterfaceImagemOuGIFPNGJPGBMP}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,0,0,10"/>
@@ -34,13 +35,13 @@
         <StackPanel>
           <TextBlock Text="{loc:Texto InterfaceSoValemComAsCaixasDe}" Style="{StaticResource Texto.Legenda}" Margin="0,4,0,6"/>
           <Expander Header="{loc:Texto InterfaceComandosMenuEPilulas}" IsEnabled="{Binding AplicarNoMenuEPilulas}">
-            <ListBox ItemsSource="{Binding Comandos}" ItemTemplate="{StaticResource LinhaDeIconeModelo}" Style="{StaticResource Lista.Virtualizada}" MaxHeight="260" HorizontalContentAlignment="Stretch"/>
+            <ItemsControl ItemsSource="{Binding Comandos}" ItemTemplate="{StaticResource LinhaDeIconeModelo}"/>
           </Expander>
           <Expander Header="{loc:Texto Grupos}" IsEnabled="{Binding AplicarEmGruposEProjetos}">
             <ItemsControl ItemsSource="{Binding Grupos}" ItemTemplate="{StaticResource LinhaDeIconeModelo}"/>
           </Expander>
           <Expander Header="{loc:Texto Projetos}" IsEnabled="{Binding AplicarEmGruposEProjetos}">
-            <ListBox ItemsSource="{Binding Projetos}" ItemTemplate="{StaticResource LinhaDeIconeModelo}" Style="{StaticResource Lista.Virtualizada}" MaxHeight="260" HorizontalContentAlignment="Stretch"/>
+            <ItemsControl ItemsSource="{Binding Projetos}" ItemTemplate="{StaticResource LinhaDeIconeModelo}"/>
           </Expander>
         </StackPanel>
       </Expander>

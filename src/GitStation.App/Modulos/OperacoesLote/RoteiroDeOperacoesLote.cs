@@ -41,7 +41,7 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
         return resultado;
     }
 
-    static IEnumerable<(string Nome, PedidoDeFormulario Pedido)> Exemplos()
+    IEnumerable<(string Nome, PedidoDeFormulario Pedido)> Exemplos()
     {
         yield return ("commit", new("Commit", "A mesma mensagem será usada em cada projeto marcado.",
         [
@@ -54,7 +54,8 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
             new CampoTexto("mensagem", "Mensagem do commit", SugestaoDeTicket.DaBranch("feature/VENDAS-123-tela") ?? "", VariasLinhas: true, Obrigatorio: true),
             new CampoOpcoes("escopo", "Arquivos no commit", ["Todos os versionados", "Incluir arquivos novos", "Somente staging"]),
             .. AcoesDeCommitEPush.CamposDeEnvioDoCommit(),
-        ], "Commit", Altura: 620));
+            ArquivosDeExemplo(),
+        ], "Commit", Altura: 740));
 
         yield return ("excluir-branches", new("Excluir branches / tags", "Um nome por linha (ou separados por vírgula). Se não for branch, procura tag.",
         [
@@ -94,6 +95,16 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
             new CampoCaixa("validarCommit", "Convenção de commit: exigir tipo ou chave de ticket"),
             new CampoOpcoes("tema", "Tema", ["Escuro", "Claro"], "Escuro"),
         ], "Salvar", Altura: 640));
+    }
+
+    /// <summary>Arquivos que não cabem na lista: mostra que só ela rola, sem a rolagem do formulário por fora.</summary>
+    CampoArquivosLocais ArquivosDeExemplo()
+    {
+        IReadOnlyList<Diff.AlvoDeArquivoLocal> arquivos = [.. Enumerable.Range(1, 24).Select(i => new Diff.AlvoDeArquivoLocal(
+            i % 2 == 0 ? @"C:\exemplos\loja-core" : @"C:\exemplos\loja-web",
+            new($"src/main/servicos/Servico{i}.cs", GitStation.Core.Diff.TipoAlteracao.Modificado)))];
+        return new(arquivos, () => Task.FromResult(arquivos), (_, _, _) => Task.CompletedTask,
+            servicos.GetRequiredService<Diff.AcoesEmArquivosLocais>(), "escopo", (_, _) => true, _ => true);
     }
 
     static void Salvar(Window janela, string arquivo)

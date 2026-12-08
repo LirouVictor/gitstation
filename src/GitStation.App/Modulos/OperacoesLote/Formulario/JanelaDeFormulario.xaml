@@ -7,7 +7,7 @@
               Title="{loc:Texto InterfaceOperacao}" Width="640" SizeToContent="Height" MinHeight="260" MaxHeight="760" WindowStartupLocation="CenterOwner" MostrarMinimizar="False" MostrarMaximizar="False">
   <c:JanelaBase.Resources>
     <DataTemplate x:Key="ProjetoDaPreviaDePush">
-      <Border Style="{StaticResource Cartao.Padrao}" Padding="10,7">
+      <Border Style="{StaticResource Cartao.Padrao}" Padding="10,7" Margin="0,0,8,0">
         <StackPanel>
           <TextBlock Text="{Binding Projeto.Nome}" TextWrapping="Wrap" FontWeight="SemiBold"/>
           <TextBlock x:Name="Branch" Text="{Binding Branch, StringFormat='Branch · {0}'}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
@@ -38,7 +38,7 @@
       </DataTemplate.Triggers>
     </DataTemplate>
     <DataTemplate x:Key="LinhaDaPreviaDeCommit">
-      <Grid Margin="4,3">
+      <Grid Margin="4,3,8,3">
         <Grid.ToolTip>
           <ToolTip>
             <TextBlock Text="{Binding PlacementTarget.DataContext.Alvo.Texto, RelativeSource={RelativeSource AncestorType=ToolTip}}"
@@ -63,7 +63,7 @@
       </Grid>
     </DataTemplate>
     <DataTemplate x:Key="GrupoDaPreviaDeCommit">
-      <DockPanel Margin="4,8,4,2">
+      <DockPanel Margin="4,8,16,2">
         <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0">
           <TextBlock.Style>
             <Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Legenda}">
@@ -81,11 +81,12 @@
       </DockPanel>
     </DataTemplate>
   </c:JanelaBase.Resources>
-  <Grid Margin="20,8,20,16">
+  <Grid Margin="16,8,16,16">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <TextBlock x:Name="Descricao" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
-    <ScrollViewer Grid.Row="1" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
-      <StackPanel x:Name="Corpo" Margin="0,0,8,0"/>
+    <!-- Uma rolagem só: com uma lista no formulário, a última estica e rola sozinha (AjustarRolagem). -->
+    <ScrollViewer x:Name="Rolagem" Grid.Row="1" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
+      <Grid x:Name="Corpo" Margin="0,0,8,0"/>
     </ScrollViewer>
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
       <Button Content="{loc:Texto Cancelar}" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>

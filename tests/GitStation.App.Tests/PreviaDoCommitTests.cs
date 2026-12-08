@@ -103,6 +103,25 @@ public sealed class PreviaDoCommitTests
         });
     }
 
+    [Fact]
+    public void Muitos_arquivos_rolam_so_na_lista_sem_rolagem_do_formulario_por_fora()
+    {
+        var arquivos = Enumerable.Range(1, 60)
+            .Select(i => new AlvoDeArquivoLocal(@"C:\projetos\loja-core", new($"src/Arquivo{i}.cs", TipoAlteracao.Modificado)))
+            .ToArray();
+        ComFormulario(arquivos, (_, _) => { }, janela =>
+        {
+            janela.UpdateLayout();
+            var lista = ListaDaPrevia(janela);
+            var rolagens = Visuais.Descendentes(janela).OfType<ScrollViewer>()
+                .Where(r => r.ComputedVerticalScrollBarVisibility == Visibility.Visible).ToArray();
+            rolagens.Should().ContainSingle().Which.TemplatedParent.Should().BeSameAs(lista);
+            janela.ActualHeight.Should().BeLessThanOrEqualTo(janela.MaxHeight);
+            var rotulo = Visuais.Descendentes(janela).OfType<TextBlock>().First(t => t.Text == "Arquivos no commit");
+            rotulo.TranslatePoint(new Point(), janela).Y.Should().BeGreaterThan(0);
+        });
+    }
+
     static ListBox ListaDaPrevia(Window janela) => Visuais.Descendentes(janela).OfType<ListBox>()
         .Single(l => AutomationProperties.GetName(l) == "Prévia dos arquivos do commit");
 
