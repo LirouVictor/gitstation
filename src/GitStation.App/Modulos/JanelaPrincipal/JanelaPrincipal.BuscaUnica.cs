@@ -24,15 +24,16 @@ public partial class JanelaPrincipal
         _buscaUnica = ligada;
         if (Paleta is { Aberta: true }) Paleta.Fechar();
         BuscaUnica.Visibility = ligada ? Visibility.Visible : Visibility.Collapsed;
+        FaixaDaBuscaUnica.Visibility = BuscaUnica.Visibility;
         CampoDeComandos.Visibility = ligada ? Visibility.Collapsed : Visibility.Visible;
         CampoDeBusca.Visibility = ligada ? Visibility.Collapsed : Visibility.Visible;
         // Respiro no topo: o campo não fica colado na borda da janela.
         FaixaDeComandos.Margin = new Thickness(16, ligada ? 8 : 2, 16, 0);
         AncoraDaPaleta = ligada ? BuscaUnica : CampoDeComandos;
-        // Só o ícone; o nome vai para a dica e para o leitor de tela.
-        BotaoAtualizarStatus.Content = ligada ? null : Textos.Ler("AtualizarStatus");
-        AutomationProperties.SetName(BotaoAtualizarStatus, Textos.Ler("AtualizarStatus"));
+        // Atualizar status vai para o lado da busca única (só o ícone; o nome fica na dica e no leitor de tela).
+        BotaoAtualizarStatus.Visibility = ligada ? Visibility.Collapsed : Visibility.Visible;
         Cabecalho.SemBusca = ligada;
+        AtualizarLinhaDoTitulo();
         _atualizarDicas?.Invoke();
     }
 

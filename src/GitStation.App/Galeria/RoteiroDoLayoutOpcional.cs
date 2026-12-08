@@ -48,6 +48,7 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 await esperar(200);
                 salvar($"layout-opcional-{id}");
                 janela.Grade.SelectedItem = null;
+                await OrdemDosGruposAsync(janela, salvar, esperar, id);
                 janela.AlternarBarra();
                 await esperar(700);
                 salvar($"layout-opcional-{id}-lateral-recolhida");
@@ -82,7 +83,13 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 await esperar(600);
                 Conferir($"{id}{sufixo}: busca única no topo e busca de projeto fora do cabeçalho",
                     janela.BuscaUnica.IsVisible && !janela.CampoDeBusca.IsVisible && !janela.CampoDeComandos.IsVisible);
-                Conferir($"{id}{sufixo}: Atualizar status só com o ícone", janela.BotaoAtualizarStatus.Content is null);
+                Conferir($"{id}{sufixo}: Atualizar status ao lado da busca, só com o ícone, e fora do cabeçalho da grade",
+                    janela.AtualizarNaBuscaUnica is { IsVisible: true, Content: null } && janela.BotaoAtualizarStatus.Visibility == Visibility.Collapsed);
+                if (junto)
+                    Conferir($"{id}{sufixo}: com a barra flutuante, a linha do título some", janela.Cabecalho.Visibility == Visibility.Collapsed);
+                var fimDaArea = janela.AreaDeGrade.TranslatePoint(new Point(0, janela.AreaDeGrade.ActualHeight), janela).Y;
+                var fimDoEspaco = janela.EspacoDaGrade.TranslatePoint(new Point(0, janela.EspacoDaGrade.ActualHeight), janela).Y;
+                Conferir($"{id}{sufixo}: a Saída termina acima da barra de status ({fimDaArea:0} px, limite {fimDoEspaco:0} px)", fimDaArea <= fimDoEspaco + 0.5);
                 salvar($"busca-unica-{id}{sufixo}");
                 if (junto) continue;
 
@@ -102,6 +109,22 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 await esperar(700);
             }
         }
+    }
+
+    // Ordem dos grupos: a linha de inserção do arraste (o quarto grupo indo para depois do primeiro) e as opções do menu.
+    async Task OrdemDosGruposAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar, string id)
+    {
+        var grupos = modelo.BarraLateral.Grupos;
+        var (origem, alvo) = (grupos[3], grupos[0]);
+        var linha = Controles.Visuais.Descendentes(janela.ListaDeGrupos).OfType<Controles.ItemClicavel>().First(i => i.DataContext == alvo);
+        var ponto = linha.TranslatePoint(new Point(linha.ActualWidth / 2, linha.ActualHeight * 0.75), janela.ListaDeGrupos);
+        var tirar = janela.MostrarDestinoDeExemplo(origem, ponto);
+        Conferir($"{id}: arrastar {origem.Nome} mostra a linha depois de {alvo.Nome}", tirar is not null);
+        var menu = janela.MenuDoGrupo(grupos[0]).Items.OfType<System.Windows.Controls.MenuItem>().ToList();
+        Conferir($"{id}: menu do primeiro grupo com Mover para cima apagado e Mover para baixo ativo", menu is [{ IsEnabled: false }, { IsEnabled: true }]);
+        await esperar(200);
+        salvar($"grupos-arraste-{id}");
+        tirar?.Invoke();
     }
 
     void Conferir(string nome, bool ok) => _verificacoes.Add($"{(ok ? "ok" : "FALHOU")}: {nome}");

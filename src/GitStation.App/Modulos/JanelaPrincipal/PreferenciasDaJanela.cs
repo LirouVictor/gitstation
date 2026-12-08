@@ -9,14 +9,17 @@ public sealed record PreferenciasDaJanela(
     string PaletaDaSintaxe = "", bool MostrarPasta = true, bool RecolherDiff = true, bool IgnorarEspacosDiff = true, bool IgnorarFimDeLinhaDiff = true,
     bool UmaColunaDiff = false, bool QuebrarLinhasDiff = false, double LarguraDaListaDiff = 240,
     IReadOnlyList<ColunaPreferida>? ColunasDosProjetos = null, IReadOnlyList<ColunaPreferida>? ColunasDosCommits = null,
-    IReadOnlyList<string>? OrdemDosProjetos = null)
+    IReadOnlyList<string>? OrdemDosProjetos = null, IReadOnlyList<string>? ColunasOcultas = null)
 {
     public const string Nome = "janela-principal";
 
     /// <summary>Largura da janela a partir da qual a coluna Pasta cabe sem apertar as outras.</summary>
     public const double LarguraMinimaParaPasta = 1180;
 
-    /// <summary>A coluna Pasta aparece se o usuário não a escondeu (botão direito no cabeçalho) e se há espaço.</summary>
+    /// <summary>
+    /// A coluna Pasta aparece se o usuário não a escondeu (botão direito no cabeçalho) e se há espaço. Nas linhas detalhadas a mesma
+    /// escolha vale para a pasta embaixo do nome do projeto.
+    /// </summary>
     public static bool PastaVisivel(bool preferida, double larguraDaJanela) => preferida && larguraDaJanela >= LarguraMinimaParaPasta;
 }
 

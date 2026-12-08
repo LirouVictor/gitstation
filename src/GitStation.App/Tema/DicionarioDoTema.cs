@@ -67,7 +67,8 @@ public static class DicionarioDoTema
             dicionario[$"Tema.Console{chave}"] = Pincel(cor);
         }
 
-        dicionario["Grade.FundoDoCabecalho"] = Pincel(tema[Destaque], 0.08);
+        // Uma camada só (o cabeçalho de preenchimento): 0,1536 dá o tom das duas camadas de 8% de antes.
+        dicionario["Grade.FundoDoCabecalho"] = Pincel(tema[Destaque], 0.1536);
 
         var textoSobreDestaque = tema[TextoSobreDestaque];
         dicionario["Tema.TextoSobreCor"] = Pincel(textoSobreDestaque);

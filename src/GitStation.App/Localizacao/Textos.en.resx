@@ -1329,8 +1329,13 @@ Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or choose TortoiseGit or 
   <data name="InterativoReescrever" xml:space="preserve"><value>Rewrite the commits of {0}?</value></data>
   <data name="FilaPausada" xml:space="preserve"><value>Queue paused · {0}.</value></data>
   <data name="FilaConcluidaResumo" xml:space="preserve"><value>Queue finished · {0}.</value></data>
-  <data name="GradeMostrarPasta" xml:space="preserve"><value>Show the Folder column</value></data>
+  <data name="GradePastaEmbaixoDoNome" xml:space="preserve"><value>With detailed rows, the folder appears below the project name.</value></data>
   <data name="GradeRestaurarOrdem" xml:space="preserve"><value>Restore project order</value></data>
+  <data name="GrupoDicaArrastar" xml:space="preserve"><value>Drag to reorder the groups (or use the right-click menu)</value></data>
+  <data name="GrupoMoverParaCima" xml:space="preserve"><value>Move up</value></data>
+  <data name="GrupoMoverParaBaixo" xml:space="preserve"><value>Move down</value></data>
+  <data name="GrupoJaPrimeiro" xml:space="preserve"><value>Already the first group</value></data>
+  <data name="GrupoJaUltimo" xml:space="preserve"><value>Already the last group</value></data>
   <data name="RegraLigada" xml:space="preserve"><value>On</value></data>
   <data name="RegraDesligada" xml:space="preserve"><value>Off</value></data>
   <data name="RegraDica" xml:space="preserve"><value>Checkout rule · {0}</value></data>

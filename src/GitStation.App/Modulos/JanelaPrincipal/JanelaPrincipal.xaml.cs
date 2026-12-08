@@ -60,7 +60,7 @@ public partial class JanelaPrincipal : JanelaBase
         _configuracoes.Alterado += AoMudarConfiguracoes;
         Closed += (_, _) => _configuracoes.Alterado -= AoMudarConfiguracoes;
         DataContext = modelo;
-        AtualizarColunaVersao();
+        AtualizarColunas();
         modelo.Grade.PropertyChanged += AoMudarGrade;
         Closed += (_, _) => modelo.Grade.PropertyChanged -= AoMudarGrade;
         Animador = new AnimadorBarraLateral(Hospedeiro, BarraLateralVisual, Centro, ColunaLateral, LarguraDoTrilho, LarguraDaBarra);
@@ -85,13 +85,10 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoMudarGrade(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(GradeDeProjetosViewModel.TemFonteDeVersao)) AtualizarColunaVersao();
+        if (e.PropertyName == nameof(GradeDeProjetosViewModel.TemFonteDeVersao)) AtualizarColunas();
         if (e.PropertyName is nameof(GradeDeProjetosViewModel.QuantidadeMarcada) or nameof(GradeDeProjetosViewModel.Total)
             or nameof(GradeDeProjetosViewModel.TextoForaDaBusca)) Cabecalho.InvalidateMeasure();
     }
-
-    void AtualizarColunaVersao() =>
-        ColunaVersao.Visibility = _modelo.Grade.TemFonteDeVersao ? Visibility.Visible : Visibility.Collapsed;
 
     public void AlternarBarra()
     {
@@ -139,25 +136,77 @@ public partial class JanelaPrincipal : JanelaBase
         Closed += (_, _) => CampoDaSaida.Desligar();
         _modelo.Saida.PropertyChanged += AoMudarSaida;
         EspacoDaGrade.SizeChanged += (_, e) => _modelo.Saida.AlturaDisponivel = e.NewSize.Height;
-        SizeChanged += (_, _) => AtualizarColunaPasta();
+        SizeChanged += (_, _) => AtualizarColunas();
     }
 
-    void AtualizarColunaPasta() =>
-        ColunaPasta.Visibility = !_detalhadas && PreferenciasDaJanela.PastaVisivel(_preferencias.Valor.MostrarPasta, ActualWidth) ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>
+    /// Aplica o que o usuário escolheu no cabeçalho. Projeto nunca some. Pasta usa <see cref="PreferenciasDaJanela.MostrarPasta"/>:
+    /// coluna nas linhas compactas (se a janela for larga), segunda linha do nome nas detalhadas. Último commit só existe nas detalhadas,
+    /// e Versão só quando algum projeto tem de onde ler a versão. Toda mudança de visibilidade das colunas passa por aqui: um método
+    /// à parte para uma coluna desfazia a escolha do usuário (ou era desfeito por este).
+    /// </summary>
+    void AtualizarColunas()
+    {
+        var valor = _preferencias.Valor;
+        var ocultas = valor.ColunasOcultas ?? [];
+        foreach (var coluna in Grade.Columns)
+        {
+            var id = PreferenciasDeColunas.GetId(coluna);
+            if (id is "" or IdDaColunaProjeto) continue;
+            var disponivel = id switch
+            {
+                IdDaColunaPasta => !_detalhadas && PreferenciasDaJanela.PastaVisivel(valor.MostrarPasta, ActualWidth),
+                IdDaColunaUltimoCommit => _detalhadas,
+                IdDaColunaVersao => _modelo.Grade.TemFonteDeVersao,
+                _ => true,
+            };
+            coluna.Visibility = disponivel && !ocultas.Contains(id) ? Visibility.Visible : Visibility.Collapsed;
+        }
+        Resources["Grade.PastaNaLinha"] = valor.MostrarPasta ? Visibility.Visible : Visibility.Collapsed;
+    }
 
-    /// <summary>Botão direito no cabeçalho da grade: escolher as colunas opcionais.</summary>
+    const string IdDaColunaProjeto = "projeto";
+    const string IdDaColunaPasta = "pasta";
+    const string IdDaColunaUltimoCommit = "ultimo-commit";
+    const string IdDaColunaVersao = "versao";
+
+    /// <summary>Botão direito no cabeçalho da grade: mostrar ou ocultar cada coluna (menos Projeto), na ordem em que aparecem.</summary>
     void PreencherMenuDoCabecalho(System.Windows.Controls.ContextMenu menu)
     {
-        var pasta = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("GradeMostrarPasta"), IsCheckable = true, IsChecked = _preferencias.Valor.MostrarPasta };
-        if (ActualWidth < PreferenciasDaJanela.LarguraMinimaParaPasta) pasta.ToolTip = Textos.Ler("GradeColunaJanelaMaisLarga");
-        pasta.Click += (_, _) =>
-        {
-            _preferencias.Alterar(p => p with { MostrarPasta = pasta.IsChecked });
-            AtualizarColunaPasta();
-        };
         menu.Items.Clear();
-        menu.Items.Add(pasta);
-        menu.Items.Add(Grade.LayoutDasColunas!.ItemParaRestaurar());
+        var ocultas = _preferencias.Valor.ColunasOcultas ?? [];
+        foreach (var coluna in Grade.Columns.OrderBy(c => c.DisplayIndex))
+        {
+            var id = PreferenciasDeColunas.GetId(coluna);
+            if (id is "" or IdDaColunaProjeto || (id == IdDaColunaUltimoCommit && !_detalhadas) || (id == IdDaColunaVersao && !_modelo.Grade.TemFonteDeVersao)) continue;
+            var pasta = id == IdDaColunaPasta;
+            var item = new Wpf.Ui.Controls.MenuItem
+            {
+                Header = coluna.Header,
+                IsCheckable = true,
+                StaysOpenOnClick = true,
+                IsChecked = pasta ? _preferencias.Valor.MostrarPasta : !ocultas.Contains(id),
+            };
+            if (pasta && _detalhadas) item.ToolTip = Textos.Ler("GradePastaEmbaixoDoNome");
+            else if (pasta && ActualWidth < PreferenciasDaJanela.LarguraMinimaParaPasta) item.ToolTip = Textos.Ler("GradeColunaJanelaMaisLarga");
+            item.Click += (_, _) =>
+            {
+                var mostrar = item.IsChecked;
+                _preferencias.Alterar(p => pasta ? p with { MostrarPasta = mostrar }
+                    : p with { ColunasOcultas = mostrar ? [.. (p.ColunasOcultas ?? []).Where(o => o != id)] : [.. (p.ColunasOcultas ?? []).Where(o => o != id).Append(id)] });
+                AtualizarColunas();
+            };
+            menu.Items.Add(item);
+        }
+
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        var restaurar = Grade.LayoutDasColunas!.ItemParaRestaurar();
+        restaurar.Click += (_, _) =>
+        {
+            _preferencias.Alterar(p => p with { ColunasOcultas = null, MostrarPasta = true });
+            AtualizarColunas();
+        };
+        menu.Items.Add(restaurar);
         menu.Items.Add(Entrada(Textos.Ler("GradeRestaurarOrdem"), "ArrowUndo", _modelo.Grade.RestaurarOrdem));
     }
 
@@ -248,6 +297,7 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoClicarGrupo(object sender, MouseButtonEventArgs e)
     {
+        if (_ignorarCliqueDoGrupo) return;
         if (((FrameworkElement)sender).DataContext is ItemDeGrupo grupo)
             _modelo.BarraLateral.AlternarGrupo(grupo, Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
     }

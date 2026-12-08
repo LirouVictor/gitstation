@@ -40,5 +40,7 @@ public sealed partial class ItemDeGrupo(string id, string nome, TomDeCor tom) : 
     public string Dica => Saude.Lidos == 0 ? DicaDeSelecao
         : $"{DicaDeSelecao}{Environment.NewLine}{Textos.Formatar("SaudeDica", Saude.Limpos, Saude.Alterados, Saude.Atencao)}";
 
-    string DicaDeSelecao => Textos.Formatar("GrupoDicaSelecao", Nome);
+    string DicaDeSelecao => BarraLateralViewModel.Movel(this)
+        ? $"{Textos.Formatar("GrupoDicaSelecao", Nome)}{Environment.NewLine}{Textos.Ler("GrupoDicaArrastar")}"
+        : Textos.Formatar("GrupoDicaSelecao", Nome);
 }

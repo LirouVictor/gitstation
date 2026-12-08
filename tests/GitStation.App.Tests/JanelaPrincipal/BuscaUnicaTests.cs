@@ -64,6 +64,7 @@ public sealed class BuscaUnicaTests
         // Desligada (padrão): tudo como antes.
         janela.BuscaUnica.Visibility.Should().Be(Visibility.Collapsed);
         (janela.CampoDeComandos.Visibility, janela.CampoDeBusca.Visibility).Should().Be((Visibility.Visible, Visibility.Visible));
+        (janela.BotaoAtualizarStatus.Visibility, janela.FaixaDaBuscaUnica.Visibility).Should().Be((Visibility.Visible, Visibility.Collapsed));
         janela.BotaoAtualizarStatus.Content.Should().NotBeNull();
         await Comando("janela.buscar-projetos");
         Focado().Should().BeSameAs(janela.CampoDeBusca, "Ctrl+F foca a busca de projeto");
@@ -87,8 +88,11 @@ public sealed class BuscaUnicaTests
 
         janela.BuscaUnica.Visibility.Should().Be(Visibility.Visible);
         (janela.CampoDeComandos.Visibility, janela.CampoDeBusca.Visibility).Should().Be((Visibility.Collapsed, Visibility.Collapsed));
-        janela.BotaoAtualizarStatus.Content.Should().BeNull("Atualizar status fica só com o ícone");
-        janela.BotaoAtualizarStatus.ToolTip.Should().Be("Atualizar status (F5)");
+        janela.BotaoAtualizarStatus.Visibility.Should().Be(Visibility.Collapsed, "Atualizar status sai do cabeçalho da grade");
+        janela.AtualizarNaBuscaUnica.IsVisible.Should().BeTrue("e vem para o lado da busca única");
+        janela.AtualizarNaBuscaUnica.Content.Should().BeNull("só com o ícone");
+        janela.AtualizarNaBuscaUnica.ToolTip.Should().Be("Atualizar status (F5)");
+        janela.Cabecalho.Visibility.Should().Be(Visibility.Visible, "sem a barra flutuante, a linha do título fica");
         janela.FaixaDeComandos.Margin.Top.Should().BeGreaterThan(2, "a barra não fica colada no topo");
 
         await Comando("janela.buscar-projetos");
@@ -134,9 +138,21 @@ public sealed class BuscaUnicaTests
         paleta.Aberta.Should().BeFalse();
         modelo.Grade.Busca.Should().BeEmpty();
 
+        // Com a barra flutuante, a linha do título ficaria só com "Projetos": some, e a grade desce 12 px da busca. O espaço medido
+        // para a grade e a Saída leva a mesma margem, senão a Saída passa por baixo da barra de status.
+        servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with { BarraDeAcoesFlutuante = true });
+        await Ocioso();
+        janela.Cabecalho.Visibility.Should().Be(Visibility.Collapsed);
+        (janela.AreaDeGrade.Margin.Top, janela.EspacoDaGrade.Margin.Top).Should().Be((12, 12));
+        servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with { BarraDeAcoesFlutuante = false });
+        await Ocioso();
+        janela.Cabecalho.Visibility.Should().Be(Visibility.Visible);
+        (janela.AreaDeGrade.Margin.Top, janela.EspacoDaGrade.Margin.Top).Should().Be((0, 0));
+
         servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with { BuscaUnica = false });
         await Ocioso();
         (janela.BuscaUnica.Visibility, janela.CampoDeBusca.Visibility).Should().Be((Visibility.Collapsed, Visibility.Visible));
+        (janela.BotaoAtualizarStatus.Visibility, janela.AtualizarNaBuscaUnica.IsVisible).Should().Be((Visibility.Visible, false));
         janela.BotaoAtualizarStatus.Content.Should().NotBeNull();
     }
 }

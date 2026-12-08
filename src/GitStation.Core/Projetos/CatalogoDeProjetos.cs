@@ -176,6 +176,21 @@ public sealed record CatalogoDeProjetos
         };
     }
 
+    /// <summary>
+    /// Leva o grupo para <paramref name="novaPosicao"/> (índice na lista final). A ordem dos grupos é a da lateral, da grade agrupada
+    /// e de Configurações. Grupo inexistente ou posição fora da lista devolve o mesmo catálogo.
+    /// </summary>
+    public CatalogoDeProjetos MoverGrupo(string id, int novaPosicao)
+    {
+        var grupos = Grupos.ToList();
+        var atual = grupos.FindIndex(g => g.Id == id);
+        if (atual < 0 || novaPosicao < 0 || novaPosicao >= grupos.Count || atual == novaPosicao) return this;
+        var grupo = grupos[atual];
+        grupos.RemoveAt(atual);
+        grupos.Insert(novaPosicao, grupo);
+        return this with { Grupos = grupos };
+    }
+
     /// <summary>Nulo se o catálogo pode ser gravado.</summary>
     public Erro? Validar()
     {

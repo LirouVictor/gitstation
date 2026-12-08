@@ -110,7 +110,8 @@ public partial class JanelaPrincipal
         e.Handled = true;
     }
 
-    sealed class LinhaDeInsercao(FrameworkElement alvo, Brush cor) : Adorner(alvo)
+    /// <summary>Linha de 2 px onde o item vai cair. <paramref name="recuo"/> afasta as pontas das bordas (na lateral, dos cantos arredondados).</summary>
+    sealed class LinhaDeInsercao(FrameworkElement alvo, Brush cor, double recuo = 2) : Adorner(alvo)
     {
         double? _y;
 
@@ -124,7 +125,7 @@ public partial class JanelaPrincipal
         protected override void OnRender(DrawingContext desenho)
         {
             if (_y is not { } y) return;
-            desenho.DrawRectangle(cor, null, new Rect(2, Math.Clamp(y - 1, 0, Math.Max(0, alvo.ActualHeight - 2)), Math.Max(0, alvo.ActualWidth - 4), 2));
+            desenho.DrawRoundedRectangle(cor, null, new Rect(recuo, Math.Clamp(y - 1, 0, Math.Max(0, alvo.ActualHeight - 2)), Math.Max(0, alvo.ActualWidth - 2 * recuo), 2), 1, 1);
         }
     }
 }

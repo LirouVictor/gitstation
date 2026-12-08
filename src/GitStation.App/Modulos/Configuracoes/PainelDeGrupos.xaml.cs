@@ -47,7 +47,8 @@ public partial class PainelDeGrupos : UserControl
     void Recarregar(string? id)
     {
         _carregando = true;
-        Grupos.ItemsSource = _projetos.Catalogo.Grupos.OrderBy(g => g.Nome, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        // Na ordem do catálogo, a mesma da lateral e da grade agrupada (o usuário reordena arrastando na lateral).
+        Grupos.ItemsSource = _projetos.Catalogo.Grupos.ToArray();
         Grupos.SelectedItem = _projetos.Catalogo.Grupos.FirstOrDefault(g => g.Id == id);
         if (Grupos.SelectedItem is null && Grupos.Items.Count > 0) Grupos.SelectedIndex = 0;
         _carregando = false;

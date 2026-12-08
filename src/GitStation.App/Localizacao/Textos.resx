@@ -1329,8 +1329,13 @@ Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou 
   <data name="InterativoReescrever" xml:space="preserve"><value>Reescrever os commits de {0}?</value></data>
   <data name="FilaPausada" xml:space="preserve"><value>Fila pausada · {0}.</value></data>
   <data name="FilaConcluidaResumo" xml:space="preserve"><value>Fila concluída · {0}.</value></data>
-  <data name="GradeMostrarPasta" xml:space="preserve"><value>Mostrar a coluna Pasta</value></data>
+  <data name="GradePastaEmbaixoDoNome" xml:space="preserve"><value>Nas linhas detalhadas, a pasta aparece embaixo do nome do projeto.</value></data>
   <data name="GradeRestaurarOrdem" xml:space="preserve"><value>Restaurar ordem dos projetos</value></data>
+  <data name="GrupoDicaArrastar" xml:space="preserve"><value>Arraste para mudar a ordem dos grupos (ou use o menu do botão direito)</value></data>
+  <data name="GrupoMoverParaCima" xml:space="preserve"><value>Mover para cima</value></data>
+  <data name="GrupoMoverParaBaixo" xml:space="preserve"><value>Mover para baixo</value></data>
+  <data name="GrupoJaPrimeiro" xml:space="preserve"><value>Já é o primeiro grupo</value></data>
+  <data name="GrupoJaUltimo" xml:space="preserve"><value>Já é o último grupo</value></data>
   <data name="RegraLigada" xml:space="preserve"><value>Ligada</value></data>
   <data name="RegraDesligada" xml:space="preserve"><value>Desligada</value></data>
   <data name="RegraDica" xml:space="preserve"><value>Regra de checkout · {0}</value></data>

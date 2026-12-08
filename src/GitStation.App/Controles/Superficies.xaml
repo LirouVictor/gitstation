@@ -172,9 +172,17 @@
     <Setter Property="ColumnHeaderStyle">
       <Setter.Value>
         <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
-          <Setter Property="Background" Value="{DynamicResource Grade.FundoDoCabecalho}"/>
+          <!-- A cor fica só no cabeçalho de preenchimento (sem coluna), que fica atrás de todos e vai até a borda, também acima
+               da barra de rolagem (GradePadrao.PreencherCantoDoCabecalho). Com cor também em cada coluna, o fundo translúcido
+               somava duas camadas e o trecho acima da barra ficava mais claro. -->
+          <Setter Property="Background" Value="Transparent"/>
           <Setter Property="Foreground" Value="{DynamicResource Tema.TextoForte}"/>
           <Setter Property="FontWeight" Value="SemiBold"/>
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Column, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+              <Setter Property="Background" Value="{DynamicResource Grade.FundoDoCabecalho}"/>
+            </DataTrigger>
+          </Style.Triggers>
         </Style>
       </Setter.Value>
     </Setter>

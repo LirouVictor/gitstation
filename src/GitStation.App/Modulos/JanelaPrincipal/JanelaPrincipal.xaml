@@ -222,7 +222,7 @@
       </StackPanel>
     </DataTemplate>
 
-    <!-- Linhas detalhadas: a pasta vai para a segunda linha (e a coluna Pasta some). -->
+    <!-- Linhas detalhadas: a pasta vai para a segunda linha (e a coluna Pasta some). A opção Pasta do cabeçalho esconde essa linha. -->
     <DataTemplate x:Key="CelulaProjetoDetalhada" DataType="{x:Type vm:ItemDeProjeto}">
       <DockPanel ToolTip="{Binding Dica}" Margin="0,5">
         <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource InicioDaCelulaProjeto}" VerticalAlignment="Center"/>
@@ -232,7 +232,8 @@
                         Visibility="{Binding TemOutrosGrupos, Converter={x:Static c:Conversores.VisivelSe}}"/>
             <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
-          <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"
+                     Visibility="{DynamicResource Grade.PastaNaLinha}"/>
         </StackPanel>
       </DockPanel>
     </DataTemplate>
@@ -362,11 +363,16 @@
                            Command="{Binding BarraLateral.LimparSelecaoCommand}" MinHeight="0" Height="24" Padding="7,0" FontSize="11"/>
                 <TextBlock Text="{loc:Texto GruposMaiusculo}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </DockPanel>
-              <ItemsControl x:Name="ListaDeGrupos" ItemsSource="{Binding BarraLateral.Grupos}">
+              <!-- Arrastar um grupo muda a ordem (a da grade agrupada e de Configurações também); o menu do botão direito faz o mesmo
+                   pelo teclado. "Sem grupo" e "Todos os projetos" ficam fixos no fim. -->
+              <ItemsControl x:Name="ListaDeGrupos" ItemsSource="{Binding BarraLateral.Grupos}" AllowDrop="True"
+                            PreviewMouseLeftButtonDown="AoPrepararArrasteDeGrupo" PreviewMouseMove="AoMoverMouseNosGrupos" PreviewDragOver="AoArrastarNosGrupos"
+                            PreviewDragLeave="AoSairDosGruposComArraste" PreviewDrop="AoSoltarGrupo">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type vm:ItemDeGrupo}">
-                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupoMarcavel}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}"
+                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupoMarcavel}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" ContextMenuOpening="AoAbrirMenuDoGrupo" AutomationProperties.Name="{Binding Nome}"
                                     AutomationProperties.ItemStatus="{Binding Texto}">
+                      <c:ItemClicavel.ContextMenu><ContextMenu/></c:ItemClicavel.ContextMenu>
                       <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -533,9 +539,15 @@
           <!-- Opção Busca única: no lugar do botão da paleta, filtra a grade e lista abaixo os comandos que batem.
                Delay=150 nas duas buscas: a grade filtra numa pausa da digitação, não a cada tecla; a lista de comandos e o texto
                respondem na hora (TextChanged), e Enter, setas e Esc aplicam a busca pendente na hora. -->
-          <c:CampoDeBusca x:Name="BuscaUnica" Visibility="Collapsed" HorizontalAlignment="Stretch" MaxWidth="680" Margin="128,0"
-                          Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}" PreviewKeyDown="AoTeclaNaBuscaUnica" TextChanged="AoDigitarNaBuscaUnica"
-                          LostKeyboardFocus="AoSairDaBuscaUnica"/>
+          <!-- Com a busca única, Atualizar status vem para o lado dela: as duas agem sobre a lista inteira, e a linha do título
+               deixa de existir só para guardar um ícone. -->
+          <DockPanel x:Name="FaixaDaBuscaUnica" Visibility="Collapsed" HorizontalAlignment="Stretch" MaxWidth="724" Margin="128,0">
+            <ui:Button x:Name="AtualizarNaBuscaUnica" DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Margin="8,0,0,0"
+                       AutomationProperties.Name="{loc:Texto AtualizarStatus}" Command="{Binding Grade.AtualizarCommand}"/>
+            <c:CampoDeBusca x:Name="BuscaUnica" Visibility="Collapsed"
+                            Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}" PreviewKeyDown="AoTeclaNaBuscaUnica" TextChanged="AoDigitarNaBuscaUnica"
+                            LostKeyboardFocus="AoSairDaBuscaUnica"/>
+          </DockPanel>
         </Grid>
         <Border x:Name="AvisoDeAtualizacao" Visibility="Collapsed" Style="{StaticResource Cartao.Padrao}" Margin="16,8,16,0" Padding="10">
           <DockPanel>
@@ -635,13 +647,17 @@
             </DataGridTemplateColumn>
             <DataGridTemplateColumn Width="36" MinWidth="36" CanUserResize="False">
               <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                <Button Content="⋯" Padding="2,0" ToolTip="{loc:Texto AcoesProjeto}" AutomationProperties.Name="{loc:Texto AcoesProjeto}" Click="AoMenuDoProjeto">
+                <!-- Só com o mouse sobre a linha. Fora do Tab: pelo teclado, o mesmo menu abre com a tecla de menu ou Shift+F10 na linha
+                     (AoAbrirMenuDaGrade). Ícone em vez do glifo "⋯", que ficava baixo na caixa. -->
+                <Button Padding="0" Width="26" Height="24" MinWidth="0" MinHeight="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Focusable="False"
+                        ToolTip="{loc:Texto AcoesProjeto}" AutomationProperties.Name="{loc:Texto AcoesProjeto}" Click="AoMenuDoProjeto">
+                  <ui:SymbolIcon Symbol="MoreHorizontal20" FontSize="16"/>
                   <Button.Style>
                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                       <Setter Property="Opacity" Value="0"/>
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
-                        <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
                       </Style.Triggers>
                     </Style>
                   </Button.Style>

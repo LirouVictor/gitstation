@@ -94,6 +94,36 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
     [RelayCommand]
     void LimparSelecao() => _projetos.MarcarGrupo(GruposEspeciais.Todos, false);
 
+    // ---- ordem dos grupos ----
+
+    /// <summary>"Sem grupo" e "Todos os projetos" ficam sempre no fim: não se movem nem recebem outro grupo.</summary>
+    public static bool Movel(ItemDeGrupo grupo) => grupo.Id is not GruposEspeciais.Todos and not GruposEspeciais.SemGrupo;
+
+    /// <summary>O grupo visível acima (<paramref name="passo"/> &lt; 0) ou abaixo; nulo na ponta.</summary>
+    public ItemDeGrupo? Vizinho(ItemDeGrupo grupo, int passo)
+    {
+        var moveis = Grupos.Where(Movel).ToList();
+        var indice = moveis.IndexOf(grupo);
+        var vizinho = indice + Math.Sign(passo);
+        return indice < 0 || vizinho < 0 || vizinho >= moveis.Count ? null : moveis[vizinho];
+    }
+
+    public bool MoverGrupo(ItemDeGrupo grupo, int passo) => Vizinho(grupo, passo) is { } alvo && MoverGrupo(grupo, alvo, depois: passo > 0);
+
+    /// <summary>
+    /// Põe <paramref name="origem"/> antes ou depois de <paramref name="alvo"/> e grava no catálogo. A posição vem do catálogo inteiro:
+    /// grupos sem projeto não aparecem na lateral, mas continuam na lista.
+    /// </summary>
+    public bool MoverGrupo(ItemDeGrupo origem, ItemDeGrupo alvo, bool depois)
+    {
+        if (!Movel(origem) || !Movel(alvo) || origem.Id == alvo.Id) return false;
+        var catalogo = _configuracao.Catalogo;
+        var indice = catalogo.Grupos.Where(g => g.Id != origem.Id).Select(g => g.Id).ToList().IndexOf(alvo.Id);
+        if (indice < 0) return false;
+        var novo = catalogo.MoverGrupo(origem.Id, indice + (depois ? 1 : 0));
+        return !ReferenceEquals(novo, catalogo) && _configuracao.Salvar(novo).EhOk;
+    }
+
     [RelayCommand]
     public void Alternar()
     {

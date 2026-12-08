@@ -87,6 +87,7 @@ public partial class JanelaPrincipal
 
         AcoesDosProjetos.Visibility = flutuante ? Visibility.Collapsed : Visibility.Visible;
         Cabecalho.AcoesFlutuantes = flutuante;
+        AtualizarLinhaDoTitulo();
         // Na barra flutuante as pílulas mantêm o nome e quebram em linhas; no cabeçalho seguem a regra de sempre.
         BarraDePilulas.SempreComNome = flutuante;
         BarraDePilulas.EsquecerLarguras();
@@ -197,6 +198,19 @@ public partial class JanelaPrincipal
         Dispatcher.BeginInvoke(() => CampoDaSaida.RolarAte(item.Registro.TituloNaSaida), DispatcherPriority.Loaded);
     }
 
+    /// <summary>
+    /// Com a busca única e as ações flutuantes, a linha do título ficaria só com "Projetos": busca, Atualizar status e ações estão
+    /// em outro lugar. Ela some e a grade sobe, com o mesmo respiro abaixo da busca.
+    /// </summary>
+    void AtualizarLinhaDoTitulo()
+    {
+        var vazia = _buscaUnica && _flutuante;
+        Cabecalho.Visibility = vazia ? Visibility.Collapsed : Visibility.Visible;
+        AreaDeGrade.Margin = new Thickness(16, vazia ? 12 : 0, 16, 0);
+        // A altura da grade e da Saída vem do EspacoDaGrade: sem a mesma margem nele, a Saída descia 12 px para baixo da barra de status.
+        EspacoDaGrade.Margin = new Thickness(0, vazia ? 12 : 0, 0, 0);
+    }
+
     // ---- linhas detalhadas ----
 
     void Detalhar(bool detalhar)
@@ -204,8 +218,7 @@ public partial class JanelaPrincipal
         _detalhadas = detalhar;
         ColunaProjeto.CellTemplate = (DataTemplate)FindResource(detalhar ? "CelulaProjetoDetalhada" : "CelulaProjeto");
         ColunaBranch.CellTemplate = (DataTemplate)FindResource(detalhar ? "CelulaBranchDetalhada" : "CelulaBranch");
-        ColunaUltimoCommit.Visibility = detalhar ? Visibility.Visible : Visibility.Collapsed;
-        AtualizarColunaPasta();
+        AtualizarColunas();
         Dispatcher.BeginInvoke(MedirGrade, DispatcherPriority.Loaded);
     }
 }
