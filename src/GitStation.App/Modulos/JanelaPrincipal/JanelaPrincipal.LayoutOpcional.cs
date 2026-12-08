@@ -107,6 +107,7 @@ public partial class JanelaPrincipal
         if (!mostrar && BarraFlutuante.IsKeyboardFocusWithin) Grade.Focus();
         BarraFlutuante.IsHitTestVisible = mostrar;
         if (mostrar) BarraFlutuante.Visibility = Visibility.Visible;
+        AtualizarFolga();
 
         var duracao = animar ? Animacao.Movimento(Animacao.Media) : new Duration(TimeSpan.Zero);
         var opacidade = new DoubleAnimation(mostrar ? 1 : 0, duracao) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
@@ -121,8 +122,9 @@ public partial class JanelaPrincipal
     }
 
     /// <summary>
-    /// Com a opção ligada, a grade reserva no pé a altura da barra (marcada ou não, para a Saída não pular a cada clique) e as
-    /// linhas param acima dela: rolando até o fim, a última linha fica visível.
+    /// Com a opção ligada, a Saída conta com a altura da barra no pé da grade (marcada ou não, para ela não pular a cada
+    /// clique). As linhas só param acima da barra quando ela aparece: sem projeto marcado, a grade usa o pé inteiro, em vez
+    /// de deixar uma faixa vazia entre a última linha e a Saída.
     /// </summary>
     void AtualizarFolga()
     {
@@ -135,10 +137,11 @@ public partial class JanelaPrincipal
         }
 
         _modelo.Saida.FolgaDaGrade = folga;
+        var reservada = _barraFlutuanteVisivel ? folga : 0;
         // O véu cobre só a faixa reservada: rolada até o fim, a última linha fica acima dele, inteira.
-        VeuDaBarraFlutuante.Height = folga;
+        VeuDaBarraFlutuante.Height = reservada;
         if (Visuais.Descendentes(Grade).OfType<ScrollContentPresenter>().FirstOrDefault() is { Content: FrameworkElement linhas })
-            linhas.Margin = new Thickness(0, 0, 0, folga);
+            linhas.Margin = new Thickness(0, 0, 0, reservada);
     }
 
     // ---- grade agrupada ----

@@ -56,8 +56,11 @@ public sealed class LayoutOpcionalNaJanelaTests
                     var modelo = (JanelaPrincipalViewModel)janela.DataContext;
                     (modelo.Saida.EmFaixa, modelo.Saida.Recolhida).Should().Be((true, true));
                     if (modelo.Saida.AlturaDisponivel > 0) janela.FaixaDaSaida.Visibility.Should().Be(Visibility.Visible);
-                    // Véu em degradê atrás da barra: a mesma altura da faixa reservada no pé da grade.
-                    janela.VeuDaBarraFlutuante.Height.Should().Be(modelo.Saida.FolgaDaGrade).And.BeGreaterThan(0);
+                    // A Saída conta com a altura da barra, mas, sem projeto marcado (barra escondida), as linhas usam o pé inteiro:
+                    // nada de faixa vazia entre a última linha e a Saída. Com a barra, véu e folga têm a mesma altura (galeria).
+                    modelo.Saida.FolgaDaGrade.Should().BeGreaterThan(0);
+                    janela.BarraFlutuante.Visibility.Should().Be(Visibility.Collapsed);
+                    janela.VeuDaBarraFlutuante.Height.Should().Be(0);
 
                     servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with
                     {
@@ -84,6 +87,59 @@ public sealed class LayoutOpcionalNaJanelaTests
             });
         }
         finally { dados.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public void Barra_flutuante_so_reserva_o_pe_da_grade_com_projeto_marcado()
+    {
+        var dados = Directory.CreateTempSubdirectory("gitstation-folga-flutuante-");
+        try
+        {
+            foreach (var pasta in new[] { "loja-core", "loja-web" })
+                Directory.CreateDirectory(Path.Combine(dados.FullName, "projetos", pasta, ".git"));
+            new Armazenamento<PreferenciasDeAparencia>(new PastaDeDados(dados.FullName), PreferenciasDeAparencia.Nome)
+                .Salvar(new PreferenciasDeAparencia { BarraDeAcoesFlutuante = true, SaidaEmFaixa = true })
+                .EhOk.Should().BeTrue();
+
+            WpfDeTeste.ExecutarAsync(async () =>
+            {
+                WpfDeTeste.CarregarRecursosDoApp();
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler(["--projetos", Path.Combine(dados.FullName, "projetos")]), new PastaDeDados(dados.FullName));
+                var janela = servicos.GetRequiredService<Modulos.JanelaPrincipal.JanelaPrincipal>();
+                janela.ShowActivated = false;
+                janela.ShowInTaskbar = false;
+                janela.Left = -3000;
+                janela.Width = 1280;
+                janela.Height = 712;
+                janela.Show();
+                try
+                {
+                    await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                    var modelo = (JanelaPrincipalViewModel)janela.DataContext;
+                    modelo.Saida.FolgaDaGrade.Should().BeGreaterThan(0);
+                    (janela.VeuDaBarraFlutuante.Height, MargemDasLinhas(janela)).Should().Be((0, 0));
+
+                    modelo.Grade.Visiveis[0].Marcado = true;
+                    await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                    janela.VeuDaBarraFlutuante.Height.Should().Be(modelo.Saida.FolgaDaGrade).And.BeGreaterThan(0);
+                    MargemDasLinhas(janela).Should().Be(modelo.Saida.FolgaDaGrade);
+
+                    modelo.Grade.Visiveis[0].Marcado = false;
+                    await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                    (janela.VeuDaBarraFlutuante.Height, MargemDasLinhas(janela)).Should().Be((0, 0));
+                    modelo.Saida.FolgaDaGrade.Should().BeGreaterThan(0, "a Saída não pula a cada marcação");
+                }
+                finally
+                {
+                    janela.Close();
+                }
+            });
+        }
+        finally { dados.Delete(recursive: true); }
+
+        static double MargemDasLinhas(Modulos.JanelaPrincipal.JanelaPrincipal janela) =>
+            Controles.Visuais.Descendentes(janela.Grade).OfType<ScrollContentPresenter>().First().Content is FrameworkElement linhas
+                ? linhas.Margin.Bottom : -1;
     }
 
     [Fact]
