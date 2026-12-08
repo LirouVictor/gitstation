@@ -19,7 +19,7 @@ public sealed partial class GitAvancado
             return Resultado.Falha<PreviaDeCombinacao>(Mensagens.Ler("CombinarDoisCommits"));
         var plano = await PlanejarRebaseAsync(repo, selecionados[^1] + "^", ct);
         if (!plano.EhOk) return Resultado.Falha<PreviaDeCombinacao>(plano.Erro);
-        if (await ValidarRepositorioParaCombinarAsync(repo, plano.Valor, ct) is { } erro)
+        if (await ValidarRepositorioAsync(repo, plano.Valor, rebase: false, ct) is { } erro)
             return Resultado.Falha<PreviaDeCombinacao>(erro);
         var intervalo = plano.Valor.Commits.Take(selecionados.Count).Select(c => c.Hash);
         if (!intervalo.SequenceEqual(selecionados.Reverse(), StringComparer.Ordinal))
@@ -40,7 +40,7 @@ public sealed partial class GitAvancado
         if (previa.Quantidade < 2 || previa.Quantidade > previa.Plano.Commits.Count)
             return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("CombinarReviseIntervalo"));
         var plano = previa.Plano;
-        if (await ValidarRepositorioParaCombinarAsync(repo, plano, ct) is { } erro)
+        if (await ValidarRepositorioAsync(repo, plano, rebase: false, ct) is { } erro)
             return Resultado.Falha<SaidaProcesso>(erro);
         var atual = await PlanejarRebaseAsync(repo, plano.Base, ct);
         if (!atual.EhOk) return Resultado.Falha<SaidaProcesso>(atual.Erro);
@@ -52,7 +52,7 @@ public sealed partial class GitAvancado
         if (!remotas.Valor.SequenceEqual(previa.Remotas, StringComparer.Ordinal))
             return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("CombinarRemotasMudaram"));
 
-        var backup = await CriarBackupDaCombinacaoAsync(repo, plano, ct);
+        var backup = await CriarBackupAsync(repo, plano, "combinar", ct);
         if (!backup.EhOk) return Resultado.Falha<SaidaProcesso>(backup.Erro);
         var instrucoes = plano.Commits.Select((c, i) => $"{AcaoDaCombinacao(i, previa.Quantidade)} {c.Hash}");
         var resultado = await RebaseInterativoAsync(repo, plano, string.Join('\n', instrucoes), mensagem.Trim(), ct);
@@ -76,9 +76,9 @@ public sealed partial class GitAvancado
     };
 
     /// <summary>Mesmo padrão dos backups da exclusão de branches: backup/&lt;branch&gt;-&lt;data&gt;, com sufixo se já existir.</summary>
-    async Task<Resultado<string>> CriarBackupDaCombinacaoAsync(string repo, PlanoDoRebaseInterativo plano, CancellationToken ct)
+    internal async Task<Resultado<string>> CriarBackupAsync(string repo, PlanoDoRebaseInterativo plano, string rotulo, CancellationToken ct)
     {
-        var nomeBase = $"backup/{plano.Branch.Replace('/', '-')}-combinar-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}";
+        var nomeBase = $"backup/{plano.Branch.Replace('/', '-')}-{rotulo}-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}";
         for (var tentativa = 1; tentativa <= 20; tentativa++)
         {
             var nome = tentativa == 1 ? nomeBase : $"{nomeBase}-{tentativa}";
@@ -93,14 +93,14 @@ public sealed partial class GitAvancado
     /// Arquivos rastreados precisam estar limpos. Não rastreados só bloqueiam quando algum commit do intervalo mexe no mesmo
     /// caminho, porque o rebase pararia no meio ao tentar sobrescrevê-los.
     /// </summary>
-    async Task<Erro?> ValidarRepositorioParaCombinarAsync(string repo, PlanoDoRebaseInterativo plano, CancellationToken ct)
+    internal async Task<Erro?> ValidarRepositorioAsync(string repo, PlanoDoRebaseInterativo plano, bool rebase, CancellationToken ct)
     {
         if (await BisectAtivoAsync(repo, ct) || await consultas.OperacaoEmAndamentoAsync(repo, ct) is { Length: > 0 })
-            return new(Mensagens.Ler("CombinarConcluaAntes"));
+            return new(Mensagens.Ler(rebase ? "InterativoConclua" : "CombinarConcluaAntes"));
         var status = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain=v1")
             .Opcao("--untracked-files=no").Opcao("--ignore-submodules=none"), ct);
         if (!status.EhOk) return status.Erro;
-        if (status.Valor.Texto.Length > 0) return new(Mensagens.Ler("CombinarGuardeAntes"));
+        if (status.Valor.Texto.Length > 0) return new(Mensagens.Ler(rebase ? "RebaseGuardeAntes" : "CombinarGuardeAntes"));
 
         var soltos = await git.ExecutarAsync(Git.Em(repo).Comando("ls-files").Opcao("--others").Opcao("--exclude-standard").Opcao("-z"), ct);
         if (!soltos.EhOk) return soltos.Erro;
@@ -112,10 +112,10 @@ public sealed partial class GitAvancado
         var caminhos = tocados.Valor.Texto.Split(['\0', '\n'], StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var conflitantes = naoRastreados.Where(caminhos.Contains).Take(5).ToArray();
         return conflitantes.Length == 0 ? null
-            : new(Mensagens.Formatar("CombinarSobrescritos", string.Join(", ", conflitantes)));
+            : new(Mensagens.Formatar(rebase ? "RebaseSobrescritos" : "CombinarSobrescritos", string.Join(", ", conflitantes)));
     }
 
-    async Task<Resultado<IReadOnlyList<string>>> RemotasDaCombinacaoAsync(string repo, string primeiro, CancellationToken ct)
+    internal async Task<Resultado<IReadOnlyList<string>>> RemotasDaCombinacaoAsync(string repo, string primeiro, CancellationToken ct)
     {
         var remotas = await git.ExecutarAsync(Git.Em(repo).Comando("for-each-ref").Opcao("--contains", primeiro)
             .Opcao("--format=%(refname:short)%09%(symref)").Argumento("refs/remotes"), ct);

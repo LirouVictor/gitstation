@@ -84,6 +84,8 @@ public static class GitStationCoreExtensions
             .AddSingleton<RebaseEmLote>()
             .AddSingleton<ControlarOperacaoEmAndamento>()
             .AddSingleton<GitAvancado>()
+            .AddSingleton<GitStation.Core.Operacoes.RebaseInterativo.PreparoDoRebase>()
+            .AddSingleton<GitStation.Core.Operacoes.RebaseInterativo.ExecucaoDoRebase>()
             .AddSingleton<BuscarCommitEmLote>();
 
     // Ordem de fora para dentro: log, proteção, convenção de commit, execução.

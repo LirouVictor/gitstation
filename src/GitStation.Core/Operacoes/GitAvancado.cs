@@ -109,7 +109,7 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
         }
     }
 
-    static string EditorDoArquivo(string arquivo) =>
+    internal static string EditorDoArquivo(string arquivo) =>
         "sh -c 'cat -- \"$0\" > \"$1\"' '" + arquivo.Replace('\\', '/').Replace("'", "'\"'\"'", StringComparison.Ordinal) + "'";
 
     public async Task<bool> BisectAtivoAsync(string repo, CancellationToken ct = default)

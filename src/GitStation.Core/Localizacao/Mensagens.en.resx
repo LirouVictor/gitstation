@@ -712,6 +712,23 @@
   <data name="InterativoSquash" xml:space="preserve"><value>Squash and fixup need a previous commit in the plan.</value></data>
   <data name="InterativoMudou" xml:space="preserve"><value>The branch or the current commit changed. Build the plan again.</value></data>
   <data name="InterativoConclua" xml:space="preserve"><value>Finish the operation in progress before the rebase.</value></data>
+  <data name="PlanoExecSemComando" xml:space="preserve"><value>Type the exec command.</value></data>
+  <data name="PlanoCommitRepetido" xml:space="preserve"><value>Commit {0} appears more than once in the plan.</value></data>
+  <data name="PlanoCommitFaltando" xml:space="preserve"><value>Commit {0} is missing from the plan. To remove it from the branch, use drop.</value></data>
+  <data name="PlanoTudoDescartado" xml:space="preserve"><value>The plan drops every commit. Keep at least one.</value></data>
+  <data name="PlanoComecaComSquash" xml:space="preserve"><value>The first kept commit cannot be squash or fixup: there is no earlier commit to join.</value></data>
+  <data name="PlanoAcaoInvalida" xml:space="preserve"><value>"{0}" is not an action. Use pick, reword, edit, squash, fixup, drop, exec or break.</value></data>
+  <data name="PlanoBreakSozinho" xml:space="preserve"><value>Break takes nothing after it.</value></data>
+  <data name="PlanoLinhaSemCommit" xml:space="preserve"><value>The commit is missing after the action.</value></data>
+  <data name="PlanoCommitDesconhecido" xml:space="preserve"><value>"{0}" is not one of the commits in the rebase (or matches more than one).</value></data>
+  <data name="RebaseGuardeAntes" xml:space="preserve"><value>Stash or commit the local changes before the rebase.</value></data>
+  <data name="RebaseSobrescritos" xml:space="preserve"><value>Untracked files would be overwritten by the rebase: {0}. Move or delete these files first.</value></data>
+  <data name="RebaseNaoComecou" xml:space="preserve"><value>The rebase did not start. The branch is as it was.</value></data>
+  <data name="RebaseNenhumDoApp" xml:space="preserve"><value>There is no GitStation rebase in progress in this project.</value></data>
+  <data name="RebaseNaoEstaEmEditar" xml:space="preserve"><value>The rebase is not stopped at a commit to edit.</value></data>
+  <data name="RebaseBackupFicou" xml:space="preserve"><value>The backup {0} is still in the repository.</value></data>
+  <data name="RebaseConcluidoComBackup" xml:space="preserve"><value>Rebase finished. To undo it, the branch as it was is in {0}.</value></data>
+  <data name="RebaseBackupNaoEnviado" xml:space="preserve"><value>The backup {0} was created on this computer but was not sent to origin. The rebase did not start.</value></data>
   <data name="BisectConclua" xml:space="preserve"><value>Finish the operation in progress before starting another bisect.</value></data>
   <data name="BisectRevisoesIguais" xml:space="preserve"><value>Choose different revisions for the good and the bad point.</value></data>
   <data name="BisectPastaLimpa" xml:space="preserve"><value>Bisect needs a clean working tree.</value></data>
