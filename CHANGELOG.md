@@ -1,5 +1,11 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+### Corrigido
+
+- A atualização pelo app não instalava e dizia que "uma janela ficou aberta", mesmo só com a janela principal e as Configurações abertas: a própria tela que mostrava o download impedia o fechamento. Agora ela fecha junto, e, se outra janela não fechar (um diff ou conflito com edição, por exemplo), o aviso diz qual é e oferece "Instalar mesmo assim".
+
 ## 0.2.39 - 2026-12-07
 
 ### Adicionado

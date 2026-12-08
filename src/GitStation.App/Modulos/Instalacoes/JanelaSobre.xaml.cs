@@ -24,5 +24,5 @@ public partial class JanelaSobre : JanelaBase, IJanelaComParametro
         (pedido.Versao is { } versao ? Modelo.InstalarVersaoAsync(versao) : Modelo.VerificarAsync()).SemEsperar();
     }
 
-    protected override bool PodeFechar() => Modelo.IndicePainel != 1;
+    protected override bool PodeFechar() => Modelo.PermiteFechar;
 }

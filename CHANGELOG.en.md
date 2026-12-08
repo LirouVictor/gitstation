@@ -1,5 +1,11 @@
 # GitStation release history
 
+## In development
+
+### Fixed
+
+- Updating from the app did not install and said "a window is still open", even with only the main window and Settings open: the screen showing the download itself blocked closing. It now closes too, and if another window does not close (a diff or conflict with edits, for example), the message names it and offers "Install anyway".
+
 ## 0.2.39 - 2026-12-07
 
 ### Added

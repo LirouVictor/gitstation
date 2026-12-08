@@ -13,10 +13,10 @@ public interface IReinicioDoApp
     Task<string?> ReiniciarAsync();
 
     /// <summary>
-    /// Fecha as janelas avulsas pelo caminho normal, para que as edições não salvas perguntem antes. Falso se alguma
-    /// ficou aberta (o usuário desistiu ou a janela ainda está perguntando).
+    /// Fecha as janelas avulsas pelo caminho normal, para que as edições não salvas perguntem antes. Devolve o título da
+    /// que ficou aberta (o usuário desistiu ou a janela ainda está ocupada), ou nulo se todas fecharam.
     /// </summary>
-    Task<bool> FecharJanelasAsync();
+    Task<string?> JanelaQueFicouAbertaAsync();
 }
 
 /// <summary>
@@ -30,19 +30,19 @@ public sealed class ReinicioDoApp(CoordenadorDeOperacoes operacoes) : IReinicioD
     {
         if (operacoes.EmAndamento) return Textos.Ler("ReiniciarAguardarGit");
         if (Application.Current is not App app || app.MainWindow is not { } principal) return "";
-        if (!await FecharJanelasAsync()) return "";
+        if (await JanelaQueFicouAbertaAsync() is not null) return "";
         app.ReabrirAoSair = true;
         if (await FecharAsync(principal)) return null;
         app.ReabrirAoSair = false;
         return "";
     }
 
-    public async Task<bool> FecharJanelasAsync()
+    public async Task<string?> JanelaQueFicouAbertaAsync()
     {
-        if (Application.Current is not { } app) return true;
+        if (Application.Current is not { } app) return null;
         foreach (var janela in app.Windows.OfType<Window>().Where(j => j != app.MainWindow).ToList())
-            if (!await FecharAsync(janela)) return false;
-        return true;
+            if (!await FecharAsync(janela)) return janela.Title ?? "";
+        return null;
     }
 
     static Task<bool> FecharAsync(Window janela)

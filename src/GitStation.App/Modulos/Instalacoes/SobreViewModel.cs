@@ -36,6 +36,8 @@ public sealed partial class SobreViewModel : ObservableObject
     string? _alvo;
     string? _versaoAnterior;
     bool _recarregando;
+    bool _fechandoParaInstalar;
+    string? _versaoBloqueada;
 
     public SobreViewModel(ServicoDeInstalacoes servico, ModoDeInicio? modo = null, CoordenadorDeOperacoes? operacoes = null,
         Inicializacao.IReinicioDoApp? reinicio = null)
@@ -71,6 +73,13 @@ public sealed partial class SobreViewModel : ObservableObject
     [ObservableProperty] bool _confirmando;
     [ObservableProperty] string _textoDaConfirmacao = "";
     [ObservableProperty] string _erro = "";
+    [ObservableProperty] bool _podeInstalarMesmoAssim;
+
+    /// <summary>
+    /// A janela que mostra o progresso não fecha no meio do download. Quando o próprio atualizador pede para fechar as
+    /// janelas antes de instalar, ela não pode vetar: senão a atualização se bloqueia sozinha.
+    /// </summary>
+    public bool PermiteFechar => IndicePainel != 1 || _fechandoParaInstalar;
 
     public bool VerificarAutomaticamente
     {
@@ -224,7 +233,11 @@ public sealed partial class SobreViewModel : ObservableObject
         if (_versaoAnterior is not null) await InstalarAsync(_versaoAnterior);
     }
 
-    async Task InstalarAsync(string versao)
+    /// <summary>Saída para quando uma janela não fechou: instala assim mesmo, e o que estiver aberto nela se perde.</summary>
+    [RelayCommand]
+    Task InstalarMesmoAssimAsync() => _versaoBloqueada is { } versao ? InstalarAsync(versao, forcar: true) : Task.CompletedTask;
+
+    async Task InstalarAsync(string versao, bool forcar = false)
     {
         if (Ocupado) return;
         if (_operacoes?.EmAndamento == true)
@@ -234,13 +247,14 @@ public sealed partial class SobreViewModel : ObservableObject
         }
         Ocupado = true;
         Erro = "";
+        (PodeInstalarMesmoAssim, _versaoBloqueada) = (false, null);
         Progresso.Percentual = 0;
         Progresso.Texto = Textos.Formatar("AtualizacaoBaixando", versao);
         (Painel, IndicePainel) = (Progresso, 1);
         var progresso = new Progress<int>(p => (Progresso.Percentual, Progresso.Texto) = (p, p >= 100
             ? Textos.Formatar("AtualizacaoInstalando", versao)
             : Textos.Formatar("AtualizacaoBaixandoProgresso", versao, p)));
-        var r = await _servico.InstalarAsync(versao, progresso, antesDeReiniciar: AntesDeReiniciarAsync);
+        var r = await _servico.InstalarAsync(versao, progresso, antesDeReiniciar: () => AntesDeReiniciarAsync(versao, forcar));
         if (!r.EhOk) Erro = r.Erro.ToString();
         (Painel, IndicePainel) = (_repouso, 0);
         Ocupado = false;
@@ -248,14 +262,24 @@ public sealed partial class SobreViewModel : ObservableObject
 
     /// <summary>
     /// O app fecha sem passar pelas janelas ao aplicar a atualização: elas fecham antes, pelo caminho normal, para que
-    /// diff, conflito e Configurações perguntem sobre o que não foi salvo.
+    /// diff, conflito e Configurações perguntem sobre o que não foi salvo. Se alguma não fechar, a tela diz qual e
+    /// oferece instalar mesmo assim: a checagem nunca prende o usuário numa versão.
     /// </summary>
-    async Task<Erro?> AntesDeReiniciarAsync()
+    async Task<Erro?> AntesDeReiniciarAsync(string versao, bool forcar)
     {
         if (_operacoes?.EmAndamento == true) return new Erro(Textos.Ler("AtualizacaoAguardarGit"));
-        if (_reinicio is not null && !await _reinicio.FecharJanelasAsync())
-            return new Erro(Textos.Ler("AtualizacaoJanelaAberta"), null, Textos.Ler("AtualizacaoSalveEInstale"));
-        return null;
+        if (forcar || _reinicio is null) return null;
+        _fechandoParaInstalar = true;
+        try
+        {
+            if (await _reinicio.JanelaQueFicouAbertaAsync() is not { } aberta) return null;
+            (PodeInstalarMesmoAssim, _versaoBloqueada) = (true, versao);
+            var causa = string.IsNullOrWhiteSpace(aberta)
+                ? Textos.Ler("AtualizacaoJanelaAberta")
+                : Textos.Formatar("AtualizacaoJanelaAbertaNomeada", aberta);
+            return new Erro(causa, null, Textos.Ler("AtualizacaoSalveEInstale"));
+        }
+        finally { _fechandoParaInstalar = false; }
     }
 
     void AtualizarBotoes()

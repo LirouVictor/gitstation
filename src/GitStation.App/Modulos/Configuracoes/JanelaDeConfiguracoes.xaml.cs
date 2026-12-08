@@ -107,7 +107,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 
     protected override bool PodeFechar()
     {
-        if (_atualizacoes.IndicePainel == 1 || _projetos.Ocupado || _grupos.Ocupado) return false;
+        if (!_atualizacoes.PermiteFechar || _projetos.Ocupado || _grupos.Ocupado) return false;
         if (!_grupos.TemEdicaoPendente)
             return !_modelo.TemAlteracoesPendentes || MessageBox.Show(this, Textos.Ler("ConfigFecharSemSalvar"),
                 Textos.Ler("ConfigPendentes"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
