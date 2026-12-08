@@ -1,178 +1,165 @@
 <p align="center">
-  <img src="docs/logo/logo_readme.png" alt="Logo do GitStation" width="128">
+  <img src="docs/logo/logo_readme.png" alt="GitStation logo" width="128">
 </p>
 
 <h1 align="center">GitStation</h1>
 
-<p align="center">Cliente Git para Windows feito para quem trabalha com vários repositórios e projetos ao mesmo tempo.</p>
+<p align="center">A Git client for Windows made for people who work with many repositories at the same time.</p>
 
-<p align="center"><strong>Português</strong> · <a href="README.en.md">English</a></p>
-
-O GitStation junta num painel só todos os repositórios que você acompanha: mostra a branch e a situação de cada um, roda Fetch, Pull, Checkout, Commit e Push em lote nos projetos marcados e abre histórico, diff, conflito e explorador de qualquer um deles sem sair do app. Usa o Git do Windows; a interface é WPF e o motor é .NET 10.
+GitStation brings every repository you follow into a single dashboard. It shows the branch and status of each one, runs Fetch, Pull, Checkout, Commit and Push in batch on the selected repositories, and opens the history, diff, conflict editor, interactive rebase and explorer of any of them without leaving the app. It uses Git for Windows; the interface is WPF on .NET 10, and the code editor is Monaco (the editor of VS Code).
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/principal-escuro.png">
-    <img src="docs/imagens/principal-claro.png" alt="Tela principal com os projetos, grupos na lateral, barra de ações e painel Saída" width="860">
+    <img src="docs/imagens/principal-claro.png" alt="Main screen with the repositories, groups in the sidebar, action bar and Output pane" width="860">
   </picture>
 </p>
 
-As imagens acompanham o tema do GitHub (claro ou escuro). As duas versões de cada tela estão em [`docs/imagens`](docs/imagens).
+The images follow the GitHub theme (light or dark). Both versions of each screen are in [`docs/imagens`](docs/imagens).
 
-## Principais funções
+## Main features
 
-- **Grupos e projetos.** Cadastre pastas, clone ou inicialize repositórios e organize-os em grupos na barra lateral. Um clique no grupo marca os projetos dele; a grade mostra branch, alterações, à frente/atrás do remoto e a versão (lida do `pom.xml`, `package.json` ou outro arquivo).
-- **Operações em lote.** Fetch, Pull, Pull com rebase, Pull com stash, Checkout, Commit, Push e tags nos projetos marcados, com prévia, confirmação e o resultado de cada um no painel **Saída**. O **Pull com stash** guarda as alterações locais antes do pull e tenta restaurá-las depois. No **Commit**, **Fazer push em seguida** publica uma branch nova somente se **Publicar branch nova no origin** também estiver marcada. Caso contrário, o commit fica salvo localmente e a Saída explica por que o push foi pulado.
-- **Branches.** Lista de branches locais com upstream e situação; checkout, merge, renomear e excluir pelo botão direito. Exclusão de branches e tags em massa, com sugestões enquanto você digita.
-- **Histórico com grafo.** Commits da branch atual ou de todas as referências, com o grafo nas cores do logo, filtros por texto, autor, período e branch, branches que contêm cada commit e a comparação entre dois commits.
-- **Diff e conflito no Monaco** (o editor do VS Code). Diff lado a lado ou em uma coluna, edição e staging por trecho, e resolução de conflito em 3 painéis: o seu lado e o que vem em cima, o resultado editável embaixo.
-- **Cherry-pick.** Escolha commits de qualquer branch. Em **Aplicar agora**, deixe o destino vazio para usar a branch atual de cada projeto. Se usar **Adicionar à fila**, configure o destino na própria fila. A fila sobrevive ao fechamento do app e mostra o estado e as contagens. A branch de backup (`backup/cherry-*`) é apagada quando a fila termina em cada projeto com todos os commits aplicados ou pulados; fica se a fila for abortada ou algo falhar. Se houver conflito, **Recomeçar este commit** pede confirmação antes de descartar a resolução em andamento. A aplicação direta e o stash dos commits marcados mantêm o resultado no rodapé.
-- **Explorador do repositório.** Navegue pelos arquivos de qualquer branch, tag ou commit sem fazer checkout, busque arquivos pelo nome ou por partes do caminho (Ctrl+P), veja o histórico do arquivo (seguindo renomes) e o blame.
-- **Proteção de branches** e convenção de mensagem de commit, para não fazer push direto na branch errada.
-- **Regras de checkout.** Depois de um checkout, alinha as dependências de outros projetos pela versão registrada no commit (por exemplo, a `framework.version` do `pom.xml`).
-- **SSH.** OpenSSH ou Plink/Pageant com chave `.ppk`, com teste de acesso.
-- **Temas claro e escuro**, famílias de cor e cor de destaque. O editor de código tem tema próprio (GitStation, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai), fonte monoespaçada, tamanho e ligaduras.
-- **Atalhos configuráveis** e paleta de comandos (Ctrl+K), que abre na barra de busca centralizada no topo da área de trabalho.
-- **Atualizações:** ative a verificação automática em Configurações → Atualizações para receber um aviso quando houver versão nova. A instalação começa ao clicar em Atualizar.
+- **Groups and repositories.** Register folders, clone or initialize repositories, or pick a root folder and let GitStation find the repositories inside it. Organize them into groups in the sidebar, reorder groups and repositories by dragging, and see the health of each group at a glance. The grid shows the branch, changes, ahead/behind the remote and, when configured, the version (read from `pom.xml`, `package.json` or another file). Columns can be hidden, moved and resized.
+- **Batch operations.** Fetch, Pull, Pull with rebase, Pull with stash, Checkout, Commit, Push and tags on the selected repositories, with a preview, a confirmation and the result of each one in the **Output** pane. **Cancel now** stops the current repository and does not start the next ones.
+- **Interactive rebase** in a single window: actions per commit with colored tags, drag to reorder, undo and redo, the message, files and diff of each commit, a preview of the resulting commits, a plain-text plan, commits inserted from other branches and a step-by-step run with conflicts resolved in place. A local backup branch is created before it starts.
+- **History with graph.** Commits of the current branch or of all references, filters by text, author, period and branch, search by file or by changed text across repositories, comparison between two commits, and quick actions to edit a message, squash or drop a commit.
+- **Diff and conflicts in Monaco.** Side-by-side or single-column diff, editing and staging by hunk, and conflict resolution in 3 panes: your side and the incoming one on top, the editable result below, with blame and file history for each side. Conflicts from a batch operation are decided one row per repository.
+- **Cherry-pick.** Pick commits from any branch, apply them now or add them to a queue that survives closing the app. The queue's backup branch is removed on its own when everything was applied.
+- **Repository Explorer.** Browse the files of any branch, tag or commit without a checkout, search files by name or path (Ctrl+P), and see the file history (following renames), the history of selected lines and the blame.
+- **Branches, tags and stashes.** Local branch management, bulk deletion of branches and tags, an update for tags that moved on origin, and a searchable stash list that applies one or several entries.
+- **Safety.** Destructive operations check the repository state again before running and keep a local backup branch. Backups only go to origin when you check the option to send them. Protected branches and a commit message convention keep you from pushing to the wrong place.
+- **Checkout rules.** After a checkout, align the dependencies of other repositories by the version recorded in the commit (for example, the `framework.version` property of `pom.xml`).
+- **Light and dark themes**, color families and an accent color. The code editor has its own theme (GitStation, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai), monospaced font, size and ligatures. Layout options include a floating action bar, a grid grouped by group, detailed rows, a collapsed Output and a single search at the top.
+- **Configurable shortcuts** and a command palette (Ctrl+K).
+- **English and Portuguese** interface, chosen in Settings → Appearance and interface.
+- **Updates** from inside the app, with the release history available offline.
 
-## Telas
+## Screens
 
 | | |
 |---|---|
-| **Histórico de commits**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/historico-escuro.png"><img src="docs/imagens/historico-claro.png" alt="Histórico de commits com grafo, detalhes e arquivos do commit" width="420"></picture> | **Diff**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/diff-escuro.png"><img src="docs/imagens/diff-claro.png" alt="Diff lado a lado no Monaco" width="420"></picture> |
-| **Conflito em 3 painéis**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/conflito-escuro.png"><img src="docs/imagens/conflito-claro.png" alt="Resolução de conflito com os dois lados em cima e o resultado embaixo" width="420"></picture> | **Explorador do repositório**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/explorador-escuro.png"><img src="docs/imagens/explorador-claro.png" alt="Explorador com a árvore de arquivos e a prévia com sintaxe" width="420"></picture> |
-| **Blame**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/blame-escuro.png"><img src="docs/imagens/blame-claro.png" alt="Blame com a coluna de commits e o código com sintaxe" width="420"></picture> | **Histórico do arquivo**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/historico-do-arquivo-escuro.png"><img src="docs/imagens/historico-do-arquivo-claro.png" alt="Commits de um arquivo e o diff do commit escolhido" width="420"></picture> |
-| **Configurações**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/configuracoes-escuro.png"><img src="docs/imagens/configuracoes-claro.png" alt="Configurações na seção Aparência e interface" width="420"></picture> | |
+| **Commit history**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/historico-escuro.png"><img src="docs/imagens/historico-claro.png" alt="Commit history with graph, details and the files of the commit" width="420"></picture> | **Diff**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/diff-escuro.png"><img src="docs/imagens/diff-claro.png" alt="Side-by-side diff in Monaco" width="420"></picture> |
+| **Conflict in 3 panes**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/conflito-escuro.png"><img src="docs/imagens/conflito-claro.png" alt="Conflict resolution with both sides on top and the result below" width="420"></picture> | **Repository Explorer**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/explorador-escuro.png"><img src="docs/imagens/explorador-claro.png" alt="Explorer with the file tree and the preview with syntax highlighting" width="420"></picture> |
+| **Blame**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/blame-escuro.png"><img src="docs/imagens/blame-claro.png" alt="Blame with the commit column and the code with syntax highlighting" width="420"></picture> | **File history**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/historico-do-arquivo-escuro.png"><img src="docs/imagens/historico-do-arquivo-claro.png" alt="Commits of a file and the diff of the chosen commit" width="420"></picture> |
+| **Settings**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/configuracoes-escuro.png"><img src="docs/imagens/configuracoes-claro.png" alt="Settings in the Appearance and interface section" width="420"></picture> | |
 
-## Instalação
+## Installation
 
-1. Baixe `GitStationApp-win-Setup.exe` na página de [releases](https://github.com/LirouVictor/gitstation/releases) e execute.
-2. Ative **Verificar atualizações automaticamente** em **Configurações → Atualizações** para receber o aviso na tela principal. Você também pode usar **Verificar atualizações** nessa mesma tela. Clique em **Atualizar** para instalar.
+1. Download `GitStationApp-win-Setup.exe` from the [releases](https://github.com/LirouVictor/gitstation/releases) page and run it.
+2. Turn on **Check for updates automatically** in **Settings → Updates** to be notified on the main screen, or use **Check for updates** on that same screen. Click **Update** to install. If a window with unsaved edits is still open, the app names it and lets you go back to it or install anyway.
 
-O **Histórico de versões**, na mesma tela, mostra as mudanças de cada versão no idioma da interface e pode ser consultado offline. As notas também estão no [CHANGELOG.md](CHANGELOG.md) (português) e no [CHANGELOG.en.md](CHANGELOG.en.md) (inglês).
+The **Release history**, on the same screen, shows the changes of each version in the interface language and works offline. The notes are also in [CHANGELOG.en.md](CHANGELOG.en.md).
 
-Os dados do app (projetos, grupos, preferências) ficam em `%LOCALAPPDATA%\GitStation`, separados da instalação.
+The app data (repositories, groups, preferences) is kept in `%LOCALAPPDATA%\GitStation`, apart from the installation.
 
-### Requisitos
+### Requirements
 
-- Windows 10 ou 11, 64 bits.
-- [Git for Windows](https://git-scm.com/download/win) no PATH.
-- Microsoft Edge WebView2 Runtime para o diff, o conflito e o blame (já vem no Windows 10 e 11). Sem ele, o app avisa e o diff pode abrir no TortoiseGit ou no WinMerge.
-- O instalador é self-contained: não é preciso instalar o .NET.
+- Windows 10 or 11, 64-bit.
+- [Git for Windows](https://git-scm.com/download/win) on the PATH.
+- Microsoft Edge WebView2 Runtime for the diff, the conflict editor, the rebase and the blame (it ships with Windows 10 and 11). Without it, the app warns you and the diff can open in TortoiseGit or WinMerge.
+- The installer is self-contained: there is no need to install .NET.
 
-## Como usar
+## How to use
 
-### Projetos e grupos
+### Repositories and groups
 
-Em **Configurações → Projetos**, use **Adicionar pasta** para cadastrar um repositório ou procurar repositórios nas subpastas. **Clonar** baixa um repositório numa pasta vazia e **Inicializar** cria um repositório numa pasta local.
+In **Settings → Repositories**, use **Add folder** to register a repository or to look for repositories in its subfolders. **Clone** downloads a repository into an empty folder and **Initialize** creates a repository in a local folder. The start screen also offers **Add folder** and **Clone repository** while the dashboard is empty.
 
-**Pasta raiz…** escolhe uma pasta cujos repositórios entram no dashboard sozinhos: os das subpastas dela e os um nível abaixo (`raiz\projeto` e `raiz\cliente\projeto`). O app mostra a lista do que encontrou, toda marcada; os desmarcados ficam ocultos. Repositório novo nessa pasta aparece sem pedir nada. **Ocultos…** reabre a lista para mostrar ou esconder de novo, e **Remover projeto** num repositório da pasta raiz o põe entre os ocultos. A pasta raiz não cria grupos: os grupos são só os que você monta.
+**Root folder…** picks a folder whose repositories join the dashboard on their own: those in its subfolders and one level below (`root\project` and `root\client\project`). The app lists what it found, all checked; unchecked ones stay hidden, and a new repository in that folder shows up without any step. **Hidden…** reopens the list, and **Remove project** on a repository from the root folder hides it. The root folder does not create groups: groups are always the ones you make.
 
-Na grade de projetos e no histórico, arraste os cabeçalhos para mudar a ordem das colunas e as divisórias para ajustar a largura. Cada tela lembra seu layout. No menu do cabeçalho, escolha **Restaurar colunas padrão** para desfazer esses ajustes.
+To group repositories, select one or more with Ctrl or Shift, type or choose a group in **Group** and click **Add to group**. In **Settings → Groups** you create, rename and edit the members of each group; deleting a group keeps the repositories. In the sidebar, drag a group (or use **Move up** and **Move down** in its right-click menu) to change the order; the grouped grid and Settings follow it. Each group shows how many of its repositories are clean, changed or need attention.
 
-Para mudar a ordem dos projetos, arraste a alça ao lado do nome até a posição desejada. A linha de destaque indica onde soltar. O menu **Posição na lista** também oferece comandos de movimento. Para recuperar a ordem original, escolha **Restaurar ordem dos projetos** no menu do cabeçalho.
+In the grid:
 
-A tela inicial também oferece **Adicionar pasta** e **Clonar repositório** quando o dashboard está vazio. Buscar projetos mantém a seleção do lote. Depois de um lote com falhas ou projetos não executados, **Marcar falhos e não executados** prepara a seleção para uma nova tentativa. A coluna **Rastreamento** mostra a divergência e sua dica identifica o upstream. A barra de ações avisa quando há projetos marcados fora da busca, e a dica do contador lista os alvos.
+- Drag the handle next to the name to reorder repositories. **Restore project order**, in the header menu, brings back the original order.
+- Drag the headers to move columns and the dividers to resize them. The header menu hides and shows columns, and **Restore default columns** undoes the adjustments.
+- The **Version** column appears once a version source is configured. Select the repositories in **Settings → Repositories** and open **Version source**: `pom.xml` with `version` or `properties/framework.version`, `package.json` with `version`, or `VERSION` with the property left blank to use the first line.
+- The **Tracking** column shows the divergence from the upstream, named in its tooltip.
 
-Na mesma tela, selecione um ou mais repositórios com Ctrl ou Shift, digite ou escolha um grupo em **Grupo** e clique em **Adicionar ao grupo**. Em **Configurações → Grupos** você cria, renomeia e edita os membros de cada grupo; excluir um grupo mantém os repositórios.
+Searching keeps the batch selection, and the action bar warns when selected repositories are hidden by the search. After a batch with failures, **Select failed and not run** prepares the selection for a new attempt. While an operation runs, **Cancel now** in the status bar stops the git of the current repository (like Ctrl+C in a terminal) and **Stop after the current repository** lets it finish first.
 
-Na barra lateral, os grupos personalizados têm pontos coloridos conforme a paleta do tema. O ponto de **Sem grupo** é neutro. A **Saída** usa a cor de destaque nos comandos e cores de estado para sucessos, avisos e erros.
+In the **Output**, drag to select part of the log and copy it with **Ctrl+C**, or copy the whole log with its button.
 
-Na **Saída**, arraste para selecionar um trecho do log e copie com **Ctrl+C**. O botão **Copiar toda a Saída** copia o log completo.
+### Commit history
 
-Para mostrar a coluna **Versão**, selecione os projetos em **Configurações → Projetos** e abra **Fonte da versão**: `pom.xml` com `version` ou `properties/framework.version`, `package.json` com `version`, ou `VERSION` com a propriedade em branco para usar a primeira linha.
+**View commit history**, in the **⋯** menu or the right-click menu of a repository, opens the history of the current branch. Clear the HEAD scope (or use **All references**) to see every branch. **More → History of the selected projects** opens one history per repository, in tabs or side by side, and **Search in all projects** applies the search, branch, author and dates to every tab.
 
-### Histórico de commits
+- The **Graph** column links each commit to its parents. The larger dot marks a merge, and the dotted line a parent outside the view.
+- **Branches that contain** lists the branches that reach the commit; **References at the tip** shows the branches and tags that point to it.
+- **View commit diff** opens every file of the commit; a double click opens only one file.
+- Select two commits with Ctrl+click. **Compare states** shows the difference between the two revisions, even on divergent branches. **Compare inclusive range** shows the net result from the first parent of the older commit to the newer one.
+- Right-click a commit for **Edit message…**, **Squash into previous…**, **Drop commit…** or **Interactive rebase from here…**. Select consecutive commits and use **Squash commits…** to combine them, with the message and the resulting diff to review first.
+- Resetting to a commit offers soft, mixed and hard; hard asks for confirmation and keeps the previous commit in a backup branch.
 
-O histórico mostra até 300 commits enquanto carrega os demais. O rodapé indica quando a consulta ainda está parcial. Ao terminar, o histórico reaplica o filtro atual a todos os commits do escopo.
+**Search file or content…** looks for a file name (even without the extension), a path or a text in the added or removed lines, in every repository open in the history. The default is **Current branch** and **Last 90 days**; **Whole history**, **Custom range** and **Branches by name** change the scope. Results arrive as each repository finishes, and **View file diff** highlights the text in the changed lines, with arrows to step through the matches.
 
-No menu **⋯** ou no botão direito de cada projeto, **Ver histórico de commits** abre o histórico da branch atual com merges. Apague o escopo HEAD (ou use **Todas as referências**) para ver todas as branches. **Mais → Histórico dos projetos marcados** abre um histórico por projeto, em abas ou lado a lado.
+### Interactive rebase
 
-Marque **Pesquisar em todos os projetos** para aplicar o texto da busca a todas as abas, respeitando o escopo e os demais filtros de cada projeto. Ao desmarcar, cada aba recupera seu texto de busca anterior.
+Open **Interactive rebase…** from the repository menu or the Ctrl+K palette, or start from a commit in the history. The plan lists each commit with its action in a colored tag (Keep, Reword, Edit, Squash, Fixup, Drop, Exec and Break), changed with the buttons, the right-click menu or the letter (P, R, E, S, F, D, X, B).
 
-**Buscar arquivo ou conteúdo…** consulta os projetos abertos no histórico. Use o nome do arquivo (inclusive sem extensão), o caminho a partir da raiz do repositório ou um texto nas linhas adicionadas ou removidas. Os dois filtros podem ser combinados, por exemplo `PedidoService.java` e `CalculaVerba`. O campo sugere os caminhos das revisões atuais dos projetos quando você começa a digitar. Arquivos antigos podem ser informados manualmente.
+- Reorder by dragging, with **Move up** and **Move down** or with Alt+arrows, also with several commits selected. Ctrl+Z and Ctrl+Y undo and redo everything.
+- Next to the plan are the message (editable for Reword and Squash), the files and the diff of the selected commit, and the **Result** column with the final commits. **Enlarge diff** gives the diff the whole width.
+- **Insert commit…** adds a commit from another branch or tag, applied like a cherry-pick.
+- The **Plan text** tab edits the rebase file by hand. Going back to the list checks the text and points to the line of any error.
+- `fixup!` and `squash!` commits are arranged automatically, and the app warns when the commits are already on origin and the push will need force.
 
-O padrão é **Branch atual** e **Últimos 90 dias**. **Todo o histórico** remove o limite de data e mantém o escopo escolhido. Em **Intervalo personalizado**, **De** e **Até** incluem os dias informados e qualquer uma das pontas pode ficar em branco. **Branches pelo nome** procura um trecho como `VENDAS` em branches locais e remotas já conhecidas, sem diferenciar maiúsculas de minúsculas. O GitStation consulta o histórico alcançável por essas branches.
+The rebase runs step by step. On **Edit** it stops with the commit's changes in the editor; on a conflict the resolver opens on top. If the app closes midway, opening the rebase again resumes where it stopped. Before starting, the app creates a local backup branch (optional).
 
-Os resultados aparecem à medida que cada projeto termina. Cada projeto mostra até 100 commits ou 500 ocorrências de arquivo. Se atingir o limite, refine a consulta. **Ver diff do arquivo** carrega só o resultado escolhido e realça o texto nas linhas alteradas quando o diff usa o Monaco. As setas ao lado de **Ocorrência** percorrem as correspondências nos dois lados do diff, inclusive quando o texto aparece mais de uma vez na mesma linha.
+### Diff and conflicts
 
-O diff da busca abre em duas colunas para realçar também o texto removido. Se você mudar para uma coluna, as setas ainda levam ao trecho que contém a remoção.
+The built-in diff uses Monaco. Images (PNG, JPEG, BMP) appear side by side; binaries and files over 32 MB show the reason. In **Settings → Git** you can choose **TortoiseGit** or **WinMerge** for every diff and conflict instead.
 
-- **Branches que contêm** lista as branches locais e remotas que alcançam o commit; **Referências na ponta** mostra branches e tags que apontam para ele. **Filtrar por branch** mostra o histórico da referência escolhida.
-- A coluna **Grafo** liga cada commit aos pais. O ponto maior marca um merge, e a linha pontilhada indica um pai fora da vista.
-- **Ver diff do commit** abre todos os arquivos do commit; dois cliques num arquivo abrem só o dele.
-- Selecione dois commits com Ctrl+clique. **Comparar estados** mostra a diferença entre os arquivos nas duas revisões, inclusive em branches divergentes. **Comparar intervalo inclusivo** mostra o saldo entre o primeiro pai do commit inicial e o commit final. O intervalo exige que o primeiro seja ancestral do segundo e que o histórico local contenha a base.
-- Selecione dois ou mais commits consecutivos da branch atual e clique em **Combinar commits…**. Revise a mensagem e os diffs dos arquivos do commit resultante. O app avisa sobre referências remotas conhecidas e commits posteriores que receberão novos hashes. A operação exige a área de trabalho limpa e histórico linear do primeiro commit selecionado até o HEAD, com o pai desse primeiro commit disponível. Antes da reescrita, cria uma branch em `backup/combinar-*`.
-- O reset para um commit oferece soft, mixed e hard; o hard pede confirmação e guarda o commit anterior numa branch de backup.
+- **F7**/**Shift+F7** (or Alt+arrows) move between changes and **Ctrl+Page Down**/**Ctrl+Page Up** between files. **View** collapses unchanged regions, ignores whitespace, switches to a single column and wraps lines.
+- In the working tree the right side is editable: **Ctrl+S** saves keeping the encoding and the BOM. **Stage**, **Unstage** and **Discard hunk** act on the selected lines or the current change.
+- **More → Diff selected projects** reviews the local changes of several repositories, one tab each.
+- **Ctrl+F** searches in any Monaco screen. **Ctrl+Plus**, **Ctrl+Minus** and **Ctrl+0** adjust the font.
 
-### Diff e conflito
+In **Resolve conflicts**, your code is at the top left, the incoming one (merged branch, rebase, cherry-pick or stash) at the top right and the editable result below. The buttons above each conflict and on the bar (**Alt+1**, **Alt+2**, **Both**) choose the side, and each top pane has **Blame** and **File history** for its side. **Save and mark resolved** (Ctrl+S) checks the file and the repository before writing and running `git add`. **View → Conflicts only** hides everything but the pending conflicts.
 
-O diff integrado usa o Monaco. Imagens (PNG, JPEG, BMP) aparecem lado a lado. Binários e arquivos acima de 32 MB mostram o motivo. Em **Configurações → Git** você pode escolher **TortoiseGit** ou **WinMerge** para diffs individuais e conflitos.
+When a merge, rebase, cherry-pick or revert stops halfway, the repository menu shows **Resolve conflicts**, **Continue**, **Skip this commit** and **Abort** at the top.
 
-Em qualquer tela que exiba texto no Monaco, use **Ctrl+F**, inclusive com foco na lista de arquivos ou de commits. Em comparações com vários painéis, a busca abre no último painel de texto usado. Com foco no código, **Ctrl+A** seleciona o texto do editor atual.
+### Cherry-pick
 
-Marque os projetos na grade e use **Mais → Diff dos projetos marcados** para consultar as alterações locais com a ferramenta escolhida em **Configurações → Git**. O diff integrado exibe uma aba de leitura por projeto e lembra o arquivo selecionado em cada aba. Com TortoiseGit ou WinMerge, o GitStation abre a ferramenta para cada projeto marcado.
+Pick commits from the history of any branch, or by name. **Apply now** uses the current branch of each repository when the destination is empty; **Add to queue** sets the destination in the queue itself. The queue survives closing the app and shows the state and the counts of each repository. If there is a conflict, **Restart this commit** asks before discarding the resolution in progress. The queue's backup branch is deleted on its own in each repository where every commit was applied or skipped; otherwise it stays and the summary says why.
 
-- **F7**/**Shift+F7** (ou Alt+setas) passam entre as mudanças e **Ctrl+Page Down**/**Ctrl+Page Up** entre os arquivos. Em **Exibir**: recolher trechos iguais, ignorar espaços, uma coluna e quebrar linhas.
-- Na área de trabalho o lado direito é editável: **Ctrl+S** grava mantendo a codificação e o BOM. Em **Somente staging** ou **Somente área de trabalho**, **Adicionar à staging**, **Retirar da staging** e **Descartar trecho** agem nas linhas selecionadas ou na mudança atual.
-- O diff local alterna entre **Todas as alterações**, **Somente staging** e **Somente área de trabalho**. O botão direito num arquivo descarta as alterações dele; arquivo novo vai para a Lixeira.
-- Quando a branch tem uma chave de ticket, o formulário de commit preenche a mensagem com a chave seguida de um espaço, como em `VENDAS-123 Ajusta a tela`. Escolha **Somente staging** para commitar apenas o que já foi preparado, inclusive trechos de um arquivo. **Todos os versionados** prepara também suas alterações locais. **Incluir arquivos novos** inclui ainda os arquivos não rastreados. A lista da prévia acompanha a escolha.
-- A prévia do commit mostra os nomes dos arquivos acima das pastas e agrupa a lista quando há arquivos de vários projetos. Selecione uma linha para **Ver diff**. Use as caixas de seleção para indicar os arquivos de **Ações dos marcados**.
-- Em **Resolver conflitos**, o seu código fica em cima à esquerda, o que vem (a branch do merge, o cherry-pick ou o stash) à direita e o resultado editável embaixo. Os botões acima de cada conflito e na barra (**Alt+1**, **Alt+2**, **Os dois**) escolhem o lado. **Salvar e marcar resolvido** (Ctrl+S) confere o estado do arquivo e do repositório antes de gravar e fazer o `git add`. Se houver mudanças externas, recarregue o conflito antes de salvar.
-- Arraste a divisória **Resultado** para mudar a altura dos painéis de conflito. Com a divisória em foco, as setas para cima e para baixo também ajustam a altura. Os painéis superiores comparam as duas versões do arquivo. O painel **Resultado** mostra o que será gravado.
-- Nos painéis de conflito, a faixa vermelha na margem indica um conflito pendente. Amarelo marca substituições, laranja marca exclusões e verde marca adições. Use **Exibir → Só conflitos** para mostrar apenas os conflitos pendentes e as linhas de contexto.
+### Repository Explorer, file history and blame
 
-### Explorador do repositório, histórico do arquivo e blame
+Use **Explore repository** in the repository menu or **Explore commit** in the history. Choose a branch, tag or hash: the files change without a checkout. **Search file** (Ctrl+P) suggests files by name or by parts of the path.
 
-Use **Explorar repositório** no menu do projeto ou **Explorar commit** no histórico. Escolha a branch, tag ou hash em **Revisão para navegar**: os arquivos mudam sem checkout. **Buscar arquivo** (Ctrl+P) sugere arquivos pelo nome ou por partes do caminho (ex.: `cherry/janela`). Cada sugestão mostra o nome acima da pasta. Passe o mouse para ver o caminho completo.
+- **File history** lists the commits that touched the file, following renames, with the diff of the chosen commit below.
+- **View history of the selected lines**, in the context menu of the code, follows a piece of text through the commits.
+- **Blame** shows the code with syntax highlighting and one block per commit hunk, colored by age. Click a block to open the diff of that commit.
+- **Reflog** shows the recent movements of HEAD, with search and filters, and creates a branch from any entry.
 
-A prévia de texto usa o Monaco em modo de leitura, com a mesma busca do diff. Use **Ctrl+F** para buscar no conteúdo, **Enter** para a próxima ocorrência e **Shift+Enter** para a anterior.
+### Branches, tags, stashes and remotes
 
-Nas telas do Monaco, **Ctrl+Mais** e **Ctrl+Menos** ajustam a fonte, inclusive com foco na lista de arquivos ou de commits. **Ctrl+roda do mouse** também ajusta a fonte sobre o editor. **Ctrl+0** volta ao tamanho definido na Personalização.
+**Local branches…** lists the branches with upstream, status and last commit, with checkout, merge, rename, delete and history in the right-click menu. Branches and tags can be deleted in bulk; the backup of a deleted branch stays on this computer unless you check **Also push the backup to origin**.
 
-Os editores preservam a posição de leitura ao mudar de tamanho. No diff, isso também vale ao alternar **Quebrar linhas**.
+When a tag moved to another commit on origin, Fetch ends with a warning that shows both commits. **Update diverging tags** lists them and moves only the ones you check, keeping the old tag in a local backup.
 
-- **Histórico do arquivo** abre os commits que mexeram no arquivo, seguindo renomes, com hash, data, autor, mensagem e linhas adicionadas e removidas. Ao escolher um commit, o diff do arquivo naquele commit aparece embaixo. A tela mostra até 500 commits por vez. **Carregar anteriores** amplia a lista. Dali você abre o arquivo naquela revisão, o blame naquela revisão ou o commit inteiro.
-- **Ver histórico das linhas selecionadas** fica no menu de contexto do texto no Explorador, nos diffs de revisões e no lado do último commit no diff local. Selecione um trecho e use a ação para acompanhar essas linhas a partir da revisão exibida no lado selecionado. Clique em um resultado para abrir o diff na alteração do trecho. Funciona com arquivos de texto em qualquer linguagem.
-- **Blame** mostra o código com sintaxe, no tema e na fonte do editor, e uma coluna com um bloco por trecho de commit: hash, autor, data relativa e uma cor pela idade (mais quente, mais novo). Use **Ctrl+F** para buscar no código. Passe o mouse para ver a mensagem completa. Clique para abrir o diff do arquivo naquele commit (Ctrl+clique abre o commit inteiro).
-- **Ver diff do arquivo** compara o arquivo com outra revisão, escolhida no campo ao lado.
-- **Reflog** mostra as movimentações recentes de HEAD com data e hora. Use a busca e os filtros de operação e data para encontrar a entrada e, a partir dela, ver o diff ou criar uma branch.
+**Stash → View stashes** lists the stashes newest first, with search, the files of the selected one and diffs on demand. Apply the selected entry or check several. **Amend last commit**, **Manage remotes** and **Revert commit** (with the choice of parent for merges) are in the repository menu and the palette.
 
-### Operações em andamento, branches e stash
+In the Push preview, each repository shows the local branch, the destination and the reason when it is skipped. Check **Publish new branches to origin** to include branches that do not exist on the remote yet; **Force with --force-with-lease** rewrites the branch after confirmation.
 
-- No menu de um projeto ou na paleta Ctrl+K, **Corrigir último commit (amend)** abre a mensagem anterior e inclui as mudanças em staging. Se o commit aparece numa branch remota conhecida localmente, a prévia avisa sobre a reescrita. O amend fica no computador até você decidir publicar.
-- **Gerenciar remotos** adiciona um remoto, renomeia um existente ou troca o primeiro endereço de fetch. Endereços adicionais e a URL de push explícita são preservados.
-- **Reverter commit** pede o pai a preservar como base quando o commit é um merge. A prévia mostra o pai escolhido antes de criar o commit de reversão.
+### Appearance, layout, shortcuts and SSH
 
-Quando um merge, rebase, cherry-pick ou revert para no meio, o menu do projeto mostra no topo **Resolver conflitos**, **Continuar**, **Pular este commit** e **Abortar** (os mesmos comandos estão na paleta Ctrl+K). **Resolver depois** deixa um pull com rebase pausado para continuar pelo menu.
+In **Settings → Appearance and interface** (Ctrl+,) choose the theme, color family, accent, density and the code editor (theme, font, size and ligatures). The **Language** takes effect after a restart, and the pane offers **Restart now**.
 
-**Branches locais…** lista as branches com upstream, situação e último commit; o botão direito faz checkout, merge, renomear, excluir, ver o histórico ou copiar o nome. **Stash → Ver stashes / aplicar e manter** mostra os arquivos do stash selecionado e abre diffs sob demanda. A lista abre com os mais recentes primeiro. Use o seletor para inverter a ordem e o campo de busca para filtrar por mensagem, projeto, referência ou hash. Aplique a entrada selecionada ou marque as caixas para aplicar várias de uma vez. O rodapé indica quantos stashes marcados ficaram fora da busca. O modo de abertura da lista define se o stash aplicado é mantido ou removido.
+**Repository screen layout** has options that start off: **Floating action bar**, **Group repositories** (one collapsible block per group), **Detailed rows** (folder under the name and a Last commit column), **Collapsed output strip**, **Other groups in the row** and **Single search at the top**, which combines the command palette and the repository search in one field. **Shortcuts** and **Icons** are in the following sections.
 
-As prévias de push, exclusão e limpeza identificam as referências confirmadas. Se a ponta mudar, abra a prévia novamente. Quando uma operação guarda pendências automaticamente, a restauração tenta recuperar o staging junto com as alterações locais.
+For HTTPS remotes on GitHub, use the Git Credential Manager of Git for Windows. In **Settings → SSH**, choose **Git configuration**, **OpenSSH** or **Plink (PuTTY / Pageant)** with a `.ppk` key, and use **Test SSH access** with the URL of a repository.
 
-Na prévia do Push, cada projeto mostra a branch local, o destino no origin e a situação do envio. Os motivos para ignorar um projeto aparecem na própria lista. Marque **Publicar branches novas no origin** para incluir branches que ainda não existem no remoto. A opção **Forçar com --force-with-lease** permite reescrever a branch após confirmação. O push comum usa a ponta vista na prévia como trava e exige que ela seja ancestral do commit enviado.
+### Checkout rules
 
-**Git avançado** reúne três ferramentas. No **rebase interativo**, escolha ações por commit, ajuste a ordem e revise o plano. Você também pode começar em **Rebase a partir deste commit…** no histórico da branch atual. O painel do **bisect** acompanha o commit em teste e permite registrar o resultado enquanto permanece aberto. Em **Worktrees**, selecione uma pasta para abrir, bloquear, desbloquear ou remover conforme o estado dela.
+In **Settings → Checkout rules**, turn on **Align dependencies after checkout** and choose the sources and a group or repository as the destination. The rule reads the XML property in the commit of each source (for example `pom.xml` and `properties/framework.version`) and checks out, in detached HEAD, the tag with that version in the destination. Divergent versions, a missing tag or local changes prevent the alignment.
 
-### Aparência, atalhos e SSH
+### Import and export settings
 
-Em **Configurações → Aparência e interface** (Ctrl+,) escolha tema, família de cor, destaque, densidade e o editor de código (tema, fonte, tamanho e ligaduras). A prévia do editor passa para baixo das opções em janelas estreitas. As janelas abertas trocam na hora. O **Idioma** (português ou inglês) vale depois de reiniciar: o painel avisa e oferece **Reiniciar agora**. **Atalhos** e **Ícones** ficam nas seções seguintes.
+**Settings → Import and export** saves the checked sections to a JSON file (repositories, groups, version sources, Git, checkout rules, protections, appearance, shortcuts, themes and panes). On import, the app shows what will be replaced and keeps a copy of the previous settings in `%LOCALAPPDATA%\GitStation\backups`. Credentials, SSH keys, tool paths, local icons and the cherry-pick queue stay on the source computer.
 
-Em **Cabeçalho de projetos**, escolha **Padrão** ou **Em uma linha**. O modo **Em uma linha** reúne o título, a seleção, as ações e a busca quando há espaço. Se a janela ficar estreita, as ações passam para baixo do título e da busca.
+## Build and test
 
-Para remotos HTTPS no GitHub, use o Git Credential Manager do Git for Windows. Em **Configurações → SSH**, **Configuração do Git** usa o cliente e as chaves que o próprio Git selecionaria. **OpenSSH** e **Plink (PuTTY / Pageant)** escolhem explicitamente o cliente para o GitStation. A escolha vale para todos os projetos. Use **Testar acesso SSH** com a URL de um repositório.
-
-### Regras de checkout
-
-Em **Configurações → Regras de checkout**, ligue **Alinhar dependências após checkout** e escolha as origens e um grupo ou projeto no campo **Destino**. A regra lê a propriedade do XML no commit de cada origem (ex.: `pom.xml` e `properties/framework.version`) e faz checkout, em detached HEAD, da tag com essa versão no destino escolhido. Versões divergentes, tag ausente ou alterações locais impedem o alinhamento.
-
-### Importar e exportar configurações
-
-**Configurações → Importar e exportar** salva num JSON as seções marcadas (projetos, grupos, fontes de versão, Git, regras de checkout, proteções, aparência, atalhos, temas e painéis). Na importação, o app mostra o que será substituído e guarda uma cópia das configurações anteriores em `%LOCALAPPDATA%\GitStation\backups`. Se uma gravação precisar substituir um JSON malformado, uma cópia permanece ao lado do arquivo, com o sufixo `.corrompido-<identificador>`. Credenciais, chaves SSH, caminhos de ferramentas, ícones locais e a fila de cherry-pick ficam no computador de origem.
-
-## Compilar e testar
-
-Precisa do [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) e do Git for Windows. O Monaco compilado (`src/GitStation.App/Monaco/dist`) é versionado, então Node não é obrigatório; com Node no PATH, o build recompila o editor quando um fonte de `Monaco/` muda.
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Git for Windows. The compiled Monaco (`src/GitStation.App/Monaco/dist`) is versioned, so Node is not required; with Node on the PATH, the build recompiles the editor when a source file in `Monaco/` changes.
 
 ```powershell
 dotnet build GitStation.sln -c Release
@@ -182,29 +169,27 @@ dotnet build GitStation.sln -c Release
 dotnet test GitStation.sln -c Release
 ```
 
-`GitStation.Tests` (Core) leva alguns minutos porque roda o Git de verdade em repositórios descartáveis em `%TEMP%`; `GitStation.App.Tests` leva segundos. Avisos quebram o build (`TreatWarningsAsErrors`).
+`GitStation.Tests` (Core) takes a few minutes because it runs real Git in disposable repositories under `%TEMP%`; `GitStation.App.Tests` takes seconds. Warnings break the build (`TreatWarningsAsErrors`). The Windows CI runs on pull requests and on `main`.
 
-O CI do Windows roda nos pull requests e em `main`. Ele recompila e compara os arquivos em `Monaco/dist` antes de compilar e testar a solução.
+To run the compiled app: `src\GitStation.App\bin\Release\net10.0-windows\GitStation.exe`. To test without touching your data, use `--dados <folder>`; `--galeria` opens the component catalog with sample data.
 
-Para rodar o app compilado: `src\GitStation.App\bin\Release\net10.0-windows\GitStation.exe`. Para testar sem mexer nos seus dados, use `--dados <pasta>`; `--galeria` abre o catálogo de componentes com dados de exemplo.
-
-## Estrutura
+## Structure
 
 ```
 src/
-  GitStation.Core/      regras e Git (sem WPF): operações em lote, histórico, diff, projetos, configurações
-  GitStation.App/       interface WPF: janelas por módulo em Modulos/, tema, controles e o Monaco (Monaco/)
-  GitStation.TestKit/   repositórios descartáveis e falsos para os testes
+  GitStation.Core/      rules and Git (no WPF): batch operations, history, diff, projects, settings
+  GitStation.App/       WPF interface: windows per module in Modulos/, theme, controls and Monaco (Monaco/)
+  GitStation.TestKit/   disposable repositories and fakes for the tests
 tests/
-  GitStation.Tests/     testes do Core (Git real em %TEMP%)
-  GitStation.App.Tests/ testes da interface (WPF e Monaco num WebView2 fora da tela)
-docs/                   mapa, arquitetura, restrições, logo e imagens do README
+  GitStation.Tests/     Core tests (real Git under %TEMP%)
+  GitStation.App.Tests/ interface tests (WPF and Monaco in an off-screen WebView2)
+docs/                   map, architecture, constraints, logo and README images
 ```
 
-Onde fica cada tela e cada operação: [`docs/MAPA.md`](docs/MAPA.md). Contratos e como criar uma operação: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Armadilhas conhecidas: [`docs/RESTRICOES.md`](docs/RESTRICOES.md). Textos, idiomas e tradução: [`docs/TRADUCAO.md`](docs/TRADUCAO.md). Regras para quem contribui (pessoas e agentes): [`AGENTS.md`](AGENTS.md).
+The code and the developer documentation are in Portuguese. Where each screen and operation lives: [`docs/MAPA.md`](docs/MAPA.md). Contracts and how to create an operation: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Known pitfalls: [`docs/RESTRICOES.md`](docs/RESTRICOES.md). Texts, languages and translation: [`docs/TRADUCAO.md`](docs/TRADUCAO.md). Rules for contributors (people and agents): [`AGENTS.md`](AGENTS.md).
 
 ## Releases
 
-`./publicar.ps1 -Versao X.Y.Z` gera os pacotes em `artifacts/releases`. Uma tag `vX.Y.Z` dispara o workflow `.github/workflows/release.yml`, que compila, testa e publica o instalador e o feed de atualização nas releases deste repositório, com o `GITHUB_TOKEN` do próprio workflow.
+`./publicar.ps1 -Versao X.Y.Z` builds the packages in `artifacts/releases`. A `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which builds, tests and publishes the installer and the update feed in the releases of this repository.
 
-Antes de criar a tag, mova as notas de **Em desenvolvimento** para uma seção `## X.Y.Z - AAAA-MM-DD` no [CHANGELOG.md](CHANGELOG.md) e escreva a mesma seção, com a mesma data, em inglês no [CHANGELOG.en.md](CHANGELOG.en.md). Use subtítulos `###` como **Adicionado**, **Melhorado** e **Corrigido** (**Added**, **Improved** e **Fixed** no inglês), com itens iniciados por `- `. O workflow recusa a tag se faltar uma das duas e junta as duas línguas nas notas do GitHub e do pacote; o GitStation inclui o histórico completo e mostra o do idioma da interface.
+Before creating the tag, add a `## X.Y.Z - YYYY-MM-DD` section with the same date to both [CHANGELOG.en.md](CHANGELOG.en.md) and `CHANGELOG.md` (Portuguese, used by the Portuguese interface). The workflow refuses the tag if either one is missing.

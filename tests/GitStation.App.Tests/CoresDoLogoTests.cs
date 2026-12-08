@@ -66,7 +66,7 @@ public sealed partial class CoresDoLogoTests
     {
         // No repositório privado o GitHub mostrava só o texto alternativo do SVG; os PNG aparecem normalmente.
         var readme = File.ReadAllText(Path.Combine(Raiz(), "README.md"));
-        readme.Should().Contain("<img src=\"docs/logo/logo_readme.png\" alt=\"Logo do GitStation\"").And.NotContain("logo_desktop.svg");
+        readme.Should().Contain("<img src=\"docs/logo/logo_readme.png\" alt=\"GitStation logo\"").And.NotContain("logo_desktop.svg");
 
         var png = BitmapDecoder.Create(new Uri(Path.Combine(Raiz(), "docs", "logo", "logo_readme.png")), BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
         png.PixelWidth.Should().Be(256);
