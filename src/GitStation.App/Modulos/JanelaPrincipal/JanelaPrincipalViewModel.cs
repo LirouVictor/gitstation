@@ -50,6 +50,13 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     [ObservableProperty]
     bool _pararSolicitado;
 
+    [ObservableProperty]
+    bool _cancelamentoSolicitado;
+
+    /// <summary>"Parar após o projeto atual" só faz sentido com outro projeto depois deste.</summary>
+    [ObservableProperty]
+    bool _temProximoProjeto;
+
     /// <summary>Cartão Fetch automático: "próximo em N min", "buscando..." ou "desligado".</summary>
     [ObservableProperty]
     string _textoDoFetch = "";
@@ -139,6 +146,9 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     [RelayCommand]
     void PararAposOAtual() => _coordenador.PararApos();
 
+    [RelayCommand]
+    void CancelarAgora() => _coordenador.Cancelar();
+
     /// <summary>Mensagem pontual da barra de status (aviso do canto também passa por aqui).</summary>
     public void Informar(string texto) => Mensagem = texto;
 
@@ -174,10 +184,13 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     {
         EmOperacao = _coordenador.EmAndamento;
         PararSolicitado = _coordenador.PararSolicitado;
+        CancelamentoSolicitado = _coordenador.CancelamentoSolicitado;
         var passo = _coordenador.Passo;
         FracaoDoProgresso = passo is null || passo.Total == 0 ? 0 : (double)(passo.Fase == FaseDoProjeto.Terminou ? passo.Indice : passo.Indice - 1) / passo.Total;
         TextoDoProgresso = passo is null ? _coordenador.Operacao : $"{_coordenador.Operacao}: {passo.Indice}/{passo.Total} {passo.Projeto}";
-        if (EmOperacao) Mensagem = PararSolicitado ? Textos.Formatar("OperacaoParandoAposAtual", _coordenador.Operacao) : TextoDoProgresso;
+        TemProximoProjeto = passo is not null && passo.Indice < passo.Total;
+        if (EmOperacao) Mensagem = CancelamentoSolicitado ? Textos.Formatar("OperacaoCancelando", _coordenador.Operacao)
+            : PararSolicitado ? Textos.Formatar("OperacaoParandoAposAtual", _coordenador.Operacao) : TextoDoProgresso;
         else if (_emOperacaoAnterior) TerminouAsync().SemEsperar();
         _emOperacaoAnterior = EmOperacao;
     });

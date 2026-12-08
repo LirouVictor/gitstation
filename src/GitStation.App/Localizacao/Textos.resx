@@ -311,6 +311,8 @@
   <data name="PageantChaveDica" xml:space="preserve"><value>Se a chave tem senha, carregue a .ppk no Pageant e deixe o campo da chave vazio. Para uma chave sem senha, você pode selecionar o arquivo aqui.</value></data>
   <data name="PaiMerge" xml:space="preserve"><value>Pai {0} · {1} · {2}</value></data>
   <data name="PararAposAtual" xml:space="preserve"><value>Parar após o projeto atual</value></data>
+  <data name="CancelarAgora" xml:space="preserve"><value>Cancelar agora</value></data>
+  <data name="CancelarAgoraDica" xml:space="preserve"><value>Interrompe já o git do projeto atual e não começa os próximos. Como um Ctrl+C no terminal, o projeto pode ficar pela metade (um merge em andamento, por exemplo); a situação é lida de novo no fim.</value></data>
   <data name="Pasta" xml:space="preserve"><value>Pasta</value></data>
   <data name="Pequena" xml:space="preserve"><value>Pequena</value></data>
   <data name="PesquisarTodosProjetos" xml:space="preserve"><value>Pesquisar em todos os projetos</value></data>
@@ -813,6 +815,7 @@
   <data name="FetchAutomaticoFalhouUm" xml:space="preserve"><value>Fetch automático às {0:HH:mm}: {1} projeto falhou</value></data>
   <data name="FetchAutomaticoFalharam" xml:space="preserve"><value>Fetch automático às {0:HH:mm}: {1} projetos falharam</value></data>
   <data name="OperacaoParandoAposAtual" xml:space="preserve"><value>{0}: parando após o projeto atual…</value></data>
+  <data name="OperacaoCancelando" xml:space="preserve"><value>{0}: cancelando…</value></data>
   <data name="FilaPendenteUmCommit" xml:space="preserve"><value>Há uma fila pendente ({0} commit). Abra "Fila de cherry-pick" no menu Mais para retomar.</value></data>
   <data name="FilaPendenteCommits" xml:space="preserve"><value>Há uma fila pendente ({0} commits). Abra "Fila de cherry-pick" no menu Mais para retomar.</value></data>
   <data name="HistoricoCommitsDoProjeto" xml:space="preserve"><value>Histórico de commits · {0}</value></data>

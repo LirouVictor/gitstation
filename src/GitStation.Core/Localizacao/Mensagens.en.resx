@@ -825,6 +825,8 @@
   <data name="BuscarCommitInforme" xml:space="preserve"><value>Enter what to search for</value></data>
   <data name="Cancelado" xml:space="preserve"><value>Canceled.</value></data>
   <data name="ParandoAposAtual" xml:space="preserve"><value>Stopping after the current project…</value></data>
+  <data name="CancelandoAtual" xml:space="preserve"><value>Canceling: the git of the current project will be interrupted and the next ones will not start.</value></data>
+  <data name="TravaDoGitRemovida" xml:space="preserve"><value>{0}: removed the index.lock left by the interrupted git.</value></data>
   <data name="NenhumProjetoMarcado" xml:space="preserve"><value>No project selected</value></data>
   <data name="MarqueUmProjeto" xml:space="preserve"><value>Select at least one project in the grid.</value></data>
   <data name="FalhaAoConcluirLote" xml:space="preserve"><value>Failed to finish the batch: {0}</value></data>

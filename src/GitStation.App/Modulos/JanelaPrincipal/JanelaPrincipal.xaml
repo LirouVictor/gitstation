@@ -787,7 +787,11 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding EmOperacao, Converter={x:Static c:Conversores.VisivelSe}}" Margin="12,0,0,0">
               <ProgressBar Width="140" Height="4" Minimum="0" Maximum="1" Value="{Binding FracaoDoProgresso}" VerticalAlignment="Center"/>
               <Button Content="{loc:Texto PararAposAtual}" Command="{Binding PararAposOAtualCommand}" Margin="10,0,0,0" Padding="8,1" FontSize="12"
+                      Visibility="{Binding TemProximoProjeto, Converter={x:Static c:Conversores.VisivelSe}}"
                       IsEnabled="{Binding PararSolicitado, Converter={x:Static c:Conversores.Inverter}}"/>
+              <Button Content="{loc:Texto CancelarAgora}" ToolTip="{loc:Texto CancelarAgoraDica}" Command="{Binding CancelarAgoraCommand}"
+                      Margin="8,0,0,0" Padding="8,1" FontSize="12"
+                      IsEnabled="{Binding CancelamentoSolicitado, Converter={x:Static c:Conversores.Inverter}}"/>
             </StackPanel>
             <Ellipse DockPanel.Dock="Left" Width="7" Height="7" Margin="0,1,8,0" VerticalAlignment="Center">
               <Ellipse.Style>

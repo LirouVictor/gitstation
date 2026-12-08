@@ -166,6 +166,47 @@ public sealed class CoordenadorDeOperacoesTests : IDisposable
     }
 
     [Fact]
+    public async Task Cancelar_agora_interrompe_o_atual_solta_a_trava_e_nao_comeca_o_segundo()
+    {
+        var segundo = RepositorioDescartavel.Criar();
+        try
+        {
+            _projetos.Adicionar(segundo.ComoProjeto("p2"));
+            _projetos.Marcar(segundo.Caminho, true);
+            var operacao = new OperacaoQueTrava(_projetos, _dialogos, _coordenador);
+            var execucao = _coordenador.ExecutarAsync(operacao, 0);
+            await operacao.Iniciou.Task;
+
+            _coordenador.Cancelar();
+            var r = await execucao.WaitAsync(TimeSpan.FromSeconds(10));
+
+            r!.Valor.Interrompido.Should().BeTrue();
+            r.Valor.Itens.Should().ContainSingle().Which.Resultado.Erro.Should().Be(Erro.Cancelado);
+            r.Valor.NaoExecutados.Should().Equal("p2");
+            operacao.Projetos.Should().Equal("p1");
+            File.Exists(Path.Combine(_repo.Caminho, ".git", "index.lock")).Should().BeFalse("a trava era do git interrompido");
+            _saida.Texto().Should().Contain("Cancelando").And.Contain("p1: removido o index.lock");
+            _coordenador.EmAndamento.Should().BeFalse();
+        }
+        finally
+        {
+            segundo.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task Trava_mais_antiga_que_o_git_interrompido_nao_e_removida()
+    {
+        var trava = Path.Combine(_repo.Caminho, ".git", "index.lock");
+        await File.WriteAllTextAsync(trava, "");
+        File.SetLastWriteTimeUtc(trava, DateTime.UtcNow.AddMinutes(-5));
+
+        (await TravaDoGitInterrompido.RemoverAsync(_repo.Caminho, DateTime.UtcNow, TimeSpan.Zero)).Should().BeFalse();
+        File.Exists(trava).Should().BeTrue("é de outro git, de antes do cancelamento");
+        File.Delete(trava);
+    }
+
+    [Fact]
     public async Task Segunda_operacao_enquanto_uma_roda_e_recusada()
     {
         var operacao = new OperacaoLenta(_projetos, _dialogos, _coordenador);
@@ -176,6 +217,28 @@ public sealed class CoordenadorDeOperacoesTests : IDisposable
 
         operacao.Liberar.SetResult();
         await primeira;
+    }
+
+    /// <summary>Faz o que um git parado no meio faz: cria o index.lock e espera, até ser cancelado.</summary>
+    sealed class OperacaoQueTrava(IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso)
+        : OperacaoEmLote<int, int>(projetos, dialogos, progresso)
+    {
+        public TaskCompletionSource Iniciou { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public List<string> Projetos { get; } = [];
+
+        public override string Id => "teste.trava";
+
+        public override string Nome => "Trava";
+
+        protected override async Task<ResultadoDoProjeto<int>> ExecutarEmProjeto(Projeto projeto, int opcoes, CancellationToken cancelar)
+        {
+            Projetos.Add(projeto.Nome);
+            await File.WriteAllTextAsync(Path.Combine(projeto.Caminho, ".git", "index.lock"), "", CancellationToken.None);
+            Iniciou.TrySetResult();
+            await Task.Delay(Timeout.Infinite, cancelar);
+            return ResultadoDoProjeto<int>.Ok(1, "feito");
+        }
     }
 
     sealed class OperacaoLenta(IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso)
