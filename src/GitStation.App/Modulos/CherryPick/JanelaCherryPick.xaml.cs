@@ -85,7 +85,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     async void AoRebaseDoCommit(object sender, RoutedEventArgs e)
     {
         if (_soConsulta && sender is FrameworkElement { DataContext: PainelDeHistorico { Selecionada: { } linha } painel })
-            await _avancadas.RebaseAsync(painel.Projeto, linha.Commit.Hash);
+            await _avancadas.RebaseAsync(painel.Projeto, linha.Commit.Hash, _modelo.CarregarAsync);
     }
 
     async void AoCombinarCommits(object sender, RoutedEventArgs e)

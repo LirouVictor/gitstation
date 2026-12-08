@@ -1361,9 +1361,107 @@ Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or choose TortoiseGit or 
   <data name="HistoricoProcurandoBranches" xml:space="preserve"><value>Looking for branches…</value></data>
   <data name="RebaseAcaoManter" xml:space="preserve"><value>Keep</value></data>
   <data name="RebaseAcaoEditar" xml:space="preserve"><value>Edit</value></data>
-  <data name="RebaseAcaoSquash" xml:space="preserve"><value>Squash (combine messages)</value></data>
-  <data name="RebaseAcaoFixup" xml:space="preserve"><value>Fixup (drop the message)</value></data>
+  <data name="RebaseAcaoSquash" xml:space="preserve"><value>Squash</value></data>
+  <data name="RebaseAcaoFixup" xml:space="preserve"><value>Fixup</value></data>
   <data name="RebaseAcaoDescartar" xml:space="preserve"><value>Drop</value></data>
+  <data name="RebaseAcaoReword" xml:space="preserve"><value>Reword</value></data>
+  <data name="RebaseAcaoExec" xml:space="preserve"><value>Exec</value></data>
+  <data name="RebaseAcaoBreak" xml:space="preserve"><value>Break</value></data>
+  <data name="RebaseAbaLista" xml:space="preserve"><value>List</value></data>
+  <data name="RebaseAbaTexto" xml:space="preserve"><value>Plan text</value></data>
+  <data name="RebaseSubir" xml:space="preserve"><value>Move up</value></data>
+  <data name="RebaseSubirDica" xml:space="preserve"><value>Moves the selection up one position (Alt+↑)</value></data>
+  <data name="RebaseDescer" xml:space="preserve"><value>Move down</value></data>
+  <data name="RebaseDescerDica" xml:space="preserve"><value>Moves the selection down one position (Alt+↓)</value></data>
+  <data name="RebaseDesfazerDica" xml:space="preserve"><value>Undoes the last change to the plan (Ctrl+Z)</value></data>
+  <data name="RebaseRefazerDica" xml:space="preserve"><value>Redoes the undone change (Ctrl+Y)</value></data>
+  <data name="RebaseContexto" xml:space="preserve"><value>Base {0} · {1} commits, oldest to newest</value></data>
+  <data name="RebaseAvisoPushForcado" xml:space="preserve"><value>Already on origin: it will need a force push</value></data>
+  <data name="RebaseAvisoPushForcadoDica" xml:space="preserve"><value>These commits are already in {0}. After the rebase, pushing the branch needs a force push, and anyone who already pulled the old commits will have to adjust.</value></data>
+  <data name="RebaseColunaCommit" xml:space="preserve"><value>Commit</value></data>
+  <data name="RebaseColunaAcao" xml:space="preserve"><value>Action</value></data>
+  <data name="RebaseColunaMensagem" xml:space="preserve"><value>Message</value></data>
+  <data name="RebaseDicaDaLista" xml:space="preserve"><value>Letters change the action (P R E S F D), Alt+arrows or dragging reorder, Delete drops. Right-click shows everything.</value></data>
+  <data name="RebaseComoFica" xml:space="preserve"><value>Result</value></data>
+  <data name="RebaseForaDoResultado" xml:space="preserve"><value>Dropped: {0}</value></data>
+  <data name="RebaseCommitFinalNumero" xml:space="preserve"><value>Commit {0}</value></data>
+  <data name="RebaseNotaParaEditar" xml:space="preserve"><value>stops to edit</value></data>
+  <data name="RebaseNotaJuntos" xml:space="preserve"><value>+{0} combined</value></data>
+  <data name="RebaseNotaMensagemNova" xml:space="preserve"><value>new message</value></data>
+  <data name="RebaseResumo" xml:space="preserve"><value>{0} commits become {1}</value></data>
+  <data name="RebaseTextoExplicacao" xml:space="preserve"><value>One line per step, like git's file: action, commit and subject. Actions: pick, reword, edit, squash, fixup, drop, exec and break (or the letter). Going back to the list checks the text.</value></data>
+  <data name="RebaseIrParaLinha" xml:space="preserve"><value>Go to line</value></data>
+  <data name="RebaseErroNaLinha" xml:space="preserve"><value>Line {0}: {1}</value></data>
+  <data name="RebasePlano" xml:space="preserve"><value>Plan</value></data>
+  <data name="RebaseAbrirResolvedor" xml:space="preserve"><value>Open the conflict resolver</value></data>
+  <data name="RebaseIniciar" xml:space="preserve"><value>Start rebase</value></data>
+  <data name="RebaseBackupLocal" xml:space="preserve"><value>Create a backup first</value></data>
+  <data name="RebaseEnviarBackup" xml:space="preserve"><value>Push the backup to origin</value></data>
+  <data name="RebaseAutosquash" xml:space="preserve"><value>Arrange fixup! and squash! commits (autosquash)</value></data>
+  <data name="RebaseAutosquashDica" xml:space="preserve"><value>Moves each "fixup! …" or "squash! …" commit right after the commit it fixes, with the right action.</value></data>
+  <data name="RebaseAbortar" xml:space="preserve"><value>Abort</value></data>
+  <data name="RebaseExecSemComando" xml:space="preserve"><value>(type the command)</value></data>
+  <data name="RebaseBreakDescricao" xml:space="preserve"><value>Pause: the rebase stops here</value></data>
+  <data name="RebaseVariosSelecionados" xml:space="preserve"><value>{0} steps selected. Actions and order apply to all of them.</value></data>
+  <data name="RebaseSelecioneUmCommit" xml:space="preserve"><value>Choose a plan step to see the commit.</value></data>
+  <data name="RebaseMensagemFinal" xml:space="preserve"><value>Final message (editable)</value></data>
+  <data name="RebaseMensagemDoGrupo" xml:space="preserve"><value>Final message of the commit this one joins (editable)</value></data>
+  <data name="RebaseMensagem" xml:space="preserve"><value>Message</value></data>
+  <data name="RebaseMensagemDescartada" xml:space="preserve"><value>Message (dropped commit)</value></data>
+  <data name="RebaseComando" xml:space="preserve"><value>Command</value></data>
+  <data name="RebaseExecExplicacao" xml:space="preserve"><value>The command runs in the repository folder after the previous step. If it fails, the rebase stops here.</value></data>
+  <data name="RebaseBreakExplicacao" xml:space="preserve"><value>The rebase stops at this point so you can look at or change the repository. Then just continue.</value></data>
+  <data name="RebaseCommitSemArquivos" xml:space="preserve"><value>This commit changes no files.</value></data>
+  <data name="RebaseConfirmarTitulo" xml:space="preserve"><value>Rewrite commits already pushed?</value></data>
+  <data name="RebaseConfirmarPushForcado" xml:space="preserve"><value>Some commits are already in {0}. After the rebase, pushing the branch will need a force push. Continue?</value></data>
+  <data name="RebaseConcluido" xml:space="preserve"><value>Done</value></data>
+  <data name="RebaseAbortado" xml:space="preserve"><value>Aborted</value></data>
+  <data name="RebasePassoDe" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="RebaseBackupEm" xml:space="preserve"><value>Backup: {0}</value></data>
+  <data name="RebaseConflito" xml:space="preserve"><value>Conflict</value></data>
+  <data name="RebaseParado" xml:space="preserve"><value>Stopped</value></data>
+  <data name="RebaseParadoEditar" xml:space="preserve"><value>Stopped to edit {0}</value></data>
+  <data name="RebaseParadoEditarExplicacao" xml:space="preserve"><value>Edit the files in the diff beside and save. "Save to the commit and continue" puts the changes into this commit; "Continue without changes" keeps the commit as it was.</value></data>
+  <data name="RebaseParadoBreak" xml:space="preserve"><value>Pause in the plan</value></data>
+  <data name="RebaseParadoBreakExplicacao" xml:space="preserve"><value>The rebase stopped where you put the Break. Look at or change the repository and continue.</value></data>
+  <data name="RebaseParadoConflito" xml:space="preserve"><value>Conflict applying {0}</value></data>
+  <data name="RebaseParadoConflitoExplicacao" xml:space="preserve"><value>Resolve the files in the resolver (it has Blame on both sides) and continue. "Skip this commit" leaves it out.</value></data>
+  <data name="RebaseComandoFalhou" xml:space="preserve"><value>The command failed: {0}</value></data>
+  <data name="RebaseComandoFalhouExplicacao" xml:space="preserve"><value>The output is below. Fix what is needed and continue; the command does not run again.</value></data>
+  <data name="RebaseConcluidoTitulo" xml:space="preserve"><value>Rebase done</value></data>
+  <data name="RebaseConcluidoComBackup" xml:space="preserve"><value>The old branch was kept in {0}.</value></data>
+  <data name="RebaseConcluidoSemBackup" xml:space="preserve"><value>No backup: the old branch is only in the reflog.</value></data>
+  <data name="RebaseLembretePush" xml:space="preserve"><value>To push, use a force push ({0}).</value></data>
+  <data name="RebaseAbortadoTitulo" xml:space="preserve"><value>Rebase aborted</value></data>
+  <data name="RebaseAbortadoExplicacao" xml:space="preserve"><value>The branch is back to how it was.</value></data>
+  <data name="RebaseParadoTitulo" xml:space="preserve"><value>The rebase is stopped</value></data>
+  <data name="RebaseParadoExplicacao" xml:space="preserve"><value>Continue to go on with the plan, or skip this step.</value></data>
+  <data name="RebaseSalvarEContinuar" xml:space="preserve"><value>Save to the commit and continue</value></data>
+  <data name="RebaseSeguirSemAlterar" xml:space="preserve"><value>Continue without changes</value></data>
+  <data name="RebaseContinuar" xml:space="preserve"><value>Continue</value></data>
+  <data name="RebasePularCommit" xml:space="preserve"><value>Skip this commit</value></data>
+  <data name="RebaseConflitoNoResolvedor" xml:space="preserve"><value>Conflicted files open in the resolver.</value></data>
+  <data name="RebaseSemArquivosNaParada" xml:space="preserve"><value>Nothing to edit at this step.</value></data>
+  <data name="RebaseAbortarTitulo" xml:space="preserve"><value>Abort the rebase?</value></data>
+  <data name="RebaseAbortarMensagem" xml:space="preserve"><value>The branch goes back to how it was before starting. What was done in this rebase is lost.</value></data>
+  <data name="RebaseExecutando" xml:space="preserve"><value>Running…</value></data>
+  <data name="RebaseInserirDepois" xml:space="preserve"><value>{0} after this</value></data>
+  <data name="RebaseRemoverPasso" xml:space="preserve"><value>Remove this step</value></data>
+  <data name="RebaseAtalhoReescrever" xml:space="preserve"><value>Rewrite</value></data>
+  <data name="RebaseAtalhoEditarMensagem" xml:space="preserve"><value>Edit message…</value></data>
+  <data name="RebaseAtalhoSquashComAnterior" xml:space="preserve"><value>Squash into previous…</value></data>
+  <data name="RebaseAtalhoDescartar" xml:space="preserve"><value>Drop commit…</value></data>
+  <data name="RebaseAtalhoAPartirDaqui" xml:space="preserve"><value>Interactive rebase from here…</value></data>
+  <data name="RebaseAtalhoSemAnterior" xml:space="preserve"><value>Can't squash: this commit has no previous commit to take the changes.</value></data>
+  <data name="RebaseAtalhoDepois" xml:space="preserve"><value>The {0} commits after it are reapplied on top.</value></data>
+  <data name="RebaseAtalhoRevisar" xml:space="preserve"><value>Review in the full rebase before running</value></data>
+  <data name="RebaseAtalhoBackup" xml:space="preserve"><value>Before rewriting, the app creates a local backup of the branch.</value></data>
+  <data name="RebaseAtalhoEditarTitulo" xml:space="preserve"><value>Edit message of {0}</value></data>
+  <data name="RebaseAtalhoSalvarMensagem" xml:space="preserve"><value>Save message</value></data>
+  <data name="RebaseAtalhoSquashTitulo" xml:space="preserve"><value>Squash {0} into the previous commit</value></data>
+  <data name="RebaseAtalhoFazerSquash" xml:space="preserve"><value>Squash</value></data>
+  <data name="RebaseAtalhoDescartarTitulo" xml:space="preserve"><value>Drop {0}</value></data>
+  <data name="RebaseAtalhoDescartarCommit" xml:space="preserve"><value>Drop commit</value></data>
   <data name="TemaEditorGitStation" xml:space="preserve"><value>GitStation (follows the app theme)</value></data>
   <data name="TemaEditorAcompanhar" xml:space="preserve"><value>Follow the app (VS Code colors)</value></data>
   <data name="ErroInesperado" xml:space="preserve"><value>Something unexpected happened and was logged.

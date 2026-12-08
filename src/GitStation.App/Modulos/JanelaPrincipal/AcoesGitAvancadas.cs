@@ -11,9 +11,10 @@ using GitStation.Core.Repos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
-public sealed class AcoesGitAvancadas(GitAvancado git, SugestoesDeBranches sugestoes, AcoesGit acoes,
+public sealed partial class AcoesGitAvancadas(GitAvancado git, SugestoesDeBranches sugestoes, AcoesGit acoes,
     IProjetos projetos, IServicoDeDialogos dialogos, IServicoDeJanelas janelas, CoordenadorDeOperacoes coordenador,
-    ServicoDiff servicoDiff, JanelaDiff.Fabrica diff)
+    ServicoDiff servicoDiff, JanelaDiff.Fabrica diff, Core.Operacoes.RebaseInterativo.PreparoDoRebase preparo,
+    Core.Operacoes.RebaseInterativo.ExecucaoDoRebase execucao)
 {
     public Task CombinarAsync(Projeto projeto, IReadOnlyList<string> selecionados, Func<Task> recarregar) => acoes.Proteger(async () =>
     {
@@ -61,40 +62,6 @@ public sealed class AcoesGitAvancadas(GitAvancado git, SugestoesDeBranches suges
                 (dona, i) => diff.AbrirAsync(new(projeto.Caminho, arquivos[i].Caminho, previa.Revisoes), dona, modal: true).SemEsperar()));
         return new(Textos.Ler("CombinarCommits"), Textos.Formatar("CombinarContexto", projeto.Nome, plano.Branch),
             campos, Textos.Ler("CombinarConfirmar"), Largura: 820, Altura: 700);
-    }
-
-    public Task RebaseAsync(Projeto projeto, string? primeiroCommit = null) => acoes.Proteger(async () =>
-    {
-        var repo = projeto.Caminho;
-        var revisao = primeiroCommit is null ? await EscolherBaseAsync(projeto) : primeiroCommit + "^";
-        if (revisao is null) return;
-        var plano = await git.PlanejarRebaseAsync(repo, revisao);
-        if (!plano.EhOk)
-        {
-            await dialogos.MostrarErroAsync(plano.Erro);
-            return;
-        }
-        if (primeiroCommit is not null && !plano.Valor.Commits.Any(c => c.Hash == primeiroCommit))
-        {
-            await dialogos.InformarAsync(Textos.Ler("InterfaceRebaseInterativo"), Textos.Ler("OperacaoEscolhaUmCommitQueFacaParte"));
-            return;
-        }
-
-        if (await janelas.AbrirDialogoAsync(JanelaDeRebaseInterativo.Id, new PedidoDeRebaseVisual(projeto, plano.Valor)) is string texto)
-            await ExecutarAsync(projeto, "git.rebase", Textos.Ler("InterfaceRebaseInterativo"), ct => git.RebaseInterativoAsync(repo, plano.Valor, texto, ct), destrutiva: true);
-    });
-
-    async Task<string?> EscolherBaseAsync(Projeto projeto)
-    {
-        var commits = await git.PrimeirosCommitsDoRebaseAsync(projeto.Caminho);
-        var opcoes = commits.ToDictionary(c => $"{c.Curto} · {c.Assunto}", c => $"{c.Hash}^", StringComparer.Ordinal);
-        string[] rotulos = [.. opcoes.Keys];
-        var padrao = rotulos.Length > 0 ? rotulos[Math.Min(2, rotulos.Length - 1)] : "";
-        var resposta = await Perguntar(new(Textos.Ler("InterfaceRebaseInterativo"),
-            Textos.Formatar("RebaseEscolherPrimeiroCommit", projeto.Nome),
-            [new CampoEscolha("base", Textos.Ler("OperacaoPrimeiroCommitAEditarOuRevisao"), rotulos, padrao)],
-            Textos.Ler("OperacaoMontarPlano"), Largura: 760, Altura: 350));
-        return resposta is null ? null : opcoes.GetValueOrDefault(resposta.Texto("base"), resposta.Texto("base"));
     }
 
     public Task BisectAsync(Projeto projeto) => acoes.Proteger(() =>

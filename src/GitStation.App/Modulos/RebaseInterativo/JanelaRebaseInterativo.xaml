@@ -1,0 +1,315 @@
+<c:JanelaBase x:Class="GitStation.App.Modulos.RebaseInterativo.JanelaRebaseInterativo"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
+              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+              xmlns:c="clr-namespace:GitStation.App.Controles"
+              xmlns:m="clr-namespace:GitStation.App.Modulos.Diff.Monaco"
+              xmlns:local="clr-namespace:GitStation.App.Modulos.RebaseInterativo"
+              Title="{loc:Texto InterfaceRebaseInterativo}" Width="1280" Height="720" MinWidth="1000" MinHeight="560">
+  <c:JanelaBase.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolParaVisibilidade"/>
+    <!-- Mesmo seletor de dois segmentos do histórico (Branch atual / Todas as referências). -->
+    <Style x:Key="Segmento" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="F" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Raio.Pilula}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Centrado}"/></ContentPresenter.Resources>
+              </ContentPresenter>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.BotaoHover}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.Destaque}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Tema.TextoSobreCor}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Cabecalho" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Tema.PainelClaro}"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="CornerRadius" Value="6,6,0,0"/>
+    </Style>
+    <Style x:Key="Separador" TargetType="Rectangle">
+      <Setter Property="Width" Value="1"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="Margin" Value="4,0,8,4"/>
+      <Setter Property="Fill" Value="{DynamicResource Tema.Borda}"/>
+    </Style>
+    <Style x:Key="TextoDaLinha" TargetType="TextBlock" BasedOn="{StaticResource Texto.Corpo}">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Descartado}" Value="True">
+          <Setter Property="TextDecorations" Value="Strikethrough"/>
+          <Setter Property="Foreground" Value="{DynamicResource Tema.TextoFraco}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding EhCommit}" Value="False">
+          <Setter Property="FontFamily" Value="{StaticResource Fonte.Mono}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </c:JanelaBase.Resources>
+
+  <Grid Margin="16,2,16,12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="440"/>
+      <ColumnDefinition Width="236"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Barra do plano: aba, ações por botão, ordem e desfazer. -->
+    <WrapPanel x:Name="BarraDoPlano" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,0,0,6">
+      <Border Background="{DynamicResource Tema.BotaoSutil}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
+              CornerRadius="{StaticResource Raio.Pilula}" Padding="2" Margin="0,0,8,4">
+        <StackPanel Orientation="Horizontal">
+          <ToggleButton x:Name="AbaLista" Content="{loc:Texto RebaseAbaLista}" Style="{StaticResource Segmento}" IsChecked="True" Click="AoAbaLista"/>
+          <ToggleButton x:Name="AbaTexto" Content="{loc:Texto RebaseAbaTexto}" Style="{StaticResource Segmento}" Click="AoAbaTexto"/>
+        </StackPanel>
+      </Border>
+      <Rectangle Style="{StaticResource Separador}"/>
+      <ItemsControl x:Name="BotoesDeAcao" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="local:AcaoVisual">
+            <c:Pilula Texto="{Binding Rotulo}" Tom="{Binding Tom}" ToolTip="{Binding Dica}" Tag="{Binding Acao}" Click="AoBotaoDeAcao" Margin="0,0,6,4"
+                      AutomationProperties.Name="{Binding Dica}"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Rectangle Style="{StaticResource Separador}"/>
+      <c:Pilula x:Name="Subir" Compacta="True" Texto="{loc:Texto RebaseSubir}" ToolTip="{loc:Texto RebaseSubirDica}" Icone="ArrowUp24" Click="AoSubir" Margin="0,0,4,4"/>
+      <c:Pilula x:Name="Descer" Compacta="True" Texto="{loc:Texto RebaseDescer}" ToolTip="{loc:Texto RebaseDescerDica}" Icone="ArrowDown24" Click="AoDescer" Margin="0,0,4,4"/>
+      <c:Pilula x:Name="Desfazer" Compacta="True" Texto="{loc:Texto ConflitoDesfazer}" ToolTip="{loc:Texto RebaseDesfazerDica}" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,4,4"/>
+      <c:Pilula x:Name="Refazer" Compacta="True" Texto="{loc:Texto ConflitoRefazer}" ToolTip="{loc:Texto RebaseRefazerDica}" Icone="ArrowRedo24" Click="AoRefazer" Margin="0,0,4,4"/>
+    </WrapPanel>
+
+    <!-- Barra da execução: passo atual e progresso. -->
+    <DockPanel x:Name="BarraDaExecucao" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,2,0,10">
+      <TextBlock x:Name="Progresso" DockPanel.Dock="Left" Style="{StaticResource Texto.Subtitulo}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+      <TextBlock x:Name="BackupDaExecucao" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+      <ProgressBar x:Name="BarraDeProgresso" Height="6" VerticalAlignment="Center" Minimum="0"/>
+    </DockPanel>
+
+    <WrapPanel x:Name="Informacoes" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,0,0,8">
+      <TextBlock x:Name="Contexto" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <c:Etiqueta x:Name="AvisoDePush" Tom="Amarelo" Texto="{loc:Texto RebaseAvisoPushForcado}" Visibility="Collapsed"
+                  ToolTip="{loc:Texto RebaseAvisoPushForcadoDica}"/>
+    </WrapPanel>
+
+    <!-- Plano: lista de commits. -->
+    <Border x:Name="PainelDaLista" Grid.Row="2" Style="{StaticResource Cartao.Padrao}" Padding="0" Margin="0,0,10,0">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Cabecalho}">
+          <Grid TextElement.FontWeight="SemiBold" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="18"/><ColumnDefinition Width="70"/><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="1" Text="{loc:Texto RebaseColunaCommit}" Style="{StaticResource Texto.Legenda}"/>
+            <TextBlock Grid.Column="2" Text="{loc:Texto RebaseColunaAcao}" Style="{StaticResource Texto.Legenda}"/>
+            <TextBlock Grid.Column="3" Text="{loc:Texto RebaseColunaMensagem}" Style="{StaticResource Texto.Legenda}"/>
+          </Grid>
+        </Border>
+        <TextBlock DockPanel.Dock="Bottom" Text="{loc:Texto RebaseDicaDaLista}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="10,6,10,8"/>
+        <ListBox x:Name="Lista" Style="{StaticResource Lista.Virtualizada}" SelectionMode="Extended" HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AllowDrop="True" SelectionChanged="AoSelecionar"
+                 PreviewKeyDown="AoTeclaNaLista" PreviewMouseLeftButtonDown="AoApertarNaLista" PreviewMouseLeftButtonUp="AoSoltarBotaoNaLista" PreviewMouseMove="AoArrastarNaLista"
+                 DragOver="AoPassarArrastando" Drop="AoSoltar" ContextMenuOpening="AoAbrirMenuDaLista"
+                 AutomationProperties.Name="{loc:Texto InterfaceCommitsDoPlanoDeRebase}">
+          <ListBox.ContextMenu><ContextMenu/></ListBox.ContextMenu>
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="local:LinhaDoPlano">
+              <Grid Height="32" AutomationProperties.Name="{Binding NomeAcessivel}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="18"/><ColumnDefinition Width="70"/><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="⋮⋮" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" Cursor="SizeAll"/>
+                <TextBlock Grid.Column="1" Text="{Binding Curto}" Style="{StaticResource Texto.Legenda}" FontFamily="{StaticResource Fonte.Mono}" VerticalAlignment="Center"/>
+                <c:Etiqueta Grid.Column="2" Texto="{Binding Acao.Rotulo}" Tom="{Binding Acao.Tom}"/>
+                <TextBlock Grid.Column="3" Text="{Binding Texto}" ToolTip="{Binding Texto}" Style="{StaticResource TextoDaLinha}"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- Plano: como fica. -->
+    <Border x:Name="PainelComoFica" Grid.Row="2" Grid.Column="1" Style="{StaticResource Cartao.Padrao}" Padding="0" Margin="0,0,10,0">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Cabecalho}">
+          <DockPanel VerticalAlignment="Center">
+            <TextBlock x:Name="ContagemFinal" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}"/>
+            <TextBlock Text="{loc:Texto RebaseComoFica}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold"/>
+          </DockPanel>
+        </Border>
+        <TextBlock x:Name="Descartados" DockPanel.Dock="Bottom" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="10,4,10,8"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8,8,8,0">
+          <ItemsControl x:Name="Finais" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="local:LinhaFinal">
+                <Border Background="{DynamicResource Tema.PainelClaro}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
+                        CornerRadius="{StaticResource Raio.Controle}" Padding="8,6" Margin="0,0,0,6">
+                  <StackPanel>
+                    <DockPanel>
+                      <c:Etiqueta DockPanel.Dock="Right" Texto="{Binding Nota}" Tom="{Binding TomDaNota}"
+                                  Visibility="{Binding TemNota, Converter={StaticResource BoolParaVisibilidade}}"/>
+                      <TextBlock Text="{Binding Titulo}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Corpo}" TextWrapping="Wrap" MaxHeight="96"
+                               TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- Aba Texto do plano. -->
+    <DockPanel x:Name="PainelDoTexto" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed" Margin="0,0,10,0">
+      <Border x:Name="ErroDoTexto" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,8,0,0" Padding="10,8"
+              CornerRadius="{StaticResource Raio.Controle}" BorderThickness="1" BorderBrush="{DynamicResource Tema.Vermelho}">
+        <DockPanel>
+          <Button x:Name="IrParaLinha" DockPanel.Dock="Right" Content="{loc:Texto RebaseIrParaLinha}" Click="AoIrParaLinha" Margin="10,0,0,0"/>
+          <TextBlock x:Name="MensagemDoErroDoTexto" Style="{StaticResource Texto.Corpo}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+      </Border>
+      <TextBlock DockPanel.Dock="Top" Text="{loc:Texto RebaseTextoExplicacao}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+      <TextBox x:Name="TextoDoPlano" FontFamily="{StaticResource Fonte.Mono}" AcceptsReturn="True" AcceptsTab="False" TextWrapping="NoWrap"
+               VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+               AutomationProperties.Name="{loc:Texto RebaseAbaTexto}"/>
+    </DockPanel>
+
+    <!-- Execução: passos e a parada atual. -->
+    <DockPanel x:Name="PainelDaExecucao" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed" Margin="0,0,10,0">
+      <Border DockPanel.Dock="Bottom" Style="{StaticResource Cartao.Padrao}" Padding="12,10" Margin="0,10,0,0">
+        <StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <c:Etiqueta x:Name="EtiquetaDaParada" Margin="0,0,8,0"/>
+            <TextBlock x:Name="TituloDaParada" Style="{StaticResource Texto.Corpo}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <TextBlock x:Name="DescricaoDaParada" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          <TextBox x:Name="SaidaDaParada" FontFamily="{StaticResource Fonte.Mono}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120"
+                   VerticalScrollBarVisibility="Auto" Margin="0,8,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Cartao.Padrao}" Padding="0">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Style="{StaticResource Cabecalho}">
+            <TextBlock Text="{loc:Texto RebasePlano}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </Border>
+          <ListBox x:Name="Passos" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch" Focusable="False"
+                   AutomationProperties.Name="{loc:Texto RebasePlano}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="local:LinhaDaExecucao">
+                <Grid Height="30">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="22"/><ColumnDefinition Width="70"/><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Marca}" Foreground="{DynamicResource Tema.Verde}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Linha.Curto}" Style="{StaticResource Texto.Legenda}" FontFamily="{StaticResource Fonte.Mono}" VerticalAlignment="Center"/>
+                  <c:Etiqueta Grid.Column="2" Texto="{Binding Linha.Acao.Rotulo}" Tom="{Binding Linha.Acao.Tom}"/>
+                  <TextBlock Grid.Column="3" Text="{Binding Linha.Texto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Corpo}">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Pendente}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tema.TextoFraco}"/></DataTrigger>
+                          <DataTrigger Binding="{Binding Atual}" Value="True"><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </DockPanel>
+
+    <!-- Detalhe: o commit selecionado no plano, ou os arquivos da parada na execução. -->
+    <DockPanel Grid.Row="2" Grid.Column="2">
+      <Border x:Name="CabecalhoDoCommit" DockPanel.Dock="Top" Style="{StaticResource Cartao.Padrao}" Padding="10,8" Margin="0,0,0,8">
+        <StackPanel>
+          <DockPanel>
+            <c:Etiqueta x:Name="AcaoDoCommit" DockPanel.Dock="Right"/>
+            <TextBlock x:Name="DadosDoCommit" Style="{StaticResource Texto.Legenda}" FontFamily="{StaticResource Fonte.Mono}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+          <Label x:Name="RotuloDaMensagem" Target="{Binding ElementName=Mensagem}" Padding="0,6,0,3"/>
+          <TextBox x:Name="Mensagem" AcceptsReturn="True" TextWrapping="Wrap" Height="66" VerticalScrollBarVisibility="Auto"
+                   VerticalContentAlignment="Top" LostKeyboardFocus="AoSairDaMensagem"/>
+        </StackPanel>
+      </Border>
+      <Border x:Name="CaixaDeArquivos" DockPanel.Dock="Top" Style="{StaticResource Cartao.Padrao}" Padding="0" Margin="0,0,0,8">
+        <DockPanel>
+          <c:Pilula x:Name="AbrirResolvedor" DockPanel.Dock="Bottom" Texto="{loc:Texto RebaseAbrirResolvedor}" Icone="Warning24" Tom="Amarelo"
+                    HorizontalAlignment="Left" Click="AoAbrirResolvedor" Margin="8,4,8,8" Visibility="Collapsed"/>
+          <ListBox x:Name="Arquivos" MaxHeight="112" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
+                   SelectionChanged="AoSelecionarArquivo" AutomationProperties.Name="{loc:Texto Arquivos}">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <DockPanel Height="24">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Descricao}" Margin="8,0,0,0"
+                             Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Caminho}" Style="{StaticResource Texto.Corpo}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Caminho}"/>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+      <Border Style="{StaticResource Cartao.Padrao}" Padding="0">
+        <Grid>
+          <m:PainelMonaco x:Name="Monaco" Visibility="Collapsed"/>
+          <TextBlock x:Name="AvisoDoDiff" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" TextAlignment="Center"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"/>
+        </Grid>
+      </Border>
+    </DockPanel>
+
+    <!-- Rodapé do plano. -->
+    <DockPanel x:Name="RodapeDoPlano" Grid.Row="3" Grid.ColumnSpan="3" Margin="0,10,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock x:Name="Resumo" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center" Margin="0,0,14,0" MaxWidth="360" TextTrimming="CharacterEllipsis"/>
+        <Button Content="{loc:Texto Cancelar}" IsCancel="True" MinWidth="90" Margin="0,0,8,0"/>
+        <ui:Button x:Name="Iniciar" Content="{loc:Texto RebaseIniciar}" Appearance="Primary" Click="AoIniciar"/>
+      </StackPanel>
+      <WrapPanel VerticalAlignment="Center">
+        <CheckBox x:Name="Backup" IsChecked="True" Margin="0,0,16,0" Click="AoBackup">
+          <TextBlock><Run Text="{loc:Texto RebaseBackupLocal}"/> <Run x:Name="NomeDoBackup" FontFamily="{StaticResource Fonte.Mono}" Foreground="{DynamicResource Tema.TextoFraco}"/></TextBlock>
+        </CheckBox>
+        <CheckBox x:Name="EnviarBackup" Content="{loc:Texto RebaseEnviarBackup}" Margin="0,0,16,0"/>
+        <CheckBox x:Name="Autosquash" Content="{loc:Texto RebaseAutosquash}" Click="AoAutosquash" ToolTip="{loc:Texto RebaseAutosquashDica}"/>
+      </WrapPanel>
+    </DockPanel>
+
+    <!-- Rodapé da execução: os botões mudam com a parada. -->
+    <DockPanel x:Name="RodapeDaExecucao" Grid.Row="3" Grid.ColumnSpan="3" Margin="0,10,0,0" Visibility="Collapsed">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button x:Name="Abortar" Content="{loc:Texto RebaseAbortar}" Click="AoAbortar" Margin="0,0,8,0"/>
+        <Button x:Name="Secundario" Click="AoSecundario" Margin="0,0,8,0"/>
+        <ui:Button x:Name="Principal" Appearance="Primary" Click="AoPrincipal"/>
+      </StackPanel>
+      <TextBlock x:Name="StatusDaExecucao" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+    </DockPanel>
+  </Grid>
+</c:JanelaBase>

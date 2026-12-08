@@ -2,6 +2,14 @@
 
 ## In development
 
+### Added
+
+- New interactive rebase, in a single window. The plan lists each commit with its action in a colored tag (Keep, Reword, Edit, Squash, Fixup, Drop, Exec and Break), changed with the buttons, with right-click or with the letter (P, R, E, S, F, D, X, B). The order changes by dragging, with Move up and Move down or with Alt+arrows, with several commits selected at once, and Undo and Redo (Ctrl+Z and Ctrl+Y) work for everything. Beside it are the commit message (editable for Reword and Squash), the files and the diff in the editor, and the "Result" column shows the final commits with the message already assembled.
+- "Plan text" tab: the rebase file to edit by hand. Going back to the list checks the text, and an error points to the line, with a "Go to line" button.
+- The rebase runs step by step ("Step 3 of 7"). On Edit it stops and shows the commit's changes in the editor, where they can be changed and saved; then it is "Save to the commit and continue", "Continue without changes" or "Abort". On a conflict the resolver opens on top, with Blame on both sides. Break and a failing command also stop with an explanation. If the app closes midway, opening the rebase again resumes at the stop.
+- Before starting, the app creates a local backup of the branch (can be unchecked), which only goes to origin with the option checked. "fixup! …" and "squash! …" commits come already arranged (autosquash, can be unchecked), and a warning shows when the commits are already on origin and pushing will need a force push.
+- In the history, right-clicking a commit offers "Edit message…", "Squash into previous…" and "Drop commit…", which rewrite only that commit through a short form, with a backup, and "Interactive rebase from here…". The "Review in the full rebase" option opens the assembled plan in the full window.
+
 ### Improved
 
 - Typing in the project search and in the single search is lighter. The grid filters on a pause in typing (150 ms) instead of on every key, and only removes or restores the rows that change instead of rebuilding the whole grid. The single search command list still responds right away, and Enter applies the search right away. With 50 projects, each key took 34 to 98 ms (peaks of up to 900 ms) and now takes 2 to 22 ms.

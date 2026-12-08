@@ -157,33 +157,6 @@ public sealed class JanelasGitAvancadoTests
     }
 
     [Fact]
-    public void Rebase_visual_reordena_commits_e_mostra_destino_da_combinacao()
-    {
-        ComServicos(async servicos =>
-        {
-            var janela = servicos.GetRequiredService<JanelaDeRebaseInterativo>();
-            PlanoDoRebaseInterativo plano = new("base", "c", "main",
-                [new("a", "a", "", "", "Primeiro"), new("b", "b", "", "", "Segundo"), new("c", "c", "", "", "Terceiro")]);
-            janela.Receber(new PedidoDeRebaseVisual(new("Projeto", @"C:\repo"), plano));
-            await ComJanela(janela, () =>
-            {
-                var lista = (ListBox)janela.FindName("Commits");
-                var revisar = (Button)janela.FindName("Revisar");
-                var segundo = (LinhaDeRebase)lista.Items[1];
-                segundo.Opcao = LinhaDeRebase.Opcoes.Single(o => o.Acao == AcaoDoRebaseInterativo.Fixup);
-                segundo.Efeito.Should().Contain("Primeiro");
-                lista.SelectedIndex = 1;
-                ((Pilula)janela.FindName("Subir")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                lista.Items[0].Should().BeSameAs(segundo);
-                revisar.IsEnabled.Should().BeFalse();
-                ((Pilula)janela.FindName("Descer")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                revisar.IsEnabled.Should().BeTrue();
-                return Task.CompletedTask;
-            });
-        });
-    }
-
-    [Fact]
     public void Stash_aplica_so_a_entrada_selecionada_independente_das_caixas_marcadas()
     {
         using var repo = RepositorioDescartavel.Criar();

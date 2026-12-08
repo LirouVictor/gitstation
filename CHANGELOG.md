@@ -2,6 +2,14 @@
 
 ## Em desenvolvimento
 
+### Adicionado
+
+- Rebase interativo novo, numa janela só. O plano lista cada commit com a ação numa etiqueta colorida (Manter, Reword, Editar, Squash, Fixup, Descartar, Exec e Break), que se troca pelos botões, pelo botão direito ou pela letra (P, R, E, S, F, D, X, B). A ordem muda arrastando, com Subir e Descer ou com Alt+setas, com vários commits selecionados de uma vez, e Desfazer e Refazer (Ctrl+Z e Ctrl+Y) valem para tudo. Ao lado ficam a mensagem do commit (editável no Reword e no Squash), os arquivos e o diff no editor, e a coluna "Como fica" mostra os commits finais com a mensagem já montada.
+- Aba "Texto do plano": o arquivo do rebase para editar à mão. Ao voltar para a lista, o texto é conferido, e um erro aponta a linha, com o botão "Ir para a linha".
+- O rebase roda passo a passo ("Passo 3 de 7"). No Editar, ele para e mostra as mudanças do commit no editor, que dá para alterar e gravar; depois é "Salvar no commit e continuar", "Seguir sem alterar" ou "Abortar". No conflito, o resolvedor abre por cima, com Blame dos dois lados. Break e comando que falha também param com a explicação. Se o app fechar no meio, abrir o rebase de novo volta na parada.
+- Antes de começar, o app cria um backup local da branch (desmarcável), que só vai ao origin com a opção marcada. Commits "fixup! …" e "squash! …" já entram organizados (autosquash, desmarcável), e um aviso mostra quando os commits já estão no origin e o envio vai pedir push forçado.
+- No histórico, o botão direito num commit tem "Editar mensagem…", "Squash com o anterior…" e "Descartar commit…", que reescrevem só aquele commit por um formulário curto, com backup, e "Rebase interativo a partir daqui…". A opção "Revisar no rebase completo" abre o plano montado na janela inteira.
+
 ### Melhorado
 
 - A busca de projeto e a busca única ficaram mais leves ao digitar. A grade filtra numa pausa da digitação (150 ms), e não a cada tecla, e só tira ou devolve as linhas que mudam, em vez de refazer a grade inteira. A lista de comandos da busca única continua respondendo na hora, e Enter aplica a busca na hora. Com 50 projetos, cada tecla custava de 34 a 98 ms (picos de até 900 ms) e agora custa de 2 a 22 ms.

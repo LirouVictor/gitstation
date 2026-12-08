@@ -1,0 +1,68 @@
+using System.Windows.Input;
+using GitStation.App.Controles;
+using GitStation.App.Localizacao;
+using GitStation.Core.Historico;
+using GitStation.Core.Operacoes.RebaseInterativo;
+
+namespace GitStation.App.Modulos.RebaseInterativo;
+
+/// <summary>Como cada ação aparece: rótulo, cor da etiqueta e letra do teclado (a mesma do arquivo de rebase do git).</summary>
+public sealed record AcaoVisual(AcaoDoPasso Acao, string Rotulo, TomDeCor Tom, Key Tecla, string Letra)
+{
+    public string Dica => $"{Rotulo} ({Letra})";
+
+    public static IReadOnlyList<AcaoVisual> Todas { get; } =
+    [
+        new(AcaoDoPasso.Pick, Textos.Ler("RebaseAcaoManter"), TomDeCor.Azul, Key.P, "P"),
+        new(AcaoDoPasso.Reword, Textos.Ler("RebaseAcaoReword"), TomDeCor.Roxo, Key.R, "R"),
+        new(AcaoDoPasso.Edit, Textos.Ler("RebaseAcaoEditar"), TomDeCor.Amarelo, Key.E, "E"),
+        new(AcaoDoPasso.Squash, Textos.Ler("RebaseAcaoSquash"), TomDeCor.Verde, Key.S, "S"),
+        new(AcaoDoPasso.Fixup, Textos.Ler("RebaseAcaoFixup"), TomDeCor.Verde, Key.F, "F"),
+        new(AcaoDoPasso.Drop, Textos.Ler("RebaseAcaoDescartar"), TomDeCor.Vermelho, Key.D, "D"),
+        new(AcaoDoPasso.Exec, Textos.Ler("RebaseAcaoExec"), TomDeCor.Neutro, Key.X, "X"),
+        new(AcaoDoPasso.Break, Textos.Ler("RebaseAcaoBreak"), TomDeCor.Neutro, Key.B, "B"),
+    ];
+
+    public static AcaoVisual De(AcaoDoPasso acao) => Todas.First(a => a.Acao == acao);
+}
+
+/// <summary>Uma linha da lista do plano. É refeita a cada mudança do <see cref="EditorDoPlano"/>.</summary>
+public sealed record LinhaDoPlano(int Posicao, PassoDoPlano Passo, CommitResumido? Commit, string Mensagem)
+{
+    public AcaoVisual Acao => AcaoVisual.De(Passo.Acao);
+
+    public string Curto => Commit?.Curto ?? "";
+
+    public string Texto => Passo.Acao switch
+    {
+        AcaoDoPasso.Exec => Passo.Comando.Length > 0 ? Passo.Comando : Textos.Ler("RebaseExecSemComando"),
+        AcaoDoPasso.Break => Textos.Ler("RebaseBreakDescricao"),
+        _ => Mensagem,
+    };
+
+    public bool Descartado => Passo.Acao == AcaoDoPasso.Drop;
+
+    public bool EhCommit => Passo.EhCommit;
+
+    public string NomeAcessivel => $"{Acao.Rotulo} · {Curto} · {Texto}";
+}
+
+/// <summary>Um commit da coluna "Como fica".</summary>
+public sealed record LinhaFinal(int Numero, string Mensagem, string Nota, TomDeCor TomDaNota)
+{
+    public string Titulo => Textos.Formatar("RebaseCommitFinalNumero", Numero);
+
+    public bool TemNota => Nota.Length > 0;
+}
+
+/// <summary>Um passo na execução: feito, atual ou por fazer.</summary>
+public sealed record LinhaDaExecucao(LinhaDoPlano Linha, EstadoDaLinha Estado)
+{
+    public string Marca => Estado switch { EstadoDaLinha.Feito => "✓", EstadoDaLinha.Atual => "●", _ => "" };
+
+    public bool Atual => Estado == EstadoDaLinha.Atual;
+
+    public bool Pendente => Estado == EstadoDaLinha.Pendente;
+}
+
+public enum EstadoDaLinha { Feito, Atual, Pendente }

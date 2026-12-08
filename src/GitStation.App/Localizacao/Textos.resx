@@ -1361,9 +1361,107 @@ Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou 
   <data name="HistoricoProcurandoBranches" xml:space="preserve"><value>Procurando branches…</value></data>
   <data name="RebaseAcaoManter" xml:space="preserve"><value>Manter</value></data>
   <data name="RebaseAcaoEditar" xml:space="preserve"><value>Editar</value></data>
-  <data name="RebaseAcaoSquash" xml:space="preserve"><value>Combinar mensagens</value></data>
-  <data name="RebaseAcaoFixup" xml:space="preserve"><value>Combinar sem a mensagem</value></data>
+  <data name="RebaseAcaoSquash" xml:space="preserve"><value>Squash</value></data>
+  <data name="RebaseAcaoFixup" xml:space="preserve"><value>Fixup</value></data>
   <data name="RebaseAcaoDescartar" xml:space="preserve"><value>Descartar</value></data>
+  <data name="RebaseAcaoReword" xml:space="preserve"><value>Reword</value></data>
+  <data name="RebaseAcaoExec" xml:space="preserve"><value>Exec</value></data>
+  <data name="RebaseAcaoBreak" xml:space="preserve"><value>Break</value></data>
+  <data name="RebaseAbaLista" xml:space="preserve"><value>Lista</value></data>
+  <data name="RebaseAbaTexto" xml:space="preserve"><value>Texto do plano</value></data>
+  <data name="RebaseSubir" xml:space="preserve"><value>Subir</value></data>
+  <data name="RebaseSubirDica" xml:space="preserve"><value>Sobe os selecionados uma posição (Alt+↑)</value></data>
+  <data name="RebaseDescer" xml:space="preserve"><value>Descer</value></data>
+  <data name="RebaseDescerDica" xml:space="preserve"><value>Desce os selecionados uma posição (Alt+↓)</value></data>
+  <data name="RebaseDesfazerDica" xml:space="preserve"><value>Desfaz a última mudança no plano (Ctrl+Z)</value></data>
+  <data name="RebaseRefazerDica" xml:space="preserve"><value>Refaz a mudança desfeita (Ctrl+Y)</value></data>
+  <data name="RebaseContexto" xml:space="preserve"><value>Base {0} · {1} commits, do mais antigo para o mais novo</value></data>
+  <data name="RebaseAvisoPushForcado" xml:space="preserve"><value>Já está no origin: vai precisar de push forçado</value></data>
+  <data name="RebaseAvisoPushForcadoDica" xml:space="preserve"><value>Estes commits já estão em {0}. Depois do rebase, enviar a branch pede push forçado, e quem já baixou os commits antigos vai precisar se ajustar.</value></data>
+  <data name="RebaseColunaCommit" xml:space="preserve"><value>Commit</value></data>
+  <data name="RebaseColunaAcao" xml:space="preserve"><value>Ação</value></data>
+  <data name="RebaseColunaMensagem" xml:space="preserve"><value>Mensagem</value></data>
+  <data name="RebaseDicaDaLista" xml:space="preserve"><value>Letras trocam a ação (P R E S F D), Alt+setas ou arrastar reordenam, Delete descarta. Botão direito mostra tudo.</value></data>
+  <data name="RebaseComoFica" xml:space="preserve"><value>Como fica</value></data>
+  <data name="RebaseForaDoResultado" xml:space="preserve"><value>Descartados: {0}</value></data>
+  <data name="RebaseCommitFinalNumero" xml:space="preserve"><value>Commit {0}</value></data>
+  <data name="RebaseNotaParaEditar" xml:space="preserve"><value>para para editar</value></data>
+  <data name="RebaseNotaJuntos" xml:space="preserve"><value>+{0} juntos</value></data>
+  <data name="RebaseNotaMensagemNova" xml:space="preserve"><value>mensagem nova</value></data>
+  <data name="RebaseResumo" xml:space="preserve"><value>{0} commits viram {1}</value></data>
+  <data name="RebaseTextoExplicacao" xml:space="preserve"><value>Uma linha por passo, como no arquivo do git: ação, commit e assunto. Ações: pick, reword, edit, squash, fixup, drop, exec e break (ou a letra). Ao voltar para a lista, o texto é conferido.</value></data>
+  <data name="RebaseIrParaLinha" xml:space="preserve"><value>Ir para a linha</value></data>
+  <data name="RebaseErroNaLinha" xml:space="preserve"><value>Linha {0}: {1}</value></data>
+  <data name="RebasePlano" xml:space="preserve"><value>Plano</value></data>
+  <data name="RebaseAbrirResolvedor" xml:space="preserve"><value>Abrir o resolvedor de conflitos</value></data>
+  <data name="RebaseIniciar" xml:space="preserve"><value>Iniciar rebase</value></data>
+  <data name="RebaseBackupLocal" xml:space="preserve"><value>Criar backup antes</value></data>
+  <data name="RebaseEnviarBackup" xml:space="preserve"><value>Enviar o backup ao origin</value></data>
+  <data name="RebaseAutosquash" xml:space="preserve"><value>Organizar commits fixup! e squash! (autosquash)</value></data>
+  <data name="RebaseAutosquashDica" xml:space="preserve"><value>Põe cada commit "fixup! …" ou "squash! …" logo depois do commit que ele corrige, já com a ação certa.</value></data>
+  <data name="RebaseAbortar" xml:space="preserve"><value>Abortar</value></data>
+  <data name="RebaseExecSemComando" xml:space="preserve"><value>(digite o comando)</value></data>
+  <data name="RebaseBreakDescricao" xml:space="preserve"><value>Pausa: o rebase para aqui</value></data>
+  <data name="RebaseVariosSelecionados" xml:space="preserve"><value>{0} passos selecionados. As ações e a ordem valem para todos.</value></data>
+  <data name="RebaseSelecioneUmCommit" xml:space="preserve"><value>Escolha um passo do plano para ver o commit.</value></data>
+  <data name="RebaseMensagemFinal" xml:space="preserve"><value>Mensagem final (editável)</value></data>
+  <data name="RebaseMensagemDoGrupo" xml:space="preserve"><value>Mensagem final do commit em que este entra (editável)</value></data>
+  <data name="RebaseMensagem" xml:space="preserve"><value>Mensagem</value></data>
+  <data name="RebaseMensagemDescartada" xml:space="preserve"><value>Mensagem (commit descartado)</value></data>
+  <data name="RebaseComando" xml:space="preserve"><value>Comando</value></data>
+  <data name="RebaseExecExplicacao" xml:space="preserve"><value>O comando roda na pasta do repositório depois do passo anterior. Se falhar, o rebase para aqui.</value></data>
+  <data name="RebaseBreakExplicacao" xml:space="preserve"><value>O rebase para neste ponto para você olhar ou mexer no repositório. Depois é só continuar.</value></data>
+  <data name="RebaseCommitSemArquivos" xml:space="preserve"><value>Este commit não muda arquivos.</value></data>
+  <data name="RebaseConfirmarTitulo" xml:space="preserve"><value>Reescrever commits já enviados?</value></data>
+  <data name="RebaseConfirmarPushForcado" xml:space="preserve"><value>Alguns commits já estão em {0}. Depois do rebase, enviar a branch vai pedir push forçado. Continuar?</value></data>
+  <data name="RebaseConcluido" xml:space="preserve"><value>Concluído</value></data>
+  <data name="RebaseAbortado" xml:space="preserve"><value>Abortado</value></data>
+  <data name="RebasePassoDe" xml:space="preserve"><value>Passo {0} de {1}</value></data>
+  <data name="RebaseBackupEm" xml:space="preserve"><value>Backup: {0}</value></data>
+  <data name="RebaseConflito" xml:space="preserve"><value>Conflito</value></data>
+  <data name="RebaseParado" xml:space="preserve"><value>Parado</value></data>
+  <data name="RebaseParadoEditar" xml:space="preserve"><value>Parado para editar {0}</value></data>
+  <data name="RebaseParadoEditarExplicacao" xml:space="preserve"><value>Edite os arquivos no diff ao lado e grave. "Salvar no commit e continuar" põe as mudanças neste commit; "Seguir sem alterar" deixa o commit como estava.</value></data>
+  <data name="RebaseParadoBreak" xml:space="preserve"><value>Pausa no plano</value></data>
+  <data name="RebaseParadoBreakExplicacao" xml:space="preserve"><value>O rebase parou onde você pôs o Break. Olhe ou mexa no repositório e continue.</value></data>
+  <data name="RebaseParadoConflito" xml:space="preserve"><value>Conflito ao aplicar {0}</value></data>
+  <data name="RebaseParadoConflitoExplicacao" xml:space="preserve"><value>Resolva os arquivos no resolvedor (tem Blame dos dois lados) e continue. "Pular este commit" deixa ele de fora.</value></data>
+  <data name="RebaseComandoFalhou" xml:space="preserve"><value>O comando falhou: {0}</value></data>
+  <data name="RebaseComandoFalhouExplicacao" xml:space="preserve"><value>A saída está abaixo. Corrija o que for preciso e continue; o comando não roda de novo.</value></data>
+  <data name="RebaseConcluidoTitulo" xml:space="preserve"><value>Rebase concluído</value></data>
+  <data name="RebaseConcluidoComBackup" xml:space="preserve"><value>A branch antiga ficou em {0}.</value></data>
+  <data name="RebaseConcluidoSemBackup" xml:space="preserve"><value>Sem backup: a branch antiga só fica no reflog.</value></data>
+  <data name="RebaseLembretePush" xml:space="preserve"><value>Para enviar, use push forçado ({0}).</value></data>
+  <data name="RebaseAbortadoTitulo" xml:space="preserve"><value>Rebase abortado</value></data>
+  <data name="RebaseAbortadoExplicacao" xml:space="preserve"><value>A branch voltou a ser como era antes.</value></data>
+  <data name="RebaseParadoTitulo" xml:space="preserve"><value>O rebase está parado</value></data>
+  <data name="RebaseParadoExplicacao" xml:space="preserve"><value>Continue para seguir com o plano, ou pule este passo.</value></data>
+  <data name="RebaseSalvarEContinuar" xml:space="preserve"><value>Salvar no commit e continuar</value></data>
+  <data name="RebaseSeguirSemAlterar" xml:space="preserve"><value>Seguir sem alterar</value></data>
+  <data name="RebaseContinuar" xml:space="preserve"><value>Continuar</value></data>
+  <data name="RebasePularCommit" xml:space="preserve"><value>Pular este commit</value></data>
+  <data name="RebaseConflitoNoResolvedor" xml:space="preserve"><value>Os arquivos em conflito abrem no resolvedor.</value></data>
+  <data name="RebaseSemArquivosNaParada" xml:space="preserve"><value>Nada para editar neste passo.</value></data>
+  <data name="RebaseAbortarTitulo" xml:space="preserve"><value>Abortar o rebase?</value></data>
+  <data name="RebaseAbortarMensagem" xml:space="preserve"><value>A branch volta a ser como era antes de começar. O que já foi feito neste rebase se perde.</value></data>
+  <data name="RebaseExecutando" xml:space="preserve"><value>Executando…</value></data>
+  <data name="RebaseInserirDepois" xml:space="preserve"><value>{0} depois daqui</value></data>
+  <data name="RebaseRemoverPasso" xml:space="preserve"><value>Remover este passo</value></data>
+  <data name="RebaseAtalhoReescrever" xml:space="preserve"><value>Reescrever</value></data>
+  <data name="RebaseAtalhoEditarMensagem" xml:space="preserve"><value>Editar mensagem…</value></data>
+  <data name="RebaseAtalhoSquashComAnterior" xml:space="preserve"><value>Squash com o anterior…</value></data>
+  <data name="RebaseAtalhoDescartar" xml:space="preserve"><value>Descartar commit…</value></data>
+  <data name="RebaseAtalhoAPartirDaqui" xml:space="preserve"><value>Rebase interativo a partir daqui…</value></data>
+  <data name="RebaseAtalhoSemAnterior" xml:space="preserve"><value>Não dá para fazer squash: este commit não tem um anterior que possa receber as mudanças.</value></data>
+  <data name="RebaseAtalhoDepois" xml:space="preserve"><value>Os {0} commits depois dele são reaplicados por cima.</value></data>
+  <data name="RebaseAtalhoRevisar" xml:space="preserve"><value>Revisar no rebase completo antes de executar</value></data>
+  <data name="RebaseAtalhoBackup" xml:space="preserve"><value>Antes de reescrever, o app cria um backup local da branch.</value></data>
+  <data name="RebaseAtalhoEditarTitulo" xml:space="preserve"><value>Editar mensagem de {0}</value></data>
+  <data name="RebaseAtalhoSalvarMensagem" xml:space="preserve"><value>Salvar mensagem</value></data>
+  <data name="RebaseAtalhoSquashTitulo" xml:space="preserve"><value>Squash de {0} com o anterior</value></data>
+  <data name="RebaseAtalhoFazerSquash" xml:space="preserve"><value>Fazer squash</value></data>
+  <data name="RebaseAtalhoDescartarTitulo" xml:space="preserve"><value>Descartar {0}</value></data>
+  <data name="RebaseAtalhoDescartarCommit" xml:space="preserve"><value>Descartar commit</value></data>
   <data name="TemaEditorGitStation" xml:space="preserve"><value>GitStation (segue o tema do app)</value></data>
   <data name="TemaEditorAcompanhar" xml:space="preserve"><value>Acompanhar o app (cores do VS Code)</value></data>
   <data name="ErroInesperado" xml:space="preserve"><value>Algo inesperado aconteceu e foi registrado.

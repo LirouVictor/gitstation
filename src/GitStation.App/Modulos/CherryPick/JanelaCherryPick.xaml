@@ -168,7 +168,9 @@
               <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
                              SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="False"
                              TituloVazio="{loc:Texto NenhumCommit}" DescricaoVazia="{loc:Texto AjusteOsFiltros}"
-                             Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" SelectionChanged="AoMudarSelecaoDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique">
+                             Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" SelectionChanged="AoMudarSelecaoDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique"
+                             ContextMenuOpening="AoAbrirMenuDoCommit">
+                <c:GradePadrao.ContextMenu><ContextMenu/></c:GradePadrao.ContextMenu>
                 <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
                 <c:GradePadrao.Columns>
                   <!-- Caixa comum na célula, como na grade principal: marca com um clique. A DataGridCheckBoxColumn só alternava no

@@ -180,7 +180,7 @@ public static class ComposicaoDoApp
         servicos.AddJanela<Modulos.Branches.JanelaDeBranches>(Modulos.Branches.JanelaDeBranches.Id);
         servicos.AddJanela<JanelaDeStash>(AcoesGit.JanelaDeStash);
         servicos.AddJanela<JanelaDeStashPop>(AcoesGit.JanelaDeStashPop);
-        servicos.AddJanela<JanelaDeRebaseInterativo>(JanelaDeRebaseInterativo.Id);
+        servicos.AddJanela<Modulos.RebaseInterativo.JanelaRebaseInterativo>(Modulos.RebaseInterativo.JanelaRebaseInterativo.Id);
         servicos.AddJanela<JanelaDeWorktrees>(JanelaDeWorktrees.Id);
         servicos.AddJanela<JanelaDeBisect>(JanelaDeBisect.Id);
         servicos.AddJanela<JanelaDeDecisaoDeConflito>(ResolvedorDeConflitosWpf.JanelaId);
