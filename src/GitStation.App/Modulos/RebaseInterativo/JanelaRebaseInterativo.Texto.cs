@@ -18,6 +18,7 @@ public partial class JanelaRebaseInterativo
             return;
         }
         GravarMensagem();
+        DefinirDiffAmpliado(false);
         TextoDoPlano.Text = _editor.Texto;
         ErroDoTexto.Visibility = Visibility.Collapsed;
         MostrarAba(texto: true);

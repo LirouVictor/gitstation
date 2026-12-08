@@ -3,24 +3,25 @@ using GitStation.App.Controles;
 using GitStation.App.Localizacao;
 using GitStation.Core.Historico;
 using GitStation.Core.Operacoes.RebaseInterativo;
+using Wpf.Ui.Controls;
 
 namespace GitStation.App.Modulos.RebaseInterativo;
 
-/// <summary>Como cada ação aparece: rótulo, cor da etiqueta e letra do teclado (a mesma do arquivo de rebase do git).</summary>
-public sealed record AcaoVisual(AcaoDoPasso Acao, string Rotulo, TomDeCor Tom, Key Tecla, string Letra)
+/// <summary>Como cada ação aparece: rótulo, cor da etiqueta, ícone do botão e letra do teclado (a mesma do arquivo de rebase do git).</summary>
+public sealed record AcaoVisual(AcaoDoPasso Acao, string Rotulo, TomDeCor Tom, SymbolRegular Icone, Key Tecla, string Letra)
 {
     public string Dica => $"{Rotulo} ({Letra})";
 
     public static IReadOnlyList<AcaoVisual> Todas { get; } =
     [
-        new(AcaoDoPasso.Pick, Textos.Ler("RebaseAcaoManter"), TomDeCor.Azul, Key.P, "P"),
-        new(AcaoDoPasso.Reword, Textos.Ler("RebaseAcaoReword"), TomDeCor.Roxo, Key.R, "R"),
-        new(AcaoDoPasso.Edit, Textos.Ler("RebaseAcaoEditar"), TomDeCor.Amarelo, Key.E, "E"),
-        new(AcaoDoPasso.Squash, Textos.Ler("RebaseAcaoSquash"), TomDeCor.Verde, Key.S, "S"),
-        new(AcaoDoPasso.Fixup, Textos.Ler("RebaseAcaoFixup"), TomDeCor.Verde, Key.F, "F"),
-        new(AcaoDoPasso.Drop, Textos.Ler("RebaseAcaoDescartar"), TomDeCor.Vermelho, Key.D, "D"),
-        new(AcaoDoPasso.Exec, Textos.Ler("RebaseAcaoExec"), TomDeCor.Neutro, Key.X, "X"),
-        new(AcaoDoPasso.Break, Textos.Ler("RebaseAcaoBreak"), TomDeCor.Neutro, Key.B, "B"),
+        new(AcaoDoPasso.Pick, Textos.Ler("RebaseAcaoManter"), TomDeCor.Azul, SymbolRegular.Checkmark24, Key.P, "P"),
+        new(AcaoDoPasso.Reword, Textos.Ler("RebaseAcaoReword"), TomDeCor.Roxo, SymbolRegular.TextEditStyle24, Key.R, "R"),
+        new(AcaoDoPasso.Edit, Textos.Ler("RebaseAcaoEditar"), TomDeCor.Amarelo, SymbolRegular.Wrench24, Key.E, "E"),
+        new(AcaoDoPasso.Squash, Textos.Ler("RebaseAcaoSquash"), TomDeCor.Verde, SymbolRegular.Merge24, Key.S, "S"),
+        new(AcaoDoPasso.Fixup, Textos.Ler("RebaseAcaoFixup"), TomDeCor.Verde, SymbolRegular.ArrowMinimizeVertical24, Key.F, "F"),
+        new(AcaoDoPasso.Drop, Textos.Ler("RebaseAcaoDescartar"), TomDeCor.Vermelho, SymbolRegular.Delete24, Key.D, "D"),
+        new(AcaoDoPasso.Exec, Textos.Ler("RebaseAcaoExec"), TomDeCor.Neutro, SymbolRegular.WindowConsole20, Key.X, "X"),
+        new(AcaoDoPasso.Break, Textos.Ler("RebaseAcaoBreak"), TomDeCor.Neutro, SymbolRegular.Pause24, Key.B, "B"),
     ];
 
     public static AcaoVisual De(AcaoDoPasso acao) => Todas.First(a => a.Acao == acao);

@@ -44,8 +44,18 @@
     <Style x:Key="Separador" TargetType="Rectangle">
       <Setter Property="Width" Value="1"/>
       <Setter Property="Height" Value="22"/>
-      <Setter Property="Margin" Value="4,0,8,4"/>
+      <Setter Property="Margin" Value="4,0,12,6"/>
       <Setter Property="Fill" Value="{DynamicResource Tema.Borda}"/>
+    </Style>
+    <!-- No "Como fica", o commit que muda ganha a borda na cor da etiqueta (verde junta, roxo muda a mensagem, amarelo para). -->
+    <Style x:Key="CartaoDoFinal" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Tema.PainelClaro}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Tema.Borda}"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding TomDaNota}" Value="Verde"><Setter Property="BorderBrush" Value="{DynamicResource Tema.Verde}"/></DataTrigger>
+        <DataTrigger Binding="{Binding TomDaNota}" Value="Roxo"><Setter Property="BorderBrush" Value="{DynamicResource Tema.MarcaRoxo}"/></DataTrigger>
+        <DataTrigger Binding="{Binding TomDaNota}" Value="Amarelo"><Setter Property="BorderBrush" Value="{DynamicResource Tema.Amarelo}"/></DataTrigger>
+      </Style.Triggers>
     </Style>
     <Style x:Key="TextoDaLinha" TargetType="TextBlock" BasedOn="{StaticResource Texto.Corpo}">
       <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -70,15 +80,15 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="440"/>
-      <ColumnDefinition Width="236"/>
+      <ColumnDefinition x:Name="ColunaDaLista" Width="440"/>
+      <ColumnDefinition x:Name="ColunaComoFica" Width="236"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
     <!-- Barra do plano: aba, ações por botão, ordem e desfazer. -->
-    <WrapPanel x:Name="BarraDoPlano" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,0,0,6">
+    <WrapPanel x:Name="BarraDoPlano" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,4,0,4">
       <Border Background="{DynamicResource Tema.BotaoSutil}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
-              CornerRadius="{StaticResource Raio.Pilula}" Padding="2" Margin="0,0,8,4">
+              CornerRadius="{StaticResource Raio.Pilula}" Padding="2" Margin="0,0,12,6">
         <StackPanel Orientation="Horizontal">
           <ToggleButton x:Name="AbaLista" Content="{loc:Texto RebaseAbaLista}" Style="{StaticResource Segmento}" IsChecked="True" Click="AoAbaLista"/>
           <ToggleButton x:Name="AbaTexto" Content="{loc:Texto RebaseAbaTexto}" Style="{StaticResource Segmento}" Click="AoAbaTexto"/>
@@ -89,16 +99,16 @@
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="local:AcaoVisual">
-            <c:Pilula Texto="{Binding Rotulo}" Tom="{Binding Tom}" ToolTip="{Binding Dica}" Tag="{Binding Acao}" Click="AoBotaoDeAcao" Margin="0,0,6,4"
+            <c:Pilula Texto="{Binding Rotulo}" Tom="{Binding Tom}" ToolTip="{Binding Dica}" Icone="{Binding Icone}" Tag="{Binding Acao}" Click="AoBotaoDeAcao" Margin="0,0,8,6"
                       AutomationProperties.Name="{Binding Dica}"/>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
       <Rectangle Style="{StaticResource Separador}"/>
-      <c:Pilula x:Name="Subir" Compacta="True" Texto="{loc:Texto RebaseSubir}" ToolTip="{loc:Texto RebaseSubirDica}" Icone="ArrowUp24" Click="AoSubir" Margin="0,0,4,4"/>
-      <c:Pilula x:Name="Descer" Compacta="True" Texto="{loc:Texto RebaseDescer}" ToolTip="{loc:Texto RebaseDescerDica}" Icone="ArrowDown24" Click="AoDescer" Margin="0,0,4,4"/>
-      <c:Pilula x:Name="Desfazer" Compacta="True" Texto="{loc:Texto ConflitoDesfazer}" ToolTip="{loc:Texto RebaseDesfazerDica}" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,4,4"/>
-      <c:Pilula x:Name="Refazer" Compacta="True" Texto="{loc:Texto ConflitoRefazer}" ToolTip="{loc:Texto RebaseRefazerDica}" Icone="ArrowRedo24" Click="AoRefazer" Margin="0,0,4,4"/>
+      <c:Pilula x:Name="Subir" Compacta="True" Texto="{loc:Texto RebaseSubir}" ToolTip="{loc:Texto RebaseSubirDica}" Icone="ArrowUp24" Click="AoSubir" Margin="0,0,8,6"/>
+      <c:Pilula x:Name="Descer" Compacta="True" Texto="{loc:Texto RebaseDescer}" ToolTip="{loc:Texto RebaseDescerDica}" Icone="ArrowDown24" Click="AoDescer" Margin="0,0,16,6"/>
+      <c:Pilula x:Name="Desfazer" Compacta="True" Texto="{loc:Texto ConflitoDesfazer}" ToolTip="{loc:Texto RebaseDesfazerDica}" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,8,6"/>
+      <c:Pilula x:Name="Refazer" Compacta="True" Texto="{loc:Texto ConflitoRefazer}" ToolTip="{loc:Texto RebaseRefazerDica}" Icone="ArrowRedo24" Click="AoRefazer" Margin="0,0,8,6"/>
     </WrapPanel>
 
     <!-- Barra da execução: passo atual e progresso. -->
@@ -165,17 +175,19 @@
           <ItemsControl x:Name="Finais" Focusable="False">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="local:LinhaFinal">
-                <Border Background="{DynamicResource Tema.PainelClaro}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
+                <Border Style="{StaticResource CartaoDoFinal}" BorderThickness="1"
                         CornerRadius="{StaticResource Raio.Controle}" Padding="8,6" Margin="0,0,0,6">
-                  <StackPanel>
-                    <DockPanel>
-                      <c:Etiqueta DockPanel.Dock="Right" Texto="{Binding Nota}" Tom="{Binding TomDaNota}"
-                                  Visibility="{Binding TemNota, Converter={StaticResource BoolParaVisibilidade}}"/>
-                      <TextBlock Text="{Binding Titulo}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Corpo}" TextWrapping="Wrap" MaxHeight="96"
-                               TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                  </StackPanel>
+                  <DockPanel>
+                    <StackPanel>
+                      <DockPanel>
+                        <c:Etiqueta DockPanel.Dock="Right" Texto="{Binding Nota}" Tom="{Binding TomDaNota}"
+                                    Visibility="{Binding TemNota, Converter={StaticResource BoolParaVisibilidade}}"/>
+                        <TextBlock Text="{Binding Titulo}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
+                      </DockPanel>
+                      <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Corpo}" TextWrapping="Wrap" MaxHeight="96"
+                                 TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                    </StackPanel>
+                  </DockPanel>
                 </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -261,9 +273,17 @@
       </Border>
       <Border x:Name="CaixaDeArquivos" DockPanel.Dock="Top" Style="{StaticResource Cartao.Padrao}" Padding="0" Margin="0,0,0,8">
         <DockPanel>
+          <!-- O diff divide a largura com o plano: "Ampliar diff" recolhe as colunas da esquerda enquanto se lê o diff. -->
+          <Border DockPanel.Dock="Top" Style="{StaticResource Cabecalho}" Height="Auto" Padding="10,4,6,4">
+            <DockPanel>
+              <c:Pilula x:Name="AmpliarDiff" DockPanel.Dock="Right" Texto="{loc:Texto RebaseAmpliarDiff}" ToolTip="{loc:Texto RebaseAmpliarDiffDica}"
+                        Icone="ArrowMaximize24" Tom="Azul" Click="AoAmpliarDiff"/>
+              <TextBlock Text="{loc:Texto Arquivos}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
           <c:Pilula x:Name="AbrirResolvedor" DockPanel.Dock="Bottom" Texto="{loc:Texto RebaseAbrirResolvedor}" Icone="Warning24" Tom="Amarelo"
                     HorizontalAlignment="Left" Click="AoAbrirResolvedor" Margin="8,4,8,8" Visibility="Collapsed"/>
-          <ListBox x:Name="Arquivos" MaxHeight="112" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
+          <ListBox x:Name="Arquivos" MaxHeight="112" Margin="4" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
                    SelectionChanged="AoSelecionarArquivo" AutomationProperties.Name="{loc:Texto Arquivos}">
             <ListBox.ItemTemplate>
               <DataTemplate>
@@ -279,7 +299,7 @@
       </Border>
       <Border Style="{StaticResource Cartao.Padrao}" Padding="0">
         <Grid>
-          <m:PainelMonaco x:Name="Monaco" Visibility="Collapsed"/>
+          <m:PainelMonaco x:Name="Monaco" Visibility="Collapsed" Margin="10,10,10,4"/>
           <TextBlock x:Name="AvisoDoDiff" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" TextAlignment="Center"
                      HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"/>
         </Grid>

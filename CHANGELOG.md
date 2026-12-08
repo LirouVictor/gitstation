@@ -2,6 +2,12 @@
 
 ## Em desenvolvimento
 
+### Alterado
+
+- No rebase interativo, o diálogo do primeiro commit diz que entram no plano o commit escolhido e todos os que vieram depois, até o HEAD.
+- Na tela do rebase interativo, os botões da barra ficaram mais espaçados e ganharam um ícone na cor da ação, e, na coluna "Como fica", o commit que muda ganha a borda na cor da etiqueta. A barra do diff (Exibir, Mais e a navegação) ganhou margem dentro do painel.
+- Botão "Ampliar diff" no rebase interativo: recolhe a lista do plano e o "Como fica" para o diff ocupar a largura da janela, e "Mostrar o plano" volta ao normal.
+
 ### Corrigido
 
 - A atualização pelo app não instalava e dizia que "uma janela ficou aberta", mesmo só com a janela principal e as Configurações abertas: a própria tela que mostrava o download impedia o fechamento. Agora ela fecha junto, e, se outra janela não fechar (um diff ou conflito com edição, por exemplo), o aviso diz qual é e oferece "Instalar mesmo assim".

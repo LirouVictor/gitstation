@@ -924,7 +924,11 @@
   <data name="CommitPreviaNovo" xml:space="preserve"><value>{0} novo</value></data>
   <data name="CommitPreviaNovos" xml:space="preserve"><value>{0} novos</value></data>
   <data name="OperacaoFalhaInesperadaDetalhe" xml:space="preserve"><value>Falha inesperada: {0}</value></data>
-  <data name="RebaseEscolherPrimeiroCommit" xml:space="preserve"><value>Escolha o primeiro commit a editar em {0}. Para usar uma base explícita, digite a revisão anterior a ele.</value></data>
+  <data name="RebaseEscolherPrimeiroCommit" xml:space="preserve"><value>Escolha o primeiro commit a editar em {0}. Entram no plano ele e todos os commits que vieram depois, até o HEAD. Para usar uma base explícita, digite a revisão anterior a ele.</value></data>
+  <data name="RebaseAmpliarDiff" xml:space="preserve"><value>Ampliar diff</value></data>
+  <data name="RebaseAmpliarDiffDica" xml:space="preserve"><value>Recolhe a lista do plano e o "Como fica" para o diff ocupar a largura da janela.</value></data>
+  <data name="RebaseMostrarPlano" xml:space="preserve"><value>Mostrar o plano</value></data>
+  <data name="RebaseMostrarPlanoDica" xml:space="preserve"><value>Volta a lista do plano e o "Como fica" ao lado do diff.</value></data>
   <data name="ProjetoVersaoIndisponivel" xml:space="preserve"><value>Indisponível</value></data>
   <data name="ProjetoEscolherPastaDeRepositorios" xml:space="preserve"><value>Escolha um repositório ou uma pasta com repositórios</value></data>
   <data name="ProjetoNenhumRepositorioEncontrado" xml:space="preserve"><value>Nenhum repositório encontrado</value></data>

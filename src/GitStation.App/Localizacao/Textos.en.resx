@@ -924,7 +924,11 @@
   <data name="CommitPreviaNovo" xml:space="preserve"><value>{0} new</value></data>
   <data name="CommitPreviaNovos" xml:space="preserve"><value>{0} new</value></data>
   <data name="OperacaoFalhaInesperadaDetalhe" xml:space="preserve"><value>Unexpected error: {0}</value></data>
-  <data name="RebaseEscolherPrimeiroCommit" xml:space="preserve"><value>Choose the first commit to edit in {0}. To use an explicit base, enter the revision before it.</value></data>
+  <data name="RebaseEscolherPrimeiroCommit" xml:space="preserve"><value>Choose the first commit to edit in {0}. The plan includes it and every commit after it, up to HEAD. To use an explicit base, enter the revision before it.</value></data>
+  <data name="RebaseAmpliarDiff" xml:space="preserve"><value>Enlarge diff</value></data>
+  <data name="RebaseAmpliarDiffDica" xml:space="preserve"><value>Collapses the plan list and the "Result" column so the diff takes the window's width.</value></data>
+  <data name="RebaseMostrarPlano" xml:space="preserve"><value>Show the plan</value></data>
+  <data name="RebaseMostrarPlanoDica" xml:space="preserve"><value>Brings the plan list and the "Result" column back beside the diff.</value></data>
   <data name="ProjetoVersaoIndisponivel" xml:space="preserve"><value>Unavailable</value></data>
   <data name="ProjetoEscolherPastaDeRepositorios" xml:space="preserve"><value>Choose a repository or a folder containing repositories</value></data>
   <data name="ProjetoNenhumRepositorioEncontrado" xml:space="preserve"><value>No repository found</value></data>

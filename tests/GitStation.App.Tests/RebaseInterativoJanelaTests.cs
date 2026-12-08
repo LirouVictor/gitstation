@@ -105,6 +105,33 @@ public sealed class RebaseInterativoJanelaTests
         });
     }
 
+    [Fact]
+    public void Ampliar_diff_recolhe_o_plano_e_a_aba_de_texto_volta_com_ele()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("a.txt", "a\n", "Primeiro");
+        repo.Commitar("b.txt", "b\n", "Segundo");
+        ComJanelaDoRebase(repo, "HEAD~2", async janela =>
+        {
+            janela.AmpliarDiff.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            janela.DiffAmpliado.Should().BeTrue();
+            janela.ColunaDaLista.ActualWidth.Should().Be(0);
+            janela.ColunaComoFica.ActualWidth.Should().Be(0);
+            janela.PainelDaLista.IsEnabled.Should().BeFalse();
+            janela.AmpliarDiff.Texto.Should().Be(Textos.Ler("RebaseMostrarPlano"));
+
+            janela.AmpliarDiff.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            janela.DiffAmpliado.Should().BeFalse();
+            janela.PainelDaLista.IsEnabled.Should().BeTrue();
+
+            janela.DefinirDiffAmpliado(true);
+            janela.AbaTexto.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            janela.NaAbaDeTexto.Should().BeTrue();
+            janela.DiffAmpliado.Should().BeFalse();
+        });
+    }
+
     static void ComJanelaDoRebase(RepositorioDescartavel repo, string baseDoRebase, Func<JanelaRebaseInterativo, Task> verificar)
     {
         // O git do app usa a configuração da máquina: no CI não há nome e e-mail globais para criar commits.

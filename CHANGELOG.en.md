@@ -2,6 +2,12 @@
 
 ## In development
 
+### Changed
+
+- In the interactive rebase, the first-commit dialog says that the plan includes the chosen commit and every commit after it, up to HEAD.
+- In the interactive rebase window, the toolbar buttons are spaced further apart and have an icon in the action's color, and in the "Result" column a commit that changes gets a border in its tag's color. The diff bar (View, More and navigation) has a margin inside the panel.
+- "Enlarge diff" button in the interactive rebase: collapses the plan list and the "Result" column so the diff takes the window's width, and "Show the plan" restores it.
+
 ### Fixed
 
 - Updating from the app did not install and said "a window is still open", even with only the main window and Settings open: the screen showing the download itself blocked closing. It now closes too, and if another window does not close (a diff or conflict with edits, for example), the message names it and offers "Install anyway".
