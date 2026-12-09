@@ -6,10 +6,13 @@ namespace GitStation.Core.Estado;
 
 public static class ArquivoDeVersao
 {
-    public static async Task<string> LerDoHeadAsync(IGit git, Projeto projeto, CancellationToken cancelar = default)
+    public static Task<string> LerDoHeadAsync(IGit git, Projeto projeto, CancellationToken cancelar = default) =>
+        LerDaRevisaoAsync(git, projeto, "HEAD", cancelar);
+
+    internal static async Task<string> LerDaRevisaoAsync(IGit git, Projeto projeto, string revisao, CancellationToken cancelar)
     {
         if (projeto.FonteDaVersao is not { } fonte || !Valido(fonte.Arquivo)) return "";
-        var objeto = "HEAD:" + fonte.Arquivo.Replace('\\', '/');
+        var objeto = revisao + ":" + fonte.Arquivo.Replace('\\', '/');
         var comando = Git.Em(projeto.Caminho).Comando("cat-file");
         var tamanho = await git.ExecutarBrutoAsync(comando.Opcao("-s").Argumento(objeto), cancelar);
         if (!tamanho.Sucesso || !long.TryParse(tamanho.Texto, out var bytes) || bytes > 1024 * 1024) return "";

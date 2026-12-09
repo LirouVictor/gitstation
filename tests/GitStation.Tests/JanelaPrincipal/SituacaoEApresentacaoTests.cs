@@ -72,6 +72,24 @@ public sealed class SituacaoEApresentacaoTests : IDisposable
     }
 
     [Fact]
+    public async Task Versao_anterior_so_e_reaproveitada_com_o_mesmo_head_e_fonte()
+    {
+        _repo.Commitar("versao.txt", "1.0\n", "Versão inicial");
+        _repo.Commitar("outra.txt", "2.0\n", "Segunda fonte de versão");
+        var git = GitDeTeste.Criar();
+        var leitor = new LeitorDeSituacao(new LeitorDeEstado(git), git);
+        var projeto = _repo.ComoProjeto() with { FonteDaVersao = new("versao.txt") };
+        var anterior = (await leitor.LerTodosAsync([projeto])).Single();
+        var cache = new Dictionary<string, SituacaoDoProjeto> { [projeto.Caminho] = anterior with { Versao = "cache" } };
+
+        (await leitor.LerTodosAsync([projeto], cache)).Single().Versao.Should().Be("cache");
+        var outraFonte = projeto with { FonteDaVersao = new("outra.txt") };
+        (await leitor.LerTodosAsync([outraFonte], cache)).Single().Versao.Should().Be("2.0");
+        _repo.Commitar("versao.txt", "3.0\n", "Nova versão");
+        (await leitor.LerTodosAsync([projeto], cache)).Single().Versao.Should().Be("3.0");
+    }
+
+    [Fact]
     public async Task Catalogo_de_pasta_agrupa_por_subpasta_de_familia()
     {
         var raiz = Path.Combine(Path.GetTempPath(), "mg" + Guid.NewGuid().ToString("N")[..6]);

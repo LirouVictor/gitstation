@@ -133,13 +133,20 @@ public sealed partial class GradeDeProjetosViewModel
     async Task LerUltimosCommitsAsync(Projeto[] projetos)
     {
         if (_leitorDeCommits is null || projetos.Length == 0) return;
-        IReadOnlyDictionary<string, UltimoCommit> lidos;
-        try { lidos = await _leitorDeCommits.LerTodosAsync(projetos, _encerrar.Token); }
+        var caminhos = projetos.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var itens = _todos.Where(i => caminhos.Contains(i.Caminho)).ToArray();
+        var pendentes = itens.Where(i => i.UltimoCommit is not { } commit || commit.Hash != i.Situacao?.Estado.Oid).ToArray();
+        var consultar = pendentes.Select(i => i.Projeto).ToArray();
+        IReadOnlyDictionary<string, UltimoCommit>? lidos = null;
+        try
+        {
+            if (consultar.Length > 0) lidos = await _leitorDeCommits.LerTodosAsync(consultar, _encerrar.Token);
+        }
         catch (OperationCanceledException) when (_encerrar.IsCancellationRequested) { return; }
         var agora = _relogio.GetUtcNow();
-        var caminhos = projetos.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var item in _todos.Where(i => caminhos.Contains(i.Caminho)))
-            item.DefinirUltimoCommit(lidos.GetValueOrDefault(item.Caminho), agora);
+        foreach (var item in itens)
+            item.DefinirUltimoCommit(item.UltimoCommit is { } commit && commit.Hash == item.Situacao?.Estado.Oid
+                ? commit : lidos?.GetValueOrDefault(item.Caminho), agora);
     }
 
     /// <summary>Agrupada, subir e descer trocam com o vizinho do mesmo grupo (é o que se vê na tela).</summary>

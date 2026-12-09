@@ -33,6 +33,19 @@ public sealed class LayoutOpcionalTests : IDisposable
         }
     }
 
+    sealed class LeitorComOid : ILeitorDeSituacao, ILeitorDeUltimoCommit
+    {
+        public string Oid { get; set; } = "abc";
+
+        public Task<IReadOnlyList<SituacaoDoProjeto>> LerTodosAsync(IReadOnlyList<Projeto> projetos, CancellationToken cancelar = default) =>
+            Task.FromResult<IReadOnlyList<SituacaoDoProjeto>>([.. projetos.Select(p => new SituacaoDoProjeto(new(p) { Oid = Oid }, ""))]);
+
+        Task<IReadOnlyDictionary<string, UltimoCommit>> ILeitorDeUltimoCommit.LerTodosAsync(
+            IReadOnlyList<Projeto> projetos, CancellationToken cancelar) =>
+            Task.FromResult<IReadOnlyDictionary<string, UltimoCommit>>(projetos.ToDictionary(p => p.Caminho,
+                _ => new UltimoCommit(Oid, "Autor", DateTimeOffset.UnixEpoch, "Assunto"), StringComparer.OrdinalIgnoreCase));
+    }
+
     readonly string _pasta = Path.Combine(Path.GetTempPath(), "mgl" + Guid.NewGuid().ToString("N")[..6]);
     readonly ConfiguracaoDeExemplo _configuracao = new();
     readonly ProjetosConfigurados _projetos;
@@ -221,6 +234,24 @@ public sealed class LayoutOpcionalTests : IDisposable
         primeiro.UltimoCommitAssunto.Should().Be("Ajusta o cálculo do frete por região");
         primeiro.UltimoCommitDetalhe.Should().Be("há 14 min · Ana Souza");
         primeiro.UltimoCommitDica.Should().Contain("Ana Souza");
+    }
+
+    [Fact]
+    public async Task Grade_reusa_ultimo_commit_ate_mudar_o_oid()
+    {
+        _aparencia.Alterar(p => p with { LinhasDetalhadas = true });
+        var leitor = new LeitorComOid();
+        var contador = new LeitorDeCommitsContador(leitor);
+        using var grade = new GradeDeProjetosViewModel(_projetos, _configuracao, leitor, _coordenador, _relogio, _janela, _aparencia, contador);
+
+        await grade.LerAsync();
+        contador.Leituras.Should().Be(1);
+        await grade.LerAsync();
+        contador.Leituras.Should().Be(1);
+        leitor.Oid = "def";
+        await grade.LerAsync();
+        contador.Leituras.Should().Be(2);
+        grade.Visiveis.Should().OnlyContain(i => i.UltimoCommit!.Hash == "def");
     }
 
     // ---- Saída em faixa ----

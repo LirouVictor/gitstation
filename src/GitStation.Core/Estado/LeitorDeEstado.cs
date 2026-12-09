@@ -10,6 +10,8 @@ public sealed record EstadoDoProjeto(Projeto Projeto)
 
     public string Head { get; init; } = "";
 
+    public string Oid { get; init; } = "";
+
     public bool Detached { get; init; }
 
     public int Alteracoes { get; init; }
@@ -47,6 +49,7 @@ public sealed class LeitorDeEstado(IGit git)
             Branch = s.Branch,
             Detached = s.Detached,
             Head = s.Head,
+            Oid = s.Oid,
             NaoVersionados = s.NaoVersionados,
             Alteracoes = s.Alteracoes,
             Operacao = OperacaoEmAndamento.Detectar(projeto.Caminho),

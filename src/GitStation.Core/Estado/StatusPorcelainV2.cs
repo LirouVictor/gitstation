@@ -2,7 +2,10 @@ namespace GitStation.Core.Estado;
 
 /// <summary>O que um único <c>git status --porcelain=v2 --branch</c> informa: branch, head, upstream, ahead/behind e contagens.</summary>
 public sealed record StatusDoRepo(
-    string Branch, bool Detached, string Head, bool TemUpstream, int Ahead, int Behind, int Alteracoes, int NaoVersionados, string Upstream = "");
+    string Branch, bool Detached, string Head, bool TemUpstream, int Ahead, int Behind, int Alteracoes, int NaoVersionados, string Upstream = "")
+{
+    public string Oid { get; init; } = "";
+}
 
 /// <summary>
 /// Lê a saída de <c>git status --porcelain=v2 --branch</c>. Troca de 4 a 7 processos por projeto (branch, status, head, rev-list,
@@ -42,6 +45,9 @@ public static class StatusPorcelainV2
         }
 
         var head = detached && oid.Length >= TamanhoDoHeadCurto && oid != "(initial)" ? oid[..TamanhoDoHeadCurto] : "";
-        return new StatusDoRepo(branch, detached, head, temAb, temAb ? ahead : 0, temAb ? behind : 0, alteracoes, novos, upstream);
+        return new StatusDoRepo(branch, detached, head, temAb, temAb ? ahead : 0, temAb ? behind : 0, alteracoes, novos, upstream)
+        {
+            Oid = oid is "(initial)" ? "" : oid,
+        };
     }
 }

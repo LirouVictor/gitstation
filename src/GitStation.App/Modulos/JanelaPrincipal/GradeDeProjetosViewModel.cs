@@ -184,11 +184,14 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     async Task LerProjetosAsync(Projeto[] projetos)
     {
         if (projetos.Length == 0) return;
-        var atuais = (await _leitor.LerTodosAsync(projetos, _encerrar.Token)).ToDictionary(s => s.Projeto.Caminho, StringComparer.OrdinalIgnoreCase);
-        foreach (var (caminho, situacao) in atuais) _lidas[caminho] = situacao;
+        var anteriores = new Dictionary<string, SituacaoDoProjeto>(_lidas, StringComparer.OrdinalIgnoreCase);
+        var atuais = (await _leitor.LerTodosAsync(projetos, anteriores, _encerrar.Token)).ToDictionary(s => s.Projeto.Caminho, StringComparer.OrdinalIgnoreCase);
         foreach (var item in _todos)
             if (atuais.TryGetValue(item.Caminho, out var lida) && lida.Projeto.FonteDaVersao == item.Projeto.FonteDaVersao)
+            {
+                _lidas[item.Caminho] = lida;
                 item.Situacao = lida;
+            }
         if (!string.IsNullOrWhiteSpace(Busca)) Filtrar();
         else ContarGrupos();
         if (Detalhadas) await LerUltimosCommitsAsync(projetos);
@@ -210,6 +213,8 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     void Reconstruir()
     {
+        var ativos = _projetos.Todos.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var caminho in _lidas.Keys.Where(c => !ativos.Contains(c)).ToArray()) _lidas.Remove(caminho);
         var grupos = _configuracao.Catalogo.Grupos.ToDictionary(g => g.Id);
         MontarGrupos();
         _todos =
