@@ -40,5 +40,9 @@ jobs:
           $alterados = git status --porcelain -- src/GitStation.App/Monaco/dist
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($alterados) { throw "Recompile e versione Monaco/dist.`n$($alterados -join [Environment]::NewLine)" }
-      - name: Compilar e testar
-        run: dotnet test GitStation.sln -c Release
+      - name: Compilar
+        run: dotnet build GitStation.sln -c Release
+      - name: Testar o núcleo
+        run: dotnet test tests/GitStation.Tests/GitStation.Tests.csproj -c Release --no-build --no-restore
+      - name: Testar o aplicativo WPF
+        run: dotnet test tests/GitStation.App.Tests/GitStation.App.Tests.csproj -c Release --no-build --no-restore

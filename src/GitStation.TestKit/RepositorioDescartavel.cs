@@ -104,6 +104,18 @@ public sealed class RepositorioDescartavel : IDisposable
         if (!Directory.Exists(pasta)) return;
         foreach (var arquivo in Directory.EnumerateFiles(pasta, "*", SearchOption.AllDirectories))
             File.SetAttributes(arquivo, FileAttributes.Normal); // objetos do .git são somente leitura
-        Directory.Delete(pasta, recursive: true);
+        for (var tentativa = 0; ; tentativa++)
+        {
+            try
+            {
+                Directory.Delete(pasta, recursive: true);
+                return;
+            }
+            catch (IOException ex) when ((ex.HResult & 0xffff) is 32 or 33 && tentativa < 20)
+            {
+                // Um processo Git em encerramento pode ainda manter o diretório aberto no Windows.
+                Thread.Sleep(100);
+            }
+        }
     }
 }

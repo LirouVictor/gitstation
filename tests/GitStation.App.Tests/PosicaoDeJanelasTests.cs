@@ -4,6 +4,7 @@ using System.Windows.Threading;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
 using GitStation.Core.Diff;
+using GitStation.Core.Repos;
 using GitStation.TestKit;
 
 namespace GitStation.App.Tests;
@@ -13,13 +14,13 @@ public sealed class PosicaoDeJanelasTests
     [Fact]
     public void Fechar_dona_executa_closing_de_cada_diff_e_respeita_veto()
     {
-        using var repo = RepositorioDescartavel.Criar();
+        var servico = new ServicoDiff(new GitExecutor(new RunnerFalso(), new AmbienteSsh()));
         WpfDeTeste.CarregarRecursosDoApp();
         WpfDeTeste.ExecutarAsync(async () =>
         {
             var dona = ForaDaTela(new Window { Style = new Style(typeof(Window)) });
-            var primeiro = ForaDaTela(new JanelaDiff(new ServicoDiff(GitDeTeste.Criar()), repo.Caminho));
-            var segundo = ForaDaTela(new JanelaDiff(new ServicoDiff(GitDeTeste.Criar()), repo.Caminho));
+            var primeiro = ForaDaTela(new JanelaDiff(servico, "repo-de-teste"));
+            var segundo = ForaDaTela(new JanelaDiff(servico, "repo-de-teste"));
             var etapas = new List<string>();
             var vetar = true;
             primeiro.Closing += (_, e) => { etapas.Add("primeiro"); e.Cancel = vetar; };
