@@ -14,7 +14,8 @@ public sealed class PosicaoDeJanelasTests
     [Fact]
     public void Fechar_dona_executa_closing_de_cada_diff_e_respeita_veto()
     {
-        var servico = new ServicoDiff(new GitExecutor(new RunnerFalso(), new AmbienteSsh()));
+        var runner = new RunnerFalso();
+        var servico = new ServicoDiff(new GitExecutor(runner, new AmbienteSsh(runner)));
         WpfDeTeste.CarregarRecursosDoApp();
         WpfDeTeste.ExecutarAsync(async () =>
         {

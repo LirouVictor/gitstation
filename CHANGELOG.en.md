@@ -1,6 +1,6 @@
 # GitStation release history
 
-## 0.2.43 - 2026-12-08
+## 0.2.44 - 2026-12-08
 
 ### Fixed
 
