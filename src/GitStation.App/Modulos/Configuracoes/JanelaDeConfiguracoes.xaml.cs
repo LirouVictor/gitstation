@@ -59,6 +59,7 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
             "SSH", Textos.Ler("RegrasCheckout"), Textos.Ler("ImportacaoExportacao")];
         Navegacao.ItemsSource = ConfiguracoesViewModel.Secoes.Zip(titulos, (id, titulo) => new Secao(id, titulo)).ToArray();
         Navegacao.SelectedIndex = 0;
+        Closed += (_, _) => vm.Aparencia.Desligar();
     }
 
     public void Receber(object? parametro)

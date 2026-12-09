@@ -1,11 +1,64 @@
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using GitStation.App.Controles;
+using GitStation.App.Modulos.Diff;
+using GitStation.Core.Diff;
+using GitStation.TestKit;
 
 namespace GitStation.App.Tests;
 
 public sealed class PosicaoDeJanelasTests
 {
+    [Fact]
+    public void Fechar_dona_executa_closing_de_cada_diff_e_respeita_veto()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        WpfDeTeste.CarregarRecursosDoApp();
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            var dona = ForaDaTela(new Window { Style = new Style(typeof(Window)) });
+            var primeiro = ForaDaTela(new JanelaDiff(new ServicoDiff(GitDeTeste.Criar()), repo.Caminho));
+            var segundo = ForaDaTela(new JanelaDiff(new ServicoDiff(GitDeTeste.Criar()), repo.Caminho));
+            var etapas = new List<string>();
+            var vetar = true;
+            primeiro.Closing += (_, e) => { etapas.Add("primeiro"); e.Cancel = vetar; };
+            segundo.Closing += (_, _) => etapas.Add("segundo");
+            dona.Closed += (_, _) => etapas.Add("dona");
+            try
+            {
+                dona.Show();
+                primeiro.Owner = segundo.Owner = dona;
+                primeiro.Show();
+                segundo.Show();
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                dona.Close();
+                etapas.Should().Equal("primeiro");
+                dona.IsVisible.Should().BeTrue();
+                primeiro.IsVisible.Should().BeTrue();
+                segundo.IsVisible.Should().BeTrue();
+                vetar = false;
+                dona.Close();
+                etapas.Should().Equal("primeiro", "primeiro", "segundo", "dona");
+            }
+            finally
+            {
+                vetar = false;
+                dona.Close();
+                primeiro.Close();
+                segundo.Close();
+            }
+        });
+    }
+
+    static T ForaDaTela<T>(T janela) where T : Window
+    {
+        janela.ShowActivated = janela.ShowInTaskbar = false;
+        janela.WindowStartupLocation = WindowStartupLocation.Manual;
+        janela.Left = -3000;
+        return janela;
+    }
+
     [Fact]
     public void Janela_secundaria_usa_a_posicao_da_dona()
     {

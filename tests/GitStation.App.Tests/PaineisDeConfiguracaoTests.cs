@@ -142,6 +142,8 @@ public sealed class PaineisDeConfiguracaoTests
                     servicos.GetRequiredService<ConfiguracoesViewModel>(), servicos.GetRequiredService<GitStation.App.Modulos.Personalizacao.IconesViewModel>(),
                     new SobreViewModel(atualizador, ModoDeInicio.Ler([])),
                     servicos.GetRequiredService<PainelDeProjetos>(), servicos.GetRequiredService<PainelDeGrupos>(), servicos.GetRequiredService<PainelTransferencia>());
+                var preferencias = servicos.GetRequiredService<GitStation.Core.Personalizacao.IPreferenciasDeAparencia>();
+                var notificacoesDeAparencia = 0;
                 try
                 {
                     var atualizacoes = (PainelDeAtualizacoes)janela.FindName("PainelAtualizacoes");
@@ -187,11 +189,19 @@ public sealed class PaineisDeConfiguracaoTests
                     janela.Receber("icones");
                     ((FrameworkElement)janela.FindName("PainelIcones")).Visibility.Should().Be(Visibility.Visible);
                     salvar.Visibility.Should().Be(Visibility.Collapsed, "os ícones gravam sozinhos");
+                    configuracoes.Aparencia.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName == string.Empty) notificacoesDeAparencia++;
+                    };
+                    preferencias.Alterar(p => p with { ReduzirMovimento = !p.ReduzirMovimento });
+                    notificacoesDeAparencia.Should().Be(1);
                 }
                 finally
                 {
                     janela.Close();
                 }
+                preferencias.Alterar(p => p with { ReduzirMovimento = !p.ReduzirMovimento });
+                notificacoesDeAparencia.Should().Be(1, "a aparência da janela fechada não recebe mudanças novas");
             }
             finally
             {

@@ -48,10 +48,44 @@ public sealed class ServicoDeIconesTests : IDisposable
             var png = CriarPng("a.png");
             var ruim = Path.Combine(_pasta, "ruim.png");
             File.WriteAllText(ruim, "nao sou imagem");
+            _preferencias.Alterar(p => p with { Icones = p.Icones.ComIconeDoApp("escuro", png) });
 
             _servico.Imagem(png).Should().NotBeNull().And.BeSameAs(_servico.Imagem(png));
             _servico.Imagem(ruim).Should().BeNull();
             _servico.Imagem(Path.Combine(_pasta, "nao-existe.png")).Should().BeNull();
+        });
+    }
+
+    [Fact]
+    public void Remover_a_ultima_referencia_descarta_o_cache_do_caminho_nas_duas_larguras()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var png = CriarPng("compartilhado.png");
+            var outro = CriarPng("outro.png");
+            _preferencias.Alterar(p => p with
+            {
+                Icones = p.Icones.ComIconeDoApp("escuro", png).ComIconeDe(AlvoDeIcone.Grupo, "WEB", png),
+            });
+            var normal = _servico.Imagem(png);
+            var grande = _servico.Imagem(png, ServicoDeIcones.LarguraGrande);
+            _preferencias.Alterar(p => p with { Icones = p.Icones.ComIconeDoApp("escuro", outro) });
+            _servico.Imagem(png).Should().BeSameAs(normal);
+            _servico.Imagem(png, ServicoDeIcones.LarguraGrande).Should().BeSameAs(grande);
+
+            _preferencias.Alterar(p => p with { Icones = p.Icones.ComIconeDe(AlvoDeIcone.Grupo, "WEB", null) });
+            _servico.Imagem(png).Should().NotBeSameAs(normal);
+            _servico.Imagem(png, ServicoDeIcones.LarguraGrande).Should().NotBeSameAs(grande);
+        });
+    }
+
+    [Fact]
+    public void Imagens_apenas_validadas_ficam_fora_do_cache()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var png = CriarPng("amostra.png");
+            _servico.Imagem(png).Should().NotBeNull().And.NotBeSameAs(_servico.Imagem(png));
         });
     }
 

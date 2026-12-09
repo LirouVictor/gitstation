@@ -37,6 +37,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     static readonly string[] _cores = ["#3574F0", "#0096C7", "#00A878", "#7C3AED", "#D6336C", "#E8590C", "#F59F00", "#6C757D"];
 
     readonly ServicoDeAparencia _aparencia;
+    readonly IPreferenciasDeAparencia _preferencias;
     readonly IServicoDeTema _tema;
     readonly ServicoDeAtalhos _atalhos;
     readonly ICatalogoDeComandos _comandos;
@@ -66,10 +67,11 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         ServicoDeAtalhos atalhos, ICatalogoDeComandos comandos, Inicializacao.IReinicioDoApp? reinicio = null)
     {
         (_aparencia, _tema, _atalhos, _comandos, _reinicio) = (aparencia, tema, atalhos, comandos, reinicio);
+        _preferencias = preferencias;
         Familias = [.. catalogo.Todos.Where(t => t.Escuro).Select(FamiliaDeTema.De)];
         Amostras = [.. _cores.Select(h => new AmostraDeCor(h, Pincel(h)))];
         TemasDoEditor = Diff.Monaco.TemasDoEditor.Todos;
-        preferencias.Alterado += _ => Atualizar();
+        _preferencias.Alterado += AoMudarPreferencias;
         CampoDeCor = Preferencias.CorDeDestaque ?? "";
         (_salvas, _temaSalvo) = (Preferencias, _tema.Escolhido.Id);
         FontesDoEditor = [FamiliaDoEditor];
@@ -285,6 +287,10 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         CampoDeCor = "";
         MensagemDeCor = "";
     }
+
+    internal void Desligar() => _preferencias.Alterado -= AoMudarPreferencias;
+
+    void AoMudarPreferencias(PreferenciasDeAparencia preferencias) => Atualizar();
 
     void Atualizar()
     {

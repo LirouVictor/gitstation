@@ -13,6 +13,9 @@ namespace GitStation.App.Modulos.Diff;
 public partial class JanelaDiff
 {
     bool _fechando;
+    bool _confirmandoFechamento;
+    bool _fechada;
+    Window? _donaAguardandoFechamento;
     readonly LeituraDePrevia _leituraDaPrevia = new();
     (string? Caminho, string? Texto) _buscaNoDiff;
 
@@ -23,11 +26,34 @@ public partial class JanelaDiff
         Monaco.AlterouArquivo += () => RecarregarAsync().SemEsperar();
         Monaco.PediuTecla += AoTeclaDoMonaco;
         Closing += AoFecharComEdicao;
+        Loaded += LigarFechamentoDaDona;
         Closed += (_, _) =>
         {
+            _fechada = true;
             _carregamento++;
             InvalidarPrevia();
         };
+    }
+
+    void LigarFechamentoDaDona(object sender, RoutedEventArgs e)
+    {
+        Loaded -= LigarFechamentoDaDona;
+        if (Owner is not { } dona) return;
+        // O fechamento implícito do WPF pula o Closing da filha e retém a borda no evento de tema do WPF UI.
+        dona.Closing += AoFecharDona;
+        Closed += (_, _) => dona.Closing -= AoFecharDona;
+    }
+
+    void AoFecharDona(object? sender, CancelEventArgs e)
+    {
+        if (e.Cancel || _fechada || sender is not Window dona || Owner != dona) return;
+        if (!_confirmandoFechamento && !_descartando)
+        {
+            _donaAguardandoFechamento = dona;
+            try { Close(); }
+            finally { _donaAguardandoFechamento = null; }
+        }
+        e.Cancel = !_fechada;
     }
 
     async Task MostrarArquivoAsync(ArquivoAlterado arquivo)
@@ -118,17 +144,30 @@ public partial class JanelaDiff
 
     async void AoFecharComEdicao(object? sender, CancelEventArgs e)
     {
-        if (_descartando)
+        if (_descartando || _confirmandoFechamento)
         {
             e.Cancel = true;
             return;
         }
         if (_fechando || !Monaco.Sujo) return;
         e.Cancel = true;
-        if (!await ResolverEdicaoAsync()) return;
-        _fechando = true;
-        // Fechar dentro da volta do diálogo é ignorado pelo WPF (a janela ainda está saindo do Closing): fecha no próximo ciclo.
-        _ = Dispatcher.BeginInvoke(Close, System.Windows.Threading.DispatcherPriority.Background);
+        var dona = _donaAguardandoFechamento;
+        _confirmandoFechamento = true;
+        try
+        {
+            if (!await ResolverEdicaoAsync()) return;
+            _fechando = true;
+            // O WPF precisa sair do Closing antes de repetir Close, inclusive quando o diálogo responde de imediato.
+            _ = Dispatcher.BeginInvoke(() =>
+            {
+                if (!_fechada) Close();
+                if (_fechada && dona is not null && PresentationSource.FromVisual(dona) is not null) dona.Close();
+            }, System.Windows.Threading.DispatcherPriority.Background);
+        }
+        finally
+        {
+            _confirmandoFechamento = false;
+        }
     }
 
     void AoTeclaDoMonaco(string tecla)
