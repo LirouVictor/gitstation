@@ -119,17 +119,23 @@ public sealed partial class ServicoDiff(IGit git)
         var origem = baseDoDiff.Valor is { } baseExplicita && arquivo.Tipo != TipoAlteracao.Adicionado
             ? await FixarRevisaoAsync(repo, baseExplicita, cancelar) : Resultado.Ok(destino.Valor + "^1");
         if (!origem.EhOk) return Resultado.Falha<ModeloDiff>(origem.Erro);
-        var antes = arquivo.Tipo == TipoAlteracao.Adicionado ? null
-            : await LerObjetoAsync(repo, origem.Valor, arquivo.Antigo ?? arquivo.Caminho, cancelar);
+        var objetoAntes = arquivo.Tipo == TipoAlteracao.Adicionado ? null : $"{origem.Valor}:{arquivo.Antigo ?? arquivo.Caminho}";
+        var objetoDepois = arquivo.Tipo == TipoAlteracao.Excluido ? null : $"{destino.Valor}:{arquivo.Caminho}";
+        if (await RevisoesExcedemLimiteAsync(repo, objetoAntes, objetoDepois, cancelar))
+            return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
+
+        var antes = objetoAntes is null ? null : await LerObjetoAsync(repo, objetoAntes, cancelar);
         cancelar.ThrowIfCancellationRequested();
         var revisaoDireita = destino.Valor;
-        var depois = arquivo.Tipo == TipoAlteracao.Excluido ? null
-            : await LerObjetoAsync(repo, revisaoDireita, arquivo.Caminho, cancelar);
+        var depois = objetoDepois is null ? null : await LerObjetoAsync(repo, objetoDepois, cancelar);
         cancelar.ThrowIfCancellationRequested();
         if (revisoes.Stash && arquivo.Tipo == TipoAlteracao.Adicionado && depois is { EhOk: false })
         {
             revisaoDireita += "^3";
-            depois = await LerObjetoAsync(repo, revisaoDireita, arquivo.Caminho, cancelar);
+            var objetoDoStash = $"{revisaoDireita}:{arquivo.Caminho}";
+            if (await RevisoesExcedemLimiteAsync(repo, null, objetoDoStash, cancelar))
+                return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
+            depois = await LerObjetoAsync(repo, objetoDoStash, cancelar);
         }
         if (antes is { EhOk: false }) return Resultado.Falha<ModeloDiff>(antes.Erro);
         if (depois is { EhOk: false }) return Resultado.Falha<ModeloDiff>(depois.Erro);
@@ -144,8 +150,8 @@ public sealed partial class ServicoDiff(IGit git)
         (revisao.Length is 40 or 64) && revisao.All(Uri.IsHexDigit)
             ? Task.FromResult(Resultado.Ok(revisao)) : new ExploradorGit(git).ResolverComCancelamentoAsync(repo, revisao, cancelar);
 
-    Task<Resultado<byte[]>> LerObjetoAsync(string repo, string revisao, string arquivo, CancellationToken cancelar) =>
-        LerBlobAsync(Git.Em(repo).Comando("cat-file").Argumento("blob").Argumento($"{revisao}:{arquivo}"), cancelar);
+    Task<Resultado<byte[]>> LerObjetoAsync(string repo, string objeto, CancellationToken cancelar) =>
+        LerBlobAsync(Git.Em(repo).Comando("cat-file").Argumento("blob").Argumento(objeto), cancelar);
 
     async Task<Resultado<byte[]>> LerBlobAsync(GitArgs args, CancellationToken cancelar) =>
         (await git.ExecutarAsync(args, cancelar)).Mapear(s => s.Saida);
