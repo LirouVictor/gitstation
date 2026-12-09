@@ -1,5 +1,22 @@
 # Histórico de versões do GitStation
 
+## 0.2.43 - 2026-12-08
+
+### Corrigido
+
+- Fechar a janela de histórico ou cherry-pick permite liberar da memória a lista de commits e os índices da janela.
+- Fechar a fila de cherry-pick libera o modelo e os controles da janela.
+- Fechar o histórico encerra seus diffs explicitamente, liberando as referências do tema e respeitando edições pendentes.
+- Ao fechar Configurações, o painel de Aparência para de receber alterações de preferências.
+- O cache de ícones descarta as imagens que deixaram de estar configuradas.
+
+### Alterado
+
+- O histórico carrega os commits recentes primeiro e busca os mais antigos ao rolar. Os filtros pesquisam todo o escopo e o mapa de branches é montado sob demanda.
+- O diff de revisões verifica o tamanho dos arquivos antes de ler seu conteúdo.
+- A grade reaproveita o último commit e a versão quando o HEAD e a fonte correspondente são os mesmos.
+- As janelas se redesenham inteiras ao terminar de abrir. A janela de histórico chegava a aparecer com partes faltando, que só surgiam ao passar o mouse.
+
 ## 0.2.42 - 2026-12-08
 
 ### Adicionado

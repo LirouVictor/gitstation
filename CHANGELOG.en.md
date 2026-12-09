@@ -1,5 +1,22 @@
 # GitStation release history
 
+## 0.2.43 - 2026-12-08
+
+### Fixed
+
+- Closing a history or cherry-pick window lets its commit list and indexes be reclaimed from memory.
+- Closing the cherry-pick queue releases its model and window controls.
+- Closing history explicitly closes its diffs, releasing theme references and preserving the unsaved-edit prompt.
+- After Settings closes, its Appearance panel stops receiving preference changes.
+- The icon cache releases images that are no longer configured.
+
+### Changed
+
+- History loads recent commits first and loads older commits as you scroll. Filters search the entire scope, and the branch map is built on demand.
+- Revision diffs check file sizes before reading their contents.
+- The project grid reuses the latest commit and version when HEAD and the relevant source are unchanged.
+- Windows redraw completely once they finish opening. The history window could appear with missing parts that only showed up on mouse hover.
+
 ## 0.2.42 - 2026-12-08
 
 ### Added
