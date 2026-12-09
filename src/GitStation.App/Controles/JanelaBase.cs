@@ -1,9 +1,12 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Animacoes;
 using GitStation.App.Icones;
@@ -242,13 +245,33 @@ public class JanelaBase : FluentWindow
     /// <summary>Gancho para vetar o fechamento (ex.: alterações não salvas). Roda antes da animação de saída.</summary>
     protected virtual bool PodeFechar() => true;
 
+    /// <summary>Quantas vezes a janela pediu ao Windows para ser redesenhada inteira depois da entrada.</summary>
+    internal int RedesenhosCompletos { get; private set; }
+
     async Task AnimarEntradaAsync()
     {
         if (_raiz is null) return;
         _raiz.RenderTransformOrigin = new Point(0.5, 0.5);
         _animador ??= _contexto.Transicao.CriarAnimador(_raiz);
         await ServicoDeTransicao.EntrarAsync(_animador);
+        // Os quadros da entrada (com BitmapCache e a janela recém-criada, enquanto a tela ainda carrega dados) às vezes não
+        // chegam à tela: o fundo e a barra ficavam transparentes e só o que mudava depois (ou ficava sob o mouse) aparecia.
+        // Um WM_PAINT da janela inteira faz o WPF redesenhar tudo uma vez, quando a fila da tela esvaziar.
+        _ = Dispatcher.InvokeAsync(RedesenharTudo, DispatcherPriority.Background);
     }
+
+    void RedesenharTudo()
+    {
+        if (Fechando || !IsVisible) return;
+        var handle = new WindowInteropHelper(this).Handle;
+        const uint Invalidar = 0x0001, ComFilhas = 0x0080, Quadro = 0x0400; // RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_FRAME
+        if (handle != IntPtr.Zero && RedrawWindow(handle, IntPtr.Zero, IntPtr.Zero, Invalidar | ComFilhas | Quadro)) RedesenhosCompletos++;
+    }
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool RedrawWindow(IntPtr janela, IntPtr retangulo, IntPtr regiao, uint flags);
 
     // O fechamento real só acontece quando a saída termina; a janela fica visível até lá. Outro Close() no meio é ignorado.
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
