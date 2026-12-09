@@ -84,8 +84,9 @@ In the **Output**, drag to select part of the log and copy it with **Ctrl+C**, o
 
 **View commit history**, in the **⋯** menu or the right-click menu of a repository, opens the history of the current branch. Clear the HEAD scope (or use **All references**) to see every branch. **More → History of the selected projects** opens one history per repository, in tabs or side by side, and **Search in all projects** applies the search, branch, author and dates to every tab.
 
+- History starts with the most recent commits and loads older ones as you scroll. Text, author and date filters search the full Git scope.
 - The **Graph** column links each commit to its parents. The larger dot marks a merge, and the dotted line a parent outside the view.
-- **Branches that contain** lists the branches that reach the commit; **References at the tip** shows the branches and tags that point to it.
+- Use **Show containing branches** on a commit to load **Branches that contain**. **References at the tip** shows the branches and tags pointing to each commit.
 - **View commit diff** opens every file of the commit; a double click opens only one file.
 - Select two commits with Ctrl+click. **Compare states** shows the difference between the two revisions, even on divergent branches. **Compare inclusive range** shows the net result from the first parent of the older commit to the newer one.
 - Right-click a commit for **Edit message…**, **Squash into previous…**, **Drop commit…** or **Interactive rebase from here…**. Select consecutive commits and use **Squash commits…** to combine them, with the message and the resulting diff to review first.

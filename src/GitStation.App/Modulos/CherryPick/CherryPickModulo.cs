@@ -59,11 +59,11 @@ public static class CherryPickExtensoes
     {
         servicos.TryAddSingleton<GitStation.Core.Diff.ServicoConflito>();
         servicos.TryAddSingleton<JanelaConflito.Fabrica>();
-        servicos.AddTransient<JanelaCherryPickViewModel>();
-        servicos.AddTransient<FilaViewModel>();
-        servicos.AddJanela<JanelaCherryPick>(CherryPickModulo.JanelaDoHistorico);
+        servicos.AddTransient(sp => CriarJanela<JanelaCherryPick, JanelaCherryPickViewModel>(sp));
+        servicos.AddTransient(sp => CriarJanela<JanelaFila, FilaViewModel>(sp));
+        servicos.AddSingleton(new RegistroDeJanela(CherryPickModulo.JanelaDoHistorico, typeof(JanelaCherryPick)));
         servicos.AddSingleton(new RegistroDeJanela(CherryPickModulo.JanelaDeConsulta, typeof(JanelaCherryPick)));
-        servicos.AddJanela<JanelaFila>(JanelaCherryPickViewModel.IdDaFila);
+        servicos.AddSingleton(new RegistroDeJanela(JanelaCherryPickViewModel.IdDaFila, typeof(JanelaFila)));
         servicos.AddSingleton<ExploradorGit>();
         servicos.AddJanela<JanelaExploradorGit>(JanelaExploradorGit.Id);
         servicos.AddSingleton(new RegistroDeJanela(JanelaExploradorGit.IdReflog, typeof(JanelaExploradorGit)));
@@ -73,5 +73,19 @@ public static class CherryPickExtensoes
         servicos.AddSingleton<BuscaDeAlteracoes>();
         servicos.AddJanela<JanelaBuscaDeAlteracoes>(JanelaBuscaDeAlteracoes.Id);
         return servicos.AddModulo<CherryPickModulo>();
+    }
+
+    static TJanela CriarJanela<TJanela, TModelo>(IServiceProvider servicos)
+        where TJanela : System.Windows.Window
+        where TModelo : class, IDisposable
+    {
+        // A janela descarta o modelo ao fechar. Resolvido pelo provedor raiz, ele ficaria retido até o app sair.
+        var modelo = ActivatorUtilities.CreateInstance<TModelo>(servicos);
+        try { return ActivatorUtilities.CreateInstance<TJanela>(servicos, modelo); }
+        catch
+        {
+            modelo.Dispose();
+            throw;
+        }
     }
 }

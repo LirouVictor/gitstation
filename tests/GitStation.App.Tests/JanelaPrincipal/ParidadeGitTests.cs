@@ -169,7 +169,7 @@ public sealed class ParidadeGitTests
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
                 var projetos = servicos.GetRequiredService<IProjetos>();
                 var projeto = new Projeto("consulta", dados.FullName, []);
-                using var modelo = servicos.GetRequiredService<GitStation.App.Modulos.CherryPick.JanelaCherryPickViewModel>();
+                using var modelo = ActivatorUtilities.CreateInstance<JanelaCherryPickViewModel>(servicos);
 
                 modelo.ConsultarProjeto(projeto);
 
@@ -234,7 +234,7 @@ public sealed class ParidadeGitTests
             try
             {
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
-                using var modelo = servicos.GetRequiredService<GitStation.App.Modulos.CherryPick.JanelaCherryPickViewModel>();
+                using var modelo = ActivatorUtilities.CreateInstance<JanelaCherryPickViewModel>(servicos);
 
                 (modelo.Escopo, modelo.MostrarMerges).Should().Be(("", false));
             }
@@ -254,7 +254,7 @@ public sealed class ParidadeGitTests
             try
             {
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
-                using var modelo = servicos.GetRequiredService<GitStation.App.Modulos.CherryPick.JanelaCherryPickViewModel>();
+                using var modelo = ActivatorUtilities.CreateInstance<JanelaCherryPickViewModel>(servicos);
                 modelo.ConsultarProjetos([new("core", dados.FullName, []), new("web", Path.Combine(dados.FullName, "web"), [])]);
                 modelo.AbasVisiveis.Should().BeTrue();
                 modelo.Paineis.Select(p => p.Visivel).Should().Equal(true, false);
@@ -291,7 +291,7 @@ public sealed class ParidadeGitTests
             WpfDeTeste.ExecutarAsync(async () =>
             {
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
-                using var modelo = servicos.GetRequiredService<JanelaCherryPickViewModel>();
+                using var modelo = ActivatorUtilities.CreateInstance<JanelaCherryPickViewModel>(servicos);
                 modelo.ConsultarProjetos([core.ComoProjeto("loja-core"), web.ComoProjeto("loja-web")]);
                 modelo.PodePesquisarEmTodosProjetos.Should().BeTrue();
                 var (primeiro, segundo) = (modelo.Paineis[0], modelo.Paineis[1]);

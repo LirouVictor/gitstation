@@ -8,8 +8,10 @@ using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Historico;
+using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.Stash;
+using GitStation.Core.Projetos;
 using GitStation.TestKit;
 using Microsoft.Extensions.DependencyInjection;
 using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
@@ -18,6 +20,59 @@ namespace GitStation.App.Tests;
 
 public sealed class JanelasGitAvancadoTests
 {
+    [Fact]
+    public async Task Rolar_a_grade_do_historico_carrega_commits_mais_antigos()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        await PainelDeHistoricoTests.CriarHistoricoLongoAsync(repo.Caminho, GitDeTeste.Criar());
+        repo.Rodar("checkout", "volume");
+        ComServicos(async servicos =>
+        {
+            var historico = servicos.GetRequiredService<JanelaCherryPick>();
+            historico.Receber(repo.ComoProjeto());
+            await ComJanela(historico, async () =>
+            {
+                var grade = Visuais.Descendentes(historico).OfType<GradePadrao>().Single(g => g.Name == "GradeCommits");
+                await EsperarAsync(() => grade.Items.Count == 300);
+                grade.ScrollIntoView(grade.Items[299]);
+                await EsperarAsync(() => grade.Items.Count == 311);
+                grade.Items.OfType<LinhaDeCommit>().Should().ContainSingle(linha => linha.Assunto == "fora-do-recorte");
+            });
+        });
+    }
+
+    [Fact]
+    public void Fechar_historico_libera_os_commits_com_o_provedor_do_app_ainda_vivo()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("a.txt", "a\n", "Primeiro");
+        ComServicos(async servicos =>
+        {
+            var janelas = servicos.GetRequiredService<IServicoDeJanelas>();
+            var fechado = await AbrirEFecharHistoricoAsync(janelas, repo.ComoProjeto());
+            // O fechamento invalida as leituras pendentes, mas as continuações ainda precisam sair do Dispatcher.
+            await EsperarAsync(() =>
+            {
+                GC.Collect();
+                return !fechado.TryGetTarget(out _);
+            });
+            GC.KeepAlive(servicos);
+        });
+    }
+
+    static async Task<WeakReference<CommitLinha>> AbrirEFecharHistoricoAsync(IServicoDeJanelas janelas, Projeto projeto)
+    {
+        janelas.Abrir(CherryPickModulo.JanelaDeConsulta, projeto);
+        try
+        {
+            var janela = Application.Current.Windows.OfType<JanelaCherryPick>().Single(j => j.IsVisible);
+            var painel = janela.Modelo.Paineis.Single();
+            await EsperarAsync(() => painel.Visao is { IsEmpty: false });
+            return new(painel.Visao!.Cast<LinhaDeCommit>().First().Commit);
+        }
+        finally { janelas.Fechar(CherryPickModulo.JanelaDeConsulta); }
+    }
+
     [Fact]
     public void Historico_libera_combinacao_e_revisa_mensagem_e_arquivos_sem_reescrever_ao_cancelar()
     {

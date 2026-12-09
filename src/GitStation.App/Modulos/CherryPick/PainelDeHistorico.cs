@@ -60,7 +60,7 @@ public sealed partial class LinhaDeCommit(CommitLinha commit, int indice, bool m
 }
 
 /// <summary>
-/// O histórico de um projeto. Na consulta, apresenta um recorte inicial enquanto prepara o índice completo.
+/// O histórico de um projeto. Na consulta, carrega mais commits conforme o usuário navega ou pesquisa.
 /// </summary>
 public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico leitor, LeitorDeDetalhes detalhes, bool somenteConsulta = false) : ObservableObject, IDisposable
 {
@@ -73,6 +73,10 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     CancellationTokenSource? _intervaloEmCurso;
     int _leitura;
     const int LimiteInicial = 300;
+    (string Escopo, bool Merges) _consulta;
+    bool _temMais;
+    bool _carregando;
+    CancellationTokenSource? _consultaEmCurso;
     string? _situacaoParcial;
     Task<GitStation.Core.Resultado<MapaBranches>>? _leituraDoMapa;
     MapaBranches? _mapa;
@@ -177,52 +181,81 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     /// <summary>Marcados do mais antigo para o mais novo, que é a ordem de aplicar.</summary>
     public IReadOnlyList<CommitLinha> Marcados => [.. _commits.Where(c => _marcados.Contains(c.Hash)).Reverse()];
 
-    public async Task CarregarAsync(string escopo, bool merges, bool atualizarBranches = false)
+    public Task CarregarAsync(string escopo, bool merges, bool atualizarBranches = false)
+    {
+        _consulta = (escopo, merges);
+        return CarregarTrechoAsync(escopo, merges, SomenteConsulta && _filtro == new FiltroHistorico() ? LimiteInicial : null,
+            atualizarBranches);
+    }
+
+    internal Task CarregarMaisAsync() => !_temMais || _carregando ? Task.CompletedTask
+        : CarregarTrechoAsync(_consulta.Escopo, _consulta.Merges, _commits.Count + LimiteInicial, atualizarBranches: false);
+
+    async Task CarregarTrechoAsync(string escopo, bool merges, int? limite, bool atualizarBranches)
     {
         var leitura = ++_leitura;
-        if (atualizarBranches || _leituraDoMapa is null)
-            _leituraDoMapa = Task.Run(() => leitor.MontarMapaAsync(Projeto.Caminho));
-        var mapa = _leituraDoMapa;
-        Status = Textos.Ler("Carregando");
+        _consultaEmCurso?.Cancel();
+        using var cancelar = _consultaEmCurso = new();
+        _carregando = true;
+        if (atualizarBranches) (_leituraDoMapa, _mapa) = (null, null);
+        if (!SomenteConsulta) _leituraDoMapa ??= MontarMapaEmSegundoPlano();
+        Status = Textos.Ler(limite > LimiteInicial ? "CarregandoMaisHistorico" : "Carregando");
         DescricaoDoVazio = Textos.Ler("AjusteOsFiltros");
-        _situacaoParcial = null;
-        var lido = SomenteConsulta
-            ? await leitor.LerPrimeirosAsync(Projeto.Caminho, escopo, merges, LimiteInicial + 1)
-            : await leitor.LerAsync(Projeto.Caminho, escopo, merges);
-        if (leitura != _leitura) return;
-        if (SomenteConsulta && lido.EhOk && lido.Valor.Count > LimiteInicial)
+        try
         {
-            _situacaoParcial = Textos.Ler("CarregandoRestanteHistorico");
-            if (!await AplicarLeituraAsync(leitura, lido.Valor.Take(LimiteInicial).ToArray(), parcial: true)) return;
-            lido = await leitor.LerAsync(Projeto.Caminho, escopo, merges);
+            var lido = await Task.Run(() => limite is { } quantidade
+                ? leitor.LerPrimeirosAsync(Projeto.Caminho, escopo, merges, quantidade + 1, cancelar.Token)
+                : leitor.LerAsync(Projeto.Caminho, escopo, merges, cancelar.Token), cancelar.Token);
             if (leitura != _leitura) return;
             if (!lido.EhOk)
             {
-                _situacaoParcial = Textos.Formatar("HistoricoParcial", lido.Erro.Causa);
-                Aplicar(_filtro);
+                await MostrarFalhaAsync(leitura, escopo, limite, lido.Erro.Causa, cancelar.Token);
                 return;
             }
-            _situacaoParcial = null;
+            _temMais = limite is { } maximo && lido.Valor.Count > maximo;
+            _situacaoParcial = _temMais ? Textos.Ler("RoleParaMaisHistorico") : null;
+            var commits = _temMais ? lido.Valor.Take(limite!.Value).ToArray() : lido.Valor;
+            if (!await AplicarLeituraAsync(leitura, commits, parcial: _temMais)) return;
+            if (_leituraDoMapa is { } mapa) await AplicarMapaAsync(mapa, leitura);
         }
-        if (leitura != _leitura) return;
-        if (!lido.EhOk)
+        catch (OperationCanceledException) when (cancelar.IsCancellationRequested) { }
+        finally
         {
-            var semReferencia = !string.IsNullOrWhiteSpace(escopo) && !await leitor.ReferenciaExisteAsync(Projeto.Caminho, escopo);
-            if (leitura != _leitura) return;
-            (_commits, _indice, _grafoCompleto) = ([], null, null);
-            Status = semReferencia ? Textos.Ler("HistoricoSemReferenciaStatus") : lido.Erro.Causa;
-            if (semReferencia) DescricaoDoVazio = Textos.Formatar("HistoricoSemReferencia", escopo.Trim());
-            Visao = null;
+            if (ReferenceEquals(_consultaEmCurso, cancelar))
+            {
+                _consultaEmCurso = null;
+                _carregando = false;
+            }
+        }
+    }
+
+    async Task MostrarFalhaAsync(int leitura, string escopo, int? limite, string erro, CancellationToken cancelar)
+    {
+        if (limite > LimiteInicial && _commits.Count > 0)
+        {
+            _situacaoParcial = Textos.Formatar("HistoricoParcial", erro);
+            Aplicar(_filtro);
             return;
         }
-
-        if (!await AplicarLeituraAsync(leitura, lido.Valor, parcial: false)) return;
-        var resultado = await mapa;
+        var semReferencia = !string.IsNullOrWhiteSpace(escopo) && !await leitor.ReferenciaExisteAsync(Projeto.Caminho, escopo, cancelar);
         if (leitura != _leitura) return;
+        (_commits, _indice, _grafoCompleto, _temMais) = ([], null, null, false);
+        Status = semReferencia ? Textos.Ler("HistoricoSemReferenciaStatus") : erro;
+        if (semReferencia) DescricaoDoVazio = Textos.Formatar("HistoricoSemReferencia", escopo.Trim());
+        Visao = null;
+    }
+
+    async Task AplicarMapaAsync(Task<GitStation.Core.Resultado<MapaBranches>> mapa, int leitura)
+    {
+        var resultado = await mapa;
+        if (leitura != _leitura || !ReferenceEquals(mapa, _leituraDoMapa)) return;
         _mapa = resultado.EhOk ? resultado.Valor : null;
         if (Visao is ListCollectionView vista)
             foreach (LinhaDeCommit linha in vista.SourceCollection) linha.Mapa = _mapa;
     }
+
+    Task<GitStation.Core.Resultado<MapaBranches>> MontarMapaEmSegundoPlano() =>
+        Task.Run(() => leitor.MontarMapaAsync(Projeto.Caminho));
 
     async Task<bool> AplicarLeituraAsync(int leitura, IReadOnlyList<CommitLinha> lidos, bool parcial)
     {
@@ -278,8 +311,12 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     public void Dispose()
     {
         _leitura++;
+        _consultaEmCurso?.Cancel();
         _detalheEmCurso?.Cancel();
         _intervaloEmCurso?.Cancel();
+        (_commits, _indice, _grafoCompleto, _mapa, _leituraDoMapa) = ([], null, null, null, null);
+        Selecionada = null;
+        Visao = null;
     }
 
     public async Task VerBranchesAsync()
@@ -289,6 +326,12 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
         if (!MostraBranches) return;
         Branches = [];
         EstadoDasBranches = Textos.Ler("HistoricoProcurandoBranches");
+        if (_mapa is null)
+        {
+            var mapaEmCurso = _leituraDoMapa ??= MontarMapaEmSegundoPlano();
+            await AplicarMapaAsync(mapaEmCurso, _leitura);
+            if (Selecionada != linha || !MostraBranches) return;
+        }
         var resultado = _mapa is { } mapa ? GitStation.Core.Resultado.Ok(mapa.De(linha.Commit.Hash))
             : await leitor.ConsultarBranchesDoCommitAsync(Projeto.Caminho, linha.Commit.Hash);
         if (Selecionada != linha || !MostraBranches) return;

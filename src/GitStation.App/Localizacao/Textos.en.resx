@@ -68,7 +68,7 @@
   <data name="CaminhoXml" xml:space="preserve"><value>XML path</value></data>
   <data name="Cancelar" xml:space="preserve"><value>Cancel</value></data>
   <data name="Carregando" xml:space="preserve"><value>Loading…</value></data>
-  <data name="CarregandoRestanteHistorico" xml:space="preserve"><value>Loading the rest of the history…</value></data>
+  <data name="CarregandoMaisHistorico" xml:space="preserve"><value>Loading more commits…</value></data>
   <data name="ChavePpk" xml:space="preserve"><value>.ppk key (optional)</value></data>
   <data name="Claro" xml:space="preserve"><value>Light</value></data>
   <data name="ClienteSsh" xml:space="preserve"><value>SSH client</value></data>
@@ -248,7 +248,8 @@
   <data name="HashOuRef" xml:space="preserve"><value>Commit hash or ref</value></data>
   <data name="HistoricoCherryPick" xml:space="preserve"><value>Cherry-pick history</value></data>
   <data name="HistoricoParcial" xml:space="preserve"><value>Partial history. {0}</value></data>
-  <data name="HistoricoRecorte" xml:space="preserve"><value>{0} in the initial results · {1}</value></data>
+  <data name="HistoricoRecorte" xml:space="preserve"><value>{0} loaded · {1}</value></data>
+  <data name="RoleParaMaisHistorico" xml:space="preserve"><value>Scroll to see older commits</value></data>
   <data name="HistoricoSemReferencia" xml:space="preserve"><value>This repository has no branch or tag named {0}.</value></data>
   <data name="HistoricoSemReferenciaStatus" xml:space="preserve"><value>Branch not found</value></data>
   <data name="Icones" xml:space="preserve"><value>Icons</value></data>

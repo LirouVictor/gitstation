@@ -10,6 +10,24 @@ namespace GitStation.App.Tests;
 
 public class SituacaoDaFilaTests
 {
+    [Fact]
+    public void Fila_cria_seu_modelo_fora_do_provedor_raiz()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(Path.Combine(repo.Raiz, "dados")));
+            var registro = servicos.GetRequiredService<IServiceProviderIsService>();
+            registro.IsService(typeof(FilaViewModel)).Should().BeFalse();
+            var primeira = servicos.GetRequiredService<JanelaFila>();
+            primeira.Close();
+            var segunda = servicos.GetRequiredService<JanelaFila>();
+            try { segunda.Modelo.Should().NotBeSameAs(primeira.Modelo); }
+            finally { segunda.Close(); }
+        });
+    }
+
     [Theory]
     [InlineData("Aplicado", "aplicado", "Aplicado")]
     [InlineData("Aplicado", "aplicado com solução manual", "Aplicado com solução manual")]

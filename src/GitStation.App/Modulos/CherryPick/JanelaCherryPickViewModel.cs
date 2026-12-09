@@ -31,7 +31,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     readonly SugestoesDeBranches _sugestoes;
     readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(220) };
     readonly Dictionary<PainelDeHistorico, FiltrosDaAba> _filtros = [];
-    readonly Dictionary<PainelDeHistorico, (string Escopo, bool Merges)> _leituras = [];
+    readonly Dictionary<PainelDeHistorico, (string Escopo, bool Merges, bool Completo)> _leituras = [];
     bool _consulta;
     bool _carregou;
     bool _restaurando;
@@ -344,7 +344,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
             var estado = PesquisarEmTodosProjetos ? atuais : EstadoDaAba(painel);
             painel.Filtrar(estado.Filtro);
             if (!buscarNasAbasOcultas && !Visivel(painel)) return;
-            var chave = (estado.Escopo, estado.Merges);
+            var chave = (estado.Escopo, estado.Merges, Completo: estado.Filtro != new FiltroHistorico());
             if (!atualizar && _leituras.TryGetValue(painel, out var anterior) && anterior == chave) return;
             _leituras[painel] = chave;
             await painel.CarregarAsync(chave.Escopo, chave.Merges, atualizarBranches: atualizar);

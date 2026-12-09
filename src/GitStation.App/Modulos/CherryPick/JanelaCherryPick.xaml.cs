@@ -127,6 +127,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         if (sender is not GradePadrao grade) return;
         if (_soConsulta) grade.Columns[0].Visibility = Visibility.Collapsed;
         if (grade.LayoutDasColunas is not null) return;
+        grade.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(AoRolarHistorico));
         // Antes do layout salvo: o padrão de "Restaurar colunas" já sai com a largura que cabe a data no idioma da tela.
         if (grade.Columns.FirstOrDefault(c => PreferenciasDeColunas.GetId(c) == "data") is { } data) LarguraDeData.Ajustar(grade, data, "g");
         grade.LayoutDasColunas = new(grade, _preferencias, GradeComLayout.Commits, fixas: 1);
@@ -142,6 +143,17 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
             if (PreferenciasDeColunas.GetId(coluna) == "branches") coluna.Visibility = branches ? Visibility.Visible : Visibility.Collapsed;
             if (PreferenciasDeColunas.GetId(coluna) == "referencias") coluna.Visibility = referencias ? Visibility.Visible : Visibility.Collapsed;
         }
+    }
+
+    async void AoRolarHistorico(object sender, ScrollChangedEventArgs e)
+    {
+        if (e.VerticalChange <= 0 || e.ExtentHeight - e.VerticalOffset - e.ViewportHeight > e.ViewportHeight
+            || sender is not DataGrid { DataContext: PainelDeHistorico painel } || e.OriginalSource is not ScrollViewer rolagem)
+            return;
+        var anterior = painel.Visao;
+        await painel.CarregarMaisAsync();
+        if (painel.Visao is null || ReferenceEquals(anterior, painel.Visao) || !rolagem.IsLoaded) return;
+        if (rolagem.VerticalOffset == 0 && e.VerticalOffset > 0) rolagem.ScrollToVerticalOffset(e.VerticalOffset);
     }
 
     void AoEscopoAtual(object sender, RoutedEventArgs e) => DefinirEscopo("HEAD");
