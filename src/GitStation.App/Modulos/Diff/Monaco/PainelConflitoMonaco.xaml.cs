@@ -65,8 +65,8 @@ public partial class PainelConflitoMonaco : UserControl
         CabecalhoAtual.Text = lados.TituloAtual + (lados.DetalheAtual.Length > 0 ? $"   •   {lados.DetalheAtual}" : "") + "   •   " + somenteLeitura;
         DefinirConsultas(codigo);
         // Onde cada conflito está nos painéis de cima, para revelá-lo ao navegar no resultado.
-        var posicoes = AnaliseConflito.Analisar(arquivo.Atual, arquivo.Entrando, arquivo.Juncao.Resultado, arquivo.Juncao.Conflitos)
-            .Pendentes.ToDictionary(p => p.Numero);
+        var analise = AnaliseConflito.Analisar(arquivo.Atual, arquivo.Entrando, arquivo.Juncao.Resultado, arquivo.Juncao.Conflitos);
+        var posicoes = analise.Pendentes.ToDictionary(p => p.Numero);
         _ponte.Enviar("conflito", new
         {
             Carga = ++_carga,
@@ -74,6 +74,7 @@ public partial class PainelConflitoMonaco : UserControl
             Entrando = string.Join('\n', arquivo.Entrando),
             Atual = string.Join('\n', arquivo.Atual),
             Resultado = string.Join('\n', arquivo.Juncao.Resultado),
+            Ancoras = analise.Ancoras.Select(a => new[] { a[AnaliseConflito.PainelEntrando], a[AnaliseConflito.PainelResultado] }),
             Conflitos = arquivo.Juncao.Conflitos.Select(c =>
             {
                 var p = posicoes.GetValueOrDefault(c.Numero, new PosicaoConflito(c.Numero, -1, -1, 0, -1, 0));

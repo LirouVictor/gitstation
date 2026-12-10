@@ -4,6 +4,7 @@
 // escolha pode ser trocada quantas vezes for preciso. Os botões agem no conflito atual (setas, F7, clique ou cursor).
 
 import { criarRealceDeConflito, filtrarLinhasDoConflito } from './realce-conflito.js';
+import { ligarRolagemDoConflito } from './rolagem-conflito.js';
 import { texto } from './localizacao.js';
 
 // Mesma expressão do JuncaoConflito.Marca (C#): a marca vem no idioma da interface, e a de outro idioma continua valendo.
@@ -49,6 +50,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
     ligarDivisoria();
     let dados = null;
     let resultado = null;
+    let rolagem;
     let modelo = null;
     let avisos = null;
     let atual = 0;
@@ -63,6 +65,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         if (resultado) return;
         const area = document.getElementById('resultado');
         resultado = monaco.editor.create(area, { ...opcoesDoEditor, readOnly: false, codeLens: true });
+        rolagem = ligarRolagemDoConflito(monaco, diff.getModifiedEditor(), resultado);
         lembrarFoco(resultado);
         observarTamanho(area, resultado);
         avisos = resultado.createDecorationsCollection();
@@ -197,11 +200,13 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
     function definirAtual(numero, revelarResultado) {
         atual = numero;
         const lugar = todos().find((c) => c.numero === numero);
-        if (revelarResultado && lugar) {
-            resultado.setPosition({ lineNumber: lugar.linha, column: 1 });
-            resultado.revealLineInCenter(lugar.linha);
-        }
-        revelarEmCima(numero);
+        rolagem.suspender(() => {
+            if (revelarResultado && lugar) {
+                resultado.setPosition({ lineNumber: lugar.linha, column: 1 });
+                resultado.revealLineInCenter(lugar.linha, monaco.editor.ScrollType.Immediate);
+            }
+            revelarEmCima(numero);
+        });
         enviar({ tipo: 'conflitoAtual', numero, total: dados?.conflitos.length ?? 0, escolha: escolhidos.get(numero)?.escolha ?? null });
     }
 
@@ -211,7 +216,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         if (!c) return;
         const lados = [[diff.getOriginalEditor(), c.atualIni, c.atualLen], [diff.getModifiedEditor(), c.entrandoIni, c.entrandoLen]];
         for (const [editor, ini, len] of lados)
-            if (ini >= 0) editor.revealLinesInCenter(ini + 1, ini + Math.max(1, len));
+            if (ini >= 0) editor.revealLinesInCenter(ini + 1, ini + Math.max(1, len), monaco.editor.ScrollType.Immediate);
     }
 
     function atualizarExibicao(avisosAgora, mudouDiff = false) {
@@ -256,7 +261,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
             options: { isWholeLine: true, className: 'gs-conflito-lado', linesDecorationsClassName: 'gs-conflito-margem',
                 overviewRuler: { color: '#e45565', position: monaco.editor.OverviewRulerLane.Full } },
         })));
-        atualizarExibicao(avisosAgora);
+        rolagem.suspender(() => atualizarExibicao(avisosAgora));
         mudou.fire();
         enviar({ tipo: 'pendentes', total: avisosAgora.size, sujo: modelo.getAlternativeVersionId() !== dados.versao });
         if (atual) enviar({ tipo: 'conflitoAtual', numero: atual, total: dados.conflitos.length, escolha: escolhidos.get(atual)?.escolha ?? null });
@@ -316,11 +321,13 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
             dados.versao = modelo.getAlternativeVersionId();
             resultado.layout();
             atualizar();
+            rolagem.definir(novos.ancoras);
             navegar(1);
         },
         limpar() {
             if (!dados) return;
             dados = null;
+            rolagem.limpar();
             escolhidos.clear();
             document.body.classList.remove('conflito');
             realce.limpar();
@@ -334,11 +341,11 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         },
         ativo: () => dados !== null,
         editorDoResultado: () => dados ? resultado : null,
-        diferencasAtualizadas() { atualizarExibicao(pendentes(), true); },
+        diferencasAtualizadas() { rolagem?.suspender(() => atualizarExibicao(pendentes(), true)); },
         filtrar(valor) {
             if (soConflitos === valor) return;
             soConflitos = valor;
-            atualizarExibicao(pendentes(), true);
+            rolagem?.suspender(() => atualizarExibicao(pendentes(), true));
             if (soConflitos && !pendentes().has(atual)) navegar(1);
         },
         opcoes: (o) => manterPosicaoVisual(resultado, () => resultado?.updateOptions(o)),

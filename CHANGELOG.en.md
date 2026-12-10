@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- Scrolling in the conflict editor keeps all three panes aligned, including when scrolling the result.
 - The built-in conflict editor opens the working-tree file, preserving the blocks Git marked and any saved partial resolutions.
 
 ## 0.2.44 - 2026-12-08

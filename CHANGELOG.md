@@ -8,6 +8,7 @@
 
 ### Corrigido
 
+- A rolagem no editor de conflitos acompanha os três painéis, inclusive ao rolar o resultado.
 - O editor interno de conflitos abre o conteúdo da pasta de trabalho, preservando os blocos marcados pelo Git e as resoluções parciais já salvas.
 
 ## 0.2.44 - 2026-12-08
