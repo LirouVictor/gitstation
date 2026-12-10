@@ -1,5 +1,18 @@
 # Histórico de versões do GitStation
 
+## 0.2.46 - 2026-12-10
+
+### Melhorado
+
+- Históricos grandes de commits usam menos memória ao carregar e montar o índice de busca.
+- As abas do diff dos projetos marcados restauram a posição de rolagem de cada arquivo.
+- A consulta de alterações em modo somente leitura pula o cálculo de assinaturas de descarte.
+- O envio dos textos do diff ao Monaco evita cópias intermediárias grandes.
+
+### Corrigido
+
+- Uma instância iniciada com uma pasta de dados explícita usa um perfil do WebView2 separado.
+
 ## 0.2.45 - 2026-12-10
 
 ### Adicionado

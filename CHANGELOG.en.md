@@ -1,5 +1,18 @@
 # GitStation release history
 
+## 0.2.46 - 2026-12-10
+
+### Improved
+
+- Large commit histories use less memory during loading and search indexing.
+- Diff tabs for marked projects restore each file's scroll position.
+- Read-only change lists skip discard fingerprints.
+- Sending diff text to Monaco avoids large intermediate copies.
+
+### Fixed
+
+- An instance launched with an explicit data directory uses a separate WebView2 profile.
+
 ## 0.2.45 - 2026-12-10
 
 ### Added
