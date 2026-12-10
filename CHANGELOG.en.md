@@ -1,5 +1,11 @@
 # GitStation release history
 
+## In development
+
+### Fixed
+
+- The built-in conflict editor opens the working-tree file, preserving the blocks Git marked and any saved partial resolutions.
+
 ## 0.2.44 - 2026-12-08
 
 ### Fixed

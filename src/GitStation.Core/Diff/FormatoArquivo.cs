@@ -21,9 +21,10 @@ public sealed class FormatoArquivo
 
     public bool QuebraNoFim { get; private set; } = true;
 
-    public static FormatoArquivo De(byte[] bytes)
+    public static FormatoArquivo De(byte[] bytes) => De(ArquivoTexto.De(bytes));
+
+    internal static FormatoArquivo De(ArquivoTexto arquivo)
     {
-        var arquivo = ArquivoTexto.De(bytes);
         var formato = new FormatoArquivo(arquivo.Codificacao, arquivo.TemBom)
         {
             QuebraNoFim = arquivo.Fins.Count == 0 || arquivo.Fins[^1] != FimDeLinha.Nenhum,

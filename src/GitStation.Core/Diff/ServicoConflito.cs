@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace GitStation.Core.Diff;
 
 /// <summary>Arquivo em conflito pronto para a tela. Lado atual = ":2", entrando = ":3", base = ":1".</summary>
@@ -70,11 +68,16 @@ public sealed partial class ServicoConflito(IGit git)
         var pendentes = JuncaoConflito.Pendentes(linhas).Count;
         if (pendentes > 0)
             return Resultado.Falha<Nada>(Mensagens.Formatar("ConflitoSemEscolha", Plural.De(pendentes, "Conflitos")), acao: Mensagens.Ler("ConflitoEscolhaTodos"));
+        if (arquivo.Juncao.TemMarcadoresGit(linhas))
+            return Resultado.Falha<Nada>(Mensagens.Ler("ConflitoMarcadoresRestantes"));
         var erro = await RevalidarAsync(repo, arquivo.Caminho, arquivo.Estado, cancelar);
         if (erro is not null) return Resultado.Falha<Nada>(erro);
 
         var antes = arquivo.Estado!;
-        var gravado = antes with { Conteudo = arquivo.Formato.Montar(linhas) };
+        if (linhas.SequenceEqual(arquivo.Juncao.Resultado, StringComparer.Ordinal) ||
+            (linhas is [""] && arquivo.Juncao.Resultado.Count == 0))
+            return Vazio(await AdicionarAsync(repo, arquivo.Caminho, cancelar));
+        var gravado = antes with { Conteudo = arquivo.Formato.Montar(linhas is [""] ? [] : linhas) };
         var gravacao = await GravacaoDoConflito.TrocarAsync(antes, gravado, cancelar);
         return gravacao.EhOk ? await MarcarResolvidoAsync(repo, arquivo.Caminho, antes, gravado, cancelar) : gravacao;
     }
@@ -151,40 +154,5 @@ public sealed partial class ServicoConflito(IGit git)
         if (cancelar.IsCancellationRequested) return null;
         var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("show").Argumento($":{estagio}:{arquivo}"), cancelar);
         return saida.Sucesso ? saida.Saida : null;
-    }
-
-    /// <summary>
-    /// <c>git merge-file</c> com as três versões em UTF-8 e LF: lados com codificação ou fim de linha diferentes não
-    /// viram conflito falso, e o resultado volta ao formato do lado atual só ao gravar.
-    /// </summary>
-    async Task<Resultado<JuncaoConflito>> JuntarAsync(ArquivoTexto atual, ArquivoTexto origem, ArquivoTexto entrando, CancellationToken cancelar)
-    {
-        var pasta = Directory.CreateTempSubdirectory("mg-merge-").FullName;
-        try
-        {
-            await EscreverAsync(pasta, "atual", atual, cancelar);
-            await EscreverAsync(pasta, "base", origem, cancelar);
-            await EscreverAsync(pasta, "entrando", entrando, cancelar);
-            var args = Git.Em(pasta).Comando("merge-file").Opcao("-p").Opcao("--diff3")
-                .Opcao($"--marker-size={JuncaoConflito.TamanhoDoMarcador}")
-                .Opcao("-L", "atual").Opcao("-L", "base").Opcao("-L", "entrando")
-                .Argumento("atual").Argumento("base").Argumento("entrando");
-            var saida = await git.ExecutarBrutoAsync(args, cancelar);
-            if (cancelar.IsCancellationRequested) return Resultado.Falha<JuncaoConflito>(Erro.Cancelado);
-            // merge-file devolve o número de conflitos; só código negativo (ou 255) é erro de verdade.
-            if (saida.FalhaAoIniciar is not null || saida.CodigoDeSaida is < 0 or >= 127)
-                return Resultado.Falha<JuncaoConflito>(Mensagens.Ler("ConflitoNaoJuntou"), saida.TextoErro);
-            return Resultado.Ok(JuncaoConflito.Ler(ArquivoTexto.DeTexto(Encoding.UTF8.GetString(saida.Saida)).Linhas));
-        }
-        finally
-        {
-            Directory.Delete(pasta, recursive: true);
-        }
-    }
-
-    static Task EscreverAsync(string pasta, string nome, ArquivoTexto arquivo, CancellationToken cancelar)
-    {
-        var texto = arquivo.Linhas.Count == 0 ? "" : string.Join('\n', arquivo.Linhas) + "\n";
-        return File.WriteAllTextAsync(Path.Combine(pasta, nome), texto, Codificacoes.Utf8SemBom, cancelar);
     }
 }

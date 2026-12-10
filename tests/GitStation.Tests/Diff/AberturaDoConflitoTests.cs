@@ -77,10 +77,10 @@ public sealed class AberturaDoConflitoTests : IDisposable
         texto.Origem.Should().Equal("a", "b", "c");
         texto.Lados.TituloEntrando.Should().Be("outra");
         // Antes eram 20 em série (prévia + carga, cada uma com estado, estágios, lados e revalidação).
-        _git.Comandos.Should().HaveCountLessThanOrEqualTo(6, "estado (2) + estágios num cat-file + merge-file + revalidação (2); os lados já foram lidos")
+        _git.Comandos.Should().HaveCountLessThanOrEqualTo(6, "estado (2) + estágios num cat-file + check-attr + revalidação (2); os lados já foram lidos")
             .And.ContainSingle(c => c.Contains("cat-file --batch", StringComparison.Ordinal))
-            .And.NotContain(c => c.Contains("--abbrev-ref", StringComparison.Ordinal) || c.Contains(" show ", StringComparison.Ordinal));
-        _git.Rodadas.Should().Be(2, "estado com estágios e, depois, merge-file com revalidação");
+            .And.NotContain(c => c.Contains("--abbrev-ref", StringComparison.Ordinal) || c.Contains(" show ", StringComparison.Ordinal) || c.Contains("merge-file", StringComparison.Ordinal));
+        _git.Rodadas.Should().Be(2, "estado com estágios e, depois, atributos com revalidação");
         noPrimeiro.Should().BeLessThanOrEqualTo(9, "na primeira troca entram os 3 comandos dos lados");
         rodadasNoPrimeiro.Should().BeLessThanOrEqualTo(3, "os lados correm junto com o estado; só o log do commit espera a pasta do git");
     }

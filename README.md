@@ -115,7 +115,7 @@ The built-in diff uses Monaco. Images (PNG, JPEG, BMP) appear side by side; bina
 - **More → Diff selected projects** reviews the local changes of several repositories, one tab each.
 - **Ctrl+F** searches in any Monaco screen. **Ctrl+Plus**, **Ctrl+Minus** and **Ctrl+0** adjust the font.
 
-In **Resolve conflicts**, your code is at the top left, the incoming one (merged branch, rebase, cherry-pick or stash) at the top right and the editable result below. The buttons above each conflict and on the bar (**Alt+1**, **Alt+2**, **Both**) choose the side, and each top pane has **Blame** and **File history** for its side. **Save and mark resolved** (Ctrl+S) checks the file and the repository before writing and running `git add`. **View → Conflicts only** hides everything but the pending conflicts.
+In **Resolve conflicts**, your code is at the top left, the incoming one (merged branch, rebase, cherry-pick or stash) at the top right and the editable result below. The result opens from the working-tree file, including Git's conflict blocks and any saved partial resolutions. The buttons above each conflict and on the bar (**Alt+1**, **Alt+2**, **Both**) choose the side, and each top pane has **Blame** and **File history** for its side. **Save and mark resolved** (Ctrl+S) checks the file and the repository before writing and running `git add`. **View → Conflicts only** hides everything but the pending conflicts.
 
 When a merge, rebase, cherry-pick or revert stops halfway, the repository menu shows **Resolve conflicts**, **Continue**, **Skip this commit** and **Abort** at the top.
 

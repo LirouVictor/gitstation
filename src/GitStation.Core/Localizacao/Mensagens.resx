@@ -235,7 +235,7 @@
   <data name="ConflitoRestaurado" xml:space="preserve"><value>O arquivo foi restaurado. Corrija o problema do git e tente salvar novamente.</value></data>
   <data name="ConflitoConfiraIndice" xml:space="preserve"><value>Confira o arquivo e o índice no repositório antes de tentar novamente.</value></data>
   <data name="ConflitoNaoMarcou" xml:space="preserve"><value>Não foi possível marcar o conflito como resolvido (git add).</value></data>
-  <data name="ConflitoNaoJuntou" xml:space="preserve"><value>Não foi possível juntar as versões do arquivo.</value></data>
+  <data name="ConflitoMarcadoresRestantes" xml:space="preserve"><value>Resolva os trechos com marcadores do Git antes de salvar.</value></data>
   <data name="DiffEscolhaLinha" xml:space="preserve"><value>Escolha uma linha do arquivo.</value></data>
   <data name="DiffLinhaSemCommit" xml:space="preserve"><value>Linha da área local, ainda sem commit.</value></data>
   <data name="DiffArquivoMudou" xml:space="preserve"><value>O arquivo mudou. Atualize o diff.</value></data>

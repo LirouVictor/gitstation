@@ -113,6 +113,7 @@ public sealed class ConflitoTests : IDisposable
     public async Task Carrega_a_juncao_com_uma_linha_de_aviso_por_conflito()
     {
         Divergir();
+        _repo.Rodar("config", "merge.conflictStyle", "diff3");
         RodarEsperandoFalha("merge", "outra");
 
         var c = (await _servico.CarregarAsync(_repo.Caminho, "p.txt")).Valor;
@@ -128,10 +129,11 @@ public sealed class ConflitoTests : IDisposable
     [Fact]
     public void Texto_com_marcador_comum_do_git_nao_e_confundido_com_conflito()
     {
-        var abre = new string('<', JuncaoConflito.TamanhoDoMarcador) + " atual";
-        var fecha = new string('>', JuncaoConflito.TamanhoDoMarcador) + " entrando";
+        const int tamanho = 12;
+        var abre = new string('<', tamanho) + " atual";
+        var fecha = new string('>', tamanho) + " entrando";
 
-        var j = JuncaoConflito.Ler(["<<<<<<< HEAD", abre, "x", new string('=', JuncaoConflito.TamanhoDoMarcador), "y", fecha, "fim"]);
+        var j = JuncaoConflito.Ler(["<<<<<<< HEAD", abre, "x", new string('=', tamanho), "y", fecha, "fim"], tamanho);
 
         j.Conflitos.Should().ContainSingle();
         j.Resultado[0].Should().Be("<<<<<<< HEAD");
@@ -153,7 +155,7 @@ public sealed class ConflitoTests : IDisposable
     }
 
     [Fact]
-    public async Task Salva_com_o_fim_de_linha_do_lado_atual_e_marca_resolvido()
+    public async Task Salva_com_o_fim_de_linha_da_pasta_de_trabalho_e_marca_resolvido()
     {
         Divergir(fim: "\r\n");
         RodarEsperandoFalha("merge", "outra");

@@ -10,7 +10,7 @@ public abstract record AberturaDoConflito
 
 /// <summary>
 /// Abertura de um arquivo em conflito em duas rodadas de git (cada processo custa ~50 ms no Windows): o estado junto com os três
-/// estágios e, depois, o merge-file junto com a revalidação. Os lados (nomes das branches) mudam só com a operação e ficam guardados.
+/// estágios e, depois, os atributos dos marcadores junto com a revalidação. Os lados mudam só com a operação e ficam guardados.
 /// </summary>
 public sealed partial class ServicoConflito
 {
@@ -24,7 +24,7 @@ public sealed partial class ServicoConflito
         var leitura = await LerAsync(repo, arquivo.Caminho, cancelar);
         if (!leitura.EhOk) return Resultado.Falha<AberturaDoConflito>(leitura.Erro);
         var l = leitura.Valor;
-        if (Classificar(arquivo.CodigoStatus, l.Atual, l.Entrando) == FormaDeResolver.Texto)
+        if (Classificar(arquivo, l) == FormaDeResolver.Texto)
             return (await MontarAsync(repo, arquivo.Caminho, l, cancelar)).Mapear<AberturaDoConflito>(a => new AberturaDoConflito.Texto(a));
         return (await EscolhaAsync(repo, arquivo, l, cancelar)).Mapear<AberturaDoConflito>(e => new AberturaDoConflito.Escolha(e));
     }
@@ -35,6 +35,13 @@ public sealed partial class ServicoConflito
         not ("UU" or "AA") => FormaDeResolver.ManterOuExcluir,
         _ => Codificacoes.Binario(atual ?? []) || Codificacoes.Binario(entrando ?? []) ? FormaDeResolver.EscolherLado : FormaDeResolver.Texto,
     };
+
+    static FormaDeResolver Classificar(ArquivoAlterado arquivo, Leitura l)
+    {
+        var forma = Classificar(arquivo.CodigoStatus, l.Atual, l.Entrando);
+        return forma == FormaDeResolver.Texto && (l.Antes.Conteudo is not { } bytes || Codificacoes.Binario(bytes))
+            ? FormaDeResolver.ManterOuExcluir : forma;
+    }
 
     // Estado, estágios (um cat-file só) e, na primeira vez, os lados correm juntos. O conteúdo vale se os ids dos estágios
     // batem com o índice do estado; a revalidação no fim compara esse estado com o de depois.
@@ -77,18 +84,32 @@ public sealed partial class ServicoConflito
 
     async Task<Resultado<ArquivoEmConflito>> MontarAsync(string repo, string arquivo, Leitura l, CancellationToken cancelar)
     {
-        var (a, e, b) = (ArquivoTexto.De(l.Atual ?? []), ArquivoTexto.De(l.Entrando ?? []), ArquivoTexto.De(l.Origem ?? []));
-        // O merge-file trabalha em arquivos temporários, fora do repositório: corre junto com a revalidação.
-        var juntando = JuntarAsync(a, b, e, cancelar);
+        if (l.Antes.Conteudo is not { } bytes || Codificacoes.Binario(bytes))
+            return Resultado.Falha<ArquivoEmConflito>(LeitorDoEstadoDoConflito.Mudou);
+
+        var lendoAtributo = git.ExecutarAsync(LeitorDoEstadoDoConflito.Comando(repo, "check-attr").Opcao("-z")
+            .Argumento("conflict-marker-size").Caminhos([arquivo]), cancelar);
         var revalidando = RevalidarAsync(repo, arquivo, l.Antes, cancelar);
-        var (juncao, erro) = (await juntando, await revalidando);
-        return erro is not null ? Resultado.Falha<ArquivoEmConflito>(erro)
-            : juncao.Mapear(j => new ArquivoEmConflito(arquivo, a.Linhas, e.Linhas, b.Linhas, j, FormatoArquivo.De(l.Atual ?? []), l.Lados) { Estado = l.Antes });
+        var (atributo, erro) = (await lendoAtributo, await revalidando);
+        if (erro is not null) return Resultado.Falha<ArquivoEmConflito>(erro);
+        if (!atributo.EhOk) return Resultado.Falha<ArquivoEmConflito>(atributo.Erro);
+
+        var (a, e, b) = (ArquivoTexto.De(l.Atual ?? []), ArquivoTexto.De(l.Entrando ?? []), ArquivoTexto.De(l.Origem ?? []));
+        var atualNoDisco = ArquivoTexto.De(bytes);
+        var juncao = JuncaoConflito.Ler(atualNoDisco.Linhas, TamanhoDoMarcador(atributo.Valor.Texto));
+        return Resultado.Ok(new ArquivoEmConflito(arquivo, a.Linhas, e.Linhas, b.Linhas, juncao, FormatoArquivo.De(atualNoDisco), l.Lados) { Estado = l.Antes });
+    }
+
+    static int TamanhoDoMarcador(string saida)
+    {
+        var campos = saida.Split('\0');
+        return campos.Length == 4 && int.TryParse(campos[2], System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out var valor) && valor > 0 ? valor : JuncaoConflito.TamanhoDoMarcador;
     }
 
     async Task<Resultado<EscolhaDeConflito>> EscolhaAsync(string repo, ArquivoAlterado arquivo, Leitura l, CancellationToken cancelar)
     {
-        var forma = Classificar(arquivo.CodigoStatus, l.Atual, l.Entrando);
+        var forma = Classificar(arquivo, l);
         var erro = await RevalidarAsync(repo, arquivo.Caminho, l.Antes, cancelar);
         return erro is not null ? Resultado.Falha<EscolhaDeConflito>(erro)
             : Resultado.Ok(new EscolhaDeConflito(arquivo, forma, l.Lados) { Estado = l.Antes });

@@ -19,17 +19,18 @@ public sealed record ConflitoTexto(int Numero, IReadOnlyList<string> Atual, IRea
 }
 
 /// <summary>
-/// Resultado do <c>git merge-file</c>: o que juntou sozinho já vem pronto e cada conflito vira uma linha de aviso.
+/// Texto da pasta de trabalho: cada bloco completo de conflito vira uma linha de aviso no editor.
 /// A linha de aviso é a fonte da verdade do que está pendente: desfazer, refazer e editar o resultado continuam
 /// certos sem nenhum estado à parte.
 /// </summary>
 public sealed partial class JuncaoConflito
 {
-    /// <summary>Marcador maior que o padrão: um arquivo com "&lt;&lt;&lt;&lt;&lt;&lt;&lt;" no texto não é confundido.</summary>
-    public const int TamanhoDoMarcador = 32;
+    public const int TamanhoDoMarcador = 7;
 
-    JuncaoConflito(IReadOnlyList<string> resultado, IReadOnlyList<ConflitoTexto> conflitos) => (Resultado, Conflitos) = (resultado, conflitos);
+    JuncaoConflito(IReadOnlyList<string> resultado, IReadOnlyList<ConflitoTexto> conflitos, int tamanhoDoMarcador)
+        => (Resultado, Conflitos, _tamanhoDoMarcador) = (resultado, conflitos, tamanhoDoMarcador);
 
+    readonly int _tamanhoDoMarcador;
     public IReadOnlyList<string> Resultado { get; }
 
     public IReadOnlyList<ConflitoTexto> Conflitos { get; }
@@ -53,35 +54,64 @@ public sealed partial class JuncaoConflito
         return pendentes;
     }
 
-    public static JuncaoConflito Ler(IReadOnlyList<string> saidaDoMerge)
+    public static JuncaoConflito Ler(IReadOnlyList<string> linhas, int tamanhoDoMarcador = TamanhoDoMarcador)
     {
-        var abre = new string('<', TamanhoDoMarcador) + " ";
-        var meio = new string('|', TamanhoDoMarcador) + " ";
-        var separa = new string('=', TamanhoDoMarcador);
-        var fecha = new string('>', TamanhoDoMarcador) + " ";
-
         var resultado = new List<string>();
-        var conflitos = new List<(int Linha, List<string> Atual, List<string> Base, List<string> Entrando)>();
-        List<string>? parte = null;
-        foreach (var linha in saidaDoMerge)
+        var conflitos = new List<ConflitoTexto>();
+        var posicoes = new List<int>();
+        for (var i = 0; i < linhas.Count; i++)
         {
-            if (parte is null && linha.StartsWith(abre, StringComparison.Ordinal))
+            if (Marcador(linhas[i], tamanhoDoMarcador) != '<' ||
+                !LerBloco(linhas, i, tamanhoDoMarcador, conflitos.Count + 1, out var bloco, out var fim))
             {
-                conflitos.Add((resultado.Count, [], [], []));
-                parte = conflitos[^1].Atual;
+                resultado.Add(linhas[i]);
+                continue;
             }
-            else if (parte is not null && linha.StartsWith(meio, StringComparison.Ordinal)) parte = conflitos[^1].Base;
-            else if (parte is not null && linha == separa) parte = conflitos[^1].Entrando;
-            else if (parte is not null && linha.StartsWith(fecha, StringComparison.Ordinal))
-            {
-                resultado.Add("");
-                parte = null;
-            }
-            else (parte ?? resultado).Add(linha);
+
+            conflitos.Add(bloco);
+            posicoes.Add(resultado.Count);
+            resultado.Add("");
+            i = fim;
         }
-        var lista = conflitos.Select((c, i) => new ConflitoTexto(i + 1, c.Atual, c.Base, c.Entrando)).ToList();
-        for (var i = 0; i < conflitos.Count; i++) resultado[conflitos[i].Linha] = TextoDaMarca(i + 1, conflitos.Count);
-        return new(resultado, lista);
+        for (var i = 0; i < conflitos.Count; i++) resultado[posicoes[i]] = TextoDaMarca(i + 1, conflitos.Count);
+        return new(resultado, conflitos, tamanhoDoMarcador);
+    }
+
+    internal bool TemMarcadoresGit(IReadOnlyList<string> linhas) =>
+        linhas.Any(linha => Marcador(linha, _tamanhoDoMarcador) is '<' or '|' or '>');
+
+    static bool LerBloco(IReadOnlyList<string> linhas, int inicio, int tamanho, int numero, out ConflitoTexto bloco, out int fim)
+    {
+        bloco = null!;
+        fim = -1;
+        var (primeira, tipo) = BuscarMarcador(linhas, inicio + 1, tamanho);
+        var (separador, tipoSeparador) = tipo == '|' ? BuscarMarcador(linhas, primeira + 1, tamanho) : (primeira, tipo);
+        if (tipoSeparador != '=') return false;
+        var (fechamento, tipoFechamento) = BuscarMarcador(linhas, separador + 1, tamanho);
+        if (tipoFechamento != '>') return false;
+
+        IReadOnlyList<string> Trecho(int de, int ate) => Enumerable.Range(de, ate - de).Select(i => linhas[i]).ToArray();
+        bloco = new(numero, Trecho(inicio + 1, primeira), tipo == '|' ? Trecho(primeira + 1, separador) : [], Trecho(separador + 1, fechamento));
+        fim = fechamento;
+        return true;
+    }
+
+    static (int Linha, char Tipo) BuscarMarcador(IReadOnlyList<string> linhas, int inicio, int tamanho)
+    {
+        for (var i = inicio; i < linhas.Count; i++)
+        {
+            var tipo = Marcador(linhas[i], tamanho);
+            if (tipo != '\0') return (i, tipo);
+        }
+        return (-1, '\0');
+    }
+
+    static char Marcador(string linha, int tamanho)
+    {
+        if (tamanho <= 0 || linha.Length < tamanho) return '\0';
+        var tipo = linha[0];
+        if (tipo is not ('<' or '|' or '=' or '>') || (linha.Length > tamanho && (tipo == '=' || linha[tamanho] != ' '))) return '\0';
+        return linha.AsSpan(0, tamanho).IndexOfAnyExcept(tipo) < 0 ? tipo : '\0';
     }
 
     // Mesma expressão do MARCA do Monaco/conflito.js: mudou uma, mude a outra.
