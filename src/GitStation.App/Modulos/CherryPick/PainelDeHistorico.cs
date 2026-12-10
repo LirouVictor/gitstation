@@ -65,6 +65,7 @@ public sealed partial class LinhaDeCommit(CommitLinha commit, int indice, bool m
 public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico leitor, LeitorDeDetalhes detalhes, bool somenteConsulta = false) : ObservableObject, IDisposable
 {
     readonly HashSet<string> _marcados = [];
+    Action<LinhaDeCommit>? _aoMarcar; // um delegate para todas as linhas: o grupo de método criava um por commit
     List<CommitLinha> _commits = [];
     IndiceCommits? _indice;
     IReadOnlyList<LinhaDoGrafo>? _grafoCompleto;
@@ -348,7 +349,7 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     LinhaDeCommit Linha(int indice)
     {
         var commit = _commits[indice];
-        return new LinhaDeCommit(commit, indice, _marcados.Contains(commit.Hash)) { AoMarcar = AoMarcar, Mapa = _mapa };
+        return new LinhaDeCommit(commit, indice, _marcados.Contains(commit.Hash)) { AoMarcar = _aoMarcar ??= AoMarcar, Mapa = _mapa };
     }
 
     void AoMarcar(LinhaDeCommit linha)

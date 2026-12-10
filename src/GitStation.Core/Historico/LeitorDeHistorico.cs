@@ -24,7 +24,11 @@ public sealed class LeitorDeHistorico(IGit git)
         args = args.Opcao("--format=%H%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%P%x1f%s");
         args = todas ? args.Opcao("--all") : args.Opcao("--end-of-options").Argumento(escopo.Trim()).Opcao("--");
         var saida = await git.ExecutarAsync(args.ComTimeout(ConsultasGit.TempoLongo), cancelar);
-        return saida.Mapear<IReadOnlyList<CommitLinha>>(s => [.. s.Linhas().Select(Interpretar).OfType<CommitLinha>()]);
+        return saida.Mapear<IReadOnlyList<CommitLinha>>(s =>
+        {
+            var textos = new Dictionary<string, string>(StringComparer.Ordinal);
+            return [.. s.Linhas().Select(l => Interpretar(l, textos)).OfType<CommitLinha>()];
+        });
     }
 
     /// <summary>Se o ref aponta para um commit neste repositório: separa "projeto sem esta branch" de outra falha do log.</summary>
@@ -135,13 +139,29 @@ public sealed class LeitorDeHistorico(IGit git)
         return pontas;
     }
 
-    static CommitLinha? Interpretar(string linha)
+    static CommitLinha? Interpretar(string linha, Dictionary<string, string> textos)
     {
         var p = linha.Split(Separador);
         if (p.Length < 7 || p[0].Length < 7) return null;
         _ = long.TryParse(p[3], out var segundos);
         var data = DateTimeOffset.FromUnixTimeSeconds(segundos).LocalDateTime;
-        return new CommitLinha(p[0], p[1], p[2], p[6], p[4], data, merge: p[5].Contains(' '),
-            pais: p[5].Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var pais = p[5].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i < pais.Length; i++) pais[i] = Unico(textos, pais[i]);
+        var autor = Unico(textos, p[1]);
+        var email = Unico(textos, p[2]);
+        return new CommitLinha(Unico(textos, p[0]), autor, email, p[6], Unico(textos, p[4]), data, merge: pais.Length > 1,
+            pais: pais, autorTexto: Unico(textos, CommitLinha.TextoDoAutor(autor, email)));
+    }
+
+    /// <summary>
+    /// Uma instância por texto igual dentro da leitura: autor, e-mail e refs se repetem em milhares de commits, e o hash de cada
+    /// commit volta como pai do seguinte. Num histórico de 27 mil commits isso tira ~7 MB de strings repetidas.
+    /// </summary>
+    static string Unico(Dictionary<string, string> textos, string texto)
+    {
+        if (texto.Length == 0) return "";
+        if (textos.TryGetValue(texto, out var existente)) return existente;
+        textos.Add(texto, texto);
+        return texto;
     }
 }

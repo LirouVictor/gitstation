@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace GitStation.Core.Historico;
 
 /// <summary>Filtro da busca; datas são inclusivas, por dia.</summary>
@@ -20,11 +22,16 @@ public sealed class IndiceCommits
         _commits = commits;
         var mapa = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         for (var i = 0; i < commits.Count; i++)
-            foreach (var palavra in Palavras(commits[i].Texto))
+        {
+            var texto = commits[i].Texto;
+            var cursor = 0;
+            while (ProximaPalavra(texto, ref cursor, out var faixa))
             {
-                if (!mapa.TryGetValue(palavra, out var lista)) mapa[palavra] = lista = new(2);
+                ref var entradas = ref CollectionsMarshal.GetValueRefOrAddDefault(mapa, texto[faixa], out _);
+                var lista = entradas ??= new(2);
                 if (lista.Count == 0 || lista[^1] != i) lista.Add(i);
             }
+        }
 
         _chaves = [.. mapa.Keys];
         Array.Sort(_chaves, StringComparer.Ordinal);
@@ -36,21 +43,18 @@ public sealed class IndiceCommits
     public static List<string> Palavras(string texto)
     {
         var palavras = new List<string>();
-        var inicio = -1;
-        for (var i = 0; i <= texto.Length; i++)
-        {
-            if (i < texto.Length && char.IsLetterOrDigit(texto[i]))
-            {
-                if (inicio < 0) inicio = i;
-            }
-            else if (inicio >= 0)
-            {
-                palavras.Add(texto[inicio..i]);
-                inicio = -1;
-            }
-        }
-
+        var cursor = 0;
+        while (ProximaPalavra(texto, ref cursor, out var faixa)) palavras.Add(texto[faixa]);
         return palavras;
+    }
+
+    static bool ProximaPalavra(string texto, ref int cursor, out Range faixa)
+    {
+        while (cursor < texto.Length && !char.IsLetterOrDigit(texto[cursor])) cursor++;
+        var inicio = cursor;
+        while (cursor < texto.Length && char.IsLetterOrDigit(texto[cursor])) cursor++;
+        faixa = inicio..cursor;
+        return inicio != cursor;
     }
 
     /// <summary>Índices em ordem crescente (do mais novo para o mais antigo) dos commits que atendem ao filtro.</summary>
@@ -180,5 +184,5 @@ public sealed class IndiceCommits
     }
 
     int[] ComTrecho(int[] candidatos, string trecho) =>
-        Array.FindAll(candidatos, c => _commits[c].Texto.Contains(trecho, StringComparison.Ordinal));
+        Array.FindAll(candidatos, c => _commits[c].Contem(trecho));
 }
