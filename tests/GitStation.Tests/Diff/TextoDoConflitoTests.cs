@@ -92,4 +92,36 @@ public sealed class TextoDoConflitoTests : IDisposable
         File.ReadAllBytes(Caminho).Should().Equal(bytes);
         _repo.Rodar("ls-files", "-u").Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task Exporta_o_arquivo_em_conflito_com_os_marcadores_e_os_bytes_do_disco()
+    {
+        CriarConflito("diff3", 13);
+        var edicao = Codificacoes.Windows1252.GetBytes("resolução parcial\r\n");
+        var bytes = edicao.Concat(File.ReadAllBytes(Caminho)).ToArray();
+        File.WriteAllBytes(Caminho, bytes);
+        var indice = _repo.Rodar("ls-files", "-u");
+        var destino = Path.Combine(_repo.Raiz, "arquivo-00000000.txt");
+
+        (await _servico.ExportarAsync(_repo.Caminho, Nome, destino)).EhOk.Should().BeTrue();
+
+        File.ReadAllBytes(destino).Should().Equal(bytes);
+        File.ReadAllBytes(Caminho).Should().Equal(bytes);
+        _repo.Rodar("ls-files", "-u").Should().Be(indice);
+        _repo.Rodar("rev-parse", "CHERRY_PICK_HEAD").Should().Be(_repo.Rodar("rev-parse", "outra"));
+    }
+
+    [Fact]
+    public async Task Recusa_exportar_sobre_a_origem_ou_quando_o_arquivo_sumiu()
+    {
+        CriarConflito("merge", 7);
+        var bytes = File.ReadAllBytes(Caminho);
+        (await _servico.ExportarAsync(_repo.Caminho, Nome, Caminho)).EhOk.Should().BeFalse();
+        File.ReadAllBytes(Caminho).Should().Equal(bytes);
+        File.Delete(Caminho);
+        var destino = Path.Combine(_repo.Raiz, "arquivo-00000000.txt");
+
+        (await _servico.ExportarAsync(_repo.Caminho, Nome, destino)).EhOk.Should().BeFalse();
+        File.Exists(destino).Should().BeFalse();
+    }
 }

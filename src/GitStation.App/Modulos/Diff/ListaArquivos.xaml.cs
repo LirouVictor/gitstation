@@ -46,6 +46,7 @@ public partial class ListaArquivos : UserControl
     public event Action? PediuAtualizar;
 
     public event Action<ArquivoAlterado>? PediuDescartar;
+    public event Action<ArquivoAlterado>? PediuExportarConflito;
 
     public event Action? MarcacaoMudou;
 
@@ -99,16 +100,30 @@ public partial class ListaArquivos : UserControl
 
     void AoAbrirMenu(object sender, ContextMenuEventArgs e)
     {
-        if (!PermiteDescartar || e.OriginalSource is not DependencyObject origem) return;
+        if ((!PermiteDescartar && PediuExportarConflito is null) || e.OriginalSource is not DependencyObject origem) return;
         var linha = ItemsControl.ContainerFromElement(Lista, origem) as ListBoxItem;
         if (linha is null && e.CursorLeft < 0)
             linha = Lista.ItemContainerGenerator.ContainerFromItem(Lista.SelectedItem) as ListBoxItem;
         if (linha?.DataContext is not ItemArquivo item) return;
 
         e.Handled = true;
-        var menu = new ContextMenu { PlacementTarget = linha, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
-        menu.Items.Add(CriarAcaoLocal(item, arquivo => PediuDescartar?.Invoke(arquivo)));
+        var menu = CriarMenu(item);
+        menu.PlacementTarget = linha;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         menu.IsOpen = true;
+    }
+
+    internal ContextMenu CriarMenu(ItemArquivo item)
+    {
+        var menu = new ContextMenu();
+        if (PermiteDescartar) menu.Items.Add(CriarAcaoLocal(item, arquivo => PediuDescartar?.Invoke(arquivo)));
+        if (PediuExportarConflito is { } exportar)
+        {
+            var acao = new System.Windows.Controls.MenuItem { Header = Textos.Ler("ConflitoExportarArquivo") };
+            acao.Click += (_, _) => exportar(item.Arquivo);
+            menu.Items.Add(acao);
+        }
+        return menu;
     }
 
     /// <summary>Mostra os arquivos e mantém o escolhido, se ele ainda estiver na lista.</summary>

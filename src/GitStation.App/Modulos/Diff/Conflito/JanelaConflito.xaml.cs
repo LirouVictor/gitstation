@@ -6,6 +6,7 @@ using GitStation.App.Controles;
 using GitStation.App.Localizacao;
 using GitStation.Core.Diff;
 using GitStation.Core.Interacao;
+using Microsoft.Win32;
 using Wpf.Ui.Controls;
 
 namespace GitStation.App.Modulos.Diff.Conflito;
@@ -31,6 +32,7 @@ public partial class JanelaConflito : FluentWindow
         Animador = new AnimadorLista(ColunaLista, 54, 280);
         Animador.Terminou += Lista.AoMudarEstado;
         Lista.Escolheu += a => AbrirAsync(a).SemEsperar();
+        Lista.PediuExportarConflito += a => ExportarAsync(a).SemEsperar();
         Monaco.PediuSalvar += () => SalvarAsync().SemEsperar();
         Lista.PediuAtualizar += () => AtualizarAsync().SemEsperar();
         Lista.PediuRecolher += Animador.Alternar;
@@ -45,6 +47,21 @@ public partial class JanelaConflito : FluentWindow
     public AnimadorLista Animador { get; }
 
     public ListaArquivos ListaDeArquivos => Lista;
+
+    async Task ExportarAsync(ArquivoAlterado arquivo)
+    {
+        var nome = arquivo.Nome;
+        var caixa = new SaveFileDialog
+        {
+            Title = Textos.Ler("ConflitoExportarArquivo"),
+            FileName = $"{Path.GetFileNameWithoutExtension(nome)}-00000000{Path.GetExtension(nome)}",
+            DefaultExt = Path.GetExtension(nome),
+            OverwritePrompt = true,
+        };
+        if (caixa.ShowDialog(this) != true) return;
+        var resultado = await _servico.ExportarAsync(_repo, arquivo.Caminho, caixa.FileName);
+        if (!resultado.EhOk) await _dialogos.MostrarErroAsync(resultado.Erro);
+    }
 
     public sealed class Fabrica(ServicoConflito servico,
         JanelaPrincipal.PreferenciasDaJanelaServico? preferencias = null, Core.Configuracoes.ServicoDeConfiguracoes? configuracoes = null,

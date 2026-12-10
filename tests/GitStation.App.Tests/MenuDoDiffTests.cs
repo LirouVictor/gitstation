@@ -28,6 +28,26 @@ public sealed class MenuDoDiffTests
     }
 
     [Fact]
+    public void Exportar_conflito_age_no_arquivo_do_menu_mesmo_quando_outro_esta_selecionado() => WpfDeTeste.Executar(() =>
+    {
+        WpfDeTeste.CarregarRecursosDoApp();
+        var lista = new ListaArquivos();
+        var selecionado = new ArquivoAlterado("ja-aberto.txt", TipoAlteracao.EmConflito);
+        var alvo = new ArquivoAlterado("pasta/conflito.txt", TipoAlteracao.EmConflito);
+        lista.Definir([selecionado, alvo]);
+        ArquivoAlterado? exportado = null;
+        lista.PediuExportarConflito += arquivo => exportado = arquivo;
+
+        var menu = lista.CriarMenu(new ItemArquivo(alvo, Brushes.Black, Brushes.White));
+        var item = menu.Items.OfType<MenuItem>().Should().ContainSingle().Which;
+        item.Header.Should().Be("Exportar arquivo em conflito…");
+        item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+        exportado.Should().Be(alvo);
+        lista.Selecionado.Should().Be(selecionado);
+    });
+
+    [Fact]
     public void Marcar_todos_marca_a_lista_inteira_e_o_segundo_clique_desmarca() => WpfDeTeste.Executar(() =>
     {
         WpfDeTeste.CarregarRecursosDoApp();

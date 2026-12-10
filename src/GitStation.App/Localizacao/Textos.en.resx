@@ -101,6 +101,7 @@
   <data name="ConflitoRefazerDica" xml:space="preserve"><value>Redo in the result (Ctrl+Y)</value></data>
   <data name="ConflitoResolver" xml:space="preserve"><value>Resolve conflict</value></data>
   <data name="ConflitoSalvar" xml:space="preserve"><value>Save and mark resolved</value></data>
+  <data name="ConflitoExportarArquivo" xml:space="preserve"><value>Export conflicted file…</value></data>
   <data name="ConflitoSemConflitos" xml:space="preserve"><value>Review the result before marking it resolved</value></data>
   <data name="ConflitoSoConflitos" xml:space="preserve"><value>Conflicts only</value></data>
   <data name="ConflitoSoConflitosDica" xml:space="preserve"><value>Show unresolved conflicts and surrounding lines.</value></data>

@@ -101,6 +101,7 @@
   <data name="ConflitoRefazerDica" xml:space="preserve"><value>Refazer no resultado (Ctrl+Y)</value></data>
   <data name="ConflitoResolver" xml:space="preserve"><value>Resolver conflito</value></data>
   <data name="ConflitoSalvar" xml:space="preserve"><value>Salvar e marcar resolvido</value></data>
+  <data name="ConflitoExportarArquivo" xml:space="preserve"><value>Exportar arquivo em conflito…</value></data>
   <data name="ConflitoSemConflitos" xml:space="preserve"><value>Revise o resultado antes de marcar como resolvido</value></data>
   <data name="ConflitoSoConflitos" xml:space="preserve"><value>Só conflitos</value></data>
   <data name="ConflitoSoConflitosDica" xml:space="preserve"><value>Mostra os conflitos pendentes e as linhas ao redor.</value></data>

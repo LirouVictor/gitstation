@@ -236,6 +236,9 @@
   <data name="ConflitoConfiraIndice" xml:space="preserve"><value>Confira o arquivo e o índice no repositório antes de tentar novamente.</value></data>
   <data name="ConflitoNaoMarcou" xml:space="preserve"><value>Não foi possível marcar o conflito como resolvido (git add).</value></data>
   <data name="ConflitoMarcadoresRestantes" xml:space="preserve"><value>Resolva os trechos com marcadores do Git antes de salvar.</value></data>
+  <data name="ConflitoExportarAusente" xml:space="preserve"><value>{0} não está na pasta de trabalho para exportar.</value></data>
+  <data name="ConflitoExportarMesmoArquivo" xml:space="preserve"><value>Escolha um destino diferente do arquivo em conflito.</value></data>
+  <data name="ConflitoNaoExportou" xml:space="preserve"><value>Não foi possível exportar {0}.</value></data>
   <data name="DiffEscolhaLinha" xml:space="preserve"><value>Escolha uma linha do arquivo.</value></data>
   <data name="DiffLinhaSemCommit" xml:space="preserve"><value>Linha da área local, ainda sem commit.</value></data>
   <data name="DiffArquivoMudou" xml:space="preserve"><value>O arquivo mudou. Atualize o diff.</value></data>

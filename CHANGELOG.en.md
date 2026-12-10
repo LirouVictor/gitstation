@@ -2,6 +2,10 @@
 
 ## In development
 
+### Added
+
+- The conflict list can export a copy of the working-tree file with Git's conflict markers and saved edits.
+
 ### Fixed
 
 - The built-in conflict editor opens the working-tree file, preserving the blocks Git marked and any saved partial resolutions.

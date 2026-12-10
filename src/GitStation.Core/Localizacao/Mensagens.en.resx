@@ -236,6 +236,9 @@
   <data name="ConflitoConfiraIndice" xml:space="preserve"><value>Check the file and the index in the repository before trying again.</value></data>
   <data name="ConflitoNaoMarcou" xml:space="preserve"><value>Could not mark the conflict as resolved (git add).</value></data>
   <data name="ConflitoMarcadoresRestantes" xml:space="preserve"><value>Resolve the sections with Git conflict markers before saving.</value></data>
+  <data name="ConflitoExportarAusente" xml:space="preserve"><value>{0} is missing from the working tree and cannot be exported.</value></data>
+  <data name="ConflitoExportarMesmoArquivo" xml:space="preserve"><value>Choose a destination other than the conflicted file.</value></data>
+  <data name="ConflitoNaoExportou" xml:space="preserve"><value>Could not export {0}.</value></data>
   <data name="DiffEscolhaLinha" xml:space="preserve"><value>Choose a line of the file.</value></data>
   <data name="DiffLinhaSemCommit" xml:space="preserve"><value>Local line, not committed yet.</value></data>
   <data name="DiffArquivoMudou" xml:space="preserve"><value>The file changed. Refresh the diff.</value></data>

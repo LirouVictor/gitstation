@@ -2,6 +2,10 @@
 
 ## Em desenvolvimento
 
+### Adicionado
+
+- A lista de conflitos exporta uma cópia do arquivo da pasta de trabalho com os marcadores do Git e as edições salvas.
+
 ### Corrigido
 
 - O editor interno de conflitos abre o conteúdo da pasta de trabalho, preservando os blocos marcados pelo Git e as resoluções parciais já salvas.
