@@ -14,6 +14,8 @@ public sealed class AcoesDeReset(
     AcoesGit acoes, ResetEmProjeto reset, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, IServicoDeDialogos dialogos,
     ControlarOperacaoEmAndamento emAndamento)
 {
+    public event Action<Projeto>? Concluido;
+
     public Task AbrirAsync(Projeto projeto, string? commit = null) => acoes.Proteger(async () =>
     {
         if (coordenador.EmAndamento || !await LiberarOperacaoPendenteAsync(projeto)) return;
@@ -34,8 +36,16 @@ public sealed class AcoesDeReset(
         if (resposta is null || !Enum.TryParse<ModoDeReset>(resposta.Texto("modo"), out var modo)) return;
 
         var plano = await reset.PrepararAsync(projeto, commit ?? resposta.Texto("destino"), modo);
-        if (!plano.EhOk) await dialogos.MostrarErroAsync(plano.Erro);
-        else await acoes.Rodar(reset, plano.Valor);
+        if (!plano.EhOk)
+        {
+            await dialogos.MostrarErroAsync(plano.Erro);
+            return;
+        }
+
+        await acoes.Rodar(reset, plano.Valor, resumo =>
+        {
+            if (resumo.Oks > 0) Concluido?.Invoke(projeto);
+        });
     });
 
     // O reset recusa com merge/rebase/cherry-pick pela metade. Antes ele só falhava no fim; agora oferece abortar primeiro.

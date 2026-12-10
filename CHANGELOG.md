@@ -8,6 +8,7 @@
 
 ### Corrigido
 
+- O histórico aberto recarrega o projeto após um reset soft, mixed ou hard bem-sucedido.
 - A rolagem no editor de conflitos acompanha os três painéis, inclusive ao rolar o resultado.
 - O editor interno de conflitos abre o conteúdo da pasta de trabalho, preservando os blocos marcados pelo Git e as resoluções parciais já salvas.
 

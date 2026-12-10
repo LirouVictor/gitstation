@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- Open commit history refreshes the affected repository after a successful soft, mixed, or hard reset.
 - Scrolling in the conflict editor keeps all three panes aligned, including when scrolling the result.
 - The built-in conflict editor opens the working-tree file, preserving the blocks Git marked and any saved partial resolutions.
 

@@ -10,6 +10,7 @@ using GitStation.Core.CherryPick;
 using GitStation.Core.Historico;
 using GitStation.Core.Operacoes.CherryPick;
 using GitStation.App.Localizacao;
+using GitStation.App.Modulos.OperacoesLote;
 
 namespace GitStation.App.Modulos.CherryPick;
 
@@ -27,6 +28,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     readonly StashDeCommitsEmLote _stash;
     readonly ServicoDaFila _fila;
     readonly CoordenadorDeOperacoes _coordenador;
+    readonly AcoesDeReset _reset;
     readonly IServicoDeJanelas _janelas;
     readonly SugestoesDeBranches _sugestoes;
     readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(220) };
@@ -91,14 +93,17 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     public JanelaCherryPickViewModel(
         IProjetos projetos, LeitorDeHistorico leitor, LeitorDeDetalhes detalhes, PreparadorDeCherryPick preparador, CherryPickEmLote cherry,
-        StashDeCommitsEmLote stash, ServicoDaFila fila, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, SugestoesDeBranches sugestoes)
+        StashDeCommitsEmLote stash, ServicoDaFila fila, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, SugestoesDeBranches sugestoes,
+        AcoesDeReset reset)
     {
         (_leitor, _preparador, _cherry, _stash, _fila, _coordenador, _janelas, _sugestoes) = (leitor, preparador, cherry, stash, fila, coordenador, janelas, sugestoes);
         _detalhes = detalhes;
+        _reset = reset;
         Paineis = [.. projetos.Marcados.Select(p => Criar(p, detalhes))];
         PainelAtual = Paineis.Count > 0 ? Paineis[0] : null;
         _debounce.Tick += (_, _) => { _debounce.Stop(); Filtrar(); };
         _coordenador.Alterado += AoMudarOperacao;
+        _reset.Concluido += AoConcluirReset;
         _fila.Mudou += AoMudarFila;
         NaFila = _fila.Fila.Pendentes;
     }
@@ -257,6 +262,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     public void Dispose()
     {
         _coordenador.Alterado -= AoMudarOperacao;
+        _reset.Concluido -= AoConcluirReset;
         _fila.Mudou -= AoMudarFila;
         foreach (var painel in Paineis) painel.Dispose();
         _debounce.Stop();
@@ -332,23 +338,44 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
     internal static bool LerAbasOcultas(bool emTodos, FiltrosDaAba atuais) =>
         emTodos && (atuais.Filtro != new FiltroHistorico() || atuais.Escopo.Trim() != "HEAD");
 
-    Task CarregarConsultaAsync(bool atualizar = false)
+    Task CarregarConsultaAsync(bool atualizar = false, PainelDeHistorico? painelAlterado = null)
     {
         if (PainelAtual is null) return Task.CompletedTask;
         var atuais = FiltrosAtuais();
         if (!PesquisarEmTodosProjetos) _filtros[PainelAtual] = atuais;
         var buscarNasAbasOcultas = LerAbasOcultas(PesquisarEmTodosProjetos, atuais);
-        return Task.WhenAll(Paineis.Select(async painel =>
+        return Task.WhenAll(Paineis.Where(p => painelAlterado is null || p == painelAlterado).Select(async painel =>
         {
             // Com "Pesquisar em todos os projetos", todas as abas usam os filtros da tela, branch incluída; sem ele, cada uma os seus.
             var estado = PesquisarEmTodosProjetos ? atuais : EstadoDaAba(painel);
             painel.Filtrar(estado.Filtro);
             if (!buscarNasAbasOcultas && !Visivel(painel)) return;
             var chave = (estado.Escopo, estado.Merges, Completo: estado.Filtro != new FiltroHistorico());
-            if (!atualizar && _leituras.TryGetValue(painel, out var anterior) && anterior == chave) return;
+            var jaLido = _leituras.TryGetValue(painel, out var anterior);
+            if (!atualizar && jaLido && anterior == chave) return;
             _leituras[painel] = chave;
-            await painel.CarregarAsync(chave.Escopo, chave.Merges, atualizarBranches: atualizar);
+            await painel.CarregarAsync(chave.Escopo, chave.Merges, atualizarBranches: atualizar || !jaLido);
         }));
+    }
+
+    void AoConcluirReset(Projeto projeto) => AtualizarDepoisDoResetAsync(projeto).SemEsperar();
+
+    async Task AtualizarDepoisDoResetAsync(Projeto projeto)
+    {
+        if (!_carregou || Paineis.FirstOrDefault(p => string.Equals(p.Projeto.Caminho, projeto.Caminho, StringComparison.OrdinalIgnoreCase)) is not { } painel)
+            return;
+
+        CarregarRevisoesAsync().SemEsperar();
+        if (_consulta)
+        {
+            _leituras.Remove(painel);
+            await CarregarConsultaAsync(painelAlterado: painel);
+        }
+        else
+        {
+            await painel.CarregarAsync(Escopo, MostrarMerges, atualizarBranches: true);
+            TotalMarcados = Paineis.Sum(p => p.QuantidadeMarcados);
+        }
     }
 
     void AtualizarVisibilidade()

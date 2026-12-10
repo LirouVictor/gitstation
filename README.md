@@ -90,7 +90,7 @@ In the **Output**, drag to select part of the log and copy it with **Ctrl+C**, o
 - **View commit diff** opens every file of the commit; a double click opens only one file.
 - Select two commits with Ctrl+click. **Compare states** shows the difference between the two revisions, even on divergent branches. **Compare inclusive range** shows the net result from the first parent of the older commit to the newer one.
 - Right-click a commit for **Edit message…**, **Squash into previous…**, **Drop commit…** or **Interactive rebase from here…**. Select consecutive commits and use **Squash commits…** to combine them, with the message and the resulting diff to review first.
-- Resetting to a commit offers soft, mixed and hard; hard asks for confirmation and keeps the previous commit in a backup branch.
+- Resetting to a commit offers soft, mixed, and hard. A successful reset refreshes open commit history. A hard reset also keeps the previous tip in a backup branch.
 
 **Search file or content…** looks for a file name (even without the extension), a path or a text in the added or removed lines, in every repository open in the history. The default is **Current branch** and **Last 90 days**; **Whole history**, **Custom range** and **Branches by name** change the scope. Results arrive as each repository finishes, and **View file diff** highlights the text in the changed lines, with arrows to step through the matches.
 

@@ -96,11 +96,13 @@ public sealed class AcoesGit(
             await Rodar(stashPop, opcoes);
     });
 
-    public async Task Rodar<TOpcoes, TResultado>(OperacaoEmLote<TOpcoes, TResultado> operacao, TOpcoes opcoes)
+    public async Task Rodar<TOpcoes, TResultado>(OperacaoEmLote<TOpcoes, TResultado> operacao, TOpcoes opcoes,
+        Action<ResumoDoLote<TResultado>>? aoReceberResumo = null)
     {
         var resultado = await coordenador.ExecutarAsync(operacao, opcoes);
         if (resultado is null) Aviso?.Invoke(operacao.Nome, Textos.Ler("OperacaoJaHaUmaOperacaoEmAndamento"), false);
-        else if (!resultado.EhOk && resultado.Erro != Erro.Cancelado) Aviso?.Invoke(operacao.Nome, resultado.Erro.ToString(), true);
+        else if (resultado.EhOk) aoReceberResumo?.Invoke(resultado.Valor);
+        else if (resultado.Erro != Erro.Cancelado) Aviso?.Invoke(operacao.Nome, resultado.Erro.ToString(), true);
     }
 
     // O comando da pílula é assíncrono: exceção solta derrubaria o app, então vai para a Saída.
