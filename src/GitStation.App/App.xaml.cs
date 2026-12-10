@@ -47,6 +47,9 @@ public partial class App : Application
         }
 
         var pasta = PastaEscolhida ?? ComposicaoDoApp.PastaDoGitStation();
+        // Separa o perfil do editor quando --dados isola uma instância de teste.
+        if (_argumentos.PastaDeDados is not null)
+            Modulos.Diff.Monaco.AmbienteMonaco.PastaDoNavegador ??= Path.Combine(pasta.Caminho, "WebView2");
         if (modo.Normal && !IniciarComoInstanciaUnica(pasta)) return;
         var importacao = modo.Normal && _argumentos.ArquivoDeMedicao is null
             ? new Modulos.Configuracoes.TransferenciaDeConfiguracoes(pasta).AplicarPendente() : null;

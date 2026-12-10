@@ -21,7 +21,7 @@ internal static class AmbienteMonaco
 
     internal static bool ArquivosPresentes => File.Exists(Path.Combine(Pasta, "index.html"));
 
-    /// <summary>Versão do WebView2 Runtime instalada, ou nulo se não houver (aí o diff clássico assume).</summary>
+    /// <summary>Versão do WebView2 Runtime instalado, ou nulo se ele estiver ausente.</summary>
     internal static string? VersaoDoRuntime()
     {
         try { return CoreWebView2Environment.GetAvailableBrowserVersionString(); }
