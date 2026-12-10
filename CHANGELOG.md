@@ -1,6 +1,6 @@
 # Histórico de versões do GitStation
 
-## Em desenvolvimento
+## 0.2.45 - 2026-12-10
 
 ### Adicionado
 
