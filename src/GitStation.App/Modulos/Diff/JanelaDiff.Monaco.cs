@@ -104,7 +104,8 @@ public partial class JanelaDiff
         }
         var termo = _buscaNoDiff.Caminho is { } caminho && (arquivo.Caminho == caminho || arquivo.Antigo == caminho)
             ? _buscaNoDiff.Texto : null;
-        Monaco.Mostrar(arquivo, resultado.Valor, termo);
+        var chaveDaVista = _diffDosMarcados ? System.IO.Path.Combine(_repo, arquivo.Caminho) : null;
+        Monaco.Mostrar(arquivo, resultado.Valor, termo, chaveDaVista: chaveDaVista);
     }
 
     internal static string SemMonaco => Textos.Ler("DiffSemWebView");

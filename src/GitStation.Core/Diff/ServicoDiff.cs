@@ -201,10 +201,14 @@ public sealed partial class ServicoDiff(IGit git)
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
+    public Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarLocaisAsync(
+        string repo, EscopoDoDiff escopo, CancellationToken cancelar = default) =>
+        ListarLocaisAsync(repo, escopo, incluirAssinaturas: true, cancelar);
+
     public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarLocaisAsync(
-        string repo, EscopoDoDiff escopo, CancellationToken cancelar = default)
+        string repo, EscopoDoDiff escopo, bool incluirAssinaturas, CancellationToken cancelar = default)
     {
-        var resultado = await ListarAsync(repo, cancelar);
+        var resultado = await ListarEstadoAsync(repo, incluirAssinaturas ? null : static _ => false, cancelar);
         return resultado.Mapear<IReadOnlyList<ArquivoAlterado>>(arquivos => escopo switch
         {
             EscopoDoDiff.Staging => [.. arquivos.Where(a => a.EstaEmStaging)],

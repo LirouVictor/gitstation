@@ -81,7 +81,8 @@ public partial class PainelMonaco : UserControl
     }
 
     /// <summary>Mostra um arquivo de texto (o modelo já veio do Core, com <c>Motivo == SemTexto.Nao</c>).</summary>
-    internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo, string? textoParaRealcar = null, CommitDasLinhas? trecho = null)
+    internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo, string? textoParaRealcar = null,
+        CommitDasLinhas? trecho = null, string? chaveDaVista = null)
     {
         (_arquivo, _modelo) = (arquivo, modelo);
         Sujo = false;
@@ -104,8 +105,9 @@ public partial class PainelMonaco : UserControl
         var crlf = (modelo.Direita ?? modelo.Esquerda)?.FimDominante == "CRLF";
         Enviar("mostrar", new
         {
-            Carga = ++_carga, Caminho = arquivo.Caminho, Antes = Texto(modelo.Esquerda), Depois = Texto(modelo.Direita),
-            Crlf = crlf, Editavel = editavel, TextoParaRealcar = textoParaRealcar,
+            Carga = ++_carga, Caminho = arquivo.Caminho,
+            Antes = new TextoMonaco(modelo.Esquerda), Depois = new TextoMonaco(modelo.Direita),
+            Crlf = crlf, Editavel = editavel, TextoParaRealcar = textoParaRealcar, ChaveDaVista = chaveDaVista,
             HistoricoEsquerda = PediuHistoricoDeLinhas is not null && modelo.RevisaoEsquerda is not null,
             HistoricoDireita = PediuHistoricoDeLinhas is not null && modelo.RevisaoDireita is not null,
             LinhasIniciais = trecho is null ? null : new { Anterior = trecho.LinhaAnterior, Posterior = trecho.LinhaPosterior },
@@ -130,8 +132,6 @@ public partial class PainelMonaco : UserControl
     internal void Navegar(int passo) => Enviar("navegar", new { Passo = passo });
 
     internal void Focar() => Enviar("focar");
-
-    static string Texto(ArquivoTexto? arquivo) => arquivo is null ? "" : EdicaoDaPasta.Texto(arquivo);
 
     static string Detalhe(ArquivoTexto? arquivo, string? estado) =>
         estado ?? (arquivo is null ? "" : $"{arquivo.NomeCodificacao} {ArquivoTexto.NomeDoFim(arquivo.FimDominante)}");

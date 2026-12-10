@@ -136,7 +136,9 @@ public partial class JanelaDiff : FluentWindow
     {
         var carga = ++_carregamento;
         InvalidarPrevia();
-        var lista = _revisoes is null ? await _servico.ListarLocaisAsync(_repo, _escopo) : await _servico.ListarRevisoesAsync(_repo, _revisoes);
+        var lista = _revisoes is null
+            ? await _servico.ListarLocaisAsync(_repo, _escopo, incluirAssinaturas: !_somenteLeitura)
+            : await _servico.ListarRevisoesAsync(_repo, _revisoes);
         if (carga != _carregamento) return;
         if (!await ResolverEdicaoAsync()) return;
         if (carga != _carregamento) return;

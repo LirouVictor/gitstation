@@ -9,6 +9,7 @@ namespace GitStation.App.Modulos.Diff;
 public partial class JanelaDiff
 {
     readonly Dictionary<string, string> _arquivosPorProjeto = new(StringComparer.OrdinalIgnoreCase);
+    bool _diffDosMarcados;
 
     async void AoTrocarProjeto(object sender, SelectionChangedEventArgs e)
     {
@@ -34,7 +35,7 @@ public partial class JanelaDiff
 
         internal JanelaDiff CriarDosProjetosMarcados(IReadOnlyList<Projeto> projetos)
         {
-            var janela = Ligar(new(servico, projetos[0].Caminho, somenteLeitura: true));
+            var janela = Ligar(new(servico, projetos[0].Caminho, somenteLeitura: true) { _diffDosMarcados = true });
             janela.Title = janela.Barra.Title = Textos.Ler("DiffDosMarcados");
             janela.AbasDosProjetos.ItemsSource = projetos;
             janela.AbasDosProjetos.SelectedIndex = 0;

@@ -14,6 +14,17 @@ public sealed class ServicoDiffTests : IDisposable
     void Gravar(string arquivo, string texto) => Gravar(arquivo, Encoding.UTF8.GetBytes(texto));
 
     [Fact]
+    public async Task Consulta_local_lista_o_mesmo_arquivo_sem_calcular_assinatura()
+    {
+        _repo.Commitar("a.txt", "antes\n", "base");
+        Gravar("a.txt", "depois\n");
+        var padrao = (await _servico.ListarLocaisAsync(_repo.Caminho, EscopoDoDiff.Todas)).Valor.Single();
+        var consulta = (await _servico.ListarLocaisAsync(_repo.Caminho, EscopoDoDiff.Todas, incluirAssinaturas: false)).Valor.Single();
+        padrao.Assinatura.Should().NotBeNullOrEmpty();
+        consulta.Should().Be(padrao with { Assinatura = null });
+    }
+
+    [Fact]
     public async Task Aplica_retira_e_descarta_so_a_linha_selecionada()
     {
         _repo.Commitar("a.txt", "um\ndois\ntres\n", "base");

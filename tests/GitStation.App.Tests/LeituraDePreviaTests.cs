@@ -1,6 +1,7 @@
 using System.Text.Json;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff.Monaco;
+using GitStation.Core.Diff;
 
 namespace GitStation.App.Tests;
 
@@ -48,5 +49,16 @@ public sealed class LeituraDePreviaTests
         var dados = mensagem.GetProperty("dados");
         dados.GetProperty("antes").GetString().Should().Be(texto);
         dados.GetProperty("crlf").GetBoolean().Should().BeTrue();
+    }
+
+    [Fact]
+    public void Mensagem_de_diff_preserva_Unicode_crlf_e_aspas_entre_trechos()
+    {
+        var texto = new string('a', 8191) + "😀\r\n" + new string('é', 9000) + " \"café\" \\ \t\0\nsem quebra final";
+        var mensagem = new { Antes = new TextoMonaco(ArquivoTexto.DeTexto(texto)), Depois = new TextoMonaco(null), Crlf = true };
+        var serializado = PonteMonaco.SerializarMensagem("mostrar", mensagem);
+        var esperado = PonteMonaco.SerializarMensagem("mostrar", new { Antes = texto, Depois = "", Crlf = true });
+
+        serializado.Should().Be(esperado);
     }
 }

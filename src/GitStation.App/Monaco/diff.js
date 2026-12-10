@@ -5,7 +5,7 @@ import './linguagens.js';
 import { ligarConflito } from './conflito.js';
 import { ligarBlame } from './blame.js';
 import { buscarNoEditor, ligarArquivo } from './arquivo.js';
-import { manterPosicaoVisual, observarTamanho } from './posicao-visual.js';
+import { manterPosicaoVisual, observarTamanho, restaurarPosicaoVisual } from './posicao-visual.js';
 import { criarNavegacaoDeOcorrencias } from './ocorrencias-do-diff.js';
 import { localizarPagina } from './localizacao.js';
 import { intervaloSelecionado, ligarHistoricoDeLinhas } from './historico-de-linhas.js';
@@ -58,6 +58,10 @@ let duasColunas = true;
 let editorComFoco;
 let historicoEsq, historicoDir;
 let linhasIniciais;
+const vistas = new Map();
+let chaveDaVista;
+let vistaPendente;
+let restaurouVista = false;
 let fonteDoTema = { familia: comuns.fontFamily, tamanho: comuns.fontSize, ligaduras: false, minimo: 9, maximo: 24 };
 let zoom = 0;
 const passosDeZoom = new Map([['+', 1], ['=', 1], ['-', -1], ['_', -1], ['0', 0]]);
@@ -155,8 +159,12 @@ function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = fa
 function mostrar(dados) {
     criarDiff();
     conflito.limpar();
+    guardarVista();
     const anteriores = modelos;
     carga = dados.carga;
+    chaveDaVista = dados.chaveDaVista;
+    vistaPendente = vistas.get(chaveDaVista);
+    restaurouVista = false;
     historicoEsq.set(!!dados.historicoEsquerda);
     historicoDir.set(!!dados.historicoDireita);
     linhasIniciais = dados.linhasIniciais;
@@ -196,6 +204,8 @@ function mostrarBlame(dados) {
 function limpar() {
     if (!editor) return;
     conflito.limpar();
+    guardarVista();
+    chaveDaVista = vistaPendente = undefined;
     const anteriores = modelos;
     modelos = undefined;
     mudancas = [];
@@ -208,6 +218,16 @@ function limpar() {
     editor.setModel(null);
     anteriores?.original.dispose();
     anteriores?.modified.dispose();
+}
+
+function guardarVista() {
+    if (!chaveDaVista || !modelos || vistaPendente) return;
+    const lado = editor.getModifiedEditor();
+    const vista = lado.saveViewState()?.viewState;
+    if (!vista) return;
+    vistas.delete(chaveDaVista);
+    vistas.set(chaveDaVista, { vista, esquerda: lado.getScrollLeft() });
+    if (vistas.size > 64) vistas.delete(vistas.keys().next().value);
 }
 
 function navegar(passo) {
@@ -298,9 +318,17 @@ function diferencasAtualizadas() {
     });
     const primeiraOcorrencia = buscaNoDiff.atualizar(lista);
     publicarOcorrencias();
+    if (vistaPendente && modelos && !primeiraOcorrencia && !linhasIniciais) {
+        const lado = editor.getModifiedEditor();
+        restaurarPosicaoVisual(lado, vistaPendente.vista, vistaPendente.esquerda);
+        vistaPendente = undefined;
+        restaurouVista = true;
+        return;
+    }
+    vistaPendente = undefined;
     if (primeiraOcorrencia) revelarOcorrencia(primeiraOcorrencia);
     else if (lista.length > 0 && linhasIniciais && revelarLinhasDoHistorico()) return;
-    else if (atual < 0 && lista.length > 0 && !conflito.ativo()) {
+    else if (!restaurouVista && atual < 0 && lista.length > 0 && !conflito.ativo()) {
         atual = 0;
         revelar(0);
     }
