@@ -1,5 +1,7 @@
 using System.Text.Json;
+using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff.Monaco;
+using Microsoft.Web.WebView2.Wpf;
 
 namespace GitStation.App.Tests;
 
@@ -20,20 +22,24 @@ public sealed partial class MonacoNoNavegadorTests
                 async Task<double[]> Tamanhos() => JsonSerializer.Deserialize<double[]>(await painel.AvaliarAsync(fontes))!;
                 var inicial = await Tamanhos();
                 inicial.Should().HaveCount(3);
-                var altura = await painel.AvaliarAsync("window.innerHeight");
+                var navegador = Visuais.Descendentes(painel).OfType<WebView2>().Single();
+                var zoomDaPagina = navegador.ZoomFactor;
                 Task<string> Tecla(string tecla) => painel.AvaliarAsync($"window.dispatchEvent(new KeyboardEvent('keydown', {{ key: '{tecla}', ctrlKey: true, cancelable: true }}))");
 
                 (await Tecla("+")).Should().Be("false");
                 (await Tamanhos()).Should().Equal(inicial.Select(tamanho => tamanho + 1));
+                navegador.ZoomFactor.Should().Be(zoomDaPagina);
                 (await painel.AvaliarAsync("""
                     document.querySelector('#resultado').dispatchEvent(new WheelEvent('wheel', { deltaY: -120, ctrlKey: true, bubbles: true, cancelable: true }))
                     """)).Should().Be("false");
                 (await Tamanhos()).Should().Equal(inicial.Select(tamanho => tamanho + 2));
+                navegador.ZoomFactor.Should().Be(zoomDaPagina);
                 (await Tecla("-")).Should().Be("false");
                 (await Tamanhos()).Should().Equal(inicial.Select(tamanho => tamanho + 1));
-                await Tecla("0");
+                navegador.ZoomFactor.Should().Be(zoomDaPagina);
+                (await Tecla("0")).Should().Be("false");
                 (await Tamanhos()).Should().Equal(inicial);
-                (await painel.AvaliarAsync("window.innerHeight")).Should().Be(altura);
+                navegador.ZoomFactor.Should().Be(zoomDaPagina);
             }
             finally { janela.Close(); }
         });
