@@ -6,7 +6,9 @@
 
 <p align="center">A Git client for Windows made for people who work with many repositories at the same time.</p>
 
-GitStation brings every repository you follow into a single dashboard. It shows the branch and status of each one, runs Fetch, Pull, Checkout, Commit and Push in batch on the selected repositories, and opens the history, diff, conflict editor, interactive rebase and explorer of any of them without leaving the app. It uses Git for Windows; the interface is WPF on .NET 10, and the code editor is Monaco (the editor of VS Code).
+See the current branch, working tree changes, and ahead/behind counts for all your repositories in one dashboard. Select the repositories you want to work on, preview a batch operation, and see which repositories succeeded and which need attention.
+
+**[Download for Windows 10/11 (64-bit)](https://github.com/LirouVictor/gitstation/releases/latest)** · [Installation and requirements](#installation) · [Quick start](#quick-start)
 
 <p align="center">
   <picture>
@@ -17,11 +19,17 @@ GitStation brings every repository you follow into a single dashboard. It shows 
 
 The images follow the GitHub theme (light or dark). Both versions of each screen are in [`docs/imagens`](docs/imagens).
 
+## Quick start
+
+1. On the empty dashboard, choose **Add folder** and add two or more local Git repositories.
+2. Select the repositories you want to update, choose **Fetch**, review the preview, and confirm.
+3. Check the result for each repository in **Output**. If any failed or were skipped, use **Select failed and skipped repositories** to select them for another attempt.
+
 ## Main features
 
 - **Groups and repositories.** Register folders, clone or initialize repositories, or pick a root folder and let GitStation find the repositories inside it. Organize them into groups in the sidebar, reorder groups and repositories by dragging, and see the health of each group at a glance. The grid shows the branch, changes, ahead/behind the remote and, when configured, the version (read from `pom.xml`, `package.json` or another file). Columns can be hidden, moved and resized.
 - **Batch operations.** Fetch, Pull, Pull with rebase, Pull with stash, Checkout, Commit, Push and tags on the selected repositories, with a preview, a confirmation and the result of each one in the **Output** pane. **Cancel now** stops the current repository and does not start the next ones.
-- **Interactive rebase** in a single window: actions per commit with colored tags, drag to reorder, undo and redo, the message, files and diff of each commit, a preview of the resulting commits, a plain-text plan, commits inserted from other branches and a step-by-step run with conflicts resolved in place. A local backup branch is created before it starts.
+- **Interactive rebase** in a single window: actions per commit with colored tags, drag to reorder, undo and redo, the message, files and diff of each commit, a preview of the resulting commits, a plain-text plan, commits inserted from other branches and a step-by-step run with conflicts resolved in place. The option to create a local backup branch before starting is enabled by default.
 - **History with graph.** Commits of the current branch or of all references, filters by text, author, period and branch, search by file or by changed text across repositories, comparison between two commits, and quick actions to edit a message, squash or drop a commit.
 - **Diff and conflicts in Monaco.** Side-by-side or single-column diff, editing and staging by hunk, and conflict resolution in 3 panes: your side and the incoming one on top, the editable result below, with blame and file history for each side. Conflicts from a batch operation are decided one row per repository.
 - **Cherry-pick.** Pick commits from any branch, apply them now or add them to a queue that survives closing the app. The queue's backup branch is removed on its own when everything was applied.
@@ -45,7 +53,7 @@ The images follow the GitHub theme (light or dark). Both versions of each screen
 
 ## Installation
 
-1. Download `GitStationApp-win-Setup.exe` from the [releases](https://github.com/LirouVictor/gitstation/releases) page and run it.
+1. Download `GitStationApp-win-Setup.exe` from the [latest release](https://github.com/LirouVictor/gitstation/releases/latest) and run it.
 2. Turn on **Check for updates automatically** in **Settings → Updates** to be notified on the main screen, or use **Check for updates** on that same screen. Click **Update** to install. If a window with unsaved edits is still open, the app names it and lets you go back to it or install anyway.
 
 The **Release history**, on the same screen, shows the changes of each version in the interface language and works offline. The notes are also in [CHANGELOG.en.md](CHANGELOG.en.md).
@@ -58,6 +66,8 @@ The app data (repositories, groups, preferences) is kept in `%LOCALAPPDATA%\GitS
 - [Git for Windows](https://git-scm.com/download/win) on the PATH.
 - Microsoft Edge WebView2 Runtime for the diff, the conflict editor, the rebase and the blame (it ships with Windows 10 and 11). Without it, the app warns you and the diff can open in TortoiseGit or WinMerge.
 - The installer is self-contained: there is no need to install .NET.
+
+GitStation uses Git for Windows, WPF on .NET 10 for its interface, and Monaco for its code editor.
 
 ## How to use
 
@@ -76,7 +86,7 @@ In the grid:
 - The **Version** column appears once a version source is configured. Select the repositories in **Settings → Repositories** and open **Version source**: `pom.xml` with `version` or `properties/framework.version`, `package.json` with `version`, or `VERSION` with the property left blank to use the first line.
 - The **Tracking** column shows the divergence from the upstream, named in its tooltip.
 
-Searching keeps the batch selection, and the action bar warns when selected repositories are hidden by the search. After a batch with failures, **Select failed and not run** prepares the selection for a new attempt. While an operation runs, **Cancel now** in the status bar stops the git of the current repository (like Ctrl+C in a terminal) and **Stop after the current repository** lets it finish first.
+Searching keeps the batch selection, and the action bar warns when selected repositories are hidden by the search. After a batch with failures, **Select failed and skipped repositories** prepares the selection for a new attempt. While an operation runs, **Cancel now** in the status bar stops the git of the current repository (like Ctrl+C in a terminal) and **Stop after the current repository** lets it finish first.
 
 In the **Output**, drag to select part of the log and copy it with **Ctrl+C**, or copy the whole log with its button.
 
@@ -190,6 +200,14 @@ docs/                   map, architecture, constraints, logo and README images
 ```
 
 The code and the developer documentation are in Portuguese. Where each screen and operation lives: [`docs/MAPA.md`](docs/MAPA.md). Contracts and how to create an operation: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Known pitfalls: [`docs/RESTRICOES.md`](docs/RESTRICOES.md). Texts, languages and translation: [`docs/TRADUCAO.md`](docs/TRADUCAO.md). Rules for contributors (people and agents): [`AGENTS.md`](AGENTS.md).
+
+## Contributing
+
+See [Contributing to GitStation](CONTRIBUTING.md) for how to build, test, and submit a pull request to the official repository.
+
+## License
+
+See [LICENSE](LICENSE) for the MIT terms for GitStation's own code. Third-party components retain their own licenses and notices.
 
 ## Releases
 
