@@ -34,8 +34,7 @@ jobs:
       - name: Preparar as notas da versão
         shell: pwsh
         run: |
-          # O pacote e a release levam as duas línguas: português, depois "### English" e o trecho do CHANGELOG.en.md.
-          # O app (HistoricoDeVersoes.DoFeed) mostra a parte do idioma da interface; versões antigas mostram as duas.
+          # O app (HistoricoDeVersoes.DoFeed) usa o cabeçalho da versão na primeira linha e "### English" para separar os idiomas.
           $versao = [regex]::Escape($env:GITSTATION_RELEASE_VERSION)
           $secoes = @{}
           foreach ($arquivoDoChangelog in 'CHANGELOG.md', 'CHANGELOG.en.md') {
@@ -50,10 +49,19 @@ jobs:
           if ($secoes['CHANGELOG.md'].Groups['data'].Value -ne $secoes['CHANGELOG.en.md'].Groups['data'].Value) {
             throw "A data da versão $env:GITSTATION_RELEASE_VERSION difere entre CHANGELOG.md e CHANGELOG.en.md."
           }
-          $notas = $secoes['CHANGELOG.md'].Value.TrimEnd() + "`n`n### English`n`n" + $secoes['CHANGELOG.en.md'].Groups['notas'].Value.Trim()
+          $notasEmIngles = $secoes['CHANGELOG.en.md'].Groups['notas'].Value.Trim()
+          $notas = $secoes['CHANGELOG.md'].Value.TrimEnd() + "`n`n### English`n`n" + $notasEmIngles
           $arquivo = Join-Path $env:RUNNER_TEMP 'notas-gitstation.md'
           Set-Content -LiteralPath $arquivo -Value $notas -Encoding utf8
           "GITSTATION_RELEASE_NOTES=$arquivo" >> $env:GITHUB_ENV
+
+          # Só a página no GitHub mostra os destaques antes das notas bilíngues.
+          $destaques = [regex]::Matches($notasEmIngles, '(?m)^- \S[^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*') |
+            Select-Object -First 3 -ExpandProperty Value
+          $notasPublicas = "## Highlights`n`n$($destaques -join "`n")`n`n$notas"
+          $arquivoPublico = Join-Path $env:RUNNER_TEMP 'notas-github.md'
+          Set-Content -LiteralPath $arquivoPublico -Value $notasPublicas -Encoding utf8
+          "GITSTATION_GITHUB_RELEASE_NOTES=$arquivoPublico" >> $env:GITHUB_ENV
       - name: Gerar os pacotes Windows x64
         shell: pwsh
         run: ./publicar.ps1 -Versao $env:GITSTATION_RELEASE_VERSION -Notas $env:GITSTATION_RELEASE_NOTES
@@ -73,5 +81,5 @@ jobs:
             if (-not (Test-Path -LiteralPath $arquivo -PathType Leaf)) { throw "Pacote ausente: $arquivo" }
           }
           $titulo = "GitStation $env:GITSTATION_RELEASE_VERSION"
-          gh release create $env:GITHUB_REF_NAME @arquivos --repo $env:GITHUB_REPOSITORY --title $titulo --notes-file $env:GITSTATION_RELEASE_NOTES
+          gh release create $env:GITHUB_REF_NAME @arquivos --repo $env:GITHUB_REPOSITORY --title $titulo --notes-file $env:GITSTATION_GITHUB_RELEASE_NOTES
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
