@@ -1,14 +1,24 @@
 <p align="center">
-  <img src="docs/logo/logo_readme.png" alt="GitStation logo" width="128">
+  <img src="docs/logo/logo_readme.png" alt="GitStation logo" width="96">
 </p>
 
 <h1 align="center">GitStation</h1>
 
-<p align="center">A Git client for Windows made for people who work with many repositories at the same time.</p>
+<p align="center">
+  <strong>A Windows Git client for managing multiple repositories in one dashboard.</strong><br>
+  Check branch and working tree status, preview batch actions, and see the result for each repository.
+</p>
 
-See the current branch, working tree changes, and ahead/behind counts for all your repositories in one dashboard. Select the repositories you want to work on, preview a batch operation, and see which repositories succeeded and which need attention.
+<p align="center">
+  <a href="https://github.com/LirouVictor/gitstation/releases/latest"><img src="https://img.shields.io/github/v/release/LirouVictor/gitstation?label=release" alt="Latest GitStation release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-**[Download for Windows 10/11 (64-bit)](https://github.com/LirouVictor/gitstation/releases/latest)** · [Installation and requirements](#installation) · [Quick start](#quick-start)
+<p align="center">
+  <strong><a href="https://github.com/LirouVictor/gitstation/releases/latest">Download for Windows 10/11 (64-bit)</a></strong>
+  · <a href="#installation">Installation and requirements</a>
+  · <a href="#quick-start">Quick start</a>
+</p>
 
 <p align="center">
   <picture>
