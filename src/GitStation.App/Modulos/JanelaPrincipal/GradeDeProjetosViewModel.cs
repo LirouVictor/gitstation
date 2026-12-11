@@ -7,6 +7,7 @@ using GitStation.Core.Estado;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Personalizacao;
 using GitStation.Core.Projetos;
+using GitStation.Core.Repos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -46,12 +47,14 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     public GradeDeProjetosViewModel(
         IProjetos projetos, IConfiguracaoDeProjetos configuracao, ILeitorDeSituacao leitor, CoordenadorDeOperacoes coordenador,
         TimeProvider? relogio = null, PreferenciasDaJanelaServico? preferencias = null,
-        IPreferenciasDeAparencia? aparencia = null, ILeitorDeUltimoCommit? leitorDeCommits = null)
+        IPreferenciasDeAparencia? aparencia = null, ILeitorDeUltimoCommit? leitorDeCommits = null,
+        LeitorDePullRequest? leitorDePullRequests = null)
     {
         (_projetos, _configuracao, _leitor, _coordenador) = (projetos, configuracao, leitor, coordenador);
         _relogio = relogio ?? TimeProvider.System;
         _preferencias = preferencias;
         (_aparencia, _leitorDeCommits) = (aparencia, leitorDeCommits);
+        _leitorDePullRequests = leitorDePullRequests;
         if (aparencia is not null)
         {
             AplicarAparencia(aparencia.Valor);
@@ -137,7 +140,11 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     /// <summary>F5 ou botão Atualizar: lê de novo, mesmo dentro do intervalo.</summary>
     [RelayCommand]
-    public Task AtualizarAsync() => LerAsync();
+    public Task AtualizarAsync()
+    {
+        foreach (var item in _todos) item.PullRequestConsultadoEm = default;
+        return LerAsync();
+    }
 
     /// <summary>Janela voltou ao foco: só lê se passou o intervalo e não há operação nem leitura em curso.</summary>
     public Task AtualizarAoFocarAsync() =>
@@ -165,6 +172,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             await LerProjetosAsync(todos);
             _ultimaLeitura = _relogio.GetUtcNow();
             Lida?.Invoke();
+            LerPullRequestsAsync().SemEsperar();
         }
         catch (OperationCanceledException) when (_encerrar.IsCancellationRequested)
         {

@@ -148,7 +148,15 @@ public sealed partial class ItemDeProjeto(Projeto projeto, TomDeCor tomDoGrupo, 
         if (!_silencioso) aoMarcar(this, value);
     }
 
-    partial void OnSituacaoChanged(SituacaoDoProjeto? value) => OnPropertyChanged(string.Empty);
+    partial void OnSituacaoChanged(SituacaoDoProjeto? oldValue, SituacaoDoProjeto? newValue)
+    {
+        if (ChaveDe(oldValue) != ChaveDe(newValue))
+        {
+            ConsultaDePullRequest = null;
+            PullRequestConsultadoEm = default;
+        }
+        OnPropertyChanged(string.Empty);
+    }
 
     static bool Contem(string texto, string busca) =>
         BuscaDeComandos.Normalizar(texto).Contains(BuscaDeComandos.Normalizar(busca), StringComparison.Ordinal);

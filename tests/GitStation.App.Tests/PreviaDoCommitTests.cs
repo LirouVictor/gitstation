@@ -10,6 +10,8 @@ using GitStation.App.Modulos.OperacoesLote;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Diff;
+using GitStation.Core.Operacoes.Commit;
+using GitStation.Core.Projetos;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GitStation.App.Tests;
@@ -129,7 +131,29 @@ public sealed class PreviaDoCommitTests
 
     static MenuItem Item(Button botao, string texto) => botao.ContextMenu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, texto));
 
-    static void ComFormulario(IReadOnlyList<AlvoDeArquivoLocal> arquivos, Action<AlvoDeArquivoLocal, string> diff, Action<JanelaDeFormulario> verificar)
+    [Fact]
+    public void Rodape_conta_projetos_e_arquivos_de_acordo_com_o_escopo_e_branch()
+    {
+        var core = new Projeto("loja-core", @"C:\loja-core");
+        var web = new Projeto("loja-web", @"C:\loja-web");
+        var staged = new ArquivoAlterado("staged.cs", TipoAlteracao.Modificado, CodigoStatus: "M ");
+        var local = new ArquivoAlterado("local.cs", TipoAlteracao.Modificado, CodigoStatus: " M");
+        PreviaDeCommit[] previa = [new(core, "main", 2, 0, false, "", [staged, local]), new(web, "", 1, 0, false, "", [staged])];
+        ComFormulario([new(core.Caminho, staged), new(core.Caminho, local), new(web.Caminho, staged)], (_, _) => { },
+            janela =>
+            {
+                janela.TotalDoCommit.Text.Should().Be("1 projeto · 2 arquivos");
+                janela.ProjetosForaDoCommit.Text.Should().Contain("loja-web").And.Contain("branch");
+                Visuais.Descendentes(janela).OfType<TextBox>().Single(t => AutomationProperties.GetHelpText(t) == Aviso).Text = "nova";
+                janela.TotalDoCommit.Text.Should().Be("2 projetos · 3 arquivos");
+                Visuais.Descendentes(janela).OfType<ComboBox>().Single().SelectedItem = Staging;
+                janela.TotalDoCommit.Text.Should().Be("2 projetos · 2 arquivos");
+                janela.ProjetosForaDoCommit.Visibility.Should().Be(Visibility.Collapsed);
+            }, (escopo, branch) => ResumoDoCommit.De(previa, new("", SomenteStaging: escopo == Staging, NovaBranch: branch)));
+    }
+
+    static void ComFormulario(IReadOnlyList<AlvoDeArquivoLocal> arquivos, Action<AlvoDeArquivoLocal, string> diff,
+        Action<JanelaDeFormulario> verificar, Func<string, string, ResumoDoCommit>? resumir = null)
     {
         var pasta = Directory.CreateTempSubdirectory("gitstation-previa-commit-");
         try
@@ -146,7 +170,7 @@ public sealed class PreviaDoCommitTests
                     new CampoArquivosLocais(arquivos, () => Task.FromResult(arquivos),
                         (_, alvo, escopo) => { diff(alvo, escopo); return Task.CompletedTask; },
                         new AcoesEmArquivosLocais(null!), "escopo", (alvo, escopo) => escopo != Staging || alvo.Arquivo.EstaEmStaging,
-                        escopo => escopo != Staging),
+                        escopo => escopo != Staging, resumir),
                 ]));
                 janela.ShowActivated = false;
                 janela.ShowInTaskbar = false;

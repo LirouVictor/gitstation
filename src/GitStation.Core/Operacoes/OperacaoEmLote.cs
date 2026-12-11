@@ -72,6 +72,7 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
         var resumo = new ResumoDoLote<TResultado>(Nome, [.. itens, .. conclusao.Itens], interrompido)
         {
             NaoExecutados = [.. naoExecutados.Select(p => p.Nome)],
+            LinhasNaoExecutadas = [.. naoExecutados.Select(p => new LinhaDoResumo(p.Nome, Situacao.Aviso, "") { Caminho = p.Caminho })],
             CaminhosParaRetomar = [.. itens.Concat(conclusao.Itens).Where(i => i.Resultado.Situacao == Situacao.Erro)
                 .Select(i => i.Projeto.Caminho).Concat(naoExecutados.Select(p => p.Caminho)).Distinct(StringComparer.OrdinalIgnoreCase)],
             Observacoes = conclusao.Observacoes,

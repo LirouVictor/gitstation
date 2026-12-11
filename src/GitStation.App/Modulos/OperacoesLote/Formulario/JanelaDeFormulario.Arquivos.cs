@@ -54,6 +54,12 @@ public partial class JanelaDeFormulario
         barra.Children.Add(diff);
         barra.Children.Add(acoes);
         var linhas = new List<LinhaDeArquivo>();
+        var branch = _textos.Find(c => c.Campo.Chave == "branch").Caixa;
+        void AtualizarResumo()
+        {
+            if (campo.Resumir is { } resumir) ExibirResumoDoCommit(resumir(Escopo(), branch?.Text ?? ""));
+        }
+        if (branch is not null) branch.TextChanged += (_, _) => AtualizarResumo();
 
         void AtualizarBotoes()
         {
@@ -82,6 +88,7 @@ public partial class JanelaDeFormulario
                 : podeAlterar ? Textos.Ler("FormEscopoDefine")
                 : Textos.Ler("FormUsaStaging");
             AtualizarBotoes();
+            AtualizarResumo();
         }
 
         async Task AlterarAsync(bool apagar)
@@ -107,7 +114,22 @@ public partial class JanelaDeFormulario
 
         async Task VerDiffAsync()
         {
-            if (lista.SelectedItem is LinhaDeArquivo linha) await campo.VerDiff(this, linha.Alvo, Escopo());
+            if (_executandoAcaoDeArquivo || lista.SelectedItem is not LinhaDeArquivo linha) return;
+            _executandoAcaoDeArquivo = true;
+            Confirmar.IsEnabled = barra.IsEnabled = lista.IsEnabled = false;
+            try
+            {
+                await campo.VerDiff(this, linha.Alvo, Escopo());
+                if (campo.Resumir is null) return;
+                arquivos = await campo.Recarregar();
+                Exibir();
+            }
+            finally
+            {
+                _executandoAcaoDeArquivo = false;
+                Confirmar.IsEnabled = barra.IsEnabled = lista.IsEnabled = true;
+                AtualizarBotoes();
+            }
         }
 
         seletor.SelectionChanged += (_, _) => Exibir();
@@ -135,6 +157,17 @@ public partial class JanelaDeFormulario
         Incluir(barra);
         Incluir(lista);
         Exibir();
+    }
+
+    void ExibirResumoDoCommit(ResumoDoCommit resumo)
+    {
+        ResumoDoRodape.Visibility = Visibility.Visible;
+        TotalDoCommit.Text = resumo.Total;
+        ResumoDoRodape.ToolTip = string.Join(Environment.NewLine, resumo.Projetos.Select(p => p.Texto));
+        var fora = resumo.Projetos.Where(p => p.Motivo is not null).ToArray();
+        ProjetosForaDoCommit.Text = fora.Length == 1 ? fora[0].Texto
+            : fora.Length > 1 ? Textos.Formatar("CommitResumoProjetosDeFora", fora.Length) : "";
+        ProjetosForaDoCommit.Visibility = fora.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     ListBox CriarListaDaPrevia()

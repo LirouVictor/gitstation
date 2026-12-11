@@ -1515,4 +1515,51 @@ Log: {1}</value></data>
   <data name="FerrTagsDivergentesTexto" xml:space="preserve"><value>O git não move uma tag que já existe: estas ficaram no commit antigo. As marcadas vão para o commit do origin, uma por vez; a local antiga fica em backup/tag-*.</value></data>
   <data name="FerrTagsBackupAjuda" xml:space="preserve"><value>Desmarcado, o backup fica só neste computador.</value></data>
   <data name="FerrAtualizarMarcadas" xml:space="preserve"><value>Atualizar marcadas</value></data>
+  <data name="AtividadePainel" xml:space="preserve"><value>Atividade</value></data>
+  <data name="AtividadePainelDescricao" xml:space="preserve"><value>Mostrar painel de atividades por repositório</value></data>
+  <data name="AtividadeMarcarParaRetomar" xml:space="preserve"><value>Marcar para retomar</value></data>
+  <data name="AtividadeFiltrar" xml:space="preserve"><value>Filtrar resultados</value></data>
+  <data name="AtividadeTodos" xml:space="preserve"><value>Todos</value></data>
+  <data name="AtividadeConcluidos" xml:space="preserve"><value>Concluídos</value></data>
+  <data name="AtividadeAvisos" xml:space="preserve"><value>Avisos</value></data>
+  <data name="AtividadeFalhas" xml:space="preserve"><value>Falhas</value></data>
+  <data name="AtividadeNaoExecutados" xml:space="preserve"><value>Não executados</value></data>
+  <data name="AtividadeNaoExecutado" xml:space="preserve"><value>Não executado</value></data>
+  <data name="AtividadeOperacoes" xml:space="preserve"><value>Lotes recentes</value></data>
+  <data name="AtividadeSemResultados" xml:space="preserve"><value>Nenhum resultado neste filtro.</value></data>
+  <data name="AtividadeResultados" xml:space="preserve"><value>Resultados por repositório</value></data>
+  <data name="AtividadeResultado" xml:space="preserve"><value>Resultado</value></data>
+  <data name="AtividadeProximaAcao" xml:space="preserve"><value>Próxima ação</value></data>
+  <data name="AtividadeSemOperacoes" xml:space="preserve"><value>As operações em lote aparecem aqui.</value></data>
+  <data name="AtividadeConfigurarRemoto" xml:space="preserve"><value>Configurar remoto</value></data>
+  <data name="AtividadeProjetoRemovido" xml:space="preserve"><value>O projeto saiu da lista de repositórios.</value></data>
+  <data name="AtividadeResultadoOk" xml:space="preserve"><value>Concluído</value></data>
+  <data name="AtividadeResultadoAviso" xml:space="preserve"><value>Aviso</value></data>
+  <data name="AtividadeResultadoErro" xml:space="preserve"><value>Falha</value></data>
+  <data name="PullRequestColuna" xml:space="preserve"><value>Pull request</value></data>
+  <data name="PullRequestRascunho" xml:space="preserve"><value>Rascunho</value></data>
+  <data name="PullRequestChecksSemChecks" xml:space="preserve"><value>Sem checks</value></data>
+  <data name="PullRequestChecksAprovados" xml:space="preserve"><value>Checks OK</value></data>
+  <data name="PullRequestChecksPendentes" xml:space="preserve"><value>Checks pendentes</value></data>
+  <data name="PullRequestChecksFalharam" xml:space="preserve"><value>Checks falharam</value></data>
+  <data name="PullRequestIndisponivel" xml:space="preserve"><value>Indisponível</value></data>
+  <data name="PullRequestDicaIndisponivel" xml:space="preserve"><value>Confira a conexão e autentique o GitHub CLI com gh auth login.</value></data>
+  <data name="PullRequestAprovado" xml:space="preserve"><value>Revisão aprovada</value></data>
+  <data name="PullRequestMudancasPedidas" xml:space="preserve"><value>Mudanças solicitadas</value></data>
+  <data name="PullRequestRevisaoPendente" xml:space="preserve"><value>Revisão pendente</value></data>
+  <data name="PullRequestSemRevisao" xml:space="preserve"><value>Sem decisão de revisão</value></data>
+  <data name="PullRequestSemDados" xml:space="preserve"><value>Sem pull request aberto para a branch rastreada no GitHub.</value></data>
+  <data name="CommitEmLoteTitulo" xml:space="preserve"><value>Commit em lote</value></data>
+  <data name="CommitEmLoteConfirmar" xml:space="preserve"><value>Criar commits</value></data>
+  <data name="CommitResumoTotal" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="CommitResumoUmProjeto" xml:space="preserve"><value>{0} projeto</value></data>
+  <data name="CommitResumoProjetos" xml:space="preserve"><value>{0} projetos</value></data>
+  <data name="CommitResumoSemBranch" xml:space="preserve"><value>Falta indicar uma branch</value></data>
+  <data name="CommitResumoSemStaging" xml:space="preserve"><value>Sem arquivos em staging</value></data>
+  <data name="CommitResumoSemArquivosNoEscopo" xml:space="preserve"><value>Sem arquivos no escopo escolhido</value></data>
+  <data name="CommitResumoProjetosDeFora" xml:space="preserve"><value>{0} projetos ficarão de fora</value></data>
+  <data name="SaidaAoVivo" xml:space="preserve"><value>Saída ao vivo</value></data>
+  <data name="AtividadeLogDoLote" xml:space="preserve"><value>Log do lote</value></data>
+  <data name="AtividadeTituloLog" xml:space="preserve"><value>Log do lote · {0} · {1:g}</value></data>
+  <data name="AtividadeLogIndisponivel" xml:space="preserve"><value>O log deste lote não foi gravado. O resumo está disponível em Atividade.</value></data>
 </root>

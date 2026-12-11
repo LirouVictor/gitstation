@@ -43,19 +43,19 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
 
     IEnumerable<(string Nome, PedidoDeFormulario Pedido)> Exemplos()
     {
-        yield return ("commit", new("Commit", "A mesma mensagem será usada em cada projeto marcado.",
+        yield return ("commit", new("Commit em lote", "A mesma mensagem será usada em cada projeto marcado.",
         [
             new CampoInformacao("previa", "Projetos",
             [
-                "loja-core (feature/VENDAS-123-tela): 3 versionados, 1 novo",
-                "loja-web (feature/VENDAS-123-tela): 5 versionados, 0 novos",
+                "loja-core (feature/VENDAS-123-tela): 12 versionados, 0 novos",
+                "loja-web (feature/VENDAS-123-tela): 12 versionados, 0 novos",
                 "loja-dados: ignorado - detached HEAD - faça checkout de uma branch",
             ]),
             new CampoTexto("mensagem", "Mensagem do commit", SugestaoDeTicket.DaBranch("feature/VENDAS-123-tela") ?? "", VariasLinhas: true, Obrigatorio: true),
             new CampoOpcoes("escopo", "Arquivos no commit", ["Todos os versionados", "Incluir arquivos novos", "Somente staging"]),
             .. AcoesDeCommitEPush.CamposDeEnvioDoCommit(),
             ArquivosDeExemplo(),
-        ], "Commit", Altura: 740));
+        ], "Criar commits", Altura: 740));
 
         yield return ("excluir-branches", new("Excluir branches / tags", "Um nome por linha (ou separados por vírgula). Se não for branch, procura tag.",
         [
@@ -104,7 +104,8 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
             i % 2 == 0 ? @"C:\exemplos\loja-core" : @"C:\exemplos\loja-web",
             new($"src/main/servicos/Servico{i}.cs", GitStation.Core.Diff.TipoAlteracao.Modificado)))];
         return new(arquivos, () => Task.FromResult(arquivos), (_, _, _) => Task.CompletedTask,
-            servicos.GetRequiredService<Diff.AcoesEmArquivosLocais>(), "escopo", (_, _) => true, _ => true);
+            servicos.GetRequiredService<Diff.AcoesEmArquivosLocais>(), "escopo", (_, _) => true, _ => true,
+            (_, _) => new([new("loja-core", 12, null), new("loja-web", 12, null), new("loja-dados", 0, "Falta indicar uma branch")]));
     }
 
     static void Salvar(Window janela, string arquivo)

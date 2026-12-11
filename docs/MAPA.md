@@ -7,6 +7,8 @@ Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e
 | Funcionalidade | App | Core |
 |---|---|---|
 | Janela principal, grade de projetos, barra lateral de grupos | `GitStation.App/Modulos/JanelaPrincipal/JanelaPrincipal*`, `GradeDeProjetosViewModel`, `BarraLateralViewModel` | `GitStation.Core/Estado/` (situação de cada repositório: `LeitorDeSituacao`, `StatusPorcelainV2`) |
+| Painel de atividades por repositório | `JanelaPrincipal/PainelDeAtividade`, `JanelaPrincipal.Atividade` | `Operacoes/AtividadeDaSessao`, `Operacoes/Resultados`, `Personalizacao/PreferenciasDeAparencia` |
+| Pull requests na grade | `JanelaPrincipal/GradeDeProjetosViewModel.PullRequests`, `ItemDeProjeto.PullRequest` | `Repos/LeitorDePullRequest` |
 | Barra de pílulas (Fetch, Pull, Commit...) e personalização | `JanelaPrincipal/BarraDeAcoesViewModel`, `OrganizacaoDaBarra`, `JanelaPrincipal.PersonalizarBarra` | `Comandos/` (catálogo) |
 | Menu de contexto do projeto | `JanelaPrincipal/JanelaPrincipal.MenuDaGrade`, `AcoesDoProjeto` | — |
 | Cadastrar, clonar e inicializar repositórios | `JanelaPrincipal/PainelDeProjetos` | `Projetos/` (`CatalogoDeProjetos`, `ResolvedorDeProjetos`), `Repos/ClonagemDeRepositorio` |
@@ -25,6 +27,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 |---|---|
 | Fetch, Pull, Pull com rebase, Pull com stash | `Operacoes/Fetch`, `Operacoes/Pull`, `Operacoes/Sync` |
 | Commit (inclusive somente staging ou criar branch em detached HEAD), Push, Push multirremoto | `Operacoes/Commit`, `Operacoes/Push`, `Operacoes/Ferramentas/PushMultiRemotoEmLote`, `Repos/DestinoRemoto` |
+| Resumo no rodapé da confirmação de commit em lote | `OperacoesLote/ResumoDoCommit`, `Formulario/JanelaDeFormulario.Arquivos` |
 | Corrigir último commit, gerenciar remotos, escolher o pai no revert de merge | App: `OperacoesLote/AcoesDeEdicaoGit`; Core: `Operacoes/Commit/AmendEmProjeto`, `Operacoes/Remotos`, `Operacoes/Revert` |
 | Checkout e alinhamento de dependências por tag | `Operacoes/Checkout` (`CheckoutEmLote`, `AlinhamentoDeCheckout`) |
 | Tags locais que divergem do origin (aviso no fetch, pergunta no checkout, Atualizar tags divergentes com backup) | `Operacoes/Tags` (`TagsDoOrigin`, `AtualizarTagsEmLote`; tela: `AcoesDeFerramentas.TagsDivergentesAsync`) |

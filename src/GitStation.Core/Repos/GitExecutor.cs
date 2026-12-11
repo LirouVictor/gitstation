@@ -30,7 +30,7 @@ public sealed class GitExecutor(IProcessoRunner runner, IAmbienteSsh ssh, string
         var comando = new ComandoProcesso(
             executavel, ["-c", "color.ui=false", "-c", "core.quotepath=false", .. args.Argumentos], args.Repositorio, ambiente, args.Timeout ?? _timeoutPadrao, args.Entrada);
         var detalhes = console is { RegistrarComandoGit: true } ? console : null;
-        detalhes?.Escrever($"[{DetalhesDoGit.Contexto(args)}] > {DetalhesDoGit.Comando(args)}", TipoDeLinha.Comando);
+        detalhes?.EscreverDetalheGit($"[{DetalhesDoGit.Contexto(args)}] > {DetalhesDoGit.Comando(args)}", TipoDeLinha.Comando);
         var resultado = await runner.ExecutarAsync(comando, cancelar);
         if (detalhes is not null) DetalhesDoGit.RegistrarResultado(detalhes, args, resultado);
         return resultado;

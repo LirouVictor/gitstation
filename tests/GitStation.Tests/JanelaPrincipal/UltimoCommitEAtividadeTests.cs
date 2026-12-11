@@ -1,3 +1,4 @@
+using GitStation.Core.Armazenamento;
 using GitStation.Core.Estado;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Saida;
@@ -101,6 +102,28 @@ public sealed class UltimoCommitEAtividadeTests : IDisposable
     }
 
     [Fact]
+    public void Historico_reabre_com_projetos_acoes_e_alvos_para_retentar()
+    {
+        var arquivo = new Armazenamento<RegistroDeAtividade[]>(new(_repo.Raiz), "atividades", padrao: () => []);
+        var projeto = _repo.ComoProjeto();
+        var aviso = ResultadoDoProjeto<int>.Aviso("Sem remoto") with { Acao = AcaoDoResultado.ConfigurarRemoto };
+        using (var primeira = new AtividadeDaSessao(arquivo: arquivo))
+            primeira.Registrar(new ResumoDoLote<int>("Fetch", [new(projeto, aviso)], true)
+            {
+                LinhasNaoExecutadas = [new("pendente", Situacao.Aviso, "") { Caminho = _repo.Origin }],
+                CaminhosParaRetomar = [_repo.Origin],
+            });
+
+        using var reaberta = new AtividadeDaSessao(arquivo: arquivo);
+        reaberta.Recentes.Should().BeEmpty();
+        var registro = reaberta.Historico.Should().ContainSingle().Subject;
+        registro.Linhas.Should().ContainSingle().Which.Should().Be(
+            new LinhaDoResumo(projeto.Nome, Situacao.Aviso, "Sem remoto") { Caminho = projeto.Caminho, Acao = AcaoDoResultado.ConfigurarRemoto });
+        registro.NaoExecutadas.Should().ContainSingle().Which.Caminho.Should().Be(_repo.Origin);
+        registro.CaminhosParaRetomar.Should().Equal(_repo.Origin);
+    }
+
+    [Fact]
     public async Task Atividade_ouve_o_resumo_que_vai_para_a_Saida()
     {
         var saida = new SaidaDeOperacoes();
@@ -111,5 +134,23 @@ public sealed class UltimoCommitEAtividadeTests : IDisposable
 
         atividade.Ultimo!.Operacao.Should().Be("Push");
         saida.Linhas.Should().Contain(l => l.Texto == atividade.Ultimo.TituloNaSaida);
+    }
+
+    [Fact]
+    public async Task Log_arquivado_oculta_credenciais_tambem_em_linhas_fora_dos_detalhes_git()
+    {
+        var saida = new SaidaDeOperacoes();
+        var dialogos = new DialogosComResumoNaSaida(new DialogosFalsos(), saida);
+        using var atividade = new AtividadeDaSessao(dialogos);
+        using (saida.IniciarEscopoGit())
+        {
+            saida.Escrever("Falha em https://usuario:senha@example.org/repo?token=segredo");
+            await dialogos.MostrarResumoAsync(Resumo("Push", Situacao.Erro));
+            saida.Escrever("Limpeza concluída depois do resumo");
+        }
+
+        var texto = string.Join("\n", atividade.Ultimo!.Log.Select(l => l.Texto));
+        texto.Should().Contain("https://example.org/repo").And.Contain("Limpeza concluída depois do resumo")
+            .And.NotContain("usuario:senha").And.NotContain("token=segredo");
     }
 }

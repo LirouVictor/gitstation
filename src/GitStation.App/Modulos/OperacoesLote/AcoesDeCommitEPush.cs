@@ -51,13 +51,14 @@ public sealed class AcoesDeCommitEPush(
             new CampoOpcoes("escopo", Textos.Ler("OperacaoArquivosNoCommit"), [Textos.Ler("OperacaoTodosOsVersionados"), todos, somenteStaging]),
             .. CamposDeEnvioDoCommit(),
             new CampoArquivosLocais(ArquivosDaPrevia(previa),
-                async () => ArquivosDaPrevia(await commit.ListarAsync(marcados)),
+                async () => ArquivosDaPrevia(previa = await commit.ListarAsync(marcados)),
                 (dona, alvo, escolha) => diff.AbrirAsync(new(alvo.Repositorio, alvo.Arquivo.Caminho), dona, modal: true,
                     escopoInicial: escolha == somenteStaging ? GitStation.Core.Diff.EscopoDoDiff.Staging : GitStation.Core.Diff.EscopoDoDiff.Todas),
-                acoesNosArquivos, "escopo", (alvo, escolha) => Escopo(escolha).Inclui(alvo.Arquivo), escolha => escolha != somenteStaging),
+                acoesNosArquivos, "escopo", (alvo, escolha) => Escopo(escolha).Inclui(alvo.Arquivo), escolha => escolha != somenteStaging,
+                (escolha, branch) => ResumoDoCommit.De(previa, Escopo(escolha) with { NovaBranch = branch })),
         ]);
-        var pedido = new PedidoDeFormulario("Commit", Textos.Ler("OperacaoAMesmaMensagemSeraUsadaEm"),
-            campos, "Commit", Altura: 740);
+        var pedido = new PedidoDeFormulario(Textos.Ler("CommitEmLoteTitulo"), Textos.Ler("OperacaoAMesmaMensagemSeraUsadaEm"),
+            campos, Textos.Ler("CommitEmLoteConfirmar"), Altura: 740);
         if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario r) return;
         await acoes.Rodar(commit, Escopo(r.Texto("escopo")) with
         {

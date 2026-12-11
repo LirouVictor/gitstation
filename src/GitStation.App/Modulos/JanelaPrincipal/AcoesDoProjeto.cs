@@ -247,6 +247,8 @@ public sealed class AcoesDoProjeto(
         }
     }
 
+    public void AbrirPullRequest(Uri url) => Iniciar(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
+
     void Iniciar(ProcessStartInfo info)
     {
         try

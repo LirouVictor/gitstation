@@ -245,6 +245,12 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set => _aparencia.Alterar(p => p with { SaidaEmFaixa = value });
     }
 
+    public bool PainelDeAtividades
+    {
+        get => Preferencias.PainelDeAtividades;
+        set => _aparencia.Alterar(p => p with { PainelDeAtividades = value });
+    }
+
     public bool BuscaUnica
     {
         get => Preferencias.BuscaUnica;

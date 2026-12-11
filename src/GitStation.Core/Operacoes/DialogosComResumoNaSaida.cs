@@ -12,6 +12,7 @@ public sealed class DialogosComResumoNaSaida(IServicoDeDialogos interno, SaidaDe
     readonly TimeProvider _relogio = relogio ?? TimeProvider.System;
 
     public event Action<IResumoDoLote>? ResumoPronto;
+    internal event Action<IResumoDoLote, IReadOnlyList<LinhaDeSaida>>? ResumoComLogPronto;
 
     public Task<bool> ConfirmarAsync(Previa previa) => interno.ConfirmarAsync(previa);
 
@@ -21,8 +22,11 @@ public sealed class DialogosComResumoNaSaida(IServicoDeDialogos interno, SaidaDe
 
     public Task MostrarResumoAsync(IResumoDoLote resumo)
     {
-        foreach (var linha in FormatadorDeResumo.Linhas(resumo, _relogio.GetLocalNow().DateTime))
+        var linhas = FormatadorDeResumo.Linhas(resumo, _relogio.GetLocalNow().DateTime);
+        foreach (var linha in linhas)
             saida.Escrever(linha.Texto, linha.Tipo);
+        if (ResumoComLogPronto is { } publicar)
+            saida.AoConcluirLote(log => publicar(resumo, log), linhas);
         ResumoPronto?.Invoke(resumo);
         return Task.CompletedTask;
     }

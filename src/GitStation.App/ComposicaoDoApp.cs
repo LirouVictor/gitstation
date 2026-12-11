@@ -76,7 +76,7 @@ public static class ComposicaoDoApp
         servicos.AddGitStationCore(pasta);
         servicos.AddSingleton<GitStation.Core.Operacoes.Checkout.AlinhamentoDeCheckout>();
         AdicionarAparencia(servicos, pasta);
-        AdicionarTelas(servicos);
+        AdicionarTelas(servicos, pasta, modo);
         AdicionarJanelaPrincipal(servicos, pasta, modo);
         if (modo.Galeria) AdicionarGaleria(servicos);
         if (modo.GaleriaPrincipal) AdicionarGaleriaPrincipal(servicos);
@@ -115,13 +115,14 @@ public static class ComposicaoDoApp
         servicos.AddModulo<AparenciaModulo>();
     }
 
-    static void AdicionarTelas(IServiceCollection servicos)
+    static void AdicionarTelas(IServiceCollection servicos, PastaDeDados pasta, ModoDeInicio modo)
     {
         // O resumo de lote vai para a Saída da janela principal; confirmações e erros seguem como diálogos.
         servicos.AddSingleton<ServicoDeDialogos>();
         servicos.AddSingleton(sp => new DialogosComResumoNaSaida(sp.GetRequiredService<ServicoDeDialogos>(), sp.GetRequiredService<SaidaDeOperacoes>()));
         servicos.AddSingleton<IServicoDeDialogos>(sp => sp.GetRequiredService<DialogosComResumoNaSaida>());
-        servicos.AddSingleton(sp => new AtividadeDaSessao(sp.GetRequiredService<DialogosComResumoNaSaida>()));
+        servicos.AddSingleton(sp => new AtividadeDaSessao(sp.GetRequiredService<DialogosComResumoNaSaida>(),
+            arquivo: modo.Normal ? new Armazenamento<RegistroDeAtividade[]>(pasta, "atividades", padrao: () => []) : null));
         servicos.AddSingleton<IServicoDeJanelas, ServicoDeJanelas>();
         servicos.AddTransient<PaletaDeComandosViewModel>();
         servicos.AddSingleton(sp => new ContextoDeJanela(
@@ -171,6 +172,7 @@ public static class ComposicaoDoApp
         servicos.AddModulo<PersonalizacaoModulo>();
         servicos.AddSobreAtualizacoes(gitStation: true);
         servicos.AddSingleton<GradeDeProjetosViewModel>();
+        if (!modo.GaleriaPrincipal) servicos.AddSingleton<LeitorDePullRequest>();
         servicos.AddSingleton<BarraLateralViewModel>();
         servicos.AddSingleton<SaidaViewModel>();
         servicos.AddSingleton<BarraDeAcoesViewModel>();

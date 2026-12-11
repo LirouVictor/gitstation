@@ -39,6 +39,15 @@ public sealed class TextoDaSaida : RichTextBox
         _rolagem = null;
     }
 
+    internal void ExibirHistorico(IReadOnlyList<LinhaDeSaida> linhas)
+    {
+        Desligar();
+        Document.Blocks.Clear();
+        foreach (var linha in linhas) Adicionar(linha);
+        CaretPosition = Document.ContentStart;
+        ScrollToHome();
+    }
+
     void AoMudarLinhas(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Reset) Document.Blocks.Clear();

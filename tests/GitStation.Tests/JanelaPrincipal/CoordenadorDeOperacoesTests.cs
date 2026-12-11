@@ -1,4 +1,5 @@
 using GitStation.Core.Operacoes.Checkout;
+using GitStation.Core.Armazenamento;
 using GitStation.Core.Operacoes.Ferramentas;
 using GitStation.Core.Operacoes.Pull;
 using GitStation.Core.Operacoes.Stash;
@@ -73,6 +74,33 @@ public sealed class CoordenadorDeOperacoesTests : IDisposable
     }
 
     [Fact]
+    public async Task Logs_de_lotes_com_o_mesmo_titulo_reabrem_separados_e_com_detalhes()
+    {
+        var arquivo = new Armazenamento<RegistroDeAtividade[]>(new(_repo.Raiz), "atividades", padrao: () => []);
+        var git = GitDeTeste.Criar(_saida);
+        var tags = new TagEmMassaEmLote(_projetos, _dialogos, _coordenador, git, new ConsultasGit(git));
+        using (var atividade = new AtividadeDaSessao(_dialogos, arquivo: arquivo))
+        {
+            _saida.DetalharGit = false;
+            await _coordenador.ExecutarAsync(tags, new OpcoesDeTag("primeira", Enviar: false));
+            _saida.Escrever("Mensagem entre lotes");
+            await _coordenador.ExecutarAsync(tags, new OpcoesDeTag("segunda", Enviar: false));
+            _saida.Texto().Should().NotContain("git tag segunda HEAD");
+            _saida.Limpar();
+        }
+
+        using var reaberta = new AtividadeDaSessao(arquivo: arquivo);
+        reaberta.Historico.Should().HaveCount(2);
+        var (segundo, primeiro) = (reaberta.Historico[0], reaberta.Historico[1]);
+        primeiro.TituloNaSaida.Should().Be(segundo.TituloNaSaida);
+        primeiro.Log.Select(l => l.Texto).Should().Contain(s => s.Contains("git tag primeira HEAD")).And.NotContain(s => s.Contains("segunda"));
+        segundo.Log.Select(l => l.Texto).Should().Contain(s => s.Contains("git tag segunda HEAD"))
+            .And.NotContain(s => s.Contains("primeira") || s.Contains("Mensagem entre lotes"));
+        primeiro.Log[0].Tipo.Should().Be(TipoDeLinha.Comando);
+        segundo.Log.Should().Contain(l => l.Tipo == TipoDeLinha.Titulo);
+    }
+
+    [Fact]
     public async Task Pull_traz_o_commit_do_origin()
     {
         _repo.AvancarOrigin();
@@ -144,12 +172,15 @@ public sealed class CoordenadorDeOperacoesTests : IDisposable
         var segundo = RepositorioDescartavel.Criar();
         try
         {
+            using var atividade = new AtividadeDaSessao(_dialogos);
             _projetos.Adicionar(segundo.ComoProjeto("p2"));
             _projetos.Marcar(segundo.Caminho, true);
             var operacao = new OperacaoLenta(_projetos, _dialogos, _coordenador);
 
             var execucao = _coordenador.ExecutarAsync(operacao, 0);
             await operacao.PrimeiroIniciou.Task;
+            _saida.Escrever("Mensagem fora do escopo em execução");
+            _saida.Limpar();
             _coordenador.PararApos();
             operacao.Liberar.SetResult();
             var r = await execucao;
@@ -158,6 +189,8 @@ public sealed class CoordenadorDeOperacoesTests : IDisposable
             r.Valor.Itens.Should().ContainSingle();
             r.Valor.NaoExecutados.Should().Equal("p2");
             _saida.Texto().Should().Contain("Parando após o projeto atual").And.Contain("Não executados: p2");
+            var log = atividade.Ultimo!.Log.Select(l => l.Texto);
+            log.Should().Contain("[1/2] p1…").And.Contain("Parando após o projeto atual…").And.NotContain("Mensagem fora do escopo em execução");
         }
         finally
         {

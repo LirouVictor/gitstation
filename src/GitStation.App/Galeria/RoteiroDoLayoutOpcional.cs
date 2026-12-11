@@ -4,6 +4,8 @@ using GitStation.App.Tema;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Personalizacao;
 using GitStation.Core.Projetos;
+using GitStation.Core.Repos;
+using GitStation.Core.Saida;
 
 namespace GitStation.App.Galeria;
 
@@ -58,6 +60,7 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 await esperar(300);
             }
             await BuscaUnicaAsync(janela, salvar, esperar, antes);
+            await PainelDeAtividadeAsync(janela, salvar, esperar, antes);
         }
         finally
         {
@@ -65,6 +68,65 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
         }
 
         return _verificacoes;
+    }
+
+    async Task PainelDeAtividadeAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar, PreferenciasDeAparencia antes)
+    {
+        preferencias.Alterar(_ => antes with { PainelDeAtividades = true });
+        modelo.Grade.Busca = "loja";
+        modelo.Saida.Abrir();
+        var web = modelo.Grade.Visiveis.Single(i => i.Nome == "loja-web");
+        web.ConsultaDePullRequest = new(new(128, new("https://github.com/exemplo/loja-web/pull/128"), false, ChecksDoPullRequest.Aprovados, "APPROVED"));
+        atividade.Registrar(new ResumoDoLote<int>("Fetch",
+        [
+            Item("loja-core", ResultadoDoProjeto<int>.Ok(1, "Atualizado")),
+            Item("loja-web", ResultadoDoProjeto<int>.Ok(1, "Já atualizado")),
+            Item("loja-dados", ResultadoDoProjeto<int>.Aviso("Sem remoto configurado") with { Acao = AcaoDoResultado.ConfigurarRemoto }),
+        ], false),
+        [
+            new(DateTime.Now, "> Fetch", TipoDeLinha.Comando),
+            new(DateTime.Now, "[1/3] loja-core…", TipoDeLinha.Fraco),
+            new(DateTime.Now, "[loja-core] > git fetch --all --prune", TipoDeLinha.Comando),
+            new(DateTime.Now, "== Fetch: 2 ok, 1 com aviso, 0 com erro ==", TipoDeLinha.Titulo),
+            new(DateTime.Now, "  ! loja-dados: Sem remoto configurado", TipoDeLinha.Aviso),
+        ]);
+        try
+        {
+            var painel = janela.DetalhesDaAtividade;
+            foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro })
+            {
+                tema.Trocar(id, animar: false);
+                painel.Filtro.SelectedIndex = 0;
+                await esperar(600);
+                Conferir($"{id}: atividade mostra o resultado de cada projeto", painel.IsVisible && painel.Resultados.Items.Count == 3);
+                salvar($"atividade-{id}");
+                painel.Filtro.SelectedIndex = 2;
+                await esperar(200);
+                Conferir($"{id}: filtro de avisos mantém só o repositório sem remoto", painel.Resultados.Items.Count == 1);
+                salvar($"atividade-{id}-avisos");
+                painel.AbrirLogDoLote.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                await esperar(200);
+                Conferir($"{id}: Abrir log mostra os detalhes do lote selecionado",
+                    janela.PainelDoLogDoLote.IsVisible && !janela.PainelDaSaida.IsVisible && janela.LogDoLote.Document.Blocks.Count == 5);
+                salvar($"atividade-log-{id}");
+                janela.VoltarDoLog.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                Conferir($"{id}: voltar do log mantém o lote e o filtro", painel.IsVisible && painel.Resultados.Items.Count == 1);
+                painel.Operacoes.SelectedIndex = 1;
+                painel.AbrirLogDoLote.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                Conferir($"{id}: lote antigo sem log tem aviso próprio", janela.LogIndisponivel.IsVisible && !janela.LogDoLote.IsVisible);
+                janela.AbrirSaidaAoVivoDoLog.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                Conferir($"{id}: Saída ao vivo volta ao console da sessão", janela.PainelDaSaida.IsVisible && !janela.PainelDoLogDoLote.IsVisible);
+                janela.AbrirAtividade.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                painel.Operacoes.SelectedIndex = 0;
+            }
+            preferencias.Alterar(p => p with { PainelDeAtividades = false });
+            Conferir("painel desativado libera a Saída", !painel.IsVisible && janela.PainelDaSaida.IsVisible);
+        }
+        finally
+        {
+            web.ConsultaDePullRequest = null;
+            modelo.Grade.Busca = "";
+        }
     }
 
     // Opção Busca única, sozinha e com o resto do layout opcional: campo no topo, lista de comandos e busca sem resultado.

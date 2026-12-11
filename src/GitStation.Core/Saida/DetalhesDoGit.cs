@@ -35,7 +35,7 @@ internal static partial class DetalhesDoGit
             RegistrarTexto(console, contexto, resultado.Texto, TipoDeLinha.Fraco);
         RegistrarTexto(console, contexto, resultado.TextoErro, TipoDeLinha.Fraco);
         if (resultado.FalhaAoIniciar is { } falha) RegistrarTexto(console, contexto, falha, TipoDeLinha.Fraco);
-        console.Escrever(Mensagens.Formatar("GitTerminou", contexto, estado, resultado.Duracao.TotalSeconds), TipoDeLinha.Fraco);
+        console.EscreverDetalheGit(Mensagens.Formatar("GitTerminou", contexto, estado, resultado.Duracao.TotalSeconds), TipoDeLinha.Fraco);
     }
 
     static void RegistrarTexto(SaidaDeOperacoes console, string contexto, string texto, TipoDeLinha tipo)
@@ -46,10 +46,10 @@ internal static partial class DetalhesDoGit
         {
             var segura = OcultarCredenciais(linha);
             if (segura.Length > MaximoDeCaracteres) segura = segura[..MaximoDeCaracteres] + "…";
-            console.Escrever($"[{contexto}] {segura}", tipo);
+            console.EscreverDetalheGit($"[{contexto}] {segura}", tipo);
         }
         if (linhas.Length > MaximoDeLinhas)
-            console.Escrever(Mensagens.Formatar("GitLinhasOmitidas", contexto, linhas.Length - MaximoDeLinhas), tipo);
+            console.EscreverDetalheGit(Mensagens.Formatar("GitLinhasOmitidas", contexto, linhas.Length - MaximoDeLinhas), tipo);
     }
 
     internal static string OcultarCredenciais(string texto)

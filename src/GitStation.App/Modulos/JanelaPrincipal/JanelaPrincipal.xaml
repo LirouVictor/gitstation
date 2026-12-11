@@ -686,11 +686,41 @@
             <DataGridTemplateColumn Header="{loc:Texto Arquivos}" c:PreferenciasDeColunas.Id="arquivos" Width="0.7*" MinWidth="65">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding ArquivosTexto}" ToolTip="{Binding ArquivosDica}" VerticalAlignment="Center" Foreground="{DynamicResource Tema.Texto}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{loc:Texto Rastreamento}" c:PreferenciasDeColunas.Id="rastreamento" Width="1*" MinWidth="65">
+            <DataGridTemplateColumn Header="{loc:Texto Rastreamento}" c:PreferenciasDeColunas.Id="rastreamento" Width="1*" MinWidth="110">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate><ItemsControl ToolTip="{Binding Situacao.Estado.Upstream}" ItemsSource="{Binding EtiquetasDeOrigin}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl></DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="{loc:Texto PullRequestColuna}" c:PreferenciasDeColunas.Id="pull-request" Width="1.2*" MinWidth="148">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <Grid ToolTip="{Binding PullRequestDica}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PullRequestTexto}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Tema.TextoFraco}"
+                               Visibility="{Binding TemPullRequest, Converter={x:Static c:Conversores.OcultoSe}}"/>
+                    <Button Click="AoAbrirPullRequest" Padding="0" HorizontalContentAlignment="Left"
+                            BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Tema.MarcaAzul}"
+                            AutomationProperties.Name="{Binding PullRequestDica}"
+                            Visibility="{Binding TemPullRequest, Converter={x:Static c:Conversores.VisivelSe}}">
+                      <DockPanel>
+                        <Ellipse DockPanel.Dock="Left" Width="7" Height="7" Margin="0,0,5,0" VerticalAlignment="Center">
+                          <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                              <Setter Property="Fill" Value="{DynamicResource Tema.TextoFraco}"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding ConsultaDePullRequest.PullRequest.Checks}" Value="Aprovados"><Setter Property="Fill" Value="{DynamicResource Tema.Verde}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding ConsultaDePullRequest.PullRequest.Checks}" Value="Pendentes"><Setter Property="Fill" Value="{DynamicResource Tema.Laranja}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding ConsultaDePullRequest.PullRequest.Checks}" Value="Falharam"><Setter Property="Fill" Value="{DynamicResource Tema.Vermelho}"/></DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding PullRequestTexto}" TextTrimming="CharacterEllipsis"/>
+                      </DockPanel>
+                    </Button>
+                  </Grid>
+                </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
             <!-- Opção Linhas detalhadas: assunto em cima, "há 2 h · autor" embaixo. -->
@@ -746,7 +776,7 @@
           <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Border Height="2" CornerRadius="1" Background="{DynamicResource Tema.Borda}" VerticalAlignment="Center" Margin="40,0"/></Border></ControlTemplate></Thumb.Template>
         </Thumb>
 
-        <Border Grid.Row="2" Background="{DynamicResource Tema.Console}" CornerRadius="{StaticResource Raio.Controle}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1">
+        <Border x:Name="PainelDaSaida" Grid.Row="2" Background="{DynamicResource Tema.Console}" CornerRadius="{StaticResource Raio.Controle}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1">
           <Grid>
             <Grid.RowDefinitions><RowDefinition x:Name="LinhaDoCabecalhoDaSaida" Height="30"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid Background="Transparent" MouseLeftButtonUp="AoClicarCabecalhoDaSaida" Margin="10,0,6,0">
@@ -767,6 +797,8 @@
                   <Style.Triggers><DataTrigger Binding="{Binding Recolhida}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
               </TextBlock>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="AbrirAtividade" Content="{loc:Texto AtividadePainel}" Style="{StaticResource BotaoDaSaida}"
+                        Visibility="Collapsed" Click="AoAbrirAtividade" Margin="0,0,6,0"/>
                 <Button x:Name="AbrirLog" Style="{StaticResource BotaoDaSaida}" Click="AoAlternarSaida" Visibility="Collapsed" Padding="8,0" AutomationProperties.Name="{loc:Texto AbrirLog}">
                   <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="ChevronUp24" FontSize="13" Margin="0,0,5,0"/><TextBlock Text="{loc:Texto AbrirLog}"/></StackPanel>
                 </Button>
@@ -790,6 +822,34 @@
                              Style="{x:Null}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12" VerticalScrollBarVisibility="Auto"
                              Foreground="{DynamicResource Tema.ConsoleTexto}" AutomationProperties.Name="{loc:Texto TextoSaida}"/>
           </Grid>
+        </Border>
+        <vm:PainelDeAtividade x:Name="DetalhesDaAtividade" Grid.Row="2" Visibility="Collapsed"/>
+        <Border x:Name="PainelDoLogDoLote" Grid.Row="2" Visibility="Collapsed" Background="{DynamicResource Tema.Console}"
+                BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1" CornerRadius="{StaticResource Raio.Controle}" Padding="10,4">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                <Button x:Name="VoltarDoLog" Content="{loc:Texto AtividadePainel}" Style="{StaticResource BotaoDaSaida}" Click="AoAbrirAtividade" Margin="0,0,4,0"/>
+                <Button x:Name="AbrirSaidaAoVivoDoLog" Content="{loc:Texto SaidaAoVivo}" Style="{StaticResource BotaoDaSaida}" Click="AoAbrirSaidaAoVivo" Margin="0,0,4,0"/>
+                <Button x:Name="CopiarLogDoLote" Style="{StaticResource BotaoDaSaida}" Click="AoCopiarLogDoLote"
+                        ToolTip="{loc:Texto CopiarSaida}" AutomationProperties.Name="{loc:Texto CopiarSaida}">
+                  <ui:SymbolIcon Symbol="Copy24" FontSize="14"/>
+                </Button>
+                <Button Style="{StaticResource BotaoDaSaida}" Click="AoRecolherLogDoLote" AutomationProperties.Name="{loc:Texto SaidaRecolher}">
+                  <ui:SymbolIcon Symbol="ChevronDown24" FontSize="14"/>
+                </Button>
+              </StackPanel>
+              <TextBlock x:Name="TituloDoLogDoLote" FontWeight="SemiBold" Foreground="{DynamicResource Tema.ConsoleTexto}"
+                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </DockPanel>
+            <Grid>
+              <vm:TextoDaSaida x:Name="LogDoLote" Background="Transparent" BorderThickness="0" Padding="0"
+                               Style="{x:Null}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12" VerticalScrollBarVisibility="Auto"
+                               Foreground="{DynamicResource Tema.ConsoleTexto}" AutomationProperties.Name="{loc:Texto AtividadeLogDoLote}"/>
+              <TextBlock x:Name="LogIndisponivel" Text="{loc:Texto AtividadeLogIndisponivel}" Visibility="Collapsed"
+                         Foreground="{DynamicResource Tema.ConsoleTextoFraco}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </Grid>
+          </DockPanel>
         </Border>
       </Grid>
 

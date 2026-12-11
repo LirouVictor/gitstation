@@ -1,0 +1,71 @@
+<UserControl x:Class="GitStation.App.Modulos.JanelaPrincipal.PainelDeAtividade"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao"
+             xmlns:c="clr-namespace:GitStation.App.Controles">
+  <Border Background="{DynamicResource Tema.Painel}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
+          CornerRadius="{StaticResource Raio.Controle}" Padding="10,6">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,5">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+          <Button x:Name="Retomar" Content="{loc:Texto AtividadeMarcarParaRetomar}" Click="AoRetomar" Margin="0,0,6,0"/>
+          <Button x:Name="AbrirLogDoLote" Content="{loc:Texto AbrirLog}" Click="AoAbrirLog" Margin="0,0,6,0"/>
+          <Button Content="{loc:Texto SaidaAoVivo}" Click="AoAbrirSaidaAoVivo" Margin="0,0,6,0"/>
+          <Button Content="⌄" AutomationProperties.Name="{loc:Texto SaidaRecolher}" Click="AoRecolher"/>
+        </StackPanel>
+        <TextBlock Text="{loc:Texto AtividadePainel}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+      </DockPanel>
+      <DockPanel Grid.Row="1" Margin="0,0,0,5">
+        <ComboBox x:Name="Filtro" DockPanel.Dock="Right" MinWidth="118" Margin="6,0,0,0" SelectedIndex="0"
+                  AutomationProperties.Name="{loc:Texto AtividadeFiltrar}" SelectionChanged="AoFiltrar">
+          <ComboBoxItem Content="{loc:Texto AtividadeTodos}"/>
+          <ComboBoxItem Content="{loc:Texto AtividadeConcluidos}"/>
+          <ComboBoxItem Content="{loc:Texto AtividadeAvisos}"/>
+          <ComboBoxItem Content="{loc:Texto AtividadeFalhas}"/>
+          <ComboBoxItem Content="{loc:Texto AtividadeNaoExecutados}"/>
+        </ComboBox>
+        <ComboBox x:Name="Operacoes" HorizontalContentAlignment="Stretch" DisplayMemberPath="Titulo"
+                  AutomationProperties.Name="{loc:Texto AtividadeOperacoes}" SelectionChanged="AoFiltrar"/>
+      </DockPanel>
+      <Grid x:Name="CabecalhoDosResultados" Grid.Row="2" Margin="6,0,18,4">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="152"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{loc:Texto Projeto}" Style="{StaticResource Texto.Legenda}"/>
+        <TextBlock Grid.Column="1" Text="{loc:Texto AtividadeResultado}" Margin="8,0" Style="{StaticResource Texto.Legenda}"/>
+        <TextBlock Grid.Column="2" Text="{loc:Texto AtividadeProximaAcao}" Style="{StaticResource Texto.Legenda}"/>
+      </Grid>
+      <TextBlock x:Name="Vazio" Grid.Row="3" Text="{loc:Texto AtividadeSemResultados}" VerticalAlignment="Center"
+                 HorizontalAlignment="Center" Foreground="{DynamicResource Tema.TextoFraco}"/>
+      <ListBox x:Name="Resultados" Grid.Row="3" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
+               AutomationProperties.Name="{loc:Texto AtividadeResultados}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid Margin="6,2">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="152"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding Projeto}" ToolTip="{Binding Projeto}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Margin="8,0" Text="{Binding Resultado}" ToolTip="{Binding Resultado}"
+                         TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Situacao}" Value="Erro"><Setter Property="Foreground" Value="{DynamicResource Tema.Vermelho}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding Situacao}" Value="Aviso"><Setter Property="Foreground" Value="{DynamicResource Tema.Laranja}"/></DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <Button Grid.Column="2" Content="{loc:Texto AtividadeConfigurarRemoto}" Click="AoConfigurarRemoto" HorizontalAlignment="Left"
+                      Visibility="{Binding ConfiguraRemoto, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+  </Border>
+</UserControl>

@@ -65,7 +65,17 @@ public sealed class AcoesDeEdicaoGit(AcoesGit acoes, IProjetos projetos, Coorden
         await acoes.Rodar(revert, plano);
     });
 
-    public Task RemotosAsync() => ComProjeto(Textos.Ler("GerenciarRemotos"), async projeto =>
+    public Task RemotosAsync() => ComProjeto(Textos.Ler("GerenciarRemotos"), EditarRemotosAsync);
+
+    public Task RemotosAsync(string caminho) => acoes.Proteger(async () =>
+    {
+        if (coordenador.EmAndamento) return;
+        var projeto = projetos.Todos.FirstOrDefault(p => StringComparer.OrdinalIgnoreCase.Equals(p.Caminho, caminho));
+        if (projeto is not null) await EditarRemotosAsync(projeto);
+        else await dialogos.InformarAsync(Textos.Ler("GerenciarRemotos"), Textos.Ler("AtividadeProjetoRemovido"));
+    });
+
+    async Task EditarRemotosAsync(Projeto projeto)
     {
         var titulo = Textos.Ler("GerenciarRemotos");
         var lidos = await remotos.ListarAsync(projeto);
@@ -97,7 +107,7 @@ public sealed class AcoesDeEdicaoGit(AcoesGit acoes, IProjetos projetos, Coorden
         var selecionado = resposta.Texto("nome").Trim();
         await acoes.Rodar(remotos, new PlanoDeRemoto(projeto, acao, selecionado, resposta.Texto("valor").Trim(),
             lidos.Valor.FirstOrDefault(r => r.Nome == selecionado)));
-    });
+    }
 
     Task ComProjeto(string titulo, Func<Projeto, Task> executar) => acoes.Proteger(async () =>
     {

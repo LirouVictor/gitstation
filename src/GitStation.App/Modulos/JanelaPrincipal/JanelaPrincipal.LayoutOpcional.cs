@@ -59,6 +59,7 @@ public partial class JanelaPrincipal
         if (p.AgruparProjetosPorGrupo != _agrupada) Agrupar(p.AgruparProjetosPorGrupo);
         if (p.LinhasDetalhadas != _detalhadas) Detalhar(p.LinhasDetalhadas);
         if (p.BuscaUnica != _buscaUnica) AplicarBuscaUnica(p.BuscaUnica);
+        AplicarPreferenciaDaAtividade(p.PainelDeAtividades);
     }
 
     // ---- barra de ações flutuante ----
@@ -194,6 +195,11 @@ public partial class JanelaPrincipal
     void AoClicarAtividade(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (((FrameworkElement)sender).DataContext is not ItemDeAtividade item) return;
+        if (_atividadeAtiva)
+        {
+            MostrarAtividade(item.Registro);
+            return;
+        }
         _modelo.Saida.Abrir();
         Dispatcher.BeginInvoke(() => CampoDaSaida.RolarAte(item.Registro.TituloNaSaida), DispatcherPriority.Loaded);
     }
@@ -216,6 +222,8 @@ public partial class JanelaPrincipal
     void Detalhar(bool detalhar)
     {
         _detalhadas = detalhar;
+        ColunaProjeto.MinWidth = detalhar ? 165 : 65;
+        ColunaSituacao.MinWidth = detalhar ? 200 : 65;
         ColunaProjeto.CellTemplate = (DataTemplate)FindResource(detalhar ? "CelulaProjetoDetalhada" : "CelulaProjeto");
         ColunaBranch.CellTemplate = (DataTemplate)FindResource(detalhar ? "CelulaBranchDetalhada" : "CelulaBranch");
         AtualizarColunas();

@@ -2,11 +2,15 @@ namespace GitStation.Core.Operacoes;
 
 public enum Situacao { Ok, Aviso, Erro }
 
+public enum AcaoDoResultado { Nenhuma, ConfigurarRemoto }
+
 /// <summary>O que cada operação devolve para um projeto: situação, mensagem curta e dados próprios da operação.</summary>
 public sealed record ResultadoDoProjeto<T>(Situacao Situacao, string Mensagem, T? Dados = default, Erro? Erro = null)
 {
     /// <summary>O usuário decidiu não processar os projetos restantes (abortar num conflito, por exemplo).</summary>
     public bool InterromperLote { get; init; }
+
+    public AcaoDoResultado Acao { get; init; }
 
     public static ResultadoDoProjeto<T> Ok(T dados, string mensagem = "") => new(Situacao.Ok, mensagem, dados);
 
@@ -20,7 +24,11 @@ public sealed record ResultadoDoProjeto<T>(Situacao Situacao, string Mensagem, T
 
 public sealed record ItemDoLote<T>(Projeto Projeto, ResultadoDoProjeto<T> Resultado);
 
-public sealed record LinhaDoResumo(string Projeto, Situacao Situacao, string Mensagem);
+public sealed record LinhaDoResumo(string Projeto, Situacao Situacao, string Mensagem)
+{
+    public string? Caminho { get; init; }
+    public AcaoDoResultado Acao { get; init; }
+}
 
 /// <summary>Frase do resumo que não pertence a um projeto; sem <c>Situacao</c> é só informação.</summary>
 public sealed record ObservacaoDoLote(string Texto, Situacao? Situacao = null);
@@ -46,6 +54,8 @@ public interface IResumoDoLote
     /// <summary>Projetos que ficaram sem executar porque o lote parou.</summary>
     IReadOnlyList<string> NaoExecutados { get; }
 
+    IReadOnlyList<LinhaDoResumo> LinhasNaoExecutadas => [];
+
     IReadOnlyList<ObservacaoDoLote> Observacoes { get; }
 
     IReadOnlyList<string> CaminhosParaRetomar { get; }
@@ -61,10 +71,16 @@ public sealed record ResumoDoLote<T>(string Operacao, IReadOnlyList<ItemDoLote<T
 {
     public IReadOnlyList<string> NaoExecutados { get; init; } = [];
 
+    public IReadOnlyList<LinhaDoResumo> LinhasNaoExecutadas { get; init; } = [];
+
     public IReadOnlyList<ObservacaoDoLote> Observacoes { get; init; } = [];
 
     public IReadOnlyList<LinhaDoResumo> Linhas =>
-        [.. Itens.Select(i => new LinhaDoResumo(i.Projeto.Nome, i.Resultado.Situacao, i.Resultado.Mensagem))];
+        [.. Itens.Select(i => new LinhaDoResumo(i.Projeto.Nome, i.Resultado.Situacao, i.Resultado.Mensagem)
+        {
+            Caminho = i.Projeto.Caminho,
+            Acao = i.Resultado.Acao,
+        })];
 
     public IReadOnlyList<string> CaminhosParaRetomar { get; init; } = [];
 

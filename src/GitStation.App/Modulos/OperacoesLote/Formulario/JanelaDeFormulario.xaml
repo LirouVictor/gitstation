@@ -88,9 +88,16 @@
     <ScrollViewer x:Name="Rolagem" Grid.Row="1" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
       <Grid x:Name="Corpo" Margin="0,0,8,0"/>
     </ScrollViewer>
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-      <Button Content="{loc:Texto Cancelar}" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>
-      <ui:Button x:Name="Confirmar" Content="OK" Appearance="Primary" IsDefault="True" MinWidth="90" Click="AoConfirmar"/>
-    </StackPanel>
+    <Grid Grid.Row="2" Margin="0,12,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel x:Name="ResumoDoRodape" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,12,0">
+        <TextBlock x:Name="TotalDoCommit" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock x:Name="ProjetosForaDoCommit" Foreground="{DynamicResource Tema.Laranja}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4,0,0">
+        <Button Content="{loc:Texto Cancelar}" IsCancel="True" Margin="0,0,8,0" MinWidth="90"/>
+        <ui:Button x:Name="Confirmar" Content="OK" Appearance="Primary" IsDefault="True" MinWidth="90" Click="AoConfirmar"/>
+      </StackPanel>
+    </Grid>
   </Grid>
 </c:JanelaBase>

@@ -1515,4 +1515,51 @@ Log: {1}</value></data>
   <data name="FerrTagsDivergentesTexto" xml:space="preserve"><value>Git does not move a tag that already exists: these stayed on the old commit. The selected ones go to origin's commit, one at a time; the old local one goes to backup/tag-*.</value></data>
   <data name="FerrTagsBackupAjuda" xml:space="preserve"><value>Unchecked, the backup stays only on this computer.</value></data>
   <data name="FerrAtualizarMarcadas" xml:space="preserve"><value>Update selected</value></data>
+  <data name="AtividadePainel" xml:space="preserve"><value>Activity</value></data>
+  <data name="AtividadePainelDescricao" xml:space="preserve"><value>Show the per-repository activity panel</value></data>
+  <data name="AtividadeMarcarParaRetomar" xml:space="preserve"><value>Select for retry</value></data>
+  <data name="AtividadeFiltrar" xml:space="preserve"><value>Filter results</value></data>
+  <data name="AtividadeTodos" xml:space="preserve"><value>All</value></data>
+  <data name="AtividadeConcluidos" xml:space="preserve"><value>Completed</value></data>
+  <data name="AtividadeAvisos" xml:space="preserve"><value>Warnings</value></data>
+  <data name="AtividadeFalhas" xml:space="preserve"><value>Failures</value></data>
+  <data name="AtividadeNaoExecutados" xml:space="preserve"><value>Not run</value></data>
+  <data name="AtividadeNaoExecutado" xml:space="preserve"><value>Not run</value></data>
+  <data name="AtividadeOperacoes" xml:space="preserve"><value>Recent batches</value></data>
+  <data name="AtividadeSemResultados" xml:space="preserve"><value>No results for this filter.</value></data>
+  <data name="AtividadeResultados" xml:space="preserve"><value>Results by repository</value></data>
+  <data name="AtividadeResultado" xml:space="preserve"><value>Result</value></data>
+  <data name="AtividadeProximaAcao" xml:space="preserve"><value>Next action</value></data>
+  <data name="AtividadeSemOperacoes" xml:space="preserve"><value>Batch operations appear here.</value></data>
+  <data name="AtividadeConfigurarRemoto" xml:space="preserve"><value>Configure remote</value></data>
+  <data name="AtividadeProjetoRemovido" xml:space="preserve"><value>The project is no longer in the repositories list.</value></data>
+  <data name="AtividadeResultadoOk" xml:space="preserve"><value>Completed</value></data>
+  <data name="AtividadeResultadoAviso" xml:space="preserve"><value>Warning</value></data>
+  <data name="AtividadeResultadoErro" xml:space="preserve"><value>Failed</value></data>
+  <data name="PullRequestColuna" xml:space="preserve"><value>Pull request</value></data>
+  <data name="PullRequestRascunho" xml:space="preserve"><value>Draft</value></data>
+  <data name="PullRequestChecksSemChecks" xml:space="preserve"><value>No checks</value></data>
+  <data name="PullRequestChecksAprovados" xml:space="preserve"><value>Checks passed</value></data>
+  <data name="PullRequestChecksPendentes" xml:space="preserve"><value>Checks pending</value></data>
+  <data name="PullRequestChecksFalharam" xml:space="preserve"><value>Checks failed</value></data>
+  <data name="PullRequestIndisponivel" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="PullRequestDicaIndisponivel" xml:space="preserve"><value>Check your connection and sign in to GitHub CLI with gh auth login.</value></data>
+  <data name="PullRequestAprovado" xml:space="preserve"><value>Approved</value></data>
+  <data name="PullRequestMudancasPedidas" xml:space="preserve"><value>Changes requested</value></data>
+  <data name="PullRequestRevisaoPendente" xml:space="preserve"><value>Review required</value></data>
+  <data name="PullRequestSemRevisao" xml:space="preserve"><value>No review decision</value></data>
+  <data name="PullRequestSemDados" xml:space="preserve"><value>No open pull request for the tracked GitHub branch.</value></data>
+  <data name="CommitEmLoteTitulo" xml:space="preserve"><value>Batch commit</value></data>
+  <data name="CommitEmLoteConfirmar" xml:space="preserve"><value>Create commits</value></data>
+  <data name="CommitResumoTotal" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="CommitResumoUmProjeto" xml:space="preserve"><value>{0} project</value></data>
+  <data name="CommitResumoProjetos" xml:space="preserve"><value>{0} projects</value></data>
+  <data name="CommitResumoSemBranch" xml:space="preserve"><value>A branch name is required</value></data>
+  <data name="CommitResumoSemStaging" xml:space="preserve"><value>No staged files</value></data>
+  <data name="CommitResumoSemArquivosNoEscopo" xml:space="preserve"><value>No files in the selected scope</value></data>
+  <data name="CommitResumoProjetosDeFora" xml:space="preserve"><value>{0} projects will be skipped</value></data>
+  <data name="SaidaAoVivo" xml:space="preserve"><value>Live output</value></data>
+  <data name="AtividadeLogDoLote" xml:space="preserve"><value>Batch log</value></data>
+  <data name="AtividadeTituloLog" xml:space="preserve"><value>Batch log · {0} · {1:g}</value></data>
+  <data name="AtividadeLogIndisponivel" xml:space="preserve"><value>The log for this batch was not recorded. Its summary is available in Activity.</value></data>
 </root>

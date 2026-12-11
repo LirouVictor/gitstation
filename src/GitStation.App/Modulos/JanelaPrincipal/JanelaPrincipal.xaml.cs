@@ -42,7 +42,7 @@ public partial class JanelaPrincipal : JanelaBase
         ContextoDeJanela contexto, JanelaPrincipalViewModel modelo, AcoesGit acoes, PedidosDaJanela pedidos,
         DialogosComResumoNaSaida dialogos, IServicoDeJanelas janelas, GitStation.Core.CherryPick.ServicoDaFila fila,
         AcoesDoProjeto doProjeto, PreferenciasDaJanelaServico preferencias, GitStation.Core.Configuracoes.ServicoDeConfiguracoes configuracoes,
-        IPreferenciasDeAparencia aparencia) : base(contexto)
+        IPreferenciasDeAparencia aparencia, AtividadeDaSessao atividade, AcoesDeEdicaoGit edicaoGit) : base(contexto)
     {
         (_modelo, _pedidos, _janelas, _fila, _doProjeto, _preferencias) = (modelo, pedidos, janelas, fila, doProjeto, preferencias);
         _configuracoes = configuracoes;
@@ -70,6 +70,7 @@ public partial class JanelaPrincipal : JanelaBase
         Ligar(acoes, dialogos);
         LigarDicasDeAtalho(contexto.Atalhos);
 
+        LigarPainelDeAtividade(atividade, edicaoGit);
         LigarLayoutOpcional(aparencia);
         Loaded += AoCarregar;
         Activated += (_, _) => _modelo.Grade.AtualizarAoFocarAsync().SemEsperar();
@@ -128,15 +129,18 @@ public partial class JanelaPrincipal : JanelaBase
         });
         dialogos.ResumoPronto += AoReceberResumo;
         Closed += (_, _) => dialogos.ResumoPronto -= AoReceberResumo;
-        _modelo.Saida.Copiar += texto =>
-        {
-            try { Clipboard.SetText(texto); } catch (System.Runtime.InteropServices.ExternalException) { Notificar("Copiar", Textos.Ler("CopiaAreaDeTransferenciaOcupada"), true); }
-        };
+        _modelo.Saida.Copiar += CopiarTextoDaSaida;
         CampoDaSaida.Ligar(_modelo.Saida.Linhas);
         Closed += (_, _) => CampoDaSaida.Desligar();
         _modelo.Saida.PropertyChanged += AoMudarSaida;
         EspacoDaGrade.SizeChanged += (_, e) => _modelo.Saida.AlturaDisponivel = e.NewSize.Height;
         SizeChanged += (_, _) => AtualizarColunas();
+    }
+
+    void CopiarTextoDaSaida(string texto)
+    {
+        try { Clipboard.SetText(texto); }
+        catch (System.Runtime.InteropServices.ExternalException) { Notificar("Copiar", Textos.Ler("CopiaAreaDeTransferenciaOcupada"), true); }
     }
 
     /// <summary>
@@ -442,6 +446,7 @@ public partial class JanelaPrincipal : JanelaBase
     void AplicarAlturas()
     {
         var saida = _modelo.Saida;
+        AtualizarVisibilidadeDaAtividade();
         if (saida.AlturaDisponivel <= 0) return;
         LinhaDaGrade.Height = new GridLength(saida.AlturaDaGrade);
         LinhaDaSaida.Height = new GridLength(saida.AlturaDaSaida);

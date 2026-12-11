@@ -1,5 +1,11 @@
 # GitStation release history
 
+## In development
+
+- The optional per-repository activity panel shows batch results, filters, and project actions. Open log shows the selected batch log, which remains available with its summary after restarting.
+- The dashboard shows the open pull request, checks, and review status for tracked GitHub branches when GitHub CLI is signed in.
+- The batch commit confirmation shows the number of projects and files in scope and which projects will be skipped.
+
 ## 0.2.46 - 2026-12-10
 
 ### Improved

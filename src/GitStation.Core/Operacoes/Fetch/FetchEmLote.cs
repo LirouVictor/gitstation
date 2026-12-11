@@ -28,7 +28,7 @@ public sealed class FetchEmLote(IProjetos projetos, IServicoDeDialogos dialogos,
         var remotos = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("remote"), cancelar);
         if (!remotos.EhOk) return ResultadoDoProjeto<ResultadoDeFetch>.Falha(remotos.Erro);
         if (remotos.Valor.Texto.Trim().Length == 0)
-            return ResultadoDoProjeto<ResultadoDeFetch>.Aviso(Mensagens.Ler("FetchSemRemoto"));
+            return ResultadoDoProjeto<ResultadoDeFetch>.Aviso(Mensagens.Ler("FetchSemRemoto")) with { Acao = AcaoDoResultado.ConfigurarRemoto };
 
         var args = Git.Em(projeto.Caminho).Comando("fetch").Opcao("--all");
         if (opcoes.Prune) args = args.Opcao("--prune");

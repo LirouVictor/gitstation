@@ -14,6 +14,7 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
     CancellationTokenSource? _abortar;
     Projeto? _projetoAtual;
     DateTime _inicioDoProjetoAtual;
+    SaidaDeOperacoes.EscopoDoLote? _logDoLote;
 
     public bool EmAndamento { get; private set; }
 
@@ -39,10 +40,11 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
         _pararApos = new();
         _abortar = new();
         Alterado?.Invoke();
-        saida.Escrever($"> {operacao.Nome}", TipoDeLinha.Comando);
         try
         {
             using var escopo = saida.IniciarEscopoGit();
+            _logDoLote = escopo;
+            saida.Escrever($"> {operacao.Nome}", TipoDeLinha.Comando);
             var resultado = await executor.ExecutarAsync(operacao, opcoes, new SinaisDoLote(_abortar.Token, _pararApos.Token));
             if (CancelamentoSolicitado) await SoltarTravaDoGitInterrompidoAsync();
             if (resultado.EhOk) return resultado;
@@ -52,6 +54,7 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
         }
         finally
         {
+            _logDoLote = null;
             (EmAndamento, Passo, _projetoAtual) = (false, null, null);
             _pararApos.Dispose();
             _abortar.Dispose();
@@ -70,8 +73,8 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
     public void PararApos()
     {
         if (!EmAndamento || PararSolicitado) return;
+        EscreverAvisoDoLote("ParandoAposAtual");
         _pararApos!.Cancel();
-        saida.Escrever(Mensagens.Ler("ParandoAposAtual"), TipoDeLinha.Aviso);
         Alterado?.Invoke();
     }
 
@@ -82,10 +85,16 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
     public void Cancelar()
     {
         if (!EmAndamento || CancelamentoSolicitado) return;
-        saida.Escrever(Mensagens.Ler("CancelandoAtual"), TipoDeLinha.Aviso);
+        EscreverAvisoDoLote("CancelandoAtual");
         _pararApos!.Cancel();
         _abortar!.Cancel();
         Alterado?.Invoke();
+    }
+
+    void EscreverAvisoDoLote(string chave)
+    {
+        if (_logDoLote is { } log) log.Escrever(Mensagens.Ler(chave), TipoDeLinha.Aviso);
+        else saida.Escrever(Mensagens.Ler(chave), TipoDeLinha.Aviso);
     }
 
     public void Relatar(EventoDeProgresso evento)

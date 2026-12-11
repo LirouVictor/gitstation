@@ -60,6 +60,8 @@ public sealed record PreferenciasDeAparencia
     /// <summary>A Saída começa recolhida numa faixa com o resumo da última operação e o botão "Abrir log".</summary>
     public bool SaidaEmFaixa { get; init; }
 
+    public bool PainelDeAtividades { get; init; }
+
     /// <summary>Uma busca só, no topo: digitar filtra a grade e lista os comandos que batem (no lugar da paleta Ctrl+K e da busca de projeto).</summary>
     public bool BuscaUnica { get; init; }
 

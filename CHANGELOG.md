@@ -1,5 +1,11 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+- A opção Mostrar painel de atividades por repositório exibe o resultado dos lotes, filtros e ações por projeto. Abrir log mostra o log do lote selecionado, que continua disponível com o resumo após reiniciar.
+- A grade mostra o PR aberto, os checks e a situação da revisão para branches rastreadas no GitHub quando o GitHub CLI está autenticado.
+- A confirmação de commit em lote mostra quantos projetos e arquivos entram no escopo escolhido e quais projetos ficam de fora.
+
 ## 0.2.46 - 2026-12-10
 
 ### Melhorado
