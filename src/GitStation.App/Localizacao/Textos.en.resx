@@ -1562,4 +1562,12 @@ Log: {1}</value></data>
   <data name="AtividadeLogDoLote" xml:space="preserve"><value>Batch log</value></data>
   <data name="AtividadeTituloLog" xml:space="preserve"><value>Batch log · {0} · {1:g}</value></data>
   <data name="AtividadeLogIndisponivel" xml:space="preserve"><value>The log for this batch was not recorded. Its summary is available in Activity.</value></data>
+  <data name="BuscaCommitFetch" xml:space="preserve"><value>Update origin and other remotes before searching</value></data>
+  <data name="BuscaCommitFetchAjuda" xml:space="preserve"><value>If the update fails, the search continues with the references available in that project.</value></data>
+  <data name="BuscaCommitResumo" xml:space="preserve"><value>{1} for “{0}”</value></data>
+  <data name="BuscaCommitEscopoAtualizado" xml:space="preserve"><value>All references in the selected projects, with a remote update requested before the search.</value></data>
+  <data name="BuscaCommitEscopoLocal" xml:space="preserve"><value>All locally available references in the selected projects.</value></data>
+  <data name="BuscaCommitAvisos" xml:space="preserve"><value>Project warnings</value></data>
+  <data name="BuscaCommitColunaHash" xml:space="preserve"><value>Commit</value></data>
+  <data name="BuscaCommitNaoExecutado" xml:space="preserve"><value>{0}: search did not run.</value></data>
 </root>

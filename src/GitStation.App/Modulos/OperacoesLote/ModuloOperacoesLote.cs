@@ -63,6 +63,7 @@ public static class ModuloOperacoesLoteExtensions
         servicos.AddSingleton<RoteiroDeOperacoesLote>();
         servicos.AddModulo<ComandosDeLoteModulo>();
         servicos.AddJanela<JanelaDeFormulario>(JanelaDeFormulario.Id);
+        servicos.AddJanela<JanelaResultadosDaBuscaDeCommit>(JanelaResultadosDaBuscaDeCommit.Id);
         return servicos;
     }
 }

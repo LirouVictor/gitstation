@@ -41,6 +41,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Reset soft/mixed/hard, revert, desfazer último commit | `Operacoes/Reset`, `Operacoes/Revert`, `Operacoes/DesfazerCommit` |
 | Stash e stash pop/apply | `Operacoes/Stash` (telas: `JanelaPrincipal/JanelaDeStash*`) |
 | Status, diagnóstico, buscar commit, commits não enviados, tag em massa, Git Doctor | `Operacoes/Status`, `Diagnostico`, `BuscarCommit`, `Ferramentas` |
+| Tabela de resultados de Buscar commit nos projetos | `OperacoesLote/JanelaResultadosDaBuscaDeCommit`, `AcoesDeManutencao` |
 | Proteção de branches e convenção de commit | `Protecao/`, `Operacoes/Decoradores` |
 
 ## Histórico e cherry-pick

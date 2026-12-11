@@ -1562,4 +1562,12 @@ Log: {1}</value></data>
   <data name="AtividadeLogDoLote" xml:space="preserve"><value>Log do lote</value></data>
   <data name="AtividadeTituloLog" xml:space="preserve"><value>Log do lote · {0} · {1:g}</value></data>
   <data name="AtividadeLogIndisponivel" xml:space="preserve"><value>O log deste lote não foi gravado. O resumo está disponível em Atividade.</value></data>
+  <data name="BuscaCommitFetch" xml:space="preserve"><value>Atualizar origin e os demais remotos antes de buscar</value></data>
+  <data name="BuscaCommitFetchAjuda" xml:space="preserve"><value>Se a atualização falhar, a busca continua com as referências disponíveis no projeto.</value></data>
+  <data name="BuscaCommitResumo" xml:space="preserve"><value>{1} para “{0}”</value></data>
+  <data name="BuscaCommitEscopoAtualizado" xml:space="preserve"><value>Todas as referências dos projetos marcados, com atualização remota solicitada antes da busca.</value></data>
+  <data name="BuscaCommitEscopoLocal" xml:space="preserve"><value>Todas as referências disponíveis localmente nos projetos marcados.</value></data>
+  <data name="BuscaCommitAvisos" xml:space="preserve"><value>Avisos por projeto</value></data>
+  <data name="BuscaCommitColunaHash" xml:space="preserve"><value>Commit</value></data>
+  <data name="BuscaCommitNaoExecutado" xml:space="preserve"><value>{0}: busca não executada.</value></data>
 </root>

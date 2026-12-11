@@ -41,6 +41,34 @@ public sealed class BuscaEEstadoTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Busca_com_fetch_encontra_commit_novo_no_origin_sem_trocar_de_branch()
+    {
+        Repo.AvancarOrigin();
+        Repo.Rodar("checkout", "develop");
+        var busca = Busca();
+
+        Unico(await busca.ExecutarAsync(new("Commit remoto"))).Dados!.Achados.Should().BeEmpty();
+        var item = Unico(await busca.ExecutarAsync(new("Commit remoto", Fetch: true)));
+
+        item.Situacao.Should().Be(Situacao.Ok);
+        item.Dados!.Achados.Should().ContainSingle().Which.Branches.Should().Contain("origin/main");
+        Repo.BranchAtual.Should().Be("develop");
+    }
+
+    [Fact]
+    public async Task Fetch_com_falha_avisa_e_mantem_os_commits_disponiveis_localmente()
+    {
+        Repo.Commitar("a.txt", "a", "Alteração local");
+        Repo.Rodar("remote", "set-url", "origin", Path.Combine(Repo.Raiz, "nao-existe"));
+
+        var item = Unico(await Busca().ExecutarAsync(new("Alteração local", Fetch: true)));
+
+        item.Situacao.Should().Be(Situacao.Aviso);
+        item.Mensagem.Should().Contain("fetch falhou").And.Contain("referências locais");
+        item.Dados!.Achados.Should().ContainSingle().Which.Commit.Assunto.Should().Be("Alteração local");
+    }
+
+    [Fact]
     public async Task Termo_vazio_nao_executa()
     {
         (await Busca().ExecutarAsync(new OpcoesDeBuscaDeCommit(" "))).EhOk.Should().BeFalse();

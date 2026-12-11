@@ -36,9 +36,36 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
                 janela.Close();
                 resultado.Add($"ok: diálogo {nome} ({id}) capturado");
             }
+            resultado.AddRange(await CapturarBuscaAsync(dono, destino, id));
         }
 
         return resultado;
+    }
+
+    async Task<string[]> CapturarBuscaAsync(Window dono, string destino, string id)
+    {
+        var loja = new GitStation.Core.Projetos.Projeto("loja-web", @"C:\exemplo\loja-web");
+        var linha = new LinhaDaBuscaDeCommit(loja, new(
+            new("8d0ac48f40d1386e91ce42cff51575599393ac32", "8d0ac48f", "11/12/2026 14:32", "Ana Souza",
+                "VENDAS-24350 Ajusta o cálculo do frete para entrega fracionada"),
+            ["feature/VENDAS-24350", "origin/develop", "origin/feature/VENDAS-24350"]));
+        var janela = servicos.GetRequiredService<JanelaResultadosDaBuscaDeCommit>();
+        janela.Owner = dono;
+        janela.Receber(new ResultadosDaBuscaDeCommit("VENDAS-24350", true, [linha],
+            ["loja-core: O fetch falhou. Busca feita nas referências locais (Sem conexão com o remoto)."]));
+        (janela.ShowActivated, janela.ShowInTaskbar, janela.WindowStartupLocation, janela.Left) = (false, false, WindowStartupLocation.Manual, -12000);
+        janela.Show();
+        try
+        {
+            await Esperar(700);
+            var semSelecao = !janela.VerDiff.IsEnabled;
+            janela.Resultados.SelectedIndex = 0;
+            await Esperar(200);
+            Salvar(janela, Path.Combine(destino, $"busca-commit-{id}.png"));
+            var ok = semSelecao && janela.VerDiff.IsEnabled && janela.PainelDeAvisos.IsVisible && janela.Resultados.Columns.Count == 6;
+            return [$"{(ok ? "ok" : "FALHOU")}: busca de commit ({id}) mostra seis colunas, aviso e ação ligada à seleção"];
+        }
+        finally { janela.Close(); }
     }
 
     IEnumerable<(string Nome, PedidoDeFormulario Pedido)> Exemplos()

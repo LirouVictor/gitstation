@@ -4,6 +4,7 @@ Cada linha aqui custou tempo para descobrir. Acrescente as novas antes de termin
 
 ## Git
 
+- Buscar commit nos projetos percorre todas as referências locais dos projetos marcados. Com atualização remota, roda `fetch --all --prune` antes de consultar. Uma falha de fetch deixa um aviso por projeto e a busca aproveita as referências disponíveis. O Git nunca precisa trocar a branch em uso para consultar o histórico remoto.
 - A coluna Pull request consulta PRs abertos da branch rastreada em `github.com`, sem incluir PRs vindos de forks. Usa `gh.exe` no PATH e a sessão criada por `gh auth login`. A grade atualiza o estado local primeiro; as consultas de PR são limitadas a três em paralelo, com cache de dois minutos e recarga manual por Atualizar status. A resposta é descartada se a branch rastreada mudou.
 - Em lotes, o painel de atividades guarda os 20 últimos resumos com seus logs em `atividades.json` na pasta de dados do app. O log de um lote inclui os diagnósticos do Git mesmo com a Saída ao vivo em modo resumido. A captura é por escopo de execução, preserva os limites de detalhes por comando e oculta credenciais conhecidas antes de salvar. Lotes gravados antes dessa captura têm apenas o resumo. O botão para remarcar projetos usa os caminhos do resumo; cada operação recalcula a prévia antes de executar novamente.
 

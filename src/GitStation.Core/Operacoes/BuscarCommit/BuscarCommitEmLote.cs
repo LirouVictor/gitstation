@@ -27,7 +27,8 @@ public sealed class BuscarCommitEmLote(IProjetos projetos, IServicoDeDialogos di
     {
         var repo = projeto.Caminho;
         var termo = opcoes.Termo.Trim();
-        if (opcoes.Fetch) await git.ExecutarBrutoAsync(Git.Em(repo).Comando("fetch").Opcao("--all").Opcao("--prune").Opcao("--quiet").ComTimeout(ConsultasGit.TempoLongo), cancelar);
+        var aviso = opcoes.Fetch ? await AtualizarReferenciasAsync(repo, cancelar) : null;
+        cancelar.ThrowIfCancellationRequested();
 
         var hashes = new List<string>();
         if (Regex.IsMatch(termo, "^[0-9a-fA-F]{7,}$"))
@@ -45,6 +46,19 @@ public sealed class BuscarCommitEmLote(IProjetos projetos, IServicoDeDialogos di
         var commits = await historico.LerCommitsAsync(repo, hashes, "format:%d/%m/%Y %H:%M", cancelar);
         var branches = await historico.BranchesDosCommitsAsync(repo, hashes, cancelar: cancelar);
         List<CommitAchado> achados = [.. commits.Select(c => new CommitAchado(c, branches[c.Hash]))];
-        return ResultadoDoProjeto<ResultadoDeBuscaDeCommit>.Ok(new(achados), Plural.De(achados.Count, "Commits"));
+        var total = Plural.De(achados.Count, "Commits");
+        return aviso is null ? ResultadoDoProjeto<ResultadoDeBuscaDeCommit>.Ok(new(achados), total)
+            : ResultadoDoProjeto<ResultadoDeBuscaDeCommit>.Aviso($"{total} · {aviso}", new(achados));
+    }
+
+    async Task<string?> AtualizarReferenciasAsync(string repo, CancellationToken cancelar)
+    {
+        var remotos = await git.ExecutarAsync(Git.Em(repo).Comando("remote"), cancelar);
+        if (!remotos.EhOk) return Mensagens.Formatar("BuscarCommitFetchFalhou", remotos.Erro.Causa);
+        if (string.IsNullOrWhiteSpace(remotos.Valor.Texto)) return Mensagens.Ler("BuscarCommitSemRemoto");
+
+        var fetch = await git.ExecutarAsync(Git.Em(repo).Comando("fetch").Opcao("--all").Opcao("--prune")
+            .Opcao("--quiet").ComTimeout(ConsultasGit.TempoLongo), cancelar);
+        return fetch.EhOk ? null : Mensagens.Formatar("BuscarCommitFetchFalhou", fetch.Erro.Causa);
     }
 }

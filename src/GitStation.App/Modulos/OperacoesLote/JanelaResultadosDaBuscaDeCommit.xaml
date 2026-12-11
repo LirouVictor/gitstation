@@ -1,0 +1,59 @@
+<c:JanelaBase x:Class="GitStation.App.Modulos.OperacoesLote.JanelaResultadosDaBuscaDeCommit"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:c="clr-namespace:GitStation.App.Controles"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
+              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+              Title="{loc:Texto OperacaoBuscarCommit}" Width="1080" Height="550" MinWidth="720" MinHeight="365">
+  <c:JanelaBase.Resources>
+    <Style x:Key="CelulaDoResultado" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="ToolTip">
+        <Setter.Value>
+          <ToolTip>
+            <TextBlock Text="{Binding PlacementTarget.Text, RelativeSource={RelativeSource AncestorType=ToolTip}}"
+                       TextWrapping="Wrap" MaxWidth="600"/>
+          </ToolTip>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </c:JanelaBase.Resources>
+  <DockPanel Margin="16,8,16,16">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+      <TextBlock x:Name="ResumoDaBusca" Style="{StaticResource Texto.Subtitulo}" TextTrimming="CharacterEllipsis"
+                 ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+      <TextBlock x:Name="EscopoDaBusca" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+      <Expander x:Name="PainelDeAvisos" Header="{loc:Texto BuscaCommitAvisos}" Visibility="Collapsed" IsExpanded="True" Margin="0,6,0,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="96" Margin="10,2,0,0">
+          <ItemsControl x:Name="Avisos" AutomationProperties.Name="{loc:Texto BuscaCommitAvisos}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" Foreground="{DynamicResource Tema.Laranja}" TextWrapping="Wrap" Margin="0,0,6,4"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Expander>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button Content="{loc:Texto Fechar}" IsCancel="True" MinWidth="90" Margin="0,0,8,0"/>
+      <ui:Button x:Name="VerDiff" Content="{loc:Texto InterfaceVerDiff}" Icon="{ui:SymbolIcon DocumentSearch24}"
+                 Appearance="Primary" IsEnabled="False" Click="AoVerDiff" MinWidth="104"/>
+    </StackPanel>
+    <c:GradePadrao x:Name="Resultados" AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="False"
+                   SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="AoSelecionar" MouseDoubleClick="AoDuploClique"
+                   PreviewKeyDown="AoTeclar" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                   AutomationProperties.Name="{loc:Texto ManutCommits}"
+                   TituloVazio="{loc:Texto OperacaoNenhumCommitEncontrado}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{loc:Texto Projeto}" Binding="{Binding Projeto.Nome}" Width="145" MinWidth="100" ElementStyle="{StaticResource CelulaDoResultado}"/>
+        <DataGridTextColumn Header="{loc:Texto BuscaCommitColunaHash}" Binding="{Binding Commit.Curto}" Width="112" MinWidth="94" ElementStyle="{StaticResource CelulaDoResultado}"/>
+        <DataGridTextColumn Header="{loc:Texto Data}" Binding="{Binding Commit.Data}" Width="132" MinWidth="105" ElementStyle="{StaticResource CelulaDoResultado}"/>
+        <DataGridTextColumn Header="{loc:Texto Autor}" Binding="{Binding Commit.Autor}" Width="130" MinWidth="85" ElementStyle="{StaticResource CelulaDoResultado}"/>
+        <DataGridTextColumn Header="{loc:Texto Mensagem}" Binding="{Binding Commit.Assunto}" Width="1.5*" MinWidth="160" ElementStyle="{StaticResource CelulaDoResultado}"/>
+        <DataGridTextColumn Header="{loc:Texto Branches}" Binding="{Binding Branches}" Width="*" MinWidth="130" ElementStyle="{StaticResource CelulaDoResultado}"/>
+      </DataGrid.Columns>
+    </c:GradePadrao>
+  </DockPanel>
+</c:JanelaBase>

@@ -88,24 +88,23 @@ public sealed class AcoesDeManutencao(
         if (await Perguntar(new(Textos.Ler("OperacaoBuscarCommit"), Textos.Ler("ManutBuscarTexto"),
         [
             new CampoTexto("termo", Textos.Ler("ManutHashOuTrecho"), Obrigatorio: true),
-            new CampoCaixa("fetch", Textos.Ler("FerrFetchAntes")),
+            new CampoCaixa("fetch", Textos.Ler("BuscaCommitFetch"), Ajuda: Textos.Ler("BuscaCommitFetchAjuda")),
         ], Textos.Ler("InterfaceBuscar"), Altura: 360)) is not RespostaDeFormulario r) return;
 
-        var resultado = await coordenador.ExecutarAsync(buscar, new OpcoesDeBuscaDeCommit(r.Texto("termo"), r.Caixa("fetch")));
+        var termo = r.Texto("termo");
+        var atualizar = r.Caixa("fetch");
+        var resultado = await coordenador.ExecutarAsync(buscar, new OpcoesDeBuscaDeCommit(termo, atualizar));
         if (resultado is null || !resultado.EhOk) return;
 
         var achados = resultado.Valor.Itens.Where(i => i.Resultado.Dados is not null)
-            .SelectMany(i => i.Resultado.Dados!.Achados.Select(a => (i.Projeto, Achado: a))).ToArray();
-        var linhas = achados.Select(i =>
-            $"{i.Projeto.Nome}: {i.Achado.Commit.Curto} {i.Achado.Commit.Data} {i.Achado.Commit.Autor} - {i.Achado.Commit.Assunto}  [{string.Join(", ", i.Achado.Branches)}]").ToList();
-        foreach (var linha in linhas) saida.Escrever(linha, TipoDeLinha.Normal);
-        await Perguntar(new(Textos.Ler("OperacaoBuscarCommit"), linhas.Count == 0 ? Textos.Ler("OperacaoNenhumCommitEncontrado") : Textos.Formatar("ManutEncontrados", Core.Plural.De(linhas.Count, "CommitsEncontrados")),
-            [new CampoInformacao("achados", Textos.Ler("ManutCommits"), linhas, (dona, indice) =>
-            {
-                if (indice < 0 || indice >= achados.Length) return;
-                var (projeto, achado) = achados[indice];
-                AbrirDiff(dona, projeto.Caminho, achado.Commit.Hash);
-            })], Textos.Ler("Fechar"), Altura: 480));
+            .SelectMany(i => i.Resultado.Dados!.Achados.Select(a => new LinhaDaBuscaDeCommit(i.Projeto, a))).ToArray();
+        foreach (var linha in achados)
+            saida.Escrever($"{linha.Projeto.Nome}: {linha.Commit.Curto} {linha.Commit.Data} {linha.Commit.Autor} - {linha.Commit.Assunto}  [{linha.Branches}]");
+        var avisos = resultado.Valor.Itens.Where(i => i.Resultado.Situacao != Situacao.Ok)
+            .Select(i => $"{i.Projeto.Nome}: {i.Resultado.Mensagem}");
+        var pendencias = avisos.Concat(resultado.Valor.NaoExecutados.Select(p => Textos.Formatar("BuscaCommitNaoExecutado", p)));
+        await janelas.AbrirDialogoAsync(JanelaResultadosDaBuscaDeCommit.Id,
+            new ResultadosDaBuscaDeCommit(termo, atualizar, achados, [.. pendencias]));
     });
 
     void AbrirDiff(Window dona, string repo, string hash)

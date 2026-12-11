@@ -889,4 +889,6 @@
   <data name="TagsDivergentesBackupNoOrigin" xml:space="preserve"><value>Each old local tag goes to backup/tag-*, also sent to origin.</value></data>
   <data name="TagBackupInvalido" xml:space="preserve"><value>invalid or already used backup name ({0}); the tag was not changed</value></data>
   <data name="TagBackupNaoCriado" xml:space="preserve"><value>could not create the backup; the tag was not changed</value></data>
+  <data name="BuscarCommitFetchFalhou" xml:space="preserve"><value>Fetch failed. Searched the locally available references ({0}).</value></data>
+  <data name="BuscarCommitSemRemoto" xml:space="preserve"><value>No remote is configured. Searched the locally available references.</value></data>
 </root>
