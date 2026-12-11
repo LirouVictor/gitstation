@@ -7,17 +7,22 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 
 public partial class PainelDeAtividade : UserControl
 {
-    sealed record OpcaoDeAtividade(RegistroDeAtividade Registro, string Titulo);
+    sealed record OpcaoDeProjeto(string? Chave, string Nome);
 
-    sealed record LinhaDeAtividade(LinhaDoResumo Linha, bool NaoExecutada)
+    sealed record LinhaDeAtividade(RegistroDeAtividade Registro, LinhaDoResumo Linha, bool NaoExecutada)
     {
-        public string Projeto => Linha.Projeto;
+        public string Projeto => Linha.Projeto.Length > 0 ? Linha.Projeto : "—";
+        public string ChaveDoProjeto => Linha.Caminho ?? Linha.Projeto;
+        public string Operacao => $"{Registro.Operacao} · {Registro.Quando.ToLocalTime():g}";
         public Situacao Situacao => Linha.Situacao;
         public bool ConfiguraRemoto => Linha.Acao == AcaoDoResultado.ConfigurarRemoto && Linha.Caminho is not null;
         public string Resultado => NaoExecutada ? Textos.Ler("AtividadeNaoExecutado")
             : string.IsNullOrWhiteSpace(Linha.Mensagem) ? Textos.Ler($"AtividadeResultado{Situacao}")
             : $"{Textos.Ler($"AtividadeResultado{Situacao}")} · {Linha.Mensagem}";
     }
+
+    LinhaDeAtividade[] _historico = [];
+    bool _atualizandoProjetos;
 
     public PainelDeAtividade() => InitializeComponent();
 
@@ -28,47 +33,88 @@ public partial class PainelDeAtividade : UserControl
     internal event Action<IReadOnlyList<string>>? SelecionarParaRetomar;
     internal event Func<string, Task>? ConfigurarRemoto;
 
-    RegistroDeAtividade? Selecionada => (Operacoes.SelectedItem as OpcaoDeAtividade)?.Registro;
+    LinhaDeAtividade? LinhaSelecionada => Resultados.SelectedItem as LinhaDeAtividade;
+
+    RegistroDeAtividade? Selecionada => LinhaSelecionada?.Registro;
+
+    string? ProjetoSelecionado => (Projetos.SelectedItem as OpcaoDeProjeto)?.Chave;
 
     internal void Recarregar(RegistroDeAtividade? preferida = null) => Carregar?.Invoke(preferida ?? Selecionada);
 
-    internal void Focar() => Operacoes.Focus();
+    internal void Focar() => Projetos.Focus();
+
+    internal void LimparFiltros()
+    {
+        Projetos.SelectedIndex = 0;
+        Filtro.SelectedIndex = 0;
+    }
 
     internal void Exibir(IReadOnlyList<RegistroDeAtividade> historico, RegistroDeAtividade? preferida)
     {
-        var opcoes = historico.Select(r => new OpcaoDeAtividade(r,
-            $"{ApresentacaoDaAtividade.Titulo(r)} · {r.Quando.ToLocalTime():g}")).ToArray();
-        Operacoes.ItemsSource = opcoes;
-        Operacoes.SelectedItem = opcoes.FirstOrDefault(o => o.Registro == preferida) ?? opcoes.FirstOrDefault();
-        AtualizarResultados();
+        _historico = [.. historico.SelectMany(LinhasDoLote)];
+        var projetoAnterior = ProjetoSelecionado;
+        var opcoes = _historico.Where(l => l.ChaveDoProjeto.Length > 0).DistinctBy(l => l.ChaveDoProjeto, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(l => l.Projeto, StringComparer.CurrentCultureIgnoreCase).Select(l => new OpcaoDeProjeto(l.ChaveDoProjeto, l.Projeto));
+        OpcaoDeProjeto[] projetos = [new(null, Textos.Ler("AtividadeTodosProjetos")), .. opcoes];
+        _atualizandoProjetos = true;
+        Projetos.ItemsSource = projetos;
+        Projetos.SelectedItem = projetos.FirstOrDefault(p => StringComparer.OrdinalIgnoreCase.Equals(p.Chave, projetoAnterior)) ?? projetos[0];
+        _atualizandoProjetos = false;
+        AtualizarResultados(preferida);
+    }
+
+    static IEnumerable<LinhaDeAtividade> LinhasDoLote(RegistroDeAtividade registro)
+    {
+        if (registro.Linhas.Count == 0 && registro.NaoExecutadas.Count == 0)
+        {
+            var situacao = registro.Situacao switch { SituacaoDaAtividade.Erro => Situacao.Erro, SituacaoDaAtividade.Aviso => Situacao.Aviso, _ => Situacao.Ok };
+            return [new(registro, new("", situacao, ""), false)];
+        }
+        return registro.Linhas.Select(l => new LinhaDeAtividade(registro, l, false))
+            .Concat(registro.NaoExecutadas.Select(l => new LinhaDeAtividade(registro, l, true)));
     }
 
     void AoFiltrar(object sender, SelectionChangedEventArgs e)
     {
-        if (Resultados is not null) AtualizarResultados();
+        if (Resultados is not null && !_atualizandoProjetos) AtualizarResultados();
     }
 
-    void AtualizarResultados()
+    void AtualizarResultados(RegistroDeAtividade? preferida = null)
     {
-        var registro = Selecionada;
-        IEnumerable<LinhaDeAtividade> linhas = registro is null ? [] :
-            registro.Linhas.Select(l => new LinhaDeAtividade(l, false))
-                .Concat(registro.NaoExecutadas.Select(l => new LinhaDeAtividade(l, true)));
-        var filtradas = linhas.Where(l => Filtro.SelectedIndex switch
+        var anterior = LinhaSelecionada;
+        var projeto = ProjetoSelecionado;
+        var filtradas = _historico.Where(l =>
+            (projeto is null || StringComparer.OrdinalIgnoreCase.Equals(projeto, l.ChaveDoProjeto)) && (Filtro.SelectedIndex switch
         {
             1 => !l.NaoExecutada && l.Situacao == Situacao.Ok,
             2 => !l.NaoExecutada && l.Situacao == Situacao.Aviso,
             3 => !l.NaoExecutada && l.Situacao == Situacao.Erro,
             4 => l.NaoExecutada,
             _ => true,
-        }).ToArray();
+        })).ToArray();
         Resultados.ItemsSource = filtradas;
+        var lote = preferida ?? anterior?.Registro;
+        Resultados.SelectedItem = filtradas.FirstOrDefault(l => l == anterior && l.Registro == lote)
+            ?? filtradas.FirstOrDefault(l => l.Registro == lote) ?? filtradas.FirstOrDefault();
         Resultados.Visibility = filtradas.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         CabecalhoDosResultados.Visibility = Resultados.Visibility;
-        Vazio.Text = Textos.Ler(Operacoes.Items.Count == 0 ? "AtividadeSemOperacoes" : "AtividadeSemResultados");
+        Vazio.Text = Textos.Ler(_historico.Length == 0 ? "AtividadeSemOperacoes" : "AtividadeSemResultados");
         Vazio.Visibility = filtradas.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        Retomar.IsEnabled = registro?.CaminhosParaRetomar.Count > 0;
-        AbrirLogDoLote.IsEnabled = registro is not null;
+        AtualizarAcoes();
+    }
+
+    void AoSelecionar(object sender, SelectionChangedEventArgs e) => AtualizarAcoes();
+
+    void AtualizarAcoes()
+    {
+        Retomar.IsEnabled = CaminhosParaRetomar().Any();
+        AbrirLogDoLote.IsEnabled = Selecionada is not null;
+    }
+
+    IEnumerable<string> CaminhosParaRetomar()
+    {
+        var caminhos = Selecionada?.CaminhosParaRetomar ?? [];
+        return ProjetoSelecionado is { } caminho ? caminhos.Where(c => StringComparer.OrdinalIgnoreCase.Equals(c, caminho)) : caminhos;
     }
 
     void AoAbrirLog(object sender, RoutedEventArgs e)
@@ -81,8 +127,8 @@ public partial class PainelDeAtividade : UserControl
 
     void AoRetomar(object sender, RoutedEventArgs e)
     {
-        if (Selecionada is { CaminhosParaRetomar.Count: > 0 } registro)
-            SelecionarParaRetomar?.Invoke(registro.CaminhosParaRetomar);
+        var caminhos = CaminhosParaRetomar().ToArray();
+        if (caminhos.Length > 0) SelecionarParaRetomar?.Invoke(caminhos);
     }
 
     async void AoConfigurarRemoto(object sender, RoutedEventArgs e)

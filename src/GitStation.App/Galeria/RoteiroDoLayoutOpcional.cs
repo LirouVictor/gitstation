@@ -96,10 +96,11 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
             foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro })
             {
                 tema.Trocar(id, animar: false);
-                painel.Filtro.SelectedIndex = 0;
+                painel.LimparFiltros();
                 await esperar(600);
-                Conferir($"{id}: atividade mostra o resultado de cada projeto", painel.IsVisible && painel.Resultados.Items.Count == 3);
+                Conferir($"{id}: todos os projetos exibe resultados de mais de um lote", painel.IsVisible && painel.Resultados.Items.Count > 3);
                 salvar($"atividade-{id}");
+                painel.Projetos.SelectedValue = @"C:\exemplo\loja-dados";
                 painel.Filtro.SelectedIndex = 2;
                 await esperar(200);
                 Conferir($"{id}: filtro de avisos mantém só o repositório sem remoto", painel.Resultados.Items.Count == 1);
@@ -111,13 +112,14 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 salvar($"atividade-log-{id}");
                 janela.VoltarDoLog.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 Conferir($"{id}: voltar do log mantém o lote e o filtro", painel.IsVisible && painel.Resultados.Items.Count == 1);
-                painel.Operacoes.SelectedIndex = 1;
+                painel.LimparFiltros();
+                painel.Resultados.SelectedIndex = 3;
                 painel.AbrirLogDoLote.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 Conferir($"{id}: lote antigo sem log tem aviso próprio", janela.LogIndisponivel.IsVisible && !janela.LogDoLote.IsVisible);
                 janela.AbrirSaidaAoVivoDoLog.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 Conferir($"{id}: Saída ao vivo volta ao console da sessão", janela.PainelDaSaida.IsVisible && !janela.PainelDoLogDoLote.IsVisible);
                 janela.AbrirAtividade.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-                painel.Operacoes.SelectedIndex = 0;
+                painel.Resultados.SelectedIndex = 0;
             }
             preferencias.Alterar(p => p with { PainelDeAtividades = false });
             Conferir("painel desativado libera a Saída", !painel.IsVisible && janela.PainelDaSaida.IsVisible);

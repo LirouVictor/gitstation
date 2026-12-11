@@ -38,7 +38,9 @@ public sealed class PainelDeAtividadeTests
                 try
                 {
                     var atividade = janela.DetalhesDaAtividade;
-                    atividade.Operacoes.SelectedIndex = 1;
+                    atividade.Resultados.Items.Count.Should().Be(2);
+                    atividade.Projetos.SelectedValue = @"C:\exemplo\primeiro";
+                    atividade.Resultados.Items.Count.Should().Be(1);
                     atividade.AbrirLogDoLote.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     janela.PainelDoLogDoLote.IsVisible.Should().BeTrue();
                     var documento = janela.LogDoLote.Document;
@@ -46,7 +48,8 @@ public sealed class PainelDeAtividadeTests
                         .And.NotContain("Log do segundo lote").And.NotContain("Saída da sessão atual");
                     janela.VoltarDoLog.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     atividade.IsVisible.Should().BeTrue();
-                    atividade.Operacoes.SelectedIndex.Should().Be(1);
+                    atividade.Projetos.SelectedValue.Should().Be(@"C:\exemplo\primeiro");
+                    atividade.Resultados.Items.Count.Should().Be(1);
                 }
                 finally { janela.Close(); }
             });
@@ -57,6 +60,7 @@ public sealed class PainelDeAtividadeTests
     static RegistroDeAtividade Registro(string lote) =>
         new("Fetch", 1, 1, 0, 0, false, DateTimeOffset.Now, "== Fetch: 1 ok ==")
         {
+            Linhas = [new(lote, Situacao.Ok, "Atualizado") { Caminho = @"C:\exemplo\" + lote }],
             Log = [new(DateTime.Now, $"Log do {lote} lote", TipoDeLinha.Comando)],
         };
 }

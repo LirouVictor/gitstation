@@ -197,6 +197,7 @@ public partial class JanelaPrincipal
         if (((FrameworkElement)sender).DataContext is not ItemDeAtividade item) return;
         if (_atividadeAtiva)
         {
+            DetalhesDaAtividade.LimparFiltros();
             MostrarAtividade(item.Registro);
             return;
         }

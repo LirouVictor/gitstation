@@ -1525,7 +1525,10 @@ Log: {1}</value></data>
   <data name="AtividadeFalhas" xml:space="preserve"><value>Falhas</value></data>
   <data name="AtividadeNaoExecutados" xml:space="preserve"><value>Não executados</value></data>
   <data name="AtividadeNaoExecutado" xml:space="preserve"><value>Não executado</value></data>
-  <data name="AtividadeOperacoes" xml:space="preserve"><value>Lotes recentes</value></data>
+  <data name="AtividadeFiltrarProjeto" xml:space="preserve"><value>Filtrar atividades por projeto</value></data>
+  <data name="AtividadeTodosProjetos" xml:space="preserve"><value>Todos os projetos</value></data>
+  <data name="ConflitoAbortarAcao" xml:space="preserve"><value>Abortar</value></data>
+  <data name="ConflitoPularAcao" xml:space="preserve"><value>Pular</value></data>
   <data name="AtividadeSemResultados" xml:space="preserve"><value>Nenhum resultado neste filtro.</value></data>
   <data name="AtividadeResultados" xml:space="preserve"><value>Resultados por repositório</value></data>
   <data name="AtividadeResultado" xml:space="preserve"><value>Resultado</value></data>

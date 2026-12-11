@@ -36,9 +36,12 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
         Arquivos.ItemsSource = arquivos;
         Arquivos.Visibility = arquivos.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         SemArquivos.Visibility = arquivos.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-        BotaoContinuar.Content = conflito.TextoContinuar;
-        BotaoPular.Content = conflito.TextoPular;
-        BotaoAbortar.Content = conflito.TextoAbortar;
+        BotaoContinuar.ToolTip = conflito.TextoContinuar;
+        BotaoPular.ToolTip = conflito.TextoPular;
+        BotaoAbortar.ToolTip = conflito.TextoAbortar;
+        System.Windows.Automation.AutomationProperties.SetHelpText(BotaoContinuar, conflito.TextoContinuar);
+        System.Windows.Automation.AutomationProperties.SetHelpText(BotaoPular, conflito.TextoPular);
+        System.Windows.Automation.AutomationProperties.SetHelpText(BotaoAbortar, conflito.TextoAbortar);
         DicaDeFechar.Text = Textos.Formatar("ConflitoFecharFazOMesmoQue", conflito.TextoAbortar);
         BotaoPausar.Visibility = conflito.PermitePausar ? Visibility.Visible : Visibility.Collapsed;
     }

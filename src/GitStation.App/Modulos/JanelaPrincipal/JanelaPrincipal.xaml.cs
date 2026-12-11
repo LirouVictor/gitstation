@@ -452,7 +452,7 @@ public partial class JanelaPrincipal : JanelaBase
         LinhaDaSaida.Height = new GridLength(saida.AlturaDaSaida);
         CampoDaSaida.Visibility = saida.Recolhida ? Visibility.Collapsed : Visibility.Visible;
         AplicarFaixaDaSaida(saida.EmFaixa && saida.Recolhida);
-        IconeDaSaida.Symbol = saida.Recolhida ? SymbolRegular.ChevronUp24 : SymbolRegular.ChevronDown24;
+        BotaoSaida.Icone = saida.Recolhida ? SymbolRegular.ChevronUp24 : SymbolRegular.ChevronDown24;
         BotaoSaida.ToolTip = saida.Recolhida ? Textos.Ler("SaidaAbrir") : Textos.Ler("SaidaRecolher");
     }
 }
