@@ -1,5 +1,14 @@
 # GitStation release history
 
+## 0.2.48 - 2026-12-11
+
+### Improved
+
+- Apply now in cherry-pick accepts an empty destination in detached HEAD and applies commits directly to the current HEAD.
+- Find a commit across projects shows results in a table and warns when a failed remote update leaves the search using locally available references.
+- The activity panel shows recent results together and can filter them by project and status.
+- Conflict, activity, and output actions use GitStation’s pill buttons and theme colors.
+
 ## 0.2.47 - 2026-12-11
 
 ### Added

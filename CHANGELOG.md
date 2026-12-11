@@ -1,5 +1,14 @@
 # Histórico de versões do GitStation
 
+## 0.2.48 - 2026-12-11
+
+### Melhorado
+
+- Aplicar agora no cherry-pick aceita deixar Destino vazio em detached HEAD e aplica os commits diretamente no HEAD atual.
+- Buscar commit nos projetos abre os resultados em uma tabela e avisa quando recorre às referências locais por falha na atualização remota.
+- O painel de atividades reúne os resultados recentes e oferece filtros por projeto e situação.
+- As ações da decisão de conflito, do painel de atividades e da Saída usam as pílulas e as cores do GitStation.
+
 ## 0.2.47 - 2026-12-11
 
 ### Adicionado
