@@ -92,7 +92,9 @@ When a merge, rebase, cherry-pick or revert stops halfway, the repository menu s
 
 ### Cherry-pick
 
-Pick commits from the history of any branch, or by name. **Apply now** uses the current branch of each repository when the destination is empty; **Add to queue** sets the destination in the queue itself. The queue survives closing the app and shows the state and the counts of each repository. If there is a conflict, **Restart this commit** asks before discarding the resolution in progress. The queue's backup branch is deleted on its own in each repository where every commit was applied or skipped; otherwise it stays and the summary says why.
+Pick commits from the history of any branch, or by name. With an empty destination, **Apply now** uses each repository's current HEAD, including detached HEAD. To keep commits made in detached HEAD when switching revisions or to publish them, create a branch from the new HEAD.
+
+**Add to queue** sets the destination in the queue itself. The queue survives closing the app and shows the state and the counts of each repository. If there is a conflict, **Restart this commit** asks before discarding the resolution in progress. The queue's backup branch is deleted on its own in each repository where every commit was applied or skipped; otherwise it stays and the summary says why.
 
 ### Repository Explorer, file history and blame
 

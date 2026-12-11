@@ -613,10 +613,13 @@
   <data name="CherryPickPergunta" xml:space="preserve"><value>Aplicar {0}?</value></data>
   <data name="CherryPickNenhum" xml:space="preserve"><value>nenhum commit para aplicar</value></data>
   <data name="CherryPickFalhouCheckout" xml:space="preserve"><value>falhou - checkout do destino "{0}"</value></data>
-  <data name="CherryPickSoLocal" xml:space="preserve"><value>Os commits foram aplicados apenas localmente. Use o push quando quiser publicar.</value></data>
+  <data name="CherryPickSoLocal" xml:space="preserve"><value>Os commits foram aplicados localmente.</value></data>
   <data name="NaoExecutados_Um" xml:space="preserve"><value>{0} não executado</value></data>
   <data name="NaoExecutados_Outros" xml:space="preserve"><value>{0} não executados</value></data>
-  <data name="CherryPickDetached" xml:space="preserve"><value>está em detached HEAD - informe uma branch destino</value></data>
+  <data name="CherryPickDestinoSemHead" xml:space="preserve"><value>não foi possível identificar o commit atual</value></data>
+  <data name="CherryPickDestinoDetached" xml:space="preserve"><value>detached HEAD ({0})</value></data>
+  <data name="CherryPickHeadMudou" xml:space="preserve"><value>O HEAD mudou desde a prévia. Abra uma nova prévia antes de aplicar.</value></data>
+  <data name="CherryPickDetachedSoLocal" xml:space="preserve"><value>{0}: crie uma branch a partir do HEAD para manter os commits ao mudar de revisão ou publicá-los.</value></data>
   <data name="BranchAtualSufixo" xml:space="preserve"><value>{0} (branch atual)</value></data>
   <data name="CherryPickDestinoNaoExiste" xml:space="preserve"><value>a branch destino "{0}" não existe</value></data>
   <data name="CherryPickDestinoTag" xml:space="preserve"><value>"{0}" é uma tag - o destino precisa ser uma branch</value></data>

@@ -19,6 +19,16 @@ public sealed class ConsultasGit(IGit git)
     public async Task<string> HeadCurtoAsync(string repo, CancellationToken cancelar = default) =>
         (await Bruto(Git.Em(repo).Comando("rev-parse").Opcao("--short").Argumento("HEAD"), cancelar)).PrimeiraLinha();
 
+    /// <summary>Hash completo de HEAD quando está destacado e aponta para um commit.</summary>
+    public async Task<string?> HeadDestacadoAsync(string repo, CancellationToken cancelar = default)
+    {
+        var simbolica = await Bruto(Git.Em(repo).Comando("symbolic-ref").Opcao("--quiet").Argumento("HEAD"), cancelar);
+        if (simbolica is not { CodigoDeSaida: 1, Cancelado: false, Expirou: false, FalhaAoIniciar: null }) return null;
+
+        var head = await Bruto(Git.Em(repo).Comando("rev-parse").Opcao("--verify").Opcao("--quiet").Argumento("HEAD^{commit}"), cancelar);
+        return head.Sucesso && head.PrimeiraLinha().Trim() is { Length: > 0 } hash ? hash : null;
+    }
+
     public async Task<bool> RefExisteAsync(string repo, string refCompleta, CancellationToken cancelar = default) =>
         (await Bruto(Git.Em(repo).Comando("show-ref").Opcao("--verify").Opcao("--quiet").Argumento(refCompleta), cancelar)).Sucesso;
 

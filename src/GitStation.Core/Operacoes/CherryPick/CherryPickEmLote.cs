@@ -1,7 +1,7 @@
 namespace GitStation.Core.Operacoes.CherryPick;
 
 /// <param name="Planos">Vêm de <see cref="PreparadorDeCherryPick"/>.</param>
-/// <param name="Destino">Vazio aplica na branch atual; senão troca para ela antes.</param>
+/// <param name="Destino">Vazio aplica no HEAD atual; um nome de branch faz checkout antes da aplicação.</param>
 public sealed record OpcoesDeCherryPick(IReadOnlyList<PlanoDeCherryPick> Planos, string Destino = "");
 
 public sealed record ResultadoDeCherryPick(int Aplicados, int Pulados, int NaoExecutados);
@@ -31,6 +31,9 @@ public sealed class CherryPickEmLote(
         if (plano.Commits.Count == 0) return ResultadoDoProjeto<ResultadoDeCherryPick>.Aviso(Mensagens.Ler("CherryPickNenhum"));
 
         var destino = opcoes.Destino.Trim();
+        if (destino.Length == 0 && plano.HeadDestacado is { } esperado &&
+            await consultas.HeadDestacadoAsync(projeto.Caminho, cancelar) != esperado)
+            return ResultadoDoProjeto<ResultadoDeCherryPick>.Falha(Mensagens.Ler("CherryPickHeadMudou"));
         if (destino.Length > 0 && !await TrocarParaDestinoAsync(projeto.Caminho, destino, cancelar))
             return ResultadoDoProjeto<ResultadoDeCherryPick>.Falha(new Erro(Mensagens.Formatar("CherryPickFalhouCheckout", destino), null, Mensagens.Ler("CheckoutVerifique")));
 
@@ -39,7 +42,20 @@ public sealed class CherryPickEmLote(
 
     protected override Task<ConclusaoDoLote<ResultadoDeCherryPick>> ConcluirAsync(
         OpcoesDeCherryPick opcoes, IReadOnlyList<ItemDoLote<ResultadoDeCherryPick>> itens, bool interrompido, CancellationToken cancelar) =>
-        Task.FromResult(new ConclusaoDoLote<ResultadoDeCherryPick> { Observacoes = [new(Mensagens.Ler("CherryPickSoLocal"))] });
+        Task.FromResult(new ConclusaoDoLote<ResultadoDeCherryPick>
+        {
+            Observacoes = itens.Any(i => i.Resultado.Dados?.Aplicados > 0)
+                ? [new(Mensagens.Ler("CherryPickSoLocal")), .. AvisosDeDetached(opcoes, itens)]
+                : [],
+        });
+
+    static IEnumerable<ObservacaoDoLote> AvisosDeDetached(OpcoesDeCherryPick opcoes, IReadOnlyList<ItemDoLote<ResultadoDeCherryPick>> itens)
+    {
+        if (!string.IsNullOrWhiteSpace(opcoes.Destino)) return [];
+        var destacados = opcoes.Planos.Where(p => p.HeadDestacado is not null).Select(p => p.Projeto.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return itens.Where(i => i.Resultado.Dados?.Aplicados > 0 && destacados.Contains(i.Projeto.Caminho))
+            .Select(i => new ObservacaoDoLote(Mensagens.Formatar("CherryPickDetachedSoLocal", i.Projeto.Nome)));
+    }
 
     async Task<ResultadoDoProjeto<ResultadoDeCherryPick>> AplicarAsync(Projeto projeto, PlanoDeCherryPick plano, CancellationToken cancelar)
     {

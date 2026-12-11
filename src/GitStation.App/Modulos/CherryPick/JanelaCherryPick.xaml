@@ -338,7 +338,7 @@
         <StackPanel Orientation="Horizontal">
           <TextBlock Text="{loc:Texto DestinoComDoisPontos}" VerticalAlignment="Center" Margin="0,0,6,0"/>
           <c:CampoComSugestoes Width="210" ItemsSource="{Binding Sugestoes}" Text="{Binding Destino, UpdateSourceTrigger=PropertyChanged}"
-                    Placeholder="{loc:Texto BranchAtualPorProjeto}" ToolTip="{loc:Texto DestinoImediatoDica}"
+                    Placeholder="{loc:Texto DestinoAtualPorProjeto}" ToolTip="{loc:Texto DestinoImediatoDica}"
                     AutomationProperties.Name="{loc:Texto DestinoAplicarAgora}"/>
           <c:Pilula Texto="{Binding TextoCherry}" Icone="ArrowSplit24" Tom="Roxo" Preenchida="True" IsEnabled="{Binding PodeAgir}" Margin="8,0,0,0"
                     Click="AoCherryPick" ToolTip="{loc:Texto AplicarCommitsDica}"/>

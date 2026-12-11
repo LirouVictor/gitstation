@@ -177,10 +177,11 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     public async Task AplicarAgoraAsync()
     {
-        var planos = await MontarPlanosAsync();
+        var destino = Destino.Trim();
+        var planos = await MontarPlanosAsync(destino);
         if (planos.Count == 0) return;
         ResultadoDireto = "";
-        var resultado = await _coordenador.ExecutarAsync(_cherry, new OpcoesDeCherryPick(planos, Destino.Trim()));
+        var resultado = await _coordenador.ExecutarAsync(_cherry, new OpcoesDeCherryPick(planos, destino));
         ResultadoDireto = DescreverResultadoDireto(resultado);
         if (resultado is not { EhOk: true })
         {
@@ -214,7 +215,7 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
 
     public async Task GuardarEmStashAsync()
     {
-        var planos = await MontarPlanosAsync();
+        var planos = await MontarPlanosAsync(Destino);
         if (planos.Count == 0) return;
         ResultadoDireto = "";
         var resultado = await _coordenador.ExecutarAsync(_stash, new OpcoesDeStashDeCommits(planos));
@@ -414,11 +415,11 @@ public sealed partial class JanelaCherryPickViewModel : ObservableObject, IDispo
         foreach (var painel in Paineis) painel.Aplicar(filtro);
     }
 
-    async Task<IReadOnlyList<PlanoDeCherryPick>> MontarPlanosAsync()
+    async Task<IReadOnlyList<PlanoDeCherryPick>> MontarPlanosAsync(string destino)
     {
         var planos = new List<PlanoDeCherryPick>();
         foreach (var painel in Paineis.Where(p => p.QuantidadeMarcados > 0))
-            planos.Add(await _preparador.DeCommitsAsync(painel.Projeto, painel.Marcados, Destino, painel.Mapa));
+            planos.Add(await _preparador.DeCommitsAsync(painel.Projeto, painel.Marcados, destino, painel.Mapa));
         return planos;
     }
 

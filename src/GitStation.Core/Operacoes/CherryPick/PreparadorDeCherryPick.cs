@@ -4,7 +4,10 @@ namespace GitStation.Core.Operacoes.CherryPick;
 
 /// <param name="Destino">Texto para mostrar ("alvo (branch local)").</param>
 /// <param name="Falha">Por que o projeto não pode receber os commits; nula se pode.</param>
-public sealed record PlanoDeCherryPick(Projeto Projeto, string Destino, IReadOnlyList<CommitResumido> Commits, string? Falha = null);
+public sealed record PlanoDeCherryPick(Projeto Projeto, string Destino, IReadOnlyList<CommitResumido> Commits, string? Falha = null)
+{
+    public string? HeadDestacado { get; init; }
+}
 
 /// <summary>
 /// Acha os commits por nome (mensagem contém o termo, sem diferenciar maiúsculas) que faltam no destino. Compara por patch-id:
@@ -12,7 +15,9 @@ public sealed record PlanoDeCherryPick(Projeto Projeto, string Destino, IReadOnl
 /// </summary>
 public sealed class PreparadorDeCherryPick(ConsultasGit consultas, LeitorDeHistorico historico)
 {
-    /// <param name="destino">Vazio é a branch atual de cada projeto.</param>
+    sealed record DestinoResolvido(string? Referencia, string Descricao, string? Falha = null, string? HeadDestacado = null);
+
+    /// <param name="destino">Vazio usa o HEAD atual de cada projeto.</param>
     public async Task<IReadOnlyList<PlanoDeCherryPick>> PrepararAsync(
         IEnumerable<Projeto> projetos, string termo, string destino = "", CancellationToken cancelar = default)
     {
@@ -22,10 +27,13 @@ public sealed class PreparadorDeCherryPick(ConsultasGit consultas, LeitorDeHisto
             if (cancelar.IsCancellationRequested) break;
             await consultas.AtualizarRefsAsync(projeto.Caminho, cancelar);
 
-            var (referencia, descricao, falha) = await ResolverDestinoAsync(projeto.Caminho, destino.Trim(), cancelar);
-            planos.Add(referencia is null
-                ? new(projeto, "", [], falha)
-                : new(projeto, descricao, await CommitsNovosAsync(projeto.Caminho, termo, referencia, cancelar)));
+            var alvo = await ResolverDestinoAsync(projeto.Caminho, destino.Trim(), cancelar);
+            planos.Add(alvo.Referencia is null
+                ? new(projeto, "", [], alvo.Falha)
+                : new(projeto, alvo.Descricao, await CommitsNovosAsync(projeto.Caminho, termo, alvo.Referencia, cancelar))
+                {
+                    HeadDestacado = alvo.HeadDestacado,
+                });
         }
 
         return planos;
@@ -37,35 +45,35 @@ public sealed class PreparadorDeCherryPick(ConsultasGit consultas, LeitorDeHisto
         MapaBranches? mapa = null, CancellationToken cancelar = default)
     {
         var nome = destino.Trim();
-        if (nome.Length == 0)
-        {
-            nome = await consultas.BranchAtualAsync(projeto.Caminho, cancelar);
-            if (nome.Length == 0) return new(projeto, "", [], Mensagens.Ler("CherryPickDetached"));
-            nome = Mensagens.Formatar("BranchAtualSufixo", nome);
-        }
+        var alvo = nome.Length == 0 ? await ResolverDestinoAtualAsync(projeto.Caminho, cancelar) : new DestinoResolvido(nome, nome);
+        if (alvo.Falha is not null) return new(projeto, "", [], alvo.Falha);
 
         var escolhidos = commits.ToArray();
         var origens = await historico.OndeEstaoAsync(projeto.Caminho, escolhidos.Select(c => c.Hash), mapa, cancelar);
         List<CommitResumido> lista = [.. escolhidos.Select(c => new CommitResumido(c.Hash, c.Curto,
             c.Data.ToString("g", System.Globalization.CultureInfo.CurrentCulture), c.Autor, c.Assunto, origens[c.Hash]))];
-        return new(projeto, nome, lista);
+        return new(projeto, alvo.Descricao, lista) { HeadDestacado = alvo.HeadDestacado };
     }
 
-    async Task<(string? Referencia, string Descricao, string? Falha)> ResolverDestinoAsync(string repo, string destino, CancellationToken cancelar)
+    async Task<DestinoResolvido> ResolverDestinoAsync(string repo, string destino, CancellationToken cancelar)
     {
-        if (destino.Length == 0)
-        {
-            var atual = await consultas.BranchAtualAsync(repo, cancelar);
-            return atual.Length == 0
-                ? (null, "", Mensagens.Ler("CherryPickDetached"))
-                : ("HEAD", Mensagens.Formatar("BranchAtualSufixo", atual), null);
-        }
+        if (destino.Length == 0) return await ResolverDestinoAtualAsync(repo, cancelar);
 
         var alvo = await consultas.ResolverCheckoutAsync(repo, destino, cancelar);
-        if (alvo is null) return (null, "", Mensagens.Formatar("CherryPickDestinoNaoExiste", destino));
-        if (alvo.Tipo == TipoDeRef.Tag) return (null, "", Mensagens.Formatar("CherryPickDestinoTag", destino));
+        if (alvo is null) return new(null, "", Mensagens.Formatar("CherryPickDestinoNaoExiste", destino));
+        if (alvo.Tipo == TipoDeRef.Tag) return new(null, "", Mensagens.Formatar("CherryPickDestinoTag", destino));
 
-        return (alvo.Tipo == TipoDeRef.BranchLocal ? "refs/heads/" + destino : alvo.Ref, $"{destino} ({alvo.Descricao})", null);
+        return new(alvo.Tipo == TipoDeRef.BranchLocal ? "refs/heads/" + destino : alvo.Ref, $"{destino} ({alvo.Descricao})");
+    }
+
+    async Task<DestinoResolvido> ResolverDestinoAtualAsync(string repo, CancellationToken cancelar)
+    {
+        var branch = await consultas.BranchAtualAsync(repo, cancelar);
+        if (branch.Length > 0) return new("HEAD", Mensagens.Formatar("BranchAtualSufixo", branch));
+
+        var head = await consultas.HeadDestacadoAsync(repo, cancelar);
+        return head is null ? new(null, "", Mensagens.Ler("CherryPickDestinoSemHead"))
+            : new(head, Mensagens.Formatar("CherryPickDestinoDetached", head[..Math.Min(9, head.Length)]), HeadDestacado: head);
     }
 
     async Task<IReadOnlyList<CommitResumido>> CommitsNovosAsync(string repo, string termo, string referencia, CancellationToken cancelar)

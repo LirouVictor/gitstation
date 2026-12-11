@@ -1,3 +1,4 @@
+using GitStation.Core.Historico;
 using GitStation.Core.Operacoes.CherryPick;
 
 namespace GitStation.Tests.NucleoGit;
@@ -44,14 +45,76 @@ public sealed class CherryPickTests : NucleoGitBase
     }
 
     [Fact]
-    public async Task Detached_sem_destino_e_destino_tag_viram_falha_do_plano()
+    public async Task Destino_tag_ou_branch_inexistente_continuam_invalidos_em_detached()
     {
         Repo.Rodar("tag", "t1");
         Repo.Rodar("checkout", "--detach");
 
-        (await Preparador().PrepararAsync([Projeto], "x")).Single().Falha.Should().Contain("detached");
         (await Preparador().PrepararAsync([Projeto], "x", "t1")).Single().Falha.Should().Contain("é uma tag");
         (await Preparador().PrepararAsync([Projeto], "x", "naoexiste")).Single().Falha.Should().Contain("não existe");
+    }
+
+    [Fact]
+    public async Task Busca_por_nome_prepara_e_aplica_no_commit_atual_em_detached()
+    {
+        MontarFeat();
+        var antes = DestacarHead();
+        var plano = (await Preparador().PrepararAsync([Projeto], "VENDAS-1")).Single();
+
+        plano.HeadDestacado.Should().Be(antes);
+        plano.Destino.Should().Contain("detached HEAD").And.Contain(antes[..9]);
+        plano.Commits.Select(c => c.Assunto).Should().Equal("vendas-1 cria f3");
+        var resultado = await CherryPick().ExecutarAsync(new OpcoesDeCherryPick([plano]));
+
+        Unico(resultado).Situacao.Should().Be(Situacao.Ok);
+        Repo.BranchAtual.Should().Be("HEAD");
+        Repo.Rodar("rev-parse", "HEAD^").Should().Be(antes);
+        Repo.Rodar("rev-parse", "main").Should().Be(antes);
+        resultado.Valor.Observacoes.Should().Contain(o => o.Texto.Contains("crie uma branch"));
+    }
+
+    [Fact]
+    public async Task Commit_marcado_no_historico_e_aplicado_com_destino_vazio_em_detached()
+    {
+        MontarFeat();
+        var antes = DestacarHead();
+        var hash = Repo.Rodar("rev-parse", "feat");
+        var commit = new CommitLinha(hash, "Autor", "", "vendas-1 cria f3", "", DateTime.Now);
+        var plano = await Preparador().DeCommitsAsync(Projeto, [commit], " ");
+
+        plano.HeadDestacado.Should().Be(antes);
+        Unico(await CherryPick().ExecutarAsync(new OpcoesDeCherryPick([plano], " "))).Situacao.Should().Be(Situacao.Ok);
+        Repo.BranchAtual.Should().Be("HEAD");
+        Assunto().Should().Be(commit.Assunto);
+        Repo.Rodar("rev-parse", "main").Should().Be(antes);
+    }
+
+    [Theory]
+    [InlineData("main", null)]
+    [InlineData("--detach", "main^")]
+    public async Task Plano_para_detached_recusa_troca_do_head_durante_a_confirmacao(string alvo, string? revisao)
+    {
+        MontarFeat();
+        DestacarHead();
+        var plano = (await Preparador().PrepararAsync([Projeto], "VENDAS-1")).Single();
+        string? headNaConfirmacao = null;
+        Dialogos.AoConfirmar = _ =>
+        {
+            Repo.Rodar(revisao is null ? ["checkout", alvo] : ["checkout", alvo, revisao]);
+            headNaConfirmacao = Repo.Rodar("rev-parse", "HEAD");
+        };
+
+        var item = Unico(await CherryPick().ExecutarAsync(new OpcoesDeCherryPick([plano])));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        item.Mensagem.Should().Contain("HEAD mudou");
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(headNaConfirmacao);
+    }
+
+    string DestacarHead()
+    {
+        Repo.Rodar("checkout", "--detach");
+        return Repo.Rodar("rev-parse", "HEAD");
     }
 
     [Fact]
@@ -86,10 +149,13 @@ public sealed class CherryPickTests : NucleoGitBase
         Repo.Commitar("README.md", "main\n", "main muda readme");
     }
 
-    [Fact]
-    public async Task Conflito_resolvido_e_continuar_conclui_o_commit()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Conflito_resolvido_e_continuar_conclui_o_commit(bool destacado)
     {
         MontarConflito();
+        if (destacado) DestacarHead();
         var plano = await Preparador().PrepararAsync([Projeto], "VENDAS-9");
         Resolvedor.Decisao = _ =>
         {
@@ -102,6 +168,7 @@ public sealed class CherryPickTests : NucleoGitBase
 
         Resolvedor.Perguntas.Should().Be(1);
         item.Situacao.Should().Be(Situacao.Ok);
+        Repo.BranchAtual.Should().Be(destacado ? "HEAD" : "main");
         Assunto().Should().Be("VENDAS-9 altera readme");
         File.ReadAllText(Arquivo("README.md")).Should().Be("feat\n");
     }
@@ -120,10 +187,13 @@ public sealed class CherryPickTests : NucleoGitBase
         Repo.Rodar("status", "--short").Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task Abortar_limpa_o_estado_e_interrompe_o_lote()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Abortar_limpa_o_estado_e_interrompe_o_lote(bool destacado)
     {
         MontarConflito();
+        var antes = destacado ? DestacarHead() : Repo.Rodar("rev-parse", "HEAD");
         var plano = await Preparador().PrepararAsync([Projeto], "VENDAS-9");
 
         var r = await CherryPick().ExecutarAsync(new OpcoesDeCherryPick(plano));
@@ -132,6 +202,8 @@ public sealed class CherryPickTests : NucleoGitBase
         item.Situacao.Should().Be(Situacao.Erro);
         item.Mensagem.Should().Contain("1 não executado");
         r.Valor.Interrompido.Should().BeTrue();
+        Repo.BranchAtual.Should().Be(destacado ? "HEAD" : "main");
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(antes);
         Repo.Rodar("status", "--short").Should().BeEmpty();
         (await Consultas.RefVerificaAsync(Repo.Caminho, "CHERRY_PICK_HEAD")).Should().BeFalse();
     }

@@ -129,7 +129,7 @@
   <data name="DestinoAplicarAgora" xml:space="preserve"><value>Target for applying now</value></data>
   <data name="DestinoComDoisPontos" xml:space="preserve"><value>Target:</value></data>
   <data name="DestinoDaRegra" xml:space="preserve"><value>Target group or repository</value></data>
-  <data name="DestinoImediatoDica" xml:space="preserve"><value>Target for applying now. Leave blank to use each repository&apos;s current branch.</value></data>
+  <data name="DestinoImediatoDica" xml:space="preserve"><value>Leave blank to apply on each repository&apos;s current branch or directly on the current commit in detached HEAD.</value></data>
   <data name="DiffAlteracoesLocaisTitulo" xml:space="preserve"><value>Local changes - {0}</value></data>
   <data name="DiffAntesDe" xml:space="preserve"><value>Before {0}</value></data>
   <data name="DiffAreaTrabalho" xml:space="preserve"><value>Working tree</value></data>
@@ -742,7 +742,7 @@
   <data name="BuscaArquivoAtalho" xml:space="preserve"><value>Find file (Ctrl+P)</value></data>
   <data name="BuscaArquivoExemplo" xml:space="preserve"><value>e.g. OrderService.java</value></data>
   <data name="BuscaBranchOuTag" xml:space="preserve"><value>Find branch or tag</value></data>
-  <data name="BranchAtualPorProjeto" xml:space="preserve"><value>Current branch of each project</value></data>
+  <data name="DestinoAtualPorProjeto" xml:space="preserve"><value>Current HEAD of each project</value></data>
   <data name="BisectInformeRevisoes" xml:space="preserve"><value>Enter both revisions to start.</value></data>
   <data name="BisectConfirmarEncerramento" xml:space="preserve"><value>End bisect?</value></data>
   <data name="BisectVoltarAoInicio" xml:space="preserve"><value>Git will return to the revision where the investigation started.</value></data>

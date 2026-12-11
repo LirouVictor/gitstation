@@ -613,10 +613,13 @@
   <data name="CherryPickPergunta" xml:space="preserve"><value>Apply {0}?</value></data>
   <data name="CherryPickNenhum" xml:space="preserve"><value>no commit to apply</value></data>
   <data name="CherryPickFalhouCheckout" xml:space="preserve"><value>failed - checkout of target "{0}"</value></data>
-  <data name="CherryPickSoLocal" xml:space="preserve"><value>The commits were applied locally only. Use push when you want to publish them.</value></data>
+  <data name="CherryPickSoLocal" xml:space="preserve"><value>The commits were applied locally.</value></data>
   <data name="NaoExecutados_Um" xml:space="preserve"><value>{0} not run</value></data>
   <data name="NaoExecutados_Outros" xml:space="preserve"><value>{0} not run</value></data>
-  <data name="CherryPickDetached" xml:space="preserve"><value>is in detached HEAD - enter a target branch</value></data>
+  <data name="CherryPickDestinoSemHead" xml:space="preserve"><value>could not identify the current commit</value></data>
+  <data name="CherryPickDestinoDetached" xml:space="preserve"><value>detached HEAD ({0})</value></data>
+  <data name="CherryPickHeadMudou" xml:space="preserve"><value>HEAD changed after the preview. Open a new preview before applying.</value></data>
+  <data name="CherryPickDetachedSoLocal" xml:space="preserve"><value>{0}: create a branch from HEAD to keep the commits when switching revisions or to publish them.</value></data>
   <data name="BranchAtualSufixo" xml:space="preserve"><value>{0} (current branch)</value></data>
   <data name="CherryPickDestinoNaoExiste" xml:space="preserve"><value>target branch "{0}" does not exist</value></data>
   <data name="CherryPickDestinoTag" xml:space="preserve"><value>"{0}" is a tag - the target must be a branch</value></data>
