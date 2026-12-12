@@ -4,6 +4,7 @@ export function ligarRolagemDoConflito(monaco, entrando, resultado) {
     let ancoras = [];
     let tamanhoInicial = 0;
     let emCurso = false;
+    let habilitada = true;
 
     function suspender(acao) {
         const anterior = emCurso;
@@ -38,7 +39,7 @@ export function ligarRolagemDoConflito(monaco, entrando, resultado) {
     }
 
     function acompanhar(origem, destino, lado, evento) {
-        if (emCurso || ancoras.length === 0 || (!evento.scrollTopChanged && !evento.scrollLeftChanged)) return;
+        if (!habilitada || emCurso || ancoras.length === 0 || (!evento.scrollTopChanged && !evento.scrollLeftChanged)) return;
         suspender(() => {
             if (evento.scrollTopChanged) {
                 const linha = origem.saveViewState()?.viewState.firstPosition.lineNumber;
@@ -55,7 +56,9 @@ export function ligarRolagemDoConflito(monaco, entrando, resultado) {
 
     const topo = (editor, linha) => editor.getTopForLineNumber(linha);
     const altura = (editor, linha) => Math.max(1, editor.getBottomForLineNumber(linha) - topo(editor, linha));
-    entrando.onDidScrollChange(evento => acompanhar(entrando, resultado, 0, evento));
+    const padrao = entrando;
+    const escutar = () => entrando.onDidScrollChange(evento => acompanhar(entrando, resultado, 0, evento));
+    let inscricao = escutar();
     resultado.onDidScrollChange(evento => acompanhar(resultado, entrando, 1, evento));
 
     return {
@@ -73,5 +76,13 @@ export function ligarRolagemDoConflito(monaco, entrando, resultado) {
             marcas.clear();
         },
         suspender,
+        habilitar(valor) { habilitada = valor; },
+        usarEditor(editor = padrao) {
+            if (entrando === editor) return;
+            inscricao.dispose();
+            entrando = editor;
+            inscricao = escutar();
+        },
+        sincronizar() { acompanhar(resultado, entrando, 1, { scrollTopChanged: true, scrollLeftChanged: true }); },
     };
 }

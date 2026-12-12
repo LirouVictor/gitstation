@@ -11,6 +11,16 @@ public sealed record ArquivoEmConflito(
     LadosConflito Lados)
 {
     internal EstadoDoConflito? Estado { get; init; }
+
+    public AlteracoesDoCommitEmConflito? AlteracoesDoCommit { get; init; }
+
+    public bool BaseTextual { get; init; } = true;
+}
+
+/// <summary>Os estágios 1 e 3 do cherry-pick, com a codificação e os finais de linha de cada blob.</summary>
+public sealed record AlteracoesDoCommitEmConflito(ArquivoTexto? Origem, ArquivoTexto Entrando)
+{
+    public ModeloDiff Comparar() => new ConstrutorDiff().Construir(Origem, Entrando);
 }
 
 /// <summary>Como um arquivo em conflito pode ser resolvido.</summary>

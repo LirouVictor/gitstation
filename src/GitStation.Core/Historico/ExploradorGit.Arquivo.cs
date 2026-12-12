@@ -16,14 +16,21 @@ public sealed partial class ExploradorGit
         var conteudo = await LerNaRevisaoAsync(repo, revisao, caminho, cancelar);
         if (!conteudo.EhOk) return Resultado.Falha<BlameDoArquivo>(conteudo.Erro);
         cancelar.ThrowIfCancellationRequested();
-        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("blame").Opcao("--incremental").Opcao("--root")
-            .Argumento(revisao).Caminhos([caminho]), cancelar);
-        if (!saida.EhOk) return Resultado.Falha<BlameDoArquivo>(saida.Erro);
+        var leitura = await LerBlocosDeBlameAsync(repo, revisao, caminho, cancelar);
+        if (!leitura.EhOk) return Resultado.Falha<BlameDoArquivo>(leitura.Erro);
         cancelar.ThrowIfCancellationRequested();
-        var blocos = LeitorDeBlame.Ler(saida.Valor.Texto);
+        var blocos = leitura.Valor;
         var mensagens = await MensagensAsync(repo, blocos.Select(b => b.Commit.Hash).Distinct(), cancelar);
         cancelar.ThrowIfCancellationRequested();
         return Resultado.Ok(new BlameDoArquivo(caminho, revisao, conteudo.Valor, blocos, mensagens));
+    }
+
+    internal async Task<Resultado<IReadOnlyList<BlocoDeBlame>>> LerBlocosDeBlameAsync(string repo, string revisao, string caminho, CancellationToken cancelar)
+    {
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("blame").Opcao("--incremental").Opcao("--root")
+            .Argumento(revisao).Caminhos([caminho]), cancelar);
+        cancelar.ThrowIfCancellationRequested();
+        return saida.Mapear(s => LeitorDeBlame.Ler(s.Texto));
     }
 
     /// <summary>Commits que mexeram no arquivo até a revisão, seguindo renomes, com linhas adicionadas e removidas.</summary>

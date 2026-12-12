@@ -11,9 +11,14 @@
 </head>
 <body>
     <div id="diff" aria-label="Comparação de arquivos"></div>
+    <div id="comparacao-base"><div id="comparacao-atual"></div><div id="comparacao-origem"></div><div id="comparacao-entrando"></div></div>
+    <div id="divisorias-base">
+        <div class="gs-divisoria-base" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="comparacao-atual comparacao-origem"></div>
+        <div class="gs-divisoria-base" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="comparacao-origem comparacao-entrando"></div>
+    </div>
     <div id="arquivo"></div>
     <div id="divisoria-conflito" role="separator" tabindex="0" aria-label="Altura do painel de comparação"
-         aria-orientation="horizontal" aria-controls="diff resultado" aria-valuemin="15" aria-valuemax="85" aria-valuenow="48"
+         aria-orientation="horizontal" aria-controls="diff comparacao-base resultado" aria-valuemin="15" aria-valuemax="85" aria-valuenow="48"
          title="Arraste para redimensionar ou use as setas para cima e para baixo">
         <span>Resultado   •   o arquivo que será gravado   •   editável</span>
     </div>

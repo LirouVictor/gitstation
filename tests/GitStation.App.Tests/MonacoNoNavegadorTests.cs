@@ -30,6 +30,40 @@ public sealed partial class MonacoNoNavegadorTests
     static bool SemNavegador() => !AmbienteMonaco.ArquivosPresentes || AmbienteMonaco.VersaoDoRuntime() is null;
 
     [Fact]
+    public void Alteracoes_do_commit_abre_diff_de_leitura_e_mantem_o_resultado_disponivel()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelConflitoMonaco());
+            try
+            {
+                var conflito = ConflitoDeDoisTrechos();
+                painel.Mostrar(conflito);
+                painel.BotaoAlteracoesDoCommit.Visibility.Should().Be(Visibility.Collapsed);
+                painel.Mostrar(conflito with
+                {
+                    Lados = conflito.Lados with { Operacao = "cherry-pick" },
+                    AlteracoesDoCommit = new(ArquivoTexto.DeTexto("linha removida\n"), ArquivoTexto.DeTexto("linha nova\n")),
+                });
+                await EsperarAsync(() => painel.Pendentes == 2);
+                var antes = await painel.LinhasDoResultadoAsync();
+
+                painel.BotaoAlteracoesDoCommit.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+                var consulta = janela.OwnedWindows.OfType<JanelaAlteracoesDoCommit>().Should().ContainSingle().Which;
+                await EsperarAsync(() => consulta.Diff.TextoFicha.Text is "1 mudança" or "Mudança 1 de 1");
+                consulta.Diff.CabecalhoEsq.Text.Should().StartWith("Base do cherry-pick");
+                consulta.Diff.CabecalhoDir.Text.Should().StartWith("Commit recebido");
+                consulta.Diff.PermiteEditar.Should().BeFalse();
+                (await painel.LinhasDoResultadoAsync()).Should().Equal(antes);
+                ServicoDeJanelas.Alcancavel(janela).Should().BeTrue();
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    [Fact]
     public void Divisoria_do_conflito_redimensiona_o_resultado_e_preserva_o_texto()
     {
         if (SemNavegador()) return;

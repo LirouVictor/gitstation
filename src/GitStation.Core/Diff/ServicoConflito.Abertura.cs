@@ -97,7 +97,14 @@ public sealed partial class ServicoConflito
         var (a, e, b) = (ArquivoTexto.De(l.Atual ?? []), ArquivoTexto.De(l.Entrando ?? []), ArquivoTexto.De(l.Origem ?? []));
         var atualNoDisco = ArquivoTexto.De(bytes);
         var juncao = JuncaoConflito.Ler(atualNoDisco.Linhas, TamanhoDoMarcador(atributo.Valor.Texto));
-        return Resultado.Ok(new ArquivoEmConflito(arquivo, a.Linhas, e.Linhas, b.Linhas, juncao, FormatoArquivo.De(atualNoDisco), l.Lados) { Estado = l.Antes });
+        var alteracoes = l.Lados.Operacao == "cherry-pick" && l.Entrando is not null && !Codificacoes.Binario(l.Origem ?? [])
+            ? new AlteracoesDoCommitEmConflito(l.Origem is null ? null : b, e) : null;
+        return Resultado.Ok(new ArquivoEmConflito(arquivo, a.Linhas, e.Linhas, b.Linhas, juncao, FormatoArquivo.De(atualNoDisco), l.Lados)
+        {
+            Estado = l.Antes,
+            AlteracoesDoCommit = alteracoes,
+            BaseTextual = !Codificacoes.Binario(l.Origem ?? []),
+        });
     }
 
     static int TamanhoDoMarcador(string saida)

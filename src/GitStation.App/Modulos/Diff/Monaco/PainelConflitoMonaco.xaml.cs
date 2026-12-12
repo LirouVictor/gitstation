@@ -24,7 +24,11 @@ public partial class PainelConflitoMonaco : UserControl
         _ponte = new PonteMonaco(Area, Estado, this);
         _ponte.Pronto += EnviarOpcoes;
         _ponte.Recebeu += AoReceber;
-        Unloaded += (_, _) => _ponte.Fechar();
+        Unloaded += (_, _) =>
+        {
+            _leituraDasOrigens.Cancelar();
+            _ponte.Fechar();
+        };
     }
 
     internal ArquivoEmConflito? Arquivo { get; private set; }
@@ -88,6 +92,8 @@ public partial class PainelConflitoMonaco : UserControl
                 new[] { Textos.Formatar("ConflitoAmbosPrimeiro", lados.CurtoEntrando), "entrandoDepois", Textos.Formatar("ConflitoAmbosEstado", lados.CurtoEntrando) },
             },
         });
+        TrocarArquivoDaBase(arquivo);
+        TrocarArquivoDasOrigens();
     }
 
     /// <summary>Linhas do resultado como estão no editor (sem quebra); o Core devolve o fim de linha do arquivo.</summary>
@@ -135,6 +141,14 @@ public partial class PainelConflitoMonaco : UserControl
 
     void AoSoConflitos(object sender, RoutedEventArgs e) => EnviarOpcoes();
 
+    void AoExibirPaineis(object sender, RoutedEventArgs e)
+    {
+        Cabecalhos.Visibility = ChavePaineis.IsChecked ? Visibility.Visible : Visibility.Collapsed;
+        AtualizarDicaDasOrigens();
+        EnviarOpcoes();
+        AtualizarBaseAsync().SemEsperar();
+    }
+
     void EnviarOpcoes() => _ponte.Enviar("opcoes", new
     {
         Recolher = ChaveRecolher.IsChecked == true,
@@ -142,6 +156,7 @@ public partial class PainelConflitoMonaco : UserControl
         UmaColuna = false,
         Quebrar = ChaveQuebrar.IsChecked == true,
         SoConflitos = ChaveSoConflitos.IsChecked == true,
+        MostrarPaineis = ChavePaineis.IsChecked,
     });
 
     void AoSalvar(object sender, RoutedEventArgs e) => PediuSalvar?.Invoke();
@@ -215,6 +230,9 @@ public partial class PainelConflitoMonaco : UserControl
                 _total = m.GetProperty("total").GetInt32();
                 _escolha = m.GetProperty("escolha").GetString();
                 AtualizarFicha();
+                break;
+            case "largurasDaBase":
+                ReceberLargurasDaBase(m);
                 break;
             case "texto":
                 if (m.GetProperty("pedido").GetInt32() == _pedido) _texto?.TrySetResult(m.GetProperty("texto").GetString() ?? "");

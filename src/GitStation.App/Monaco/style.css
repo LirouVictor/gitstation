@@ -1,7 +1,7 @@
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { background: #202020; }
 #diff { position: absolute; inset: 0; }
-#resultado, #divisoria-conflito, #arquivo { display: none; }
+#resultado, #divisoria-conflito, #arquivo, #comparacao-base, #divisorias-base { display: none; }
 body.arquivo #arquivo { display: block; position: absolute; inset: 0; }
 body.arquivo #diff { display: none; }
 body.conflito #diff { bottom: var(--altura-resultado, 52%); }
@@ -15,6 +15,41 @@ body.conflito #divisoria-conflito {
 #divisoria-conflito::after { content: ''; flex: 1; border-top: 1px solid var(--borda, rgba(128, 128, 128, 0.45)); }
 #divisoria-conflito:hover::after, #divisoria-conflito:focus-visible::after { border-top-color: currentColor; }
 #divisoria-conflito:focus-visible { outline: 1px solid currentColor; outline-offset: -1px; }
+body.conflito.conflito-so-resultado :is(#diff, #divisoria-conflito) { display: none; }
+body.conflito.conflito-so-resultado #resultado { top: 0; border-top: none; }
+body.conflito.conflito-com-base #diff { display: none; }
+body.conflito.conflito-com-base:not(.conflito-so-resultado) #comparacao-base {
+    display: grid; position: absolute; inset: 0 0 var(--altura-resultado, 52%);
+    grid-template-columns: var(--larguras-base, repeat(3, minmax(0, 1fr)));
+}
+body.conflito.conflito-com-base:not(.conflito-so-resultado) #divisorias-base {
+    display: block; position: absolute; inset: 0 0 var(--altura-resultado, 52%); z-index: 4; pointer-events: none;
+}
+.gs-divisoria-base {
+    position: absolute; inset: 0 auto 0 var(--divisa, 33.333%); width: 10px; transform: translateX(-50%);
+    cursor: ew-resize; pointer-events: auto; touch-action: none;
+}
+.gs-divisoria-base + .gs-divisoria-base { left: var(--divisa-direita, 66.667%); }
+.gs-divisoria-base::after {
+    content: ''; position: absolute; inset: 0 auto 0 50%; width: 1px; background: var(--borda, #808080);
+}
+.gs-divisoria-base:focus-visible { outline: none; }
+.gs-divisoria-base:is(:hover, :focus-visible, :active)::after {
+    width: 2px; background: var(--texto, #d4d4d4);
+}
+#comparacao-base > div { min-width: 0; min-height: 0; overflow: hidden; }
+.gs-base-lacuna { background: color-mix(in srgb, var(--linha, #808080) 16%, transparent); }
+.gs-origens-coluna {
+    position: absolute; inset: 0; overflow: hidden; z-index: 3; pointer-events: none;
+    font: 600 11px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--texto, #d4d4d4);
+}
+.gs-origens-coluna span { position: absolute; left: 2px; padding-inline: 4px; white-space: nowrap; }
+.gs-origem-contorno-base {
+    position: absolute; left: 0; right: 0;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--numeros, #63718a) 75%, #6285b5);
+}
+.gs-origem-contorno-base span { top: 0; }
 /* No conflito, as cores do diff distinguem a alteração comum dos trechos pendentes. */
 body.conflito #diff :is(.line-insert, .line-delete, .char-insert, .char-delete, .gutter-insert, .gutter-delete) {
     background-color: transparent; border-color: transparent;
@@ -22,8 +57,8 @@ body.conflito #diff :is(.line-insert, .line-delete, .char-insert, .char-delete, 
 body.conflito #diff .diffOverviewRuler { visibility: hidden; }
 .gs-diff-alterado { background: color-mix(in srgb, var(--alteracao, #ffcc43) 20%, transparent); }
 .gs-diff-palavra { background: color-mix(in srgb, var(--alteracao, #ffcc43) 38%, transparent); }
-.gs-diff-removido { background: color-mix(in srgb, var(--exclusao, #ff9e4a) 25%, transparent); }
-.gs-diff-adicionado { background: color-mix(in srgb, var(--adicao, #49c98d) 25%, transparent); }
+.gs-diff-removido, .gs-origem-margem-removido { background: color-mix(in srgb, var(--exclusao, #ff9e4a) 25%, transparent); }
+.gs-diff-adicionado, .gs-origem-margem-recebido { background: color-mix(in srgb, var(--adicao, #49c98d) 25%, transparent); }
 .gs-busca-no-diff { background: color-mix(in srgb, var(--aviso, #ffcc43) 36%, transparent); border-bottom: 1px solid var(--aviso, #ffcc43); }
 .gs-busca-no-diff-atual { outline: 1px solid var(--aviso, #ffcc43); outline-offset: -1px; }
 .gs-conflito-lado { background: color-mix(in srgb, var(--conflito, #ff5f70) 27%, transparent); }

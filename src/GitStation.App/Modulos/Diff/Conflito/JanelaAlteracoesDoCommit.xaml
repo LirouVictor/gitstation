@@ -1,0 +1,17 @@
+<ui:FluentWindow x:Class="GitStation.App.Modulos.Diff.Conflito.JanelaAlteracoesDoCommit"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:gs="clr-namespace:GitStation.App.Controles"
+                 xmlns:m="clr-namespace:GitStation.App.Modulos.Diff.Monaco"
+                 Width="1000" Height="680" MinWidth="520" MinHeight="360"
+                 WindowBackdropType="None" ExtendsContentIntoTitleBar="True">
+    <DockPanel Background="{DynamicResource Tema.Fundo}">
+        <StackPanel DockPanel.Dock="Top">
+            <gs:FaixaDoLogo/>
+            <ui:TitleBar x:Name="Barra" Padding="10,4,0,4" Background="{DynamicResource Tema.Fundo}"
+                         ButtonsForeground="{DynamicResource Tema.Texto}"/>
+        </StackPanel>
+        <m:PainelMonaco x:Name="Diff" Margin="10"/>
+    </DockPanel>
+</ui:FluentWindow>

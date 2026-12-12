@@ -104,7 +104,9 @@ function buscarNoConteudo() {
     const original = editor.getOriginalEditor();
     const modificado = editor.getModifiedEditor();
     const resultado = conflito?.editorDoResultado();
-    const ladosVisiveis = [modificado, ...(duasColunas ? [original] : []), ...(resultado ? [resultado] : [])];
+    if (conflito?.soResultado()) return buscarNoEditor(resultado);
+    const comparacao = conflito?.editoresDeComparacao() ?? [modificado, ...(duasColunas ? [original] : [])];
+    const ladosVisiveis = resultado ? [...comparacao, resultado] : comparacao;
     buscarNoEditor(ladosVisiveis.includes(editorComFoco) ? editorComFoco : resultado ?? modificado);
 }
 
@@ -141,7 +143,7 @@ function alterarZoom(passo) {
     aplicarFonte();
 }
 
-function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = false }) {
+function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = false, mostrarPaineis = true }) {
     criarDiff();
     duasColunas = !umaColuna;
     manterPosicaoVisual(editor.getModifiedEditor(), () => editor.updateOptions({
@@ -154,6 +156,8 @@ function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = fa
     }));
     conflito.opcoes({ wordWrap: quebrar ? 'on' : 'off' });
     conflito.filtrar(soConflitos);
+    conflito.exibirPaineis(mostrarPaineis);
+    conflito.recolherIguais(recolher);
 }
 
 function mostrar(dados) {
@@ -408,6 +412,9 @@ host?.addEventListener('message', ({ data: mensagem }) => {
         case 'opcoes': opcoes(dados); break;
         case 'mostrar': mostrar(dados); break;
         case 'conflito': mostrarConflito(dados); break;
+        case 'origensConflito': conflito?.origens(dados); break;
+        case 'baseConflito': conflito?.receberBase(dados); break;
+        case 'exibirBaseConflito': conflito?.exibirBase(dados); break;
         case 'blame': mostrarBlame(dados); break;
         case 'arquivo': {
             const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');

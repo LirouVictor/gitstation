@@ -1,5 +1,6 @@
 using System.Windows;
 using GitStation.App.Controles;
+using GitStation.App.Modulos.Diff.Conflito;
 using GitStation.Core.Diff;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
@@ -11,6 +12,7 @@ public partial class PainelConflitoMonaco
 {
     ConsultaDoLado? _consultaAtual;
     ConsultaDoLado? _consultaEntrando;
+    JanelaAlteracoesDoCommit? _janelaAlteracoes;
 
     internal event Action<ConsultaDoConflito>? PediuBlame;
 
@@ -23,12 +25,23 @@ public partial class PainelConflitoMonaco
     internal void DefinirConsultas(string codigo)
     {
         if (Arquivo is not { Lados: var lados }) return;
+        BotaoAlteracoesDoCommit.Visibility = Arquivo.AlteracoesDoCommit is null ? Visibility.Collapsed : Visibility.Visible;
         _consultaAtual = lados.ConsultaAtual(codigo);
         _consultaEntrando = lados.ConsultaEntrando(codigo);
         Ligar(BlameAtual, _consultaAtual, lados.TituloAtual);
         Ligar(HistoricoAtual, _consultaAtual, lados.TituloAtual);
         Ligar(BlameEntrando, _consultaEntrando, lados.TituloEntrando);
         Ligar(HistoricoEntrando, _consultaEntrando, lados.TituloEntrando);
+    }
+
+    void AoAlteracoesDoCommit(object sender, RoutedEventArgs e)
+    {
+        if (Arquivo is not { AlteracoesDoCommit: { } alteracoes } arquivo) return;
+        _janelaAlteracoes?.Close();
+        var janela = new JanelaAlteracoesDoCommit(arquivo.Caminho, alteracoes, _ponte.TemaDoEditor, Window.GetWindow(this));
+        _janelaAlteracoes = janela;
+        janela.Closed += (_, _) => _janelaAlteracoes = null;
+        janela.Show();
     }
 
     static void Ligar(Pilula pilula, ConsultaDoLado consulta, string titulo)

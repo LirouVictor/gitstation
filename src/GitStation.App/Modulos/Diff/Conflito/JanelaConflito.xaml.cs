@@ -34,6 +34,7 @@ public partial class JanelaConflito : FluentWindow
         Lista.Escolheu += a => AbrirAsync(a).SemEsperar();
         Lista.PediuExportarConflito += a => ExportarAsync(a).SemEsperar();
         Monaco.PediuSalvar += () => SalvarAsync().SemEsperar();
+        Monaco.LigarOrigens((arquivo, cancelar) => _servico.LerOrigensAsync(_repo, arquivo, cancelar));
         Lista.PediuAtualizar += () => AtualizarAsync().SemEsperar();
         Lista.PediuRecolher += Animador.Alternar;
         Closed += (_, _) => _leituraDaPrevia.Cancelar();

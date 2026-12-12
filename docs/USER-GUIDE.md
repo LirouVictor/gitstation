@@ -88,6 +88,14 @@ In **Resolve conflicts**, your code is at the top left, the incoming one (merged
 
 Scroll any of the three conflict panes to follow the corresponding lines in the others. Right-click a file in the conflict list and choose **Export conflicted file…** to save a copy of the working-tree file, including conflict markers and saved edits.
 
+For a cherry-pick text conflict, **Commit changes** opens a read-only comparison of the cherry-pick base and the incoming commit for that file. Additions and removals are marked there, while unchanged lines provide context. You can keep the comparison open while editing the resolution.
+
+**View → Show comparison panes** controls whether the two read-only panes are visible. Turn it off to use the whole editor for the result. **View → Line provenance** is a separate option. Hover over a line in a comparison pane to see its commit, author and subject, or over a conflict block in the result to see the available commits for both sides of that block.
+
+**View → Show base** adds the Git base between the two read-only panes. The panes align corresponding lines, scroll together and can hide unchanged regions. The output remains full width below. The three comparison panes scroll horizontally for long lines. In a cherry-pick, **Line provenance** labels adjacent lines **From cherry-pick** or **Already in base** in the incoming pane, with or without the base visible. Original lines replaced or removed by the commit are labeled in the base pane. Hover over a line for details.
+
+Drag either divider, or focus it and use **Left** or **Right**, to resize the adjacent panes. With line provenance enabled, the margin uses the addition and removal colors for the corresponding lines. Lines already in the base have a neutral label.
+
 When a merge, rebase, cherry-pick or revert stops halfway, the repository menu shows **Resolve conflicts**, **Continue**, **Skip this commit** and **Abort** at the top.
 
 ### Cherry-pick

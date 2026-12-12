@@ -43,13 +43,22 @@
                 </c:Pilula>
                 <c:Pilula x:Name="BotaoDesfazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoDesfazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoDesfazerDica}" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,4,4"/>
                 <c:Pilula x:Name="BotaoRefazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoRefazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoRefazerDica}" Icone="ArrowRedo24" Click="AoRefazer"/>
+                <c:Pilula x:Name="BotaoAlteracoesDoCommit" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoAlteracoesDoCommit}"
+                          Icone="DocumentSplitHint24" Tom="Neutro" Visibility="Collapsed" Click="AoAlteracoesDoCommit"
+                          ToolTip="{loc:Texto ConflitoAlteracoesDoCommitDica}"/>
+                <TextBlock x:Name="EstadoDasOrigens" Style="{StaticResource Texto.Legenda}" Visibility="Collapsed"
+                           VerticalAlignment="Center" Margin="4,0,6,4" AutomationProperties.LiveSetting="Polite"/>
             </WrapPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                 <c:Pilula x:Name="BotaoExibir" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto DiffExibir}" Icone="Eye24" Tom="Neutro">
                     <c:Pilula.Menu>
                         <ContextMenu>
+                            <MenuItem x:Name="ChavePaineis" Header="{loc:Texto ConflitoMostrarPaineis}" IsCheckable="True" IsChecked="True" Click="AoExibirPaineis"/>
+                            <MenuItem x:Name="ChaveBase" Header="{loc:Texto ConflitoMostrarBase}" IsEnabled="False" IsCheckable="True" Click="AoExibirBase"/>
                             <MenuItem x:Name="ChaveSoConflitos" Header="{loc:Texto ConflitoSoConflitos}" IsCheckable="True" Checked="AoSoConflitos" Unchecked="AoSoConflitos"
                                       ToolTip="{loc:Texto ConflitoSoConflitosDica}"/>
+                            <MenuItem x:Name="ChaveOrigens" Header="{loc:Texto ConflitoOrigens}" IsEnabled="False" IsCheckable="True"
+                                      Checked="AoExibirOrigens" Unchecked="AoExibirOrigens" ToolTip="{loc:Texto ConflitoOrigensDica}"/>
                             <MenuItem x:Name="ChaveRecolher" Header="{loc:Texto DiffRecolherIguais}" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
                             <MenuItem x:Name="ChaveEspacos" Header="{loc:Texto DiffIgnorarEspacos}" IsCheckable="True" IsChecked="True" Checked="AoChave" Unchecked="AoChave"/>
                             <MenuItem x:Name="ChaveQuebrar" Header="{loc:Texto DiffQuebrarLinhas}" IsCheckable="True" Checked="AoChave" Unchecked="AoChave"/>
@@ -61,10 +70,16 @@
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="0,0,0,4">
-            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Grid x:Name="Cabecalhos" Grid.Row="1" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ColunaAtual"/>
+                <ColumnDefinition x:Name="ColunaBase" Width="0"/>
+                <ColumnDefinition x:Name="ColunaEntrando"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="1" x:Name="CabecalhoBase" Visibility="Collapsed" Margin="8,0" FontWeight="SemiBold"
+                       Text="{loc:Texto ConflitoBaseLeitura}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
             <!-- Blame e histórico do arquivo por painel de cima: o atual no HEAD, o que vem no commit que está entrando. O resultado não tem. -->
-            <DockPanel Grid.Column="1">
+            <DockPanel Grid.Column="2">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <c:Pilula x:Name="BlameEntrando" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="Blame" Icone="PersonNote24" Tom="Amarelo"
                               Margin="0,0,4,0" ToolTipService.ShowOnDisabled="True" Click="AoBlame"/>

@@ -57,7 +57,7 @@
                         </ContextMenu>
                     </c:Pilula.Menu>
                 </c:Pilula>
-                <c:Pilula Style="{StaticResource AcaoDiff}" Texto="{loc:Texto InterfaceMais}" Icone="MoreHorizontal24" Tom="Neutro">
+                <c:Pilula x:Name="BotaoMais" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto InterfaceMais}" Icone="MoreHorizontal24" Tom="Neutro">
                     <c:Pilula.Menu>
                         <ContextMenu>
                             <MenuItem Header="{loc:Texto DiffCopiarPatch}" Click="AoCopiarPatch"/>

@@ -71,6 +71,7 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Descartar alterações e excluir arquivo novo | `Diff/AcoesEmArquivosLocais` | `Diff/ServicoDiff` |
 | Edição da área de trabalho e aplicação parcial (por trecho ou linhas) | `Diff/Monaco/PainelMonaco.Acoes`, `Diff/Monaco/MudancaMonaco` | `Diff/EdicaoDaPasta`, `Diff/ServicoDiff.Trechos` |
 | Editor de conflito (três painéis) | `Diff/Conflito/JanelaConflito`, `Diff/Monaco/PainelConflitoMonaco` | `Diff/ServicoConflito`, `AnaliseConflito`, `ConflitoTexto`, `LadosConflito` |
+| Alterações do commit no conflito de cherry-pick | `Diff/Conflito/JanelaAlteracoesDoCommit`, `Diff/Monaco/PainelMonaco` | `Diff/ServicoConflito.Abertura`, `AlteracoesDoCommitEmConflito` |
 | WinMerge e TortoiseGit externos (todas as entradas de diff) | `Diff/JanelaDiff.Abertura`, `JanelaPrincipal/AcoesDoProjeto` | `Diff/RoteadorDeDiff`, `Diff/FerramentasExternasDeDiff` |
 
 ### Telas que usam o Monaco

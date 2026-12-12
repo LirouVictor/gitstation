@@ -86,6 +86,44 @@ public sealed class AberturaDoConflitoTests : IDisposable
     }
 
     [Fact]
+    public async Task Backport_compara_o_commit_com_a_base_e_preserva_o_arquivo_de_trabalho()
+    {
+        const string caminho = "Messages_es_ES.java";
+        _repo.Commitar(caminho, "topo\nPRODUTO_RESTRITO_NAO_ENVIADO\nfim\n", "versao antiga");
+        _repo.Rodar("checkout", "-b", "nova");
+        _repo.Commitar(caminho, "topo\nMSG_DE_OUTRA_ATIVIDADE\nPRODUTO_RESTRITO_NAO_ENVIADO\nfim\n", "outra atividade");
+        _repo.Commitar(caminho, "topo\nMSG_DE_OUTRA_ATIVIDADE\nPEDIDO_MSG_NOVA\nfim\n", "correcao");
+        _repo.Rodar("checkout", "main");
+        _repo.Commitar(caminho, "topo\nTEXTO_LOCAL\nfim\n", "versao de destino");
+        var cherryPick = () => _repo.Rodar("cherry-pick", "nova");
+        cherryPick.Should().Throw<InvalidOperationException>();
+        var arquivo = Path.Combine(_repo.Caminho, caminho);
+        var antes = File.ReadAllBytes(arquivo);
+        var servico = new ServicoConflito(_git);
+        var conflito = (await servico.ListarAsync(_repo.Caminho)).Valor.Single();
+
+        var abertura = await servico.AbrirAsync(_repo.Caminho, conflito);
+        var carregado = abertura.Valor.Should().BeOfType<AberturaDoConflito.Texto>().Which.Arquivo;
+        var modelo = carregado.AlteracoesDoCommit!.Comparar();
+
+        var mudanca = modelo.Segmentos.Where(s => !s.Igual).Should().ContainSingle().Which;
+        modelo.Esq.Skip(mudanca.EIni).Take(mudanca.ELen).Should().Equal("PRODUTO_RESTRITO_NAO_ENVIADO");
+        modelo.Dir.Skip(mudanca.DIni).Take(mudanca.DLen).Should().Equal("PEDIDO_MSG_NOVA");
+
+        _git.Comandos.Should().NotContain(c => c.Contains(" blame ", StringComparison.Ordinal));
+        _git.Zerar();
+        var origens = await servico.LerOrigensAsync(_repo.Caminho, carregado);
+        origens.Atual.Single(b => b.Inicio <= 2 && b.Fim >= 2).Commit.Resumo.Should().Be("versao de destino");
+        origens.Entrando.Single(b => b.Inicio <= 2 && b.Fim >= 2).Commit.Resumo.Should().Be("outra atividade");
+        origens.Entrando.Single(b => b.Inicio <= 3 && b.Fim >= 3).Commit.Resumo.Should().Be("correcao");
+        origens.Base.Single(b => b.Inicio <= 3 && b.Fim >= 3).Commit.Resumo.Should().Be("versao antiga");
+        origens.Recebido!.Resumo.Should().Be("correcao");
+        _git.Comandos.Should().HaveCount(6);
+        _git.Comandos.Count(c => c.Contains(" blame ", StringComparison.Ordinal)).Should().Be(3);
+        File.ReadAllBytes(arquivo).Should().Equal(antes);
+    }
+
+    [Fact]
     public void Lote_de_estagios_le_ids_e_conteudo_e_confere_com_o_indice()
     {
         var saida = Encoding.UTF8.GetBytes("aaa blob 2\nx\n\n:2:a.txt missing\nccc blob 7\nação\n\n");

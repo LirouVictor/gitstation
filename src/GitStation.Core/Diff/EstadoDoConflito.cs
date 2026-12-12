@@ -48,6 +48,17 @@ internal sealed class LeitorDoEstadoDoConflito(IGit git)
 
     public static GitArgs Comando(string repo, string comando) => Git.Em(repo).Opcao("--literal-pathspecs").Comando(comando);
 
+    /// <summary>Commit imutável do snapshot usado para carregar os estágios, mesmo se a referência tiver mudado depois.</summary>
+    internal static string? CommitDe(EstadoDoConflito estado, string? referencia)
+    {
+        if (referencia is null) return null;
+        var campos = estado.Repositorio.Split('\0');
+        var indice = Array.IndexOf(_referenciasDaOperacao, referencia) + 2;
+        var hash = referencia == "HEAD" ? campos[1] :
+            indice < 2 || campos[indice] == "-" ? "" : System.Text.Encoding.ASCII.GetString(Convert.FromHexString(campos[indice])).Trim();
+        return hash.Length is 40 or 64 && hash.All(char.IsAsciiHexDigit) ? hash : null;
+    }
+
     static async Task<string> ContextoAsync(string pastaGit, string head, CancellationToken cancelar)
     {
         var valores = new List<string> { pastaGit, head };

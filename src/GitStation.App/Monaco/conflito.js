@@ -5,6 +5,11 @@
 
 import { criarRealceDeConflito, filtrarLinhasDoConflito } from './realce-conflito.js';
 import { ligarRolagemDoConflito } from './rolagem-conflito.js';
+import { commitNaLinha, dicaDaLinha, dicaDoTrecho } from './origens-conflito.js';
+import { criarComparacaoComBase } from './comparacao-base.js';
+import { ligarDivisoriasDaBase } from './divisorias-base.js';
+import { classificarComparacao, criarEtiquetas, tipoNaLinha } from './etiquetas-conflito.js';
+import { linhaCorrespondenteNaBase } from './alinhamento-conflito.js';
 import { texto } from './localizacao.js';
 
 // Mesma expressão do JuncaoConflito.Marca (C#): a marca vem no idioma da interface, e a de outro idioma continua valendo.
@@ -55,11 +60,47 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
     let avisos = null;
     let atual = 0;
     let soConflitos = false;
+    let mostrarPaineis = true;
+    let origens = null;
+    let mapaDaBase = null;
+    let uriBase;
+    let classificacao = null;
+    let etiquetasDuplas;
+    let recolher = true;
     let pendentesExibidos = null;
     const realce = criarRealceDeConflito(monaco, diff);
     const escolhidos = new Map(); // número → { decoracao, escolha }
     const ultimaLinha = new Map(); // número → linha do aviso da última vez que estava pendente
     const mudou = new monaco.Emitter();
+    const comparacao = criarComparacaoComBase(monaco, opcoesDoEditor, lembrarFoco,
+        (linha, lado) => selecionarNaLinha(conflitoEmCima(linha, lado)));
+    ligarDivisoriasDaBase(larguras => enviar({ tipo: 'largurasDaBase', larguras }));
+    const semEtiquetas = [];
+
+    function atualizarEtiquetas() {
+        const faixas = classificacao?.recebido ?? semEtiquetas;
+        if (faixas.length && !etiquetasDuplas && !comparacao.ativa())
+            etiquetasDuplas = criarEtiquetas(monaco, diff.getModifiedEditor());
+        etiquetasDuplas?.(comparacao.ativa() ? semEtiquetas : faixas);
+        comparacao.etiquetas(classificacao);
+    }
+
+    function dicaDeOrigem(m, linha) {
+        if (!mostrarPaineis || (!origens && !classificacao)) return null;
+        const modelos = diff.getModel();
+        if (m === modelos?.original) return dicaDaLinha(origens?.atual ?? [], linha);
+        if (m === modelos?.modified) {
+            const tipo = tipoNaLinha(classificacao?.recebido, linha);
+            const origem = tipo === 'recebido' ? origens?.recebido
+                : tipo === 'base' ? commitNaLinha(origens?.base ?? [], linhaCorrespondenteNaBase(mapaDaBase.entrando, linha)) : null;
+            return dicaDaLinha(origens?.entrando ?? [], linha, tipo, origem);
+        }
+        if (m === comparacao.modeloBase()) {
+            const tipo = tipoNaLinha(classificacao?.base, linha);
+            return tipo ? dicaDaLinha(origens?.base ?? [], linha, tipo) : null;
+        }
+        return null;
+    }
 
     function criarResultado() {
         if (resultado) return;
@@ -99,12 +140,20 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         });
         monaco.languages.registerHoverProvider('*', {
             provideHover(m, posicao) {
-                if (!dados || m !== modelo) return null;
+                if (!dados) return null;
+                if (m !== modelo) return dicaDeOrigem(m, posicao.lineNumber);
                 const numero = conflitoNaLinha(posicao.lineNumber);
                 const conflito = numero && dados.conflitos.find((c) => c.numero === numero);
                 if (!conflito) return null;
                 const bloco = (titulo, linhas) => ({ value: `**${titulo}**\n\n\`\`\`${m.getLanguageId()}\n${linhas.join('\n') || texto('MonacoVazio', '(vazio)')}\n\`\`\`` });
-                return { contents: [bloco(dados.rotulos.atual, conflito.atual), bloco(dados.rotulos.entrando, conflito.entrando)] };
+                const contents = [];
+                const modelos = diff.getModel();
+                for (const [lado, fonte] of [['atual', modelos.original], ['entrando', modelos.modified]]) {
+                    contents.push(bloco(dados.rotulos[lado], conflito[lado]));
+                    const dica = origens && dicaDoTrecho(origens[lado], fonte, conflito[lado + 'Ini'], conflito[lado + 'Len'], conflito[lado]);
+                    if (dica) contents.push(dica);
+                }
+                return { contents };
             },
         });
     }
@@ -214,7 +263,8 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
     function revelarEmCima(numero) {
         const c = dados?.conflitos.find((x) => x.numero === numero);
         if (!c) return;
-        const lados = [[diff.getOriginalEditor(), c.atualIni, c.atualLen], [diff.getModifiedEditor(), c.entrandoIni, c.entrandoLen]];
+        const [esquerda, , direita] = comparacao.ativa() ? comparacao.editores() : [diff.getOriginalEditor(), null, diff.getModifiedEditor()];
+        const lados = [[esquerda, c.atualIni, c.atualLen], [direita, c.entrandoIni, c.entrandoLen]];
         for (const [editor, ini, len] of lados)
             if (ini >= 0) editor.revealLinesInCenter(ini + 1, ini + Math.max(1, len), monaco.editor.ScrollType.Immediate);
     }
@@ -235,6 +285,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
             realce.atualizar([atual, entrando], dados.conflitos.length);
             filtrarLinhasDoConflito(monaco, diff.getOriginalEditor(), atual, filtrar);
             filtrarLinhasDoConflito(monaco, diff.getModifiedEditor(), entrando, filtrar);
+            comparacao.filtrar(mapaDaBase, recolher, filtrar, conflitos);
         }
         filtrarLinhasDoConflito(monaco, resultado, [...avisosAgora.values()].map(l => ({ inicio: l, fim: l + 1 })), filtrar);
     }
@@ -308,8 +359,11 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         mostrar(novos, uri) {
             criarResultado();
             document.body.classList.add('conflito');
+            document.body.classList.toggle('conflito-so-resultado', !mostrarPaineis);
+            rolagem.habilitar(mostrarPaineis);
             const anterior = modelo;
             dados = novos;
+            uriBase = uri.with({ path: uri.path.replace('/resultado/', '/base/') });
             escolhidos.clear();
             ultimaLinha.clear();
             atual = 0;
@@ -327,9 +381,15 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         limpar() {
             if (!dados) return;
             dados = null;
+            origens = null;
+            classificacao = null;
+            mapaDaBase = null;
             rolagem.limpar();
+            rolagem.usarEditor();
+            comparacao.limpar();
+            etiquetasDuplas?.(semEtiquetas);
             escolhidos.clear();
-            document.body.classList.remove('conflito');
+            document.body.classList.remove('conflito', 'conflito-so-resultado', 'conflito-com-base');
             realce.limpar();
             for (const editor of [diff.getOriginalEditor(), diff.getModifiedEditor(), resultado])
                 filtrarLinhasDoConflito(monaco, editor, [], false);
@@ -340,6 +400,45 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
             mudou.fire();
         },
         ativo: () => dados !== null,
+        soResultado: () => dados !== null && !mostrarPaineis,
+        exibirPaineis(valor) {
+            if (mostrarPaineis === valor) return;
+            mostrarPaineis = valor;
+            if (!dados) return;
+            rolagem.habilitar(valor);
+            rolagem.suspender(() => manterPosicaoVisual(resultado, () => {
+                document.body.classList.toggle('conflito-so-resultado', !valor);
+                resultado.layout();
+            }));
+            if (valor) requestAnimationFrame(() => rolagem.sincronizar());
+        },
+        origens(novas) {
+            if (dados?.carga === novas.carga) origens = novas.atual ? novas : null;
+        },
+        receberBase({ carga, comparacao }) {
+            if (dados?.carga === carga) mapaDaBase = comparacao;
+        },
+        exibirBase({ carga, mostrar, classificar }) {
+            if (dados?.carga !== carga) return;
+            classificacao = mapaDaBase && classificar ? classificarComparacao(mapaDaBase) : null;
+            if (comparacao.ativa() !== mostrar && (!mostrar || mapaDaBase)) {
+                rolagem.suspender(() => {
+                    document.body.classList.toggle('conflito-com-base', mostrar);
+                    if (mostrar) comparacao.mostrar(mapaDaBase, diff.getModel(), uriBase);
+                    rolagem.usarEditor(mostrar ? comparacao.editores()[2] : undefined);
+                    if (!mostrar) comparacao.limpar();
+                    atualizarExibicao(pendentes(), true);
+                });
+                requestAnimationFrame(() => { if (dados?.carga === carga && atual) revelarEmCima(atual); });
+            }
+            atualizarEtiquetas();
+        },
+        editoresDeComparacao: () => comparacao.ativa() ? comparacao.editores() : null,
+        recolherIguais(valor) {
+            if (recolher === valor) return;
+            recolher = valor;
+            if (comparacao.ativa()) rolagem.suspender(() => atualizarExibicao(pendentes(), true));
+        },
         editorDoResultado: () => dados ? resultado : null,
         diferencasAtualizadas() { rolagem?.suspender(() => atualizarExibicao(pendentes(), true)); },
         filtrar(valor) {
@@ -348,7 +447,10 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
             rolagem?.suspender(() => atualizarExibicao(pendentes(), true));
             if (soConflitos && !pendentes().has(atual)) navegar(1);
         },
-        opcoes: (o) => manterPosicaoVisual(resultado, () => resultado?.updateOptions(o)),
+        opcoes(o) {
+            manterPosicaoVisual(resultado, () => resultado?.updateOptions(o));
+            comparacao.fonte(o);
+        },
         editar(acao) {
             resultado?.focus();
             resultado?.trigger('gitstation', acao, null);

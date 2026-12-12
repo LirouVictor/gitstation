@@ -82,7 +82,7 @@ public partial class PainelMonaco : UserControl
 
     /// <summary>Mostra um arquivo de texto (o modelo já veio do Core, com <c>Motivo == SemTexto.Nao</c>).</summary>
     internal void Mostrar(ArquivoAlterado arquivo, ModeloDiff modelo, string? textoParaRealcar = null,
-        CommitDasLinhas? trecho = null, string? chaveDaVista = null)
+        CommitDasLinhas? trecho = null, string? chaveDaVista = null, (string Antes, string Depois)? rotulos = null)
     {
         (_arquivo, _modelo) = (arquivo, modelo);
         Sujo = false;
@@ -92,8 +92,8 @@ public partial class PainelMonaco : UserControl
         _selecao = null;
         AtualizarOcorrencias(0, 0, false);
         var editavel = PodeEditar(modelo);
-        CabecalhoEsq.Text = $"{RotuloEsquerdo()}   •   {Detalhe(modelo.Esquerda, modelo.Novo ? Textos.Ler("DiffNovoAntes") : null)}";
-        CabecalhoDir.Text = $"{RotuloDireito()}   •   {Detalhe(modelo.Direita, modelo.Excluido ? Textos.Ler("DiffExcluido") : null)}"
+        CabecalhoEsq.Text = $"{rotulos?.Antes ?? RotuloEsquerdo()}   •   {Detalhe(modelo.Esquerda, modelo.Novo ? Textos.Ler("DiffNovoAntes") : null)}";
+        CabecalhoDir.Text = $"{rotulos?.Depois ?? RotuloDireito()}   •   {Detalhe(modelo.Direita, modelo.Excluido ? Textos.Ler("DiffExcluido") : null)}"
             + (editavel ? "   •   " + Textos.Ler("DiffEditavel") : "");
         var aviso = NotasDiff.Aviso(modelo);
         if (modelo.Direita is { } dir && !editavel && PermiteEditarNaPasta && dir.FimDominante == ArquivoTexto.FimMisto)
