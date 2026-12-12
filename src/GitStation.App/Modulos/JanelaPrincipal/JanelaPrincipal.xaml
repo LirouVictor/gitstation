@@ -360,6 +360,7 @@
             <StackPanel>
               <DockPanel Margin="6,0,0,4" Style="{StaticResource Esmaece}">
                 <ui:Button x:Name="LimparSelecao" DockPanel.Dock="Right" Content="{loc:Texto LimparSelecao}" Icon="{ui:SymbolIcon Dismiss16}"
+                           Appearance="Transparent" Foreground="{DynamicResource Tema.TextoFraco}"
                            Command="{Binding BarraLateral.LimparSelecaoCommand}" MinHeight="0" Height="24" Padding="7,0" FontSize="11"/>
                 <TextBlock Text="{loc:Texto GruposMaiusculo}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </DockPanel>
