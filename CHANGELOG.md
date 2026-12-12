@@ -1,5 +1,14 @@
 # Histórico de versões do GitStation
 
+## 0.2.49 - 2026-12-12
+
+### Melhorado
+
+- O editor de conflitos pode exibir Minha branch, Base e Commit lado a lado, com rolagem sincronizada, divisórias arrastáveis e o resultado editável embaixo.
+- Em cherry-picks, a opção Origem das linhas distingue o que veio do commit, o que já estava na base e o que foi removido. Passe o mouse sobre uma linha para consultar o commit, o autor e o assunto.
+- Alterações do commit abre uma comparação de leitura entre a base do cherry-pick e o commit recebido para o arquivo em conflito.
+- Limpar seleção usa um botão discreto no cabeçalho de grupos da barra lateral.
+
 ## 0.2.48 - 2026-12-11
 
 ### Melhorado

@@ -1,5 +1,14 @@
 # GitStation release history
 
+## 0.2.49 - 2026-12-12
+
+### Improved
+
+- The conflict editor can show the current branch, base, and incoming commit side by side, with synchronized scrolling, draggable dividers, and the editable result below.
+- In cherry-picks, Line provenance labels changes from the incoming commit, lines already in the base, and removed lines. Hover over a line to see its commit, author, and subject.
+- Commit changes opens a read-only comparison between the cherry-pick base and the incoming commit for the conflicted file.
+- Clear selection uses a subtle button in the sidebar’s group header.
+
 ## 0.2.48 - 2026-12-11
 
 ### Improved
