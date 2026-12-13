@@ -1,5 +1,16 @@
 # Histórico de versões do GitStation
 
+## 0.2.50 - 2026-12-13
+
+### Adicionado
+
+- A opção GPU no processo do navegador, em Configurações > Git, reduz de 34 a 75 MB a memória usada com diffs abertos, sem perder fluidez. Ela vem desligada e vale ao reabrir o GitStation.
+
+### Corrigido
+
+- Quando o editor de diff ou de conflito para, o aviso "O editor parou" aparece em vez de ficar escondido atrás da área vazia.
+- Salvar depois de uma queda do editor, ou quando ele não responde, termina com um aviso de que nada foi gravado, em vez de ficar esperando para sempre. Apertar Ctrl+S e o botão juntos salva uma vez só.
+- Minimizar ou restaurar uma janela de diff depois de uma queda do editor não mostra mais erro.
 ## 0.2.49 - 2026-12-12
 
 ### Melhorado

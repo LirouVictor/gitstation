@@ -1,5 +1,16 @@
 # GitStation release history
 
+## 0.2.50 - 2026-12-13
+
+### Added
+
+- The GPU in the browser process option, in Settings > Git, cuts 34 to 75 MB of memory with diffs open, with the same smoothness. It is off by default and applies after restarting GitStation.
+
+### Fixed
+
+- When the diff or conflict editor stops, the "The editor stopped" notice is shown instead of being hidden behind the empty area.
+- Saving after the editor crashes, or while it does not respond, ends with a notice that nothing was saved, instead of waiting forever. Pressing Ctrl+S and the button together saves only once.
+- Minimizing or restoring a diff window after the editor crashes no longer shows an error.
 ## 0.2.49 - 2026-12-12
 
 ### Improved
