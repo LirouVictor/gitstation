@@ -34,12 +34,19 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     bool _pronto;
     bool _visivel = true;
     Task<bool>? _iniciando;
+    Action? _desligarEconomia;
 
     /// <summary>Mensagem vinda do JS (o "pronto" a ponte trata sozinha).</summary>
     internal event Action<string, JsonElement>? Recebeu;
 
     /// <summary>O editor carregou: hora de mandar tema e opções.</summary>
     internal event Action? Pronto;
+
+    /// <summary>O navegador ou a página caiu: quem espera resposta do JS precisa desistir.</summary>
+    internal event Action? Caiu;
+
+    /// <summary>Depois da queda nada mais chega ao editor; pedidos novos falham na hora.</summary>
+    internal bool Parou { get; private set; }
 
     /// <summary>De onde vem o tema do editor. Sem ele (demo, testes), vale o GitStation sobre o Claro ou o Escuro do programa.</summary>
     internal ServicoDoTemaDoEditor? TemaDoEditor { get; set; }
@@ -56,7 +63,9 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         estado.Text = Textos.Ler("DiffEditorAbrindo");
         try
         {
-            await web.EnsureCoreWebView2Async(await AmbienteMonaco.ObterAsync());
+            var ambiente = await AmbienteMonaco.ObterAsync();
+            if (_web != web) return false;
+            await web.EnsureCoreWebView2Async(ambiente);
             if (_web != web) return false;
             var core = web.CoreWebView2;
             var ajustes = core.Settings;
@@ -72,12 +81,12 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
             core.NavigationStarting += (_, a) => a.Cancel = !string.Equals(a.Uri, AmbienteMonaco.Endereco, StringComparison.Ordinal);
             core.NewWindowRequested += (_, a) => a.Handled = true;
             core.WebMessageReceived += AoReceber;
-            core.ProcessFailed += (_, _) => estado.Text = Textos.Ler("DiffEditorParou");
+            core.ProcessFailed += AoFalhar;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(PrepararLocalizacao());
             if (_web != web) return false;
             ApplicationThemeManager.Changed += AoMudarTema;
             if (TemaDoEditor is { } tema) tema.Mudou += AoMudarTemaDoEditor;
-            LigarEconomia(web);
+            LigarEconomia();
             core.Navigate(AmbienteMonaco.Endereco);
             return true;
         }
@@ -121,19 +130,50 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     /// Janela minimizada pede ao WebView2 para soltar memória (nível Low; volta ao normal ao restaurar). Cada janela de diff
     /// aberta custa ~150 MB além do navegador compartilhado; minimizada, boa parte disso volta para o Windows.
     /// </summary>
-    void LigarEconomia(WebView2 web)
+    void LigarEconomia()
     {
         if (Window.GetWindow(dono) is not { } janela) return;
         void AoMudar(object? sender, EventArgs e)
         {
-            if (web.CoreWebView2 is not { } core) return;
-            core.MemoryUsageTargetLevel = janela.WindowState == WindowState.Minimized
+            var nivel = janela.WindowState == WindowState.Minimized
                 ? CoreWebView2MemoryUsageTargetLevel.Low
                 : CoreWebView2MemoryUsageTargetLevel.Normal;
+            Tocar(core => core.MemoryUsageTargetLevel = nivel);
         }
         janela.StateChanged += AoMudar;
         janela.Closed += (_, _) => janela.StateChanged -= AoMudar;
+        _desligarEconomia = () => janela.StateChanged -= AoMudar;
     }
+
+    void DesligarEconomia()
+    {
+        _desligarEconomia?.Invoke();
+        _desligarEconomia = null;
+    }
+
+    /// <summary>
+    /// O navegador ou o renderizador da página saiu: o WebView morto ficava por cima e escondia o aviso. Quedas que o
+    /// Chromium refaz sozinho (GPU, utilitários) e a página só lenta não mexem em nada.
+    /// </summary>
+    void AoFalhar(object? sender, CoreWebView2ProcessFailedEventArgs e)
+    {
+        if (EditorParou(e.ProcessFailedKind)) Parar();
+    }
+
+    /// <summary>Esconde o WebView morto, mostra o aviso e faz desistir quem esperava resposta do JS.</summary>
+    internal void Parar()
+    {
+        _pronto = false;
+        Parou = true;
+        _fila.Clear();
+        DesligarEconomia();
+        if (_web is { } web) web.Visibility = Visibility.Hidden;
+        estado.Text = Textos.Ler("DiffEditorParou");
+        Caiu?.Invoke();
+    }
+
+    internal static bool EditorParou(CoreWebView2ProcessFailedKind tipo) =>
+        tipo is CoreWebView2ProcessFailedKind.BrowserProcessExited or CoreWebView2ProcessFailedKind.RenderProcessExited;
 
     /// <summary>Dá o teclado ao editor (depois de um clique na barra WPF, o foco ficava no botão).</summary>
     internal void Focar() => _web?.Focus();
@@ -151,8 +191,12 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     }
 
     /// <summary>Roda um script na página e devolve o resultado em JSON (testes que conferem o que o Monaco desenhou).</summary>
-    internal Task<string> AvaliarAsync(string script) =>
-        _web?.CoreWebView2 is { } core ? core.ExecuteScriptAsync(script) : Task.FromResult("null");
+    internal Task<string> AvaliarAsync(string script)
+    {
+        Task<string>? resultado = null;
+        return
+        Tocar(core => resultado = core.ExecuteScriptAsync(script)) ? resultado! : Task.FromResult("null");
+    }
 
     internal void Fechar()
     {
@@ -160,6 +204,10 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         if (TemaDoEditor is { } tema) tema.Mudou -= AoMudarTemaDoEditor;
         _pronto = false;
         _fila.Clear();
+        DesligarEconomia();
+        // Quem ainda esperava resposta do JS desiste (o painel some e nada mais responderia).
+        Parou = true;
+        Caiu?.Invoke();
         if (_web is not { } web) return;
         _web = null;
         area.Children.Remove(web);
@@ -171,14 +219,37 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
 
     internal void Enviar(string tipo, object? dados = null)
     {
+        if (Parou) return;
         var json = SerializarMensagem(tipo, dados);
-        if (_pronto && _web?.CoreWebView2 is { } core)
+        if (_pronto)
         {
-            core.PostWebMessageAsJson(json);
+            Tocar(core => core.PostWebMessageAsJson(json));
             return;
         }
         if (SoOUltimo.Contains(tipo)) _fila.RemoveAll(m => SoOUltimo.Contains(m.Tipo));
         _fila.Add((tipo, json));
+    }
+
+    /// <summary>
+    /// Todo uso do WebView2 depois de pronto passa por aqui. O navegador pode cair antes de o ProcessFailed chegar, e aí
+    /// o acesso lança (InvalidOperationException, COMException, ObjectDisposedException): isso vira a mesma parada da
+    /// queda, em vez de escapar para o erro global ou para o Salvar, que só espera <see cref="EditorParouException"/>.
+    /// </summary>
+    internal bool Tocar(Action<CoreWebView2> acao)
+    {
+        if (Parou || _web is not { } web) return false;
+        try
+        {
+            // O próprio CoreWebView2 já pode lançar (controle descartado).
+            if (web.CoreWebView2 is not { } core) return false;
+            acao(core);
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or COMException)
+        {
+            Parar();
+            return false;
+        }
     }
 
     internal static string SerializarMensagem(string tipo, object? dados) => JsonSerializer.Serialize(new { tipo, dados }, Json);
@@ -210,8 +281,10 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         DefinirVisibilidade(_visivel);
         EnviarTema();
         Pronto?.Invoke();
-        foreach (var (_, json) in _fila) _web?.CoreWebView2.PostWebMessageAsJson(json);
+        var fila = _fila.ToList();
         _fila.Clear();
+        foreach (var (_, json) in fila)
+            if (!Tocar(core => core.PostWebMessageAsJson(json))) break;
     }
 
     // Sem o serviço, o claro/escuro do WPF UI decide; com ele, o serviço avisa (inclusive troca de família e de destaque).

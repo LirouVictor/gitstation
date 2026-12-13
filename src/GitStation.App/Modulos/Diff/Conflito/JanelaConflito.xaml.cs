@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using GitStation.App.Controles;
 using GitStation.App.Localizacao;
+using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.Core.Diff;
 using GitStation.Core.Interacao;
 using Microsoft.Win32;
@@ -153,9 +154,25 @@ public partial class JanelaConflito : FluentWindow
     /// <summary>Grava o resultado, marca resolvido e passa para o próximo arquivo.</summary>
     public async Task SalvarAsync()
     {
-        if (Monaco.Arquivo is not { } arquivo) return;
+        // Ctrl+S e o botão juntos: um salvamento por vez.
+        if (Monaco.Arquivo is not { } arquivo || _salvando) return;
+        _salvando = true;
+        try { await SalvarArquivoAsync(arquivo); }
+        finally { _salvando = false; }
+    }
+
+    bool _salvando;
+
+    async Task SalvarArquivoAsync(ArquivoEmConflito arquivo)
+    {
         _leituraDaPrevia.Cancelar();
-        var linhas = await Monaco.LinhasDoResultadoAsync();
+        IReadOnlyList<string> linhas;
+        try { linhas = await Monaco.LinhasDoResultadoAsync(); }
+        catch (EditorParouException parou)
+        {
+            await _dialogos.MostrarErroAsync(PainelMonaco.ErroDoEditorParado(parou));
+            return;
+        }
         var resultado = await _servico.GravarAsync(_repo, arquivo, linhas);
         if (!resultado.EhOk)
         {

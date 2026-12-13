@@ -18,6 +18,7 @@ public partial class PainelMonaco
         var ponte = new PonteMonaco(Area, Estado, this) { TemaDoEditor = _temaDoEditor };
         ponte.Pronto += EnviarOpcoes;
         ponte.Recebeu += AoReceber;
+        ponte.Caiu += _pedidosDeTexto.Falhar;
         return ponte;
     }
 

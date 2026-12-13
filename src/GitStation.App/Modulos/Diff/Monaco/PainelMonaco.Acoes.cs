@@ -12,8 +12,8 @@ public partial class PainelMonaco
     int _atual = -1;
     (bool Direita, int Inicio, int Fim)? _selecao;
     int _linhaDireita = 1;
-    int _pedidoDeTexto;
-    TaskCompletionSource<string>? _texto;
+    readonly PedidosDeTexto _pedidosDeTexto = new();
+    bool _salvando;
 
     void AoCarregar(JsonElement m)
     {
@@ -47,15 +47,16 @@ public partial class PainelMonaco
 
     void AoReceberTexto(int pedido, string texto)
     {
-        if (pedido == _pedidoDeTexto) _texto?.TrySetResult(texto);
+        _pedidosDeTexto.Responder(pedido, texto);
     }
 
     /// <summary>Texto do lado direito como está no editor, com o fim de linha do arquivo.</summary>
     internal Task<string> PedirTextoAsync()
     {
-        _texto = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        Enviar("pedirTexto", new { Pedido = ++_pedidoDeTexto });
-        return _texto.Task;
+        if (Ponte.Parou) return Task.FromException<string>(new EditorParouException());
+        var (numero, texto) = _pedidosDeTexto.Novo();
+        Enviar("pedirTexto", new { Pedido = numero });
+        return texto;
     }
 
     void AoSalvar(object sender, RoutedEventArgs e) => SalvarAsync().SemEsperar();
@@ -64,10 +65,19 @@ public partial class PainelMonaco
     internal async Task<bool> SalvarAsync()
     {
         if (!Sujo || _arquivo is not { } arquivo || _modelo?.Direita is not { } original || !PodeEditar(_modelo)) return false;
+        // Ctrl+S e o botão juntos: um salvamento por vez (o botão desabilitado não segura o atalho).
+        if (_salvando) return false;
+        _salvando = true;
         Salvar.IsEnabled = false;
         try
         {
-            var texto = await PedirTextoAsync();
+            string texto;
+            try { texto = await PedirTextoAsync(); }
+            catch (EditorParouException parou)
+            {
+                await new DialogosDiff(Window.GetWindow(this)).MostrarErroAsync(ErroDoEditorParado(parou));
+                return false;
+            }
             var resultado = await EdicaoDaPasta.SalvarAsync(_repo, arquivo.Caminho, original, texto);
             if (!resultado.EhOk)
             {
@@ -79,8 +89,11 @@ public partial class PainelMonaco
             AlterouArquivo?.Invoke();
             return true;
         }
-        finally { Salvar.IsEnabled = true; }
+        finally { Salvar.IsEnabled = true; _salvando = false; }
     }
+
+    internal static Core.Erro ErroDoEditorParado(EditorParouException parou) =>
+        new(Textos.Ler(parou.SemResposta ? "EditorSemRespostaSemGravar" : "EditorParouSemGravar"), Textos.Ler("EditorParouSemGravarDetalhe"));
 
     async void AoCopiarPatch(object sender, RoutedEventArgs e)
     {

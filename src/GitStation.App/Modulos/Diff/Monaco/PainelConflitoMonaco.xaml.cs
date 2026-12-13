@@ -15,8 +15,7 @@ public partial class PainelConflitoMonaco : UserControl
 {
     readonly PonteMonaco _ponte;
     int _carga;
-    int _pedido;
-    TaskCompletionSource<string>? _texto;
+    readonly PedidosDeTexto _pedidos = new();
 
     public PainelConflitoMonaco()
     {
@@ -24,6 +23,7 @@ public partial class PainelConflitoMonaco : UserControl
         _ponte = new PonteMonaco(Area, Estado, this);
         _ponte.Pronto += EnviarOpcoes;
         _ponte.Recebeu += AoReceber;
+        _ponte.Caiu += _pedidos.Falhar;
         Unloaded += (_, _) =>
         {
             _leituraDasOrigens.Cancelar();
@@ -99,9 +99,10 @@ public partial class PainelConflitoMonaco : UserControl
     /// <summary>Linhas do resultado como estão no editor (sem quebra); o Core devolve o fim de linha do arquivo.</summary>
     internal async Task<IReadOnlyList<string>> LinhasDoResultadoAsync()
     {
-        _texto = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _ponte.Enviar("pedirTexto", new { Pedido = ++_pedido });
-        var texto = await _texto.Task;
+        if (_ponte.Parou) throw new EditorParouException();
+        var (numero, pedido) = _pedidos.Novo();
+        _ponte.Enviar("pedirTexto", new { Pedido = numero });
+        var texto = await pedido;
         return texto.Split('\n');
     }
 
@@ -235,7 +236,7 @@ public partial class PainelConflitoMonaco : UserControl
                 ReceberLargurasDaBase(m);
                 break;
             case "texto":
-                if (m.GetProperty("pedido").GetInt32() == _pedido) _texto?.TrySetResult(m.GetProperty("texto").GetString() ?? "");
+                _pedidos.Responder(m.GetProperty("pedido").GetInt32(), m.GetProperty("texto").GetString() ?? "");
                 break;
             case "tecla" when m.GetProperty("tecla").GetString() == "Salvar":
                 PediuSalvar?.Invoke();

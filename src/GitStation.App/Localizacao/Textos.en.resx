@@ -184,6 +184,9 @@
   <data name="DiffEditavel" xml:space="preserve"><value>editable</value></data>
   <data name="DiffEditorAbrindo" xml:space="preserve"><value>Opening the editor…</value></data>
   <data name="DiffEditorParou" xml:space="preserve"><value>The editor stopped. Close and reopen the window.</value></data>
+  <data name="EditorParouSemGravar" xml:space="preserve"><value>The editor stopped and the change was not saved.</value></data>
+  <data name="EditorSemRespostaSemGravar" xml:space="preserve"><value>The editor did not respond and the change was not saved.</value></data>
+  <data name="EditorParouSemGravarDetalhe" xml:space="preserve"><value>The file on disk is unchanged. Close and reopen the window to edit again.</value></data>
   <data name="DiffErroAbrir" xml:space="preserve"><value>Could not open the diff for {0}: {1}</value></data>
   <data name="DiffErroListar" xml:space="preserve"><value>Could not read changes: {0}</value></data>
   <data name="DiffEscopo" xml:space="preserve"><value>Comparison scope</value></data>
