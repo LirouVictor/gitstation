@@ -126,6 +126,13 @@ public sealed record ConfigDeGit
 
     /// <summary>Última escolha da caixa "tags" do Fetch manual.</summary>
     public bool FetchComTags { get; init; }
+
+    /// <summary>
+    /// GPU dentro do processo do navegador do WebView2 (editores de código): um processo e ~40–75 MiB a menos. Desligada
+    /// por padrão, também em arquivo antigo sem o campo: é uma flag do navegador, que a Microsoft não garante entre
+    /// versões do runtime, e uma falha da GPU derruba o navegador de todas as janelas abertas.
+    /// </summary>
+    public bool EditorGpuNoNavegador { get; init; }
 }
 
 public sealed record ConfigDeCaminhos

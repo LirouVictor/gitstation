@@ -55,6 +55,8 @@
           <TextBlock Text="{Binding VersaoDoGit}" Style="{StaticResource Ajuda}"/>
           <TextBlock Text="{loc:Texto FerramentaDiffDica}" Style="{StaticResource Rotulo}"/>
           <ComboBox ItemsSource="{Binding Diffs}" SelectedItem="{Binding Diff}" DisplayMemberPath="Nome" MinWidth="280" HorizontalAlignment="Left"/>
+          <CheckBox Content="{loc:Texto EditorGpuNoNavegador}" IsChecked="{Binding EditorGpuNoNavegador}" Margin="0,12,0,0"/>
+          <TextBlock Text="{loc:Texto EditorGpuNoNavegadorDica}" Style="{StaticResource Ajuda}" Margin="28,2,0,0"/>
           <TextBlock Text="{loc:Texto FetchAutomatico}" Style="{StaticResource Rotulo}"/>
           <ui:ToggleSwitch IsChecked="{Binding FetchAutomatico}" Content="{loc:Texto BuscarSegundoPlano}" HorizontalAlignment="Left"/>
           <StackPanel Orientation="Horizontal" Margin="0,10,0,0">

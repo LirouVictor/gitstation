@@ -54,6 +54,8 @@ public partial class App : Application
         var importacao = modo.Normal && _argumentos.ArquivoDeMedicao is null
             ? new Modulos.Configuracoes.TransferenciaDeConfiguracoes(pasta).AplicarPendente() : null;
         _servicos = ComposicaoDoApp.Montar(modo, pasta, FabricaDeLog);
+        if (_servicos.GetService<GitStation.Core.Configuracoes.ServicoDeConfiguracoes>() is { } configuracoes)
+            Modulos.Diff.Monaco.AmbienteMonaco.GpuNoNavegador = configuracoes.Atual.Git.EditorGpuNoNavegador;
         if (modo.Normal)
         {
             var saida = _servicos.GetRequiredService<GitStation.Core.Saida.SaidaDeOperacoes>();

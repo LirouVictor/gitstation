@@ -135,6 +135,9 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     bool _fetchComTags;
 
     [ObservableProperty]
+    bool _editorGpuNoNavegador;
+
+    [ObservableProperty]
     string _versaoDoGit = Textos.Ler("ConfigVerificandoGit");
 
     [ObservableProperty]
@@ -220,7 +223,8 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         Ssh = MontarSsh(),
         RegraDeCheckout = Checkout.Montar(),
         Caminhos = _configuracoes.Atual.Caminhos with { WinMerge = WinMerge.Trim(), TortoiseGit = TortoiseGit.Trim() },
-        Git = new ConfigDeGit { FerramentaDeDiff = Diff?.Id ?? FerramentasDeDiff.Interno, FetchMinutos = minutos, FetchComTags = FetchComTags },
+        Git = new ConfigDeGit { FerramentaDeDiff = Diff?.Id ?? FerramentasDeDiff.Interno, FetchMinutos = minutos, FetchComTags = FetchComTags,
+            EditorGpuNoNavegador = EditorGpuNoNavegador },
     };
 
     ConfigDeProtecao MontarProtecao() => new()
@@ -240,7 +244,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     string EstadoEditado() => System.Text.Json.JsonSerializer.Serialize(new
     {
-        FetchMinutos, FetchAutomatico, FetchComTags, Diff, SaidaRecolhida, WinMerge, TortoiseGit,
+        FetchMinutos, FetchAutomatico, FetchComTags, EditorGpuNoNavegador, Diff, SaidaRecolhida, WinMerge, TortoiseGit,
         Ssh = MontarSsh(), Protecao = MontarProtecao(), Regra = Checkout.Montar(),
     });
 
@@ -254,6 +258,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         FetchAutomatico = _preferencias.Valor.FetchAutomatico;
         FetchMinutos = c.Git.FetchMinutos.ToString(System.Globalization.CultureInfo.InvariantCulture);
         FetchComTags = c.Git.FetchComTags;
+        EditorGpuNoNavegador = c.Git.EditorGpuNoNavegador;
         SshSelecionado = ClientesSsh.FirstOrDefault(o => o.Id == c.Ssh.Cliente.ToString()) ?? ClientesSsh[0];
         ExecutavelPlink = c.Ssh.ExecutavelPlink;
         ChavePpk = c.Ssh.ChavePpk;

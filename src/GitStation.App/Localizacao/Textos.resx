@@ -262,6 +262,8 @@
   <data name="FetchAutomatico" xml:space="preserve"><value>Fetch automático</value></data>
   <data name="FetchAutomaticoDica" xml:space="preserve"><value>Fetch dos projetos no intervalo configurado</value></data>
   <data name="FetchComTags" xml:space="preserve"><value>Incluir tags no Fetch manual (lembra a última escolha)</value></data>
+  <data name="EditorGpuNoNavegador" xml:space="preserve"><value>GPU no processo do navegador nos editores de código (usa menos memória)</value></data>
+  <data name="EditorGpuNoNavegadorDica" xml:space="preserve"><value>Vale ao reabrir o GitStation. Desligue se o editor cair.</value></data>
   <data name="FiltrosHistorico" xml:space="preserve"><value>Autor, período e merges</value></data>
   <data name="FonteEditor" xml:space="preserve"><value>Fonte do editor</value></data>
   <data name="ForaDaBusca" xml:space="preserve"><value>Fora da busca: {0}. Continuam no lote.</value></data>
