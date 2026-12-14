@@ -75,7 +75,6 @@
   <data name="ClonarRepositorio" xml:space="preserve"><value>Clonar repositório</value></data>
   <data name="ComandoAmend" xml:space="preserve"><value>Corrigir último commit (amend)</value></data>
   <data name="CommitsAlcancaveisDica" xml:space="preserve"><value>Mostra todos os commits alcançáveis pela branch ou tag indicada</value></data>
-  <data name="Compacta" xml:space="preserve"><value>Compacta</value></data>
   <data name="Configuracoes" xml:space="preserve"><value>Configurações</value></data>
   <data name="ConflitoAmbos" xml:space="preserve"><value>Os dois</value></data>
   <data name="ConflitoAmbosDica" xml:space="preserve"><value>Usar as duas versões, na ordem escolhida</value></data>
@@ -128,7 +127,6 @@
   <data name="MonacoOutrosTrechosDeOrigem" xml:space="preserve"><value>… e mais {0} trechos</value></data>
   <data name="ConflitoSomenteLeitura" xml:space="preserve"><value>só leitura</value></data>
   <data name="ConflitoTudoResolvido" xml:space="preserve"><value>tudo resolvido</value></data>
-  <data name="Confortavel" xml:space="preserve"><value>Confortável</value></data>
   <data name="ConsultarCommit" xml:space="preserve"><value>Consultar commit</value></data>
   <data name="ContagemCommits" xml:space="preserve"><value>{0} commits</value></data>
   <data name="ContagemCommitsFiltrados" xml:space="preserve"><value>{0} de {1} commits</value></data>
@@ -142,8 +140,6 @@
   <data name="DataFinal" xml:space="preserve"><value>Data final</value></data>
   <data name="DataInicial" xml:space="preserve"><value>Data inicial</value></data>
   <data name="De" xml:space="preserve"><value>De</value></data>
-  <data name="Densidade" xml:space="preserve"><value>Densidade</value></data>
-  <data name="DensidadeDica" xml:space="preserve"><value>Compacta reduz a altura de botões, pílulas e linhas das grades.</value></data>
   <data name="Descartar" xml:space="preserve"><value>Descartar</value></data>
   <data name="DescartarAlteracoes" xml:space="preserve"><value>Descartar alterações</value></data>
   <data name="Destino" xml:space="preserve"><value>Destino</value></data>

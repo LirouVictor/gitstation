@@ -215,12 +215,6 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         }
     }
 
-    public Densidade Densidade
-    {
-        get => Preferencias.Densidade;
-        set => GravarPreferencia(p => p with { Densidade = value });
-    }
-
     public TamanhoDeFonte Fonte
     {
         get => Preferencias.Fonte;

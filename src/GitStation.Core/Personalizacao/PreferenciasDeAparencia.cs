@@ -6,9 +6,6 @@ namespace GitStation.Core.Personalizacao;
 public enum ModoDeTema { Sistema, Claro, Escuro }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum Densidade { Confortavel, Compacta }
-
-[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum TamanhoDeFonte { Pequeno, Normal, Grande }
 
 /// <summary>A: cartões separados (padrão). B: painel contínuo, sem molduras, com divisórias finas. C: compacto, sem molduras e com pouco respiro. D: cartões grandes e arredondados com borda na cor de destaque.</summary>
@@ -31,8 +28,6 @@ public sealed record PreferenciasDeAparencia
     public string? IdiomaDaInterface { get; init; }
 
     public string? CorDeDestaque { get; init; }
-
-    public Densidade Densidade { get; init; } = Densidade.Confortavel;
 
     public TamanhoDeFonte Fonte { get; init; } = TamanhoDeFonte.Normal;
 

@@ -12,13 +12,6 @@ public static class MedidasDeAparencia
         _ => 1.0,
     };
 
-    public static double AlturaDoControle(Densidade d) => d == Densidade.Compacta ? 26 : 32;
-
-    /// <summary>Altura mínima da linha das grades.</summary>
-    public static double AlturaDaLinha(Densidade d) => d == Densidade.Compacta ? 26 : 32;
-
-    public static double MargemDoCartao(Densidade d) => d == Densidade.Compacta ? 8 : 14;
-
     /// <summary>"#RRGGBB" (com ou sem #, 3 ou 6 dígitos) em maiúsculas; nulo se inválido.</summary>
     public static string? NormalizarCor(string? texto)
     {

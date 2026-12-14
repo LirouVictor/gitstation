@@ -11,7 +11,7 @@ namespace GitStation.App.Modulos.Personalizacao;
 /// <summary>Avisa as telas que dependem da aparência (ex.: barra lateral) de que as preferências mudaram.</summary>
 public sealed record AparenciaMudou(PreferenciasDeAparencia Preferencias);
 
-/// <summary>O que toca os recursos do WPF (fonte, densidade). Separado para o serviço ser testado sem janela.</summary>
+/// <summary>O que toca os recursos do WPF (fonte). Separado para o serviço ser testado sem janela.</summary>
 public interface IAplicadorDeMedidas
 {
     void Aplicar(PreferenciasDeAparencia preferencias);
@@ -21,7 +21,7 @@ public sealed class AplicadorDeMedidasWpf : IAplicadorDeMedidas
 {
     /// <summary>
     /// Fonte = zoom do conteúdo das janelas (<c>Interface.Escala</c>, um LayoutTransform): vale igual para controles nossos e
-    /// do WPF UI, que trazem tamanho próprio. Densidade e margem são tokens por DynamicResource. Troca no nível da aplicação.
+    /// do WPF UI, que trazem tamanho próprio. Troca no nível da aplicação.
     /// </summary>
     public void Aplicar(PreferenciasDeAparencia preferencias)
     {
@@ -29,15 +29,12 @@ public sealed class AplicadorDeMedidasWpf : IAplicadorDeMedidas
         var escala = new ScaleTransform(MedidasDeAparencia.Escala(preferencias.Fonte), MedidasDeAparencia.Escala(preferencias.Fonte));
         escala.Freeze();
         recursos["Interface.Escala"] = escala;
-        recursos["Altura.Controle"] = MedidasDeAparencia.AlturaDoControle(preferencias.Densidade);
-        recursos["Altura.Linha"] = MedidasDeAparencia.AlturaDaLinha(preferencias.Densidade);
-        recursos["Margem.Cartao"] = new Thickness(MedidasDeAparencia.MargemDoCartao(preferencias.Densidade));
     }
 }
 
 /// <summary>
 /// Põe as preferências para valer ao vivo, sem reiniciar: modo do tema (claro, escuro, sistema), cor de destaque,
-/// fonte, densidade e "reduzir movimento". A barra lateral escuta <see cref="AparenciaMudou"/>; os atalhos são lidos a cada tecla.
+/// fonte e "reduzir movimento". A barra lateral escuta <see cref="AparenciaMudou"/>; os atalhos são lidos a cada tecla.
 /// </summary>
 public sealed class ServicoDeAparencia(
     IPreferenciasDeAparencia preferencias, IServicoDeTema tema, ICatalogoDeTemas catalogo, AjusteDeDestaque destaque,

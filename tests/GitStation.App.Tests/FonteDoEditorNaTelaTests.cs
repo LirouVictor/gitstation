@@ -121,9 +121,9 @@ public sealed class FonteDoEditorNaTelaTests
             preferencias.Alterar(p => p with { FamiliaDoEditor = "Consolas" });
             preferencias.Alterar(p => p with { TamanhoDoEditor = 16 });
             preferencias.Alterar(p => p with { LigadurasNoEditor = true });
-            preferencias.Alterar(p => p with { Densidade = Densidade.Compacta });
+            preferencias.Alterar(p => p with { Fonte = TamanhoDeFonte.Grande });
 
-            avisos.Should().Be(3, "a densidade não mexe no editor");
+            avisos.Should().Be(3, "o tamanho do texto da interface não mexe no editor");
             editor.Fonte.Should().Be(new FonteDoEditor("Consolas", 16, true));
         }
         finally

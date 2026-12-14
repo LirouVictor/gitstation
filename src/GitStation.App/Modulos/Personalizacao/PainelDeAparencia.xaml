@@ -75,28 +75,23 @@
     <TextBlock Style="{StaticResource Ajuda}">
       <Run Text="{loc:Texto EmUso}"/><Run Text="{Binding DestaqueAtual, Mode=OneWay}"/>
     </TextBlock>
-    <TextBlock Text="{Binding MensagemDeCor}" Foreground="{DynamicResource Tema.Vermelho}" Style="{StaticResource Texto.Legenda}"/>
+    <!-- Recolhida quando vazia: a linha em branco abria um vão maior antes do "Tamanho do texto". -->
+    <TextBlock x:Name="MensagemDaCor" Text="{Binding MensagemDeCor}" Foreground="{DynamicResource Tema.Vermelho}">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Legenda}">
+          <Setter Property="Margin" Value="0,4,0,0"/>
+          <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+        </Style>
+      </TextBlock.Style>
+    </TextBlock>
 
-    <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <StackPanel Margin="0,0,12,0">
-        <TextBlock Text="{loc:Texto Densidade}" Style="{StaticResource Rotulo}"/>
-        <StackPanel Orientation="Horizontal">
-          <RadioButton Content="{loc:Texto Confortavel}" GroupName="Densidade" Style="{StaticResource Opcao}" IsChecked="{Binding Densidade, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Confortavel}"/>
-          <RadioButton Content="{loc:Texto Compacta}" GroupName="Densidade" Style="{StaticResource Opcao}" IsChecked="{Binding Densidade, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Compacta}"/>
-        </StackPanel>
-        <TextBlock Text="{loc:Texto DensidadeDica}" Style="{StaticResource Ajuda}"/>
-      </StackPanel>
-      <StackPanel Grid.Column="1">
-        <TextBlock Text="{loc:Texto TamanhoTexto}" Style="{StaticResource Rotulo}"/>
-        <StackPanel Orientation="Horizontal">
-          <RadioButton Content="{loc:Texto Pequena}" GroupName="Fonte" Style="{StaticResource Opcao}" IsChecked="{Binding Fonte, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Pequeno}"/>
-          <RadioButton Content="{loc:Texto Normal}" GroupName="Fonte" Style="{StaticResource Opcao}" IsChecked="{Binding Fonte, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Normal}"/>
-          <RadioButton Content="{loc:Texto Grande}" GroupName="Fonte" Style="{StaticResource Opcao}" IsChecked="{Binding Fonte, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Grande}"/>
-        </StackPanel>
-        <TextBlock Text="{loc:Texto TamanhoTextoDica}" Style="{StaticResource Ajuda}"/>
-      </StackPanel>
-    </Grid>
+    <TextBlock Text="{loc:Texto TamanhoTexto}" Style="{StaticResource Rotulo}"/>
+    <StackPanel Orientation="Horizontal">
+      <RadioButton Content="{loc:Texto Pequena}" GroupName="Fonte" Style="{StaticResource Opcao}" IsChecked="{Binding Fonte, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Pequeno}"/>
+      <RadioButton Content="{loc:Texto Normal}" GroupName="Fonte" Style="{StaticResource Opcao}" IsChecked="{Binding Fonte, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Normal}"/>
+      <RadioButton Content="{loc:Texto Grande}" GroupName="Fonte" Style="{StaticResource Opcao}" IsChecked="{Binding Fonte, Converter={x:Static p:ConversorDeOpcao.Instancia}, ConverterParameter=Grande}"/>
+    </StackPanel>
+    <TextBlock Text="{loc:Texto TamanhoTextoDica}" Style="{StaticResource Ajuda}"/>
 
     <TextBlock Text="{loc:Texto CabecalhoProjetos}" Style="{StaticResource Rotulo}"/>
     <WrapPanel>

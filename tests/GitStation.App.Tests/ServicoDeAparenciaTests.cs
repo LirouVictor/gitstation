@@ -186,15 +186,14 @@ public sealed class ServicoDeAparenciaTests : IDisposable
     }
 
     [Fact]
-    public void Fonte_e_densidade_vao_para_os_recursos_na_hora()
+    public void Fonte_vai_para_os_recursos_na_hora()
     {
         Iniciar();
         _medidas.Chamadas.Should().HaveCount(1, "a aparência salva é aplicada na abertura");
 
-        _aparencia.Alterar(p => p with { Fonte = TamanhoDeFonte.Grande, Densidade = Densidade.Compacta });
+        _aparencia.Alterar(p => p with { Fonte = TamanhoDeFonte.Grande });
 
         _medidas.Ultima.Fonte.Should().Be(TamanhoDeFonte.Grande);
-        _medidas.Ultima.Densidade.Should().Be(Densidade.Compacta);
     }
 
     [Fact]

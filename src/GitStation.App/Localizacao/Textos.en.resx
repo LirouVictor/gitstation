@@ -75,7 +75,6 @@
   <data name="ClonarRepositorio" xml:space="preserve"><value>Clone repository</value></data>
   <data name="ComandoAmend" xml:space="preserve"><value>Amend last commit</value></data>
   <data name="CommitsAlcancaveisDica" xml:space="preserve"><value>Show all commits reachable from the selected branch or tag</value></data>
-  <data name="Compacta" xml:space="preserve"><value>Compact</value></data>
   <data name="Configuracoes" xml:space="preserve"><value>Settings</value></data>
   <data name="ConflitoAmbos" xml:space="preserve"><value>Both</value></data>
   <data name="ConflitoAmbosDica" xml:space="preserve"><value>Use both versions in the selected order</value></data>
@@ -128,7 +127,6 @@
   <data name="MonacoOutrosTrechosDeOrigem" xml:space="preserve"><value>… and {0} more sections</value></data>
   <data name="ConflitoSomenteLeitura" xml:space="preserve"><value>read-only</value></data>
   <data name="ConflitoTudoResolvido" xml:space="preserve"><value>all resolved</value></data>
-  <data name="Confortavel" xml:space="preserve"><value>Comfortable</value></data>
   <data name="ConsultarCommit" xml:space="preserve"><value>Look up commit</value></data>
   <data name="ContagemCommits" xml:space="preserve"><value>{0} commits</value></data>
   <data name="ContagemCommitsFiltrados" xml:space="preserve"><value>{0} of {1} commits</value></data>
@@ -142,8 +140,6 @@
   <data name="DataFinal" xml:space="preserve"><value>End date</value></data>
   <data name="DataInicial" xml:space="preserve"><value>Start date</value></data>
   <data name="De" xml:space="preserve"><value>From</value></data>
-  <data name="Densidade" xml:space="preserve"><value>Density</value></data>
-  <data name="DensidadeDica" xml:space="preserve"><value>Compact reduces the height of buttons, toolbar controls, and table rows.</value></data>
   <data name="Descartar" xml:space="preserve"><value>Discard</value></data>
   <data name="DescartarAlteracoes" xml:space="preserve"><value>Discard changes</value></data>
   <data name="Destino" xml:space="preserve"><value>Target</value></data>
