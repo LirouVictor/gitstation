@@ -297,6 +297,12 @@ public class JanelaBase : FluentWindow
         FecharAnimadoAsync().SemEsperar();
     }
 
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        Inicializacao.DevolucaoDeMemoria.AgendarAposFechar();
+    }
+
     async Task FecharAnimadoAsync()
     {
         await ServicoDeTransicao.SairAsync(_animador!);
