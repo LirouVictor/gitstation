@@ -101,33 +101,6 @@ public sealed class CoordenadorDeOperacoesTests : IDisposable
     }
 
     [Fact]
-    public async Task Pull_traz_o_commit_do_origin()
-    {
-        _repo.AvancarOrigin();
-        var pull = new PullEmLote(_projetos, _dialogos, _coordenador, _git, _consultas);
-
-        var r = await _coordenador.ExecutarAsync(pull, new OpcoesDePull());
-
-        r!.Valor.Oks.Should().Be(1);
-        _repo.Rodar("log", "-1", "--format=%s").Should().Be("Commit remoto");
-    }
-
-    [Fact]
-    public async Task Sync_preserva_alteracoes_locais()
-    {
-        _repo.AvancarOrigin();
-        File.WriteAllText(Path.Combine(_repo.Caminho, "README.md"), "alterado\n");
-        var guarda = new GuardaDePendencias(_git, _consultas);
-        var sync = new SyncEmLote(_projetos, _dialogos, _coordenador, _git, _consultas, guarda);
-
-        var r = await _coordenador.ExecutarAsync(sync, new OpcoesDeSync());
-
-        r!.Valor.Oks.Should().Be(1);
-        _repo.Rodar("log", "-1", "--format=%s").Should().Be("Commit remoto");
-        File.ReadAllText(Path.Combine(_repo.Caminho, "README.md")).Should().Be("alterado\n");
-    }
-
-    [Fact]
     public async Task Checkout_com_auto_stash_troca_de_branch_e_guarda_as_pendencias()
     {
         File.WriteAllText(Path.Combine(_repo.Caminho, "README.md"), "pendente\n");

@@ -7,17 +7,6 @@ public sealed class SugestoesDeBranches(IGit git)
     const string Origin = "refs/remotes/origin/";
     const string Tags = "refs/tags/";
 
-    /// <summary>Branches locais e de origin, sem repetir nem <c>HEAD</c>.</summary>
-    public async Task<IReadOnlyList<string>> BranchesAsync(IEnumerable<Projeto> projetos, CancellationToken cancelar = default)
-    {
-        HashSet<string> nomes = NovoConjunto(), remotas = NovoConjunto(), tags = NovoConjunto();
-        foreach (var projeto in projetos)
-            foreach (var referencia in await RefsAsync(projeto, ["refs/heads", "refs/remotes/origin"], cancelar))
-                Classificar(referencia, nomes, remotas, tags);
-
-        return Ordenar(nomes);
-    }
-
     /// <summary>Só as branches locais (para excluir, renomear, mesclar), sem as do origin.</summary>
     public async Task<IReadOnlyList<string>> LocaisAsync(IEnumerable<Projeto> projetos, CancellationToken cancelar = default)
     {

@@ -256,7 +256,8 @@ public sealed class ConflitoTests : IDisposable
         RodarEsperandoFalha("merge", "outra");
         var arquivo = (await _servico.ListarAsync(_repo.Caminho)).Valor.Single();
 
-        (await _servico.ClassificarAsync(_repo.Caminho, arquivo)).Should().Be(FormaDeResolver.EscolherLado);
+        var abertura = (await _servico.AbrirAsync(_repo.Caminho, arquivo)).Valor;
+        abertura.Should().BeOfType<AberturaDoConflito.Escolha>().Which.Previa.Forma.Should().Be(FormaDeResolver.EscolherLado);
         (await _servico.ResolverAsync(_repo.Caminho, arquivo, LadoEscolhido.Entrando)).EhOk.Should().BeTrue();
 
         File.ReadAllBytes(Path.Combine(_repo.Caminho, "b.bin")).Should().Equal(2, 0, 2);
@@ -277,7 +278,8 @@ public sealed class ConflitoTests : IDisposable
         RodarEsperandoFalha("merge", "outra");
         var arquivo = (await _servico.ListarAsync(_repo.Caminho)).Valor.Single();
 
-        (await _servico.ClassificarAsync(_repo.Caminho, arquivo)).Should().Be(FormaDeResolver.ManterOuExcluir);
+        var abertura = (await _servico.AbrirAsync(_repo.Caminho, arquivo)).Valor;
+        abertura.Should().BeOfType<AberturaDoConflito.Escolha>().Which.Previa.Forma.Should().Be(FormaDeResolver.ManterOuExcluir);
         (await _servico.ResolverAsync(_repo.Caminho, arquivo, lado)).EhOk.Should().BeTrue();
 
         File.Exists(Path.Combine(_repo.Caminho, "p.txt")).Should().Be(existeDepois);

@@ -154,11 +154,9 @@ public sealed class BuscaEEstadoTests : NucleoGitBase
         Repo.Rodar("tag", "v1");
         var sugestoes = new SugestoesDeBranches(GitExec);
 
-        var branches = await sugestoes.BranchesAsync([Projeto]);
         var bases = await sugestoes.BasesAsync([Projeto]);
 
-        branches.Should().Contain(["main", "develop"]).And.NotContain("HEAD");
-        bases.Should().Contain(["origin/develop", "v1"]);
+        bases.Should().Contain(["main", "develop", "origin/develop", "v1"]).And.NotContain(["HEAD", "origin/HEAD"]);
     }
     [Fact]
     public async Task Historico_de_head_nao_intercala_commits_de_outras_branches()

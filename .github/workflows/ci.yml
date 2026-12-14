@@ -35,6 +35,8 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run build
+      - name: Testar o JavaScript do Monaco
+        run: node --test "tests/Monaco/*.test.mjs"
       - name: Conferir os arquivos incluídos do Monaco
         run: |
           $alterados = git status --porcelain -- src/GitStation.App/Monaco/dist

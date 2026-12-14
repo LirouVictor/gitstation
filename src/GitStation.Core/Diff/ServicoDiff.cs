@@ -217,9 +217,6 @@ public sealed partial class ServicoDiff(IGit git)
         });
     }
 
-    public async Task<Resultado<string>> LocalizarArquivoNovoAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default) =>
-        (await LocalizarArquivosNovosAsync(repo, [arquivo], cancelar))[0];
-
     /// <summary>Confere vários arquivos novos com um único status; devolve o caminho de cada um, na mesma ordem.</summary>
     public async Task<IReadOnlyList<Resultado<string>>> LocalizarArquivosNovosAsync(
         string repo, IReadOnlyList<ArquivoAlterado> arquivos, CancellationToken cancelar = default)

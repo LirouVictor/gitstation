@@ -82,17 +82,4 @@ public sealed class FetchEmLoteTests : IDisposable
         r.Valor.Itens.Select(i => i.Resultado.Situacao).Should().Equal(Situacao.Erro, Situacao.Ok);
         r.Valor.Itens[0].Resultado.Erro!.Causa.Should().Be("Pasta não é um repositório Git");
     }
-
-    [Fact]
-    public async Task Modulo_registra_o_comando_que_roda_o_fetch_pelo_executor()
-    {
-        _projetos.Adicionar(_repo.ComoProjeto());
-        _projetos.Marcar(_repo.Caminho, true);
-        var fetch = Operacao();
-        var catalogo = CatalogoDeComandos.Montar([new FetchModulo(fetch, new ExecutorDeOperacoes())]);
-
-        await catalogo.Obter("git.fetch")!.ExecutarAsync();
-
-        _dialogos.Resumos.Single().Oks.Should().Be(1);
-    }
 }

@@ -22,7 +22,8 @@ dotnet test GitStation.sln -c Release
 ```
 
 - SDK .NET 10. A distribuição é self-contained (quem instala não baixa nada).
-- `GitStation.Tests` leva uns 4 minutos (testes de Git em repositórios reais em `%TEMP%`); `GitStation.App.Tests`, uns 15 segundos.
+- `GitStation.Tests` leva uns 7 minutos (testes de Git em repositórios reais em `%TEMP%`); `GitStation.App.Tests`, uns 2 minutos.
+- O JavaScript do Monaco tem testes próprios: `node --test "tests/Monaco/*.test.mjs"` (sem dependências; também roda no CI).
 - Avisos são erros (`TreatWarningsAsErrors` + analisadores): o build quebra por estilo, não só por compilação.
 - Não diga que passou sem ter rodado. Diga o que foi só compilado e o que não foi clicado no app.
 

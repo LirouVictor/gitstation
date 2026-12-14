@@ -58,14 +58,6 @@ public sealed partial class ServicoConflito(IGit git)
             s => ArquivoAlterado.LerStatus(s.Texto).Where(a => a.Tipo == TipoAlteracao.EmConflito).ToList());
     }
 
-    /// <summary>Conflito de texto abre o editor; binário ou excluído de um lado pede a escolha de quem fica.</summary>
-    public async Task<FormaDeResolver> ClassificarAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default)
-    {
-        if (arquivo.CodigoStatus is not ("UU" or "AA")) return Classificar(arquivo.CodigoStatus, null, null);
-        var lados = await Task.WhenAll(EstagioAsync(repo, 2, arquivo.Caminho, cancelar), EstagioAsync(repo, 3, arquivo.Caminho, cancelar));
-        return Classificar(arquivo.CodigoStatus, lados[0], lados[1]);
-    }
-
     public async Task<Resultado<ArquivoEmConflito>> CarregarAsync(string repo, string arquivo, CancellationToken cancelar = default)
     {
         var leitura = await LerAsync(repo, arquivo, cancelar);

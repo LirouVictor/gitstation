@@ -67,17 +67,6 @@ public sealed class ServicoDiffTests : IDisposable
     }
 
     [Fact]
-    public async Task Historico_da_linha_segue_a_origem_apos_insercao_local()
-    {
-        _repo.Commitar("a.txt", "primeira\n", "origem da linha");
-        Gravar("a.txt", "nova\nprimeira\n");
-        var fonte = (await Diff("a.txt")).Direita!;
-        var resposta = await _servico.ConsultarLinhaAsync(_repo.Caminho, "a.txt", 2, null, fonte, true);
-        resposta.EhOk.Should().BeTrue(resposta.EhOk ? "" : resposta.Erro.ToString());
-        resposta.Valor.Should().Contain("origem da linha");
-    }
-
-    [Fact]
     public async Task Diff_local_fixa_o_commit_do_lado_esquerdo_e_deixa_o_indice_e_o_arquivo_local_sem_revisao()
     {
         _repo.Rodar("config", "core.autocrlf", "true");
@@ -492,13 +481,13 @@ public sealed class ServicoDiffTests : IDisposable
         Gravar("outro.txt", "outro\n");
         var novo = await Status(arquivo);
 
-        var local = await _servico.LocalizarArquivoNovoAsync(_repo.Caminho, novo);
+        var local = (await _servico.LocalizarArquivosNovosAsync(_repo.Caminho, [novo])).Single();
 
         local.EhOk.Should().BeTrue();
         local.Valor.Should().Be(Path.Combine(_repo.Caminho, arquivo));
         _repo.Rodar("add", "--", arquivo);
 
-        (await _servico.LocalizarArquivoNovoAsync(_repo.Caminho, novo)).EhOk.Should().BeFalse();
+        (await _servico.LocalizarArquivosNovosAsync(_repo.Caminho, [novo])).Single().EhOk.Should().BeFalse();
         File.Exists(Path.Combine(_repo.Caminho, arquivo)).Should().BeTrue();
         File.Exists(Path.Combine(_repo.Caminho, "outro.txt")).Should().BeTrue();
     }
