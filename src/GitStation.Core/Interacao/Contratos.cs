@@ -9,6 +9,12 @@ public sealed record EventoDeProgresso(
 public interface IProgresso
 {
     void Relatar(EventoDeProgresso evento);
+
+    /// <summary>
+    /// Lote em paralelo: junta no log do lote as linhas escritas durante o projeto (que chegam intercaladas com as dos
+    /// outros) e as grava em bloco quando ele termina. Nulo quando não há o que agrupar.
+    /// </summary>
+    IDisposable? AgruparProjeto(string projeto) => null;
 }
 
 /// <summary>Descarta o progresso (testes e execuções sem tela).</summary>

@@ -8,7 +8,7 @@ public static class FormatadorDeResumo
     public static IReadOnlyList<LinhaDeSaida> Linhas(IResumoDoLote resumo, DateTime hora)
     {
         List<LinhaDeSaida> linhas = [new(hora, Titulo(resumo), TipoDeLinha.Titulo)];
-        linhas.AddRange(resumo.Linhas.Select(l => new LinhaDeSaida(hora, $"  {Marca(l.Situacao)} {l.Projeto}: {l.Mensagem}", Tipo(l.Situacao))));
+        linhas.AddRange(resumo.Linhas.Select(l => new LinhaDeSaida(hora, Linha(l.Projeto, l.Situacao, l.Mensagem), Tipo(l.Situacao))));
         if (resumo.NaoExecutados.Count > 0)
             linhas.Add(new(hora, Mensagens.Formatar("ResumoNaoExecutados", string.Join(", ", resumo.NaoExecutados)), TipoDeLinha.Aviso));
         linhas.AddRange(resumo.Observacoes.Select(o => new LinhaDeSaida(hora, "  " + o.Texto, o.Situacao is { } s ? Tipo(s) : TipoDeLinha.Fraco)));
@@ -20,6 +20,9 @@ public static class FormatadorDeResumo
 
     public static string Totais(IResumoDoLote resumo) =>
         Mensagens.Formatar("ResumoTotais", resumo.Oks, resumo.Avisos, resumo.Erros) + (resumo.Interrompido ? Mensagens.Ler("ResumoInterrompido") : "");
+
+    /// <summary>"  ✓ projeto: mensagem", igual no resumo e no fim de cada projeto do lote em paralelo.</summary>
+    public static string Linha(string projeto, Situacao situacao, string mensagem) => $"  {Marca(situacao)} {projeto}: {mensagem}";
 
     public static TipoDeLinha Tipo(Situacao situacao) => situacao switch
     {

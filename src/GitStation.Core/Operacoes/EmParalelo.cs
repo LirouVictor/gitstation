@@ -5,6 +5,9 @@ internal static class EmParalelo
 {
     const int Limite = 6;
 
+    /// <summary>Para o que fala com o servidor (fetch, pull, push): menos que as consultas locais, como o fetch automático.</summary>
+    internal const int LimiteDeRede = 4;
+
     public static async Task<IReadOnlyList<TResultado>> MapearAsync<TItem, TResultado>(
         IEnumerable<TItem> itens, Func<TItem, CancellationToken, Task<TResultado>> mapear, CancellationToken cancelar)
     {

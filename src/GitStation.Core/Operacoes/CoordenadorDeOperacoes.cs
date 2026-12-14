@@ -10,11 +10,17 @@ namespace GitStation.Core.Operacoes;
 /// </summary>
 public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaDeOperacoes saida) : IProgresso, IDisposable
 {
+    // Relatar chega de várias threads no lote em paralelo.
+    readonly object _trava = new();
+    readonly Dictionary<int, ProjetoEmCurso> _emCurso = [];
+    readonly List<ProjetoEmCurso> _interrompidos = [];
     CancellationTokenSource? _pararApos;
     CancellationTokenSource? _abortar;
-    Projeto? _projetoAtual;
-    DateTime _inicioDoProjetoAtual;
     SaidaDeOperacoes.EscopoDoLote? _logDoLote;
+    SynchronizationContext? _tela;
+    int _concluidos;
+
+    sealed record ProjetoEmCurso(Projeto? Projeto, DateTime InicioUtc);
 
     public bool EmAndamento { get; private set; }
 
@@ -28,6 +34,21 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
     public EventoDeProgresso? Passo { get; private set; }
     public IReadOnlyList<Projeto> ProjetosDaOperacao { get; private set; } = [];
 
+    /// <summary>A operação em curso roda vários projetos ao mesmo tempo.</summary>
+    public bool Paralelo { get; private set; }
+
+    /// <summary>Projetos que já terminaram no lote em curso.</summary>
+    public int Concluidos
+    {
+        get { lock (_trava) return _concluidos; }
+    }
+
+    /// <summary>Nomes dos projetos rodando agora, na ordem do lote.</summary>
+    public IReadOnlyList<string> EmCurso
+    {
+        get { lock (_trava) return [.. _emCurso.OrderBy(p => p.Key).Select(p => p.Value.Projeto?.Nome ?? "")]; }
+    }
+
     public event Action? Alterado;
 
     /// <summary>Nulo se já havia outra operação em curso. Erro de validação ou cancelamento vai para a Saída e volta no resultado.</summary>
@@ -35,18 +56,20 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
         OperacaoEmLote<TOpcoes, TResultado> operacao, TOpcoes opcoes)
     {
         if (EmAndamento) return null;
+        _tela = SynchronizationContext.Current;
         ProjetosDaOperacao = [.. operacao.ProjetosAlvo(opcoes)];
-        (EmAndamento, Operacao, Passo, _projetoAtual) = (true, operacao.Nome, null, null);
+        (EmAndamento, Operacao, Passo, Paralelo) = (true, operacao.Nome, null, operacao.Paralelismo > 1 && ProjetosDaOperacao.Count > 1);
+        LimparProjetos();
         _pararApos = new();
         _abortar = new();
-        Alterado?.Invoke();
+        Avisar();
         try
         {
             using var escopo = saida.IniciarEscopoGit();
             _logDoLote = escopo;
             saida.Escrever($"> {operacao.Nome}", TipoDeLinha.Comando);
             var resultado = await executor.ExecutarAsync(operacao, opcoes, new SinaisDoLote(_abortar.Token, _pararApos.Token));
-            if (CancelamentoSolicitado) await SoltarTravaDoGitInterrompidoAsync();
+            if (CancelamentoSolicitado) await SoltarTravasDoGitInterrompidoAsync();
             if (resultado.EhOk) return resultado;
             if (resultado.Erro == Erro.Cancelado) saida.Escrever(Mensagens.Ler("Cancelado"), TipoDeLinha.Fraco);
             else saida.Escrever(resultado.Erro.ToString(), TipoDeLinha.Erro);
@@ -55,11 +78,12 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
         finally
         {
             _logDoLote = null;
-            (EmAndamento, Passo, _projetoAtual) = (false, null, null);
+            (EmAndamento, Passo, Paralelo) = (false, null, false);
+            LimparProjetos();
             _pararApos.Dispose();
             _abortar.Dispose();
             (_pararApos, _abortar) = (null, null);
-            Alterado?.Invoke();
+            Avisar();
         }
     }
 
@@ -73,9 +97,9 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
     public void PararApos()
     {
         if (!EmAndamento || PararSolicitado) return;
-        EscreverAvisoDoLote("ParandoAposAtual");
+        EscreverAvisoDoLote(Paralelo ? "ParandoAposEmAndamento" : "ParandoAposAtual");
         _pararApos!.Cancel();
-        Alterado?.Invoke();
+        Avisar();
     }
 
     /// <summary>
@@ -85,10 +109,12 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
     public void Cancelar()
     {
         if (!EmAndamento || CancelamentoSolicitado) return;
-        EscreverAvisoDoLote("CancelandoAtual");
+        EscreverAvisoDoLote(Paralelo ? "CancelandoEmAndamento" : "CancelandoAtual");
         _pararApos!.Cancel();
         _abortar!.Cancel();
-        Alterado?.Invoke();
+        // Depois do Cancel: quem começar a partir daqui entra em _interrompidos pelo Relatar (mesma trava).
+        lock (_trava) _interrompidos.AddRange(_emCurso.Values);
+        Avisar();
     }
 
     void EscreverAvisoDoLote(string chave)
@@ -99,20 +125,57 @@ public sealed class CoordenadorDeOperacoes(IExecutorDeOperacoes executor, SaidaD
 
     public void Relatar(EventoDeProgresso evento)
     {
-        Passo = evento;
-        if (evento.Fase == FaseDoProjeto.Iniciou)
+        var iniciou = evento.Fase == FaseDoProjeto.Iniciou;
+        lock (_trava)
         {
-            saida.Escrever($"[{evento.Indice}/{evento.Total}] {evento.Projeto}…", TipoDeLinha.Fraco);
-            _projetoAtual = ProjetosDaOperacao.FirstOrDefault(p => p.Nome == evento.Projeto);
-            _inicioDoProjetoAtual = DateTime.UtcNow;
+            Passo = evento;
+            if (iniciou)
+            {
+                var emCurso = new ProjetoEmCurso(ProjetosDaOperacao.FirstOrDefault(p => p.Nome == evento.Projeto), DateTime.UtcNow);
+                _emCurso[evento.Indice] = emCurso;
+                // Começou depois do Cancelar (já passava da checagem): o git dele também é encerrado.
+                if (CancelamentoSolicitado) _interrompidos.Add(emCurso);
+            }
+            else if (_emCurso.Remove(evento.Indice))
+            {
+                _concluidos++;
+            }
         }
-        Alterado?.Invoke();
+
+        if (iniciou) saida.Escrever($"[{evento.Indice}/{evento.Total}] {evento.Projeto}…", TipoDeLinha.Fraco);
+        else if (Paralelo && evento.Situacao is { } situacao)
+            saida.Escrever(FormatadorDeResumo.Linha(evento.Projeto, situacao, evento.Mensagem ?? ""), FormatadorDeResumo.Tipo(situacao));
+        Avisar();
     }
 
-    async Task SoltarTravaDoGitInterrompidoAsync()
+    // No lote em paralelo o progresso chega das threads dos projetos; quem escuta (barra de ações, barra de status)
+    // mexe em objetos da tela e conta com o aviso na thread que começou a operação.
+    void Avisar()
     {
-        if (_projetoAtual is not { } projeto) return;
-        if (await TravaDoGitInterrompido.RemoverAsync(projeto.Caminho, _inicioDoProjetoAtual))
-            saida.Escrever(Mensagens.Formatar("TravaDoGitRemovida", projeto.Nome), TipoDeLinha.Fraco);
+        if (_tela is null || SynchronizationContext.Current == _tela) Alterado?.Invoke();
+        else _tela.Post(_ => Alterado?.Invoke(), null);
+    }
+
+    public IDisposable? AgruparProjeto(string projeto) => Paralelo ? saida.AgruparProjeto() : null;
+
+    void LimparProjetos()
+    {
+        lock (_trava)
+        {
+            _emCurso.Clear();
+            _interrompidos.Clear();
+            _concluidos = 0;
+        }
+    }
+
+    // Cada projeto que rodava quando o Cancelar encerrou o git pode ter deixado um index.lock.
+    async Task SoltarTravasDoGitInterrompidoAsync()
+    {
+        ProjetoEmCurso[] interrompidos;
+        lock (_trava) interrompidos = [.. _interrompidos.Where(p => p.Projeto is not null).Distinct()];
+        var removidas = await Task.WhenAll(interrompidos.Select(async p =>
+            await TravaDoGitInterrompido.RemoverAsync(p.Projeto!.Caminho, p.InicioUtc) ? p.Projeto.Nome : null));
+        foreach (var nome in removidas.OfType<string>())
+            saida.Escrever(Mensagens.Formatar("TravaDoGitRemovida", nome), TipoDeLinha.Fraco);
     }
 }

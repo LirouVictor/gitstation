@@ -23,9 +23,30 @@ public sealed class PushEmLote(
 
     public override string Nome => "Push";
 
-    /// <summary>Projetos em paralelo: cada prévia consulta o servidor (ls-remote), e em fila o tempo somava.</summary>
-    public Task<IReadOnlyList<PreviaDePush>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default) =>
-        EmParalelo.MapearAsync(alvo, AvaliarAsync, cancelar);
+    public override int Paralelismo => EmParalelo.LimiteDeRede;
+
+    /// <summary>O destino fixado na prévia; sem plano, o projeto nem contata o servidor.</summary>
+    protected override Task<IReadOnlyList<string>> ServidoresAsync(Projeto projeto, OpcoesDePush opcoes, CancellationToken cancelar) =>
+        Task.FromResult<IReadOnlyList<string>>(
+            Previa(opcoes, projeto)?.Plano is { } plano && ServidoresDoProjeto.Host(plano.Url) is { Length: > 0 } host ? [host] : []);
+
+    /// <summary>
+    /// Projetos em paralelo: cada prévia consulta o servidor (ls-remote), e em fila o tempo somava. Como no lote, o
+    /// primeiro de cada servidor consulta sozinho, para nunca abrir dois pedidos de credencial juntos.
+    /// </summary>
+    public async Task<IReadOnlyList<PreviaDePush>> ListarAsync(IEnumerable<Projeto> alvo, CancellationToken cancelar = default)
+    {
+        using var portao = new PortaoDeCredenciais();
+        return await EmParalelo.MapearAsync(alvo, (p, c) => AvaliarNaVezAsync(p, portao, c), cancelar);
+    }
+
+    async Task<PreviaDePush> AvaliarNaVezAsync(Projeto projeto, PortaoDeCredenciais portao, CancellationToken cancelar)
+    {
+        using var vez = await portao.EntrarAsync(await envio.ServidoresAsync(projeto.Caminho, cancelar), cancelar);
+        var previa = await AvaliarAsync(projeto, cancelar);
+        vez.Concluir(previa.Plano is not null);
+        return previa;
+    }
 
     protected override async Task<OpcoesDePush> PrepararOpcoesAsync(OpcoesDePush opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
         opcoes.Previa is null ? opcoes with { Previa = await ListarAsync(alvo, cancelar) } : opcoes;
@@ -38,7 +59,7 @@ public sealed class PushEmLote(
 
     protected override async Task<ResultadoDoProjeto<ResultadoDePush>> ExecutarEmProjeto(Projeto projeto, OpcoesDePush opcoes, CancellationToken cancelar)
     {
-        var previa = opcoes.Previa!.FirstOrDefault(p => string.Equals(p.Projeto.Caminho, projeto.Caminho, StringComparison.OrdinalIgnoreCase));
+        var previa = Previa(opcoes, projeto);
         if (previa is null) return ResultadoDoProjeto<ResultadoDePush>.Aviso(Mensagens.Ler("PushAusenteDaPrevia"));
         if (previa.Plano is not { } plano) return ResultadoDoProjeto<ResultadoDePush>.Aviso(Mensagens.Formatar("PushIgnorado", previa.Aviso));
         if (plano.Nova && !opcoes.PublicarNova)
@@ -54,6 +75,9 @@ public sealed class PushEmLote(
         var texto = plano.Nova ? enviado.Valor : $"{plano.Destino} - {Plural.De(previa.Ahead, "CommitsEnviados")}";
         return ResultadoDoProjeto<ResultadoDePush>.Ok(new(previa.Ahead, plano.Nova), texto);
     }
+
+    static PreviaDePush? Previa(OpcoesDePush opcoes, Projeto projeto) =>
+        opcoes.Previa!.FirstOrDefault(p => string.Equals(p.Projeto.Caminho, projeto.Caminho, StringComparison.OrdinalIgnoreCase));
 
     async Task<PreviaDePush> AvaliarAsync(Projeto projeto, CancellationToken cancelar)
     {

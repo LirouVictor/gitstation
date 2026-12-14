@@ -14,6 +14,7 @@ public sealed class SaidaDeOperacoes(TimeProvider? relogio = null)
     readonly List<LinhaDeSaida> _linhas = [];
     readonly TimeProvider _relogio = relogio ?? TimeProvider.System;
     readonly AsyncLocal<EscopoDoLote?> _escopo = new();
+    readonly AsyncLocal<BlocoDoProjeto?> _bloco = new();
     volatile bool _detalharGit;
 
     public bool DetalharGit
@@ -29,6 +30,42 @@ public sealed class SaidaDeOperacoes(TimeProvider? relogio = null)
         var escopo = new EscopoDoLote(this, _escopo.Value);
         _escopo.Value = escopo;
         return escopo;
+    }
+
+    /// <summary>Lote em paralelo: as linhas deste fluxo vão para o log do lote juntas, quando o bloco fecha.</summary>
+    internal IDisposable? AgruparProjeto()
+    {
+        if (_escopo.Value is not { Ativo: true } escopo) return null;
+        var bloco = new BlocoDoProjeto(this, escopo, _bloco.Value);
+        _bloco.Value = bloco;
+        return bloco;
+    }
+
+    internal sealed class BlocoDoProjeto(SaidaDeOperacoes saida, EscopoDoLote escopo, BlocoDoProjeto? anterior) : IDisposable
+    {
+        readonly List<LinhaDeSaida> _linhas = [];
+        bool _fechado;
+
+        internal EscopoDoLote Escopo => escopo;
+
+        // Chamado sob a trava da Saída.
+        internal void Registrar(LinhaDeSaida linha)
+        {
+            if (_fechado) escopo.Registrar(linha);
+            else _linhas.Add(linha);
+        }
+
+        public void Dispose()
+        {
+            saida._bloco.Value = anterior;
+            lock (saida._trava)
+            {
+                if (_fechado) return;
+                _fechado = true;
+                foreach (var linha in _linhas) escopo.Registrar(linha);
+                _linhas.Clear();
+            }
+        }
     }
 
     internal void AoConcluirLote(Action<IReadOnlyList<LinhaDeSaida>> publicar, IReadOnlyList<LinhaDeSaida> resumo)
@@ -97,17 +134,22 @@ public sealed class SaidaDeOperacoes(TimeProvider? relogio = null)
     internal void EscreverDetalheGit(string texto, TipoDeLinha tipo) =>
         Escrever(texto, tipo, _escopo.Value, mostrar: DetalharGit);
 
+    // Um texto de várias linhas entra inteiro, sem linha de outro projeto no meio (lote em paralelo). O aviso de
+    // Adicionada sai dentro da trava para a tela receber as linhas na mesma ordem da lista; quem escuta só enfileira.
     void Escrever(string texto, TipoDeLinha tipo, EscopoDoLote? escopo, bool mostrar)
     {
-        foreach (var parte in texto.Replace("\r\n", "\n").Split('\n'))
+        var hora = _relogio.GetLocalNow().DateTime;
+        var bloco = _bloco.Value is { } b && ReferenceEquals(b.Escopo, escopo) ? b : null;
+        lock (_trava)
         {
-            var linha = new LinhaDeSaida(_relogio.GetLocalNow().DateTime, parte, tipo);
-            lock (_trava)
+            foreach (var parte in texto.Replace("\r\n", "\n").Split('\n'))
             {
+                var linha = new LinhaDeSaida(hora, parte, tipo);
                 if (mostrar) _linhas.Add(linha);
-                escopo?.Registrar(linha);
+                if (bloco is not null) bloco.Registrar(linha);
+                else escopo?.Registrar(linha);
+                if (mostrar) Adicionada?.Invoke(linha);
             }
-            if (mostrar) Adicionada?.Invoke(linha);
         }
     }
 

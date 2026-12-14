@@ -21,6 +21,9 @@ public sealed class EnvioParaOrigin(IGit git, IRegrasDeProtecao regras)
         return plano.EhOk ? await EnviarAsync(repo, plano.Valor, forcar, publicarNova, [], cancelar) : Resultado.Falha<string>(plano.Erro);
     }
 
+    internal Task<IReadOnlyList<string>> ServidoresAsync(string repo, CancellationToken cancelar) =>
+        ServidoresDoProjeto.LerAsync(git, repo, "origin", cancelar);
+
     internal async Task<Resultado<PlanoDePush>> PrepararAsync(string repo, string branch, string remoto, bool usarUpstream, CancellationToken cancelar)
     {
         var head = await HeadAsync(repo, branch, cancelar);

@@ -57,6 +57,10 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     [ObservableProperty]
     bool _temProximoProjeto;
 
+    /// <summary>No lote em paralelo há vários "atuais": o botão diz que só os próximos deixam de começar.</summary>
+    [ObservableProperty]
+    string _textoDoParar = Textos.Ler("PararAposAtual");
+
     /// <summary>Cartão Fetch automático: "próximo em N min", "buscando..." ou "desligado".</summary>
     [ObservableProperty]
     string _textoDoFetch = "";
@@ -186,14 +190,29 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         PararSolicitado = _coordenador.PararSolicitado;
         CancelamentoSolicitado = _coordenador.CancelamentoSolicitado;
         var passo = _coordenador.Passo;
-        FracaoDoProgresso = passo is null || passo.Total == 0 ? 0 : (double)(passo.Fase == FaseDoProjeto.Terminou ? passo.Indice : passo.Indice - 1) / passo.Total;
-        TextoDoProgresso = passo is null ? _coordenador.Operacao : $"{_coordenador.Operacao}: {passo.Indice}/{passo.Total} {passo.Projeto}";
-        TemProximoProjeto = passo is not null && passo.Indice < passo.Total;
+        if (_coordenador.Paralelo) MostrarProgressoParalelo(passo);
+        else
+        {
+            FracaoDoProgresso = passo is null || passo.Total == 0 ? 0 : (double)(passo.Fase == FaseDoProjeto.Terminou ? passo.Indice : passo.Indice - 1) / passo.Total;
+            TextoDoProgresso = passo is null ? _coordenador.Operacao : $"{_coordenador.Operacao}: {passo.Indice}/{passo.Total} {passo.Projeto}";
+            TemProximoProjeto = passo is not null && passo.Indice < passo.Total;
+        }
+        TextoDoParar = Textos.Ler(_coordenador.Paralelo ? "NaoIniciarProximos" : "PararAposAtual");
         if (EmOperacao) Mensagem = CancelamentoSolicitado ? Textos.Formatar("OperacaoCancelando", _coordenador.Operacao)
-            : PararSolicitado ? Textos.Formatar("OperacaoParandoAposAtual", _coordenador.Operacao) : TextoDoProgresso;
+            : PararSolicitado ? Textos.Formatar(_coordenador.Paralelo ? "OperacaoTerminandoEmAndamento" : "OperacaoParandoAposAtual", _coordenador.Operacao)
+            : TextoDoProgresso;
         else if (_emOperacaoAnterior) TerminouAsync().SemEsperar();
         _emOperacaoAnterior = EmOperacao;
     });
+
+    void MostrarProgressoParalelo(EventoDeProgresso? passo)
+    {
+        var total = passo?.Total ?? _coordenador.ProjetosDaOperacao.Count;
+        var (concluidos, emCurso) = (_coordenador.Concluidos, _coordenador.EmCurso.Count);
+        FracaoDoProgresso = total == 0 ? 0 : (double)concluidos / total;
+        TextoDoProgresso = Textos.Formatar("ProgressoEmParalelo", _coordenador.Operacao, concluidos, total, emCurso);
+        TemProximoProjeto = concluidos + emCurso < total;
+    }
 
     async Task TerminouAsync()
     {

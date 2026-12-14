@@ -40,8 +40,18 @@ public sealed class ProcessoRunner : IProcessoRunner
 
         var cancelado = cancelar.IsCancellationRequested;
         var expirou = !cancelado && limite.IsCancellationRequested;
-        return new SaidaProcesso(
-            processo.ExitCode, await saida, await erro, relogio.Elapsed, expirou, cancelado);
+        var (texto, textoErro) = await LerSaidasAsync(saida, erro, interrompido: cancelado || expirou);
+        return new SaidaProcesso(processo.ExitCode, texto, textoErro, relogio.Elapsed, expirou, cancelado);
+    }
+
+    // Encerrado à força, um processo neto que escapou do Kill (o sh/sleep de um hook do servidor, por exemplo) pode
+    // manter o pipe aberto e a leitura só acabaria quando ele terminasse: Cancelar ficaria preso. Espera um pouco e desiste.
+    static async Task<(byte[] Texto, byte[] Erro)> LerSaidasAsync(Task<byte[]> saida, Task<byte[]> erro, bool interrompido)
+    {
+        var ambas = Task.WhenAll(saida, erro);
+        if (interrompido && await Task.WhenAny(ambas, Task.Delay(TimeSpan.FromSeconds(2))) != ambas) return ([], []);
+        await ambas;
+        return (saida.Result, erro.Result);
     }
 
     static ProcessStartInfo Montar(ComandoProcesso c)
@@ -93,7 +103,14 @@ public sealed class ProcessoRunner : IProcessoRunner
     static async Task<byte[]> LerTudoAsync(Stream fluxo)
     {
         using var memoria = new MemoryStream();
-        await fluxo.CopyToAsync(memoria);
+        try
+        {
+            await fluxo.CopyToAsync(memoria);
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+        {
+            // leitura abandonada (LerSaidasAsync) e o processo já descartado
+        }
         return memoria.ToArray();
     }
 }

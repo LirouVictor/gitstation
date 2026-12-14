@@ -831,6 +831,8 @@
   <data name="Cancelado" xml:space="preserve"><value>Cancelado.</value></data>
   <data name="ParandoAposAtual" xml:space="preserve"><value>Parando após o projeto atual…</value></data>
   <data name="CancelandoAtual" xml:space="preserve"><value>Cancelando: o git do projeto atual será interrompido e os seguintes não começam.</value></data>
+  <data name="ParandoAposEmAndamento" xml:space="preserve"><value>Parando: os projetos em andamento terminam e os seguintes não começam…</value></data>
+  <data name="CancelandoEmAndamento" xml:space="preserve"><value>Cancelando: o git dos projetos em andamento será interrompido e os seguintes não começam.</value></data>
   <data name="TravaDoGitRemovida" xml:space="preserve"><value>{0}: removido o index.lock que o git interrompido deixou.</value></data>
   <data name="NenhumProjetoMarcado" xml:space="preserve"><value>Nenhum projeto marcado</value></data>
   <data name="MarqueUmProjeto" xml:space="preserve"><value>Marque ao menos um projeto na grade.</value></data>

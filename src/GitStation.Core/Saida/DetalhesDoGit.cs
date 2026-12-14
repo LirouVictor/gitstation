@@ -31,14 +31,17 @@ internal static partial class DetalhesDoGit
             : resultado.Expirou ? Mensagens.Ler("GitTempoLimite")
             : resultado.Cancelado ? "cancelado"
             : Mensagens.Formatar("GitCodigo", resultado.CodigoDeSaida);
+        var bloco = new List<string>();
         if (args.ArgumentosSemConfig.FirstOrDefault(a => !a.StartsWith('-')) is { } comando && _comSaida.Contains(comando))
-            RegistrarTexto(console, contexto, resultado.Texto, TipoDeLinha.Fraco);
-        RegistrarTexto(console, contexto, resultado.TextoErro, TipoDeLinha.Fraco);
-        if (resultado.FalhaAoIniciar is { } falha) RegistrarTexto(console, contexto, falha, TipoDeLinha.Fraco);
-        console.EscreverDetalheGit(Mensagens.Formatar("GitTerminou", contexto, estado, resultado.Duracao.TotalSeconds), TipoDeLinha.Fraco);
+            RegistrarTexto(bloco, contexto, resultado.Texto);
+        RegistrarTexto(bloco, contexto, resultado.TextoErro);
+        if (resultado.FalhaAoIniciar is { } falha) RegistrarTexto(bloco, contexto, falha);
+        bloco.Add(Mensagens.Formatar("GitTerminou", contexto, estado, resultado.Duracao.TotalSeconds));
+        // Um comando inteiro de uma vez: no lote em paralelo, a saída de outro projeto não entra no meio.
+        console.EscreverDetalheGit(string.Join('\n', bloco), TipoDeLinha.Fraco);
     }
 
-    static void RegistrarTexto(SaidaDeOperacoes console, string contexto, string texto, TipoDeLinha tipo)
+    static void RegistrarTexto(List<string> bloco, string contexto, string texto)
     {
         if (texto.Length == 0 || texto.Contains('\0')) return;
         var linhas = texto.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -46,10 +49,10 @@ internal static partial class DetalhesDoGit
         {
             var segura = OcultarCredenciais(linha);
             if (segura.Length > MaximoDeCaracteres) segura = segura[..MaximoDeCaracteres] + "…";
-            console.EscreverDetalheGit($"[{contexto}] {segura}", tipo);
+            bloco.Add($"[{contexto}] {segura}");
         }
         if (linhas.Length > MaximoDeLinhas)
-            console.EscreverDetalheGit(Mensagens.Formatar("GitLinhasOmitidas", contexto, linhas.Length - MaximoDeLinhas), tipo);
+            bloco.Add(Mensagens.Formatar("GitLinhasOmitidas", contexto, linhas.Length - MaximoDeLinhas));
     }
 
     internal static string OcultarCredenciais(string texto)

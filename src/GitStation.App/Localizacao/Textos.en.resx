@@ -342,7 +342,8 @@
   <data name="PaiMerge" xml:space="preserve"><value>Parent {0} · {1} · {2}</value></data>
   <data name="PararAposAtual" xml:space="preserve"><value>Stop after the current repository</value></data>
   <data name="CancelarAgora" xml:space="preserve"><value>Cancel now</value></data>
-  <data name="CancelarAgoraDica" xml:space="preserve"><value>Stops the git of the current project right away and does not start the next ones. Like Ctrl+C in a terminal, the project may be left halfway (a merge in progress, for example); its state is read again at the end.</value></data>
+  <data name="CancelarAgoraDica" xml:space="preserve"><value>Stops the git of the current project right away (in Fetch, Pull and Push, of all the ones running) and does not start the next ones. Like Ctrl+C in a terminal, the project may be left halfway (a merge in progress, for example); its state is read again at the end.</value></data>
+  <data name="NaoIniciarProximos" xml:space="preserve"><value>Don't start the next ones</value></data>
   <data name="Pasta" xml:space="preserve"><value>Folder</value></data>
   <data name="Pequena" xml:space="preserve"><value>Small</value></data>
   <data name="PesquisarTodosProjetos" xml:space="preserve"><value>Search all repositories</value></data>
@@ -850,6 +851,8 @@
   <data name="FetchAutomaticoFalharam" xml:space="preserve"><value>Automatic fetch at {0:HH:mm}: {1} projects failed</value></data>
   <data name="OperacaoParandoAposAtual" xml:space="preserve"><value>{0}: stopping after the current project…</value></data>
   <data name="OperacaoCancelando" xml:space="preserve"><value>{0}: canceling…</value></data>
+  <data name="OperacaoTerminandoEmAndamento" xml:space="preserve"><value>{0}: finishing the projects in progress…</value></data>
+  <data name="ProgressoEmParalelo" xml:space="preserve"><value>{0}: {1}/{2} done · {3} in progress</value></data>
   <data name="FilaPendenteUmCommit" xml:space="preserve"><value>A queue is pending ({0} commit). Open "Cherry-pick queue" in the More menu to resume.</value></data>
   <data name="FilaPendenteCommits" xml:space="preserve"><value>A queue is pending ({0} commits). Open "Cherry-pick queue" in the More menu to resume.</value></data>
   <data name="HistoricoCommitsDoProjeto" xml:space="preserve"><value>Commit history · {0}</value></data>

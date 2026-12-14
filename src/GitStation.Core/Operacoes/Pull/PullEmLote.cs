@@ -13,6 +13,11 @@ public sealed class PullEmLote(IProjetos projetos, IServicoDeDialogos dialogos, 
 
     public override string Nome => "Pull";
 
+    public override int Paralelismo => EmParalelo.LimiteDeRede;
+
+    protected override Task<IReadOnlyList<string>> ServidoresAsync(Projeto projeto, OpcoesDePull opcoes, CancellationToken cancelar) =>
+        ServidoresDoProjeto.LerAsync(git, projeto.Caminho, "origin", cancelar);
+
     /// <summary>Os mesmos argumentos valem para o sync.</summary>
     public static GitArgs Comando(string repo) =>
         Git.Em(repo).Comando("pull").Opcao("--progress").Opcao("-v").Opcao("--no-rebase").Opcao("--").Argumento("origin").ComTimeout(ConsultasGit.TempoLongo);

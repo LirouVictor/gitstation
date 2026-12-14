@@ -26,7 +26,7 @@ Raiz: `Directory.Build.props` (C# 12, nullable, avisos como erro, analisadores),
 | `IProjetos` / `CatalogoDeProjetos` | Projetos, grupos e marcados (`projetos.json`). |
 | `IProgresso`, `IServicoDeDialogos`, `IServicoDeJanelas` | O Core nunca abre janela. O App implementa. Janelas são pedidas por id (string). |
 | `IComando`, `ICatalogoDeComandos`, `IModulo` | Pílulas, menus e paleta Ctrl+K leem **o mesmo catálogo**. Cada comando declara `PodeExecutar()`. |
-| `OperacaoEmLote<TOpcoes, TResultado>` | Fluxo único: validar → prévia → confirmar → por projeto (progresso, exceção isolada, "parar após o atual") → resumo ok/aviso/erro. |
+| `OperacaoEmLote<TOpcoes, TResultado>` | Fluxo único: validar → prévia → confirmar → por projeto, em série ou até `Paralelismo` ao mesmo tempo (progresso, exceção isolada, "parar após o atual") → resumo ok/aviso/erro. |
 | `IExecutorDeOperacoes` | Ponto único para rodar operações. Decoradores, de fora para dentro: **log → proteção de branches → convenção de commit → execução**. |
 | `CoordenadorDeOperacoes` | Uma operação por vez na interface; o App consulta `EmAndamento` para travar ações. |
 | `IResolvedorDeConflitos` | Quando merge, rebase ou cherry-pick param em conflito, o Core pergunta (continuar, pular, abortar, pausar) e o App mostra a tela de decisão. |

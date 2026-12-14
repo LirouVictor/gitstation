@@ -20,6 +20,11 @@ public sealed class FetchEmLote(IProjetos projetos, IServicoDeDialogos dialogos,
 
     public override string Nome => "Fetch";
 
+    public override int Paralelismo => EmParalelo.LimiteDeRede;
+
+    protected override Task<IReadOnlyList<string>> ServidoresAsync(Projeto projeto, OpcoesDeFetch opcoes, CancellationToken cancelar) =>
+        ServidoresDoProjeto.LerAsync(git, projeto.Caminho, remoto: null, cancelar);
+
     readonly TagsDoOrigin _tags = new(git);
 
     protected override async Task<ResultadoDoProjeto<ResultadoDeFetch>> ExecutarEmProjeto(

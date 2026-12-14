@@ -15,7 +15,7 @@ public interface IOperacaoEmLote
 /// Fluxo único das operações em lote: validar, prévia, confirmar, executar por projeto (com progresso e
 /// "parar após o atual") e resumo. Cada operação implementa só <see cref="ExecutarEmProjeto"/>.
 /// </summary>
-public abstract class OperacaoEmLote<TOpcoes, TResultado>(
+public abstract partial class OperacaoEmLote<TOpcoes, TResultado>(
     IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso) : IOperacaoEmLote
 {
     /// <summary>Todos os projetos conhecidos, para operações que não usam só os marcados (ex.: "mudar a branch de TODOS").</summary>
@@ -29,6 +29,16 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
     public abstract string Nome { get; }
 
     public virtual bool Destrutiva => false;
+
+    /// <summary>
+    /// Quantos projetos rodam ao mesmo tempo; 1 (padrão) é em série. Só para operações que não perguntam nada no meio
+    /// do projeto (diálogo de conflito, por exemplo): a ordem do resumo continua a dos projetos.
+    /// </summary>
+    public virtual int Paralelismo => 1;
+
+    /// <summary>Servidores que o projeto vai contatar; no lote em paralelo, só um projeto por vez pode pedir credencial a um servidor ainda não liberado.</summary>
+    protected virtual Task<IReadOnlyList<string>> ServidoresAsync(Projeto projeto, TOpcoes opcoes, CancellationToken cancelar) =>
+        Task.FromResult<IReadOnlyList<string>>([]);
 
     /// <summary>Projetos que a operação vai percorrer; por padrão, os marcados na grade.</summary>
     public virtual IReadOnlyList<Projeto> ProjetosAlvo(TOpcoes opcoes) => projetos.Marcados;
@@ -84,6 +94,8 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
     async Task<(List<ItemDoLote<TResultado>> Itens, IReadOnlyList<Projeto> NaoExecutados, bool Interrompido)> PercorrerAsync(
         IReadOnlyList<Projeto> alvo, TOpcoes opcoes, SinaisDoLote sinais)
     {
+        if (Paralelismo > 1 && alvo.Count > 1) return await PercorrerEmParaleloAsync(alvo, opcoes, sinais);
+
         var itens = new List<ItemDoLote<TResultado>>();
         var interrompido = false;
         for (var i = 0; i < alvo.Count; i++)
@@ -99,7 +111,6 @@ public abstract class OperacaoEmLote<TOpcoes, TResultado>(
 
         return (itens, [], interrompido);
     }
-
 
     async Task<ConclusaoDoLote<TResultado>> ConcluirSemExcecaoAsync(
         TOpcoes opcoes, IReadOnlyList<ItemDoLote<TResultado>> itens, bool interrompido, CancellationToken cancelar)
