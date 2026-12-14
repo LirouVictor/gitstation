@@ -49,9 +49,21 @@ public sealed class ProcessoRunner : IProcessoRunner
     static async Task<(byte[] Texto, byte[] Erro)> LerSaidasAsync(Task<byte[]> saida, Task<byte[]> erro, bool interrompido)
     {
         var ambas = Task.WhenAll(saida, erro);
-        if (interrompido && await Task.WhenAny(ambas, Task.Delay(TimeSpan.FromSeconds(2))) != ambas) return ([], []);
-        await ambas;
-        return (saida.Result, erro.Result);
+        if (!interrompido)
+        {
+            await ambas;
+            return (saida.Result, erro.Result);
+        }
+
+        try
+        {
+            await ambas.WaitAsync(TimeSpan.FromSeconds(2));
+            return (saida.Result, erro.Result);
+        }
+        catch (TimeoutException)
+        {
+            return ([], []);
+        }
     }
 
     static ProcessStartInfo Montar(ComandoProcesso c)
