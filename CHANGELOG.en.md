@@ -1,5 +1,27 @@
 # GitStation release history
 
+## 0.3.0 - 2026-12-14
+
+### New
+
+- The Activity view in the bottom panel has a button to clear the list. It asks for confirmation and also clears the saved history. Operations that still have projects to retry stay unless you check the option to remove them too.
+
+### Improved
+
+- Fetch, Pull and Push of the marked projects run up to 4 projects at the same time. With 12 repositories and 1 s of latency per connection, Fetch went from 17 s to 4.5 s, Pull from 15.5 s to 4.2 s and Push from 22 s to 9.4 s (average of two runs). Pull with rebase, checkout, commit and the other operations still run one project at a time.
+- In a parallel batch, the status bar shows how many projects finished and how many are in progress. Every Output line says which project it belongs to, the output of one command is not mixed with another's and, in the Log, each project's lines stay together. The summary follows the project order.
+- Password or credential prompts never open two at a time: the first project of each server runs alone and, once it succeeds, the other projects of that server go together.
+- During an operation, the status bar hides the git version, SSH and the projects folder to make room for the progress and the buttons. A very long folder is shown cut, with the full path in the tooltip.
+- When a large window closes, such as the history of a repository with tens of thousands of commits, GitStation gives the memory back to Windows within a few seconds instead of keeping it while the app is idle.
+
+### Fixed
+
+- Cancel now stops the git of every project in progress and no longer hangs when a git child process takes long to finish.
+
+### Removed
+
+- Removed the Density option (Comfortable/Compact) from Appearance and interface. In the main window it barely changed anything, and in the other windows it misaligned the pills with the fields and buttons. The interface always uses the Comfortable measurements.
+
 ## 0.2.52 - 2026-12-14
 
 ### Improved

@@ -1,5 +1,27 @@
 # Histórico de versões do GitStation
 
+## 0.3.0 - 2026-12-14
+
+### Novo
+
+- A vista Atividade do painel inferior tem um botão para limpar a lista. Ele pede confirmação e remove também o histórico salvo. As operações que ainda têm projetos para retomar ficam, a não ser que você marque a opção para removê-las também.
+
+### Melhorado
+
+- Fetch, Pull e Push dos projetos marcados rodam até 4 projetos ao mesmo tempo. Com 12 repositórios e 1 s de latência por conexão, o Fetch caiu de 17 s para 4,5 s, o Pull de 15,5 s para 4,2 s e o Push de 22 s para 9,4 s (média de duas medições). Pull com rebase, checkout, commit e as demais operações continuam um projeto por vez.
+- No lote em paralelo, a barra de status mostra quantos projetos terminaram e quantos estão em andamento. Cada linha da Saída diz de qual projeto é, a saída de um comando não se mistura com a de outro e, no Log, as linhas de cada projeto ficam juntas. O resumo segue a ordem dos projetos.
+- Pedidos de senha ou credencial nunca abrem dois ao mesmo tempo: o primeiro projeto de cada servidor roda sozinho e, depois que ele dá certo, os demais daquele servidor seguem juntos.
+- Durante uma operação, a barra de status esconde a versão do git, o SSH e a pasta dos projetos para dar espaço ao progresso e aos botões. Uma pasta muito longa aparece cortada, com o caminho inteiro na dica.
+- Ao fechar uma janela grande, como o histórico de um repositório com dezenas de milhares de commits, o GitStation devolve a memória ao Windows em poucos segundos, em vez de mantê-la ocupada com o app parado.
+
+### Corrigido
+
+- Cancelar agora encerra o git de todos os projetos em andamento e não fica preso quando um processo filho do git demora a terminar.
+
+### Removido
+
+- Saiu a opção Densidade (Confortável/Compacta) de Aparência e interface. Na janela principal ela quase não mudava nada, e nas outras janelas desalinhava as pílulas em relação aos campos e botões. A interface fica sempre com as medidas da Confortável.
+
 ## 0.2.52 - 2026-12-14
 
 ### Melhorado
