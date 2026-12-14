@@ -177,16 +177,17 @@ public partial class JanelaPrincipal
 
     // ---- Saída em faixa ----
 
-    /// <summary>Recolhida com a opção ligada: a faixa mostra o resumo da última operação e "Abrir log" no lugar do título e dos botões.</summary>
+    /// <summary>
+    /// Recolhida com a opção ligada: a faixa mostra o resumo da última operação no lugar do título, e "Abrir log" no lugar das ações
+    /// e do botão de recolher. O seletor de vistas, quando ligado, continua à esquerda de "Abrir log".
+    /// </summary>
     void AplicarFaixaDaSaida(bool faixa)
     {
-        LinhaDoCabecalhoDaSaida.Height = new GridLength(faixa ? CalculoDeAlturas.SaidaEmFaixa - 2 : 30);
+        LinhaDoCabecalhoDaSaida.Height = new GridLength(faixa ? CalculoDeAlturas.SaidaEmFaixa - 2 : (double)FindResource("Altura.CabecalhoDoPainel"));
         FaixaDaSaida.Visibility = faixa ? Visibility.Visible : Visibility.Collapsed;
-        TituloDaSaida.Visibility = faixa ? Visibility.Collapsed : Visibility.Visible;
-        if (faixa) UltimaLinhaDaSaida.Visibility = Visibility.Collapsed;
-        else UltimaLinhaDaSaida.ClearValue(VisibilityProperty);
         AbrirLog.Visibility = faixa ? Visibility.Visible : Visibility.Collapsed;
-        BotoesDaSaida.Visibility = faixa ? Visibility.Collapsed : Visibility.Visible;
+        BotaoSaida.Visibility = faixa ? Visibility.Collapsed : Visibility.Visible;
+        AtualizarVisibilidadeDaAtividade();
     }
 
     // ---- Atividade da lateral ----

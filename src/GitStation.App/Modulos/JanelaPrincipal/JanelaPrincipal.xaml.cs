@@ -428,7 +428,7 @@ public partial class JanelaPrincipal : JanelaBase
 
     void AoClicarCabecalhoDaSaida(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is DependencyObject origem && Ancestral<ButtonBase>(origem) is not null) return;
+        if (e.OriginalSource is DependencyObject origem && (Ancestral<ButtonBase>(origem) is not null || DentroDoSeletor(origem))) return;
         _modelo.Saida.Alternar();
     }
 
@@ -450,7 +450,7 @@ public partial class JanelaPrincipal : JanelaBase
         if (saida.AlturaDisponivel <= 0) return;
         LinhaDaGrade.Height = new GridLength(saida.AlturaDaGrade);
         LinhaDaSaida.Height = new GridLength(saida.AlturaDaSaida);
-        CampoDaSaida.Visibility = saida.Recolhida ? Visibility.Collapsed : Visibility.Visible;
+        MolduraDaSaida.Visibility = saida.Recolhida ? Visibility.Collapsed : Visibility.Visible;
         AplicarFaixaDaSaida(saida.EmFaixa && saida.Recolhida);
         BotaoSaida.Icone = saida.Recolhida ? SymbolRegular.ChevronUp24 : SymbolRegular.ChevronDown24;
         BotaoSaida.ToolTip = saida.Recolhida ? Textos.Ler("SaidaAbrir") : Textos.Ler("SaidaRecolher");

@@ -11,6 +11,8 @@
   <CornerRadius x:Key="Raio.Etiqueta">6</CornerRadius>
   <CornerRadius x:Key="Raio.Pilula">8</CornerRadius>
   <CornerRadius x:Key="Raio.Chip">14</CornerRadius>
+  <!-- Console dentro de um painel com Raio.Controle (8), 4 px para dentro: raio concêntrico de 8 - 4. -->
+  <CornerRadius x:Key="Raio.Console">4</CornerRadius>
 
   <sys:Double x:Key="Fonte.Legenda">12</sys:Double>
   <sys:Double x:Key="Fonte.Corpo">14</sys:Double>
@@ -20,6 +22,10 @@
 
   <sys:Double x:Key="Altura.Controle">32</sys:Double>
   <sys:Double x:Key="Altura.Linha">32</sys:Double>
+  <!-- Cabeçalho do painel inferior (Saída ao vivo, Atividade e Log do lote) e os botões dele: as três vistas usam os mesmos
+       valores, para que trocar de vista não faça o cabeçalho nem os botões mudarem de tamanho. 30 + 2 de borda = SaidaRecolhida. -->
+  <sys:Double x:Key="Altura.CabecalhoDoPainel">30</sys:Double>
+  <sys:Double x:Key="Altura.BotaoDoPainel">26</sys:Double>
   <ScaleTransform x:Key="Interface.Escala" ScaleX="1" ScaleY="1"/>
   <Thickness x:Key="Margem.Cartao">14</Thickness>
 

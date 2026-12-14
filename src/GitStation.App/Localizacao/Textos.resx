@@ -1606,4 +1606,7 @@ Log: {1}</value></data>
   <data name="BuscaCommitAvisos" xml:space="preserve"><value>Avisos por projeto</value></data>
   <data name="BuscaCommitColunaHash" xml:space="preserve"><value>Commit</value></data>
   <data name="BuscaCommitNaoExecutado" xml:space="preserve"><value>{0}: busca não executada.</value></data>
+  <data name="PainelVistas" xml:space="preserve"><value>Vista do painel inferior</value></data>
+  <data name="PainelVistaLog" xml:space="preserve"><value>Log</value></data>
+  <data name="PainelVistaLogDica" xml:space="preserve"><value>Log da operação selecionada na Atividade ou, sem seleção, da última operação</value></data>
 </root>

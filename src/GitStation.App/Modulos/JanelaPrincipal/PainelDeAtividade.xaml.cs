@@ -27,15 +27,16 @@ public partial class PainelDeAtividade : UserControl
     public PainelDeAtividade() => InitializeComponent();
 
     internal event Action<RegistroDeAtividade?>? Carregar;
-    internal event Action<RegistroDeAtividade>? AbrirLog;
-    internal event Action? AbrirSaidaAoVivo;
-    internal event Action? Recolher;
+    /// <summary>A seleção ou os filtros mudaram: o cabeçalho do painel reavalia "Marcar para retomar" e o segmento Log.</summary>
+    internal event Action? SelecaoMudou;
     internal event Action<IReadOnlyList<string>>? SelecionarParaRetomar;
     internal event Func<string, Task>? ConfigurarRemoto;
 
     LinhaDeAtividade? LinhaSelecionada => Resultados.SelectedItem as LinhaDeAtividade;
 
-    RegistroDeAtividade? Selecionada => LinhaSelecionada?.Registro;
+    internal RegistroDeAtividade? Selecionada => LinhaSelecionada?.Registro;
+
+    internal bool PodeRetomar => CaminhosParaRetomar().Any();
 
     string? ProjetoSelecionado => (Projetos.SelectedItem as OpcaoDeProjeto)?.Chave;
 
@@ -105,11 +106,7 @@ public partial class PainelDeAtividade : UserControl
 
     void AoSelecionar(object sender, SelectionChangedEventArgs e) => AtualizarAcoes();
 
-    void AtualizarAcoes()
-    {
-        Retomar.IsEnabled = CaminhosParaRetomar().Any();
-        AbrirLogDoLote.IsEnabled = Selecionada is not null;
-    }
+    void AtualizarAcoes() => SelecaoMudou?.Invoke();
 
     IEnumerable<string> CaminhosParaRetomar()
     {
@@ -117,15 +114,7 @@ public partial class PainelDeAtividade : UserControl
         return ProjetoSelecionado is { } caminho ? caminhos.Where(c => StringComparer.OrdinalIgnoreCase.Equals(c, caminho)) : caminhos;
     }
 
-    void AoAbrirLog(object sender, RoutedEventArgs e)
-    {
-        if (Selecionada is { } registro) AbrirLog?.Invoke(registro);
-    }
-
-    void AoAbrirSaidaAoVivo(object sender, RoutedEventArgs e) => AbrirSaidaAoVivo?.Invoke();
-    void AoRecolher(object sender, RoutedEventArgs e) => Recolher?.Invoke();
-
-    void AoRetomar(object sender, RoutedEventArgs e)
+    internal void Retomar()
     {
         var caminhos = CaminhosParaRetomar().ToArray();
         if (caminhos.Length > 0) SelecionarParaRetomar?.Invoke(caminhos);

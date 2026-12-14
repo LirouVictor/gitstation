@@ -155,14 +155,16 @@
       <Setter Property="Background" Value="{DynamicResource Tema.Painel}"/>
       <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
       <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Height" Value="26"/>
-      <Setter Property="MinWidth" Value="26"/>
+      <Setter Property="Height" Value="{StaticResource Altura.BotaoDoPainel}"/>
+      <Setter Property="MinWidth" Value="{StaticResource Altura.BotaoDoPainel}"/>
       <Setter Property="MinHeight" Value="0"/>
       <Setter Property="Padding" Value="6,0"/>
       <Setter Property="Margin" Value="4,0,0,0"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="Cursor" Value="Hand"/>
+      <!-- Foco só pelo teclado (FocusVisualStyle): um gatilho de IsKeyboardFocused deixava a borda no destaque depois do clique. -->
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Foco.Pilula}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ToggleButton">
@@ -174,7 +176,6 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="BorderBrush" Value="{DynamicResource Tema.Destaque}"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="F" Property="BorderBrush" Value="{DynamicResource Tema.Destaque}"/></Trigger>
               <Trigger Property="ToggleButton.IsChecked" Value="True">
                 <Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.Destaque}"/>
                 <Setter Property="Foreground" Value="{DynamicResource Tema.TextoSobreCor}"/>
@@ -260,7 +261,6 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeHover}"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.GradeHover}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -777,7 +777,9 @@
           <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Border Height="2" CornerRadius="1" Background="{DynamicResource Tema.Borda}" VerticalAlignment="Center" Margin="40,0"/></Border></ControlTemplate></Thumb.Template>
         </Thumb>
 
-        <Border x:Name="PainelDaSaida" Grid.Row="2" Background="{DynamicResource Tema.Painel}" CornerRadius="{StaticResource Raio.Controle}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1">
+        <!-- Painel inferior: um cabeçalho só para as três vistas (Saída ao vivo, Atividade e Log). As ações da vista ficam à
+             esquerda; o seletor de vistas e o botão de recolher ficam sempre no mesmo lugar, na ponta direita. -->
+        <Border x:Name="PainelInferior" Grid.Row="2" Background="{DynamicResource Tema.Painel}" CornerRadius="{StaticResource Raio.Controle}" BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1">
           <Grid>
             <Grid.RowDefinitions><RowDefinition x:Name="LinhaDoCabecalhoDaSaida" Height="30"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid Background="Transparent" MouseLeftButtonUp="AoClicarCabecalhoDaSaida" Margin="10,0,6,0">
@@ -792,16 +794,17 @@
                 </ItemsControl>
               </StackPanel>
               <TextBlock x:Name="TituloDaSaida" Text="{loc:Texto Saida}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center"/>
+              <TextBlock x:Name="TituloDaAtividade" Text="{loc:Texto AtividadePainel}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" Visibility="Collapsed"/>
+              <TextBlock x:Name="TituloDoLogDoLote" Grid.ColumnSpan="2" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" Visibility="Collapsed"
+                         TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
               <TextBlock x:Name="UltimaLinhaDaSaida" Grid.Column="1" Margin="12,0" VerticalAlignment="Center" DataContext="{Binding Saida}" Text="{Binding UltimaLinha.Texto}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12"
                          Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis">
                 <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
                   <Style.Triggers><DataTrigger Binding="{Binding Recolhida}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
               </TextBlock>
               <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <c:Pilula x:Name="AbrirAtividade" Texto="{loc:Texto AtividadePainel}" Icone="TextBulletListSquare24" Tom="Roxo" Height="26"
-                          Visibility="Collapsed" Click="AoAbrirAtividade" Margin="0,0,6,0"/>
-                <c:Pilula x:Name="AbrirLog" Texto="{loc:Texto AbrirLog}" Icone="ChevronUp24" Tom="Azul" Height="26" Click="AoAlternarSaida" Visibility="Collapsed"/>
-                <StackPanel x:Name="BotoesDaSaida" Orientation="Horizontal">
+                <!-- Ações da vista atual: só uma das três aparece; 8 px antes do seletor separam os grupos. -->
+                <StackPanel x:Name="AcoesDaSaida" Orientation="Horizontal" Margin="12,0,8,0">
                   <ToggleButton x:Name="LogDetalhado" Style="{StaticResource AlternadorDaSaida}" Margin="0,0,6,0" IsChecked="{Binding Saida.Detalhada}"
                                 AutomationProperties.Name="{loc:Texto LogDetalhado}" ToolTip="{loc:Texto LogDetalhadoDica}">
                     <StackPanel Orientation="Horizontal">
@@ -809,43 +812,52 @@
                       <TextBlock Text="{loc:Texto LogDetalhado}" VerticalAlignment="Center"/>
                     </StackPanel>
                   </ToggleButton>
-                  <c:Pilula Texto="{loc:Texto CopiarSaida}" Icone="Copy24" Tom="Azul" Compacta="True" Height="26" Margin="0,0,4,0"
+                  <c:Pilula Texto="{loc:Texto CopiarSaida}" Icone="Copy24" Tom="Azul" Compacta="True" Height="{StaticResource Altura.BotaoDoPainel}" Margin="0,0,4,0"
                             Command="{Binding Saida.CopiarTudoCommand}" ToolTip="{loc:Texto CopiarSaida}"/>
-                  <c:Pilula Texto="{loc:Texto LimparSaida}" Icone="Delete24" Tom="Vermelho" Compacta="True" Height="26" Margin="0,0,4,0"
+                  <c:Pilula Texto="{loc:Texto LimparSaida}" Icone="Delete24" Tom="Vermelho" Compacta="True" Height="{StaticResource Altura.BotaoDoPainel}"
                             Command="{Binding Saida.LimparCommand}" ToolTip="{loc:Texto LimparSaida}"/>
-                  <c:Pilula x:Name="BotaoSaida" Texto="{loc:Texto AlternarSaida}" Icone="ChevronDown24" Compacta="True" Height="26"
-                            Click="AoAlternarSaida" ToolTip="{loc:Texto AlternarSaida}" AutomationProperties.Name="{loc:Texto AlternarSaida}"/>
                 </StackPanel>
+                <c:Pilula x:Name="RetomarAtividade" Texto="{loc:Texto AtividadeMarcarParaRetomar}" Icone="ArrowSync24" Tom="Laranja" Height="{StaticResource Altura.BotaoDoPainel}"
+                          Margin="12,0,8,0" Visibility="Collapsed" Click="AoRetomarAtividade"/>
+                <c:Pilula x:Name="CopiarLogDoLote" Texto="{loc:Texto CopiarSaida}" Icone="Copy24" Tom="Azul" Compacta="True" Height="{StaticResource Altura.BotaoDoPainel}"
+                          Margin="12,0,8,0" Visibility="Collapsed" Click="AoCopiarLogDoLote" ToolTip="{loc:Texto CopiarSaida}"/>
+                <!-- Seletor de vistas: só com o painel Atividade ligado nas preferências. -->
+                <Border x:Name="SeletorDeVistas" Style="{StaticResource Segmentado}" Height="{StaticResource Altura.BotaoDoPainel}" Margin="0,0,6,0" Visibility="Collapsed"
+                        AutomationProperties.Name="{loc:Texto PainelVistas}">
+                  <StackPanel Orientation="Horizontal">
+                    <ToggleButton x:Name="VistaSaida" Style="{StaticResource Segmento}" Padding="10,0" Content="{loc:Texto SaidaAoVivo}"
+                                  AutomationProperties.Name="{loc:Texto SaidaAoVivo}" Checked="AoMarcarVista" Unchecked="AoDesmarcarVista"/>
+                    <ToggleButton x:Name="VistaAtividade" Style="{StaticResource Segmento}" Padding="10,0" Content="{loc:Texto AtividadePainel}"
+                                  AutomationProperties.Name="{loc:Texto AtividadePainel}" Checked="AoMarcarVista" Unchecked="AoDesmarcarVista"/>
+                    <ToggleButton x:Name="VistaLog" Style="{StaticResource Segmento}" Padding="10,0" Content="{loc:Texto PainelVistaLog}"
+                                  AutomationProperties.Name="{loc:Texto PainelVistaLog}" ToolTip="{loc:Texto PainelVistaLogDica}" Checked="AoMarcarVista" Unchecked="AoDesmarcarVista"/>
+                  </StackPanel>
+                </Border>
+                <c:Pilula x:Name="AbrirLog" Texto="{loc:Texto AbrirLog}" Icone="ChevronUp24" Tom="Azul" Height="{StaticResource Altura.BotaoDoPainel}" Click="AoAlternarSaida" Visibility="Collapsed"/>
+                <c:Pilula x:Name="BotaoSaida" Texto="{loc:Texto AlternarSaida}" Icone="ChevronDown24" Compacta="True" Height="{StaticResource Altura.BotaoDoPainel}"
+                          Click="AoAlternarSaida" ToolTip="{loc:Texto AlternarSaida}" AutomationProperties.Name="{loc:Texto AlternarSaida}"/>
               </StackPanel>
             </Grid>
-            <vm:TextoDaSaida x:Name="CampoDaSaida" Grid.Row="1" Background="{DynamicResource Tema.Console}" BorderThickness="0" Padding="8,4" Margin="4,0,4,4"
-                             Style="{x:Null}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12" VerticalScrollBarVisibility="Auto"
-                             Foreground="{DynamicResource Tema.ConsoleTexto}" AutomationProperties.Name="{loc:Texto TextoSaida}"/>
-          </Grid>
-        </Border>
-        <vm:PainelDeAtividade x:Name="DetalhesDaAtividade" Grid.Row="2" Visibility="Collapsed"/>
-        <Border x:Name="PainelDoLogDoLote" Grid.Row="2" Visibility="Collapsed" Background="{DynamicResource Tema.Painel}"
-                BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1" CornerRadius="{StaticResource Raio.Controle}" Padding="4">
-          <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="6,0,2,4">
-              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
-                <c:Pilula x:Name="VoltarDoLog" Texto="{loc:Texto AtividadePainel}" Icone="TextBulletListSquare24" Tom="Roxo" Height="26" Click="AoAbrirAtividade" Margin="0,0,6,0"/>
-                <c:Pilula x:Name="AbrirSaidaAoVivoDoLog" Texto="{loc:Texto SaidaAoVivo}" Icone="Code24" Tom="Azul" Height="26" Click="AoAbrirSaidaAoVivo" Margin="0,0,6,0"/>
-                <c:Pilula x:Name="CopiarLogDoLote" Texto="{loc:Texto CopiarSaida}" Icone="Copy24" Tom="Azul" Compacta="True" Height="26" Margin="0,0,4,0"
-                          Click="AoCopiarLogDoLote" ToolTip="{loc:Texto CopiarSaida}"/>
-                <c:Pilula Texto="{loc:Texto SaidaRecolher}" Icone="ChevronDown24" Compacta="True" Height="26" Click="AoRecolherLogDoLote" ToolTip="{loc:Texto SaidaRecolher}"/>
-              </StackPanel>
-              <TextBlock x:Name="TituloDoLogDoLote" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Texto}"
-                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-            </DockPanel>
-            <Grid>
-              <vm:TextoDaSaida x:Name="LogDoLote" Background="{DynamicResource Tema.Console}" BorderThickness="0" Padding="8,4"
-                               Style="{x:Null}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12" VerticalScrollBarVisibility="Auto"
-                               Foreground="{DynamicResource Tema.ConsoleTexto}" AutomationProperties.Name="{loc:Texto AtividadeLogDoLote}"/>
+            <Grid x:Name="PainelDaSaida" Grid.Row="1">
+              <!-- Console com cantos de Raio.Console (concêntrico com o painel, 4 px para dentro). O TextBox não recorta em curva:
+                   ele fica transparente dentro da moldura, a 2 px da borda, e o texto, a rolagem e a seleção não chegam aos cantos. -->
+              <Border x:Name="MolduraDaSaida" Background="{DynamicResource Tema.Console}" CornerRadius="{StaticResource Raio.Console}" Padding="2" Margin="4,0,4,4">
+                <vm:TextoDaSaida x:Name="CampoDaSaida" Background="Transparent" BorderThickness="0" Padding="6,2"
+                                 Style="{x:Null}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12" VerticalScrollBarVisibility="Auto"
+                                 Foreground="{DynamicResource Tema.ConsoleTexto}" AutomationProperties.Name="{loc:Texto TextoSaida}"/>
+              </Border>
+            </Grid>
+            <vm:PainelDeAtividade x:Name="DetalhesDaAtividade" Grid.Row="1" Visibility="Collapsed"/>
+            <Grid x:Name="PainelDoLogDoLote" Grid.Row="1" Margin="4,0,4,4" Visibility="Collapsed">
+              <Border x:Name="MolduraDoLog" Background="{DynamicResource Tema.Console}" CornerRadius="{StaticResource Raio.Console}" Padding="2">
+                <vm:TextoDaSaida x:Name="LogDoLote" Background="Transparent" BorderThickness="0" Padding="6,2"
+                                 Style="{x:Null}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12" VerticalScrollBarVisibility="Auto"
+                                 Foreground="{DynamicResource Tema.ConsoleTexto}" AutomationProperties.Name="{loc:Texto AtividadeLogDoLote}"/>
+              </Border>
               <TextBlock x:Name="LogIndisponivel" Text="{loc:Texto AtividadeLogIndisponivel}" Visibility="Collapsed"
                          Foreground="{DynamicResource Tema.TextoFraco}" TextWrapping="Wrap" Margin="6,6,0,0"/>
             </Grid>
-          </DockPanel>
+          </Grid>
         </Border>
       </Grid>
 

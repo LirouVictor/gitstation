@@ -105,20 +105,20 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 await esperar(200);
                 Conferir($"{id}: filtro de avisos mantém só o repositório sem remoto", painel.Resultados.Items.Count == 1);
                 salvar($"atividade-{id}-avisos");
-                painel.AbrirLogDoLote.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                janela.VistaLog.IsChecked = true;
                 await esperar(200);
                 Conferir($"{id}: Abrir log mostra os detalhes do lote selecionado",
                     janela.PainelDoLogDoLote.IsVisible && !janela.PainelDaSaida.IsVisible && janela.LogDoLote.Document.Blocks.Count == 5);
                 salvar($"atividade-log-{id}");
-                janela.VoltarDoLog.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                janela.VistaAtividade.IsChecked = true;
                 Conferir($"{id}: voltar do log mantém o lote e o filtro", painel.IsVisible && painel.Resultados.Items.Count == 1);
                 painel.LimparFiltros();
                 painel.Resultados.SelectedIndex = 3;
-                painel.AbrirLogDoLote.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                janela.VistaLog.IsChecked = true;
                 Conferir($"{id}: lote antigo sem log tem aviso próprio", janela.LogIndisponivel.IsVisible && !janela.LogDoLote.IsVisible);
-                janela.AbrirSaidaAoVivoDoLog.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                janela.VistaSaida.IsChecked = true;
                 Conferir($"{id}: Saída ao vivo volta ao console da sessão", janela.PainelDaSaida.IsVisible && !janela.PainelDoLogDoLote.IsVisible);
-                janela.AbrirAtividade.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                janela.VistaAtividade.IsChecked = true;
                 painel.Resultados.SelectedIndex = 0;
             }
             preferencias.Alterar(p => p with { PainelDeAtividades = false });
