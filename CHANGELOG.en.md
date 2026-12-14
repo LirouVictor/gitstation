@@ -1,5 +1,17 @@
 # GitStation release history
 
+## 0.2.52 - 2026-12-14
+
+### Improved
+
+- The bottom panel has a fixed view selector (Live output, Activity and Log). The selector and the collapse button stay in the same place in all three views, and the buttons have the same size.
+- The Output and Log consoles have rounded corners, like the rest of the interface.
+- The history scope selector uses the same frame as the other selectors.
+
+### Fixed
+
+- The focus outline only appears when navigating with the keyboard. Buttons, chips, Detailed log and group headers no longer stay highlighted after a mouse click.
+
 ## 0.2.51 - 2026-12-13
 
 ### Improved

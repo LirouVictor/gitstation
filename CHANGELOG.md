@@ -1,5 +1,17 @@
 # Histórico de versões do GitStation
 
+## 0.2.52 - 2026-12-14
+
+### Melhorado
+
+- O painel inferior tem um seletor fixo de vistas (Saída ao vivo, Atividade e Log). O seletor e o botão de recolher ficam no mesmo lugar nas três vistas, e os botões têm o mesmo tamanho.
+- Os consoles da Saída e do Log têm cantos arredondados, como o resto da interface.
+- O seletor de escopo do histórico usa a mesma moldura dos outros seletores.
+
+### Corrigido
+
+- O contorno de foco só aparece quando se navega pelo teclado. Botões, chips, Log detalhado e cabeçalhos de grupo não ficam mais destacados depois de um clique de mouse.
+
 ## 0.2.51 - 2026-12-13
 
 ### Melhorado
