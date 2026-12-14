@@ -1,5 +1,13 @@
 # Histórico de versões do GitStation
 
+## 0.2.51 - 2026-12-13
+
+### Melhorado
+
+- As grades usam cabeçalhos neutros em claro e escuro. No histórico de commits, o menu do cabeçalho também permite ocultar colunas.
+- Configurações informa quando a personalização foi gravada e quando há alterações que precisam do botão Salvar.
+- Históricos curtos de arquivo dão mais espaço ao diff.
+
 ## 0.2.50 - 2026-12-13
 
 ### Adicionado

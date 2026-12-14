@@ -1,5 +1,13 @@
 # GitStation release history
 
+## 0.2.51 - 2026-12-13
+
+### Improved
+
+- Tables use neutral headers in light and dark mode. The commit history header menu can now hide columns.
+- Settings confirms when customization was saved and shows when changes need the Save button.
+- Short file histories leave more room for the diff.
+
 ## 0.2.50 - 2026-12-13
 
 ### Added
