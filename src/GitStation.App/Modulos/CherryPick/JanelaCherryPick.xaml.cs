@@ -131,18 +131,17 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
         // Antes do layout salvo: o padrão de "Restaurar colunas" já sai com a largura que cabe a data no idioma da tela.
         if (grade.Columns.FirstOrDefault(c => PreferenciasDeColunas.GetId(c) == "data") is { } data) LarguraDeData.Ajustar(grade, data, "g");
         grade.LayoutDasColunas = new(grade, _preferencias, GradeComLayout.Commits, fixas: 1);
-        grade.LayoutDasColunas.AdicionarMenuAoCabecalho();
+        grade.LayoutDasColunas.AdicionarMenuAoCabecalho(id => id switch
+        {
+            "branches" => ColunasDoHistorico.Visiveis(grade.ActualWidth).Branches,
+            "referencias" => ColunasDoHistorico.Visiveis(grade.ActualWidth).Referencias,
+            _ => true,
+        });
     }
 
     void AoRedimensionarGradeDeCommits(object sender, SizeChangedEventArgs e)
     {
-        if (sender is not DataGrid grade || !e.WidthChanged) return;
-        var (branches, referencias) = ColunasDoHistorico.Visiveis(e.NewSize.Width);
-        foreach (var coluna in grade.Columns)
-        {
-            if (PreferenciasDeColunas.GetId(coluna) == "branches") coluna.Visibility = branches ? Visibility.Visible : Visibility.Collapsed;
-            if (PreferenciasDeColunas.GetId(coluna) == "referencias") coluna.Visibility = referencias ? Visibility.Visible : Visibility.Collapsed;
-        }
+        if (e.WidthChanged && sender is GradePadrao grade) grade.LayoutDasColunas?.AtualizarVisibilidade();
     }
 
     async void AoRolarHistorico(object sender, ScrollChangedEventArgs e)

@@ -143,6 +143,7 @@ public sealed class PaineisDeConfiguracaoTests
                     new SobreViewModel(atualizador, ModoDeInicio.Ler([])),
                     servicos.GetRequiredService<PainelDeProjetos>(), servicos.GetRequiredService<PainelDeGrupos>(), servicos.GetRequiredService<PainelTransferencia>());
                 var preferencias = servicos.GetRequiredService<GitStation.Core.Personalizacao.IPreferenciasDeAparencia>();
+                var configuracoes = (ConfiguracoesViewModel)janela.DataContext;
                 var notificacoesDeAparencia = 0;
                 try
                 {
@@ -170,25 +171,46 @@ public sealed class PaineisDeConfiguracaoTests
                     transferencia.Content.Should().BeOfType<PainelTransferencia>();
                     salvar.Visibility.Should().Be(Visibility.Collapsed);
 
-                    var configuracoes = (ConfiguracoesViewModel)janela.DataContext;
                     configuracoes.TemAlteracoesPendentes.Should().BeFalse();
+                    configuracoes.SalvarCommand.CanExecute(null).Should().BeFalse();
                     configuracoes.FetchMinutos = "40";
                     configuracoes.TemAlteracoesPendentes.Should().BeTrue();
+                    configuracoes.SalvarCommand.CanExecute(null).Should().BeTrue();
                     configuracoes.DescartarCommand.Execute(null);
                     configuracoes.TemAlteracoesPendentes.Should().BeFalse();
+                    configuracoes.Checkout.AdicionarCommand.Execute(null);
+                    configuracoes.Checkout.Regras[0].Nome = "Regra nova";
+                    configuracoes.SalvarCommand.CanExecute(null).Should().BeTrue();
+                    configuracoes.DescartarCommand.Execute(null);
 
                     // A Personalização virou seções das Configurações (sem janela à parte).
                     janela.Receber(JanelaDeConfiguracoes.SecaoAparencia);
                     var aparencia = (GitStation.App.Modulos.Personalizacao.PainelDeAparencia)janela.FindName("Aparencia");
                     ((FrameworkElement)janela.FindName("Painel5")).Visibility.Should().Be(Visibility.Visible);
                     aparencia.DataContext.Should().BeOfType<GitStation.App.Modulos.Personalizacao.PersonalizacaoViewModel>();
-                    salvar.Visibility.Should().Be(Visibility.Visible, "Salvar e Descartar valem para a aparência");
-                    ((FrameworkElement)janela.FindName("AvisoAutomatico")).Visibility.Should().Be(Visibility.Visible);
+                    salvar.Visibility.Should().Be(Visibility.Visible, "a opção de Saída é manual");
+                    salvar.IsEnabled.Should().BeFalse();
+                    var estado = (TextBlock)janela.FindName("EstadoDaPersonalizacao");
+                    estado.Text.Should().BeEmpty();
+                    configuracoes.Aparencia.ReduzirMovimento = !configuracoes.Aparencia.ReduzirMovimento;
+                    estado.Text.Should().Be("Personalização salva automaticamente.");
+                    salvar.IsEnabled.Should().BeFalse();
+                    configuracoes.SaidaRecolhida = !configuracoes.SaidaRecolhida;
+                    salvar.IsEnabled.Should().BeTrue();
+                    configuracoes.SalvarCommand.Execute(null);
+                    salvar.IsEnabled.Should().BeFalse();
+                    configuracoes.Aparencia.DescartarCommand.CanExecute(null).Should().BeTrue();
                     janela.Receber("atalhos");
                     ((FrameworkElement)janela.FindName("PainelAtalhos")).Visibility.Should().Be(Visibility.Visible);
+                    salvar.Visibility.Should().Be(Visibility.Collapsed);
                     janela.Receber("icones");
                     ((FrameworkElement)janela.FindName("PainelIcones")).Visibility.Should().Be(Visibility.Visible);
                     salvar.Visibility.Should().Be(Visibility.Collapsed, "os ícones gravam sozinhos");
+                    var estadoDosIcones = (TextBlock)janela.FindName("EstadoDosIcones");
+                    estadoDosIcones.Text.Should().BeEmpty();
+                    var icones = (GitStation.App.Modulos.Personalizacao.IconesViewModel)estadoDosIcones.DataContext;
+                    icones.AplicarNoMenuEPilulas = !icones.AplicarNoMenuEPilulas;
+                    estadoDosIcones.Text.Should().Be("Personalização salva automaticamente.");
                     configuracoes.Aparencia.PropertyChanged += (_, e) =>
                     {
                         if (e.PropertyName == string.Empty) notificacoesDeAparencia++;
@@ -198,10 +220,40 @@ public sealed class PaineisDeConfiguracaoTests
                 }
                 finally
                 {
+                    if (configuracoes.TemAlteracoesPendentes) configuracoes.DescartarCommand.Execute(null);
                     janela.Close();
                 }
                 preferencias.Alterar(p => p with { ReduzirMovimento = !p.ReduzirMovimento });
                 notificacoesDeAparencia.Should().Be(1, "a aparência da janela fechada não recebe mudanças novas");
+            }
+            finally
+            {
+                dados.Delete(recursive: true);
+            }
+        });
+    }
+
+    [Fact]
+    public void Aviso_automatico_mostra_falha_de_gravacao_e_confirma_quando_consegue_gravar()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var dados = Directory.CreateTempSubdirectory("gitstation-gravacao-");
+            try
+            {
+                using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                var modelo = servicos.GetRequiredService<ConfiguracoesViewModel>().Aparencia;
+                var bloqueio = Directory.CreateDirectory(Path.Combine(dados.FullName, "aparencia.json"));
+                var fonte = modelo.TamanhoDoEditor + 1;
+
+                modelo.TamanhoDoEditor = fonte;
+                modelo.ErroDeGravacao.Should().BeTrue();
+                modelo.AvisoDeGravacao.Should().StartWith("Não foi possível salvar automaticamente.");
+                bloqueio.Delete();
+                modelo.TamanhoDoEditor = fonte;
+                modelo.ErroDeGravacao.Should().BeFalse();
+                modelo.AvisoDeGravacao.Should().Be("Personalização salva automaticamente.");
+                File.Exists(bloqueio.FullName).Should().BeTrue();
             }
             finally
             {

@@ -391,7 +391,6 @@
   <data name="Saida" xml:space="preserve"><value>Output</value></data>
   <data name="SaidaRecolhidaInicial" xml:space="preserve"><value>Start with the main window output collapsed</value></data>
   <data name="Salvar" xml:space="preserve"><value>Save</value></data>
-  <data name="SalvoAutomaticamente" xml:space="preserve"><value>Saved automatically</value></data>
   <data name="SelecionarClienteSsh" xml:space="preserve"><value>1. Choose the SSH client</value></data>
   <data name="SelecionarProjetoFiltros" xml:space="preserve"><value>Select a repository to change its filters</value></data>
   <data name="SelecioneDoisCommits" xml:space="preserve"><value>Select two commits to compare the range.</value></data>
@@ -796,6 +795,10 @@
   <data name="ConfigAlteracoesDescartadas" xml:space="preserve"><value>Changes discarded.</value></data>
   <data name="ConfigIntervaloDoFetchInvalido" xml:space="preserve"><value>The fetch interval must be between 1 and 240 minutes.</value></data>
   <data name="ConfigSalvas" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="ConfigGravacaoAutomaticaFalhou" xml:space="preserve"><value>Could not save automatically. {0}</value></data>
+  <data name="ConfigDesfazerPersonalizacao" xml:space="preserve"><value>Undo customization</value></data>
+  <data name="ConfigPersonalizacaoSalva" xml:space="preserve"><value>Customization saved automatically.</value></data>
+  <data name="ConfigOpcaoRequerSalvar" xml:space="preserve"><value>Click Save to apply this option.</value></data>
   <data name="ConfigFecharSemSalvar" xml:space="preserve"><value>Close and discard unsaved settings?</value></data>
   <data name="ConfigPendentes" xml:space="preserve"><value>Unsaved settings</value></data>
   <data name="ConfigFiltroExecutaveis" xml:space="preserve"><value>WinMerge (WinMergeU.exe)|WinMergeU.exe|Executables (*.exe)|*.exe</value></data>

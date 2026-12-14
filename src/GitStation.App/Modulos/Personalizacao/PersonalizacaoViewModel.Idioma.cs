@@ -23,7 +23,7 @@ public sealed partial class PersonalizacaoViewModel
         {
             if (value is null || value == Idioma) return;
             MensagemDeReinicio = "";
-            _aparencia.Alterar(p => p with { IdiomaDaInterface = value.Codigo });
+            GravarPreferencia(p => p with { IdiomaDaInterface = value.Codigo });
         }
     }
 

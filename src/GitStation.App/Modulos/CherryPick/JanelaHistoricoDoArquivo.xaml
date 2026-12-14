@@ -11,8 +11,8 @@
   <!-- Commits do arquivo em cima (como a grade do Histórico) e o diff do arquivo no commit escolhido embaixo (como o Diff). -->
   <Grid Margin="16,4,16,12">
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="2*" MinHeight="120"/>
-      <RowDefinition Height="10"/><RowDefinition Height="3*" MinHeight="160"/>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition x:Name="LinhaDaLista" Height="2*" MinHeight="120"/>
+      <RowDefinition Height="10"/><RowDefinition x:Name="LinhaDoDiff" Height="3*" MinHeight="160"/>
     </Grid.RowDefinitions>
     <StackPanel Margin="0,0,0,8">
       <TextBlock x:Name="NomeDoArquivo" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>

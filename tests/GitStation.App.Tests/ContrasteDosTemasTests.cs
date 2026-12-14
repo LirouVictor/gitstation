@@ -50,6 +50,8 @@ public class ContrasteDosTemasTests
         {
             var tema = _catalogo.Buscar(id)!;
             var recursos = DicionarioDoTema.Montar(tema);
+            var cabecalho = (SolidColorBrush)recursos["Grade.FundoDoCabecalho"];
+            Contraste.Razao(tema[PapelDeCor.TextoForte], cabecalho.Color).Should().BeGreaterThanOrEqualTo(Contraste.TextoNormal);
             foreach (var papel in new[] { "TextoFraco", "Comando", "Titulo", "Ok", "Aviso", "Erro" })
             {
                 var pincel = (SolidColorBrush)recursos[$"Tema.Console{papel}"];

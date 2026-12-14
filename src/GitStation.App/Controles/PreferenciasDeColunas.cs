@@ -9,7 +9,7 @@ namespace GitStation.App.Controles;
 
 internal enum GradeComLayout { Projetos, Commits }
 
-public sealed record ColunaPreferida(string Id, double Largura, DataGridLengthUnitType Unidade);
+public sealed record ColunaPreferida(string Id, double Largura, DataGridLengthUnitType Unidade, bool Oculta = false);
 
 /// <summary>Grava somente gestos no cabeçalho e reaplica o layout às outras grades do mesmo tipo.</summary>
 public sealed class PreferenciasDeColunas
@@ -24,6 +24,7 @@ public sealed class PreferenciasDeColunas
     readonly PreferenciasDaJanelaServico _preferencias;
     readonly GradeComLayout _tipo;
     readonly (string Id, DataGridColumn Coluna, DataGridLength Largura)[] _padroes;
+    Func<string, bool>? _cabeNaGrade;
 
     internal PreferenciasDeColunas(GradePadrao grade, PreferenciasDaJanelaServico preferencias, GradeComLayout tipo, int fixas)
     {
@@ -48,13 +49,49 @@ public sealed class PreferenciasDeColunas
         return item;
     }
 
-    internal void AdicionarMenuAoCabecalho()
+    internal void AdicionarMenuAoCabecalho(Func<string, bool>? cabeNaGrade = null)
     {
         var menu = new ContextMenu();
         menu.Items.Add(ItemParaRestaurar());
+        _cabeNaGrade = cabeNaGrade;
+        if (cabeNaGrade is not null)
+        {
+            menu.Opened += (_, _) => PreencherMenu(menu);
+            AtualizarVisibilidade();
+        }
         var estilo = new Style(typeof(DataGridColumnHeader), _grade.ColumnHeaderStyle);
         estilo.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, menu));
         _grade.ColumnHeaderStyle = estilo;
+    }
+
+    void PreencherMenu(ContextMenu menu)
+    {
+        menu.Items.Clear();
+        var layout = LayoutAtual();
+        foreach (var (id, coluna, _) in _padroes.OrderBy(p => p.Coluna.DisplayIndex))
+        {
+            if (id == "mensagem") continue;
+            var item = new Wpf.Ui.Controls.MenuItem
+            {
+                Header = coluna.Header, IsCheckable = true, StaysOpenOnClick = true,
+                IsChecked = !layout.First(p => p.Id == id).Oculta,
+            };
+            if (_cabeNaGrade?.Invoke(id) == false) item.ToolTip = Textos.Ler("GradeColunaJanelaMaisLarga");
+            item.Click += (_, _) => _preferencias.SalvarColunas(_tipo, LayoutAtual()
+                .Select(p => p.Id == id ? p with { Oculta = !item.IsChecked } : p).ToArray());
+            menu.Items.Add(item);
+        }
+        menu.Items.Add(new Separator());
+        menu.Items.Add(ItemParaRestaurar());
+    }
+
+    internal void AtualizarVisibilidade()
+    {
+        if (_cabeNaGrade is not { } cabe) return;
+        var salvas = _preferencias.LerColunas(_tipo) ?? [];
+        foreach (var (id, coluna, _) in _padroes)
+            coluna.Visibility = cabe(id) && (id == "mensagem" || !salvas.Any(p => p is { Oculta: true } && p.Id == id))
+                ? Visibility.Visible : Visibility.Collapsed;
     }
 
     void Carregar()
@@ -82,6 +119,7 @@ public sealed class PreferenciasDeColunas
         }
         foreach (var padrao in _padroes)
             if (restantes.ContainsKey(padrao.Id)) Posicionar(padrao.Coluna, indice++, padrao.Largura);
+        AtualizarVisibilidade();
     }
 
     static void Posicionar(DataGridColumn coluna, int indice, DataGridLength largura)
@@ -102,10 +140,17 @@ public sealed class PreferenciasDeColunas
         if (EhAlcaDoCabecalho(e.OriginalSource)) _grade.Dispatcher.InvokeAsync(Salvar);
     }
 
+    ColunaPreferida[] LayoutAtual()
+    {
+        var salvas = _preferencias.LerColunas(_tipo) ?? [];
+        return [.. _padroes.OrderBy(p => p.Coluna.DisplayIndex)
+            .Select(p => new ColunaPreferida(p.Id, p.Coluna.Width.Value, p.Coluna.Width.UnitType,
+                salvas.Any(s => s is { Oculta: true } && s.Id == p.Id)))];
+    }
+
     void Salvar()
     {
-        var layout = _padroes.OrderBy(p => p.Coluna.DisplayIndex)
-            .Select(p => new ColunaPreferida(p.Id, p.Coluna.Width.Value, p.Coluna.Width.UnitType)).ToArray();
+        var layout = LayoutAtual();
         if (_preferencias.LerColunas(_tipo)?.SequenceEqual(layout) != true) _preferencias.SalvarColunas(_tipo, layout);
     }
 }

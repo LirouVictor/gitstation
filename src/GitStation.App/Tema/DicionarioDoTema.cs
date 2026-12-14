@@ -67,8 +67,7 @@ public static class DicionarioDoTema
             dicionario[$"Tema.Console{chave}"] = Pincel(cor);
         }
 
-        // Uma camada só (o cabeçalho de preenchimento): 0,1536 dá o tom das duas camadas de 8% de antes.
-        dicionario["Grade.FundoDoCabecalho"] = Pincel(tema[Destaque], 0.1536);
+        dicionario["Grade.FundoDoCabecalho"] = Pincel(FundoDoCabecalho(tema));
 
         var textoSobreDestaque = tema[TextoSobreDestaque];
         dicionario["Tema.TextoSobreCor"] = Pincel(textoSobreDestaque);
@@ -79,9 +78,17 @@ public static class DicionarioDoTema
         return dicionario;
     }
 
-    static SolidColorBrush Pincel(Color cor, double opacidade = 1)
+    /// <summary>
+    /// Cabeçalho das grades: neutro em todo tema, sem o destaque (um laranja no cabeçalho não combina com qualquer destaque).
+    /// No claro, o painel puxado para a borda; no escuro, o painel com um pouco do texto forte.
+    /// </summary>
+    internal static Color FundoDoCabecalho(DefinicaoDeTema tema) => tema.Escuro
+        ? DerivacaoDePaleta.Mistura(tema[Painel], tema[TextoForte], 0.05)
+        : DerivacaoDePaleta.Mistura(tema[Painel], tema[Borda], 0.33);
+
+    static SolidColorBrush Pincel(Color cor)
     {
-        var pincel = new SolidColorBrush(cor) { Opacity = opacidade };
+        var pincel = new SolidColorBrush(cor);
         pincel.Freeze();
         return pincel;
     }

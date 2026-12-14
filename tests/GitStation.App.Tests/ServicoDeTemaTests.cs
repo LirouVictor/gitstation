@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.Messaging;
+using GitStation.App.Modulos.Personalizacao;
 using GitStation.App.Tema;
 using GitStation.Core.Armazenamento;
 
@@ -20,26 +21,30 @@ public sealed class ServicoDeTemaTests : IDisposable
     }
 
     [Fact]
-    public void Cabecalho_da_grade_aberta_acompanha_a_cor_de_destaque_do_tema()
+    public void Cabecalho_da_grade_aberta_acompanha_o_tema_e_independe_do_destaque()
     {
         WpfDeTeste.Executar(() =>
         {
             WpfDeTeste.CarregarRecursosDoApp();
             var catalogo = new CatalogoDeTemas();
             var padrao = catalogo.BuscarOuPadrao("escuro");
-            var laranja = catalogo.BuscarOuPadrao("grafite-escuro");
+            var claro = catalogo.BuscarOuPadrao("claro");
             var grade = new GitStation.App.Controles.GradePadrao();
             grade.Style = (Style)Application.Current.FindResource(grade.GetType());
             var cabecalho = new DataGridColumnHeader { Style = grade.ColumnHeaderStyle };
-            var temas = grade.Resources.MergedDictionaries;
             var janela = new Window { Content = cabecalho, ShowInTaskbar = false, ShowActivated = false };
             cabecalho.Resources.MergedDictionaries.Add(DicionarioDoTema.Montar(padrao));
             janela.Show();
             try
             {
-                ((SolidColorBrush)cabecalho.Background).Color.Should().Be(padrao[PapelDeCor.Destaque]);
-                cabecalho.Resources.MergedDictionaries[0] = DicionarioDoTema.Montar(laranja);
-                ((SolidColorBrush)cabecalho.Background).Color.Should().Be(laranja[PapelDeCor.Destaque]);
+                var neutroDoEscuro = DicionarioDoTema.FundoDoCabecalho(padrao);
+                ((SolidColorBrush)cabecalho.Background).Color.Should().Be(neutroDoEscuro);
+                var comOutroDestaque = new AjusteDeDestaque { Cor = Colors.Cyan }.Ajustar(padrao);
+                cabecalho.Resources.MergedDictionaries[0] = DicionarioDoTema.Montar(comOutroDestaque);
+                ((SolidColorBrush)cabecalho.Background).Color.Should().Be(neutroDoEscuro);
+                cabecalho.Resources.MergedDictionaries[0] = DicionarioDoTema.Montar(claro);
+                ((SolidColorBrush)cabecalho.Background).Color.Should().Be(DicionarioDoTema.FundoDoCabecalho(claro))
+                    .And.NotBe(neutroDoEscuro);
             }
             finally { janela.Close(); }
         });

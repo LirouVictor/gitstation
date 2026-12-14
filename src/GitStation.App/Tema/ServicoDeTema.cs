@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging;
+using GitStation.Core;
 using GitStation.Core.Armazenamento;
 
 namespace GitStation.App.Tema;
@@ -18,7 +19,7 @@ public interface IServicoDeTema
     void Iniciar();
 
     /// <summary>Troca o tema em todas as janelas abertas e salva a escolha.</summary>
-    void Trocar(string id, bool animar = true);
+    Resultado<Nada> Trocar(string id, bool animar = true);
 
     /// <summary>Ctrl+T: vai para o par claro/escuro do tema atual.</summary>
     void AlternarPar();
@@ -51,6 +52,7 @@ public sealed class ServicoDeTema(
 {
     DefinicaoDeTema? _escolhido;
     DefinicaoDeTema? _atual;
+    string? _idGravado;
 
     public DefinicaoDeTema Atual => _atual ?? catalogo.BuscarOuPadrao(null);
 
@@ -58,16 +60,18 @@ public sealed class ServicoDeTema(
 
     public void Iniciar()
     {
-        var salvo = armazenamento.Carregar().Mapear(p => p.TemaId).ValorOu(CatalogoDeTemas.IdEscuro);
-        Mudar(catalogo.BuscarOuPadrao(salvo), animar: false);
+        _idGravado = armazenamento.Carregar().Mapear(p => p.TemaId).ValorOu(CatalogoDeTemas.IdEscuro);
+        Mudar(catalogo.BuscarOuPadrao(_idGravado), animar: false);
     }
 
-    public void Trocar(string id, bool animar = true)
+    public Resultado<Nada> Trocar(string id, bool animar = true)
     {
-        if (catalogo.Buscar(id) is not { } tema || tema == _escolhido) return;
-        Mudar(tema, animar);
-        // Falha ao gravar não impede a troca: o tema só não volta na próxima abertura.
-        armazenamento.Salvar(new PreferenciasDeTema(tema.Id));
+        if (catalogo.Buscar(id) is not { } tema) return Resultado.Ok();
+        if (tema != _escolhido) Mudar(tema, animar);
+        if (tema.Id == _idGravado) return Resultado.Ok();
+        var gravado = armazenamento.Salvar(new PreferenciasDeTema(tema.Id));
+        if (gravado.EhOk) _idGravado = tema.Id;
+        return gravado;
     }
 
     public void AlternarPar() => Trocar(catalogo.ParDe(Escolhido).Id);

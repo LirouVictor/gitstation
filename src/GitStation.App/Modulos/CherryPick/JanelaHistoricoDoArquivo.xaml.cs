@@ -65,6 +65,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     const int Pagina = 500;
     int _limite = Pagina;
     int _leitura;
+    bool _alturaInicialAjustada;
 
     async void AoCarregarAnteriores(object sender, RoutedEventArgs e)
     {
@@ -138,6 +139,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         Ficha.Text = (temMais ? $"{_limite} mais recentes" : linhas.Length == 1 ? "1 commit" : $"{linhas.Length} commits")
             + (renomes == 0 ? "" : renomes == 1 ? "   •   1 renome" : $"   •   {renomes} renomes");
         Commits.ItemsSource = linhas;
+        AjustarAlturaInicial(linhas.Length);
         if (linhas.Length == 0)
         {
             MostrarMensagem(Commits.DescricaoVazia ?? Textos.Ler("HistNenhumCommit"));
@@ -145,6 +147,21 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         }
         Commits.SelectedItem = linhas.FirstOrDefault(l => l.Commit.Hash == selecionado) ?? linhas[0];
     }
+
+    void AjustarAlturaInicial(int quantidade)
+    {
+        if (_alturaInicialAjustada) return;
+        var disponivel = LinhaDaLista.ActualHeight + LinhaDoDiff.ActualHeight;
+        if (disponivel <= 0) return;
+        _alturaInicialAjustada = true;
+        var alturaDaLinha = (double)Commits.FindResource("Altura.Linha");
+        var altura = AlturaInicialDaLista(quantidade, alturaDaLinha, disponivel, LinhaDaLista.MinHeight);
+        LinhaDaLista.Height = new(altura, GridUnitType.Star);
+        LinhaDoDiff.Height = new(Math.Max(1, disponivel - altura), GridUnitType.Star);
+    }
+
+    internal static double AlturaInicialDaLista(int quantidade, double alturaDaLinha, double disponivel, double minima) =>
+        Math.Clamp((quantidade + 1) * alturaDaLinha + 8, minima, Math.Max(minima, disponivel * 0.4));
 
     async Task<Core.Resultado<IReadOnlyList<LinhaDoHistoricoDoArquivo>>> LerHistoricoAsync(PedidoDeArquivoGit pedido, CancellationToken cancelar)
     {

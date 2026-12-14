@@ -93,10 +93,13 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         if (painel == PainelCheckout) _modelo.AtualizarDestinosDeCheckout();
         if (painel == PainelProjetos) _projetos.Recarregar();
         painel.Visibility = Visibility.Visible;
-        // Seções que gravam sozinhas (cada ação já salva) não mostram Salvar nem Descartar.
-        SalvarConfig.Visibility = DescartarConfig.Visibility = painel == PainelProjetos || painel == PainelGrupos || painel == PainelAtualizacoes
-            || painel == PainelTransferenciaConteudo || painel == PainelIcones ? Visibility.Collapsed : Visibility.Visible;
-        AvisoAutomatico.Visibility = painel == Painel5 || painel == PainelAtalhos || painel == PainelIcones
+        var editaPersonalizacao = painel == Painel5 || painel == PainelAtalhos;
+        var editaConfiguracoes = painel == Painel1 || painel == Painel2 || painel == Painel4
+            || painel == Painel5 || painel == PainelSsh || painel == PainelCheckout;
+        EstadoDaPersonalizacao.Visibility = DesfazerPersonalizacao.Visibility = editaPersonalizacao
+            ? Visibility.Visible : Visibility.Collapsed;
+        EstadoDosIcones.Visibility = painel == PainelIcones ? Visibility.Visible : Visibility.Collapsed;
+        EstadoManual.Visibility = DescartarConfig.Visibility = SalvarConfig.Visibility = editaConfiguracoes
             ? Visibility.Visible : Visibility.Collapsed;
         var nivel = _transicao.Nivel;
         if (!animar || nivel == NivelDeMovimento.Nenhum) return;

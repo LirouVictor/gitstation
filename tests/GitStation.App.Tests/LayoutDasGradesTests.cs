@@ -88,6 +88,56 @@ public class LayoutDasGradesTests
         return grade;
     }
 
+    [Fact]
+    public void Menu_do_historico_grava_ocultacao_e_preserva_limite_por_largura()
+    {
+        var pasta = Directory.CreateTempSubdirectory("gitstation-colunas-historico-");
+        try
+        {
+            WpfDeTeste.Executar(() =>
+            {
+                WpfDeTeste.CarregarRecursosDoApp();
+                var armazenamento = new Armazenamento<PreferenciasDaJanela>(new PastaDeDados(pasta.FullName), PreferenciasDaJanela.Nome);
+                var preferencias = new PreferenciasDaJanelaServico(armazenamento);
+                var primeira = Grade();
+                var segunda = Grade();
+                var larga = true;
+                var layout = new PreferenciasDeColunas(primeira, preferencias, GradeComLayout.Commits, fixas: 1);
+                var layoutDaSegunda = new PreferenciasDeColunas(segunda, preferencias, GradeComLayout.Commits, fixas: 1);
+                layout.AdicionarMenuAoCabecalho(_ => true);
+                layoutDaSegunda.AdicionarMenuAoCabecalho(id => id != "data" || larga);
+                var janela = new Window { Content = new StackPanel { Children = { primeira, segunda } },
+                    Width = 650, Height = 200, ShowActivated = false, Left = -3000 };
+                janela.Show();
+                try
+                {
+                    janela.Dispatcher.Invoke(() => { }, DispatcherPriority.Loaded);
+                    var cabecalho = Visuais.Descendentes(primeira).OfType<DataGridColumnHeader>().First(h => h.Column is not null);
+                    var menu = cabecalho.ContextMenu;
+                    menu.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
+                    var mostrarData = (MenuItem)menu.Items[1];
+                    mostrarData.IsChecked.Should().BeTrue();
+                    mostrarData.IsChecked = false;
+                    mostrarData.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                    primeira.Columns[2].Visibility.Should().Be(Visibility.Collapsed);
+                    segunda.Columns[2].Visibility.Should().Be(Visibility.Collapsed);
+                    armazenamento.Carregar().Valor.ColunasDosCommits!.Single(p => p.Id == "data").Oculta.Should().BeTrue();
+                    armazenamento.Carregar().Valor.ColunasDosProjetos.Should().BeNull();
+
+                    larga = false;
+                    ((MenuItem)menu.Items[^1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                    primeira.Columns[2].Visibility.Should().Be(Visibility.Visible);
+                    segunda.Columns[2].Visibility.Should().Be(Visibility.Collapsed);
+                    larga = true;
+                    layoutDaSegunda.AtualizarVisibilidade();
+                    segunda.Columns[2].Visibility.Should().Be(Visibility.Visible);
+                }
+                finally { janela.Close(); }
+            });
+        }
+        finally { pasta.Delete(recursive: true); }
+    }
+
     static EtiquetaVisual E(string texto) => new(texto, TomDeCor.Amarelo);
 
     [Fact]
@@ -120,4 +170,12 @@ public class LayoutDasGradesTests
     [InlineData(false, 1600, false)]
     public void Coluna_pasta_depende_da_escolha_e_da_largura(bool preferida, double largura, bool visivel) =>
         PreferenciasDaJanela.PastaVisivel(preferida, largura).Should().Be(visivel);
+
+    [Theory]
+    [InlineData(2, 500, 120)]
+    [InlineData(5, 500, 200)]
+    [InlineData(500, 500, 200)]
+    [InlineData(500, 280, 120)]
+    public void Historico_de_arquivo_reserva_espaco_para_o_diff(int commits, double disponivel, double altura) =>
+        JanelaHistoricoDoArquivo.AlturaInicialDaLista(commits, 32, disponivel, 120).Should().Be(altura);
 }

@@ -1,5 +1,6 @@
 using GitStation.Core.Armazenamento;
 using GitStation.App.Controles;
+using GitStation.Core;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -41,9 +42,9 @@ public sealed class PreferenciasDaJanelaServico(IArmazenamento<PreferenciasDaJan
         ColunasAlteradas?.Invoke(grade);
     }
 
-    public void Alterar(Func<PreferenciasDaJanela, PreferenciasDaJanela> mudanca)
+    public Resultado<Nada> Alterar(Func<PreferenciasDaJanela, PreferenciasDaJanela> mudanca)
     {
         _valor = mudanca(Valor);
-        armazenamento.Salvar(_valor);
+        return armazenamento.Salvar(_valor);
     }
 }

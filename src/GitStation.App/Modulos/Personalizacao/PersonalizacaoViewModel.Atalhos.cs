@@ -44,7 +44,7 @@ public sealed partial class PersonalizacaoViewModel
             return;
         }
 
-        _aparencia.Alterar(p => p with { Atalhos = new Dictionary<string, string>(mapa.Trocas) });
+        GravarPreferencia(p => p with { Atalhos = new Dictionary<string, string>(mapa.Trocas) });
         MensagemDeAtalho = aviso;
     }
 

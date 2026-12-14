@@ -58,7 +58,7 @@ public sealed partial class IconesViewModel
 
     void DefinirItem(LinhaDeIcone linha, string? caminho)
     {
-        _preferencias.Alterar(p => p with { Icones = p.Icones.ComIconeDe(linha.Alvo, linha.Chave, caminho) });
+        GravarIcones(icones => icones.ComIconeDe(linha.Alvo, linha.Chave, caminho));
         linha.Caminho = caminho;
     }
 

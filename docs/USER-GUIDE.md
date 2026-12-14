@@ -54,6 +54,7 @@ In the **Output**, drag to select part of the log and copy it with **Ctrl+C**, o
 **View commit history**, in the **⋯** menu or the right-click menu of a repository, opens the history of the current branch. Clear the HEAD scope (or use **All references**) to see every branch. **More → History of the selected projects** opens one history per repository, in tabs or side by side, and **Search in all projects** applies the search, branch, author and dates to every tab.
 
 - History starts with the most recent commits and loads older ones as you scroll. Text, author and date filters search the full Git scope.
+- Drag column headers to reorder them and drag the dividers to resize them. Right-click a header to show or hide columns or restore the default layout. The message stays visible. The app remembers the choices across history and cherry-pick windows. Branches and references still collapse automatically in narrow panes.
 - The **Graph** column links each commit to its parents. The larger dot marks a merge, and the dotted line a parent outside the view.
 - Use **Show containing branches** on a commit to load **Branches that contain**. **References at the tip** shows the branches and tags pointing to each commit.
 - **View commit diff** opens every file of the commit; a double click opens only one file.
@@ -109,6 +110,7 @@ Pick commits from the history of any branch, or by name. With an empty destinati
 Use **Explore repository** in the repository menu or **Explore commit** in the history. Choose a branch, tag or hash: the files change without a checkout. **Search file** (Ctrl+P) suggests files by name or by parts of the path.
 
 - **File history** lists the commits that touched the file, following renames, with the diff of the chosen commit below.
+- With a short file history the commit list starts smaller to leave more space for the diff. Drag the divider to adjust it.
 - **View history of the selected lines**, in the context menu of the code, follows a piece of text through the commits.
 - **Blame** shows the code with syntax highlighting and one block per commit hunk, colored by age. Click a block to open the diff of that commit.
 - **Reflog** shows the recent movements of HEAD, with search and filters, and creates a branch from any entry.
@@ -126,6 +128,8 @@ In the Push preview, each repository shows the local branch, the destination and
 ### Appearance, layout, shortcuts and SSH
 
 In **Settings → Appearance and interface** (Ctrl+,) choose the theme, color family, accent, density and the code editor (theme, font, size and ligatures). The **Language** takes effect after a restart, and the pane offers **Restart now**.
+
+Appearance, shortcut and icon changes are saved as you edit. The footer confirms the write or reports an error. **Undo customization** restores the appearance and shortcuts from when you opened Settings. Options such as whether Output starts collapsed are marked as requiring **Save**. The footer shows when manual changes are pending.
 
 **Repository screen layout** has options that start off: **Floating action bar**, **Group repositories** (one collapsible block per group), **Detailed rows** (folder under the name and a Last commit column), **Collapsed output strip**, **Other groups in the row** and **Single search at the top**, which combines the command palette and the repository search in one field. **Shortcuts** and **Icons** are in the following sections.
 

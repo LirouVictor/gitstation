@@ -391,7 +391,6 @@
   <data name="Saida" xml:space="preserve"><value>Saída</value></data>
   <data name="SaidaRecolhidaInicial" xml:space="preserve"><value>Começar com a Saída da janela principal recolhida</value></data>
   <data name="Salvar" xml:space="preserve"><value>Salvar</value></data>
-  <data name="SalvoAutomaticamente" xml:space="preserve"><value>Salvo automaticamente</value></data>
   <data name="SelecionarClienteSsh" xml:space="preserve"><value>1. Escolha o cliente SSH</value></data>
   <data name="SelecionarProjetoFiltros" xml:space="preserve"><value>Selecione o projeto para editar seus filtros</value></data>
   <data name="SelecioneDoisCommits" xml:space="preserve"><value>Selecione dois commits para comparar o intervalo.</value></data>
@@ -796,6 +795,10 @@
   <data name="ConfigAlteracoesDescartadas" xml:space="preserve"><value>Alterações descartadas.</value></data>
   <data name="ConfigIntervaloDoFetchInvalido" xml:space="preserve"><value>O intervalo do fetch deve ser um número de minutos (1 a 240).</value></data>
   <data name="ConfigSalvas" xml:space="preserve"><value>Configurações salvas.</value></data>
+  <data name="ConfigGravacaoAutomaticaFalhou" xml:space="preserve"><value>Não foi possível salvar automaticamente. {0}</value></data>
+  <data name="ConfigDesfazerPersonalizacao" xml:space="preserve"><value>Desfazer personalização</value></data>
+  <data name="ConfigPersonalizacaoSalva" xml:space="preserve"><value>Personalização salva automaticamente.</value></data>
+  <data name="ConfigOpcaoRequerSalvar" xml:space="preserve"><value>Clique em Salvar para aplicar esta opção.</value></data>
   <data name="ConfigFecharSemSalvar" xml:space="preserve"><value>Fechar e descartar as configurações ainda não salvas?</value></data>
   <data name="ConfigPendentes" xml:space="preserve"><value>Configurações pendentes</value></data>
   <data name="ConfigFiltroExecutaveis" xml:space="preserve"><value>WinMerge (WinMergeU.exe)|WinMergeU.exe|Executáveis (*.exe)|*.exe</value></data>

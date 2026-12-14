@@ -16,6 +16,7 @@ public interface IPreferenciasDeAparencia
 public sealed class ServicoDePreferencias(IArmazenamento<PreferenciasDeAparencia> armazenamento) : IPreferenciasDeAparencia
 {
     PreferenciasDeAparencia? _valor;
+    bool _gravacaoPendente;
 
     public PreferenciasDeAparencia Valor => _valor ??= armazenamento.Carregar().ValorOu(new PreferenciasDeAparencia());
 
@@ -24,9 +25,16 @@ public sealed class ServicoDePreferencias(IArmazenamento<PreferenciasDeAparencia
     public Resultado<Nada> Alterar(Func<PreferenciasDeAparencia, PreferenciasDeAparencia> mudanca)
     {
         var novo = mudanca(Valor);
-        if (novo == Valor && novo.Atalhos.SequenceEqual(Valor.Atalhos)) return Resultado.Ok();
+        if (novo == Valor && novo.Atalhos.SequenceEqual(Valor.Atalhos))
+        {
+            if (!_gravacaoPendente) return Resultado.Ok();
+            var repetido = armazenamento.Salvar(novo);
+            _gravacaoPendente = !repetido.EhOk;
+            return repetido;
+        }
         _valor = novo;
         var gravado = armazenamento.Salvar(novo);
+        _gravacaoPendente = !gravado.EhOk;
         Alterado?.Invoke(novo);
         return gravado;
     }

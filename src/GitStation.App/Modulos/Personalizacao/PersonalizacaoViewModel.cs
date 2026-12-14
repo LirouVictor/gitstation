@@ -28,8 +28,7 @@ public sealed record LinhaDeAtalho(string Id, string Texto, string Grupo, string
 }
 
 /// <summary>
-/// Seções Aparência e Atalhos das Configurações. Cada opção vale na hora (grava pelo <see cref="ServicoDeAparencia"/>), para
-/// ver o resultado; o Salvar das Configurações confirma e o Descartar volta ao que estava ao abrir (ou no último Salvar).
+/// Seções Aparência e Atalhos das Configurações. Cada opção é aplicada e gravada na hora.
 /// Atalhos: o gesto capturado é validado pelo <see cref="MapaDeAtalhos"/> (conflito, tecla sozinha).
 /// </summary>
 public sealed partial class PersonalizacaoViewModel : ObservableObject
@@ -59,8 +58,36 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     [ObservableProperty]
     string _mensagemDeCor = "";
 
-    PreferenciasDeAparencia _salvas;
-    string _temaSalvo;
+    readonly PreferenciasDeAparencia _salvas;
+    readonly string _temaSalvo;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AvisoDeGravacao), nameof(ErroDeGravacao))]
+    Resultado<Nada>? _gravacaoAutomatica;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AvisoDeGravacao), nameof(ErroDeGravacao))]
+    Resultado<Nada>? _gravacaoDaFamilia;
+
+    Resultado<Nada>? EstadoDaGravacao => GravacaoDaFamilia is { EhOk: false } ? GravacaoDaFamilia
+        : GravacaoAutomatica ?? GravacaoDaFamilia;
+
+    public string AvisoDeGravacao => EstadoDaGravacao switch
+    {
+        { EhOk: true } => Textos.Ler("ConfigPersonalizacaoSalva"),
+        { EhOk: false } erro => Textos.Formatar("ConfigGravacaoAutomaticaFalhou", erro.Erro),
+        _ => "",
+    };
+
+    public bool ErroDeGravacao => EstadoDaGravacao is { EhOk: false };
+
+    void GravarPreferencia(Func<PreferenciasDeAparencia, PreferenciasDeAparencia> mudanca)
+    {
+        var anterior = Preferencias;
+        var resultado = _aparencia.Alterar(mudanca);
+        if (!resultado.EhOk || GravacaoAutomatica is { EhOk: false } || anterior != Preferencias)
+            GravacaoAutomatica = resultado;
+    }
 
     public PersonalizacaoViewModel(
         ServicoDeAparencia aparencia, IPreferenciasDeAparencia preferencias, IServicoDeTema tema, ICatalogoDeTemas catalogo,
@@ -89,7 +116,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     public Diff.Monaco.TemaDoEditor TemaDoEditor
     {
         get => Diff.Monaco.TemasDoEditor.Buscar(Preferencias.TemaDoEditor);
-        set => _aparencia.Alterar(p => p with { TemaDoEditor = value?.Id });
+        set => GravarPreferencia(p => p with { TemaDoEditor = value?.Id });
     }
 
     public PreviaDoEditor PreviaDoEditor => PreviaDoEditor.De(TemaDoEditor.Paleta(_tema.Atual));
@@ -107,20 +134,20 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set
         {
             if (string.IsNullOrWhiteSpace(value) || value == FamiliaDoEditor) return;
-            _aparencia.Alterar(p => p with { FamiliaDoEditor = value == FonteDoEditor.FamiliaPadrao ? null : value });
+            GravarPreferencia(p => p with { FamiliaDoEditor = value == FonteDoEditor.FamiliaPadrao ? null : value });
         }
     }
 
     public int TamanhoDoEditor
     {
         get => FonteDoEditor.De(Preferencias).Tamanho;
-        set => _aparencia.Alterar(p => p with { TamanhoDoEditor = value });
+        set => GravarPreferencia(p => p with { TamanhoDoEditor = value });
     }
 
     public bool LigadurasNoEditor
     {
         get => Preferencias.LigadurasNoEditor;
-        set => _aparencia.Alterar(p => p with { LigadurasNoEditor = value });
+        set => GravarPreferencia(p => p with { LigadurasNoEditor = value });
     }
 
     /// <summary>A prévia usa a mesma família (com as alternativas) e o mesmo tamanho do editor.</summary>
@@ -144,23 +171,23 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
                 FontesDoEditor.Insert(i, lista[i]);
     }
 
-    // ---- salvar e descartar (botões das Configurações) ----
+    // ---- desfazer a personalização desta janela ----
 
-    /// <summary>Algo mudou desde a abertura ou o último Salvar (ícones à parte: a seção deles grava sozinha).</summary>
+    /// <summary>Algo mudou desde a abertura (ícones à parte: a seção deles grava sozinha).</summary>
     public bool TemAlteracoes => Preferencias with { Icones = _salvas.Icones } != _salvas || _tema.Escolhido.Id != _temaSalvo;
 
-    public void MarcarComoSalvo() => (_salvas, _temaSalvo) = (Preferencias, _tema.Escolhido.Id);
-
     /// <summary>Volta tema, cores, fontes e atalhos ao estado salvo. Os ícones ficam como estão (os arquivos já foram copiados ou apagados).</summary>
+    [RelayCommand(CanExecute = nameof(TemAlteracoes))]
     public void Descartar()
     {
         if (!TemAlteracoes) return;
-        if (_tema.Escolhido.Id != _temaSalvo) _tema.Trocar(_temaSalvo);
+        GravacaoDaFamilia = _tema.Trocar(_temaSalvo);
         var icones = Preferencias.Icones;
-        _aparencia.Alterar(_ => _salvas with { Icones = icones });
+        GravacaoAutomatica = _aparencia.Alterar(_ => _salvas with { Icones = icones });
         CampoDeCor = Preferencias.CorDeDestaque ?? "";
         MensagemDeCor = MensagemDeAtalho = "";
         OnPropertyChanged(string.Empty);
+        DescartarCommand.NotifyCanExecuteChanged();
     }
 
     public ObservableCollection<LinhaDeAtalho> Atalhos { get; } = [];
@@ -170,7 +197,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     public ModoDeTema Modo
     {
         get => Preferencias.Modo ?? (_tema.Escolhido.Escuro ? ModoDeTema.Escuro : ModoDeTema.Claro);
-        set => _aparencia.Alterar(p => p with { Modo = value });
+        set => GravarPreferencia(p => p with { Modo = value });
     }
 
     public FamiliaDeTema? Familia
@@ -179,88 +206,91 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set
         {
             if (value is null) return;
-            _tema.Trocar(_tema.Escolhido.Escuro ? value.IdEscuro : value.IdClaro);
+            var id = _tema.Escolhido.Escuro ? value.IdEscuro : value.IdClaro;
+            if (id == _tema.Escolhido.Id && GravacaoDaFamilia is not { EhOk: false }) return;
+            GravacaoDaFamilia = _tema.Trocar(id);
             OnPropertyChanged(nameof(Modo));
             OnPropertyChanged(nameof(PreviaDoEditor));
+            DescartarCommand.NotifyCanExecuteChanged();
         }
     }
 
     public Densidade Densidade
     {
         get => Preferencias.Densidade;
-        set => _aparencia.Alterar(p => p with { Densidade = value });
+        set => GravarPreferencia(p => p with { Densidade = value });
     }
 
     public TamanhoDeFonte Fonte
     {
         get => Preferencias.Fonte;
-        set => _aparencia.Alterar(p => p with { Fonte = value });
+        set => GravarPreferencia(p => p with { Fonte = value });
     }
 
     public ModeloDaBarra Barra
     {
         get => Preferencias.Barra;
-        set => _aparencia.Alterar(p => p with { Barra = value });
+        set => GravarPreferencia(p => p with { Barra = value });
     }
 
     public ModeloDoCabecalhoDeProjetos CabecalhoDeProjetos
     {
         get => Preferencias.CabecalhoDeProjetos;
-        set => _aparencia.Alterar(p => p with { CabecalhoDeProjetos = value });
+        set => GravarPreferencia(p => p with { CabecalhoDeProjetos = value });
     }
 
     public bool LateralClara
     {
         get => Preferencias.LateralClara;
-        set => _aparencia.Alterar(p => p with { LateralClara = value });
+        set => GravarPreferencia(p => p with { LateralClara = value });
     }
 
     public bool BarraDeAcoesFlutuante
     {
         get => Preferencias.BarraDeAcoesFlutuante;
-        set => _aparencia.Alterar(p => p with { BarraDeAcoesFlutuante = value });
+        set => GravarPreferencia(p => p with { BarraDeAcoesFlutuante = value });
     }
 
     public bool AgruparProjetosPorGrupo
     {
         get => Preferencias.AgruparProjetosPorGrupo;
-        set => _aparencia.Alterar(p => p with { AgruparProjetosPorGrupo = value });
+        set => GravarPreferencia(p => p with { AgruparProjetosPorGrupo = value });
     }
 
     public bool LinhasDetalhadas
     {
         get => Preferencias.LinhasDetalhadas;
-        set => _aparencia.Alterar(p => p with { LinhasDetalhadas = value });
+        set => GravarPreferencia(p => p with { LinhasDetalhadas = value });
     }
 
     public bool OutrosGruposNaLinha
     {
         get => Preferencias.OutrosGruposNaLinha;
-        set => _aparencia.Alterar(p => p with { OutrosGruposNaLinha = value });
+        set => GravarPreferencia(p => p with { OutrosGruposNaLinha = value });
     }
 
     public bool SaidaEmFaixa
     {
         get => Preferencias.SaidaEmFaixa;
-        set => _aparencia.Alterar(p => p with { SaidaEmFaixa = value });
+        set => GravarPreferencia(p => p with { SaidaEmFaixa = value });
     }
 
     public bool PainelDeAtividades
     {
         get => Preferencias.PainelDeAtividades;
-        set => _aparencia.Alterar(p => p with { PainelDeAtividades = value });
+        set => GravarPreferencia(p => p with { PainelDeAtividades = value });
     }
 
     public bool BuscaUnica
     {
         get => Preferencias.BuscaUnica;
-        set => _aparencia.Alterar(p => p with { BuscaUnica = value });
+        set => GravarPreferencia(p => p with { BuscaUnica = value });
     }
 
     public bool ReduzirMovimento
     {
         get => Preferencias.ReduzirMovimento;
-        set => _aparencia.Alterar(p => p with { ReduzirMovimento = value });
+        set => GravarPreferencia(p => p with { ReduzirMovimento = value });
     }
 
     public string DestaqueAtual => Preferencias.CorDeDestaque ?? Textos.Ler("DestaquePadraoDoTema");
@@ -268,7 +298,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     [RelayCommand]
     void EscolherCor(string hex)
     {
-        _aparencia.Alterar(p => p with { CorDeDestaque = hex });
+        GravarPreferencia(p => p with { CorDeDestaque = hex });
         CampoDeCor = hex;
         MensagemDeCor = "";
     }
@@ -289,7 +319,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     [RelayCommand]
     void CorPadrao()
     {
-        _aparencia.Alterar(p => p with { CorDeDestaque = null });
+        GravarPreferencia(p => p with { CorDeDestaque = null });
         CampoDeCor = "";
         MensagemDeCor = "";
     }
@@ -301,6 +331,7 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     void Atualizar()
     {
         OnPropertyChanged(string.Empty);
+        DescartarCommand.NotifyCanExecuteChanged();
         Reconstruir();
     }
 

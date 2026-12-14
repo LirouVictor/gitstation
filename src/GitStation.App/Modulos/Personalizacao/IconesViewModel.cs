@@ -6,6 +6,7 @@ using GitStation.App.Icones;
 using GitStation.App.Tema;
 using GitStation.Core.Personalizacao;
 using GitStation.App.Localizacao;
+using GitStation.Core;
 
 namespace GitStation.App.Modulos.Personalizacao;
 
@@ -36,6 +37,22 @@ public sealed partial class IconesViewModel : ObservableObject
 
     [ObservableProperty]
     string _mensagem = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AvisoDeGravacao), nameof(ErroDeGravacao))]
+    Resultado<Nada>? _gravacao;
+
+    public string AvisoDeGravacao => Gravacao switch
+    {
+        { EhOk: true } => Textos.Ler("ConfigPersonalizacaoSalva"),
+        { EhOk: false } erro => Textos.Formatar("ConfigGravacaoAutomaticaFalhou", erro.Erro),
+        _ => "",
+    };
+
+    public bool ErroDeGravacao => Gravacao is { EhOk: false };
+
+    void GravarIcones(Func<IconesPersonalizados, IconesPersonalizados> mudanca) =>
+        Gravacao = _preferencias.Alterar(p => p with { Icones = mudanca(p.Icones) });
 
     [ObservableProperty]
     ChipDeTema _temaSelecionado;
@@ -92,7 +109,7 @@ public sealed partial class IconesViewModel : ObservableObject
         set
         {
             if (!TemIcone || value == ZoomPercentual) return;
-            _preferencias.Alterar(p => p with { Icones = p.Icones.ComZoomDoApp(Id, value) });
+            GravarIcones(icones => icones.ComZoomDoApp(Id, value));
             AvisarMudancas();
         }
     }
@@ -104,13 +121,13 @@ public sealed partial class IconesViewModel : ObservableObject
     public bool AplicarNoMenuEPilulas
     {
         get => Icones.AplicarNoMenuEPilulas;
-        set { _preferencias.Alterar(p => p with { Icones = p.Icones with { AplicarNoMenuEPilulas = value } }); OnPropertyChanged(); }
+        set { GravarIcones(icones => icones with { AplicarNoMenuEPilulas = value }); OnPropertyChanged(); }
     }
 
     public bool AplicarEmGruposEProjetos
     {
         get => Icones.AplicarEmGruposEProjetos;
-        set { _preferencias.Alterar(p => p with { Icones = p.Icones with { AplicarEmGruposEProjetos = value } }); OnPropertyChanged(); }
+        set { GravarIcones(icones => icones with { AplicarEmGruposEProjetos = value }); OnPropertyChanged(); }
     }
 
     [RelayCommand]
@@ -127,7 +144,7 @@ public sealed partial class IconesViewModel : ObservableObject
     {
         if (!PodeUsarEmTodos) return;
         var origem = Id;
-        _preferencias.Alterar(p => p with { Icones = p.Icones.UsarEmTodos(origem, _catalogo.Todos.Select(t => t.Id)) });
+        GravarIcones(icones => icones.UsarEmTodos(origem, _catalogo.Todos.Select(t => t.Id)));
         AtualizarPontos();
     }
 
@@ -161,7 +178,7 @@ public sealed partial class IconesViewModel : ObservableObject
 
     void Definir(string? caminho)
     {
-        _preferencias.Alterar(p => p with { Icones = p.Icones.ComIconeDoApp(Id, caminho) });
+        GravarIcones(icones => icones.ComIconeDoApp(Id, caminho));
         TemaSelecionado.TemIcone = caminho is not null;
         AvisarMudancas();
     }

@@ -133,7 +133,7 @@ public sealed class FonteDoEditorNaTelaTests
     }
 
     [Fact]
-    public void Descartar_das_configuracoes_volta_tema_fonte_e_atalhos_e_salvar_confirma()
+    public void Desfazer_personalizacao_volta_tema_e_fonte_ao_abrir()
     {
         WpfDeTeste.Executar(() =>
         {
@@ -152,6 +152,7 @@ public sealed class FonteDoEditorNaTelaTests
                 modelo.TemaDoEditor = TemasDoEditor.Buscar("dracula");
                 modelo.Familia = modelo.Familias.First(f => f.IdEscuro != temaInicial && f.IdClaro != temaInicial);
                 modelo.TemAlteracoes.Should().BeTrue();
+                modelo.ErroDeGravacao.Should().BeFalse();
 
                 modelo.Descartar();
 
@@ -161,10 +162,7 @@ public sealed class FonteDoEditorNaTelaTests
                 modelo.TemaDoEditor.Id.Should().Be(TemasDoEditor.IdPadrao);
                 tema.Escolhido.Id.Should().Be(temaInicial);
 
-                modelo.TamanhoDoEditor = 15;
-                modelo.MarcarComoSalvo();
-                modelo.Descartar();
-                modelo.TamanhoDoEditor.Should().Be(15, "depois de salvar, descartar não desfaz o que foi salvo");
+                modelo.DescartarCommand.CanExecute(null).Should().BeFalse();
             }
             finally
             {

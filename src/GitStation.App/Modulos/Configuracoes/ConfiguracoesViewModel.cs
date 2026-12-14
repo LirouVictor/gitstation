@@ -38,12 +38,13 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         _projetos = projetos;
         Diffs = FerramentasDeDiff.Todas.Select(d => new OpcaoDeLista(d, FerramentasDeDiff.Nome(d))).ToList();
         Carregar();
+        ObservarAlteracoesManuais();
         CarregarAmbienteAsync().SemEsperar();
     }
 
     public IReadOnlyList<OpcaoDeLista> Diffs { get; }
 
-    /// <summary>Seções Aparência e Atalhos: valem na hora; Salvar confirma e Descartar volta ao estado salvo.</summary>
+    /// <summary>Preferências de aparência e atalhos que são gravadas ao editar.</summary>
     public Personalizacao.PersonalizacaoViewModel Aparencia { get; }
 
     public void AtualizarDestinosDeCheckout() => Checkout.AtualizarDestinos(DestinosDeCheckout());
@@ -185,15 +186,14 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         Avisar(Textos.Ler("ConfigProtecaoPadrao"));
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(TemAlteracoesPendentes))]
     void Descartar()
     {
         Carregar();
-        Aparencia.Descartar();
         Avisar(Textos.Ler("ConfigAlteracoesDescartadas"));
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(TemAlteracoesPendentes))]
     void Salvar()
     {
         if (!int.TryParse(FetchMinutos.Trim(), out var minutos)) { Avisar(Textos.Ler("ConfigIntervaloDoFetchInvalido"), true); return; }
@@ -206,12 +206,13 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         void Aplicar(string quem, Resultado<Nada> r) { if (!r.EhOk) falhas.Add($"{quem}: {r.Erro}"); }
         Aplicar(Textos.Ler("Configuracoes"), _configuracoes.Salvar(geral));
         Aplicar(Textos.Ler("ProtecaoBranches"), _protecao.Salvar(protecao));
-        _preferencias.Alterar(p => p with { FetchAutomatico = FetchAutomatico, SaidaRecolhida = SaidaRecolhida });
+        Aplicar(Textos.Ler("JanelaPrincipal"), _preferencias.Alterar(p => p with
+            { FetchAutomatico = FetchAutomatico, SaidaRecolhida = SaidaRecolhida }));
 
         if (falhas.Count == 0)
         {
             _estadoSalvo = EstadoEditado();
-            Aparencia.MarcarComoSalvo();
+            AtualizarEstadoDaGravacao();
             Avisar(Textos.Ler("ConfigSalvas"));
             CarregarAmbienteAsync().SemEsperar();
         }
@@ -248,7 +249,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         Ssh = MontarSsh(), Protecao = MontarProtecao(), Regra = Checkout.Montar(),
     });
 
-    internal bool TemAlteracoesPendentes => EstadoEditado() != _estadoSalvo;
+    public bool TemAlteracoesPendentes => EstadoEditado() != _estadoSalvo;
 
     void Carregar()
     {
@@ -270,6 +271,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         TiposDeCommit = string.Join(", ", p.Tipos);
         SaidaRecolhida = _preferencias.Valor.SaidaRecolhida;
         _estadoSalvo = EstadoEditado();
+        AtualizarEstadoDaGravacao();
     }
 
     async Task CarregarAmbienteAsync()
