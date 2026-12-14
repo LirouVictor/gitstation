@@ -8,4 +8,49 @@
     <ResourceDictionary Source="/GitStation;component/Controles/Superficies.xaml"/>
     <ResourceDictionary Source="/GitStation;component/Controles/JanelaBase.xaml"/>
   </ResourceDictionary.MergedDictionaries>
+
+  <!-- Seletor segmentado: um Border "Segmentado" com ToggleButtons "Segmento" dentro. O segmento marcado fica preenchido com o
+       destaque do tema; os outros, transparentes. Quem usa sincroniza o IsChecked no Click (só um marcado por vez). Usado no
+       escopo do histórico, nas abas do rebase interativo e nas vistas do painel inferior. -->
+  <Style x:Key="Segmentado" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Tema.BotaoSutil}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Tema.Borda}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{StaticResource Raio.Pilula}"/>
+    <Setter Property="Padding" Value="2"/>
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained"/>
+  </Style>
+  <Style x:Key="Segmento" TargetType="ToggleButton">
+    <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="10,4"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Foco.Pilula}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="F" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Raio.Pilula}" Padding="{TemplateBinding Padding}">
+            <Grid>
+              <!-- Cópia invisível do texto em SemiBold: reserva a largura do segmento marcado, para que marcar outro segmento
+                   não mude a largura do seletor nem empurre o que está ao lado. -->
+              <TextBlock Style="{StaticResource Texto.Centrado}" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                         FontWeight="SemiBold" Visibility="Hidden" HorizontalAlignment="Center"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Centrado}"/></ContentPresenter.Resources>
+              </ContentPresenter>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.BotaoHover}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.Destaque}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Tema.TextoSobreCor}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 </ResourceDictionary>

@@ -93,13 +93,24 @@
     </Setter>
   </Style>
 
+  <!-- Contorno de foco do chip, no raio dele. Como FocusVisualStyle (igual ao Foco.Pilula), só aparece quando o foco chega pelo
+       teclado: um clique de mouse ou um Focus() do código depois dele não acende o contorno. -->
+  <Style x:Key="Foco.Chip">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border CornerRadius="{StaticResource Raio.Chip}" BorderThickness="2" BorderBrush="{DynamicResource Tema.TextoForte}"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style TargetType="c:Chip">
     <Setter Property="Height" Value="28"/>
     <Setter Property="Padding" Value="12,0"/>
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Tema.Borda}"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Foco.Chip}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Template">
       <Setter.Value>
@@ -115,7 +126,6 @@
                 <ui:SymbolIcon Symbol="Dismiss12" FontSize="11" Foreground="{TemplateBinding Foreground}"/>
               </Button>
             </StackPanel>
-            <Border x:Name="Foco" CornerRadius="{StaticResource Raio.Chip}" BorderThickness="2" BorderBrush="{DynamicResource Tema.TextoForte}" Visibility="Collapsed"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
@@ -141,9 +151,6 @@
                   </Storyboard>
                 </BeginStoryboard>
               </Trigger.ExitActions>
-            </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45"/>

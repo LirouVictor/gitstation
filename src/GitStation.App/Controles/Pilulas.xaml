@@ -7,6 +7,17 @@
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/GitStation;component/Tema/Tokens.xaml"/>
   </ResourceDictionary.MergedDictionaries>
+  <!-- Contorno de foco das pílulas e segmentos. Como FocusVisualStyle, o WPF só o mostra quando o foco chega pelo teclado:
+       um Focus() do código depois de um clique de mouse não acende o contorno. -->
+  <Style x:Key="Foco.Pilula">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border CornerRadius="{StaticResource Raio.Pilula}" BorderThickness="2" BorderBrush="{DynamicResource Tema.TextoForte}"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style TargetType="c:Pilula">
     <Setter Property="Height" Value="{DynamicResource Altura.Controle}"/>
     <Setter Property="Padding" Value="12,0"/>
@@ -15,7 +26,7 @@
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
     <Setter Property="FontSize" Value="13"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Foco.Pilula}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Template">
       <Setter.Value>
@@ -30,7 +41,6 @@
               <TextBlock x:Name="Rotulo" Style="{StaticResource Texto.Centrado}" Text="{TemplateBinding Texto}" Margin="6,0,0,0" Foreground="{TemplateBinding Foreground}"/>
               <ui:SymbolIcon x:Name="Seta" Symbol="ChevronDown16" FontSize="12" Margin="4,0,0,0" Foreground="{TemplateBinding Foreground}"/>
             </StackPanel>
-            <Border x:Name="Foco" CornerRadius="{StaticResource Raio.Pilula}" BorderThickness="2" BorderBrush="{DynamicResource Tema.TextoForte}" Visibility="Collapsed"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -96,9 +106,6 @@
               <Setter Property="Foreground" Value="{DynamicResource Tema.TextoSobreCor}"/>
               <Setter TargetName="IconeDaPilula" Property="Foreground" Value="{DynamicResource Tema.TextoSobreCor}"/>
               <Setter TargetName="CamadaHover" Property="Background" Value="#26FFFFFF"/>
-            </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="Raiz" Property="Opacity" Value="0.45"/>

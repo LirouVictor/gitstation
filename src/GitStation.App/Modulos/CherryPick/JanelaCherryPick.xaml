@@ -24,32 +24,6 @@
           <DataTrigger Binding="{Binding SomenteConsulta}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
         </Style.Triggers>
       </Style>
-      <!-- Segmento do seletor de escopo: transparente quando fora, preenchido com o destaque do tema quando dentro. -->
-      <Style x:Key="Segmento" TargetType="ToggleButton">
-        <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Padding" Value="10,4"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template">
-          <Setter.Value>
-            <ControlTemplate TargetType="ToggleButton">
-              <Border x:Name="F" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Raio.Pilula}" Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource Texto.Centrado}"/></ContentPresenter.Resources>
-                </ContentPresenter>
-              </Border>
-              <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.BotaoHover}"/></Trigger>
-                <Trigger Property="IsChecked" Value="True">
-                  <Setter TargetName="F" Property="Background" Value="{DynamicResource Tema.Destaque}"/>
-                  <Setter Property="Foreground" Value="{DynamicResource Tema.TextoSobreCor}"/>
-                  <Setter Property="FontWeight" Value="SemiBold"/>
-                </Trigger>
-              </ControlTemplate.Triggers>
-            </ControlTemplate>
-          </Setter.Value>
-        </Setter>
-      </Style>
       <!-- "Mais filtros": liga e desliga como pílula; ligada, fica com a borda e o ícone no destaque. -->
       <Style x:Key="PilulaAlternavel" TargetType="ToggleButton">
         <Setter Property="Height" Value="{DynamicResource Altura.Controle}"/>
@@ -89,7 +63,7 @@
         <c:CampoDeBusca x:Name="CampoBusca" Width="260" Margin="0,0,8,0" PlaceholderText="{loc:Texto BuscarHistoricoDica}"
                         Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"/>
         <!-- Seletor de dois estados para o escopo: deixa à vista qual está valendo. -->
-        <Border CornerRadius="{StaticResource Raio.Controle}" BorderThickness="1" BorderBrush="{DynamicResource Tema.Borda}" Padding="2" Margin="0,0,8,0">
+        <Border Style="{StaticResource Segmentado}" Margin="0,0,8,0">
           <StackPanel Orientation="Horizontal">
             <ToggleButton x:Name="EscopoAtual" Content="{loc:Texto BranchAtual}" Style="{StaticResource Segmento}" Click="AoEscopoAtual"
                           ToolTip="{loc:Texto SoBranchAtualDica}"/>

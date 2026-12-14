@@ -23,6 +23,29 @@ public sealed class AcessibilidadeTests
     }
 
     [Fact]
+    public void Contorno_de_foco_da_pilula_do_segmento_e_do_chip_so_aparece_pelo_teclado()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var foco = (Style)Application.Current.FindResource("Foco.Pilula");
+            // Como FocusVisualStyle, o WPF só desenha o contorno quando o foco chega pelo teclado; um gatilho de IsKeyboardFocused
+            // no template acenderia também com o Focus() do código depois de um clique.
+            var pilula = (Style)Application.Current.FindResource(typeof(Pilula));
+            pilula.Setters.OfType<Setter>().Single(s => s.Property == FrameworkElement.FocusVisualStyleProperty).Value.Should().BeSameAs(foco);
+            var template = (ControlTemplate)pilula.Setters.OfType<Setter>().Single(s => s.Property == Control.TemplateProperty).Value;
+            template.Triggers.OfType<Trigger>().Should().NotContain(t => t.Property == UIElement.IsKeyboardFocusedProperty);
+            var segmento = (Style)Application.Current.FindResource("Segmento");
+            segmento.Setters.OfType<Setter>().Single(s => s.Property == FrameworkElement.FocusVisualStyleProperty).Value.Should().BeSameAs(foco);
+            var chip = (Style)Application.Current.FindResource(typeof(Chip));
+            chip.Setters.OfType<Setter>().Single(s => s.Property == FrameworkElement.FocusVisualStyleProperty).Value
+                .Should().BeSameAs(Application.Current.FindResource("Foco.Chip"));
+            ((ControlTemplate)chip.Setters.OfType<Setter>().Single(s => s.Property == Control.TemplateProperty).Value).Triggers.OfType<Trigger>()
+                .Should().NotContain(t => t.Property == UIElement.IsKeyboardFocusedProperty);
+        });
+    }
+
+    [Fact]
     public void Campo_de_busca_tem_nome()
     {
         WpfDeTeste.Executar(() => AutomationProperties.GetName(new CampoDeBusca()).Should().Be("Buscar"));
