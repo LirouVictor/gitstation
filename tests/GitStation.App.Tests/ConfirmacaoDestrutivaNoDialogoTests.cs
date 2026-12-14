@@ -1,4 +1,5 @@
 using GitStation.App.Controles;
+using GitStation.Core.Interacao;
 using Wpf.Ui.Controls;
 
 namespace GitStation.App.Tests;
@@ -20,5 +21,32 @@ public sealed class ConfirmacaoDestrutivaNoDialogoTests
         });
 
         aparencia.Should().Be(esperada);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Opcao_da_confirmacao_comeca_desmarcada_e_obrigatoria_so_permite_confirmar_marcada(bool obrigatoria)
+    {
+        var opcao = new OpcaoDaPrevia("Remover também as 2 operações para retomar", obrigatoria);
+        bool habilitadoAoAbrir = false, habilitadoMarcada = false, habilitadoDesmarcada = false, visivel = false;
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var conteudo = new ConteudoDeMensagem(TipoDeSelo.Pergunta, "Limpar", "Remover?", opcao: opcao);
+            visivel = conteudo.CaixaDaOpcao.Visibility == System.Windows.Visibility.Visible && conteudo.CaixaDaOpcao.IsChecked == false;
+            habilitadoAoAbrir = conteudo.PodeConfirmar;
+            conteudo.CaixaDaOpcao.IsChecked = true;
+            habilitadoMarcada = conteudo.PodeConfirmar;
+            opcao.Marcada.Should().BeTrue();
+            conteudo.CaixaDaOpcao.IsChecked = false;
+            habilitadoDesmarcada = conteudo.PodeConfirmar;
+        });
+
+        visivel.Should().BeTrue();
+        habilitadoAoAbrir.Should().Be(!obrigatoria);
+        habilitadoMarcada.Should().BeTrue();
+        habilitadoDesmarcada.Should().Be(!obrigatoria);
+        opcao.Marcada.Should().BeFalse();
     }
 }

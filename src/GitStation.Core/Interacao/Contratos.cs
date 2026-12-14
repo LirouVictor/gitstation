@@ -28,6 +28,22 @@ public sealed record Previa(string Titulo, string Mensagem, IReadOnlyList<string
 
     /// <summary>Texto do botão de recusar; nulo, "Cancelar".</summary>
     public string? Recusar { get; init; }
+
+    /// <summary>Caixa de marcar opcional, desmarcada ao abrir; quem pergunta lê <see cref="OpcaoDaPrevia.Marcada"/> depois de confirmar.</summary>
+    public OpcaoDaPrevia? Opcao { get; init; }
+}
+
+/// <summary>
+/// Opção da confirmação ("Remover também…"). <see cref="Obrigatoria"/>: sem ela marcada não há o que confirmar, e o botão de
+/// confirmar só habilita ao marcar.
+/// </summary>
+public sealed class OpcaoDaPrevia(string texto, bool obrigatoria = false)
+{
+    public string Texto { get; } = texto;
+
+    public bool Obrigatoria { get; } = obrigatoria;
+
+    public bool Marcada { get; set; }
 }
 
 /// <summary>Único caminho para caixas de diálogo: nada de <c>MessageBox</c> direto.</summary>

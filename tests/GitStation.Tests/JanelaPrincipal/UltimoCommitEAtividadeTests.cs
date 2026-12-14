@@ -123,6 +123,90 @@ public sealed class UltimoCommitEAtividadeTests : IDisposable
         registro.CaminhosParaRetomar.Should().Equal(_repo.Origin);
     }
 
+    static ResumoDoLote<int> ComRetomada(string operacao, string caminho) =>
+        Resumo(operacao, Situacao.Erro) with { CaminhosParaRetomar = [caminho] };
+
+    [Fact]
+    public void Limpar_tira_as_concluidas_e_deixa_as_que_tem_o_que_retomar()
+    {
+        var atividade = new AtividadeDaSessao();
+        atividade.Registrar(Resumo("Fetch", Situacao.Ok));
+        atividade.Registrar(ComRetomada("Push", @"C:\p0"));
+        atividade.Registrar(Resumo("Pull", Situacao.Ok, Situacao.Aviso));
+        atividade.Registrar(Resumo("Rebase", Situacao.Erro));
+        var avisos = 0;
+        atividade.Mudou += () => avisos++;
+
+        atividade.ContarParaLimpar().Should().Be((3, 1));
+        atividade.Limpar().Should().Be(3);
+
+        avisos.Should().Be(1);
+        atividade.Historico.Should().ContainSingle().Which.Operacao.Should().Be("Push");
+        atividade.Recentes.Should().ContainSingle().Which.CaminhosParaRetomar.Should().Equal(@"C:\p0");
+        atividade.Ultimo!.Operacao.Should().Be("Push");
+        atividade.ContarParaLimpar().Should().Be((0, 1));
+    }
+
+    [Fact]
+    public void Limpar_sem_nada_removivel_nao_grava_nem_avisa()
+    {
+        var arquivo = new Armazenamento<RegistroDeAtividade[]>(new(_repo.Raiz), "atividades", padrao: () => []);
+        using var atividade = new AtividadeDaSessao(arquivo: arquivo);
+        atividade.Registrar(ComRetomada("Push", @"C:\p0"));
+        File.Delete(arquivo.Arquivo);
+        var avisos = 0;
+        atividade.Mudou += () => avisos++;
+
+        atividade.Limpar().Should().Be(0);
+
+        avisos.Should().Be(0);
+        File.Exists(arquivo.Arquivo).Should().BeFalse();
+        atividade.Historico.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Limpar_vale_tambem_para_o_historico_salvo_ao_reabrir()
+    {
+        var arquivo = new Armazenamento<RegistroDeAtividade[]>(new(_repo.Raiz), "atividades", padrao: () => []);
+        using (var anterior = new AtividadeDaSessao(arquivo: arquivo))
+        {
+            anterior.Registrar(Resumo("Fetch", Situacao.Ok));
+            anterior.Registrar(ComRetomada("Push", @"C:\p0"));
+        }
+
+        using (var atual = new AtividadeDaSessao(arquivo: arquivo))
+        {
+            atual.Registrar(Resumo("Pull", Situacao.Ok));
+            atual.ContarParaLimpar().Should().Be((2, 1));
+            atual.Limpar().Should().Be(2);
+        }
+
+        using var reaberta = new AtividadeDaSessao(arquivo: arquivo);
+        reaberta.Historico.Should().ContainSingle().Which.Operacao.Should().Be("Push");
+    }
+
+    [Fact]
+    public void Limpar_incluindo_as_para_retomar_esvazia_a_lista_e_o_arquivo()
+    {
+        var arquivo = new Armazenamento<RegistroDeAtividade[]>(new(_repo.Raiz), "atividades", padrao: () => []);
+        using (var atividade = new AtividadeDaSessao(arquivo: arquivo))
+        {
+            atividade.Registrar(ComRetomada("Push", @"C:\p0"));
+            atividade.Registrar(ComRetomada("Push", @"C:\p1"));
+            atividade.Registrar(Resumo("Fetch", Situacao.Ok));
+            atividade.ContarParaLimpar().Should().Be((1, 2));
+
+            atividade.Limpar(incluirParaRetomar: true).Should().Be(3);
+
+            atividade.Historico.Should().BeEmpty();
+            atividade.Recentes.Should().BeEmpty();
+            atividade.Ultimo.Should().BeNull();
+        }
+
+        using var reaberta = new AtividadeDaSessao(arquivo: arquivo);
+        reaberta.Historico.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Atividade_ouve_o_resumo_que_vai_para_a_Saida()
     {

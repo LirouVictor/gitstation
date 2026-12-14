@@ -80,6 +80,42 @@ public sealed class AtividadeDaSessao : IDisposable
         Mudou?.Invoke();
     }
 
+    /// <summary>Ainda tem projetos para "Marcar para retomar": por padrão, "Limpar" mantém a operação.</summary>
+    public static bool TemParaRetomar(RegistroDeAtividade registro) => registro.CaminhosParaRetomar.Count > 0;
+
+    /// <summary>
+    /// Quantas operações "Limpar" remove por padrão e quantas ficam por terem o que retomar. A lista nunca tem lote em andamento:
+    /// ele só entra ao terminar.
+    /// </summary>
+    public (int Removiveis, int ParaRetomar) ContarParaLimpar()
+    {
+        lock (_trava)
+        {
+            var paraRetomar = _historico.Count(TemParaRetomar);
+            return (_historico.Count - paraRetomar, paraRetomar);
+        }
+    }
+
+    /// <summary>
+    /// Remove do histórico (e do arquivo) e da sessão as operações sem nada para retomar; com <paramref name="incluirParaRetomar"/>,
+    /// remove todas (um lote que falha sempre não pode travar a limpeza). Devolve quantas saíram do histórico.
+    /// </summary>
+    public int Limpar(bool incluirParaRetomar = false)
+    {
+        bool Sai(RegistroDeAtividade r) => incluirParaRetomar || !TemParaRetomar(r);
+        int removidas;
+        lock (_trava)
+        {
+            removidas = _historico.RemoveAll(Sai);
+            var removidasDaSessao = _registros.RemoveAll(Sai);
+            if (removidas == 0 && removidasDaSessao == 0) return 0;
+            _arquivo?.Salvar([.. _historico]);
+        }
+
+        Mudou?.Invoke();
+        return removidas;
+    }
+
     public void Dispose()
     {
         if (_dialogos is not null) _dialogos.ResumoComLogPronto -= Registrar;

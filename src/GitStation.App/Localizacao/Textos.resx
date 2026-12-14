@@ -1572,6 +1572,17 @@ Log: {1}</value></data>
   <data name="AtividadeResultadoOk" xml:space="preserve"><value>Concluído</value></data>
   <data name="AtividadeResultadoAviso" xml:space="preserve"><value>Aviso</value></data>
   <data name="AtividadeResultadoErro" xml:space="preserve"><value>Falha</value></data>
+  <data name="AtividadeLimpar" xml:space="preserve"><value>Limpar a Atividade</value></data>
+  <data name="AtividadeLimparDica" xml:space="preserve"><value>Remove as operações da Atividade. As que têm projetos para retomar só saem se você marcar a opção na confirmação.</value></data>
+  <data name="AtividadeLimparUma" xml:space="preserve"><value>Remover 1 operação da Atividade? Ela sai também do histórico salvo e não volta.</value></data>
+  <data name="AtividadeLimparVarias" xml:space="preserve"><value>Remover {0} operações da Atividade? Elas saem também do histórico salvo e não voltam.</value></data>
+  <data name="AtividadeLimparFicaUma" xml:space="preserve"><value>1 operação com projetos para retomar fica na lista.</value></data>
+  <data name="AtividadeLimparSoRetomarUma" xml:space="preserve"><value>A única operação da Atividade ainda tem projetos para retomar e fica na lista. Para removê-la, marque a opção abaixo. Ela sai também do histórico salvo e não volta.</value></data>
+  <data name="AtividadeLimparIncluirUma" xml:space="preserve"><value>Remover também a operação para retomar</value></data>
+  <data name="AtividadeLimparFicamVarias" xml:space="preserve"><value>{0} operações com projetos para retomar ficam na lista.</value></data>
+  <data name="AtividadeLimparSoRetomarVarias" xml:space="preserve"><value>As {0} operações da Atividade ainda têm projetos para retomar e ficam na lista. Para removê-las, marque a opção abaixo. Elas saem também do histórico salvo e não voltam.</value></data>
+  <data name="AtividadeLimparIncluirVarias" xml:space="preserve"><value>Remover também as {0} operações para retomar</value></data>
+  <data name="AtividadeLimparConfirmar" xml:space="preserve"><value>Limpar</value></data>
   <data name="PullRequestColuna" xml:space="preserve"><value>Pull request</value></data>
   <data name="PullRequestRascunho" xml:space="preserve"><value>Rascunho</value></data>
   <data name="PullRequestChecksSemChecks" xml:space="preserve"><value>Sem checks</value></data>

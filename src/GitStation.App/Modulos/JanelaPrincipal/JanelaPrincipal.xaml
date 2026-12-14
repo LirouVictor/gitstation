@@ -817,8 +817,12 @@
                   <c:Pilula Texto="{loc:Texto LimparSaida}" Icone="Delete24" Tom="Vermelho" Compacta="True" Height="{StaticResource Altura.BotaoDoPainel}"
                             Command="{Binding Saida.LimparCommand}" ToolTip="{loc:Texto LimparSaida}"/>
                 </StackPanel>
-                <c:Pilula x:Name="RetomarAtividade" Texto="{loc:Texto AtividadeMarcarParaRetomar}" Icone="ArrowSync24" Tom="Laranja" Height="{StaticResource Altura.BotaoDoPainel}"
-                          Margin="12,0,8,0" Visibility="Collapsed" Click="AoRetomarAtividade"/>
+                <StackPanel x:Name="AcoesDaAtividade" Orientation="Horizontal" Margin="12,0,8,0" Visibility="Collapsed">
+                  <c:Pilula x:Name="RetomarAtividade" Texto="{loc:Texto AtividadeMarcarParaRetomar}" Icone="ArrowSync24" Tom="Laranja" Height="{StaticResource Altura.BotaoDoPainel}"
+                            Margin="0,0,4,0" Click="AoRetomarAtividade"/>
+                  <c:Pilula x:Name="LimparAtividade" Texto="{loc:Texto AtividadeLimpar}" Icone="Delete24" Tom="Vermelho" Compacta="True" Height="{StaticResource Altura.BotaoDoPainel}"
+                            Click="AoLimparAtividade" ToolTip="{loc:Texto AtividadeLimparDica}" ToolTipService.ShowOnDisabled="True"/>
+                </StackPanel>
                 <c:Pilula x:Name="CopiarLogDoLote" Texto="{loc:Texto CopiarSaida}" Icone="Copy24" Tom="Azul" Compacta="True" Height="{StaticResource Altura.BotaoDoPainel}"
                           Margin="12,0,8,0" Visibility="Collapsed" Click="AoCopiarLogDoLote" ToolTip="{loc:Texto CopiarSaida}"/>
                 <!-- Seletor de vistas: só com o painel Atividade ligado nas preferências. -->

@@ -70,7 +70,7 @@ public partial class JanelaPrincipal : JanelaBase
         Ligar(acoes, dialogos);
         LigarDicasDeAtalho(contexto.Atalhos);
 
-        LigarPainelDeAtividade(atividade, edicaoGit);
+        LigarPainelDeAtividade(atividade, edicaoGit, dialogos);
         LigarLayoutOpcional(aparencia);
         Loaded += AoCarregar;
         Activated += (_, _) => _modelo.Grade.AtualizarAoFocarAsync().SemEsperar();

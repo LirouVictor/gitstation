@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using GitStation.App.Localizacao;
 using GitStation.App.Modulos.OperacoesLote;
+using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
@@ -15,11 +16,12 @@ public partial class JanelaPrincipal
     VistaDoPainel _vista = VistaDoPainel.Saida;
     RegistroDeAtividade? _logDoLoteExibido;
     AtividadeDaSessao? _atividade;
+    IServicoDeDialogos? _dialogosDaAtividade;
     bool _sincronizandoSeletor;
 
-    void LigarPainelDeAtividade(AtividadeDaSessao atividade, AcoesDeEdicaoGit edicaoGit)
+    void LigarPainelDeAtividade(AtividadeDaSessao atividade, AcoesDeEdicaoGit edicaoGit, IServicoDeDialogos dialogos)
     {
-        _atividade = atividade;
+        (_atividade, _dialogosDaAtividade) = (atividade, dialogos);
         void Atualizar() => Dispatcher.InvokeAsync(() =>
         {
             if (_atividadeAtiva) DetalhesDaAtividade.Exibir(atividade.Historico, _logDoLoteExibido ?? atividade.Ultimo);
@@ -62,7 +64,7 @@ public partial class JanelaPrincipal
         AcoesDaSaida.Visibility = Visivel(!faixa && vista == VistaDoPainel.Saida);
         // Sem o seletor, a Saída fica como era: 4 px entre Limpar e o botão de recolher.
         AcoesDaSaida.Margin = new Thickness(12, 0, _atividadeAtiva ? 8 : 4, 0);
-        RetomarAtividade.Visibility = Visivel(!faixa && vista == VistaDoPainel.Atividade);
+        AcoesDaAtividade.Visibility = Visivel(!faixa && vista == VistaDoPainel.Atividade);
         CopiarLogDoLote.Visibility = Visivel(!faixa && vista == VistaDoPainel.Log);
         SeletorDeVistas.Visibility = Visivel(_atividadeAtiva);
         _sincronizandoSeletor = true;
@@ -81,6 +83,7 @@ public partial class JanelaPrincipal
     void AtualizarAcoesDoPainel()
     {
         RetomarAtividade.IsEnabled = DetalhesDaAtividade.PodeRetomar;
+        LimparAtividade.IsEnabled = _atividade?.Historico.Count > 0;
         VistaLog.IsEnabled = _vista == VistaDoPainel.Log || AlvoDoLog is not null;
     }
 
@@ -132,6 +135,36 @@ public partial class JanelaPrincipal
     }
 
     void AoRetomarAtividade(object sender, RoutedEventArgs e) => DetalhesDaAtividade.Retomar();
+
+    /// <summary>
+    /// Limpar é irreversível (o histórico sai do arquivo): pede confirmação com quantas saem. As que têm o que retomar ficam, a não
+    /// ser que a caixa "Remover também" seja marcada; se só houver delas, a caixa é o que habilita o Limpar.
+    /// </summary>
+    async void AoLimparAtividade(object sender, RoutedEventArgs e)
+    {
+        if (_atividade is not { } atividade || _dialogosDaAtividade is not { } dialogos) return;
+        var (removiveis, paraRetomar) = atividade.ContarParaLimpar();
+        if (removiveis + paraRetomar == 0) return;
+        var mensagem = removiveis switch
+        {
+            0 => paraRetomar == 1 ? Textos.Ler("AtividadeLimparSoRetomarUma") : Textos.Formatar("AtividadeLimparSoRetomarVarias", paraRetomar),
+            1 => Textos.Ler("AtividadeLimparUma"),
+            _ => Textos.Formatar("AtividadeLimparVarias", removiveis),
+        };
+        if (removiveis > 0 && paraRetomar > 0)
+            mensagem += "\n\n" + (paraRetomar == 1 ? Textos.Ler("AtividadeLimparFicaUma") : Textos.Formatar("AtividadeLimparFicamVarias", paraRetomar));
+        var opcao = paraRetomar == 0 ? null : new OpcaoDaPrevia(paraRetomar == 1 ? Textos.Ler("AtividadeLimparIncluirUma")
+            : Textos.Formatar("AtividadeLimparIncluirVarias", paraRetomar), obrigatoria: removiveis == 0);
+        var previa = new Previa(Textos.Ler("AtividadeLimpar"), mensagem, [])
+        { Destrutiva = true, Confirmar = Textos.Ler("AtividadeLimparConfirmar"), Opcao = opcao };
+        if (!await dialogos.ConfirmarAsync(previa)) return;
+        atividade.Limpar(incluirParaRetomar: opcao?.Marcada == true);
+        DetalhesDaAtividade.Recarregar();
+        AtualizarAcoesDoPainel();
+        // Desabilitado, o botão perde o foco: o teclado segue no segmento Atividade, ao lado.
+        if (LimparAtividade.IsEnabled) LimparAtividade.Focus();
+        else VistaAtividade.Focus();
+    }
 
     /// <summary>
     /// Pelo Checked (e não pelo Click), a troca vale para mouse, Espaço e o Toggle da UI Automation. O IsChecked que o código

@@ -17,7 +17,7 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
 {
     public async Task<bool> ConfirmarAsync(Previa previa)
     {
-        var conteudo = () => new ConteudoDeMensagem(TipoDeSelo.Pergunta, previa.Titulo, previa.Mensagem, detalhes: previa.Detalhes);
+        var conteudo = () => new ConteudoDeMensagem(TipoDeSelo.Pergunta, previa.Titulo, previa.Mensagem, detalhes: previa.Detalhes, opcao: previa.Opcao);
         return await MostrarAsync(conteudo, previa.Confirmar ?? Textos.Ler("DialogoConfirmar"), previa.Recusar ?? Textos.Ler("Cancelar"), previa.Destrutiva) == ContentDialogResult.Primary;
     }
 
@@ -65,13 +65,40 @@ public sealed class ServicoDeDialogos : IServicoDeDialogos
             PrimaryButtonAppearance = destrutiva ? ControlAppearance.Danger : ControlAppearance.Primary,
             CloseButtonAppearance = fechar is null ? ControlAppearance.Primary : ControlAppearance.Secondary,
         };
-        dialogo.Opened += (d, _) => d.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => FocarPrincipal(d));
+        dialogo.Opened += (d, _) => d.Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+        {
+            LigarConfirmarAOpcao(d, conteudo);
+            FocarPrincipal(d, conteudo);
+        });
         return dialogo;
     }
 
-    static void FocarPrincipal(ContentDialog dialogo)
+    /// <summary>
+    /// Opção obrigatória ("Remover também…" quando só há isso a remover): o botão de confirmar fica à vista, mas só habilita com a
+    /// caixa marcada. O IsPrimaryButtonEnabled do WPF UI esconderia o botão, e ele sumir e voltar ao marcar desorienta. Desabilitado,
+    /// o botão segue o padrão do app (as mesmas cores a 45%): as cores de desabilitado do WPF UI apagam o texto no tema claro.
+    /// </summary>
+    static void LigarConfirmarAOpcao(ContentDialog dialogo, ConteudoDeMensagem conteudo)
+    {
+        if (conteudo.OpcaoDaPrevia is not { Obrigatoria: true }) return;
+        if (Visuais.Descendentes(dialogo).OfType<System.Windows.Controls.Button>().FirstOrDefault(b => b.IsDefault) is not { } botao) return;
+        botao.Resources["ButtonBackgroundDisabled"] = botao.Background;
+        botao.Resources["ButtonForegroundDisabled"] = botao.Foreground;
+        botao.Resources["ButtonBorderBrushDisabled"] = botao.BorderBrush;
+        void Aplicar()
+        {
+            botao.IsEnabled = conteudo.PodeConfirmar;
+            botao.Opacity = botao.IsEnabled ? 1 : 0.45;
+        }
+        Aplicar();
+        conteudo.OpcaoMudou += _ => Aplicar();
+    }
+
+    /// <summary>Foco no botão principal; desabilitado (opção obrigatória desmarcada), na caixa da opção.</summary>
+    static void FocarPrincipal(ContentDialog dialogo, ConteudoDeMensagem conteudo)
     {
         var botao = Visuais.Descendentes(dialogo).OfType<System.Windows.Controls.Button>().FirstOrDefault(b => b.IsDefault);
-        if (botao is not null) Keyboard.Focus(botao);
+        if (botao is { IsEnabled: true }) Keyboard.Focus(botao);
+        else if (conteudo.OpcaoDaPrevia is not null) Keyboard.Focus(conteudo.CaixaDaOpcao);
     }
 }

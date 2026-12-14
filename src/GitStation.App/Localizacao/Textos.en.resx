@@ -1572,6 +1572,17 @@ Log: {1}</value></data>
   <data name="AtividadeResultadoOk" xml:space="preserve"><value>Completed</value></data>
   <data name="AtividadeResultadoAviso" xml:space="preserve"><value>Warning</value></data>
   <data name="AtividadeResultadoErro" xml:space="preserve"><value>Failed</value></data>
+  <data name="AtividadeLimpar" xml:space="preserve"><value>Clear activity</value></data>
+  <data name="AtividadeLimparDica" xml:space="preserve"><value>Removes operations from Activity. Those with projects to retry are only removed if you check the option when confirming.</value></data>
+  <data name="AtividadeLimparUma" xml:space="preserve"><value>Remove 1 operation from Activity? It is also removed from the saved history and cannot be restored.</value></data>
+  <data name="AtividadeLimparVarias" xml:space="preserve"><value>Remove {0} operations from Activity? They are also removed from the saved history and cannot be restored.</value></data>
+  <data name="AtividadeLimparFicaUma" xml:space="preserve"><value>1 operation with projects to retry stays in the list.</value></data>
+  <data name="AtividadeLimparSoRetomarUma" xml:space="preserve"><value>The only operation in Activity still has projects to retry and stays in the list. To remove it, check the option below. It is also removed from the saved history and cannot be restored.</value></data>
+  <data name="AtividadeLimparIncluirUma" xml:space="preserve"><value>Also remove the operation to retry</value></data>
+  <data name="AtividadeLimparFicamVarias" xml:space="preserve"><value>{0} operations with projects to retry stay in the list.</value></data>
+  <data name="AtividadeLimparSoRetomarVarias" xml:space="preserve"><value>All {0} operations in Activity still have projects to retry and stay in the list. To remove them, check the option below. They are also removed from the saved history and cannot be restored.</value></data>
+  <data name="AtividadeLimparIncluirVarias" xml:space="preserve"><value>Also remove the {0} operations to retry</value></data>
+  <data name="AtividadeLimparConfirmar" xml:space="preserve"><value>Clear</value></data>
   <data name="PullRequestColuna" xml:space="preserve"><value>Pull request</value></data>
   <data name="PullRequestRascunho" xml:space="preserve"><value>Draft</value></data>
   <data name="PullRequestChecksSemChecks" xml:space="preserve"><value>No checks</value></data>
