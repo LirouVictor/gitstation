@@ -1,5 +1,11 @@
 # GitStation release history
 
+## 0.3.2 - 2026-12-15
+
+### Improved
+
+- The Diff of the selected projects got the same actions as the single-project diff: each tab can mark all and use Discard…, with the marks kept per tab.
+
 ## 0.3.1 - 2026-12-15
 
 ### Improved

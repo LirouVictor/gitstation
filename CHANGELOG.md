@@ -1,5 +1,11 @@
 # Histórico de versões do GitStation
 
+## 0.3.2 - 2026-12-15
+
+### Melhorado
+
+- O Diff dos projetos marcados ganhou as mesmas ações do diff de um projeto: em cada aba dá para marcar todos e usar Descartar…, com as marcações separadas por aba.
+
 ## 0.3.1 - 2026-12-15
 
 ### Melhorado

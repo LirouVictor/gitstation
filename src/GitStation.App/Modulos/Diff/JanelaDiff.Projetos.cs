@@ -14,11 +14,19 @@ public partial class JanelaDiff
     async void AoTrocarProjeto(object sender, SelectionChangedEventArgs e)
     {
         if (AbasDosProjetos.SelectedItem is not Projeto projeto || _repo == projeto.Caminho) return;
+        // A edição é do arquivo do projeto que está saindo: grava ou descarta antes, ou a aba volta.
+        if (!await ResolverEdicaoAsync())
+        {
+            AbasDosProjetos.SelectedItem = (AbasDosProjetos.ItemsSource as IEnumerable<Projeto>)?
+                .FirstOrDefault(p => string.Equals(p.Caminho, _repo, StringComparison.OrdinalIgnoreCase));
+            return;
+        }
 
         if (Lista.Selecionado is { } arquivo) _arquivosPorProjeto[_repo] = arquivo.Caminho;
         _repo = projeto.Caminho;
         Monaco.Configurar(_servico, _repo);
         Lista.Definir([]);
+        AtualizarAcoesMarcadas();
         MostrarMensagem(Textos.Ler("DiffCarregandoAlteracoes"));
         AbasDosProjetos.ScrollIntoView(projeto);
         await RecarregarAsync(_arquivosPorProjeto.GetValueOrDefault(_repo));
@@ -35,7 +43,8 @@ public partial class JanelaDiff
 
         internal JanelaDiff CriarDosProjetosMarcados(IReadOnlyList<Projeto> projetos)
         {
-            var janela = Ligar(new(servico, projetos[0].Caminho, somenteLeitura: true) { _diffDosMarcados = true });
+            // As mesmas ações da janela de um projeto (marcar, Descartar…, editar), sempre no projeto da aba aberta.
+            var janela = Ligar(new(servico, projetos[0].Caminho) { _diffDosMarcados = true });
             janela.Title = janela.Barra.Title = Textos.Ler("DiffDosMarcados");
             janela.AbasDosProjetos.ItemsSource = projetos;
             janela.AbasDosProjetos.SelectedIndex = 0;

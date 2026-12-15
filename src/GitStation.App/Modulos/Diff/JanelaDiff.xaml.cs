@@ -232,7 +232,7 @@ public partial class JanelaDiff : FluentWindow
             if (!await ResolverEdicaoAsync()) return;
             TotalMarcados.Text = Textos.Ler("DiffDescartando");
             Monaco.IsEnabled = false;
-            EscolhaDeEscopo.IsEnabled = false;
+            EscolhaDeEscopo.IsEnabled = AbasDosProjetos.IsEnabled = false;
             if (await _acoesLocais.ExecutarAsync([.. arquivos.Select(a => new AlvoDeArquivoLocal(_repo, a))], dialogos ?? _dialogos))
             {
                 MostrarMensagem(Textos.Ler("DiffCarregandoAlteracoes"));
@@ -243,7 +243,7 @@ public partial class JanelaDiff : FluentWindow
         {
             _descartando = false;
             Monaco.IsEnabled = true;
-            EscolhaDeEscopo.IsEnabled = true;
+            EscolhaDeEscopo.IsEnabled = AbasDosProjetos.IsEnabled = true;
             AtualizarAcoesMarcadas();
         }
     }

@@ -70,6 +70,7 @@ public sealed class DiffDosProjetosMarcadosTests
         using var web = RepositorioDescartavel.Criar();
         File.WriteAllBytes(Path.Combine(core.Caminho, "a-core.bin"), [1, 0, 2]);
         File.WriteAllBytes(Path.Combine(core.Caminho, "b-core.bin"), [3, 0, 4]);
+        web.Commitar("web.bin", "original", "Arquivo rastreado");
         File.WriteAllBytes(Path.Combine(web.Caminho, "web.bin"), [5, 0, 6]);
 
         WpfDeTeste.ExecutarAsync(async () =>
@@ -85,16 +86,27 @@ public sealed class DiffDosProjetosMarcadosTests
                 var lista = janela.ListaDeArquivos;
                 await EsperarArquivoAsync(janela, "a-core.bin");
                 lista.Total.Should().Be(2);
-                lista.PermiteDescartar.Should().BeFalse();
+                lista.PermiteDescartar.Should().BeTrue("as ações da janela de um projeto valem em cada aba");
+                lista.MarcarArquivosNovos();
+                lista.Marcados.Should().HaveCount(2);
                 lista.Selecionar("b-core.bin");
 
                 janela.AbasDosProjetos.SelectedIndex = 1;
                 await EsperarArquivoAsync(janela, "web.bin");
                 lista.Total.Should().Be(1);
+                lista.Marcados.Should().BeEmpty("a marcação é do projeto da aba");
+
+                // Descartar… age só na aba aberta: o rastreado da Web volta ao commit e os novos do Core ficam.
+                lista.AlternarTodos();
+                await janela.DescartarAsync(lista.Marcados, new DialogosFalsos { RespostaDaConfirmacao = true });
+                File.ReadAllText(Path.Combine(web.Caminho, "web.bin")).Should().Be("original");
+                File.Exists(Path.Combine(core.Caminho, "a-core.bin")).Should().BeTrue();
+                lista.Total.Should().Be(0);
 
                 janela.AbasDosProjetos.SelectedIndex = 0;
                 await EsperarArquivoAsync(janela, "b-core.bin");
                 lista.Total.Should().Be(2);
+                File.Exists(Path.Combine(core.Caminho, "b-core.bin")).Should().BeTrue();
             }
             finally { janela.Close(); }
         });
