@@ -165,13 +165,6 @@ public class LayoutDasGradesTests
         ColunasDoHistorico.Visiveis(largura).Should().Be((branches, referencias));
 
     [Theory]
-    [InlineData(true, 1280, true)]
-    [InlineData(true, 1000, false)]
-    [InlineData(false, 1600, false)]
-    public void Coluna_pasta_depende_da_escolha_e_da_largura(bool preferida, double largura, bool visivel) =>
-        PreferenciasDaJanela.PastaVisivel(preferida, largura).Should().Be(visivel);
-
-    [Theory]
     [InlineData(2, 500, 120)]
     [InlineData(5, 500, 200)]
     [InlineData(500, 500, 200)]

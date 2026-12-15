@@ -93,7 +93,12 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         FetchAutomatico = preferencias.Valor.FetchAutomatico;
         _coordenador.Alterado += AoMudarOperacao;
         _projetos.Alterado += AoMudarSelecao;
-        Grade.Lida += () => BarraLateral.AtualizarSaude(Grade.Saude());
+        Grade.Lida += () =>
+        {
+            BarraLateral.AtualizarSaude(Grade.Saude());
+            BarraLateral.AtualizarStashes(Grade.Stashes(), _relogio.GetUtcNow());
+            BarraLateral.AtualizarBranchesParaLimpar(Grade.ParaLimpar());
+        };
         // Uma vez por filtragem (o Filtrar avisa LinhasEquivalentes no fim), não a cada linha que entra ou sai: cada troca
         // recalcula a altura da grade e da Saída.
         Grade.PropertyChanged += (_, e) =>
@@ -136,11 +141,10 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         _agenda.Dispose();
     }
 
-    /// <summary>Releitura periódica dos tempos relativos ("há 3 min") da faixa da Saída e da Atividade.</summary>
+    /// <summary>Releitura periódica dos tempos relativos ("há 3 min") da faixa da Saída e da contagem do fetch.</summary>
     public void AtualizarTempos()
     {
         Saida.AtualizarFaixa();
-        BarraLateral.AtualizarAtividade();
         AtualizarContagemDoFetch();
     }
 

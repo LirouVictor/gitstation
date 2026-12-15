@@ -355,6 +355,22 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     }
 
     [Fact]
+    public async Task Grade_so_mostra_o_que_pede_atencao_e_separa_limpo_de_ainda_lendo()
+    {
+        var grade = Grade();
+        grade.Visiveis.Should().OnlyContain(i => i.AguardandoSituacao && !i.Limpo, "antes da leitura a célula diz \"lendo…\", não \"limpo\"");
+        await grade.LerAsync();
+
+        var limpo = grade.Visiveis.First(i => i.Nome == "loja-core");
+        (limpo.AguardandoSituacao, limpo.Limpo).Should().Be((false, true));
+        limpo.EtiquetasResumidas.Should().BeEmpty("limpo é o normal: a célula fica vazia");
+        limpo.DicaDaSituacao.Should().Contain("limpo", "a dica ainda diz que foi lido e está limpo");
+        grade.Visiveis.SelectMany(i => i.EtiquetasResumidas.Concat(i.EtiquetasDeOrigin)).Select(e => e.Texto)
+            .Should().NotContain(["limpo", "em dia"]);
+        grade.Visiveis.First(i => i.Nome == "loja-web").EtiquetasResumidas.Should().NotBeEmpty();
+    }
+
+    [Fact]
     public async Task Leitura_ao_voltar_o_foco_respeita_o_intervalo_de_5_segundos()
     {
         var grade = Grade();

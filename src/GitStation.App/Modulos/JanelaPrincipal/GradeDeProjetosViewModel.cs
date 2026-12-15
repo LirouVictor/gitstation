@@ -202,7 +202,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             }
         if (!string.IsNullOrWhiteSpace(Busca)) Filtrar();
         else ContarGrupos();
-        if (Detalhadas) await LerUltimosCommitsAsync(projetos);
+        await LerUltimosCommitsAsync(projetos);
     }
 
     partial void OnBuscaChanged(string value) => Filtrar();

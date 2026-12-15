@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Controles;
-using GitStation.Core.Operacoes;
+using GitStation.Core.Estado;
 using GitStation.Core.Personalizacao;
 using GitStation.Core.Projetos;
 using GitStation.App.Localizacao;
@@ -19,9 +19,6 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
     readonly IConfiguracaoDeProjetos _configuracao;
     readonly PreferenciasDaJanelaServico _preferencias;
     IReadOnlyDictionary<string, SaudeDoProjeto> _saude = new Dictionary<string, SaudeDoProjeto>();
-    readonly AtividadeDaSessao? _atividade;
-    readonly TimeProvider _relogio;
-    readonly SynchronizationContext? _tela = SynchronizationContext.Current;
 
     [ObservableProperty]
     bool _recolhida;
@@ -39,12 +36,9 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
 
     public BarraLateralViewModel(
         IProjetos projetos, IConfiguracaoDeProjetos configuracao, PreferenciasDaJanelaServico preferencias,
-        IPreferenciasDeAparencia aparencia, AtividadeDaSessao? atividade = null, TimeProvider? relogio = null)
+        IPreferenciasDeAparencia aparencia)
     {
-        (_projetos, _configuracao, _preferencias, _atividade) = (projetos, configuracao, preferencias, atividade);
-        _relogio = relogio ?? TimeProvider.System;
-        if (atividade is not null) atividade.Mudou += AoMudarAtividade;
-        AtualizarAtividade();
+        (_projetos, _configuracao, _preferencias) = (projetos, configuracao, preferencias);
         _recolhida = preferencias.Valor.BarraRecolhida;
         (_modeloB, _modeloC, _modeloD) = Modelos(aparencia.Valor.Barra);
         aparencia.Alterado += p => (ModeloB, ModeloC, ModeloD) = Modelos(p.Barra);
@@ -56,11 +50,6 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
 
     public ObservableCollection<ItemDeGrupo> Grupos { get; } = [];
 
-    /// <summary>Últimas operações em lote da sessão (seção Atividade), mais recente primeiro.</summary>
-    public ObservableCollection<ItemDeAtividade> Atividade { get; } = [];
-
-    public bool SemAtividade => Atividade.Count == 0;
-
     static (bool B, bool C, bool D) Modelos(ModeloDaBarra modelo) => (modelo == ModeloDaBarra.B, modelo == ModeloDaBarra.C, modelo == ModeloDaBarra.D);
 
     public int TotalMarcados => _projetos.Marcados.Count;
@@ -70,7 +59,6 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
     {
         _projetos.Alterado -= AoAlterarProjetos;
         _configuracao.Alterado -= AoAlterarProjetos;
-        if (_atividade is not null) _atividade.Mudou -= AoMudarAtividade;
     }
 
     /// <summary>
@@ -198,27 +186,48 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
         foreach (var grupo in Grupos) grupo.Saude = SaudeDoGrupo.Contar(_projetos.DoGrupo(grupo.Id), saude);
     }
 
-    public const int AtividadesVisiveis = 4;
+    /// <summary>Cartão "Esquecidos": aparece se há stash guardado ou branch para limpar.</summary>
+    public bool TemEsquecidos => TemStashes || TemBranchesParaLimpar;
 
-    /// <summary>Reconstrói a lista quando chega uma operação; só reescreve o "há N min" quando o tempo passa.</summary>
-    public void AtualizarAtividade()
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemEsquecidos))]
+    bool _temBranchesParaLimpar;
+
+    /// <summary>"5 branches em 3 projetos".</summary>
+    [ObservableProperty]
+    string _textoDasBranches = "";
+
+    [ObservableProperty]
+    string _dicaDasBranches = "";
+
+    /// <summary>Os projetos que a limpeza vai examinar quando a linha for clicada.</summary>
+    public IReadOnlyList<Projeto> ProjetosParaLimpar { get; private set; } = [];
+
+    /// <summary>Depois de cada leitura da grade. Sem nada para limpar, a linha some.</summary>
+    public void AtualizarBranchesParaLimpar(IReadOnlyList<(Projeto Projeto, BranchesSobrando Branches)> lidos)
     {
-        var agora = _relogio.GetUtcNow();
-        var recentes = _atividade?.Recentes.Take(AtividadesVisiveis).ToList() ?? [];
-        if (!recentes.SequenceEqual(Atividade.Select(a => a.Registro)))
-        {
-            Atividade.Clear();
-            foreach (var registro in recentes) Atividade.Add(new ItemDeAtividade(registro));
-            OnPropertyChanged(nameof(SemAtividade));
-        }
-
-        foreach (var item in Atividade) item.Atualizar(agora);
+        ProjetosParaLimpar = [.. lidos.Select(l => l.Projeto)];
+        var (sumiu, backups) = (lidos.Sum(l => l.Branches.UpstreamSumiu), lidos.Sum(l => l.Branches.BackupsAntigos));
+        var projetos = GitStation.Core.Plural.De(lidos.Count, "EmProjetos");
+        TextoDasBranches = Textos.Formatar("BranchesParaLimparQuantidade", GitStation.Core.Plural.De(sumiu + backups, "Branches"), projetos);
+        DicaDasBranches = Textos.Formatar("BranchesParaLimparDica", sumiu, backups, projetos);
+        TemBranchesParaLimpar = sumiu + backups > 0;
     }
 
-    void AoMudarAtividade()
+    /// <summary>Projetos com stash guardado, o mais antigo primeiro.</summary>
+    public ObservableCollection<StashDaLateral> Stashes { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemEsquecidos))]
+    bool _temStashes;
+
+    /// <summary>Depois de cada leitura da grade. Sem nenhum stash, o cartão some.</summary>
+    public void AtualizarStashes(IReadOnlyList<(Projeto Projeto, StashesDoProjeto Stashes)> lidos, DateTimeOffset agora)
     {
-        if (_tela is null || SynchronizationContext.Current == _tela) AtualizarAtividade();
-        else _tela.Post(_ => AtualizarAtividade(), null);
+        Stashes.Clear();
+        foreach (var (projeto, stashes) in lidos.OrderBy(l => l.Stashes.MaisAntigo).ThenBy(l => l.Projeto.Nome, StringComparer.CurrentCultureIgnoreCase))
+            Stashes.Add(new StashDaLateral(projeto, stashes, agora));
+        TemStashes = Stashes.Count > 0;
     }
 
     int Contar(string id) => _projetos.DoGrupo(id).Count;

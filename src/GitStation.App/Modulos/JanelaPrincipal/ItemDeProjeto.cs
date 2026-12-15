@@ -114,12 +114,20 @@ public sealed partial class ItemDeProjeto(Projeto projeto, TomDeCor tomDoGrupo, 
 
     public IReadOnlyList<EtiquetaVisual> EtiquetasDeSituacao => Situacao is { } s ? [.. ApresentacaoDoEstado.Situacao(s.Estado).Select(EtiquetaVisual.De)] : [];
 
-    /// <summary>O que cabe na célula Situação sem cortar; a dica (<see cref="DicaDaSituacao"/>) mostra todas.</summary>
-    public IReadOnlyList<EtiquetaVisual> EtiquetasResumidas => EtiquetaVisual.Resumir(EtiquetasDeSituacao, 2);
+    /// <summary>
+    /// O que cabe na célula Situação sem cortar, sem o "limpo": a grade só mostra o que pede atenção. A dica
+    /// (<see cref="DicaDaSituacao"/>) mostra todas, inclusive o "limpo".
+    /// </summary>
+    public IReadOnlyList<EtiquetaVisual> EtiquetasResumidas => Situacao is { } s
+        ? EtiquetaVisual.Resumir([.. ApresentacaoDoEstado.Situacao(s.Estado).Where(PedeAtencao).Select(EtiquetaVisual.De)], 2) : [];
 
     public string DicaDaSituacao => string.Join(" · ", EtiquetasDeSituacao.Select(e => e.Texto));
 
-    public IReadOnlyList<EtiquetaVisual> EtiquetasDeOrigin => Situacao is { } s ? [.. ApresentacaoDoEstado.Origin(s.Estado).Select(EtiquetaVisual.De)] : [];
+    /// <summary>Sem o "em dia", que é o estado normal: a célula fica vazia e a dica mostra o upstream.</summary>
+    public IReadOnlyList<EtiquetaVisual> EtiquetasDeOrigin => Situacao is { } s
+        ? [.. ApresentacaoDoEstado.Origin(s.Estado).Where(PedeAtencao).Select(EtiquetaVisual.De)] : [];
+
+    static bool PedeAtencao(EtiquetaDoEstado etiqueta) => etiqueta.Tipo is not (TipoDeEtiquetaDoEstado.Limpo or TipoDeEtiquetaDoEstado.EmDia);
 
     public int Arquivos => Situacao is { } s ? ApresentacaoDoEstado.Arquivos(s.Estado) : 0;
 

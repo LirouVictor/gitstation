@@ -13,15 +13,6 @@ public sealed record PreferenciasDaJanela(
     IReadOnlyList<string>? OrdemDosProjetos = null, IReadOnlyList<string>? ColunasOcultas = null)
 {
     public const string Nome = "janela-principal";
-
-    /// <summary>Largura da janela a partir da qual a coluna Pasta cabe sem apertar as outras.</summary>
-    public const double LarguraMinimaParaPasta = 1180;
-
-    /// <summary>
-    /// A coluna Pasta aparece se o usuário não a escondeu (botão direito no cabeçalho) e se há espaço. Nas linhas detalhadas a mesma
-    /// escolha vale para a pasta embaixo do nome do projeto.
-    /// </summary>
-    public static bool PastaVisivel(bool preferida, double larguraDaJanela) => preferida && larguraDaJanela >= LarguraMinimaParaPasta;
 }
 
 /// <summary>Estado da janela que sobrevive ao fechamento (barra lateral, Saída, fetch automático), por <see cref="Armazenamento{T}"/>.</summary>

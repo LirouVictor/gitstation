@@ -87,15 +87,15 @@ public sealed class LayoutOpcionalTests : IDisposable
     // ---- preferências ----
 
     [Fact]
-    public void As_quatro_opcoes_nascem_desligadas_e_ficam_gravadas()
+    public void As_opcoes_nascem_desligadas_e_ficam_gravadas()
     {
         var padrao = new PreferenciasDeAparencia();
-        (padrao.BarraDeAcoesFlutuante, padrao.AgruparProjetosPorGrupo, padrao.LinhasDetalhadas, padrao.SaidaEmFaixa).Should().Be((false, false, false, false));
+        (padrao.BarraDeAcoesFlutuante, padrao.AgruparProjetosPorGrupo, padrao.SaidaEmFaixa).Should().Be((false, false, false));
 
-        _aparencia.Alterar(p => p with { BarraDeAcoesFlutuante = true, AgruparProjetosPorGrupo = true, LinhasDetalhadas = true, SaidaEmFaixa = true });
+        _aparencia.Alterar(p => p with { BarraDeAcoesFlutuante = true, AgruparProjetosPorGrupo = true, SaidaEmFaixa = true });
 
         var relidas = NovasPreferencias().Valor;
-        (relidas.BarraDeAcoesFlutuante, relidas.AgruparProjetosPorGrupo, relidas.LinhasDetalhadas, relidas.SaidaEmFaixa).Should().Be((true, true, true, true));
+        (relidas.BarraDeAcoesFlutuante, relidas.AgruparProjetosPorGrupo, relidas.SaidaEmFaixa).Should().Be((true, true, true));
     }
 
     [Fact]
@@ -107,7 +107,24 @@ public sealed class LayoutOpcionalTests : IDisposable
         var lidas = NovasPreferencias().Valor;
 
         lidas.LateralClara.Should().BeTrue();
-        (lidas.BarraDeAcoesFlutuante, lidas.AgruparProjetosPorGrupo, lidas.LinhasDetalhadas, lidas.SaidaEmFaixa).Should().Be((false, false, false, false));
+        (lidas.BarraDeAcoesFlutuante, lidas.AgruparProjetosPorGrupo, lidas.SaidaEmFaixa).Should().Be((false, false, false));
+    }
+
+    // Linhas detalhadas, painel Atividade e busca única deixaram de ser opção: as chaves antigas, ligadas ou não, são ignoradas.
+    [Theory]
+    [InlineData("false")]
+    [InlineData("true")]
+    public void Aparencia_com_as_opcoes_que_viraram_padrao_abre_sem_erro(string valor)
+    {
+        Directory.CreateDirectory(_pasta);
+        File.WriteAllText(Path.Combine(_pasta, PreferenciasDeAparencia.Nome + ".json"),
+            "{ \"versao\": 1, \"dados\": { \"linhasDetalhadas\": " + valor + ", \"painelDeAtividades\": " + valor + ", \"buscaUnica\": " + valor
+            + ", \"agruparProjetosPorGrupo\": true, \"lateralClara\": true } }");
+
+        var lidas = NovasPreferencias().Valor;
+
+        (lidas.AgruparProjetosPorGrupo, lidas.LateralClara).Should().Be((true, true), "o resto do arquivo continua valendo");
+        lidas.Should().BeEquivalentTo(new PreferenciasDeAparencia { AgruparProjetosPorGrupo = true, LateralClara = true });
     }
 
     // ---- agrupar por grupo ----
@@ -214,19 +231,13 @@ public sealed class LayoutOpcionalTests : IDisposable
         app.DicaDosOutrosGrupos.Should().BeNull();
     }
 
-    // ---- linhas detalhadas ----
+    // ---- último commit ----
 
     [Fact]
-    public async Task Ultimo_commit_so_e_lido_com_linhas_detalhadas_e_mostra_tempo_e_autor()
+    public async Task Ultimo_commit_e_lido_com_a_situacao_e_mostra_tempo_e_autor()
     {
         var contador = new LeitorDeCommitsContador(new LeitorDeUltimoCommitDeExemplo(_relogio));
         using var grade = Grade(contador);
-        await grade.LerAsync();
-        contador.Leituras.Should().Be(0);
-        grade.Visiveis.Should().OnlyContain(i => i.UltimoCommit == null);
-
-        _aparencia.Alterar(p => p with { LinhasDetalhadas = true });
-        await Task.Yield();
         await grade.LerAsync();
 
         contador.Leituras.Should().BeGreaterThan(0);
@@ -239,7 +250,6 @@ public sealed class LayoutOpcionalTests : IDisposable
     [Fact]
     public async Task Grade_reusa_ultimo_commit_ate_mudar_o_oid()
     {
-        _aparencia.Alterar(p => p with { LinhasDetalhadas = true });
         var leitor = new LeitorComOid();
         var contador = new LeitorDeCommitsContador(leitor);
         using var grade = new GradeDeProjetosViewModel(_projetos, _configuracao, leitor, _coordenador, _relogio, _janela, _aparencia, contador);
@@ -262,7 +272,9 @@ public sealed class LayoutOpcionalTests : IDisposable
     public void Em_faixa_a_Saida_comeca_recolhida_com_38_px_sem_gravar_o_recolhido()
     {
         _aparencia.Alterar(p => p with { SaidaEmFaixa = true });
-        using var saida = Saida(new AtividadeDaSessao());
+        var atividade = new AtividadeDaSessao(relogio: _relogio);
+        atividade.Registrar(Resumo("Fetch", oks: 1, avisos: 0, erros: 0));
+        using var saida = Saida(atividade);
         saida.AlturaDisponivel = 600;
 
         saida.Recolhida.Should().BeTrue();
@@ -272,6 +284,51 @@ public sealed class LayoutOpcionalTests : IDisposable
         _aparencia.Alterar(p => p with { SaidaEmFaixa = false });
         saida.Recolhida.Should().BeFalse();
         saida.EmFaixa.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Atividade_vazia_comeca_recolhida_sem_gravar_e_a_primeira_operacao_abre()
+    {
+        var atividade = new AtividadeDaSessao(relogio: _relogio);
+        using var saida = Saida(atividade);
+        saida.AlturaDisponivel = 600;
+
+        saida.Recolhida.Should().BeTrue();
+        saida.AlturaDaSaida.Should().Be(CalculoDeAlturas.SaidaRecolhida);
+        _janela.Valor.SaidaRecolhida.Should().BeFalse("é a regra do vazio, não a preferência");
+
+        atividade.Registrar(Resumo("Fetch", oks: 1, avisos: 0, erros: 0));
+        saida.Recolhida.Should().BeFalse();
+        atividade.Registrar(Resumo("Pull", oks: 1, avisos: 0, erros: 0));
+        saida.Recolhida.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Abrir_ou_recolher_a_mao_vale_mais_que_a_regra_da_Atividade_vazia()
+    {
+        var atividade = new AtividadeDaSessao(relogio: _relogio);
+        using var saida = Saida(atividade);
+        saida.Alternar();
+        saida.Recolhida.Should().BeFalse("aberta à mão, mesmo vazia");
+        saida.Alternar();
+        atividade.Registrar(Resumo("Fetch", oks: 1, avisos: 0, erros: 0));
+        saida.Recolhida.Should().BeTrue("recolhida à mão não abre sozinha");
+        _janela.Valor.SaidaRecolhida.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Com_operacoes_no_historico_ou_saida_em_faixa_a_regra_do_vazio_nao_vale()
+    {
+        var comHistorico = new AtividadeDaSessao(relogio: _relogio);
+        comHistorico.Registrar(Resumo("Fetch", oks: 1, avisos: 0, erros: 0));
+        using (var saida = Saida(comHistorico)) saida.Recolhida.Should().BeFalse();
+
+        _aparencia.Alterar(p => p with { SaidaEmFaixa = true });
+        var vazia = new AtividadeDaSessao(relogio: _relogio);
+        using var emFaixa = Saida(vazia);
+        emFaixa.Recolhida.Should().BeTrue();
+        vazia.Registrar(Resumo("Fetch", oks: 1, avisos: 0, erros: 0));
+        emFaixa.Recolhida.Should().BeTrue("em faixa, a operação aparece na faixa");
     }
 
     [Fact]
@@ -389,6 +446,52 @@ public sealed class LayoutOpcionalTests : IDisposable
     }
 
     [Fact]
+    public void Cartao_de_stashes_lista_o_mais_antigo_primeiro_e_some_sem_stash()
+    {
+        using var lateral = new BarraLateralViewModel(_projetos, _configuracao, _janela, _aparencia);
+        var agora = new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero);
+        lateral.TemStashes.Should().BeFalse();
+
+        lateral.AtualizarStashes(
+        [
+            (new Projeto("loja-web", @"C:\loja-web"), new StashesDoProjeto(1, agora.AddHours(-3))),
+            (new Projeto("loja-core", @"C:\loja-core"), new StashesDoProjeto(3, agora.AddDays(-12))),
+        ], agora);
+
+        lateral.TemStashes.Should().BeTrue();
+        lateral.Stashes.Select(s => s.Nome).Should().Equal("loja-core", "loja-web");
+        lateral.Stashes[0].Texto.Should().Be("3 · há 1 semana");
+        lateral.Stashes[1].Texto.Should().Be("1 · há 3 h");
+        lateral.Stashes[0].Dica.Should().Contain("3").And.Contain("Clique para ver");
+
+        lateral.AtualizarStashes([], agora);
+        lateral.TemStashes.Should().BeFalse();
+        lateral.Stashes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Linha_de_branches_para_limpar_soma_os_projetos_e_o_cartao_some_sem_nada()
+    {
+        using var lateral = new BarraLateralViewModel(_projetos, _configuracao, _janela, _aparencia);
+        var loja = new Projeto("loja-web", @"C:\loja-web");
+        lateral.AtualizarBranchesParaLimpar(
+        [
+            (loja, new BranchesSobrando(2, 1)),
+            (new Projeto("loja-core", @"C:\loja-core"), new BranchesSobrando(0, 2)),
+        ]);
+
+        (lateral.TemBranchesParaLimpar, lateral.TemEsquecidos).Should().Be((true, true));
+        lateral.TextoDasBranches.Should().Be("5 branches em 2 projetos");
+        lateral.DicaDasBranches.Should().StartWith("2 com upstream apagado e 3 backups antigos");
+        lateral.ProjetosParaLimpar.Should().HaveCount(2);
+
+        lateral.AtualizarBranchesParaLimpar([]);
+        lateral.TemEsquecidos.Should().BeFalse();
+        lateral.AtualizarStashes([(loja, new StashesDoProjeto(1, DateTimeOffset.Now))], DateTimeOffset.Now);
+        lateral.TemEsquecidos.Should().BeTrue("só stash já mostra o cartão");
+    }
+
+    [Fact]
     public void Segmentos_da_barra_de_saude_seguem_a_proporcao_sem_segmento_vazio()
     {
         SegmentosDeSaude.Calcular(0, 0, 0, 100).Should().BeEmpty();
@@ -403,23 +506,9 @@ public sealed class LayoutOpcionalTests : IDisposable
     }
 
     [Fact]
-    public void Atividade_da_lateral_mostra_as_ultimas_quatro_com_titulo_e_detalhe()
+    public void Titulo_da_operacao_diz_em_quantos_projetos()
     {
-        var atividade = new AtividadeDaSessao(relogio: _relogio);
-        using var lateral = new BarraLateralViewModel(_projetos, _configuracao, _janela, _aparencia, atividade, _relogio);
-        lateral.SemAtividade.Should().BeTrue();
-
-        for (var i = 1; i <= 5; i++) atividade.Registrar(Resumo($"Op{i}", oks: i, avisos: 0, erros: 0));
-        atividade.Registrar(Resumo("Fetch", oks: 2, avisos: 1, erros: 0));
-        _relogio.Agora += TimeSpan.FromMinutes(4);
-        lateral.AtualizarAtividade();
-
-        lateral.Atividade.Should().HaveCount(BarraLateralViewModel.AtividadesVisiveis);
-        var fetch = lateral.Atividade[0];
-        fetch.Titulo.Should().Be("Fetch em 3 projetos");
-        fetch.Detalhe.Should().Be("2 ok · 1 aviso · há 4 min");
-        fetch.Situacao.Should().Be(SituacaoDaAtividade.Aviso);
-        lateral.Atividade[1].Titulo.Should().Be("Op5 em 5 projetos");
+        ApresentacaoDaAtividade.Titulo(RegistroDeAtividade.De(Resumo("Fetch", oks: 2, avisos: 1, erros: 0), _relogio.Agora)).Should().Be("Fetch em 3 projetos");
         ApresentacaoDaAtividade.Titulo(RegistroDeAtividade.De(Resumo("Push", 1, 0, 0), _relogio.Agora)).Should().Be("Push em 1 projeto");
     }
 

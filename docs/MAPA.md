@@ -7,7 +7,7 @@ Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e
 | Funcionalidade | App | Core |
 |---|---|---|
 | Janela principal, grade de projetos, barra lateral de grupos | `GitStation.App/Modulos/JanelaPrincipal/JanelaPrincipal*`, `GradeDeProjetosViewModel`, `BarraLateralViewModel` | `GitStation.Core/Estado/` (situação de cada repositório: `LeitorDeSituacao`, `StatusPorcelainV2`) |
-| Painel de atividades por repositório | `JanelaPrincipal/PainelDeAtividade`, `JanelaPrincipal.Atividade` | `Operacoes/AtividadeDaSessao`, `Operacoes/Resultados`, `Personalizacao/PreferenciasDeAparencia` |
+| Painel de atividades por repositório | `JanelaPrincipal/PainelDeAtividade`, `JanelaPrincipal.Atividade` | `Operacoes/AtividadeDaSessao`, `Operacoes/Resultados` |
 | Pull requests na grade | `JanelaPrincipal/GradeDeProjetosViewModel.PullRequests`, `ItemDeProjeto.PullRequest` | `Repos/LeitorDePullRequest` |
 | Barra de pílulas (Fetch, Pull, Commit...) e personalização | `JanelaPrincipal/BarraDeAcoesViewModel`, `OrganizacaoDaBarra`, `JanelaPrincipal.PersonalizarBarra` | `Comandos/` (catálogo) |
 | Menu de contexto do projeto | `JanelaPrincipal/JanelaPrincipal.MenuDaGrade`, `AcoesDoProjeto` | — |
@@ -16,7 +16,7 @@ Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e
 | Grupos | `Configuracoes/PainelDeGrupos` | `Projetos/CatalogoDeProjetos` |
 | Coluna Versão (arquivo e propriedade por projeto) | `JanelaPrincipal/GradeDeProjetosViewModel` | `Estado/ArquivoDeVersao` |
 | Painel Saída e log detalhado do Git | `JanelaPrincipal/SaidaViewModel` | `Saida/` (`SaidaDeOperacoes`, `DetalhesDoGit`) |
-| Layout opcional da tela de projetos (barra flutuante, grupos, linhas detalhadas, Saída em faixa) e lateral com saúde dos grupos, Atividade e anel do fetch | `JanelaPrincipal/JanelaPrincipal.LayoutOpcional`, `GradeDeProjetosViewModel.Layout`, `Controles/BarraDeSaude`, `Controles/AnelDeProgresso` | `Operacoes/AtividadeDaSessao`, `Estado/UltimoCommit`, `Personalizacao/PreferenciasDeAparencia` |
+| Layout opcional da tela de projetos (barra flutuante, grupos, Saída em faixa) e lateral com saúde dos grupos, cartão Esquecidos (branches para limpar, stashes) e anel do fetch | `JanelaPrincipal/JanelaPrincipal.LayoutOpcional`, `GradeDeProjetosViewModel.Layout`, `BarraLateralViewModel`, `StashDaLateral`, `Controles/BarraDeSaude`, `Controles/AnelDeProgresso` | `Operacoes/AtividadeDaSessao`, `Estado/UltimoCommit`, `Estado/StashesGuardados`, `Estado/BranchesParaLimpar`, `Operacoes/Limpeza`, `Personalizacao/PreferenciasDeAparencia` |
 | Paleta Ctrl+K | `Controles/PaletaDeComandos*`, `BuscaDeComandos` | `Comandos/`, `Busca/` |
 
 ## Operações Git

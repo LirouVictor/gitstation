@@ -11,11 +11,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GitStation.App.Tests.JanelaPrincipal;
 
-/// <summary>Opção Busca única: desligada, a tela de sempre; ligada, um campo só no topo que filtra a grade e lista os comandos.</summary>
+/// <summary>Busca única: um campo só no topo que filtra a grade e lista os comandos; Ctrl+K e Ctrl+F levam a ele.</summary>
 public sealed class BuscaUnicaTests
 {
     [Fact]
-    public void Desligada_mantem_a_paleta_e_a_busca_de_projeto_e_ligada_junta_as_duas_no_topo()
+    public void Busca_unica_no_topo_filtra_a_grade_e_lista_os_comandos()
     {
         var dados = Directory.CreateTempSubdirectory("gitstation-busca-unica-");
         try
@@ -61,35 +61,8 @@ public sealed class BuscaUnicaTests
         });
         await Ocioso();
 
-        // Desligada (padrão): tudo como antes.
-        janela.BuscaUnica.Visibility.Should().Be(Visibility.Collapsed);
-        (janela.CampoDeComandos.Visibility, janela.CampoDeBusca.Visibility).Should().Be((Visibility.Visible, Visibility.Visible));
-        (janela.BotaoAtualizarStatus.Visibility, janela.FaixaDaBuscaUnica.Visibility).Should().Be((Visibility.Visible, Visibility.Collapsed));
-        janela.BotaoAtualizarStatus.Content.Should().NotBeNull();
-        await Comando("janela.buscar-projetos");
-        Focado().Should().BeSameAs(janela.CampoDeBusca, "Ctrl+F foca a busca de projeto");
-        // A busca de projeto também espera a pausa da digitação, mas Enter aplica na hora.
-        janela.CampoDeBusca.Text = "zzz";
-        modelo.Grade.Busca.Should().BeEmpty();
-        janela.CampoDeBusca.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(janela.CampoDeBusca)!, 0, Key.Enter)
-        {
-            RoutedEvent = Keyboard.PreviewKeyDownEvent,
-        });
-        modelo.Grade.Busca.Should().Be("zzz");
-        modelo.Grade.LimparBusca();
-        await Ocioso();
-        janela.AbrirPaleta();
-        (paleta.Aberta, paleta.SoLista).Should().Be((true, false), "Ctrl+K abre a paleta de sempre");
-        paleta.Fechar();
-        await Task.Delay(300);
-
-        servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with { BuscaUnica = true });
-        await Ocioso();
-
-        janela.BuscaUnica.Visibility.Should().Be(Visibility.Visible);
-        (janela.CampoDeComandos.Visibility, janela.CampoDeBusca.Visibility).Should().Be((Visibility.Collapsed, Visibility.Collapsed));
-        janela.BotaoAtualizarStatus.Visibility.Should().Be(Visibility.Collapsed, "Atualizar status sai do cabeçalho da grade");
-        janela.AtualizarNaBuscaUnica.IsVisible.Should().BeTrue("e vem para o lado da busca única");
+        janela.BuscaUnica.IsVisible.Should().BeTrue();
+        janela.AtualizarNaBuscaUnica.IsVisible.Should().BeTrue("Atualizar status fica ao lado da busca única");
         janela.AtualizarNaBuscaUnica.Content.Should().BeNull("só com o ícone");
         janela.AtualizarNaBuscaUnica.ToolTip.Should().Be("Atualizar status (F5)");
         janela.Cabecalho.Visibility.Should().Be(Visibility.Visible, "sem a barra flutuante, a linha do título fica");
@@ -97,6 +70,14 @@ public sealed class BuscaUnicaTests
 
         await Comando("janela.buscar-projetos");
         Focado().Should().BeSameAs(janela.BuscaUnica, "Ctrl+F foca a busca única");
+        // A grade espera a pausa da digitação, mas Enter aplica na hora (e leva o foco para a grade).
+        janela.BuscaUnica.Text = "zzz";
+        modelo.Grade.Busca.Should().BeEmpty();
+        Tecla(Key.Enter);
+        modelo.Grade.Busca.Should().Be("zzz");
+        modelo.Grade.LimparBusca();
+        await Task.Delay(300);
+        await Ocioso();
         janela.AbrirPaleta();
         Focado().Should().BeSameAs(janela.BuscaUnica, "Ctrl+K também");
         (paleta.Aberta, paleta.SoLista).Should().Be((true, true), "abre só a lista, embaixo da busca");
@@ -148,11 +129,5 @@ public sealed class BuscaUnicaTests
         await Ocioso();
         janela.Cabecalho.Visibility.Should().Be(Visibility.Visible);
         (janela.AreaDeGrade.Margin.Top, janela.EspacoDaGrade.Margin.Top).Should().Be((0, 0));
-
-        servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with { BuscaUnica = false });
-        await Ocioso();
-        (janela.BuscaUnica.Visibility, janela.CampoDeBusca.Visibility).Should().Be((Visibility.Collapsed, Visibility.Visible));
-        (janela.BotaoAtualizarStatus.Visibility, janela.AtualizarNaBuscaUnica.IsVisible).Should().Be((Visibility.Visible, false));
-        janela.BotaoAtualizarStatus.Content.Should().NotBeNull();
     }
 }

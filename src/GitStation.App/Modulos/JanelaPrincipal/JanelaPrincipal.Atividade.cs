@@ -12,8 +12,7 @@ enum VistaDoPainel { Saida, Atividade, Log }
 
 public partial class JanelaPrincipal
 {
-    bool _atividadeAtiva;
-    VistaDoPainel _vista = VistaDoPainel.Saida;
+    VistaDoPainel _vista = VistaDoPainel.Atividade;
     RegistroDeAtividade? _logDoLoteExibido;
     AtividadeDaSessao? _atividade;
     IServicoDeDialogos? _dialogosDaAtividade;
@@ -24,7 +23,7 @@ public partial class JanelaPrincipal
         (_atividade, _dialogosDaAtividade) = (atividade, dialogos);
         void Atualizar() => Dispatcher.InvokeAsync(() =>
         {
-            if (_atividadeAtiva) DetalhesDaAtividade.Exibir(atividade.Historico, _logDoLoteExibido ?? atividade.Ultimo);
+            DetalhesDaAtividade.Exibir(atividade.Historico, _logDoLoteExibido ?? atividade.Ultimo);
             AtualizarAcoesDoPainel();
         });
         DetalhesDaAtividade.Carregar += preferido => DetalhesDaAtividade.Exibir(atividade.Historico, preferido);
@@ -33,15 +32,7 @@ public partial class JanelaPrincipal
         DetalhesDaAtividade.ConfigurarRemoto += edicaoGit.RemotosAsync;
         atividade.Mudou += Atualizar;
         Closed += (_, _) => atividade.Mudou -= Atualizar;
-    }
-
-    void AplicarPreferenciaDaAtividade(bool ativa)
-    {
-        if (_atividadeAtiva == ativa) return;
-        _atividadeAtiva = ativa;
-        _vista = ativa ? VistaDoPainel.Atividade : VistaDoPainel.Saida;
-        if (ativa) DetalhesDaAtividade.Recarregar();
-        else LimparLogDoLote();
+        DetalhesDaAtividade.Recarregar();
         AtualizarVisibilidadeDaAtividade();
     }
 
@@ -51,7 +42,7 @@ public partial class JanelaPrincipal
     /// </summary>
     void AtualizarVisibilidadeDaAtividade()
     {
-        var vista = _atividadeAtiva ? _vista : VistaDoPainel.Saida;
+        var vista = _vista;
         var faixa = FaixaDaSaida.Visibility == Visibility.Visible;
         PainelDaSaida.Visibility = Visivel(vista == VistaDoPainel.Saida);
         DetalhesDaAtividade.Visibility = Visivel(vista == VistaDoPainel.Atividade && !_modelo.Saida.Recolhida);
@@ -62,11 +53,9 @@ public partial class JanelaPrincipal
         if (faixa || vista != VistaDoPainel.Saida) UltimaLinhaDaSaida.Visibility = Visibility.Collapsed;
         else UltimaLinhaDaSaida.ClearValue(VisibilityProperty);
         AcoesDaSaida.Visibility = Visivel(!faixa && vista == VistaDoPainel.Saida);
-        // Sem o seletor, a Saída fica como era: 4 px entre Limpar e o botão de recolher.
-        AcoesDaSaida.Margin = new Thickness(12, 0, _atividadeAtiva ? 8 : 4, 0);
-        AcoesDaAtividade.Visibility = Visivel(!faixa && vista == VistaDoPainel.Atividade);
+        // Retomar e Limpar agem sobre a lista: recolhida, ela não está à vista e os botões (quase sempre desabilitados) só poluíam.
+        AcoesDaAtividade.Visibility = Visivel(!faixa && vista == VistaDoPainel.Atividade && !_modelo.Saida.Recolhida);
         CopiarLogDoLote.Visibility = Visivel(!faixa && vista == VistaDoPainel.Log);
-        SeletorDeVistas.Visibility = Visivel(_atividadeAtiva);
         _sincronizandoSeletor = true;
         VistaSaida.IsChecked = vista == VistaDoPainel.Saida;
         VistaAtividade.IsChecked = vista == VistaDoPainel.Atividade;

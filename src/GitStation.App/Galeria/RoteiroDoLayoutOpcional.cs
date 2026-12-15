@@ -10,9 +10,9 @@ using GitStation.Core.Saida;
 namespace GitStation.App.Galeria;
 
 /// <summary>
-/// Parte da <c>--galeria-principal</c>: liga as quatro opções de layout da tela de projetos (barra flutuante, grupos, linhas
-/// detalhadas e Saída em faixa), registra operações de exemplo na Atividade da lateral e captura nos dois temas. No fim, desliga
-/// as opções de novo.
+/// Parte da <c>--galeria-principal</c>: liga as opções de layout da tela de projetos (barra flutuante, grupos e Saída em faixa),
+/// registra operações de exemplo na Atividade e captura nos dois temas, com a busca única e o painel Atividade, que são
+/// fixos. No fim, volta as opções ao que eram.
 /// </summary>
 public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDeAparencia preferencias, JanelaPrincipalViewModel modelo, AtividadeDaSessao atividade)
 {
@@ -26,7 +26,7 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
         atividade.Registrar(Resumo("Fetch", oks: 2, avisos: 1, erros: 0));
         try
         {
-            preferencias.Alterar(p => p with { BarraDeAcoesFlutuante = true, AgruparProjetosPorGrupo = true, LinhasDetalhadas = true, SaidaEmFaixa = true });
+            preferencias.Alterar(p => p with { BarraDeAcoesFlutuante = true, AgruparProjetosPorGrupo = true, SaidaEmFaixa = true });
             foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro })
             {
                 tema.Trocar(id, animar: false);
@@ -38,7 +38,6 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 Conferir($"{id}: barra flutuante numa linha só (modo {janela.BarraDeAcoes.Modo})", janela.BarraDeAcoes.Modo != Controles.ModoDaBarra.Linhas);
                 Conferir($"{id}: grade agrupada", janela.Grade.Items.Groups is { Count: > 1 });
                 Conferir($"{id}: Saída em faixa recolhida", modelo.Saida is { EmFaixa: true, Recolhida: true });
-                Conferir($"{id}: Atividade da lateral com as operações de exemplo", modelo.BarraLateral.Atividade.Count >= 3);
                 Conferir($"{id}: linhas detalhadas, a coluna Projeto cabe o nome ({janela.ColunaProjeto.ActualWidth:0} px, mínimo 165)",
                     janela.ColunaProjeto.ActualWidth >= 165);
                 Conferir($"{id}: linhas detalhadas, a Situação cabe as etiquetas ({janela.ColunaSituacao.ActualWidth:0} px, mínimo 200)",
@@ -60,7 +59,7 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 await esperar(300);
             }
             await BuscaUnicaAsync(janela, salvar, esperar, antes);
-            await PainelDeAtividadeAsync(janela, salvar, esperar, antes);
+            await PainelDeAtividadeAsync(janela, salvar, esperar);
         }
         finally
         {
@@ -70,9 +69,8 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
         return _verificacoes;
     }
 
-    async Task PainelDeAtividadeAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar, PreferenciasDeAparencia antes)
+    async Task PainelDeAtividadeAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar)
     {
-        preferencias.Alterar(_ => antes with { PainelDeAtividades = true });
         modelo.Grade.Busca = "loja";
         modelo.Saida.Abrir();
         var web = modelo.Grade.Visiveis.Single(i => i.Nome == "loja-web");
@@ -121,8 +119,6 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                 janela.VistaAtividade.IsChecked = true;
                 painel.Resultados.SelectedIndex = 0;
             }
-            preferencias.Alterar(p => p with { PainelDeAtividades = false });
-            Conferir("painel desativado libera a Saída", !painel.IsVisible && janela.PainelDaSaida.IsVisible);
         }
         finally
         {
@@ -131,24 +127,19 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
         }
     }
 
-    // Opção Busca única, sozinha e com o resto do layout opcional: campo no topo, lista de comandos e busca sem resultado.
+    // Busca única, com as opções desligadas e com o resto do layout opcional: campo no topo, lista de comandos e busca sem resultado.
     async Task BuscaUnicaAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar, PreferenciasDeAparencia antes)
     {
         foreach (var junto in new[] { false, true })
         {
-            preferencias.Alterar(_ => antes with
-            {
-                BuscaUnica = true, BarraDeAcoesFlutuante = junto, AgruparProjetosPorGrupo = junto, LinhasDetalhadas = junto, SaidaEmFaixa = junto,
-            });
+            preferencias.Alterar(_ => antes with { BarraDeAcoesFlutuante = junto, AgruparProjetosPorGrupo = junto, SaidaEmFaixa = junto });
             var sufixo = junto ? "-layout-opcional" : "";
             foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro })
             {
                 tema.Trocar(id, animar: false);
                 await esperar(600);
-                Conferir($"{id}{sufixo}: busca única no topo e busca de projeto fora do cabeçalho",
-                    janela.BuscaUnica.IsVisible && !janela.CampoDeBusca.IsVisible && !janela.CampoDeComandos.IsVisible);
-                Conferir($"{id}{sufixo}: Atualizar status ao lado da busca, só com o ícone, e fora do cabeçalho da grade",
-                    janela.AtualizarNaBuscaUnica is { IsVisible: true, Content: null } && janela.BotaoAtualizarStatus.Visibility == Visibility.Collapsed);
+                Conferir($"{id}{sufixo}: busca única no topo", janela.BuscaUnica.IsVisible);
+                Conferir($"{id}{sufixo}: Atualizar status ao lado da busca, só com o ícone", janela.AtualizarNaBuscaUnica is { IsVisible: true, Content: null });
                 if (junto)
                     Conferir($"{id}{sufixo}: com a barra flutuante, a linha do título some", janela.Cabecalho.Visibility == Visibility.Collapsed);
                 var fimDaArea = janela.AreaDeGrade.TranslatePoint(new Point(0, janela.AreaDeGrade.ActualHeight), janela).Y;

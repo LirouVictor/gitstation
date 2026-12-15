@@ -7,9 +7,9 @@ using GitStation.Core.Projetos;
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
 /// <summary>
-/// Opções de layout da grade (Configurações &gt; Aparência): agrupar pelos grupos da lateral e linhas detalhadas, que
-/// pedem o último commit de cada projeto. O último commit é lido depois da situação, em paralelo e fora da tela, e só
-/// com a opção ligada: a situação aparece no mesmo tempo de antes.
+/// Opções de layout da grade (Configurações &gt; Aparência), como agrupar pelos grupos da lateral, e o último commit de cada
+/// projeto para a coluna "Último commit". O último commit é lido depois da situação, em paralelo e fora da tela: a situação
+/// aparece no mesmo tempo de antes.
 /// </summary>
 public sealed partial class GradeDeProjetosViewModel
 {
@@ -22,11 +22,16 @@ public sealed partial class GradeDeProjetosViewModel
     public IReadOnlyDictionary<string, SaudeDoProjeto> Saude() =>
         _todos.Where(i => i.Saude != SaudeDoProjeto.Desconhecida).ToDictionary(i => i.Caminho, i => i.Saude, StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Projetos com stash guardado pela última leitura, para o cartão da lateral.</summary>
+    public IReadOnlyList<(Projeto Projeto, StashesDoProjeto Stashes)> Stashes() =>
+        [.. _todos.Where(i => i.Situacao?.Estado.Stashes is not null).Select(i => (i.Projeto, i.Situacao!.Estado.Stashes!))];
+
+    /// <summary>Projetos com branch para limpar (upstream apagado, backup antigo) pela última leitura.</summary>
+    public IReadOnlyList<(Projeto Projeto, BranchesSobrando Branches)> ParaLimpar() =>
+        [.. _todos.Where(i => i.Situacao?.Estado.ParaLimpar is { Total: > 0 }).Select(i => (i.Projeto, i.Situacao!.Estado.ParaLimpar!))];
+
     /// <summary>Opção "Agrupar projetos por grupo".</summary>
     public bool Agrupar { get; private set; }
-
-    /// <summary>Opção "Linhas detalhadas": a tela troca as células e a grade lê o último commit.</summary>
-    public bool Detalhadas { get; private set; }
 
     /// <summary>Opção "Outros grupos na linha".</summary>
     public bool OutrosGruposNaLinha { get; private set; }
@@ -45,18 +50,11 @@ public sealed partial class GradeDeProjetosViewModel
 
     void AplicarAparencia(PreferenciasDeAparencia p)
     {
-        var lerCommits = p.LinhasDetalhadas && !Detalhadas;
         if (Agrupar != p.AgruparProjetosPorGrupo)
         {
             Agrupar = p.AgruparProjetosPorGrupo;
             OnPropertyChanged(nameof(Agrupar));
             OnPropertyChanged(nameof(LinhasEquivalentes));
-        }
-
-        if (Detalhadas != p.LinhasDetalhadas)
-        {
-            Detalhadas = p.LinhasDetalhadas;
-            OnPropertyChanged(nameof(Detalhadas));
         }
 
         if (OutrosGruposNaLinha != p.OutrosGruposNaLinha)
@@ -65,8 +63,6 @@ public sealed partial class GradeDeProjetosViewModel
             OnPropertyChanged(nameof(OutrosGruposNaLinha));
             MostrarOutrosGrupos();
         }
-
-        if (lerCommits && !Lendo) LerUltimosCommitsAsync([.. _todos.Select(i => i.Projeto)]).SemEsperar();
     }
 
     /// <summary>Um <see cref="GrupoDaGrade"/> por grupo da lateral, na ordem dela; "Sem grupo" no fim. Guarda o recolhido entre reconstruções.</summary>

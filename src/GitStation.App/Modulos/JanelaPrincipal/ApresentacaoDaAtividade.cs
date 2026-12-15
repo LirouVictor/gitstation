@@ -5,7 +5,7 @@ using GitStation.Core.Operacoes;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
-/// <summary>Textos e etiquetas de uma operação terminada, iguais na faixa da Saída e na Atividade da lateral.</summary>
+/// <summary>Textos e etiquetas de uma operação terminada: a faixa da Saída e o título do Log do lote.</summary>
 public static class ApresentacaoDaAtividade
 {
     /// <summary>"2 ok", "1 aviso", "1 erro": só as que têm contagem, nas cores do resultado.</summary>
@@ -22,8 +22,4 @@ public static class ApresentacaoDaAtividade
     public static string Titulo(RegistroDeAtividade registro) => registro.Projetos == 1
         ? Textos.Formatar("AtividadeEmUmProjeto", registro.Operacao)
         : Textos.Formatar("AtividadeEmProjetos", registro.Operacao, registro.Projetos);
-
-    /// <summary>"2 ok · 1 aviso · há 4 min".</summary>
-    public static string Detalhe(RegistroDeAtividade registro, DateTimeOffset agora) =>
-        string.Join(" · ", Etiquetas(registro).Select(e => e.Texto).Append(DataRelativa.Texto(registro.Quando, agora)));
 }

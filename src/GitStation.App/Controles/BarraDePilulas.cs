@@ -104,6 +104,9 @@ public sealed class BarraDePilulas : Panel
         return new Size(layout.Largura, layout.Altura);
     }
 
+    internal double LarguraCompleta(double espaco) =>
+        CalculoDaBarra.Total(MedirFilhos().Select(filho => _medidas[filho].Completa).ToArray(), espaco);
+
     internal double LarguraCompacta(double espaco) =>
         CalculoDaBarra.Total(MedirFilhos().Select(filho => _medidas[filho].Compacta).ToArray(), espaco);
 

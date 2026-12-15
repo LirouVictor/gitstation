@@ -5,7 +5,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Operacoes;
-using GitStation.Core.Personalizacao;
 using GitStation.Core.Saida;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,8 +21,6 @@ public sealed class PainelDeAtividadeTests
         {
             var arquivo = new Armazenamento<RegistroDeAtividade[]>(dados, "atividades");
             arquivo.Salvar([Registro("segundo"), Registro("primeiro")]).EhOk.Should().BeTrue();
-            new Armazenamento<PreferenciasDeAparencia>(dados, PreferenciasDeAparencia.Nome)
-                .Salvar(new() { PainelDeAtividades = true }).EhOk.Should().BeTrue();
 
             WpfDeTeste.Executar(() =>
             {
@@ -66,8 +63,6 @@ public sealed class PainelDeAtividadeTests
         try
         {
             new Armazenamento<RegistroDeAtividade[]>(dados, "atividades").Salvar([Registro("primeiro")]).EhOk.Should().BeTrue();
-            new Armazenamento<PreferenciasDeAparencia>(dados, PreferenciasDeAparencia.Nome)
-                .Salvar(new() { PainelDeAtividades = true }).EhOk.Should().BeTrue();
 
             ComJanela(dados, janela =>
             {
@@ -101,24 +96,17 @@ public sealed class PainelDeAtividadeTests
     }
 
     [Fact]
-    public void Sem_operacoes_o_segmento_Log_fica_desabilitado_e_sem_o_painel_Atividade_nao_ha_seletor()
+    public void Sem_operacoes_abre_na_Atividade_com_o_segmento_Log_desabilitado()
     {
         var pasta = Directory.CreateTempSubdirectory("gitstation-seletor-sem-log-");
         var dados = new PastaDeDados(pasta.FullName);
         try
         {
-            var preferencias = new Armazenamento<PreferenciasDeAparencia>(dados, PreferenciasDeAparencia.Nome);
-            preferencias.Salvar(new() { PainelDeAtividades = true }).EhOk.Should().BeTrue();
             ComJanela(dados, janela =>
             {
                 janela.SeletorDeVistas.IsVisible.Should().BeTrue();
+                janela.VistaAtividade.IsChecked.Should().BeTrue("o painel abre na Atividade");
                 janela.VistaLog.IsEnabled.Should().BeFalse();
-            });
-            preferencias.Salvar(new() { PainelDeAtividades = false }).EhOk.Should().BeTrue();
-            ComJanela(dados, janela =>
-            {
-                janela.SeletorDeVistas.IsVisible.Should().BeFalse();
-                janela.PainelDaSaida.IsVisible.Should().BeTrue();
                 janela.BotaoSaida.IsVisible.Should().BeTrue();
                 // Depois de um clique, nem o Log detalhado nem o cabeçalho de grupo ficam com o destaque de foco: só o teclado mostra.
                 janela.LogDetalhado.FocusVisualStyle.Should().BeSameAs(janela.FindResource("Foco.Pilula"));

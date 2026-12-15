@@ -55,11 +55,8 @@
   <data name="BranchesQueContem" xml:space="preserve"><value>Branches que contêm</value></data>
   <data name="BranchTagHistorico" xml:space="preserve"><value>Branch ou tag do histórico</value></data>
   <data name="BuscarHistoricoDica" xml:space="preserve"><value>Mensagem, hash ou autor (Ctrl+F)</value></data>
-  <data name="BuscarProjeto" xml:space="preserve"><value>Buscar projeto</value></data>
   <data name="BuscarSegundoPlano" xml:space="preserve"><value>Rodar git fetch --all em segundo plano</value></data>
   <data name="BuscaTodasAbasDica" xml:space="preserve"><value>Aplica a busca e os filtros de branch, autor e datas a todos os projetos.</value></data>
-  <data name="CabecalhoProjetos" xml:space="preserve"><value>Cabeçalho de projetos</value></data>
-  <data name="CabecalhoProjetosDica" xml:space="preserve"><value>Reúne título, ações e busca em uma linha quando há espaço.</value></data>
   <data name="CadastrarChaveSsh" xml:space="preserve"><value>No GitHub, confira se a chave pública correspondente está cadastrada na sua conta. Depois, clique em Salvar nesta janela.</value></data>
   <data name="CaminhoChavePpk" xml:space="preserve"><value>Caminho da chave PPK</value></data>
   <data name="CaminhoPlink" xml:space="preserve"><value>Caminho do Plink</value></data>
@@ -242,7 +239,6 @@
   <data name="DivisoriaSaida" xml:space="preserve"><value>Divisória da Saída</value></data>
   <data name="EditorCodigo" xml:space="preserve"><value>Editor de código</value></data>
   <data name="EditorCodigoDica" xml:space="preserve"><value>Diff, conflito e prévia de arquivos do Explorador do repositório. As janelas abertas mudam na hora.</value></data>
-  <data name="EmUmaLinha" xml:space="preserve"><value>Em uma linha</value></data>
   <data name="EmUso" xml:space="preserve"><value>Em uso: </value></data>
   <data name="EnderecoRemoto" xml:space="preserve"><value>Endereço do remoto</value></data>
   <data name="EnfileirarCommitsDica" xml:space="preserve"><value>Adiciona os commits à fila. Configure o destino na janela da fila.</value></data>
@@ -744,6 +740,7 @@
   <data name="GradeAlterados" xml:space="preserve"><value>{0} alterados</value></data>
   <data name="GradeNaoVersionado" xml:space="preserve"><value>{0} não versionado</value></data>
   <data name="GradeNaoVersionados" xml:space="preserve"><value>{0} não versionados</value></data>
+  <data name="GradeLendo" xml:space="preserve"><value>lendo…</value></data>
   <data name="GradeLimpo" xml:space="preserve"><value>limpo</value></data>
   <data name="GradeSemUpstream" xml:space="preserve"><value>sem upstream</value></data>
   <data name="GradeUpstreamIndisponivel" xml:space="preserve"><value>upstream indisponível</value></data>
@@ -828,6 +825,14 @@
   <data name="StashesAplicarManter" xml:space="preserve"><value>Stashes · aplicar e manter</value></data>
   <data name="StashesAplicarRemover" xml:space="preserve"><value>Stashes · aplicar e remover</value></data>
   <data name="StashesBuscar" xml:space="preserve"><value>Buscar stashes</value></data>
+  <data name="EsquecidosMaiusculo" xml:space="preserve"><value>ESQUECIDOS</value></data>
+  <data name="BranchesParaLimpar" xml:space="preserve"><value>Branches para limpar</value></data>
+  <data name="BranchesParaLimparQuantidade" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="BranchesParaLimparDica" xml:space="preserve"><value>{0} com upstream apagado e {1} backups antigos (30 dias ou mais), {2}. Clique para revisar e escolher o que apagar.</value></data>
+  <data name="BranchesParaLimparLista" xml:space="preserve"><value>Branches com upstream apagado e backups antigos. As que têm commits só nelas vêm desmarcadas.</value></data>
+  <data name="StashesQuantidadeEIdade" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="StashesDica" xml:space="preserve"><value>Stashes guardados: {0}. O mais antigo é de {1}. Clique para ver e aplicar.</value></data>
+  <data name="StashesDicaSemData" xml:space="preserve"><value>Stashes guardados: {0}. Clique para ver e aplicar.</value></data>
   <data name="StashesOrdenar" xml:space="preserve"><value>Ordenar stashes por data</value></data>
   <data name="StashesMaisRecentes" xml:space="preserve"><value>Mais recentes primeiro</value></data>
   <data name="StashesMaisAntigos" xml:space="preserve"><value>Mais antigos primeiro</value></data>
@@ -1052,8 +1057,6 @@
   <data name="BarraAcoesFlutuanteDescricao" xml:space="preserve"><value>Barra de ações flutuante: aparece sobre a grade só quando há projetos marcados</value></data>
   <data name="AgruparPorGrupo" xml:space="preserve"><value>Agrupar projetos por grupo</value></data>
   <data name="AgruparPorGrupoDescricao" xml:space="preserve"><value>Agrupar projetos por grupo: um bloco recolhível para cada grupo da lateral</value></data>
-  <data name="LinhasDetalhadas" xml:space="preserve"><value>Linhas detalhadas</value></data>
-  <data name="LinhasDetalhadasDescricao" xml:space="preserve"><value>Linhas detalhadas: pasta sob o nome do projeto e a coluna Último commit</value></data>
   <data name="OutrosGruposNaLinha" xml:space="preserve"><value>Outros grupos na linha</value></data>
   <data name="OutrosGruposNaLinhaDescricao" xml:space="preserve"><value>Outros grupos na linha: etiqueta ao lado do nome com os outros grupos do projeto, além do principal</value></data>
   <data name="OutrosGruposUm" xml:space="preserve"><value>também em {0}</value></data>
@@ -1061,8 +1064,6 @@
   <data name="OutrosGruposDica" xml:space="preserve"><value>Também em: {0}</value></data>
   <data name="SaidaEmFaixa" xml:space="preserve"><value>Saída recolhida em faixa</value></data>
   <data name="SaidaEmFaixaDescricao" xml:space="preserve"><value>Saída recolhida em faixa: mostra o resumo da última operação e abre o log quando você pedir</value></data>
-  <data name="BuscaUnica" xml:space="preserve"><value>Busca única no topo</value></data>
-  <data name="BuscaUnicaDescricao" xml:space="preserve"><value>Busca única no topo: digitar filtra os projetos e lista os comandos que batem; Ctrl+K e Ctrl+F levam a ela</value></data>
   <data name="AtalhoBuscarProjetoOuComando" xml:space="preserve"><value>Buscar projeto ou comando</value></data>
   <data name="UltimoCommit" xml:space="preserve"><value>Último commit</value></data>
   <data name="DesmarcarTodos" xml:space="preserve"><value>Desmarcar todos</value></data>
@@ -1082,9 +1083,6 @@
   <data name="FaixaErros" xml:space="preserve"><value>{0} erros</value></data>
   <data name="AtividadeEmUmProjeto" xml:space="preserve"><value>{0} em 1 projeto</value></data>
   <data name="AtividadeEmProjetos" xml:space="preserve"><value>{0} em {1} projetos</value></data>
-  <data name="AtividadeMaiusculo" xml:space="preserve"><value>ATIVIDADE</value></data>
-  <data name="AtividadeVazia" xml:space="preserve"><value>Nenhuma operação nesta sessão</value></data>
-  <data name="AtividadeAbrirNaSaida" xml:space="preserve"><value>Abrir esta operação na Saída</value></data>
   <data name="SaudeLimpo" xml:space="preserve"><value>limpo</value></data>
   <data name="SaudeAlterado" xml:space="preserve"><value>alterado</value></data>
   <data name="SaudeAtencao" xml:space="preserve"><value>atenção</value></data>
@@ -1295,15 +1293,12 @@
   <data name="BuscaLimite" xml:space="preserve"><value> · limite atingido em {0}; refine a busca</value></data>
   <data name="BuscaComFalha" xml:space="preserve"><value> · {0} com falha</value></data>
   <data name="BuscaResumo" xml:space="preserve"><value>{0}/{1} projetos · {2}</value></data>
-  <data name="AtalhoBuscarComando" xml:space="preserve"><value>Buscar comando ou ação…</value></data>
   <data name="AtalhoRecolherBarra" xml:space="preserve"><value>Recolher ou expandir a barra lateral</value></data>
   <data name="AtalhoExpandirBarra" xml:space="preserve"><value>Expandir a barra lateral</value></data>
-  <data name="AtalhoLerDeNovo" xml:space="preserve"><value>Ler a situação de novo</value></data>
   <data name="ConfigEscolhaPlink" xml:space="preserve"><value>Escolha o Plink do PuTTY</value></data>
   <data name="ConfigEscolhaChave" xml:space="preserve"><value>Escolha a chave do PuTTY</value></data>
   <data name="ConfigFiltroChave" xml:space="preserve"><value>Chave do PuTTY (*.ppk)|*.ppk</value></data>
   <data name="ConfigPastaTortoise" xml:space="preserve"><value>Pasta bin do TortoiseGit</value></data>
-  <data name="AtalhoBuscarProjeto" xml:space="preserve"><value>Buscar projeto</value></data>
   <data name="PaletaIndisponivel" xml:space="preserve"><value>Indisponível no momento</value></data>
   <data name="GrupoCmdProjeto" xml:space="preserve"><value>Projeto</value></data>
   <data name="GrupoCmdMais" xml:space="preserve"><value>Mais</value></data>
@@ -1364,7 +1359,7 @@ Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou escolha TortoiseGit ou 
   <data name="InterativoReescrever" xml:space="preserve"><value>Reescrever os commits de {0}?</value></data>
   <data name="FilaPausada" xml:space="preserve"><value>Fila pausada · {0}.</value></data>
   <data name="FilaConcluidaResumo" xml:space="preserve"><value>Fila concluída · {0}.</value></data>
-  <data name="GradePastaEmbaixoDoNome" xml:space="preserve"><value>Nas linhas detalhadas, a pasta aparece embaixo do nome do projeto.</value></data>
+  <data name="GradePastaEmbaixoDoNome" xml:space="preserve"><value>A pasta aparece embaixo do nome do projeto.</value></data>
   <data name="GradeRestaurarOrdem" xml:space="preserve"><value>Restaurar ordem dos projetos</value></data>
   <data name="GrupoDicaArrastar" xml:space="preserve"><value>Arraste para mudar a ordem dos grupos (ou use o menu do botão direito)</value></data>
   <data name="GrupoMoverParaCima" xml:space="preserve"><value>Mover para cima</value></data>
@@ -1548,7 +1543,6 @@ Log: {1}</value></data>
   <data name="FerrTagsBackupAjuda" xml:space="preserve"><value>Desmarcado, o backup fica só neste computador.</value></data>
   <data name="FerrAtualizarMarcadas" xml:space="preserve"><value>Atualizar marcadas</value></data>
   <data name="AtividadePainel" xml:space="preserve"><value>Atividade</value></data>
-  <data name="AtividadePainelDescricao" xml:space="preserve"><value>Mostrar painel de atividades por repositório</value></data>
   <data name="AtividadeMarcarParaRetomar" xml:space="preserve"><value>Marcar para retomar</value></data>
   <data name="AtividadeFiltrar" xml:space="preserve"><value>Filtrar resultados</value></data>
   <data name="AtividadeTodos" xml:space="preserve"><value>Todos</value></data>

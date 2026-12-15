@@ -14,8 +14,8 @@ For setup and your first batch operation, see the [README](../README.md#installa
 - **Branches, tags and stashes.** Local branch management, bulk deletion of branches and tags, an update for tags that moved on origin, and a searchable stash list that applies one or several entries.
 - **Safety.** Destructive operations check the repository state again before running and keep a local backup branch. Backups only go to origin when you check the option to send them. Protected branches and a commit message convention keep you from pushing to the wrong place.
 - **Checkout rules.** After a checkout, align the dependencies of other repositories by the version recorded in the commit (for example, the `framework.version` property of `pom.xml`).
-- **Light and dark themes**, color families and an accent color. The code editor has its own theme (GitStation, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai), monospaced font, size and ligatures. Layout options include a floating action bar, a grid grouped by group, detailed rows, a collapsed Output and a single search at the top.
-- **Configurable shortcuts** and a command palette (Ctrl+K).
+- **Light and dark themes**, color families and an accent color. The code editor has its own theme (GitStation, Dracula, Catppuccin, One Dark, GitHub, Solarized, Monokai), monospaced font, size and ligatures. The repository grid shows the folder under each name and a Last commit column, and one search at the top filters repositories and lists commands. Layout options include a floating action bar, a grid grouped by group and a collapsed Output.
+- **Configurable shortcuts** and commands from the search at the top (Ctrl+K).
 - **English and Portuguese** interface, chosen in Settings → Appearance and interface.
 - **Updates** from inside the app, with the release history available offline.
 
@@ -131,7 +131,7 @@ In **Settings → Appearance and interface** (Ctrl+,) choose the theme, color fa
 
 Appearance, shortcut and icon changes are saved as you edit. The footer confirms the write or reports an error. **Undo customization** restores the appearance and shortcuts from when you opened Settings. Options such as whether Output starts collapsed are marked as requiring **Save**. The footer shows when manual changes are pending.
 
-**Repository screen layout** has options that start off: **Floating action bar**, **Group repositories** (one collapsible block per group), **Detailed rows** (folder under the name and a Last commit column), **Collapsed output strip**, **Other groups in the row** and **Single search at the top**, which combines the command palette and the repository search in one field. **Shortcuts** and **Icons** are in the following sections.
+**Repository screen layout** has options that start off: **Floating action bar**, **Group repositories** (one collapsible block per group), **Collapsed output strip** and **Other groups in the row**. The rest is always on: rows show the folder under the name and a Last commit column, the bottom panel has the Activity view, and the search at the top filters the repositories and lists the matching commands (Ctrl+K and Ctrl+F go to it). **Shortcuts** and **Icons** are in the following sections.
 
 For HTTPS remotes on GitHub, use the Git Credential Manager of Git for Windows. In **Settings → SSH**, choose **Git configuration**, **OpenSSH** or **Plink (PuTTY / Pageant)** with a `.ppk` key, and use **Test SSH access** with the URL of a repository.
 

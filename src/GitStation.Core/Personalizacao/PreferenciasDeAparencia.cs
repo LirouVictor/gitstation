@@ -12,9 +12,6 @@ public enum TamanhoDeFonte { Pequeno, Normal, Grande }
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ModeloDaBarra { A, B, C, D }
 
-[JsonConverter(typeof(JsonStringEnumConverter))]
-public enum ModeloDoCabecalhoDeProjetos { Padrao, EmUmaLinha }
-
 /// <summary>
 /// Tudo o que o usuário personaliza, em <c>aparencia.json</c>. <see cref="Modo"/> nulo = ainda não escolhido:
 /// vale o lado (claro/escuro) do tema salvo em <c>tema.json</c>. <see cref="CorDeDestaque"/> nula = a do tema.
@@ -33,8 +30,6 @@ public sealed record PreferenciasDeAparencia
 
     public ModeloDaBarra Barra { get; init; } = ModeloDaBarra.A;
 
-    public ModeloDoCabecalhoDeProjetos CabecalhoDeProjetos { get; init; } = ModeloDoCabecalhoDeProjetos.Padrao;
-
     public bool ReduzirMovimento { get; init; }
 
     /// <summary>Barra lateral com as cores do centro. Desligado, o Claro do programa tem a lateral azul-marinho.</summary>
@@ -46,19 +41,11 @@ public sealed record PreferenciasDeAparencia
     /// <summary>A grade agrupa os projetos pelos grupos da lateral, com cabeçalho recolhível por grupo.</summary>
     public bool AgruparProjetosPorGrupo { get; init; }
 
-    /// <summary>Linha da grade em duas linhas: pasta sob o nome, branch com ícone e a coluna "Último commit".</summary>
-    public bool LinhasDetalhadas { get; init; }
-
     /// <summary>A linha da grade ganha uma etiqueta com os outros grupos do projeto, além do principal (onde a grade agrupada o põe).</summary>
     public bool OutrosGruposNaLinha { get; init; }
 
     /// <summary>A Saída começa recolhida numa faixa com o resumo da última operação e o botão "Abrir log".</summary>
     public bool SaidaEmFaixa { get; init; }
-
-    public bool PainelDeAtividades { get; init; }
-
-    /// <summary>Uma busca só, no topo: digitar filtra a grade e lista os comandos que batem (no lugar da paleta Ctrl+K e da busca de projeto).</summary>
-    public bool BuscaUnica { get; init; }
 
     /// <summary>Tema do editor no diff e no conflito (id da lista do App). Nulo ou desconhecido = "gitstation", que segue o tema do app.</summary>
     public string? TemaDoEditor { get; init; }

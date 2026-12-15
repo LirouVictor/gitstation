@@ -75,6 +75,9 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     bool _detalhada;
 
+    // Recolhida só porque a Atividade está vazia (não é preferência): a primeira operação abre; abrir ou fechar à mão desfaz.
+    bool _recolhidaPorVazio;
+
     public SaidaViewModel(
         SaidaDeOperacoes saida, PreferenciasDaJanelaServico preferencias, AtividadeDaSessao? atividade = null,
         IPreferenciasDeAparencia? aparencia = null, TimeProvider? relogio = null)
@@ -82,8 +85,7 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
         (_saida, _preferencias, _atividade, _aparencia) = (saida, preferencias, atividade, aparencia);
         _relogio = relogio ?? TimeProvider.System;
         _emFaixa = aparencia?.Valor.SaidaEmFaixa ?? false;
-        // Em faixa, a Saída começa recolhida a cada abertura (sem gravar: desligar a opção volta ao que estava).
-        _recolhida = _emFaixa || preferencias.Valor.SaidaRecolhida;
+        _recolhida = RecolhidaAoAbrir();
         _alturaPreferida = preferencias.Valor.AlturaDaSaida;
         _detalhada = _saida.DetalharGit = preferencias.Valor.SaidaDetalhada;
         foreach (var linha in saida.Linhas.TakeLast(MaximoDeLinhas)) Linhas.Add(linha);
@@ -118,6 +120,7 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
     [RelayCommand]
     public void Alternar()
     {
+        _recolhidaPorVazio = false;
         Recolhida = !Recolhida;
         _preferencias.Alterar(p => p with { SaidaRecolhida = Recolhida });
     }
@@ -179,14 +182,28 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
         if (Recolhida) Alternar();
     }
 
-    void AoMudarAtividade() => NaTela(AtualizarFaixa);
+    void AoMudarAtividade() => NaTela(() =>
+    {
+        AtualizarFaixa();
+        if (_recolhidaPorVazio && _atividade?.Historico.Count > 0) (_recolhidaPorVazio, Recolhida) = (false, false);
+    });
+
+    /// <summary>
+    /// Em faixa, começa recolhida a cada abertura (sem gravar: desligar a opção volta ao que estava). Sem nenhuma operação na Atividade,
+    /// também: o painel vazio tomava metade da altura da grade. O cabeçalho, com o seletor e o botão de abrir, fica à vista.
+    /// </summary>
+    bool RecolhidaAoAbrir()
+    {
+        _recolhidaPorVazio = !EmFaixa && !_preferencias.Valor.SaidaRecolhida && _atividade is { Historico.Count: 0 };
+        return EmFaixa || _preferencias.Valor.SaidaRecolhida || _recolhidaPorVazio;
+    }
 
     void AoMudarAparencia(PreferenciasDeAparencia p) => NaTela(() =>
     {
         if (p.SaidaEmFaixa == EmFaixa) return;
         EmFaixa = p.SaidaEmFaixa;
         if (EmFaixa && !Recolhida) Recolhida = true;
-        else if (!EmFaixa) Recolhida = _preferencias.Valor.SaidaRecolhida;
+        else if (!EmFaixa) Recolhida = RecolhidaAoAbrir();
     });
 
     void NaTela(Action acao)

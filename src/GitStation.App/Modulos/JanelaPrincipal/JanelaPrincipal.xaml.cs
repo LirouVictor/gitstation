@@ -36,24 +36,28 @@ public partial class JanelaPrincipal : JanelaBase
     readonly PreferenciasDaJanelaServico _preferencias;
     readonly GitStation.Core.Configuracoes.ServicoDeConfiguracoes _configuracoes;
     string? _versaoDisponivel;
+
+    /// <summary>Divide as colunas em estrela da grade sem transbordar (o DataGrid sozinho passava da área).</summary>
+    internal ColunasEmEstrela ColunasDaGrade { get; }
     bool _atualizandoInterruptorDaRegra;
+    readonly AcoesGit _acoes;
+    readonly OperacoesLote.AcoesDeManutencao _manutencao;
 
     public JanelaPrincipal(
         ContextoDeJanela contexto, JanelaPrincipalViewModel modelo, AcoesGit acoes, PedidosDaJanela pedidos,
         DialogosComResumoNaSaida dialogos, IServicoDeJanelas janelas, GitStation.Core.CherryPick.ServicoDaFila fila,
         AcoesDoProjeto doProjeto, PreferenciasDaJanelaServico preferencias, GitStation.Core.Configuracoes.ServicoDeConfiguracoes configuracoes,
-        IPreferenciasDeAparencia aparencia, AtividadeDaSessao atividade, AcoesDeEdicaoGit edicaoGit) : base(contexto)
+        IPreferenciasDeAparencia aparencia, AtividadeDaSessao atividade, AcoesDeEdicaoGit edicaoGit,
+        OperacoesLote.AcoesDeManutencao manutencao) : base(contexto)
     {
         (_modelo, _pedidos, _janelas, _fila, _doProjeto, _preferencias) = (modelo, pedidos, janelas, fila, doProjeto, preferencias);
+        (_acoes, _manutencao) = (acoes, manutencao);
         _configuracoes = configuracoes;
         InitializeComponent();
-        Cabecalho.Configurar(TituloProjetos, BotaoAtualizarStatus, AcoesDosProjetos, ResumoDosProjetos, BarraDePilulas);
-        void AplicarCabecalho(PreferenciasDeAparencia p) => Cabecalho.PreferirUmaLinha(p.CabecalhoDeProjetos == ModeloDoCabecalhoDeProjetos.EmUmaLinha);
-        AplicarCabecalho(aparencia.Valor);
-        aparencia.Alterado += AplicarCabecalho;
-        Closed += (_, _) => aparencia.Alterado -= AplicarCabecalho;
+        Cabecalho.Configurar(ResumoDosProjetos, BarraDePilulas);
         Grade.LayoutDasColunas = new(Grade, preferencias, GradeComLayout.Projetos, fixas: 2);
-        AncoraDaPaleta = CampoDeComandos;
+        ColunasDaGrade = new ColunasEmEstrela(Grade);
+        AncoraDaPaleta = BuscaUnica;
         AtualizarRegraDeCheckout();
         InterruptorDaRegra.Checked += AoMudarInterruptorDaRegra;
         InterruptorDaRegra.Unchecked += AoMudarInterruptorDaRegra;
@@ -134,7 +138,6 @@ public partial class JanelaPrincipal : JanelaBase
         Closed += (_, _) => CampoDaSaida.Desligar();
         _modelo.Saida.PropertyChanged += AoMudarSaida;
         EspacoDaGrade.SizeChanged += (_, e) => _modelo.Saida.AlturaDisponivel = e.NewSize.Height;
-        SizeChanged += (_, _) => AtualizarColunas();
     }
 
     void CopiarTextoDaSaida(string texto)
@@ -144,10 +147,9 @@ public partial class JanelaPrincipal : JanelaBase
     }
 
     /// <summary>
-    /// Aplica o que o usuário escolheu no cabeçalho. Projeto nunca some. Pasta usa <see cref="PreferenciasDaJanela.MostrarPasta"/>:
-    /// coluna nas linhas compactas (se a janela for larga), segunda linha do nome nas detalhadas. Último commit só existe nas detalhadas,
-    /// e Versão só quando algum projeto tem de onde ler a versão. Toda mudança de visibilidade das colunas passa por aqui: um método
-    /// à parte para uma coluna desfazia a escolha do usuário (ou era desfeito por este).
+    /// Aplica o que o usuário escolheu no cabeçalho. Projeto nunca some. Pasta não é coluna: <see cref="PreferenciasDaJanela.MostrarPasta"/>
+    /// mostra ou esconde a segunda linha da célula Projeto. Versão só aparece quando algum projeto tem de onde ler a versão. Toda mudança
+    /// de visibilidade das colunas passa por aqui: um método à parte para uma coluna desfazia a escolha do usuário (ou era desfeito por este).
     /// </summary>
     void AtualizarColunas()
     {
@@ -157,24 +159,19 @@ public partial class JanelaPrincipal : JanelaBase
         {
             var id = PreferenciasDeColunas.GetId(coluna);
             if (id is "" or IdDaColunaProjeto) continue;
-            var disponivel = id switch
-            {
-                IdDaColunaPasta => !_detalhadas && PreferenciasDaJanela.PastaVisivel(valor.MostrarPasta, ActualWidth),
-                IdDaColunaUltimoCommit => _detalhadas,
-                IdDaColunaVersao => _modelo.Grade.TemFonteDeVersao,
-                _ => true,
-            };
+            var disponivel = id != IdDaColunaVersao || _modelo.Grade.TemFonteDeVersao;
             coluna.Visibility = disponivel && !ocultas.Contains(id) ? Visibility.Visible : Visibility.Collapsed;
         }
         Resources["Grade.PastaNaLinha"] = valor.MostrarPasta ? Visibility.Visible : Visibility.Collapsed;
     }
 
     const string IdDaColunaProjeto = "projeto";
-    const string IdDaColunaPasta = "pasta";
-    const string IdDaColunaUltimoCommit = "ultimo-commit";
     const string IdDaColunaVersao = "versao";
 
-    /// <summary>Botão direito no cabeçalho da grade: mostrar ou ocultar cada coluna (menos Projeto), na ordem em que aparecem.</summary>
+    /// <summary>
+    /// Botão direito no cabeçalho da grade: mostrar ou ocultar cada coluna (menos Projeto), na ordem em que aparecem, e por último a
+    /// pasta embaixo do nome do projeto.
+    /// </summary>
     void PreencherMenuDoCabecalho(System.Windows.Controls.ContextMenu menu)
     {
         menu.Items.Clear();
@@ -182,27 +179,40 @@ public partial class JanelaPrincipal : JanelaBase
         foreach (var coluna in Grade.Columns.OrderBy(c => c.DisplayIndex))
         {
             var id = PreferenciasDeColunas.GetId(coluna);
-            if (id is "" or IdDaColunaProjeto || (id == IdDaColunaUltimoCommit && !_detalhadas) || (id == IdDaColunaVersao && !_modelo.Grade.TemFonteDeVersao)) continue;
-            var pasta = id == IdDaColunaPasta;
+            if (id is "" or IdDaColunaProjeto || (id == IdDaColunaVersao && !_modelo.Grade.TemFonteDeVersao)) continue;
             var item = new Wpf.Ui.Controls.MenuItem
             {
                 Header = coluna.Header,
                 IsCheckable = true,
                 StaysOpenOnClick = true,
-                IsChecked = pasta ? _preferencias.Valor.MostrarPasta : !ocultas.Contains(id),
+                IsChecked = !ocultas.Contains(id),
             };
-            if (pasta && _detalhadas) item.ToolTip = Textos.Ler("GradePastaEmbaixoDoNome");
-            else if (pasta && ActualWidth < PreferenciasDaJanela.LarguraMinimaParaPasta) item.ToolTip = Textos.Ler("GradeColunaJanelaMaisLarga");
             item.Click += (_, _) =>
             {
                 var mostrar = item.IsChecked;
-                _preferencias.Alterar(p => pasta ? p with { MostrarPasta = mostrar }
-                    : p with { ColunasOcultas = mostrar ? [.. (p.ColunasOcultas ?? []).Where(o => o != id)] : [.. (p.ColunasOcultas ?? []).Where(o => o != id).Append(id)] });
+                _preferencias.Alterar(p => p with
+                {
+                    ColunasOcultas = mostrar ? [.. (p.ColunasOcultas ?? []).Where(o => o != id)] : [.. (p.ColunasOcultas ?? []).Where(o => o != id).Append(id)],
+                });
                 AtualizarColunas();
             };
             menu.Items.Add(item);
         }
 
+        var pasta = new Wpf.Ui.Controls.MenuItem
+        {
+            Header = Textos.Ler("Pasta"),
+            IsCheckable = true,
+            StaysOpenOnClick = true,
+            IsChecked = _preferencias.Valor.MostrarPasta,
+            ToolTip = Textos.Ler("GradePastaEmbaixoDoNome"),
+        };
+        pasta.Click += (_, _) =>
+        {
+            _preferencias.Alterar(p => p with { MostrarPasta = pasta.IsChecked });
+            AtualizarColunas();
+        };
+        menu.Items.Add(pasta);
         menu.Items.Add(new System.Windows.Controls.Separator());
         var restaurar = Grade.LayoutDasColunas!.ItemParaRestaurar();
         restaurar.Click += (_, _) =>
@@ -348,12 +358,18 @@ public partial class JanelaPrincipal : JanelaBase
         AtualizarRegraDeCheckout();
     }
 
+    void AoClicarStash(object sender, MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is StashDaLateral item) _ = _acoes.VerStashesDoProjetoAsync(item.Projeto);
+    }
+
+    void AoClicarBranchesParaLimpar(object sender, MouseButtonEventArgs e) =>
+        _ = _manutencao.LimparSobrasAsync(_modelo.BarraLateral.ProjetosParaLimpar);
+
     void AoClicarConfiguracoes(object sender, MouseButtonEventArgs e) =>
         _janelas.Abrir(Configuracoes.JanelaDeConfiguracoes.Id);
 
     // ---- centro ----
-
-    void AoClicarBuscaDeComandos(object sender, RoutedEventArgs e) => AbrirPaleta();
 
     void AoAdicionarPasta(object sender, RoutedEventArgs e) => _janelas.Abrir(JanelaDeConfiguracoes.Id, AcaoDeCadastro.Adicionar);
 

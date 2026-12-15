@@ -24,7 +24,7 @@ public sealed class LayoutOpcionalNaJanelaTests
         try
         {
             new Armazenamento<PreferenciasDeAparencia>(new PastaDeDados(dados.FullName), PreferenciasDeAparencia.Nome)
-                .Salvar(new PreferenciasDeAparencia { BarraDeAcoesFlutuante = true, AgruparProjetosPorGrupo = true, LinhasDetalhadas = true, SaidaEmFaixa = true })
+                .Salvar(new PreferenciasDeAparencia { BarraDeAcoesFlutuante = true, AgruparProjetosPorGrupo = true, SaidaEmFaixa = true })
                 .EhOk.Should().BeTrue();
 
             WpfDeTeste.ExecutarAsync(async () =>
@@ -48,11 +48,12 @@ public sealed class LayoutOpcionalNaJanelaTests
                     janela.AcoesDosProjetos.Visibility.Should().Be(Visibility.Collapsed);
                     janela.Grade.Items.GroupDescriptions.Should().ContainSingle();
                     janela.ColunaUltimoCommit.Visibility.Should().Be(Visibility.Visible);
-                    janela.ColunaPasta.Visibility.Should().Be(Visibility.Collapsed);
-                    janela.ColunaProjeto.CellTemplate.Should().BeSameAs(janela.FindResource("CelulaProjetoDetalhada"));
+                    (janela.ColunaProjeto.MinWidth, janela.ColunaSituacao.MinWidth).Should().Be((165, 200), "o nome e as etiquetas cabem");
                     // Larguras padrão: o Projeto ganha o que o Último commit cede (o assunto corta com reticências; o nome não deve),
                     // e a Situação fica como estava. As larguras medidas com dados de exemplo são conferidas na galeria.
-                    (janela.ColunaProjeto.Width.Value, janela.ColunaSituacao.Width.Value, janela.ColunaUltimoCommit.Width.Value).Should().Be((1.6, 1.9, 1.4));
+                    // O Width em estrela vira a largura dividida (ColunasEmEstrela): o peso de partida é o que fica.
+                    var colunas = janela.ColunasDaGrade;
+                    (colunas.Peso(janela.ColunaProjeto), colunas.Peso(janela.ColunaSituacao), colunas.Peso(janela.ColunaUltimoCommit)).Should().Be((1.6, 1.9, 1.4));
                     var modelo = (JanelaPrincipalViewModel)janela.DataContext;
                     (modelo.Saida.EmFaixa, modelo.Saida.Recolhida).Should().Be((true, true));
                     if (modelo.Saida.AlturaDisponivel > 0) janela.FaixaDaSaida.Visibility.Should().Be(Visibility.Visible);
@@ -64,7 +65,7 @@ public sealed class LayoutOpcionalNaJanelaTests
 
                     servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with
                     {
-                        BarraDeAcoesFlutuante = false, AgruparProjetosPorGrupo = false, LinhasDetalhadas = false, SaidaEmFaixa = false,
+                        BarraDeAcoesFlutuante = false, AgruparProjetosPorGrupo = false, SaidaEmFaixa = false,
                     });
                     await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
 
@@ -74,8 +75,7 @@ public sealed class LayoutOpcionalNaJanelaTests
                     janela.AcoesDosProjetos.Visibility.Should().Be(Visibility.Visible);
                     janela.BarraFlutuante.Visibility.Should().Be(Visibility.Collapsed);
                     janela.Grade.Items.GroupDescriptions.Should().BeEmpty();
-                    janela.ColunaUltimoCommit.Visibility.Should().Be(Visibility.Collapsed);
-                    janela.ColunaProjeto.CellTemplate.Should().BeSameAs(janela.FindResource("CelulaProjeto"));
+                    janela.ColunaUltimoCommit.Visibility.Should().Be(Visibility.Visible, "Último commit não depende das opções");
                     janela.FaixaDaSaida.Visibility.Should().Be(Visibility.Collapsed);
                     modelo.Saida.FolgaDaGrade.Should().Be(0);
                     janela.VeuDaBarraFlutuante.Height.Should().Be(0);

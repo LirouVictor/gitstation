@@ -117,6 +117,8 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
         saida.Escrever("  ✓ loja-web: Já estava atualizado", TipoDeLinha.Ok);
         saida.Escrever("  ! loja-dados: Sem remoto configurado", TipoDeLinha.Aviso);
         saida.Escrever("Texto comum de saída do git.");
+        // A galeria não tem operação na Atividade, e vazia o painel abre recolhido: as capturas são do painel aberto.
+        modelo.Saida.Abrir();
     }
 
     void Salvar(string nome)

@@ -80,10 +80,13 @@ public sealed class AcoesGit(
 
     public Task StashPopAsync() => AbrirStashesAsync(manter: false);
 
-    Task AbrirStashesAsync(bool manter) => Proteger(async () =>
+    /// <summary>Cartão "Stashes" da lateral: a lista de stashes só daquele projeto, aplicando sem remover da pilha.</summary>
+    public Task VerStashesDoProjetoAsync(Projeto projeto) => AbrirStashesAsync(manter: true, [projeto]);
+
+    Task AbrirStashesAsync(bool manter, IReadOnlyList<Projeto>? alvo = null) => Proteger(async () =>
     {
-        if (projetos.Marcados.Count == 0 || coordenador.EmAndamento) return;
-        var selecionados = projetos.Marcados.ToArray();
+        var selecionados = alvo ?? [.. projetos.Marcados];
+        if (selecionados.Count == 0 || coordenador.EmAndamento) return;
         var entradas = await stashPop.ListarAsync(selecionados);
         if (entradas.Count == 0)
         {

@@ -11,25 +11,10 @@ using Wpf.Ui.Controls;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
-/// <summary>Botão direito da grade, teclado da grade e da busca de projetos.</summary>
+/// <summary>Botão direito da grade e teclado da grade.</summary>
 public partial class JanelaPrincipal
 {
-    // Busca: Esc limpa; Seta para baixo ou Enter levam o foco para a grade (primeira linha se nada estava selecionado).
-    void AoTeclaNaBusca(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Escape when CampoDeBusca.Text.Length > 0:
-                _modelo.Grade.LimparBusca();
-                e.Handled = true;
-                break;
-            case Key.Down or Key.Enter:
-                FocarGrade();
-                e.Handled = true;
-                break;
-        }
-    }
-
+    // Seta para baixo ou Enter na busca levam o foco para a grade (primeira linha se nada estava selecionado).
     void FocarGrade()
     {
         AplicarBuscaPendente();

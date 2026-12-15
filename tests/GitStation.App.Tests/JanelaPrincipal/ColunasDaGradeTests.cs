@@ -11,7 +11,7 @@ namespace GitStation.App.Tests.JanelaPrincipal;
 
 /// <summary>
 /// Colunas da grade de projetos: as que o usuário ocultou pelo cabeçalho continuam ocultas, e Versão só aparece quando algum projeto
-/// tem de onde ler a versão. Antes, mudar as linhas detalhadas mostrava a Versão vazia e apertava a Situação.
+/// tem de onde ler a versão. Antes, mudar o layout mostrava a Versão vazia e apertava a Situação.
 /// </summary>
 public sealed class ColunasDaGradeTests
 {
@@ -44,16 +44,15 @@ public sealed class ColunasDaGradeTests
                     await Ocioso();
                     modelo.Grade.TemFonteDeVersao.Should().BeFalse("sem projetos, não há de onde ler a versão");
 
-                    foreach (var detalhadas in new[] { true, false })
+                    foreach (var agrupar in new[] { true, false })
                     {
-                        servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with { LinhasDetalhadas = detalhadas });
+                        servicos.GetRequiredService<IPreferenciasDeAparencia>().Alterar(p => p with { AgruparProjetosPorGrupo = agrupar });
                         await Ocioso();
-                        janela.ColunaVersao.Visibility.Should().Be(Visibility.Collapsed, $"detalhadas={detalhadas}: Versão sem fonte continua oculta");
+                        janela.ColunaVersao.Visibility.Should().Be(Visibility.Collapsed, $"agrupar={agrupar}: Versão sem fonte continua oculta");
                         Coluna("arquivos").Should().Be(Visibility.Collapsed, "o usuário ocultou Arquivos");
-                        (Coluna("branch"), Coluna("situacao")).Should().Be((Visibility.Visible, Visibility.Visible));
-                        janela.ColunaPasta.Visibility.Should().Be(Visibility.Collapsed, "Pasta desligada");
-                        janela.Resources["Grade.PastaNaLinha"].Should().Be(Visibility.Collapsed, "e também embaixo do nome nas detalhadas");
-                        janela.ColunaUltimoCommit.Visibility.Should().Be(detalhadas ? Visibility.Visible : Visibility.Collapsed);
+                        (Coluna("branch"), Coluna("situacao"), Coluna("ultimo-commit")).Should().Be((Visibility.Visible, Visibility.Visible, Visibility.Visible));
+                        janela.Grade.Columns.Should().NotContain(c => PreferenciasDeColunas.GetId(c) == "pasta", "a pasta fica embaixo do nome, não numa coluna");
+                        janela.Resources["Grade.PastaNaLinha"].Should().Be(Visibility.Collapsed, "Pasta desligada esconde a linha embaixo do nome");
                     }
                 }
                 finally

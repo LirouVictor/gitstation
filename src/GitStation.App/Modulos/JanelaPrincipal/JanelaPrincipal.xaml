@@ -186,47 +186,38 @@
       </Setter>
     </Style>
 
-    <!-- Início da célula Projeto (alça de arraste, situação e ícone), igual nas linhas simples e nas detalhadas. -->
-    <DataTemplate x:Key="InicioDaCelulaProjeto" DataType="{x:Type vm:ItemDeProjeto}">
-      <StackPanel Orientation="Horizontal">
-        <Button Background="Transparent" BorderThickness="0" Padding="0" Width="20" MinWidth="0" Focusable="False" Cursor="SizeNS"
-                AutomationProperties.Name="{loc:Texto ArrastarProjeto}" PreviewMouseLeftButtonDown="AoPrepararArrasteDeProjeto">
-          <Button.Style>
-            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-              <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoProjeto}"/>
-              <Style.Triggers>
-                <!-- Agrupada, o arraste só troca a posição dentro do grupo. -->
-                <DataTrigger Binding="{Binding DataContext.Grade.Agrupar, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" Value="True">
-                  <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoNoGrupo}"/>
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </Button.Style>
-          <Path Fill="{DynamicResource Tema.TextoFraco}" Data="M0,0 h2 v2 h-2 z M4,0 h2 v2 h-2 z M0,4 h2 v2 h-2 z M4,4 h2 v2 h-2 z M0,8 h2 v2 h-2 z M4,8 h2 v2 h-2 z"/>
-        </Button>
-        <Grid Width="22" Height="22">
-          <c:Bolinha Tom="{Binding TomDoGrupo}" HorizontalAlignment="Center" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
-          <ui:SymbolIcon Symbol="CheckmarkCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Verde}" Visibility="{Binding Limpo, Converter={x:Static c:Conversores.VisivelSe}}"/>
-          <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="18" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
-          <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
-        </Grid>
-        <ic:IconeOuPadrao Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="6,0,0,0"/>
-      </StackPanel>
-    </DataTemplate>
-
+    <!-- Célula Projeto: alça de arraste, situação e ícone; o nome em cima e a pasta embaixo (a opção Pasta do cabeçalho esconde essa linha). -->
     <DataTemplate x:Key="CelulaProjeto" DataType="{x:Type vm:ItemDeProjeto}">
-      <StackPanel Orientation="Horizontal" ToolTip="{Binding Dica}">
-        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource InicioDaCelulaProjeto}" VerticalAlignment="Center"/>
-        <TextBlock Text="{Binding Nome}" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}"/>
-        <c:Etiqueta Texto="{Binding OutrosGrupos.Texto}" Tom="{Binding OutrosGrupos.Tom}" ToolTip="{Binding DicaDosOutrosGrupos}" Margin="8,0,0,0" VerticalAlignment="Center"
-                    Visibility="{Binding TemOutrosGrupos, Converter={x:Static c:Conversores.VisivelSe}}"/>
-      </StackPanel>
-    </DataTemplate>
-
-    <!-- Linhas detalhadas: a pasta vai para a segunda linha (e a coluna Pasta some). A opção Pasta do cabeçalho esconde essa linha. -->
-    <DataTemplate x:Key="CelulaProjetoDetalhada" DataType="{x:Type vm:ItemDeProjeto}">
       <DockPanel ToolTip="{Binding Dica}" Margin="0,5">
-        <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource InicioDaCelulaProjeto}" VerticalAlignment="Center"/>
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Background="Transparent" BorderThickness="0" Padding="0" Width="20" MinWidth="0" Focusable="False" Cursor="SizeNS"
+                  AutomationProperties.Name="{loc:Texto ArrastarProjeto}" PreviewMouseLeftButtonDown="AoPrepararArrasteDeProjeto">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoProjeto}"/>
+                <!-- Como o botão ⋯: só com o mouse sobre a linha. Opacidade (e não Visibility) para o lugar continuar reservado. -->
+                <Setter Property="Opacity" Value="0"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                    <Setter Property="Opacity" Value="1"/>
+                  </DataTrigger>
+                  <!-- Agrupada, o arraste só troca a posição dentro do grupo. -->
+                  <DataTrigger Binding="{Binding DataContext.Grade.Agrupar, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" Value="True">
+                    <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoNoGrupo}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+            <Path Fill="{DynamicResource Tema.TextoFraco}" Data="M0,0 h2 v2 h-2 z M4,0 h2 v2 h-2 z M0,4 h2 v2 h-2 z M4,4 h2 v2 h-2 z M0,8 h2 v2 h-2 z M4,8 h2 v2 h-2 z"/>
+          </Button>
+          <!-- Ícone só quando há algo a avisar; limpo, o lugar fica vazio (as colunas não se mexem). -->
+          <Grid Width="22" Height="22">
+            <c:Bolinha Tom="{Binding TomDoGrupo}" HorizontalAlignment="Center" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="18" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+          </Grid>
+          <ic:IconeOuPadrao Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="6,0,0,0"/>
+        </StackPanel>
         <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
           <DockPanel>
             <c:Etiqueta Texto="{Binding OutrosGrupos.Texto}" Tom="{Binding OutrosGrupos.Tom}" ToolTip="{Binding DicaDosOutrosGrupos}" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center"
@@ -239,9 +230,7 @@
       </DockPanel>
     </DataTemplate>
 
-    <DataTemplate x:Key="CelulaBranch"><TextBlock Style="{StaticResource TextoDaBranch}"/></DataTemplate>
-
-    <DataTemplate x:Key="CelulaBranchDetalhada">
+    <DataTemplate x:Key="CelulaBranch">
       <DockPanel VerticalAlignment="Center">
         <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Branch24" FontSize="14" Margin="0,0,5,0" Foreground="{DynamicResource Tema.TextoFraco}" VerticalAlignment="Center"/>
         <TextBlock Style="{StaticResource TextoDaBranch}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12"/>
@@ -399,35 +388,36 @@
             </StackPanel>
           </Border>
 
-          <!-- Atividade: as últimas operações em lote da sessão; clicar abre a Saída naquela operação. -->
-          <Border x:Name="CartaoAtividade" Style="{StaticResource CartaoLateral}">
-            <StackPanel Style="{StaticResource Esmaece}">
-              <TextBlock Text="{loc:Texto AtividadeMaiusculo}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" Margin="6,0,0,4"/>
-              <TextBlock Text="{loc:Texto AtividadeVazia}" Style="{StaticResource Texto.Legenda}" Margin="6,2,0,2" TextWrapping="Wrap"
-                         Visibility="{Binding BarraLateral.SemAtividade, Converter={x:Static c:Conversores.VisivelSe}}"/>
-              <ItemsControl x:Name="ListaDeAtividade" ItemsSource="{Binding BarraLateral.Atividade}">
+          <!-- Esquecidos: branches para limpar (upstream apagado, backup antigo) e projetos com stash guardado, o mais antigo
+               primeiro. Cada linha some quando não há nada; sem nenhuma, o cartão some. -->
+          <Border x:Name="CartaoEsquecidos" Style="{StaticResource CartaoLateral}"
+                  Visibility="{Binding BarraLateral.TemEsquecidos, Converter={x:Static c:Conversores.VisivelSe}}">
+            <StackPanel>
+              <TextBlock Text="{loc:Texto EsquecidosMaiusculo}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" Margin="6,0,0,4"/>
+              <c:ItemClicavel x:Name="LinhaBranchesParaLimpar" Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding BarraLateral.DicaDasBranches}"
+                              MouseLeftButtonUp="AoClicarBranchesParaLimpar" AutomationProperties.Name="{loc:Texto BranchesParaLimpar}"
+                              AutomationProperties.ItemStatus="{Binding BarraLateral.TextoDasBranches}"
+                              Visibility="{Binding BarraLateral.TemBranchesParaLimpar, Converter={x:Static c:Conversores.VisivelSe}}">
+                <!-- Duas linhas, como os grupos: "Branches para limpar" e a contagem não cabem lado a lado na lateral. -->
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <ui:SymbolIcon Symbol="Branch24" FontSize="15" Foreground="{DynamicResource Tema.TextoFraco}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1,2,0,0"/>
+                  <StackPanel Grid.Column="1" Style="{StaticResource Esmaece}">
+                    <TextBlock Text="{loc:Texto BranchesParaLimpar}" Foreground="{DynamicResource Tema.Texto}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding BarraLateral.TextoDasBranches}" Style="{StaticResource ContagemDoGrupo}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                  </StackPanel>
+                </Grid>
+              </c:ItemClicavel>
+              <ItemsControl x:Name="ListaDeStashes" ItemsSource="{Binding BarraLateral.Stashes}">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate DataType="{x:Type vm:ItemDeAtividade}">
-                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupo}" ToolTip="{loc:Texto AtividadeAbrirNaSaida}" MouseLeftButtonUp="AoClicarAtividade"
-                            AutomationProperties.Name="{Binding Titulo}">
+                  <DataTemplate DataType="{x:Type vm:StashDaLateral}">
+                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarStash"
+                                    AutomationProperties.Name="{Binding Nome}" AutomationProperties.ItemStatus="{Binding Texto}">
                       <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <ui:SymbolIcon FontSize="15" Filled="True" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="1,1,0,0">
-                          <ui:SymbolIcon.Style>
-                            <Style TargetType="ui:SymbolIcon">
-                              <Setter Property="Symbol" Value="CheckmarkCircle24"/>
-                              <Setter Property="Foreground" Value="{DynamicResource Tema.Verde}"/>
-                              <Style.Triggers>
-                                <DataTrigger Binding="{Binding Situacao}" Value="Aviso"><Setter Property="Symbol" Value="Warning24"/><Setter Property="Foreground" Value="{DynamicResource Tema.Amarelo}"/></DataTrigger>
-                                <DataTrigger Binding="{Binding Situacao}" Value="Erro"><Setter Property="Symbol" Value="ErrorCircle24"/><Setter Property="Foreground" Value="{DynamicResource Tema.Vermelho}"/></DataTrigger>
-                              </Style.Triggers>
-                            </Style>
-                          </ui:SymbolIcon.Style>
-                        </ui:SymbolIcon>
-                        <StackPanel Grid.Column="1">
-                          <TextBlock Text="{Binding Titulo}" Foreground="{DynamicResource Tema.Texto}" TextTrimming="CharacterEllipsis"/>
-                          <TextBlock Text="{Binding Detalhe}" Style="{StaticResource Texto.Legenda}" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Symbol="Box24" FontSize="15" Foreground="{DynamicResource Tema.TextoFraco}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="1,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Nome}" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Esmaece}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Texto}" Style="{StaticResource ContagemDoGrupo}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                       </Grid>
                     </c:ItemClicavel>
                   </DataTemplate>
@@ -528,24 +518,17 @@
 
       <!-- A busca fica no centro da área de trabalho e deixa espaço para os botões da janela à direita. -->
       <StackPanel>
-        <Grid x:Name="FaixaDeComandos" Margin="16,2,16,0">
+        <Grid x:Name="FaixaDeComandos" Margin="16,8,16,0">
           <ui:Button x:Name="BotaoBarra" Icon="{ui:SymbolIcon PanelLeft24}" Appearance="Transparent" HorizontalAlignment="Left"
                      AutomationProperties.Name="{loc:Texto AlternarBarra}" Click="AoAlternarBarra"/>
-          <ui:Button x:Name="CampoDeComandos" Icon="{ui:SymbolIcon Search24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                     MaxWidth="680" Margin="128,0" AutomationProperties.Name="{loc:Texto AbrirPaleta}" Click="AoClicarBuscaDeComandos">
-            <ui:Button.ContentTemplate>
-              <DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate>
-            </ui:Button.ContentTemplate>
-          </ui:Button>
-          <!-- Opção Busca única: no lugar do botão da paleta, filtra a grade e lista abaixo os comandos que batem.
-               Delay=150 nas duas buscas: a grade filtra numa pausa da digitação, não a cada tecla; a lista de comandos e o texto
-               respondem na hora (TextChanged), e Enter, setas e Esc aplicam a busca pendente na hora. -->
-          <!-- Com a busca única, Atualizar status vem para o lado dela: as duas agem sobre a lista inteira, e a linha do título
-               deixa de existir só para guardar um ícone. -->
-          <DockPanel x:Name="FaixaDaBuscaUnica" Visibility="Collapsed" HorizontalAlignment="Stretch" MaxWidth="724" Margin="128,0">
+          <!-- Busca única: filtra a grade e lista abaixo os comandos que batem (Ctrl+K e Ctrl+F levam a ela).
+               Delay=150: a grade filtra numa pausa da digitação, não a cada tecla; a lista de comandos e o texto respondem na hora
+               (TextChanged), e Enter, setas e Esc aplicam a busca pendente na hora. Atualizar status fica ao lado dela: as duas
+               agem sobre a lista inteira. -->
+          <DockPanel x:Name="FaixaDaBuscaUnica" HorizontalAlignment="Stretch" MaxWidth="724" Margin="128,0">
             <ui:Button x:Name="AtualizarNaBuscaUnica" DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Margin="8,0,0,0"
                        AutomationProperties.Name="{loc:Texto AtualizarStatus}" Command="{Binding Grade.AtualizarCommand}"/>
-            <c:CampoDeBusca x:Name="BuscaUnica" Visibility="Collapsed"
+            <c:CampoDeBusca x:Name="BuscaUnica"
                             Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}" PreviewKeyDown="AoTeclaNaBuscaUnica" TextChanged="AoDigitarNaBuscaUnica"
                             LostKeyboardFocus="AoSairDaBuscaUnica"/>
           </DockPanel>
@@ -559,32 +542,9 @@
         </Border>
       </StackPanel>
 
+      <!-- Só o cartão de ações: o contador de marcados fica ao lado das pílulas quando cabe (CabecalhoDeProjetos). -->
       <vm:CabecalhoDeProjetos x:Name="Cabecalho" Grid.Row="1" Margin="16,12,16,8" KeyboardNavigation.TabNavigation="Local">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="0"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <!-- Traço da cor principal antes do título: a marca do GitStation na área de trabalho. -->
-        <StackPanel x:Name="TituloProjetos" Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center">
-          <Border Width="4" Height="20" CornerRadius="2" Background="{DynamicResource Tema.Destaque}" VerticalAlignment="Center" Margin="0,1,9,0"/>
-          <TextBlock Text="{loc:Texto Projetos}" Style="{StaticResource Texto.Titulo}" VerticalAlignment="Center"/>
-        </StackPanel>
-        <c:CampoDeBusca x:Name="CampoDeBusca" Grid.Column="2" Width="{Binding ActualWidth, ElementName=EspacoDaBusca}" MaxWidth="280" HorizontalAlignment="Right" VerticalAlignment="Center" PreviewKeyDown="AoTeclaNaBusca" AutomationProperties.Name="{loc:Texto BuscarProjeto}" Text="{Binding Grade.Busca, UpdateSourceTrigger=PropertyChanged, Delay=150}"/>
-        <Border x:Name="EspacoDaBusca" Grid.Column="2" IsHitTestVisible="False"/>
-        <ui:Button x:Name="BotaoAtualizarStatus" Grid.Column="3" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="{loc:Texto AtualizarStatus}" Margin="8,0,0,0" Command="{Binding Grade.AtualizarCommand}"/>
-
-        <Border x:Name="AcoesDosProjetos" Grid.Row="1" Grid.ColumnSpan="4" Margin="0,8,0,0" KeyboardNavigation.TabNavigation="Local">
-          <Border.Style>
-            <Style TargetType="Border" BasedOn="{StaticResource Cartao.Padrao}">
-              <Setter Property="Padding" Value="8"/>
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding EmUmaLinha, ElementName=Cabecalho}" Value="True">
-                  <Setter Property="Padding" Value="0"/>
-                  <Setter Property="BorderThickness" Value="0"/>
-                  <Setter Property="Background" Value="Transparent"/>
-                  <Setter Property="VerticalAlignment" Value="Center"/>
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </Border.Style>
+        <Border x:Name="AcoesDosProjetos" Style="{StaticResource Cartao.Padrao}" Padding="8" KeyboardNavigation.TabNavigation="Local">
           <Grid>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -594,7 +554,7 @@
                   <Setter Property="Margin" Value="2,0,2,6"/>
                   <Style.Triggers>
                     <DataTrigger Binding="{Binding ResumoAoLadoDasAcoes, ElementName=Cabecalho}" Value="True">
-                      <Setter Property="Margin" Value="2,0,2,0"/>
+                      <Setter Property="Margin" Value="4,0,14,0"/>
                     </DataTrigger>
                   </Style.Triggers>
                 </Style>
@@ -665,8 +625,9 @@
                 </Button>
               </DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn x:Name="ColunaProjeto" Header="{loc:Texto Projeto}" c:PreferenciasDeColunas.Id="projeto" Width="1.6*" MinWidth="65" CellTemplate="{StaticResource CelulaProjeto}"/>
-            <DataGridTemplateColumn x:Name="ColunaBranch" Header="{loc:Texto BranchAtual}" c:PreferenciasDeColunas.Id="branch" Width="1.3*" MinWidth="65" CellTemplate="{StaticResource CelulaBranch}"/>
+            <DataGridTemplateColumn x:Name="ColunaProjeto" Header="{loc:Texto Projeto}" c:PreferenciasDeColunas.Id="projeto" Width="1.6*" MinWidth="165" CellTemplate="{StaticResource CelulaProjeto}"/>
+            <!-- Os MinWidth das colunas cabem os cabeçalhos inteiros e somam ~960 px: a grade cabe sem rolagem horizontal a partir de ~1270 px de janela. -->
+            <DataGridTemplateColumn x:Name="ColunaBranch" Header="{loc:Texto BranchAtual}" c:PreferenciasDeColunas.Id="branch" Width="1.3*" MinWidth="100" CellTemplate="{StaticResource CelulaBranch}"/>
             <DataGridTextColumn x:Name="ColunaVersao" Header="{loc:Texto Versao}" c:PreferenciasDeColunas.Id="versao" Binding="{Binding Versao}" Width="0.75*" MinWidth="65" IsReadOnly="True">
               <DataGridTextColumn.ElementStyle>
                 <Style TargetType="TextBlock">
@@ -676,15 +637,20 @@
                 </Style>
               </DataGridTextColumn.ElementStyle>
             </DataGridTextColumn>
-            <DataGridTemplateColumn x:Name="ColunaSituacao" Header="{loc:Texto Situacao}" c:PreferenciasDeColunas.Id="situacao" Width="1.9*" MinWidth="65">
+            <DataGridTemplateColumn x:Name="ColunaSituacao" Header="{loc:Texto Situacao}" c:PreferenciasDeColunas.Id="situacao" Width="1.9*" MinWidth="200">
               <DataGridTemplateColumn.CellTemplate>
-                <DataTemplate><ItemsControl ItemsSource="{Binding EtiquetasResumidas}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center" ClipToBounds="True"
-                                            ToolTip="{Binding DicaDaSituacao}" Background="Transparent">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                </ItemsControl></DataTemplate>
+                <!-- Limpo, a célula fica vazia (a dica diz "limpo"); antes da primeira leitura, "lendo…" separa os dois casos. -->
+                <DataTemplate><Grid ToolTip="{Binding DicaDaSituacao}" Background="Transparent">
+                  <ItemsControl ItemsSource="{Binding EtiquetasResumidas}" ItemTemplate="{StaticResource Etiquetas}" VerticalAlignment="Center" ClipToBounds="True">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                  <TextBlock Text="{loc:Texto GradeLendo}" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"
+                             Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                </Grid></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{loc:Texto Arquivos}" c:PreferenciasDeColunas.Id="arquivos" Width="0.7*" MinWidth="65">
+            <!-- MinWidth 74: o cabeçalho "Arquivos" inteiro (com 65 virava "Arquivo"). -->
+            <DataGridTemplateColumn Header="{loc:Texto Arquivos}" c:PreferenciasDeColunas.Id="arquivos" Width="0.7*" MinWidth="74">
               <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding ArquivosTexto}" ToolTip="{Binding ArquivosDica}" VerticalAlignment="Center" Foreground="{DynamicResource Tema.Texto}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
             <DataGridTemplateColumn Header="{loc:Texto Rastreamento}" c:PreferenciasDeColunas.Id="rastreamento" Width="1*" MinWidth="110">
@@ -694,7 +660,7 @@
                 </ItemsControl></DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{loc:Texto PullRequestColuna}" c:PreferenciasDeColunas.Id="pull-request" Width="1.2*" MinWidth="148">
+            <DataGridTemplateColumn Header="{loc:Texto PullRequestColuna}" c:PreferenciasDeColunas.Id="pull-request" Width="1.2*" MinWidth="120">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <Grid ToolTip="{Binding PullRequestDica}" VerticalAlignment="Center">
@@ -724,17 +690,14 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <!-- Opção Linhas detalhadas: assunto em cima, "há 2 h · autor" embaixo. -->
-            <DataGridTemplateColumn x:Name="ColunaUltimoCommit" Header="{loc:Texto UltimoCommit}" c:PreferenciasDeColunas.Id="ultimo-commit" Width="1.4*" MinWidth="65" Visibility="Collapsed">
+            <!-- Assunto em cima, "há 2 h · autor" embaixo. MinWidth 120: o cabeçalho "Último commit" inteiro. -->
+            <DataGridTemplateColumn x:Name="ColunaUltimoCommit" Header="{loc:Texto UltimoCommit}" c:PreferenciasDeColunas.Id="ultimo-commit" Width="1.4*" MinWidth="120">
               <DataGridTemplateColumn.CellTemplate><DataTemplate DataType="{x:Type vm:ItemDeProjeto}">
                 <StackPanel VerticalAlignment="Center" ToolTip="{Binding UltimoCommitDica}">
                   <TextBlock Text="{Binding UltimoCommitAssunto}" Foreground="{DynamicResource Tema.Texto}" TextTrimming="CharacterEllipsis"/>
                   <TextBlock Text="{Binding UltimoCommitDetalhe}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
               </DataTemplate></DataGridTemplateColumn.CellTemplate>
-            </DataGridTemplateColumn>
-            <DataGridTemplateColumn x:Name="ColunaPasta" Header="{loc:Texto Pasta}" c:PreferenciasDeColunas.Id="pasta" Width="1.4*" MinWidth="65">
-              <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Caminho}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Tema.TextoFraco}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
           </c:GradePadrao.Columns>
         </c:GradePadrao>
@@ -825,8 +788,7 @@
                 </StackPanel>
                 <c:Pilula x:Name="CopiarLogDoLote" Texto="{loc:Texto CopiarSaida}" Icone="Copy24" Tom="Azul" Compacta="True" Height="{StaticResource Altura.BotaoDoPainel}"
                           Margin="12,0,8,0" Visibility="Collapsed" Click="AoCopiarLogDoLote" ToolTip="{loc:Texto CopiarSaida}"/>
-                <!-- Seletor de vistas: só com o painel Atividade ligado nas preferências. -->
-                <Border x:Name="SeletorDeVistas" Style="{StaticResource Segmentado}" Height="{StaticResource Altura.BotaoDoPainel}" Margin="0,0,6,0" Visibility="Collapsed"
+                <Border x:Name="SeletorDeVistas" Style="{StaticResource Segmentado}" Height="{StaticResource Altura.BotaoDoPainel}" Margin="0,0,6,0"
                         AutomationProperties.Name="{loc:Texto PainelVistas}">
                   <StackPanel Orientation="Horizontal">
                     <ToggleButton x:Name="VistaSaida" Style="{StaticResource Segmento}" Padding="10,0" Content="{loc:Texto SaidaAoVivo}"

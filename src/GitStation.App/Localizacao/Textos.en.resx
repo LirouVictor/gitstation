@@ -55,11 +55,8 @@
   <data name="BranchesQueContem" xml:space="preserve"><value>Containing branches</value></data>
   <data name="BranchTagHistorico" xml:space="preserve"><value>History branch or tag</value></data>
   <data name="BuscarHistoricoDica" xml:space="preserve"><value>Message, hash, or author (Ctrl+F)</value></data>
-  <data name="BuscarProjeto" xml:space="preserve"><value>Find a repository</value></data>
   <data name="BuscarSegundoPlano" xml:space="preserve"><value>Run git fetch --all in the background</value></data>
   <data name="BuscaTodasAbasDica" xml:space="preserve"><value>Apply the search and the branch, author and date filters to all repositories.</value></data>
-  <data name="CabecalhoProjetos" xml:space="preserve"><value>Repository header</value></data>
-  <data name="CabecalhoProjetosDica" xml:space="preserve"><value>Puts the title, actions, and search in one row when space allows.</value></data>
   <data name="CadastrarChaveSsh" xml:space="preserve"><value>Check that the matching public key is registered in your GitHub account. Then choose Save in this window.</value></data>
   <data name="CaminhoChavePpk" xml:space="preserve"><value>PPK key path</value></data>
   <data name="CaminhoPlink" xml:space="preserve"><value>Plink path</value></data>
@@ -242,7 +239,6 @@
   <data name="DivisoriaSaida" xml:space="preserve"><value>Output splitter</value></data>
   <data name="EditorCodigo" xml:space="preserve"><value>Code editor</value></data>
   <data name="EditorCodigoDica" xml:space="preserve"><value>Applies immediately to diff, conflict, and file preview windows.</value></data>
-  <data name="EmUmaLinha" xml:space="preserve"><value>Single row</value></data>
   <data name="EmUso" xml:space="preserve"><value>In use: </value></data>
   <data name="EnderecoRemoto" xml:space="preserve"><value>Remote URL</value></data>
   <data name="EnfileirarCommitsDica" xml:space="preserve"><value>Add commits to the queue. Set the target in the queue window.</value></data>
@@ -744,6 +740,7 @@
   <data name="GradeAlterados" xml:space="preserve"><value>{0} changed</value></data>
   <data name="GradeNaoVersionado" xml:space="preserve"><value>{0} untracked</value></data>
   <data name="GradeNaoVersionados" xml:space="preserve"><value>{0} untracked</value></data>
+  <data name="GradeLendo" xml:space="preserve"><value>reading…</value></data>
   <data name="GradeLimpo" xml:space="preserve"><value>clean</value></data>
   <data name="GradeSemUpstream" xml:space="preserve"><value>no upstream</value></data>
   <data name="GradeUpstreamIndisponivel" xml:space="preserve"><value>upstream unavailable</value></data>
@@ -828,6 +825,14 @@
   <data name="StashesAplicarManter" xml:space="preserve"><value>Stashes · apply and keep</value></data>
   <data name="StashesAplicarRemover" xml:space="preserve"><value>Stashes · apply and remove</value></data>
   <data name="StashesBuscar" xml:space="preserve"><value>Search stashes</value></data>
+  <data name="EsquecidosMaiusculo" xml:space="preserve"><value>LEFT BEHIND</value></data>
+  <data name="BranchesParaLimpar" xml:space="preserve"><value>Branches to clean up</value></data>
+  <data name="BranchesParaLimparQuantidade" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="BranchesParaLimparDica" xml:space="preserve"><value>{0} with a deleted upstream and {1} old backups (30 days or more), {2}. Click to review and choose what to delete.</value></data>
+  <data name="BranchesParaLimparLista" xml:space="preserve"><value>Branches with a deleted upstream and old backups. Those with commits found only in them start unchecked.</value></data>
+  <data name="StashesQuantidadeEIdade" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="StashesDica" xml:space="preserve"><value>Saved stashes: {0}. The oldest is from {1}. Click to view and apply.</value></data>
+  <data name="StashesDicaSemData" xml:space="preserve"><value>Saved stashes: {0}. Click to view and apply.</value></data>
   <data name="StashesOrdenar" xml:space="preserve"><value>Sort stashes by date</value></data>
   <data name="StashesMaisRecentes" xml:space="preserve"><value>Newest first</value></data>
   <data name="StashesMaisAntigos" xml:space="preserve"><value>Oldest first</value></data>
@@ -1052,8 +1057,6 @@
   <data name="BarraAcoesFlutuanteDescricao" xml:space="preserve"><value>Floating action bar: shown over the grid only while repositories are selected</value></data>
   <data name="AgruparPorGrupo" xml:space="preserve"><value>Group repositories</value></data>
   <data name="AgruparPorGrupoDescricao" xml:space="preserve"><value>Group repositories: one collapsible block per sidebar group</value></data>
-  <data name="LinhasDetalhadas" xml:space="preserve"><value>Detailed rows</value></data>
-  <data name="LinhasDetalhadasDescricao" xml:space="preserve"><value>Detailed rows: folder under the name and the Last commit column</value></data>
   <data name="OutrosGruposNaLinha" xml:space="preserve"><value>Other groups in the row</value></data>
   <data name="OutrosGruposNaLinhaDescricao" xml:space="preserve"><value>Other groups in the row: a tag next to the name with the repository's other groups, besides the main one</value></data>
   <data name="OutrosGruposUm" xml:space="preserve"><value>also in {0}</value></data>
@@ -1061,8 +1064,6 @@
   <data name="OutrosGruposDica" xml:space="preserve"><value>Also in: {0}</value></data>
   <data name="SaidaEmFaixa" xml:space="preserve"><value>Collapsed output strip</value></data>
   <data name="SaidaEmFaixaDescricao" xml:space="preserve"><value>Collapsed output strip: shows the last operation summary and opens the log on demand</value></data>
-  <data name="BuscaUnica" xml:space="preserve"><value>Single search at the top</value></data>
-  <data name="BuscaUnicaDescricao" xml:space="preserve"><value>Single search at the top: typing filters the projects and lists the matching commands; Ctrl+K and Ctrl+F go to it</value></data>
   <data name="AtalhoBuscarProjetoOuComando" xml:space="preserve"><value>Search project or command</value></data>
   <data name="UltimoCommit" xml:space="preserve"><value>Last commit</value></data>
   <data name="DesmarcarTodos" xml:space="preserve"><value>Clear selection</value></data>
@@ -1082,9 +1083,6 @@
   <data name="FaixaErros" xml:space="preserve"><value>{0} errors</value></data>
   <data name="AtividadeEmUmProjeto" xml:space="preserve"><value>{0} on 1 repository</value></data>
   <data name="AtividadeEmProjetos" xml:space="preserve"><value>{0} on {1} repositories</value></data>
-  <data name="AtividadeMaiusculo" xml:space="preserve"><value>ACTIVITY</value></data>
-  <data name="AtividadeVazia" xml:space="preserve"><value>No operation in this session</value></data>
-  <data name="AtividadeAbrirNaSaida" xml:space="preserve"><value>Show this operation in the output</value></data>
   <data name="SaudeLimpo" xml:space="preserve"><value>clean</value></data>
   <data name="SaudeAlterado" xml:space="preserve"><value>changed</value></data>
   <data name="SaudeAtencao" xml:space="preserve"><value>attention</value></data>
@@ -1295,15 +1293,12 @@
   <data name="BuscaLimite" xml:space="preserve"><value> · limit reached in {0}; refine the search</value></data>
   <data name="BuscaComFalha" xml:space="preserve"><value> · {0} failed</value></data>
   <data name="BuscaResumo" xml:space="preserve"><value>{0}/{1} projects · {2}</value></data>
-  <data name="AtalhoBuscarComando" xml:space="preserve"><value>Search command or action…</value></data>
   <data name="AtalhoRecolherBarra" xml:space="preserve"><value>Collapse or expand the sidebar</value></data>
   <data name="AtalhoExpandirBarra" xml:space="preserve"><value>Expand the sidebar</value></data>
-  <data name="AtalhoLerDeNovo" xml:space="preserve"><value>Read the status again</value></data>
   <data name="ConfigEscolhaPlink" xml:space="preserve"><value>Choose PuTTY's Plink</value></data>
   <data name="ConfigEscolhaChave" xml:space="preserve"><value>Choose the PuTTY key</value></data>
   <data name="ConfigFiltroChave" xml:space="preserve"><value>PuTTY key (*.ppk)|*.ppk</value></data>
   <data name="ConfigPastaTortoise" xml:space="preserve"><value>TortoiseGit bin folder</value></data>
-  <data name="AtalhoBuscarProjeto" xml:space="preserve"><value>Search project</value></data>
   <data name="PaletaIndisponivel" xml:space="preserve"><value>Unavailable right now</value></data>
   <data name="GrupoCmdProjeto" xml:space="preserve"><value>Project</value></data>
   <data name="GrupoCmdMais" xml:space="preserve"><value>More</value></data>
@@ -1364,7 +1359,7 @@ Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or choose TortoiseGit or 
   <data name="InterativoReescrever" xml:space="preserve"><value>Rewrite the commits of {0}?</value></data>
   <data name="FilaPausada" xml:space="preserve"><value>Queue paused · {0}.</value></data>
   <data name="FilaConcluidaResumo" xml:space="preserve"><value>Queue finished · {0}.</value></data>
-  <data name="GradePastaEmbaixoDoNome" xml:space="preserve"><value>With detailed rows, the folder appears below the project name.</value></data>
+  <data name="GradePastaEmbaixoDoNome" xml:space="preserve"><value>The folder appears below the project name.</value></data>
   <data name="GradeRestaurarOrdem" xml:space="preserve"><value>Restore project order</value></data>
   <data name="GrupoDicaArrastar" xml:space="preserve"><value>Drag to reorder the groups (or use the right-click menu)</value></data>
   <data name="GrupoMoverParaCima" xml:space="preserve"><value>Move up</value></data>
@@ -1548,7 +1543,6 @@ Log: {1}</value></data>
   <data name="FerrTagsBackupAjuda" xml:space="preserve"><value>Unchecked, the backup stays only on this computer.</value></data>
   <data name="FerrAtualizarMarcadas" xml:space="preserve"><value>Update selected</value></data>
   <data name="AtividadePainel" xml:space="preserve"><value>Activity</value></data>
-  <data name="AtividadePainelDescricao" xml:space="preserve"><value>Show the per-repository activity panel</value></data>
   <data name="AtividadeMarcarParaRetomar" xml:space="preserve"><value>Select for retry</value></data>
   <data name="AtividadeFiltrar" xml:space="preserve"><value>Filter results</value></data>
   <data name="AtividadeTodos" xml:space="preserve"><value>All</value></data>

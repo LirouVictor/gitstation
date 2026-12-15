@@ -33,7 +33,7 @@ public sealed class ParidadeGitTests
                 try
                 {
                     var faixa = (Grid)janela.FindName("FaixaDeComandos");
-                    var busca = (FrameworkElement)janela.FindName("CampoDeComandos");
+                    var busca = (FrameworkElement)janela.FindName("FaixaDaBuscaUnica");
                     var barra = (FrameworkElement)janela.FindName("BotaoBarra");
 
                     foreach (var largura in new[] { 1200, 480 })
@@ -43,7 +43,7 @@ public sealed class ParidadeGitTests
                         var inicio = busca.TranslatePoint(new Point(0, 0), faixa).X;
                         (inicio + (busca.ActualWidth / 2)).Should().BeApproximately(faixa.ActualWidth / 2, 1);
                         inicio.Should().BeGreaterThan(barra.ActualWidth);
-                        busca.ActualWidth.Should().BeApproximately(Math.Min(680, faixa.ActualWidth - 256), 1);
+                        busca.ActualWidth.Should().BeApproximately(Math.Min(724, faixa.ActualWidth - 256), 1);
                     }
                 }
                 finally

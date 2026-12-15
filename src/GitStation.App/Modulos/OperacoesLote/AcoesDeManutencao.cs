@@ -54,6 +54,26 @@ public sealed class AcoesDeManutencao(
         await ExecutarLimpezaAsync(opcoes, previa);
     });
 
+    /// <summary>
+    /// Linha "Branches para limpar" da lateral: a mesma prévia da limpeza, só com upstream apagado e backups antigos, nos
+    /// projetos que têm o que limpar (marcados ou não). Só neste computador; o backup das apagadas fica local.
+    /// </summary>
+    public Task LimparSobrasAsync(IReadOnlyList<Projeto> alvo) => acoes.Proteger(async () =>
+    {
+        if (alvo.Count == 0 || coordenador.EmAndamento) return;
+        var opcoes = new OpcoesDeLimpeza(Mescladas: false) { UpstreamSumiu = true, BackupsAntigos = true, Alvo = alvo };
+        saida.Escrever(Textos.Ler("ManutProcurando"), TipoDeLinha.Fraco);
+        var previa = await limpeza.ListarAsync(alvo, opcoes);
+        foreach (var aviso in previa.Avisos) saida.Escrever(aviso, TipoDeLinha.Aviso);
+        if (previa.Itens.Count == 0)
+        {
+            await Perguntar(new(Textos.Ler("OperacaoLimpezaDeBranches"), Textos.Ler("OperacaoNenhumaBranchEncontradaComEssesCriterios"), [new CampoInformacao("avisos", Textos.Ler("OperacaoAvisos"), previa.Avisos)], Textos.Ler("Fechar"), Altura: 340));
+            return;
+        }
+
+        await ExecutarLimpezaAsync(opcoes, previa, Textos.Ler("BranchesParaLimparLista"));
+    });
+
     public Task DesfazerAsync() => acoes.Proteger(async () =>
     {
         if (!Livre) return;
@@ -112,11 +132,11 @@ public sealed class AcoesDeManutencao(
         diff.AbrirAsync(new(repo, Revisoes: new(hash)), dona, modal: true).SemEsperar();
     }
 
-    async Task ExecutarLimpezaAsync(OpcoesDeLimpeza opcoes, PreviaDeLimpeza previa)
+    async Task ExecutarLimpezaAsync(OpcoesDeLimpeza opcoes, PreviaDeLimpeza previa, string? rotuloDaLista = null)
     {
         var campos = new List<CampoDeFormulario>();
         if (previa.Avisos.Count > 0) campos.Add(new CampoInformacao("avisos", Textos.Ler("OperacaoAvisos"), previa.Avisos));
-        campos.Add(new CampoLista("itens", Textos.Ler("OperacaoBranchesEncontradasMescladasVemMarcadasAs"),
+        campos.Add(new CampoLista("itens", rotuloDaLista ?? Textos.Ler("OperacaoBranchesEncontradasMescladasVemMarcadasAs"),
             [.. previa.Itens.Select(i => new ItemMarcavel(i.Chave, $"{i.Projeto.Nome}: {i.Alvo.Nome} - {i.Motivo} ({i.Autor}, {i.Ultimo:d})", i.MarcarPadrao))]));
         campos.Add(new CampoCaixa("backup", Textos.Ler("OperacaoFazerBackupDasQueNaoEstao"), true));
         if (await Perguntar(new(Textos.Ler("OperacaoLimpezaDeBranches"), Textos.Ler("OperacaoMarqueOQueDeveSerExcluido"), campos, Textos.Ler("OperacaoExcluirMarcadas"), Largura: 760, Altura: 640)) is not RespostaDeFormulario r) return;

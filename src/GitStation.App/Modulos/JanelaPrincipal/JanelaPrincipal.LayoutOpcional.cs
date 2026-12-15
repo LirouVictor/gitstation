@@ -12,8 +12,8 @@ using GitStation.Core.Personalizacao;
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
 /// <summary>
-/// Opções de layout de Configurações &gt; Aparência que mudam a tela de projetos: barra de ações flutuante, grade agrupada e
-/// linhas detalhadas (a faixa da Saída fica em <see cref="AplicarAlturas"/>). Desligadas, a tela é a de sempre.
+/// Opções de layout de Configurações &gt; Aparência que mudam a tela de projetos: barra de ações flutuante e grade agrupada (a faixa
+/// da Saída fica em <see cref="AplicarAlturas"/>). Desligadas, a tela é a de sempre.
 /// </summary>
 public partial class JanelaPrincipal
 {
@@ -25,7 +25,6 @@ public partial class JanelaPrincipal
     bool _flutuante;
     bool _barraFlutuanteVisivel;
     bool _agrupada;
-    bool _detalhadas;
     double _alturaDaBarraFlutuante = FolgaPadraoDaBarraFlutuante;
 
     void LigarLayoutOpcional(IPreferenciasDeAparencia aparencia)
@@ -57,9 +56,6 @@ public partial class JanelaPrincipal
     {
         if (p.BarraDeAcoesFlutuante != _flutuante) TrocarLugarDasAcoes(p.BarraDeAcoesFlutuante);
         if (p.AgruparProjetosPorGrupo != _agrupada) Agrupar(p.AgruparProjetosPorGrupo);
-        if (p.LinhasDetalhadas != _detalhadas) Detalhar(p.LinhasDetalhadas);
-        if (p.BuscaUnica != _buscaUnica) AplicarBuscaUnica(p.BuscaUnica);
-        AplicarPreferenciaDaAtividade(p.PainelDeAtividades);
     }
 
     // ---- barra de ações flutuante ----
@@ -87,8 +83,7 @@ public partial class JanelaPrincipal
         }
 
         AcoesDosProjetos.Visibility = flutuante ? Visibility.Collapsed : Visibility.Visible;
-        Cabecalho.AcoesFlutuantes = flutuante;
-        AtualizarLinhaDoTitulo();
+        AtualizarCabecalho();
         // Na barra flutuante as pílulas mantêm o nome e quebram em linhas; no cabeçalho seguem a regra de sempre.
         BarraDePilulas.SempreComNome = flutuante;
         BarraDePilulas.EsquecerLarguras();
@@ -190,45 +185,16 @@ public partial class JanelaPrincipal
         AtualizarVisibilidadeDaAtividade();
     }
 
-    // ---- Atividade da lateral ----
-
-    /// <summary>Abre a Saída e, depois do layout, rola até o resumo daquela operação (se ele ainda está na Saída).</summary>
-    void AoClicarAtividade(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        if (((FrameworkElement)sender).DataContext is not ItemDeAtividade item) return;
-        if (_atividadeAtiva)
-        {
-            DetalhesDaAtividade.LimparFiltros();
-            MostrarAtividade(item.Registro);
-            return;
-        }
-        _modelo.Saida.Abrir();
-        Dispatcher.BeginInvoke(() => CampoDaSaida.RolarAte(item.Registro.TituloNaSaida), DispatcherPriority.Loaded);
-    }
-
     /// <summary>
-    /// Com a busca única e as ações flutuantes, a linha do título ficaria só com "Projetos": busca, Atualizar status e ações estão
-    /// em outro lugar. Ela some e a grade sobe, com o mesmo respiro abaixo da busca.
+    /// Com as ações flutuantes, o cabeçalho (o cartão de ações) fica vazio: ele some e a grade sobe, com o mesmo respiro abaixo
+    /// da busca.
     /// </summary>
-    void AtualizarLinhaDoTitulo()
+    void AtualizarCabecalho()
     {
-        var vazia = _buscaUnica && _flutuante;
+        var vazia = _flutuante;
         Cabecalho.Visibility = vazia ? Visibility.Collapsed : Visibility.Visible;
         AreaDeGrade.Margin = new Thickness(16, vazia ? 12 : 0, 16, 0);
         // A altura da grade e da Saída vem do EspacoDaGrade: sem a mesma margem nele, a Saída descia 12 px para baixo da barra de status.
         EspacoDaGrade.Margin = new Thickness(0, vazia ? 12 : 0, 0, 0);
-    }
-
-    // ---- linhas detalhadas ----
-
-    void Detalhar(bool detalhar)
-    {
-        _detalhadas = detalhar;
-        ColunaProjeto.MinWidth = detalhar ? 165 : 65;
-        ColunaSituacao.MinWidth = detalhar ? 200 : 65;
-        ColunaProjeto.CellTemplate = (DataTemplate)FindResource(detalhar ? "CelulaProjetoDetalhada" : "CelulaProjeto");
-        ColunaBranch.CellTemplate = (DataTemplate)FindResource(detalhar ? "CelulaBranchDetalhada" : "CelulaBranch");
-        AtualizarColunas();
-        Dispatcher.BeginInvoke(MedirGrade, DispatcherPriority.Loaded);
     }
 }

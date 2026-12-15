@@ -227,12 +227,6 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set => GravarPreferencia(p => p with { Barra = value });
     }
 
-    public ModeloDoCabecalhoDeProjetos CabecalhoDeProjetos
-    {
-        get => Preferencias.CabecalhoDeProjetos;
-        set => GravarPreferencia(p => p with { CabecalhoDeProjetos = value });
-    }
-
     public bool LateralClara
     {
         get => Preferencias.LateralClara;
@@ -251,12 +245,6 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
         set => GravarPreferencia(p => p with { AgruparProjetosPorGrupo = value });
     }
 
-    public bool LinhasDetalhadas
-    {
-        get => Preferencias.LinhasDetalhadas;
-        set => GravarPreferencia(p => p with { LinhasDetalhadas = value });
-    }
-
     public bool OutrosGruposNaLinha
     {
         get => Preferencias.OutrosGruposNaLinha;
@@ -267,18 +255,6 @@ public sealed partial class PersonalizacaoViewModel : ObservableObject
     {
         get => Preferencias.SaidaEmFaixa;
         set => GravarPreferencia(p => p with { SaidaEmFaixa = value });
-    }
-
-    public bool PainelDeAtividades
-    {
-        get => Preferencias.PainelDeAtividades;
-        set => GravarPreferencia(p => p with { PainelDeAtividades = value });
-    }
-
-    public bool BuscaUnica
-    {
-        get => Preferencias.BuscaUnica;
-        set => GravarPreferencia(p => p with { BuscaUnica = value });
     }
 
     public bool ReduzirMovimento
