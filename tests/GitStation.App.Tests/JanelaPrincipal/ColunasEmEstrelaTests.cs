@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
+using System.Runtime.InteropServices;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using GitStation.App.Controles;
 using GitStation.Core.Armazenamento;
@@ -42,6 +44,7 @@ public sealed class ColunasEmEstrelaTests
                 janela.ShowActivated = false;
                 janela.ShowInTaskbar = false;
                 janela.Left = -3000;
+                SemLimiteDaTela(janela);
                 janela.Width = 1300;
                 janela.Height = 712;
                 janela.Show();
@@ -54,6 +57,7 @@ public sealed class ColunasEmEstrelaTests
                     {
                         janela.Width = largura;
                         await Ocioso(janela);
+                        janela.ActualWidth.Should().Be(largura, "a janela tem a largura pedida, maior ou não que a tela da máquina");
                         Conferir(janela, rolagem, $"{largura} px");
                     }
 
@@ -72,6 +76,36 @@ public sealed class ColunasEmEstrelaTests
         }
         finally { dados.Delete(recursive: true); }
     }
+
+    /// <summary>
+    /// O Windows limita a janela ao tamanho da tela (WM_GETMINMAXINFO): no runner do CI, de 1024x768, a janela de
+    /// 1300 px ficava com uns 1024 e a grade não cabia. O teste mede larguras de janela, não a tela da máquina.
+    /// </summary>
+    static void SemLimiteDaTela(Window janela)
+    {
+        // Subclasse por cima da janela do WPF: um gancho do HwndSource chega tarde, depois de o WPF ler o limite.
+        SetWindowSubclass(new WindowInteropHelper(janela).EnsureHandle(), SemLimite, 1, 0).Should().BeTrue();
+    }
+
+    static readonly ProcDaSubclasse SemLimite = (janela, mensagem, w, l, _, _) =>
+    {
+        if (mensagem != 0x0024) return DefSubclassProc(janela, mensagem, w, l);
+        // O WPF guarda o máximo que o Windows propôs e limita o Width a ele: o valor maior vai antes dele ler.
+        Marshal.WriteInt32(l, 32, 4000);
+        Marshal.WriteInt32(l, 36, 4000);
+        return DefSubclassProc(janela, mensagem, w, l);
+    };
+
+    delegate nint ProcDaSubclasse(nint janela, uint mensagem, nint w, nint l, nuint id, nuint dados);
+
+    [DllImport("comctl32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool SetWindowSubclass(nint janela, ProcDaSubclasse proc, nuint id, nuint dados);
+
+    [DllImport("comctl32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    static extern nint DefSubclassProc(nint janela, uint mensagem, nint w, nint l);
 
     static async Task Ocioso(Window janela)
     {
