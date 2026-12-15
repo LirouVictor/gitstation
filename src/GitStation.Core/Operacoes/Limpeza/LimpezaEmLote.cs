@@ -150,19 +150,20 @@ public sealed class LimpezaEmLote(
         var baseRemotaConfere = origin is not null && origin.Branches.GetValueOrDefault(baseNome) == baseSha;
         var atual = await consultas.BranchAtualAsync(repo, cancelar);
         var itens = new List<ItemDeLimpeza>();
+        var sobras = new List<(string Nome, InfoRef Local, string Motivo, bool Backup)>();
         foreach (var (nome, ramo) in ramos.OrderBy(r => r.Key, StringComparer.OrdinalIgnoreCase))
         {
             if (nome == baseNome || nome == atual || regras.Protegida(nome)) continue;
             if (opcoes.PrefixoDoBackup.Trim().Length > 0 && nome.StartsWith(opcoes.PrefixoDoBackup.Trim(), StringComparison.Ordinal))
             {
                 if (opcoes.BackupsAntigos && ramo.Local is not null && BranchesParaLimpar.BackupAntigo(nome, DateTimeOffset.Now))
-                    itens.Add(await SobraAsync(projeto, nome, ramo.Local, Mensagens.Formatar("LimpezaBackupAntigo", BranchesParaLimpar.DataDoBackup(nome)!.Value.ToString("d", CultureInfo.CurrentCulture)), backup: true, cancelar));
+                    sobras.Add((nome, ramo.Local, Mensagens.Formatar("LimpezaBackupAntigo", BranchesParaLimpar.DataDoBackup(nome)!.Value.ToString("d", CultureInfo.CurrentCulture)), true));
                 continue;
             }
             if (opcoes.UpstreamSumiu && opcoes.Local && ramo is { Local: { } local, UpstreamSumiu: true }
                 && Candidata(projeto, nome, ramo, opcoes, baseSha, baseNome, mescladas, null, baseRemotaConfere) is null)
             {
-                itens.Add(await SobraAsync(projeto, nome, local, Mensagens.Ler("LimpezaUpstreamSumiu"), backup: false, cancelar));
+                sobras.Add((nome, local, Mensagens.Ler("LimpezaUpstreamSumiu"), false));
                 continue;
             }
             var urlRemota = opcoes.Remoto && ramo.Remoto is not null && origin is not null && origin.Branches.GetValueOrDefault(nome) == ramo.Remoto.Sha ? origin.UrlDePush : null;
@@ -171,7 +172,12 @@ public sealed class LimpezaEmLote(
             if (Candidata(projeto, nome, ramo, opcoes, baseSha, baseNome, mescladas, urlRemota, baseRemotaConfere) is { } item) itens.Add(item);
         }
 
-        return itens;
+        if (sobras.Count > 0)
+        {
+            var comExclusivos = await ComCommitsSoNelasAsync(repo, [.. sobras.Select(s => (s.Nome, s.Local.Sha))], cancelar);
+            itens.AddRange(sobras.Select(s => Sobra(projeto, s.Nome, s.Local, s.Motivo, s.Backup, comExclusivos.Contains(s.Nome))));
+        }
+        return [.. itens.OrderBy(i => i.Alvo.Nome, StringComparer.OrdinalIgnoreCase)];
     }
 
     static bool SoSobras(OpcoesDeLimpeza opcoes) => (opcoes.UpstreamSumiu || opcoes.BackupsAntigos) && !opcoes.Mescladas && !opcoes.Inativas;
@@ -180,20 +186,48 @@ public sealed class LimpezaEmLote(
     /// Upstream apagado ou backup antigo, só neste computador. Commits que não estão em nenhuma outra branch, tag ou remoto
     /// deixam a branch desmarcada e com aviso. O backup de um backup não é feito (seria a mesma coisa com outro nome).
     /// </summary>
-    async Task<ItemDeLimpeza> SobraAsync(Projeto projeto, string nome, InfoRef local, string motivo, bool backup, CancellationToken cancelar)
+    static ItemDeLimpeza Sobra(Projeto projeto, string nome, InfoRef local, string motivo, bool backup, bool soNela)
     {
-        var soNela = await TemCommitsSoNelaAsync(projeto.Caminho, nome, local.Sha, cancelar);
         var alvo = new AlvoDeExclusao(nome) { Tipo = TipoDeRefAlvo.Branch, ExcluirLocal = true, ShaLocal = local.Sha, DispensaBackup = backup };
         return new(projeto, alvo, soNela ? motivo + Mensagens.Ler("LimpezaCommitsSoNela") : motivo, local.Data, local.Autor, false, false, !soNela);
     }
 
-    async Task<bool> TemCommitsSoNelaAsync(string repo, string nome, string sha, CancellationToken cancelar)
+    /// <summary>
+    /// Quais das sobras têm commit que não está em nenhuma outra branch, tag ou remoto. Uma passada só, em vez de um rev-list por
+    /// branch contra todas as refs (com centenas de sobras, minutos de CPU cheia): o rev-list lista os commits que só as sobras
+    /// alcançam, com os pais; aqui se conta quantas sobras chegam a cada um. Quem chega a um commit que nenhuma outra sobra
+    /// alcança tem trabalho só nela. Se o git falhar, todas contam como tendo (ficam desmarcadas).
+    /// </summary>
+    async Task<HashSet<string>> ComCommitsSoNelasAsync(string repo, IReadOnlyList<(string Nome, string Sha)> sobras, CancellationToken cancelar)
     {
-        // O --exclude vale só para o --branches seguinte e usa o nome sem "refs/heads/".
-        var args = Git.Em(repo).Comando("rev-list").Opcao("-n1").Argumento(sha).Opcao("--not")
-            .Opcao("--exclude=" + nome).Opcao("--branches").Opcao("--remotes").Opcao("--tags");
-        var saida = await git.ExecutarBrutoAsync(args, cancelar);
-        return !saida.Sucesso || saida.PrimeiraLinha().Trim().Length > 0;
+        var todas = sobras.Select(s => s.Nome).ToHashSet(StringComparer.Ordinal);
+        var refs = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("for-each-ref").Opcao("--format=%(refname)%09%(objectname)")
+            .Argumento("refs/heads").Argumento("refs/remotes").Argumento("refs/tags"), cancelar);
+        if (!refs.Sucesso) return todas;
+        var outras = refs.Linhas().Select(l => l.Split('\t')).Where(p => p.Length == 2 && !(p[0].StartsWith("refs/heads/", StringComparison.Ordinal) && todas.Contains(p[0][11..])))
+            .Select(p => "^" + p[1].Trim()).Distinct(StringComparer.Ordinal);
+        var entrada = string.Join('\n', sobras.Select(s => s.Sha).Distinct(StringComparer.Ordinal).Concat(outras)) + "\n";
+        var lista = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-list").Opcao("--parents").Opcao("--stdin")
+            .ComEntrada(System.Text.Encoding.ASCII.GetBytes(entrada)).ComTimeout(ConsultasGit.TempoLongo), cancelar);
+        if (!lista.Sucesso) return todas;
+
+        var pais = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var partes in lista.Linhas().Select(l => l.Trim().Split(' ')).Where(p => p[0].Length > 0)) pais[partes[0]] = partes[1..];
+        var alcance = sobras.ToDictionary(s => s.Nome, s => Alcancados(s.Sha, pais), StringComparer.Ordinal);
+        var quantas = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var commit in alcance.Values.SelectMany(a => a)) quantas[commit] = quantas.GetValueOrDefault(commit) + 1;
+        return [.. alcance.Where(a => a.Value.Any(c => quantas[c] == 1)).Select(a => a.Key)];
+    }
+
+    /// <summary>Commits do conjunto (só alcançáveis pelas sobras) a que a ponta chega, seguindo os pais dentro dele.</summary>
+    static HashSet<string> Alcancados(string ponta, Dictionary<string, string[]> pais)
+    {
+        var vistos = new HashSet<string>(StringComparer.Ordinal);
+        var pilha = new Stack<string>([ponta]);
+        while (pilha.TryPop(out var commit))
+            if (pais.TryGetValue(commit, out var acima) && vistos.Add(commit))
+                foreach (var pai in acima) pilha.Push(pai);
+        return vistos;
     }
 
     static ItemDeLimpeza? Candidata(Projeto projeto, string nome, InfoRamo ramo, OpcoesDeLimpeza opcoes, string baseSha, string baseNome,

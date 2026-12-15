@@ -5,9 +5,13 @@
 ### Melhorado
 
 - O Diff dos projetos marcados ganhou as mesmas ações do diff de um projeto: em cada aba dá para marcar todos e usar Descartar…, com as marcações separadas por aba.
+- Na grade de projetos, a caixa de marcar e a alça de arrastar dividem a mesma coluna, e o botão de ações do projeto fica à direita do nome; os dois só aparecem com o mouse sobre a linha. O ícone de alterações ou de erro vem depois do nome e só ocupa espaço quando existe, e os nomes ficam alinhados com o nome do grupo.
 - No painel Atividade, duplo clique ou Enter numa linha abre o Log daquela operação (um clique só seleciona). A coluna Operação mostra o ícone da operação na cor da pílula dela, o resultado vem numa etiqueta colorida (Concluído, Aviso, Falha, Não executado) e os títulos das colunas têm o fundo do cabeçalho da grade.
 
-- Na grade de projetos, a caixa de marcar e a alça de arrastar dividem a mesma coluna, e o botão de ações do projeto fica à direita do nome; os dois só aparecem com o mouse sobre a linha. O ícone de alterações ou de erro vem depois do nome e só ocupa espaço quando existe, e os nomes ficam alinhados com o nome do grupo.
+### Corrigido
+
+- Branches para limpar com centenas de branches deixava o app com a CPU cheia e a limpeza não abria. A verificação dos commits que só existem em cada branch agora é feita numa passada só: com 300 branches, a prévia abre em menos de um segundo.
+
 ## 0.3.1 - 2026-12-15
 
 ### Melhorado
