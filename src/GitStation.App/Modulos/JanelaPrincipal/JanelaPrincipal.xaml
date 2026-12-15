@@ -186,42 +186,36 @@
       </Setter>
     </Style>
 
-    <!-- Célula Projeto: alça de arraste, situação e ícone; o nome em cima e a pasta embaixo (a opção Pasta do cabeçalho esconde essa linha). -->
+    <!-- Célula Projeto: o nome encosta na caixa de marcação, sem espaço reservado à esquerda (todas as linhas alinhadas). O aviso
+         (alterações, atenção) vem depois do nome e só ocupa lugar quando existe; a alça de arraste fica na coluna da caixa e o botão
+         de ações à direita, os dois só com o mouse sobre a linha. -->
     <DataTemplate x:Key="CelulaProjeto" DataType="{x:Type vm:ItemDeProjeto}">
       <DockPanel ToolTip="{Binding Dica}" Margin="0,5">
-        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-          <Button Background="Transparent" BorderThickness="0" Padding="0" Width="20" MinWidth="0" Focusable="False" Cursor="SizeNS"
-                  AutomationProperties.Name="{loc:Texto ArrastarProjeto}" PreviewMouseLeftButtonDown="AoPrepararArrasteDeProjeto">
-            <Button.Style>
-              <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoProjeto}"/>
-                <!-- Como o botão ⋯: só com o mouse sobre a linha. Opacidade (e não Visibility) para o lugar continuar reservado. -->
-                <Setter Property="Opacity" Value="0"/>
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
-                    <Setter Property="Opacity" Value="1"/>
-                  </DataTrigger>
-                  <!-- Agrupada, o arraste só troca a posição dentro do grupo. -->
-                  <DataTrigger Binding="{Binding DataContext.Grade.Agrupar, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" Value="True">
-                    <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoNoGrupo}"/>
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </Button.Style>
-            <Path Fill="{DynamicResource Tema.TextoFraco}" Data="M0,0 h2 v2 h-2 z M4,0 h2 v2 h-2 z M0,4 h2 v2 h-2 z M4,4 h2 v2 h-2 z M0,8 h2 v2 h-2 z M4,8 h2 v2 h-2 z"/>
-          </Button>
-          <!-- Ícone só quando há algo a avisar; limpo, o lugar fica vazio (as colunas não se mexem). -->
-          <Grid Width="22" Height="22">
-            <c:Bolinha Tom="{Binding TomDoGrupo}" HorizontalAlignment="Center" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
-            <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="18" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
-            <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="18" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
-          </Grid>
-          <ic:IconeOuPadrao Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="6,0,0,0"/>
-        </StackPanel>
-        <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+        <!-- Fora do Tab: pelo teclado, o mesmo menu abre com a tecla de menu ou Shift+F10 na linha (AoAbrirMenuDaGrade). -->
+        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Padding="0" Width="26" Height="24" MinWidth="0" MinHeight="0" VerticalAlignment="Center"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Focusable="False"
+                ToolTip="{loc:Texto AcoesProjeto}" AutomationProperties.Name="{loc:Texto AcoesProjeto}" Click="AoMenuDoProjeto">
+          <ui:SymbolIcon Symbol="MoreHorizontal20" FontSize="16"/>
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+              <Setter Property="Opacity" Value="0"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
+        </Button>
+        <ic:IconeOuPadrao DockPanel.Dock="Left" Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center"/>
+        <StackPanel VerticalAlignment="Center">
           <DockPanel>
             <c:Etiqueta Texto="{Binding OutrosGrupos.Texto}" Tom="{Binding OutrosGrupos.Tom}" ToolTip="{Binding DicaDosOutrosGrupos}" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center"
                         Visibility="{Binding TemOutrosGrupos, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            <!-- Aviso logo depois do nome; limpo, não aparece nem reserva lugar. -->
+            <Grid DockPanel.Dock="Right" Margin="6,0,0,0" VerticalAlignment="Center">
+              <c:Bolinha Tom="{Binding TomDoGrupo}" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+              <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="15" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
+              <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="15" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            </Grid>
             <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
           <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"
@@ -297,7 +291,7 @@
                   <Expander.Header>
                     <StackPanel Orientation="Horizontal">
                       <ui:SymbolIcon Style="{StaticResource SetaDoGrupo}" FontSize="12" Foreground="{DynamicResource Tema.TextoFraco}" VerticalAlignment="Center"/>
-                      <c:Bolinha Tom="{Binding Name.Tom}" Margin="8,0,8,0" VerticalAlignment="Center"/>
+                      <c:Bolinha Tom="{Binding Name.Tom}" Margin="12,0,16,0" VerticalAlignment="Center"/>
                       <TextBlock Text="{Binding Name.Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" VerticalAlignment="Center"/>
                       <TextBlock Text="{Binding Name.Resumo}" Style="{StaticResource Texto.Legenda}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
@@ -595,35 +589,41 @@
             <ContextMenu/>
           </c:GradePadrao.ContextMenu>
           <c:GradePadrao.Columns>
-            <DataGridTemplateColumn Width="38" MinWidth="38" CanUserResize="False">
+            <!-- A alça de arraste divide a coluna com a caixa: à esquerda dela, só com o mouse sobre a linha. -->
+            <DataGridTemplateColumn Width="54" MinWidth="54" CanUserResize="False">
               <DataGridTemplateColumn.HeaderTemplate>
                 <DataTemplate>
                   <CheckBox MinWidth="0" Padding="0" IsThreeState="True" IsChecked="{Binding DataContext.Grade.TodosMarcados, Mode=OneWay, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}"
-                            Click="AoMarcarTodos" HorizontalAlignment="Center" ToolTip="{loc:Texto MarcarVisiveis}" AutomationProperties.Name="{loc:Texto MarcarVisiveis}"/>
+                            Click="AoMarcarTodos" HorizontalAlignment="Left" Margin="18,0,0,0" ToolTip="{loc:Texto MarcarVisiveis}" AutomationProperties.Name="{loc:Texto MarcarVisiveis}"/>
                 </DataTemplate>
               </DataGridTemplateColumn.HeaderTemplate>
               <DataGridTemplateColumn.CellTemplate>
-                <DataTemplate><CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/></DataTemplate>
+                <DataTemplate>
+                  <Grid>
+                    <Button HorizontalAlignment="Left" HorizontalContentAlignment="Center" Background="Transparent" BorderThickness="0" Padding="0" Width="14" MinWidth="0" Focusable="False" Cursor="SizeNS"
+                            AutomationProperties.Name="{loc:Texto ArrastarProjeto}" PreviewMouseLeftButtonDown="AoPrepararArrasteDeProjeto">
+                      <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                          <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoProjeto}"/>
+                          <Setter Property="Opacity" Value="0"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                              <Setter Property="Opacity" Value="1"/>
+                            </DataTrigger>
+                            <!-- Agrupada, o arraste só troca a posição dentro do grupo. -->
+                            <DataTrigger Binding="{Binding DataContext.Grade.Agrupar, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" Value="True">
+                              <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoNoGrupo}"/>
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Button.Style>
+                      <Path Fill="{DynamicResource Tema.TextoFraco}" Data="M0,0 h2 v2 h-2 z M4,0 h2 v2 h-2 z M0,4 h2 v2 h-2 z M4,4 h2 v2 h-2 z M0,8 h2 v2 h-2 z M4,8 h2 v2 h-2 z"/>
+                    </Button>
+                    <!-- A alça fica centrada no espaço entre a borda da grade e a caixa. -->
+                    <CheckBox MinWidth="0" Padding="0" Margin="20,0,0,0" IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left"/>
+                  </Grid>
+                </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
-            </DataGridTemplateColumn>
-            <DataGridTemplateColumn Width="36" MinWidth="36" CanUserResize="False">
-              <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                <!-- Só com o mouse sobre a linha. Fora do Tab: pelo teclado, o mesmo menu abre com a tecla de menu ou Shift+F10 na linha
-                     (AoAbrirMenuDaGrade). Ícone em vez do glifo "⋯", que ficava baixo na caixa. -->
-                <Button Padding="0" Width="26" Height="24" MinWidth="0" MinHeight="0" HorizontalAlignment="Center" VerticalAlignment="Center"
-                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Focusable="False"
-                        ToolTip="{loc:Texto AcoesProjeto}" AutomationProperties.Name="{loc:Texto AcoesProjeto}" Click="AoMenuDoProjeto">
-                  <ui:SymbolIcon Symbol="MoreHorizontal20" FontSize="16"/>
-                  <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                      <Setter Property="Opacity" Value="0"/>
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </Button.Style>
-                </Button>
-              </DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
             <DataGridTemplateColumn x:Name="ColunaProjeto" Header="{loc:Texto Projeto}" c:PreferenciasDeColunas.Id="projeto" Width="1.6*" MinWidth="165" CellTemplate="{StaticResource CelulaProjeto}"/>
             <!-- Os MinWidth das colunas cabem os cabeçalhos inteiros e somam ~960 px: a grade cabe sem rolagem horizontal a partir de ~1270 px de janela. -->

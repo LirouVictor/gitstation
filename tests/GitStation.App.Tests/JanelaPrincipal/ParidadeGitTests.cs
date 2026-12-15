@@ -75,7 +75,7 @@ public sealed class ParidadeGitTests
                     grade.ContextMenu.Should().NotBeNull();
                     grade.CanUserResizeColumns.Should().BeTrue();
                     grade.Columns.Where(c => c.Header is string).Should().OnlyContain(c => c.CanUserResize && c.MinWidth > 0);
-                    grade.Columns.Take(2).Should().OnlyContain(c => !c.CanUserResize);
+                    grade.Columns.Take(1).Should().OnlyContain(c => !c.CanUserResize);
                     ScrollViewer.GetHorizontalScrollBarVisibility(grade).Should().Be(ScrollBarVisibility.Auto);
                     grade.Measure(new Size(1000, 400));
                     grade.Arrange(new Rect(0, 0, 1000, 400));

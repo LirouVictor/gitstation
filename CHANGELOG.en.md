@@ -6,6 +6,7 @@
 
 - The Diff of the selected projects got the same actions as the single-project diff: each tab can mark all and use Discard…, with the marks kept per tab.
 
+- In the project grid, the checkbox and the drag handle share one column, and the project actions button sits to the right of the name; both only show with the mouse over the row. The changes or error icon comes after the name and only takes space when present, and the names line up with the group name.
 ## 0.3.1 - 2026-12-15
 
 ### Improved

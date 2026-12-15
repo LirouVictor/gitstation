@@ -55,7 +55,7 @@ public partial class JanelaPrincipal : JanelaBase
         _configuracoes = configuracoes;
         InitializeComponent();
         Cabecalho.Configurar(ResumoDosProjetos, BarraDePilulas);
-        Grade.LayoutDasColunas = new(Grade, preferencias, GradeComLayout.Projetos, fixas: 2);
+        Grade.LayoutDasColunas = new(Grade, preferencias, GradeComLayout.Projetos, fixas: 1);
         ColunasDaGrade = new ColunasEmEstrela(Grade);
         AncoraDaPaleta = BuscaUnica;
         AtualizarRegraDeCheckout();

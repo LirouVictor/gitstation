@@ -25,12 +25,14 @@ public sealed class BotaoDoMenuDoProjetoTests
                 WpfDeTeste.CarregarRecursosDoApp();
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
                 var janela = servicos.GetRequiredService<Modulos.JanelaPrincipal.JanelaPrincipal>();
-                var coluna = (DataGridTemplateColumn)janela.Grade.Columns[1];
-                var botao = (Button)coluna.CellTemplate.LoadContent();
+                // Na célula Projeto, à direita: sem coluna própria, que deixava um vão entre a caixa e o nome.
+                var celula = (DockPanel)janela.ColunaProjeto.CellTemplate.LoadContent();
+                var botao = celula.Children.OfType<Button>().Single();
+                DockPanel.GetDock(botao).Should().Be(Dock.Right);
 
                 botao.Focusable.Should().BeFalse("pelo teclado o menu abre com a tecla de menu ou Shift+F10 na linha");
                 botao.Content.Should().BeOfType<Wpf.Ui.Controls.SymbolIcon>();
-                (botao.HorizontalAlignment, botao.VerticalAlignment).Should().Be((HorizontalAlignment.Center, VerticalAlignment.Center));
+                botao.VerticalAlignment.Should().Be(VerticalAlignment.Center);
                 (botao.HorizontalContentAlignment, botao.VerticalContentAlignment).Should().Be((HorizontalAlignment.Center, VerticalAlignment.Center));
                 var gatilhos = botao.Style.Triggers.OfType<DataTrigger>().Select(g => ((Binding)g.Binding).Path.Path).ToList();
                 gatilhos.Should().Equal(nameof(UIElement.IsMouseOver));
