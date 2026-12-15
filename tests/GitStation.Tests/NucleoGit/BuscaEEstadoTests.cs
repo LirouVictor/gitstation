@@ -101,6 +101,41 @@ public sealed class BuscaEEstadoTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Estado_conta_os_stashes_e_a_data_do_mais_antigo_sem_processo_git()
+    {
+        (await Leitor().LerAsync(Projeto)).Stashes.Should().BeNull();
+        Escrever("README.md", "um\n");
+        Repo.Rodar("stash");
+        Escrever("README.md", "dois\n");
+        Repo.Rodar("stash");
+
+        var stashes = (await Leitor().LerAsync(Projeto)).Stashes!;
+
+        stashes.Quantidade.Should().Be(2);
+        stashes.MaisAntigo.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(5));
+        Repo.Rodar("stash", "drop");
+        (await Leitor().LerAsync(Projeto)).Stashes!.Quantidade.Should().Be(1, "o drop reescreve o reflog do stash");
+        Repo.Rodar("stash", "drop");
+        (await Leitor().LerAsync(Projeto)).Stashes.Should().BeNull();
+    }
+
+    [Fact]
+    public void Reflog_do_stash_da_a_quantidade_e_a_entrada_mais_antiga()
+    {
+        var stashes = StashesGuardados.Interpretar(
+        [
+            "0000 aaaa Ana <ana@x> 1700000000 -0300\tWIP on main: primeiro",
+            "aaaa bbbb Ana <ana@x> 1700500000 -0300\tOn main: segundo",
+            "",
+        ])!;
+
+        stashes.Quantidade.Should().Be(2);
+        stashes.MaisAntigo.Should().Be(DateTimeOffset.FromUnixTimeSeconds(1700000000));
+        StashesGuardados.Interpretar([]).Should().BeNull();
+        StashesGuardados.Interpretar(["linha sem data"])!.MaisAntigo.Should().Be(DateTimeOffset.MinValue);
+    }
+
+    [Fact]
     public async Task Estado_detached_traz_o_head_curto()
     {
         Repo.Rodar("checkout", "--detach");

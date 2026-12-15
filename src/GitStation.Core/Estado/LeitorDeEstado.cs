@@ -1,3 +1,5 @@
+using GitStation.Core.Operacoes.Decoradores;
+
 namespace GitStation.Core.Estado;
 
 /// <param name="Alteracoes">Só arquivos versionados.</param>
@@ -29,10 +31,17 @@ public sealed record EstadoDoProjeto(Projeto Projeto)
     public int Behind { get; init; }
 
     public string Falha { get; init; } = "";
+
+    /// <summary>Stashes guardados; nulo se não há nenhum.</summary>
+    public StashesDoProjeto? Stashes { get; init; }
+
+    /// <summary>Branches locais com upstream apagado e backups antigos; nulo se não deu para contar.</summary>
+    public BranchesSobrando? ParaLimpar { get; init; }
 }
 
 /// <summary>Lê o que a grade mostra de cada projeto.</summary>
-public sealed class LeitorDeEstado(IGit git)
+/// <param name="regras">As protegidas não entram na contagem de branches para limpar (a limpeza também as ignora).</param>
+public sealed class LeitorDeEstado(IGit git, IRegrasDeProtecao? regras = null)
 {
     const int Paralelismo = 6;
 
@@ -53,6 +62,8 @@ public sealed class LeitorDeEstado(IGit git)
             NaoVersionados = s.NaoVersionados,
             Alteracoes = s.Alteracoes,
             Operacao = OperacaoEmAndamento.Detectar(projeto.Caminho),
+            Stashes = StashesGuardados.Ler(projeto.Caminho),
+            ParaLimpar = BranchesParaLimpar.Contar(projeto.Caminho, DateTimeOffset.Now, regras is null ? null : regras.Protegida),
             TemUpstream = s.TemUpstream,
             Upstream = s.Upstream,
             Ahead = s.Ahead,

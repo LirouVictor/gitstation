@@ -14,7 +14,7 @@ public static class OperacaoEmAndamento
     }
 
     /// <summary>A pasta .git; em worktree e submódulo, <c>.git</c> é um arquivo "gitdir: caminho".</summary>
-    static string? PastaGit(string repo)
+    internal static string? PastaGit(string repo)
     {
         var marcador = Path.Combine(repo, ".git");
         if (Directory.Exists(marcador)) return marcador;

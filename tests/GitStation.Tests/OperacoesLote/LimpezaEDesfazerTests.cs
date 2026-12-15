@@ -147,4 +147,58 @@ public sealed class LimpezaEDesfazerTests : NucleoGitBase
     }
 
 
+
+    /// <summary>
+    /// Duas branches com o upstream apagado no origin (uma já mesclada na main, outra com commit só nela), um backup antigo,
+    /// um recente e a main como branch atual.
+    /// </summary>
+    void MontarSobras()
+    {
+        Repo.CriarBranch("feat/no-pr");
+        Repo.Rodar("checkout", "main");
+        Repo.Rodar("merge", "--no-ff", "-m", "merge feat/no-pr", "feat/no-pr");
+        Repo.CriarBranch("feat/so-local");
+        Repo.Rodar("checkout", "main");
+        Repo.Rodar("push", "origin", "--delete", "feat/no-pr", "feat/so-local");
+        Repo.Rodar("fetch", "--prune", "origin");
+        Repo.Rodar("branch", "backup/reset-20250101-101010-abcd1234", "main");
+        Repo.Rodar("branch", $"backup/reset-{DateTime.Now:yyyyMMdd-HHmmss}-novo", "main");
+    }
+
+    [Fact]
+    public void Lateral_conta_upstream_apagado_e_backup_antigo_pela_pasta_git()
+    {
+        MontarSobras();
+
+        BranchesParaLimpar.Contar(Repo.Caminho, DateTimeOffset.Now).Should().Be(new BranchesSobrando(UpstreamSumiu: 2, BackupsAntigos: 1));
+        BranchesParaLimpar.Contar(Repo.Caminho, DateTimeOffset.Now, b => b == "feat/so-local")!.UpstreamSumiu.Should().Be(1, "protegida não conta");
+        Repo.Rodar("checkout", "feat/no-pr");
+        BranchesParaLimpar.Contar(Repo.Caminho, DateTimeOffset.Now)!.UpstreamSumiu.Should().Be(1, "a branch atual nunca conta");
+        Repo.Rodar("pack-refs", "--all");
+        BranchesParaLimpar.Contar(Repo.Caminho, DateTimeOffset.Now)!.Total.Should().Be(2, "refs empacotadas também contam");
+    }
+
+    [Fact]
+    public async Task Limpeza_de_sobras_desmarca_quem_tem_commit_so_nela_e_nao_faz_backup_de_backup()
+    {
+        MontarSobras();
+
+        var previa = await Limpeza().ListarAsync([Projeto], new OpcoesDeLimpeza(Mescladas: false) { UpstreamSumiu = true, BackupsAntigos = true });
+
+        previa.Itens.Select(i => i.Alvo.Nome).Should().BeEquivalentTo("feat/no-pr", "feat/so-local", "backup/reset-20250101-101010-abcd1234");
+        var soLocal = previa.Itens.Single(i => i.Alvo.Nome == "feat/so-local");
+        soLocal.MarcarPadrao.Should().BeFalse();
+        soLocal.Motivo.Should().Contain("só existem nela");
+        previa.Itens.Single(i => i.Alvo.Nome == "feat/no-pr").MarcarPadrao.Should().BeTrue();
+        var backup = previa.Itens.Single(i => i.Alvo.Nome.StartsWith("backup/", StringComparison.Ordinal));
+        (backup.MarcarPadrao, backup.Alvo.DispensaBackup, backup.Alvo.ExcluirRemoto).Should().Be((true, true, false));
+
+        var opcoes = new OpcoesDeLimpeza(Mescladas: false) { UpstreamSumiu = true, BackupsAntigos = true, Alvo = [Projeto] };
+        var item = Unico(await Limpeza().ExecutarAsync(opcoes with { Selecionadas = [.. previa.Itens.Where(i => i.MarcarPadrao).Select(i => i.Chave)] }));
+
+        item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
+        Branches().Should().Contain("feat/so-local").And.NotContain("feat/no-pr").And.NotContain("backup/reset-20250101-101010-abcd1234");
+        Branches().Count(b => b.StartsWith("backup/", StringComparison.Ordinal)).Should().Be(2, "o recente fica e a feat/no-pr ganha backup local");
+        Repo.Rodar("ls-remote", "--heads", "origin").Should().NotContain("backup/");
+    }
 }

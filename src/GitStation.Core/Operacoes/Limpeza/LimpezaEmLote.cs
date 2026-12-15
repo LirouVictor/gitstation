@@ -1,4 +1,5 @@
 using System.Globalization;
+using GitStation.Core.Estado;
 using GitStation.Core.Operacoes.Decoradores;
 using GitStation.Core.Operacoes.Excluir;
 
@@ -14,9 +15,21 @@ public sealed record OpcoesDeLimpeza(
 {
     /// <summary>Também envia o backup ao origin quando a branch é apagada lá. Desligado, o backup fica só neste computador.</summary>
     public bool EnviarBackup { get; init; }
+
+    /// <summary>Branches locais cujo upstream foi apagado no remoto (o "gone" do git).</summary>
+    public bool UpstreamSumiu { get; init; }
+
+    /// <summary>Backups do próprio app (<see cref="PrefixoDoBackup"/>) com <see cref="BranchesParaLimpar.DiasDoBackup"/> dias ou mais.</summary>
+    public bool BackupsAntigos { get; init; }
+
+    /// <summary>Projetos a examinar no lugar dos marcados (o cartão da lateral abre a limpeza só dos que têm o que limpar).</summary>
+    public IReadOnlyList<Projeto>? Alvo { get; init; }
 }
 
-/// <summary>Uma branch candidata. Mescladas vêm marcadas, exceto as de mesmo commit da base; só-inativas vêm desmarcadas.</summary>
+/// <summary>
+/// Uma branch candidata. Mescladas vêm marcadas, exceto as de mesmo commit da base; só-inativas vêm desmarcadas. Upstream
+/// apagado e backup antigo vêm marcados, a menos que tenham commits que não estão em nenhuma outra branch, tag ou remoto.
+/// </summary>
 public sealed record ItemDeLimpeza(Projeto Projeto, AlvoDeExclusao Alvo, string Motivo, DateTime Ultimo, string Autor, bool Mesclada, bool Inativa, bool MarcarPadrao)
 {
     public string Chave => Projeto.Caminho + "|" + Alvo.Nome;
@@ -45,6 +58,8 @@ public sealed class LimpezaEmLote(
         public InfoRef? Local { get; set; }
 
         public InfoRef? Remoto { get; set; }
+
+        public bool UpstreamSumiu { get; set; }
     }
 
     public override string Id => "git.limpeza";
@@ -54,7 +69,7 @@ public sealed class LimpezaEmLote(
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeLimpeza opcoes)
     {
         var marcadas = (opcoes.Selecionadas ?? []).Select(c => c.Split('|')[0]).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return [.. base.ProjetosAlvo(opcoes).Where(p => marcadas.Contains(p.Caminho))];
+        return [.. (opcoes.Alvo ?? base.ProjetosAlvo(opcoes)).Where(p => marcadas.Contains(p.Caminho))];
     }
 
     protected override Erro? Validar(OpcoesDeLimpeza opcoes, IReadOnlyList<Projeto> alvo) =>
@@ -125,9 +140,9 @@ public sealed class LimpezaEmLote(
     async Task<List<ItemDeLimpeza>> ListarProjetoAsync(Projeto projeto, OpcoesDeLimpeza opcoes, List<string> avisos, RefsDoOrigin? origin, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
-        var (baseRef, baseSha) = await EscolherBaseAsync(repo, opcoes.Base.Trim(), cancelar);
+        var (baseRef, baseSha) = opcoes.Mescladas ? await EscolherBaseAsync(repo, opcoes.Base.Trim(), cancelar) : ("", "");
         var baseNome = baseRef.Replace("refs/remotes/origin/", "", StringComparison.Ordinal).Replace("refs/heads/", "", StringComparison.Ordinal);
-        if (opcoes.Mescladas && baseRef.Length == 0)
+        if (opcoes.Mescladas && baseRef.Length == 0 && !SoSobras(opcoes))
             avisos.Add(Mensagens.Formatar("LimpezaBaseNaoEncontrada", projeto.Nome, opcoes.Base.Length > 0 ? $"\"{opcoes.Base}\" " : "") + (opcoes.Inativas ? Mensagens.Ler("LimpezaSoInativas") : ""));
 
         var ramos = await LerRamosAsync(repo, cancelar);
@@ -138,7 +153,18 @@ public sealed class LimpezaEmLote(
         foreach (var (nome, ramo) in ramos.OrderBy(r => r.Key, StringComparer.OrdinalIgnoreCase))
         {
             if (nome == baseNome || nome == atual || regras.Protegida(nome)) continue;
-            if (opcoes.PrefixoDoBackup.Trim().Length > 0 && nome.StartsWith(opcoes.PrefixoDoBackup.Trim(), StringComparison.Ordinal)) continue;
+            if (opcoes.PrefixoDoBackup.Trim().Length > 0 && nome.StartsWith(opcoes.PrefixoDoBackup.Trim(), StringComparison.Ordinal))
+            {
+                if (opcoes.BackupsAntigos && ramo.Local is not null && BranchesParaLimpar.BackupAntigo(nome, DateTimeOffset.Now))
+                    itens.Add(await SobraAsync(projeto, nome, ramo.Local, Mensagens.Formatar("LimpezaBackupAntigo", BranchesParaLimpar.DataDoBackup(nome)!.Value.ToString("d", CultureInfo.CurrentCulture)), backup: true, cancelar));
+                continue;
+            }
+            if (opcoes.UpstreamSumiu && opcoes.Local && ramo is { Local: { } local, UpstreamSumiu: true }
+                && Candidata(projeto, nome, ramo, opcoes, baseSha, baseNome, mescladas, null, baseRemotaConfere) is null)
+            {
+                itens.Add(await SobraAsync(projeto, nome, local, Mensagens.Ler("LimpezaUpstreamSumiu"), backup: false, cancelar));
+                continue;
+            }
             var urlRemota = opcoes.Remoto && ramo.Remoto is not null && origin is not null && origin.Branches.GetValueOrDefault(nome) == ramo.Remoto.Sha ? origin.UrlDePush : null;
             if (opcoes.Remoto && ramo.Remoto is not null && origin is not null && urlRemota is null)
                 avisos.Add(Mensagens.Formatar("LimpezaDiverge", projeto.Nome, nome));
@@ -146,6 +172,28 @@ public sealed class LimpezaEmLote(
         }
 
         return itens;
+    }
+
+    static bool SoSobras(OpcoesDeLimpeza opcoes) => (opcoes.UpstreamSumiu || opcoes.BackupsAntigos) && !opcoes.Mescladas && !opcoes.Inativas;
+
+    /// <summary>
+    /// Upstream apagado ou backup antigo, só neste computador. Commits que não estão em nenhuma outra branch, tag ou remoto
+    /// deixam a branch desmarcada e com aviso. O backup de um backup não é feito (seria a mesma coisa com outro nome).
+    /// </summary>
+    async Task<ItemDeLimpeza> SobraAsync(Projeto projeto, string nome, InfoRef local, string motivo, bool backup, CancellationToken cancelar)
+    {
+        var soNela = await TemCommitsSoNelaAsync(projeto.Caminho, nome, local.Sha, cancelar);
+        var alvo = new AlvoDeExclusao(nome) { Tipo = TipoDeRefAlvo.Branch, ExcluirLocal = true, ShaLocal = local.Sha, DispensaBackup = backup };
+        return new(projeto, alvo, soNela ? motivo + Mensagens.Ler("LimpezaCommitsSoNela") : motivo, local.Data, local.Autor, false, false, !soNela);
+    }
+
+    async Task<bool> TemCommitsSoNelaAsync(string repo, string nome, string sha, CancellationToken cancelar)
+    {
+        // O --exclude vale só para o --branches seguinte e usa o nome sem "refs/heads/".
+        var args = Git.Em(repo).Comando("rev-list").Opcao("-n1").Argumento(sha).Opcao("--not")
+            .Opcao("--exclude=" + nome).Opcao("--branches").Opcao("--remotes").Opcao("--tags");
+        var saida = await git.ExecutarBrutoAsync(args, cancelar);
+        return !saida.Sucesso || saida.PrimeiraLinha().Trim().Length > 0;
     }
 
     static ItemDeLimpeza? Candidata(Projeto projeto, string nome, InfoRamo ramo, OpcoesDeLimpeza opcoes, string baseSha, string baseNome,
@@ -196,7 +244,8 @@ public sealed class LimpezaEmLote(
     async Task<Dictionary<string, InfoRamo>> LerRamosAsync(string repo, CancellationToken cancelar)
     {
         var ramos = new Dictionary<string, InfoRamo>(StringComparer.Ordinal);
-        var lista = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("for-each-ref").Opcao("--format=%(refname)%09%(objectname)%09%(committerdate:unix)%09%(authorname)").Argumento("refs/heads").Argumento("refs/remotes/origin"), cancelar);
+        var lista = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("for-each-ref")
+            .Opcao("--format=%(refname)%09%(objectname)%09%(committerdate:unix)%09%(authorname)%09%(upstream:track)").Argumento("refs/heads").Argumento("refs/remotes/origin"), cancelar);
         foreach (var p in lista.Linhas().Select(l => l.Split('\t')).Where(p => p.Length >= 3))
         {
             var ehLocal = p[0].StartsWith("refs/heads/", StringComparison.Ordinal);
@@ -206,7 +255,8 @@ public sealed class LimpezaEmLote(
             _ = long.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var unix);
             var info = new InfoRef(p[1], DateTimeOffset.FromUnixTimeSeconds(unix).LocalDateTime, p.Length > 3 ? p[3] : "");
             if (!ramos.TryGetValue(nome, out var ramo)) ramos[nome] = ramo = new InfoRamo();
-            if (ehLocal) ramo.Local = info; else ramo.Remoto = info;
+            if (ehLocal) (ramo.Local, ramo.UpstreamSumiu) = (info, p.Length > 4 && p[4].Contains("gone", StringComparison.Ordinal));
+            else ramo.Remoto = info;
         }
 
         return ramos;

@@ -422,6 +422,8 @@
   <data name="ConflitoMarca" xml:space="preserve"><value>    ⚠  Conflito {0} de {1}   —   escolha um lado ou edite aqui</value></data>
   <data name="Branches_Um" xml:space="preserve"><value>{0} branch</value></data>
   <data name="Branches_Outros" xml:space="preserve"><value>{0} branches</value></data>
+  <data name="EmProjetos_Um" xml:space="preserve"><value>em {0} projeto</value></data>
+  <data name="EmProjetos_Outros" xml:space="preserve"><value>em {0} projetos</value></data>
   <data name="Tags_Um" xml:space="preserve"><value>{0} tag</value></data>
   <data name="Tags_Outros" xml:space="preserve"><value>{0} tags</value></data>
   <data name="NaoEnviadosNome" xml:space="preserve"><value>Commits não enviados</value></data>
@@ -640,6 +642,9 @@
   <data name="LimpezaSoInativas" xml:space="preserve"><value> (só as inativas serão listadas)</value></data>
   <data name="LimpezaDiverge" xml:space="preserve"><value>{0}: a referência de {1} no destino de push diverge da referência consultada no fetch</value></data>
   <data name="LimpezaMescladaMesmo" xml:space="preserve"><value>com merge em {0} (mesmo commit da base)</value></data>
+  <data name="LimpezaUpstreamSumiu" xml:space="preserve"><value>o upstream foi apagado no remoto</value></data>
+  <data name="LimpezaBackupAntigo" xml:space="preserve"><value>backup de {0}</value></data>
+  <data name="LimpezaCommitsSoNela" xml:space="preserve"><value> · tem commits que só existem nela; confira antes de apagar</value></data>
   <data name="LimpezaMesclada" xml:space="preserve"><value>com merge em {0}</value></data>
   <data name="SemCommitsHaDias_Um" xml:space="preserve"><value>sem commits há {0} dia</value></data>
   <data name="SemCommitsHaDias_Outros" xml:space="preserve"><value>sem commits há {0} dias</value></data>
