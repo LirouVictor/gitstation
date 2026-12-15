@@ -150,6 +150,12 @@
   <data name="DiffArquivoBinario" xml:space="preserve"><value>Arquivo binário: o conteúdo não dá para comparar como texto.</value></data>
   <data name="DiffArquivoEmConflito" xml:space="preserve"><value>Arquivo em conflito: resolva pelo menu do projeto, em &quot;Resolver conflitos&quot;.</value></data>
   <data name="DiffArquivoGrande" xml:space="preserve"><value>Arquivo grande demais para comparar aqui (mais de 32 MB).</value></data>
+  <data name="DiffDescartar" xml:space="preserve"><value>Descartar…</value></data>
+  <data name="DiffDescartarDica" xml:space="preserve"><value>Arquivos alterados voltam ao último commit; arquivos novos vão para a Lixeira. A confirmação mostra cada lista.</value></data>
+  <data name="DiffDescartando" xml:space="preserve"><value>Descartando…</value></data>
+  <data name="DiffConfirmarDescarte" xml:space="preserve"><value>Descartar os arquivos marcados?</value></data>
+  <data name="DiffDescarteRestaura" xml:space="preserve"><value>Voltam ao último commit ({0}), inclusive na staging. Arquivos só adicionados à staging saem dela:</value></data>
+  <data name="DiffDescarteLixeira" xml:space="preserve"><value>Vão para a Lixeira ({0}). O git não guarda arquivo novo, então só a Lixeira os recupera; se o Windows oferecer exclusão permanente, você pode cancelar:</value></data>
   <data name="DiffArquivosDemais" xml:space="preserve"><value>… e mais {0}.</value></data>
   <data name="DiffArquivosDiferentes" xml:space="preserve"><value>{0} arquivos diferentes.</value></data>
   <data name="DiffArquivosMarcados" xml:space="preserve"><value>{0} marcados</value></data>
@@ -160,14 +166,10 @@
   <data name="DiffCarregandoAlteracoes" xml:space="preserve"><value>Carregando alterações…</value></data>
   <data name="DiffComparacaoEstados" xml:space="preserve"><value>Comparação de estados dos commits</value></data>
   <data name="DiffComparando" xml:space="preserve"><value>Comparando…</value></data>
-  <data name="DiffConfirmarDescartar" xml:space="preserve"><value>Descartar alterações locais?</value></data>
-  <data name="DiffConfirmarExcluir" xml:space="preserve"><value>Excluir arquivos novos?</value></data>
   <data name="DiffConfirmarGravacao" xml:space="preserve"><value>Gravar as alterações de {0}?</value></data>
   <data name="DiffContinuarEditando" xml:space="preserve"><value>Continuar editando</value></data>
   <data name="DiffCopiarPatch" xml:space="preserve"><value>Copiar patch</value></data>
   <data name="DiffDecidirDepois" xml:space="preserve"><value>Decidir depois</value></data>
-  <data name="DiffDescartandoAlteracoes" xml:space="preserve"><value>Descartando alterações…</value></data>
-  <data name="DiffDescartarAlteracoes" xml:space="preserve"><value>Descartar alterações…</value></data>
   <data name="DiffDescartarArquivo" xml:space="preserve"><value>Descartar alterações deste arquivo…</value></data>
   <data name="DiffDescartarTrecho" xml:space="preserve"><value>Descartar trecho</value></data>
   <data name="DiffDescartarTrechoDica" xml:space="preserve"><value>Descarta a seleção ou a mudança atual na área de trabalho</value></data>
@@ -186,12 +188,8 @@
   <data name="DiffEscopoDescartar" xml:space="preserve"><value>Para descartar ou excluir um arquivo, selecione Todas as alterações.</value></data>
   <data name="DiffEstados" xml:space="preserve"><value>Estados em {0} e {1}.</value></data>
   <data name="DiffExcluido" xml:space="preserve"><value>excluído</value></data>
-  <data name="DiffExcluindoNovos" xml:space="preserve"><value>Excluindo arquivos novos…</value></data>
   <data name="DiffExcluirArquivoNovo" xml:space="preserve"><value>Excluir arquivo novo…</value></data>
-  <data name="DiffExcluirNovos" xml:space="preserve"><value>Excluir novos…</value></data>
   <data name="DiffExibir" xml:space="preserve"><value>Exibir</value></data>
-  <data name="DiffExplicarDescartar" xml:space="preserve"><value>Os arquivos abaixo voltarão ao último commit, inclusive na staging. Arquivos adicionados à staging serão removidos.</value></data>
-  <data name="DiffExplicarExcluir" xml:space="preserve"><value>Os arquivos abaixo serão enviados à Lixeira. Se o Windows oferecer exclusão permanente, você pode cancelar.</value></data>
   <data name="DiffFalhaImagem" xml:space="preserve"><value>Prévia indisponível para este arquivo</value></data>
   <data name="DiffIgnorarEspacos" xml:space="preserve"><value>Ignorar espaços</value></data>
   <data name="DiffIntervaloInclusivo" xml:space="preserve"><value>Intervalo inclusivo de commits</value></data>
@@ -1224,8 +1222,6 @@
   <data name="FormRaizDoRepositorio" xml:space="preserve"><value>Raiz do repositório</value></data>
   <data name="FormAcoesDosMarcados" xml:space="preserve"><value>Ações dos marcados</value></data>
   <data name="FormMarcarNovos" xml:space="preserve"><value>Marcar arquivos novos</value></data>
-  <data name="FormExcluirNovos" xml:space="preserve"><value>Excluir novos…</value></data>
-  <data name="FormDescartar" xml:space="preserve"><value>Descartar alterações…</value></data>
   <data name="FormNenhumArquivo" xml:space="preserve"><value>Nenhum arquivo neste escopo.</value></data>
   <data name="FormEscopoDefine" xml:space="preserve"><value>O escopo acima define o que entra no commit. Use as caixas para marcar alvos das ações de arquivo.</value></data>
   <data name="FormUsaStaging" xml:space="preserve"><value>O commit usa as versões em staging.</value></data>

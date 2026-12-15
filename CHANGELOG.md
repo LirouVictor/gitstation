@@ -12,6 +12,7 @@
 - O cartão Atividade da lateral saiu: as operações ficam no painel Atividade, embaixo da grade.
 - Enquanto a Atividade não tem nenhuma operação, o painel inferior abre recolhido e a grade fica com o espaço. A primeira operação abre o painel; abrir ou recolher à mão continua valendo.
 - Novo cartão Esquecidos na lateral, que só aparece quando há algo esquecido. A linha Branches para limpar conta as branches locais cujo upstream foi apagado no remoto e os backups do app com 30 dias ou mais; clicar abre a limpeza só com elas, e as que têm commits que não estão em nenhuma outra branch, tag ou remoto vêm desmarcadas e com aviso. Abaixo, cada projeto com stash guardado mostra quantos são e a idade do mais antigo, o mais antigo primeiro; clicar abre os stashes do projeto. A leitura vem da pasta .git, junto da atualização de status, sem comando git a mais.
+- Em Alterações locais, os botões Excluir novos e Descartar alterações viraram um só, Descartar…, que age sobre os marcados: arquivo alterado volta ao último commit e arquivo novo vai para a Lixeira. A confirmação mostra as duas listas separadas. O menu Ações dos marcados do formulário de commit mudou do mesmo jeito.
 
 ### Corrigido
 

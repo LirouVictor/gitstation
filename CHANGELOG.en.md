@@ -12,6 +12,7 @@
 - The Activity card left the sidebar: operations are in the Activity panel below the grid.
 - While Activity has no operations, the bottom panel opens collapsed and the grid gets the space. The first operation opens the panel; opening or collapsing it yourself still sticks.
 - New Left behind card in the sidebar, shown only when something was left behind. The Branches to clean up row counts local branches whose upstream was deleted on the remote and app backups 30 days old or more; clicking opens the cleanup with just those, and the ones with commits found in no other branch, tag or remote start unchecked with a warning. Below it, each project with saved stashes shows how many and the age of the oldest, oldest first; clicking opens that project's stashes. The data comes from the .git folder, with the status refresh, with no extra git command.
+- In Local changes, the Delete new and Discard changes buttons became one, Discard…, which acts on the checked files: a changed file goes back to the last commit and a new file goes to the Recycle Bin. The confirmation shows the two lists apart. The Actions on selected menu of the commit form changed the same way.
 
 ### Fixed
 

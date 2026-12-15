@@ -45,8 +45,9 @@
                 <TextBlock x:Name="TotalMarcados" Text="{loc:Texto DiffZeroMarcados}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                 <gs:Pilula x:Name="MarcarTodos" Texto="{loc:Texto DiffMarcarTodos}" Icone="SelectAllOn24" Tom="Azul" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarTodos" ToolTip="{loc:Texto DiffMarcarTodosDica}"/>
                 <gs:Pilula x:Name="MarcarNovos" Texto="{loc:Texto DiffMarcarNovos}" Icone="Add24" Tom="Verde" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
-                <gs:Pilula x:Name="ExcluirMarcados" Texto="{loc:Texto DiffExcluirNovos}" Icone="Delete24" Tom="Vermelho" Margin="0,0,6,0" IsEnabled="False" Click="AoExcluirMarcados"/>
-                <gs:Pilula x:Name="DescartarMarcados" Texto="{loc:Texto DiffDescartarAlteracoes}" Icone="ArrowUndo24" Tom="Laranja" IsEnabled="False" Click="AoDescartarMarcados"/>
+                <!-- Um botão para os dois casos: rastreado volta ao último commit, novo vai para a Lixeira (a confirmação separa). -->
+                <gs:Pilula x:Name="DescartarMarcados" Texto="{loc:Texto DiffDescartar}" Icone="Delete24" Tom="Vermelho" IsEnabled="False" Click="AoDescartarMarcados"
+                           ToolTip="{loc:Texto DiffDescartarDica}"/>
             </StackPanel>
         </DockPanel>
         <!-- Comparar dois commits: deixa claro que a lista é de tudo o que mudou entre eles (não um commit só). -->

@@ -150,6 +150,12 @@
   <data name="DiffArquivoBinario" xml:space="preserve"><value>Binary file. Its contents cannot be compared as text.</value></data>
   <data name="DiffArquivoEmConflito" xml:space="preserve"><value>This file is in conflict. Choose Resolve conflicts from the repository menu.</value></data>
   <data name="DiffArquivoGrande" xml:space="preserve"><value>This file is too large to compare here (over 32 MB).</value></data>
+  <data name="DiffDescartar" xml:space="preserve"><value>Discard…</value></data>
+  <data name="DiffDescartarDica" xml:space="preserve"><value>Changed files go back to the last commit; new files go to the Recycle Bin. The confirmation shows each list.</value></data>
+  <data name="DiffDescartando" xml:space="preserve"><value>Discarding…</value></data>
+  <data name="DiffConfirmarDescarte" xml:space="preserve"><value>Discard the checked files?</value></data>
+  <data name="DiffDescarteRestaura" xml:space="preserve"><value>Going back to the last commit ({0}), including the staging area. Files only added to staging leave it:</value></data>
+  <data name="DiffDescarteLixeira" xml:space="preserve"><value>Going to the Recycle Bin ({0}). Git does not keep new files, so only the Recycle Bin can bring them back; if Windows offers permanent deletion, you can cancel:</value></data>
   <data name="DiffArquivosDemais" xml:space="preserve"><value>… and {0} more.</value></data>
   <data name="DiffArquivosDiferentes" xml:space="preserve"><value>{0} changed files.</value></data>
   <data name="DiffArquivosMarcados" xml:space="preserve"><value>{0} selected</value></data>
@@ -160,14 +166,10 @@
   <data name="DiffCarregandoAlteracoes" xml:space="preserve"><value>Loading changes…</value></data>
   <data name="DiffComparacaoEstados" xml:space="preserve"><value>Compare commit snapshots</value></data>
   <data name="DiffComparando" xml:space="preserve"><value>Comparing…</value></data>
-  <data name="DiffConfirmarDescartar" xml:space="preserve"><value>Discard local changes?</value></data>
-  <data name="DiffConfirmarExcluir" xml:space="preserve"><value>Delete untracked files?</value></data>
   <data name="DiffConfirmarGravacao" xml:space="preserve"><value>Save changes to {0}?</value></data>
   <data name="DiffContinuarEditando" xml:space="preserve"><value>Keep editing</value></data>
   <data name="DiffCopiarPatch" xml:space="preserve"><value>Copy patch</value></data>
   <data name="DiffDecidirDepois" xml:space="preserve"><value>Decide later</value></data>
-  <data name="DiffDescartandoAlteracoes" xml:space="preserve"><value>Discarding changes…</value></data>
-  <data name="DiffDescartarAlteracoes" xml:space="preserve"><value>Discard changes…</value></data>
   <data name="DiffDescartarArquivo" xml:space="preserve"><value>Discard changes to this file…</value></data>
   <data name="DiffDescartarTrecho" xml:space="preserve"><value>Discard hunk</value></data>
   <data name="DiffDescartarTrechoDica" xml:space="preserve"><value>Discard the selection or current change in the working tree</value></data>
@@ -186,12 +188,8 @@
   <data name="DiffEscopoDescartar" xml:space="preserve"><value>To discard changes or delete a file, select All changes.</value></data>
   <data name="DiffEstados" xml:space="preserve"><value>Snapshots at {0} and {1}.</value></data>
   <data name="DiffExcluido" xml:space="preserve"><value>deleted</value></data>
-  <data name="DiffExcluindoNovos" xml:space="preserve"><value>Deleting untracked files…</value></data>
   <data name="DiffExcluirArquivoNovo" xml:space="preserve"><value>Delete untracked file…</value></data>
-  <data name="DiffExcluirNovos" xml:space="preserve"><value>Delete untracked…</value></data>
   <data name="DiffExibir" xml:space="preserve"><value>View</value></data>
-  <data name="DiffExplicarDescartar" xml:space="preserve"><value>The files below will be restored to the last commit, including their staged changes. Newly staged files will be removed.</value></data>
-  <data name="DiffExplicarExcluir" xml:space="preserve"><value>The files below will be sent to the Recycle Bin. If Windows offers to delete them permanently, you can cancel.</value></data>
   <data name="DiffFalhaImagem" xml:space="preserve"><value>Preview unavailable for this file</value></data>
   <data name="DiffIgnorarEspacos" xml:space="preserve"><value>Ignore whitespace</value></data>
   <data name="DiffIntervaloInclusivo" xml:space="preserve"><value>Inclusive commit range</value></data>
@@ -1224,8 +1222,6 @@
   <data name="FormRaizDoRepositorio" xml:space="preserve"><value>Repository root</value></data>
   <data name="FormAcoesDosMarcados" xml:space="preserve"><value>Actions on selected</value></data>
   <data name="FormMarcarNovos" xml:space="preserve"><value>Select new files</value></data>
-  <data name="FormExcluirNovos" xml:space="preserve"><value>Delete new…</value></data>
-  <data name="FormDescartar" xml:space="preserve"><value>Discard changes…</value></data>
   <data name="FormNenhumArquivo" xml:space="preserve"><value>No file in this scope.</value></data>
   <data name="FormEscopoDefine" xml:space="preserve"><value>The scope above defines what goes into the commit. Use the boxes to select targets for the file actions.</value></data>
   <data name="FormUsaStaging" xml:space="preserve"><value>The commit uses the staged versions.</value></data>

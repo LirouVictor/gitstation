@@ -48,13 +48,11 @@ public sealed class PreviaDoCommitTests
 
             var acoes = Botao(janela, "Ações dos marcados");
             var marcar = Item(acoes, "Marcar arquivos novos");
-            var excluir = Item(acoes, "Excluir novos…");
-            var descartar = Item(acoes, "Descartar alterações…");
+            var descartar = Item(acoes, "Descartar…");
             acoes.IsEnabled.Should().BeTrue();
-            excluir.IsEnabled.Should().BeFalse();
-            marcar.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            excluir.IsEnabled.Should().BeTrue();
             descartar.IsEnabled.Should().BeFalse();
+            marcar.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            descartar.IsEnabled.Should().BeTrue();
 
             lista.SelectedIndex = 0;
             Botao(janela, "Ver diff").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

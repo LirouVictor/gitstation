@@ -68,7 +68,7 @@ public partial class JanelaDiff : FluentWindow
             Monaco.ConfigurarRevisoes(revisoes);
         }
         Lista.Escolheu += a => MostrarArquivoAsync(a).SemEsperar();
-        Lista.PediuDescartar += a => AlterarArquivosAsync([a], a.Tipo == TipoAlteracao.Novo).SemEsperar();
+        Lista.PediuDescartar += a => DescartarAsync([a]).SemEsperar();
         Lista.MarcacaoMudou += AtualizarAcoesMarcadas;
         AcoesMarcadas.Visibility = Lista.PermiteDescartar ? Visibility.Visible : Visibility.Collapsed;
         Lista.PediuAtualizar += () => RecarregarAsync().SemEsperar();
@@ -212,8 +212,7 @@ public partial class JanelaDiff : FluentWindow
         MarcarNovos.IsEnabled = !_descartando && Lista.TemArquivosNovos;
         MarcarTodos.IsEnabled = !_descartando && Lista.Total > 0;
         MarcarTodos.Texto = Lista.TodosMarcados ? Textos.Ler("DiffDesmarcarTodos") : Textos.Ler("DiffMarcarTodos");
-        ExcluirMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, true));
-        DescartarMarcados.IsEnabled = !_descartando && marcados.Any(a => AcoesEmArquivosLocais.PodeAlterar(a, false));
+        DescartarMarcados.IsEnabled = !_descartando && marcados.Any(AcoesEmArquivosLocais.PodeDescartar);
         if (!_descartando) TotalMarcados.Text = marcados.Count == 1 ? Textos.Ler("DiffUmMarcado") : Textos.Formatar("DiffArquivosMarcados", marcados.Count);
     }
 
@@ -221,11 +220,9 @@ public partial class JanelaDiff : FluentWindow
 
     void AoMarcarTodos(object sender, RoutedEventArgs e) => Lista.AlternarTodos();
 
-    async void AoExcluirMarcados(object sender, RoutedEventArgs e) => await AlterarArquivosAsync(Lista.Marcados, excluir: true);
+    async void AoDescartarMarcados(object sender, RoutedEventArgs e) => await DescartarAsync(Lista.Marcados);
 
-    async void AoDescartarMarcados(object sender, RoutedEventArgs e) => await AlterarArquivosAsync(Lista.Marcados, excluir: false);
-
-    internal async Task AlterarArquivosAsync(IReadOnlyList<ArquivoAlterado> arquivos, bool excluir, IServicoDeDialogos? dialogos = null)
+    internal async Task DescartarAsync(IReadOnlyList<ArquivoAlterado> arquivos, IServicoDeDialogos? dialogos = null)
     {
         if (!Lista.PermiteDescartar || _descartando) return;
         _descartando = true;
@@ -233,10 +230,10 @@ public partial class JanelaDiff : FluentWindow
         try
         {
             if (!await ResolverEdicaoAsync()) return;
-            TotalMarcados.Text = excluir ? Textos.Ler("DiffExcluindoNovos") : Textos.Ler("DiffDescartandoAlteracoes");
+            TotalMarcados.Text = Textos.Ler("DiffDescartando");
             Monaco.IsEnabled = false;
             EscolhaDeEscopo.IsEnabled = false;
-            if (await _acoesLocais.ExecutarAsync([.. arquivos.Select(a => new AlvoDeArquivoLocal(_repo, a))], excluir, dialogos ?? _dialogos))
+            if (await _acoesLocais.ExecutarAsync([.. arquivos.Select(a => new AlvoDeArquivoLocal(_repo, a))], dialogos ?? _dialogos))
             {
                 MostrarMensagem(Textos.Ler("DiffCarregandoAlteracoes"));
                 await RecarregarAsync();

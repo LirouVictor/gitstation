@@ -29,7 +29,7 @@ public sealed class DescartarNoDiffTests
                 janela.Show();
                 while (janela.ListaDeArquivos.Selecionado?.Caminho != "README.md") await Task.Delay(20, tempo.Token);
                 var arquivo = janela.ListaDeArquivos.Selecionado!;
-                await janela.AlterarArquivosAsync([arquivo], excluir: false, new DialogosFalsos());
+                await janela.DescartarAsync([arquivo], new DialogosFalsos());
                 janela.ListaDeArquivos.Total.Should().Be(sobrou ? 1 : 0);
                 if (sobrou)
                 {

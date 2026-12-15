@@ -23,8 +23,7 @@ public partial class JanelaDeFormulario
         public AlvoDeArquivoLocal Alvo { get; } = alvo;
         public GrupoDeArquivos Grupo { get; } = new(alvo.Repositorio);
         public string Pasta => Alvo.Arquivo.Pasta is { Length: > 0 } pasta ? pasta : Textos.Ler("FormRaizDoRepositorio");
-        public bool PodeMarcar { get; } = podeAlterar &&
-            (AcoesEmArquivosLocais.PodeAlterar(alvo.Arquivo, true) || AcoesEmArquivosLocais.PodeAlterar(alvo.Arquivo, false));
+        public bool PodeMarcar { get; } = podeAlterar && AcoesEmArquivosLocais.PodeDescartar(alvo.Arquivo);
         public bool Marcado { get => _marcado; set => SetProperty(ref _marcado, value); }
     }
 
@@ -45,10 +44,9 @@ public partial class JanelaDeFormulario
             Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.ChevronDown16 },
         };
         var marcarNovos = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("FormMarcarNovos") };
-        var excluir = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("FormExcluirNovos") };
-        var descartar = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("FormDescartar") };
+        var descartar = new Wpf.Ui.Controls.MenuItem { Header = Textos.Ler("DiffDescartar"), ToolTip = Textos.Ler("DiffDescartarDica") };
         var menu = new ContextMenu { PlacementTarget = acoes, Placement = PlacementMode.Bottom,
-            Items = { marcarNovos, new Separator(), excluir, descartar } };
+            Items = { marcarNovos, new Separator(), descartar } };
         acoes.ContextMenu = menu;
         acoes.Click += (_, _) => menu.IsOpen = true;
         barra.Children.Add(diff);
@@ -65,10 +63,9 @@ public partial class JanelaDeFormulario
         {
             diff.IsEnabled = lista.SelectedItem is LinhaDeArquivo;
             var podeAlterar = campo.PermiteAlterar(Escopo());
-            marcarNovos.IsEnabled = podeAlterar && linhas.Any(l => AcoesEmArquivosLocais.PodeAlterar(l.Alvo.Arquivo, true) && !l.Marcado);
-            excluir.IsEnabled = podeAlterar && linhas.Any(l => l.Marcado && AcoesEmArquivosLocais.PodeAlterar(l.Alvo.Arquivo, true));
-            descartar.IsEnabled = podeAlterar && linhas.Any(l => l.Marcado && AcoesEmArquivosLocais.PodeAlterar(l.Alvo.Arquivo, false));
-            acoes.IsEnabled = marcarNovos.IsEnabled || excluir.IsEnabled || descartar.IsEnabled;
+            marcarNovos.IsEnabled = podeAlterar && linhas.Any(l => AcoesEmArquivosLocais.EhNovo(l.Alvo.Arquivo) && !l.Marcado);
+            descartar.IsEnabled = podeAlterar && linhas.Any(l => l.Marcado && AcoesEmArquivosLocais.PodeDescartar(l.Alvo.Arquivo));
+            acoes.IsEnabled = marcarNovos.IsEnabled || descartar.IsEnabled;
         }
 
         void Exibir()
@@ -91,14 +88,14 @@ public partial class JanelaDeFormulario
             AtualizarResumo();
         }
 
-        async Task AlterarAsync(bool apagar)
+        async Task DescartarAsync()
         {
             if (_executandoAcaoDeArquivo || !campo.PermiteAlterar(Escopo())) return;
             _executandoAcaoDeArquivo = true;
             Confirmar.IsEnabled = barra.IsEnabled = lista.IsEnabled = false;
             try
             {
-                if (await campo.Acoes.ExecutarAsync([.. linhas.Where(l => l.Marcado).Select(l => l.Alvo)], apagar, new DialogosDiff(this)))
+                if (await campo.Acoes.ExecutarAsync([.. linhas.Where(l => l.Marcado).Select(l => l.Alvo)], new DialogosDiff(this)))
                 {
                     arquivos = await campo.Recarregar();
                     Exibir();
@@ -147,11 +144,10 @@ public partial class JanelaDeFormulario
         diff.Click += async (_, _) => await VerDiffAsync();
         marcarNovos.Click += (_, _) =>
         {
-            foreach (var linha in linhas.Where(l => AcoesEmArquivosLocais.PodeAlterar(l.Alvo.Arquivo, true))) linha.Marcado = true;
+            foreach (var linha in linhas.Where(l => AcoesEmArquivosLocais.EhNovo(l.Alvo.Arquivo))) linha.Marcado = true;
             AtualizarBotoes();
         };
-        excluir.Click += async (_, _) => await AlterarAsync(true);
-        descartar.Click += async (_, _) => await AlterarAsync(false);
+        descartar.Click += async (_, _) => await DescartarAsync();
 
         Incluir(instrucao);
         Incluir(barra);
