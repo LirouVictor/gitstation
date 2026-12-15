@@ -45,6 +45,8 @@ public static class WpfDeTeste
         var pronta = new TaskCompletionSource<Dispatcher>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
+            // Toda janela de teste nasce fora da tela e sem tomar o foco (GITSTATION_JANELAS_FORA_DA_TELA=0 mostra, para depurar).
+            if (!Controles.JanelasForaDaTela.DesligadoPeloAmbiente) Controles.JanelasForaDaTela.Ligar();
             pronta.SetResult(Dispatcher.CurrentDispatcher);
             Dispatcher.Run();
         }) { IsBackground = true };

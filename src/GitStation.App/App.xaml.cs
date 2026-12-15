@@ -27,6 +27,8 @@ public partial class App : Application
         base.OnStartup(e);
         TextoDoBotaoDanger.Aplicar(this);
         _argumentos = GitStation.Core.Inicializacao.ArgumentosDoApp.Ler(e.Args);
+        // Galeria automática (com pasta de saída) ou pedido do ambiente: as janelas abrem fora da tela, sem tomar o foco.
+        if (GaleriaAutomatica(e.Args) || Controles.JanelasForaDaTela.PedidoPeloAmbiente) Controles.JanelasForaDaTela.Ligar();
         if (Modulos.CherryPick.GaleriaCherryPick.Iniciar(this, e.Args)) return;
         if (Modulos.Diff.GaleriaIconeIniciais.Iniciar(this, e.Args)) return;
         if (Modulos.Instalacoes.GaleriaInstalacoes.Iniciar(this, e.Args)) return;
@@ -184,6 +186,11 @@ public partial class App : Application
         };
         janela.Show();
     }
+
+    /// <summary>Um <c>--galeria*</c> seguido da pasta onde gravar: roda sozinha, sem ninguém olhando a janela.</summary>
+    internal static bool GaleriaAutomatica(IReadOnlyList<string> argumentos) =>
+        argumentos.Select((a, i) => (a, i)).Any(p => p.a.StartsWith("--galeria", StringComparison.Ordinal)
+            && p.i + 1 < argumentos.Count && !argumentos[p.i + 1].StartsWith("--", StringComparison.Ordinal));
 
     /// <summary>Ligado pelo <see cref="Inicializacao.ReinicioDoApp"/>: ao sair, abre outra instância.</summary>
     internal bool ReabrirAoSair { get; set; }
