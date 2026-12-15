@@ -1,5 +1,22 @@
 # Histórico de versões do GitStation
 
+## 0.3.1 - 2026-12-15
+
+### Melhorado
+
+- Três opções de Layout da tela de projetos agora valem sempre e saíram da Personalização: linhas detalhadas (pasta sob o nome do projeto e a coluna Último commit), o painel de atividades por repositório e a busca única no topo, que filtra os projetos e lista os comandos que batem (Ctrl+K e Ctrl+F levam a ela). Quem tinha alguma delas desligada passa a ver a tela com as três.
+- A pasta deixou de ser coluna: o item Pasta do menu do cabeçalho da grade mostra ou esconde a pasta embaixo do nome do projeto.
+- A grade de projetos mostra só o que pede atenção: a Situação fica vazia quando o repositório está limpo, o Rastreamento fica vazio quando está em dia e o ícone no começo da linha só aparece com alterações, operação em andamento ou erro. A dica da Situação continua dizendo "limpo", e antes da primeira leitura a célula mostra "lendo…".
+- A alça de arrastar o projeto só aparece com o mouse sobre a linha, como o botão de ações.
+- A tela de projetos não tem mais a linha do título "Projetos". O contador de marcados fica na linha das ações quando ali cabe sem tirar o nome delas (ou quando elas já estão só com ícone). Com isso, a opção Cabeçalho de projetos saiu da Personalização.
+- O cartão Atividade da lateral saiu: as operações ficam no painel Atividade, embaixo da grade.
+- Enquanto a Atividade não tem nenhuma operação, o painel inferior abre recolhido e a grade fica com o espaço. A primeira operação abre o painel; abrir ou recolher à mão continua valendo.
+- Novo cartão Esquecidos na lateral, que só aparece quando há algo esquecido. A linha Branches para limpar conta as branches locais cujo upstream foi apagado no remoto e os backups do app com 30 dias ou mais; clicar abre a limpeza só com elas, e as que têm commits que não estão em nenhuma outra branch, tag ou remoto vêm desmarcadas e com aviso. Abaixo, cada projeto com stash guardado mostra quantos são e a idade do mais antigo, o mais antigo primeiro; clicar abre os stashes do projeto. A leitura vem da pasta .git, junto da atualização de status, sem comando git a mais.
+
+### Corrigido
+
+- A grade de projetos cabe na janela a partir de uns 1280 px de largura, com os cabeçalhos inteiros. Antes, abaixo de uns 1400 px, ela passava da área, a barra de rolagem horizontal cobria a última linha e o Último commit ficava cortado.
+
 ## 0.3.0 - 2026-12-14
 
 ### Novo

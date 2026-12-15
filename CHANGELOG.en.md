@@ -1,5 +1,22 @@
 # GitStation release history
 
+## 0.3.1 - 2026-12-15
+
+### Improved
+
+- Three Repository screen layout options are now always on and left Personalization: detailed rows (folder under the project name and the Last commit column), the per-repository activity panel and the single search at the top, which filters the projects and lists the matching commands (Ctrl+K and Ctrl+F go to it). If you had any of them off, the screen now shows all three.
+- The folder is no longer a column: the Folder item of the grid header menu shows or hides the folder below the project name.
+- The project grid shows only what needs attention: Status is empty when the repository is clean, Tracking is empty when it is up to date and the icon at the start of the row only shows for changes, an operation in progress or an error. The Status tooltip still says "clean", and before the first read the cell shows "reading…".
+- The handle to drag a project only shows with the mouse over the row, like the actions button.
+- The Repository screen no longer has the "Projects" title row. The marked count sits on the actions row when it fits there without dropping the action names (or when they are already icon-only). The Repository header option left Personalization.
+- The Activity card left the sidebar: operations are in the Activity panel below the grid.
+- While Activity has no operations, the bottom panel opens collapsed and the grid gets the space. The first operation opens the panel; opening or collapsing it yourself still sticks.
+- New Left behind card in the sidebar, shown only when something was left behind. The Branches to clean up row counts local branches whose upstream was deleted on the remote and app backups 30 days old or more; clicking opens the cleanup with just those, and the ones with commits found in no other branch, tag or remote start unchecked with a warning. Below it, each project with saved stashes shows how many and the age of the oldest, oldest first; clicking opens that project's stashes. The data comes from the .git folder, with the status refresh, with no extra git command.
+
+### Fixed
+
+- The project grid fits the window from about 1280 px wide, with whole column headers. Before, below about 1400 px, it overflowed, the horizontal scroll bar covered the last row and Last commit was cut off.
+
 ## 0.3.0 - 2026-12-14
 
 ### New
