@@ -118,6 +118,40 @@ public sealed class PainelDeAtividadeTests
         finally { pasta.Delete(recursive: true); }
     }
 
+    [Fact]
+    public void Enter_na_linha_abre_o_log_daquela_operacao()
+    {
+        var pasta = Directory.CreateTempSubdirectory("gitstation-enter-log-");
+        var dados = new PastaDeDados(pasta.FullName);
+        try
+        {
+            new Armazenamento<RegistroDeAtividade[]>(dados, "atividades").Salvar([Registro("segundo"), Registro("primeiro")]).EhOk.Should().BeTrue();
+            ComJanela(dados, janela =>
+            {
+                var atividade = janela.DetalhesDaAtividade;
+                janela.VistaAtividade.IsChecked = true;
+                atividade.Resultados.SelectedIndex = 1;
+                atividade.Resultados.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                    PresentationSource.FromVisual(janela)!, 0, System.Windows.Input.Key.Enter) { RoutedEvent = UIElement.KeyDownEvent });
+
+                janela.PainelDoLogDoLote.IsVisible.Should().BeTrue();
+                var documento = janela.LogDoLote.Document;
+                new TextRange(documento.ContentStart, documento.ContentEnd).Text.Should().Contain("Log do primeiro lote").And.NotContain("segundo");
+            });
+        }
+        finally { pasta.Delete(recursive: true); }
+    }
+
+    [Theory]
+    [InlineData("Fetch", Wpf.Ui.Controls.SymbolRegular.ArrowSync24, Controles.TomDeCor.Azul)]
+    [InlineData("Push", Wpf.Ui.Controls.SymbolRegular.ArrowUpload24, Controles.TomDeCor.Destaque)]
+    [InlineData("Limpeza de branches", Wpf.Ui.Controls.SymbolRegular.BranchFork24, Controles.TomDeCor.Roxo)]
+    [InlineData("Branch cleanup", Wpf.Ui.Controls.SymbolRegular.BranchFork24, Controles.TomDeCor.Roxo)]
+    [InlineData("Pull com stash", Wpf.Ui.Controls.SymbolRegular.ArrowSyncCircle24, Controles.TomDeCor.Azul)]
+    [InlineData("Git Doctor", Wpf.Ui.Controls.SymbolRegular.Wrench24, Controles.TomDeCor.Neutro)]
+    public void Operacao_usa_o_icone_e_a_cor_da_pilula_dela(string operacao, Wpf.Ui.Controls.SymbolRegular icone, Controles.TomDeCor tom) =>
+        Modulos.JanelaPrincipal.ApresentacaoDaAtividade.Aparencia(operacao).Should().Be((icone, tom));
+
     static void ComJanela(PastaDeDados dados, Action<Modulos.JanelaPrincipal.JanelaPrincipal> conferir) => WpfDeTeste.Executar(() =>
     {
         WpfDeTeste.CarregarRecursosDoApp();

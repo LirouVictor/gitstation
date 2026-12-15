@@ -2,7 +2,22 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
-             xmlns:c="clr-namespace:GitStation.App.Controles">
+             xmlns:c="clr-namespace:GitStation.App.Controles"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+  <UserControl.Resources>
+    <!-- Ícone da operação na cor da pílula dela na barra de ações. -->
+    <Style x:Key="IconeDaOperacao" TargetType="ui:SymbolIcon">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Foreground" Value="{DynamicResource Tema.TextoFraco}"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding TomDaOperacao}" Value="Azul"><Setter Property="Foreground" Value="{DynamicResource Tema.Azul}"/></DataTrigger>
+        <DataTrigger Binding="{Binding TomDaOperacao}" Value="Verde"><Setter Property="Foreground" Value="{DynamicResource Tema.Verde}"/></DataTrigger>
+        <DataTrigger Binding="{Binding TomDaOperacao}" Value="Roxo"><Setter Property="Foreground" Value="{DynamicResource Tema.MarcaRoxo}"/></DataTrigger>
+        <DataTrigger Binding="{Binding TomDaOperacao}" Value="Amarelo"><Setter Property="Foreground" Value="{DynamicResource Tema.Amarelo}"/></DataTrigger>
+        <DataTrigger Binding="{Binding TomDaOperacao}" Value="Destaque"><Setter Property="Foreground" Value="{DynamicResource Tema.Destaque}"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </UserControl.Resources>
   <!-- Só o corpo da vista Atividade: a moldura e o cabeçalho (seletor de vistas, Marcar para retomar e recolher) são do painel
        inferior da janela principal, compartilhados com a Saída ao vivo e o Log. -->
   <Grid>
@@ -21,19 +36,24 @@
         <ComboBoxItem Content="{loc:Texto AtividadeNaoExecutados}"/>
       </ComboBox>
     </StackPanel>
-    <Grid x:Name="CabecalhoDosResultados" Grid.Row="1" Margin="16,0,28,4">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="1*"/><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="164"/>
-      </Grid.ColumnDefinitions>
-      <TextBlock Text="{loc:Texto Projeto}" Style="{StaticResource Texto.Legenda}"/>
-      <TextBlock Grid.Column="1" Text="{loc:Texto InterfaceOperacao}" Margin="8,0" Style="{StaticResource Texto.Legenda}"/>
-      <TextBlock Grid.Column="2" Text="{loc:Texto AtividadeResultado}" Margin="8,0" Style="{StaticResource Texto.Legenda}"/>
-      <TextBlock Grid.Column="3" Text="{loc:Texto AtividadeProximaAcao}" Style="{StaticResource Texto.Legenda}"/>
-    </Grid>
+    <!-- Mesmo fundo e peso do cabeçalho da grade de projetos. -->
+    <Border x:Name="CabecalhoDosResultados" Grid.Row="1" Margin="10,0,10,4" Padding="6,5,18,5" CornerRadius="{StaticResource Raio.Controle}"
+            Background="{DynamicResource Grade.FundoDoCabecalho}">
+      <Grid Margin="6,0,0,0" TextElement.FontWeight="SemiBold" TextElement.Foreground="{DynamicResource Tema.TextoForte}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1*"/><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="164"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{loc:Texto Projeto}"/>
+        <TextBlock Grid.Column="1" Text="{loc:Texto InterfaceOperacao}" Margin="8,0"/>
+        <TextBlock Grid.Column="2" Text="{loc:Texto AtividadeResultado}" Margin="8,0"/>
+        <TextBlock Grid.Column="3" Text="{loc:Texto AtividadeProximaAcao}"/>
+      </Grid>
+    </Border>
     <TextBlock x:Name="Vazio" Grid.Row="2" Margin="10,0,10,6" Text="{loc:Texto AtividadeSemResultados}" VerticalAlignment="Center"
                HorizontalAlignment="Center" Foreground="{DynamicResource Tema.TextoFraco}"/>
     <ListBox x:Name="Resultados" Grid.Row="2" Margin="10,0,10,6" Style="{StaticResource Lista.Virtualizada}" HorizontalContentAlignment="Stretch"
-             AutomationProperties.Name="{loc:Texto AtividadeResultados}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar">
+             AutomationProperties.Name="{loc:Texto AtividadeResultados}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="AoSelecionar"
+             MouseDoubleClick="AoClicarDuasVezes" KeyDown="AoTeclar">
       <ListBox.ItemTemplate>
         <DataTemplate>
           <Grid Margin="6,2">
@@ -41,18 +61,14 @@
               <ColumnDefinition Width="1*"/><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="164"/>
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Projeto}" ToolTip="{Binding Projeto}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="1" Margin="8,0" Text="{Binding Operacao}" ToolTip="{Binding Operacao}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="2" Margin="8,0" Text="{Binding Resultado}" ToolTip="{Binding Resultado}"
-                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
-              <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding Situacao}" Value="Erro"><Setter Property="Foreground" Value="{DynamicResource Tema.Vermelho}"/></DataTrigger>
-                    <DataTrigger Binding="{Binding Situacao}" Value="Aviso"><Setter Property="Foreground" Value="{DynamicResource Tema.Laranja}"/></DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </TextBlock.Style>
-            </TextBlock>
+            <DockPanel Grid.Column="1" Margin="8,0" ToolTip="{Binding Operacao}" VerticalAlignment="Center">
+              <ui:SymbolIcon DockPanel.Dock="Left" Symbol="{Binding IconeDaOperacao}" Style="{StaticResource IconeDaOperacao}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Operacao}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Grid.Column="2" Margin="8,0" ToolTip="{Binding Resultado}" VerticalAlignment="Center">
+              <c:Etiqueta DockPanel.Dock="Left" Texto="{Binding Estado}" Tom="{Binding TomDoEstado}" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Mensagem}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
             <c:Pilula Grid.Column="3" Texto="{loc:Texto AtividadeConfigurarRemoto}" Icone="Settings24" Tom="Azul" Click="AoConfigurarRemoto" HorizontalAlignment="Left"
                     Visibility="{Binding ConfiguraRemoto, Converter={x:Static c:Conversores.VisivelSe}}"/>
           </Grid>

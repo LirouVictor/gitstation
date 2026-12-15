@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using GitStation.App.Controles;
 using GitStation.App.Localizacao;
 using GitStation.Core.Operacoes;
 
@@ -14,6 +16,17 @@ public partial class PainelDeAtividade : UserControl
         public string Projeto => Linha.Projeto.Length > 0 ? Linha.Projeto : "—";
         public string ChaveDoProjeto => Linha.Caminho ?? Linha.Projeto;
         public string Operacao => $"{Registro.Operacao} · {Registro.Quando.ToLocalTime():g}";
+        public Wpf.Ui.Controls.SymbolRegular IconeDaOperacao => ApresentacaoDaAtividade.Aparencia(Registro.Operacao).Icone;
+        public TomDeCor TomDaOperacao => ApresentacaoDaAtividade.Aparencia(Registro.Operacao).Tom;
+        /// <summary>"Concluído", "Aviso", "Falha" ou "Não executado": a etiqueta colorida; o resto do resultado vai neutro ao lado.</summary>
+        public string Estado => NaoExecutada ? Textos.Ler("AtividadeNaoExecutado") : Textos.Ler($"AtividadeResultado{Situacao}");
+        public TomDeCor TomDoEstado => NaoExecutada ? TomDeCor.Neutro : Situacao switch
+        {
+            Situacao.Erro => TomDeCor.Vermelho,
+            Situacao.Aviso => TomDeCor.Amarelo,
+            _ => TomDeCor.Verde,
+        };
+        public string Mensagem => NaoExecutada ? "" : Linha.Mensagem.Trim();
         public Situacao Situacao => Linha.Situacao;
         public bool ConfiguraRemoto => Linha.Acao == AcaoDoResultado.ConfigurarRemoto && Linha.Caminho is not null;
         public string Resultado => NaoExecutada ? Textos.Ler("AtividadeNaoExecutado")
@@ -31,6 +44,8 @@ public partial class PainelDeAtividade : UserControl
     internal event Action? SelecaoMudou;
     internal event Action<IReadOnlyList<string>>? SelecionarParaRetomar;
     internal event Func<string, Task>? ConfigurarRemoto;
+    /// <summary>Duplo clique ou Enter numa linha: o Log daquela operação.</summary>
+    internal event Action<RegistroDeAtividade>? AbrirLog;
 
     LinhaDeAtividade? LinhaSelecionada => Resultados.SelectedItem as LinhaDeAtividade;
 
@@ -105,6 +120,26 @@ public partial class PainelDeAtividade : UserControl
     }
 
     void AoSelecionar(object sender, SelectionChangedEventArgs e) => AtualizarAcoes();
+
+    void AoClicarDuasVezes(object sender, MouseButtonEventArgs e)
+    {
+        // Só na linha: o duplo clique na barra de rolagem não abre nada.
+        if (e.OriginalSource is not DependencyObject origem || ItemsControl.ContainerFromElement(Resultados, origem) is not ListBoxItem) return;
+        AbrirLogDaSelecionada();
+        e.Handled = true;
+    }
+
+    void AoTeclar(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None) return;
+        AbrirLogDaSelecionada();
+        e.Handled = true;
+    }
+
+    internal void AbrirLogDaSelecionada()
+    {
+        if (Selecionada is { } registro) AbrirLog?.Invoke(registro);
+    }
 
     void AtualizarAcoes() => SelecaoMudou?.Invoke();
 

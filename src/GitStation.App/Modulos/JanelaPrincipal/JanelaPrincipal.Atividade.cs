@@ -30,6 +30,7 @@ public partial class JanelaPrincipal
         DetalhesDaAtividade.SelecaoMudou += AtualizarAcoesDoPainel;
         DetalhesDaAtividade.SelecionarParaRetomar += caminhos => _modelo.Grade.MarcarCaminhos(caminhos);
         DetalhesDaAtividade.ConfigurarRemoto += edicaoGit.RemotosAsync;
+        DetalhesDaAtividade.AbrirLog += MostrarLogDoLote;
         atividade.Mudou += Atualizar;
         Closed += (_, _) => atividade.Mudou -= Atualizar;
         DetalhesDaAtividade.Recarregar();
