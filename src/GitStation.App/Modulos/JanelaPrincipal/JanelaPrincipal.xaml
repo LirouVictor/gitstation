@@ -246,13 +246,15 @@
                         Visibility="{Binding EhWorktreeSolta, Converter={x:Static c:Conversores.VisivelSe}}"/>
             <c:Etiqueta Texto="{Binding OutrosGrupos.Texto}" Tom="{Binding OutrosGrupos.Tom}" ToolTip="{Binding DicaDosOutrosGrupos}" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center"
                         Visibility="{Binding TemOutrosGrupos, Converter={x:Static c:Conversores.VisivelSe}}"/>
-            <!-- Aviso logo depois do nome; limpo, não aparece nem reserva lugar. -->
-            <Grid DockPanel.Dock="Right" Margin="6,0,0,0" VerticalAlignment="Center">
-              <c:Bolinha Tom="{Binding TomDoGrupo}" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
-              <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="15" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
-              <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="15" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
-            </Grid>
-            <TextBlock x:Name="NomeDoProjeto" Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
+            <!-- Aviso colado ao nome (alinhado à esquerda): nome longo é cortado e o aviso continua visível. Limpo, não aparece nem reserva lugar. -->
+            <DockPanel HorizontalAlignment="Left">
+              <Grid DockPanel.Dock="Right" Margin="6,0,0,0" VerticalAlignment="Center">
+                <c:Bolinha Tom="{Binding TomDoGrupo}" Visibility="{Binding AguardandoSituacao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="15" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="15" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
+              </Grid>
+              <TextBlock x:Name="NomeDoProjeto" Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
           </DockPanel>
           <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"
                      Visibility="{DynamicResource Grade.PastaNaLinha}"/>
