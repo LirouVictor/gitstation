@@ -9,7 +9,10 @@ public sealed record EntradaDeStash(Projeto Projeto, string Ref, string Hash, st
 }
 
 /// <param name="Manter">Apply: aplica sem tirar da lista.</param>
-public sealed record OpcoesDeStashPop(IReadOnlyList<EntradaDeStash> Itens, bool Manter = false);
+public sealed record OpcoesDeStashPop(IReadOnlyList<EntradaDeStash> Itens, bool Manter = false)
+{
+    public Func<Projeto, Task>? AbrirConflitosAsync { get; init; }
+}
 
 public sealed record ResultadoDeStashPop(int Aplicados, int Total);
 
@@ -78,13 +81,30 @@ public sealed class StashPopEmLote(IProjetos projetos, IServicoDeDialogos dialog
     protected override async Task<ResultadoDoProjeto<ResultadoDeStashPop>> ExecutarEmProjeto(Projeto projeto, OpcoesDeStashPop opcoes, CancellationToken cancelar)
     {
         var entradas = opcoes.Itens.Where(i => i.Projeto.Caminho == projeto.Caminho).ToList();
+        var consultas = new ConsultasGit(git);
+        if (await consultas.TemConflitoAsync(projeto.Caminho, cancelar))
+        {
+            if (opcoes.AbrirConflitosAsync is { } resolver) await resolver(projeto);
+            return ResultadoDoProjeto<ResultadoDeStashPop>.Aviso(Mensagens.Ler("StashConflitoAnterior"), new(0, entradas.Count));
+        }
+
         var aplicados = 0;
         foreach (var entrada in entradas)
         {
             if (!await AplicarAsync(projeto.Caminho, entrada.Hash, opcoes.Manter, cancelar))
+            {
+                if (opcoes.AbrirConflitosAsync is { } abrir && await consultas.TemConflitoAsync(projeto.Caminho, cancelar))
+                {
+                    await abrir(projeto);
+                    var estado = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("ls-files").Opcao("-u"), cancelar);
+                    if (estado.EhOk && estado.Valor.Texto.Length == 0)
+                        return ResultadoDoProjeto<ResultadoDeStashPop>.Aviso(
+                            Mensagens.Formatar("StashResolvido", entrada.Mensagem), new(aplicados + 1, entradas.Count));
+                }
                 return ResultadoDoProjeto<ResultadoDeStashPop>.Falha(
                     new Erro(Mensagens.Formatar("StashPopParcial", aplicados, Plural.De(entradas.Count, "Aplicados")), Mensagens.Formatar("StashPopConflito", entrada.Mensagem), Mensagens.Ler("ResolvaConflitos")),
                     new(aplicados, entradas.Count));
+            }
             aplicados++;
         }
 

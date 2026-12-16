@@ -4,6 +4,7 @@ namespace GitStation.Core.Estado;
 public sealed record StatusDoRepo(
     string Branch, bool Detached, string Head, bool TemUpstream, int Ahead, int Behind, int Alteracoes, int NaoVersionados, string Upstream = "")
 {
+    public int Conflitos { get; init; }
     public string Oid { get; init; } = "";
 }
 
@@ -19,7 +20,7 @@ public static class StatusPorcelainV2
     {
         string branch = "", oid = "", upstream = "";
         var detached = false;
-        int ahead = 0, behind = 0, alteracoes = 0, novos = 0;
+        int ahead = 0, behind = 0, alteracoes = 0, novos = 0, conflitos = 0;
         var temAb = false;
 
         foreach (var linha in saida.Split('\n', StringSplitOptions.RemoveEmptyEntries))
@@ -40,13 +41,18 @@ public static class StatusPorcelainV2
                     && int.TryParse(partes[0].TrimStart('+'), out ahead)
                     && int.TryParse(partes[1].TrimStart('-'), out behind);
             }
-            else if (l.Length > 0 && l[0] is '1' or '2' or 'u') alteracoes++;
+            else if (l.Length > 0 && l[0] is '1' or '2' or 'u')
+            {
+                alteracoes++;
+                if (l[0] == 'u') conflitos++;
+            }
             else if (l.Length > 0 && l[0] == '?') novos++;
         }
 
         var head = detached && oid.Length >= TamanhoDoHeadCurto && oid != "(initial)" ? oid[..TamanhoDoHeadCurto] : "";
         return new StatusDoRepo(branch, detached, head, temAb, temAb ? ahead : 0, temAb ? behind : 0, alteracoes, novos, upstream)
         {
+            Conflitos = conflitos,
             Oid = oid is "(initial)" ? "" : oid,
         };
     }

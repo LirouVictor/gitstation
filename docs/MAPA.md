@@ -7,6 +7,7 @@ Onde fica cada funcionalidade. Caminhos relativos a `src/`. A tela fica no App e
 | Funcionalidade | App | Core |
 |---|---|---|
 | Janela principal, grade de projetos, barra lateral de grupos | `GitStation.App/Modulos/JanelaPrincipal/JanelaPrincipal*`, `GradeDeProjetosViewModel`, `BarraLateralViewModel` | `GitStation.Core/Estado/` (situação de cada repositório: `LeitorDeSituacao`, `StatusPorcelainV2`) |
+| Processos e conflitos por projeto | `JanelaPrincipal/JanelaPrincipal.MenuDaGrade`, `IndicadorDeProcessos`, `GradeDeProjetosViewModel` | `Estado/StatusPorcelainV2`, `Operacoes/EmAndamento` |
 | Painel de atividades por repositório | `JanelaPrincipal/PainelDeAtividade`, `JanelaPrincipal.Atividade` | `Operacoes/AtividadeDaSessao`, `Operacoes/Resultados` |
 | Pull requests na grade | `JanelaPrincipal/GradeDeProjetosViewModel.PullRequests`, `ItemDeProjeto.PullRequest` | `Repos/LeitorDePullRequest` |
 | Barra de pílulas (Fetch, Pull, Commit...) e personalização | `JanelaPrincipal/BarraDeAcoesViewModel`, `OrganizacaoDaBarra`, `JanelaPrincipal.PersonalizarBarra` | `Comandos/` (catálogo) |
@@ -74,7 +75,8 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Edição da área de trabalho e aplicação parcial (por trecho ou linhas) | `Diff/Monaco/PainelMonaco.Acoes`, `Diff/Monaco/MudancaMonaco` | `Diff/EdicaoDaPasta`, `Diff/ServicoDiff.Trechos` |
 | Editor de conflito (três painéis) | `Diff/Conflito/JanelaConflito`, `Diff/Monaco/PainelConflitoMonaco` | `Diff/ServicoConflito`, `AnaliseConflito`, `ConflitoTexto`, `LadosConflito` |
 | Alterações do commit no conflito de cherry-pick | `Diff/Conflito/JanelaAlteracoesDoCommit`, `Diff/Monaco/PainelMonaco` | `Diff/ServicoConflito.Abertura`, `AlteracoesDoCommitEmConflito` |
-| WinMerge e TortoiseGit externos (todas as entradas de diff) | `Diff/JanelaDiff.Abertura`, `JanelaPrincipal/AcoesDoProjeto` | `Diff/RoteadorDeDiff`, `Diff/FerramentasExternasDeDiff` |
+| Verificação e instalação do WebView2 | `App`, `Inicializacao/JanelaWebView`, `Inicializacao/InstaladorWebView` | — |
+| Ferramenta externa de diff e conflitos com detecção de WinMerge e TortoiseGit | `Diff/JanelaDiff.Abertura`, `JanelaPrincipal/AcoesDoProjeto` | `Diff/RoteadorDeDiff`, `Diff/FerramentasExternasDeDiff`, `Diff/FerramentaPersonalizada` |
 
 ### Telas que usam o Monaco
 

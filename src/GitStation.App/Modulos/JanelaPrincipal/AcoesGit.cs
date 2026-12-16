@@ -27,7 +27,7 @@ public sealed record PedidoDeStashPop(IReadOnlyList<EntradaDeStash> Entradas, bo
 public sealed class AcoesGit(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, SaidaDeOperacoes saida, IServicoDeJanelas janelas,
     FetchEmLote fetch, PullEmLote pull, SyncEmLote sync, CheckoutEmLote checkout, StashEmLote stash, StashPopEmLote stashPop,
-    SugestoesDeBranches sugestoes, PullComRebaseEmLote pullComRebase, ServicoDeConfiguracoes configuracoes)
+    SugestoesDeBranches sugestoes, PullComRebaseEmLote pullComRebase, ServicoDeConfiguracoes configuracoes, Diff.Conflito.JanelaConflito.Fabrica conflitos)
 {
     public const string JanelaDeCheckout = "git.dialogo-checkout";
     public const string JanelaDeStash = "git.dialogo-stash";
@@ -104,7 +104,10 @@ public sealed class AcoesGit(
         }
 
         if (await janelas.AbrirDialogoAsync(JanelaDeStashPop, new PedidoDeStashPop(entradas, manter, selecionados)) is OpcoesDeStashPop opcoes)
-            await Rodar(stashPop, opcoes);
+            await Rodar(stashPop, opcoes with
+            {
+                AbrirConflitosAsync = projeto => conflitos.AbrirAsync(projeto.Caminho, System.Windows.Application.Current.MainWindow),
+            });
     });
 
     public async Task Rodar<TOpcoes, TResultado>(OperacaoEmLote<TOpcoes, TResultado> operacao, TOpcoes opcoes,

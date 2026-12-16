@@ -595,6 +595,68 @@
                (TextChanged), e Enter, setas e Esc aplicam a busca pendente na hora. Atualizar status fica ao lado dela: as duas
                agem sobre a lista inteira. -->
           <DockPanel x:Name="FaixaDaBuscaUnica" HorizontalAlignment="Stretch" MaxWidth="724" Margin="128,0">
+            <ui:Button x:Name="Processos" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoVerProcessos"
+                       AutomationProperties.Name="{loc:Texto GradeProcessos}" AutomationProperties.ItemStatus="{Binding Indicador.Dica}"
+                       AutomationProperties.HelpText="{loc:Texto GradeProcessosDica}" ToolTipService.ShowDuration="30000">
+              <ui:Button.ToolTip>
+                <ToolTip><TextBlock Text="{Binding Indicador.Dica}" TextWrapping="Wrap" MaxWidth="380"/></ToolTip>
+              </ui:Button.ToolTip>
+              <StackPanel Orientation="Horizontal">
+                <Grid Width="24" Height="18" Margin="0,0,5,0" DataContext="{Binding Indicador}">
+                  <ui:SymbolIcon Symbol="TaskListSquareLtr24" FontSize="16">
+                    <ui:SymbolIcon.Style>
+                      <Style TargetType="ui:SymbolIcon">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Estado}" Value="Livre"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </ui:SymbolIcon.Style>
+                  </ui:SymbolIcon>
+                  <Ellipse x:Name="ProcessoAtivo" Width="10" Height="10" Fill="{DynamicResource Tema.Azul}">
+                    <Ellipse.Style>
+                      <Style TargetType="Ellipse">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Estado}" Value="Executando"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                          <DataTrigger Binding="{Binding Pulsar}" Value="True">
+                            <DataTrigger.EnterActions>
+                              <BeginStoryboard x:Name="PulsoProcessos">
+                                <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.38" Duration="0:0:0.8"
+                                                             AutoReverse="True" RepeatBehavior="Forever" EasingFunction="{x:Static t:Animacao.Suave}"/></Storyboard>
+                              </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="PulsoProcessos"/></DataTrigger.ExitActions>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Ellipse.Style>
+                  </Ellipse>
+                  <Border x:Name="ContadorProcessos" CornerRadius="9" BorderThickness="1" MinWidth="18" HorizontalAlignment="Center"
+                          BorderBrush="{Binding Foreground, ElementName=NumeroProcessos}">
+                    <Border.Style>
+                      <Style TargetType="Border">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Quantidade}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Border.Style>
+                    <TextBlock x:Name="NumeroProcessos" Text="{Binding Contador}" TextAlignment="Center" VerticalAlignment="Center"
+                               FontWeight="Bold" FontSize="11" Margin="1,0">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                          <Setter Property="Foreground" Value="{DynamicResource Tema.Laranja}"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding Estado}" Value="Conflito"><Setter Property="Foreground" Value="{DynamicResource Tema.Vermelho}"/></DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                  </Border>
+                </Grid>
+                <TextBlock Text="{loc:Texto GradeProcessos}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </ui:Button>
             <ui:Button x:Name="AtualizarNaBuscaUnica" DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Margin="8,0,0,0"
                        AutomationProperties.Name="{loc:Texto AtualizarStatus}" Command="{Binding Grade.AtualizarCommand}"/>
             <c:CampoDeBusca x:Name="BuscaUnica"

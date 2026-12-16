@@ -67,6 +67,8 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     public ColecaoSincronizada<ItemDeProjeto> Visiveis { get; } = [];
 
     /// <summary>Projetos da grade; as worktrees, que ficam sob o principal, não contam.</summary>
+    internal IEnumerable<ItemDeProjeto> PendenciasGit => _todos.Where(i => i.RequerAtencao);
+
     public int Total => _todos.Count(i => !i.EhWorktree);
     public bool SemProjetos => Total == 0;
 

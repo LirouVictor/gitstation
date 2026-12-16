@@ -63,8 +63,28 @@
         <StackPanel Style="{StaticResource Secao}">
           <TextBlock Text="Git" Style="{StaticResource Texto.Secao}"/>
           <TextBlock Text="{Binding VersaoDoGit}" Style="{StaticResource Ajuda}"/>
+          <StackPanel x:Name="WebViewAusente" Visibility="Collapsed" Margin="0,10,0,0">
+            <TextBlock x:Name="SituacaoWebView" Text="{loc:Texto WebViewTitulo}" Style="{StaticResource Ajuda}" AutomationProperties.LiveSetting="Polite"/>
+            <Button x:Name="InstalarWebView" Content="{loc:Texto WebViewInstalar}" Click="AoInstalarWebView" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+          </StackPanel>
           <TextBlock Text="{loc:Texto FerramentaDiffDica}" Style="{StaticResource Rotulo}"/>
           <ComboBox ItemsSource="{Binding Diffs}" SelectedItem="{Binding Diff}" DisplayMemberPath="Nome" MinWidth="280" HorizontalAlignment="Left"/>
+          <StackPanel x:Name="OpcoesDoDiff" Visibility="{Binding DiffPersonalizado, Converter={x:Static c:Conversores.VisivelSe}}">
+            <TextBlock Text="{loc:Texto ConfigExeDiff}" Style="{StaticResource Rotulo}"/>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="{loc:Texto Escolher}" Click="AoEscolherDiff" Margin="8,0,0,0"/>
+              <TextBox x:Name="CaminhoDoDiff" Text="{Binding ExecutavelDiff, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Texto ConfigExeDiff}"/>
+            </DockPanel>
+            <TextBlock Text="{Binding DicaDaFerramenta}" Style="{StaticResource Ajuda}"/>
+            <StackPanel x:Name="ArgumentosManuais" Visibility="{Binding UsaArgumentos, Converter={x:Static c:Conversores.VisivelSe}}">
+              <TextBlock Text="{loc:Texto ConfigArgsDiff}" Style="{StaticResource Rotulo}"/>
+              <TextBox Text="{Binding ArgumentosDiff, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Texto ConfigArgsDiff}"/>
+              <TextBlock Text="{loc:Texto ConfigArgsDiffDica}" Style="{StaticResource Ajuda}"/>
+              <TextBlock Text="{loc:Texto ConfigArgsConflito}" Style="{StaticResource Rotulo}"/>
+              <TextBox Text="{Binding ArgumentosConflito, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Texto ConfigArgsConflito}"/>
+              <TextBlock Text="{loc:Texto ConfigArgsConflitoDica}" Style="{StaticResource Ajuda}"/>
+            </StackPanel>
+          </StackPanel>
           <CheckBox Content="{loc:Texto EditorGpuNoNavegador}" IsChecked="{Binding EditorGpuNoNavegador}" Margin="0,12,0,0"/>
           <TextBlock Text="{loc:Texto EditorGpuNoNavegadorDica}" Style="{StaticResource Ajuda}" Margin="28,2,0,0"/>
           <TextBlock Text="{loc:Texto FetchAutomatico}" Style="{StaticResource Rotulo}"/>
@@ -86,16 +106,6 @@
       <ScrollViewer x:Name="Painel2" Style="{StaticResource Painel}">
         <StackPanel Style="{StaticResource Secao}">
           <TextBlock Text="{loc:Texto Caminhos}" Style="{StaticResource Texto.Secao}"/>
-          <TextBlock Text="{loc:Texto WinMergeCaminho}" Style="{StaticResource Rotulo}"/>
-          <DockPanel>
-            <Button Content="{loc:Texto Escolher}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherWinMerge"/>
-            <TextBox Text="{Binding WinMerge, UpdateSourceTrigger=PropertyChanged}"/>
-          </DockPanel>
-          <TextBlock Text="{loc:Texto TortoiseGitCaminho}" Style="{StaticResource Rotulo}"/>
-          <DockPanel>
-            <Button Content="{loc:Texto Escolher}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherTortoise"/>
-            <TextBox Text="{Binding TortoiseGit, UpdateSourceTrigger=PropertyChanged}"/>
-          </DockPanel>
           <TextBlock Text="{loc:Texto ConfigEditorDasPastas}" Style="{StaticResource Rotulo}"/>
           <DockPanel>
             <Button Content="{loc:Texto Escolher}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherEditor"/>

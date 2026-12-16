@@ -142,6 +142,26 @@ public partial class App : Application
             }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
 
+        if (_argumentos.ArquivoDeMedicao is null)
+        {
+            principal.ContentRendered += VerificarEditor;
+            void VerificarEditor(object? sender, EventArgs e)
+            {
+                principal.ContentRendered -= VerificarEditor;
+                if (principal.WindowState == WindowState.Minimized)
+                {
+                    principal.StateChanged += AoRestaurar;
+                    return;
+                }
+                VerificarWebView(principal, servicos);
+            }
+            void AoRestaurar(object? sender, EventArgs e)
+            {
+                if (principal.WindowState == WindowState.Minimized) return;
+                principal.StateChanged -= AoRestaurar;
+                principal.Dispatcher.InvokeAsync(() => VerificarWebView(principal, servicos));
+            }
+        }
         if (_argumentos.Minimizado) principal.WindowState = WindowState.Minimized;
         principal.Show();
         if (_argumentos.ArquivoDeMedicao is null)
@@ -150,6 +170,18 @@ public partial class App : Application
                 principal.InformarVersaoDisponivel);
             principal.Closed += (_, _) => verificacao.Dispose();
         }
+    }
+
+    static void VerificarWebView(Window principal, ServiceProvider servicos)
+    {
+        var preferencias = servicos.GetRequiredService<Modulos.JanelaPrincipal.PreferenciasDaJanelaServico>();
+        var config = servicos.GetRequiredService<Core.Configuracoes.ServicoDeConfiguracoes>().Atual;
+        if (!principal.IsVisible || !Inicializacao.JanelaWebView.MostrarAviso(preferencias.Valor, config, Modulos.Diff.Monaco.AmbienteMonaco.VersaoDoRuntime)) return;
+        var aviso = new Inicializacao.JanelaWebView(servicos.GetRequiredService<Controles.ContextoDeJanela>(),
+            preferencias, Inicializacao.InstaladorWebView.InstalarAsync, Modulos.Diff.Monaco.AmbienteMonaco.VersaoDoRuntime) { Owner = principal };
+        aviso.ShowDialog();
+        if (aviso.AbrirConfiguracoes)
+            servicos.GetRequiredService<Core.Interacao.IServicoDeJanelas>().Abrir(Modulos.Configuracoes.JanelaDeConfiguracoes.Id, Modulos.Configuracoes.JanelaDeConfiguracoes.ConfigurarDiffExterno);
     }
 
     private void IniciarGaleriaPrincipal(ServiceProvider servicos, ModoDeInicio modo)

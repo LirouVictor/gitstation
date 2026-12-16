@@ -6,14 +6,16 @@ public static class FerramentasDeDiff
 {
     public const string Interno = "interno";
     public const string Tortoise = "tortoise";
+    public const string Personalizada = "personalizada";
     public const string WinMerge = "winmerge";
 
-    public static IReadOnlyList<string> Todas { get; } = [Interno, Tortoise, WinMerge];
+    public static IReadOnlyList<string> Todas { get; } = [Interno, Tortoise, WinMerge, Personalizada];
 
     public static string Nome(string id) => id switch
     {
         Tortoise => "TortoiseGit",
         WinMerge => "WinMerge",
+        Personalizada => Mensagens.Ler("DiffPersonalizado"),
         _ => Mensagens.Ler("DiffInterno"),
     };
 
@@ -141,6 +143,10 @@ public sealed record ConfigDeGit
 public sealed record ConfigDeCaminhos
 {
 
+    public string ExecutavelDiff { get; init; } = "";
+    public string ArgumentosDiff { get; init; } = "";
+    public string ArgumentosConflito { get; init; } = "";
+
     public string WinMerge { get; init; } = "";
 
     /// <summary>Pasta bin do TortoiseGit; vazio = procurar nos lugares de costume.</summary>
@@ -179,6 +185,7 @@ public sealed record ConfiguracoesGerais
                 || !string.Equals(Path.GetExtension(Ssh.ChavePpk), ".ppk", StringComparison.OrdinalIgnoreCase) || !File.Exists(Ssh.ChavePpk)))
                 return new Erro(Mensagens.Ler("PpkNaoEncontrada"), Mensagens.Ler("PpkEscolha"));
         }
+        if (Git.FerramentaDeDiff == FerramentasDeDiff.Personalizada && Diff.FerramentaPersonalizada.Validar(Caminhos) is { } erroDiff) return erroDiff;
         if (Worktrees.EditorDaPasta.Validar(Caminhos.Editor) is { } editor) return editor;
         return RegraDeCheckout.Validar();
     }
@@ -194,11 +201,12 @@ public sealed class ServicoDeConfiguracoes(IArmazenamento<ConfiguracoesGerais> a
 
     public event EventHandler? Alterado;
 
-    public ConfiguracoesGerais Atual { get; private set; } = armazenamento.Carregar().ValorOu(new ConfiguracoesGerais());
+    public ConfiguracoesGerais Atual { get; private set; } = Diff.FerramentasExternasDeDiff.Detectar(armazenamento.Carregar().ValorOu(new ConfiguracoesGerais()));
 
     public Resultado<Nada> Salvar(ConfiguracoesGerais novas)
     {
         if (novas.Validar() is { } invalido) return Resultado.Falha<Nada>(invalido);
+        novas = Diff.FerramentasExternasDeDiff.Detectar(novas);
         var gravou = armazenamento.Salvar(novas);
         if (!gravou.EhOk) return gravou;
         Atual = novas;

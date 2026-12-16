@@ -16,6 +16,8 @@ public sealed record EstadoDoProjeto(Projeto Projeto)
 
     public bool Detached { get; init; }
 
+    public int Conflitos { get; init; }
+
     public int Alteracoes { get; init; }
 
     public int NaoVersionados { get; init; }
@@ -60,6 +62,7 @@ public sealed class LeitorDeEstado(IGit git, IRegrasDeProtecao? regras = null)
             Head = s.Head,
             Oid = s.Oid,
             NaoVersionados = s.NaoVersionados,
+            Conflitos = s.Conflitos,
             Alteracoes = s.Alteracoes,
             Operacao = OperacaoEmAndamento.Detectar(projeto.Caminho),
             Stashes = StashesGuardados.Ler(projeto.Caminho),

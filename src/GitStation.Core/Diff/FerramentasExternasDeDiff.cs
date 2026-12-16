@@ -1,3 +1,4 @@
+using GitStation.Core.Configuracoes;
 using Microsoft.Win32;
 
 namespace GitStation.Core.Diff;
@@ -5,6 +6,40 @@ namespace GitStation.Core.Diff;
 /// <summary>Onde estão e como chamar o TortoiseGit e o WinMerge, para quem não usa o diff interno.</summary>
 public static class FerramentasExternasDeDiff
 {
+    public static string Identificar(string caminho) => Path.GetFileName(caminho.Trim()).ToLowerInvariant() switch
+    {
+        "winmergeu.exe" or "winmerge.exe" => FerramentasDeDiff.WinMerge,
+        "tortoisegitproc.exe" => FerramentasDeDiff.Tortoise,
+        _ => FerramentasDeDiff.Personalizada,
+    };
+
+    // Mantém os identificadores usados pelo roteador e os caminhos de instalações anteriores.
+    internal static ConfiguracoesGerais Detectar(ConfiguracoesGerais config)
+    {
+        if (config.Git.FerramentaDeDiff != FerramentasDeDiff.Personalizada) return config;
+        var caminhos = config.Caminhos;
+        var exe = caminhos.ExecutavelDiff;
+        if (string.IsNullOrWhiteSpace(exe) || !Path.IsPathFullyQualified(exe)) return config;
+        var tipo = Identificar(exe);
+        if (tipo == FerramentasDeDiff.Personalizada) return config;
+        return config with
+        {
+            Git = config.Git with { FerramentaDeDiff = tipo },
+            Caminhos = tipo == FerramentasDeDiff.WinMerge
+                ? caminhos with { WinMerge = exe }
+                : caminhos with { TortoiseGit = Path.GetDirectoryName(exe)! },
+        };
+    }
+
+    public static string? Executavel(ConfiguracoesGerais config) => config.Git.FerramentaDeDiff switch
+    {
+        FerramentasDeDiff.WinMerge => WinMergeExe(config.Caminhos.WinMerge),
+        FerramentasDeDiff.Tortoise => TortoiseProc(config.Caminhos.TortoiseGit),
+        FerramentasDeDiff.Personalizada when !string.IsNullOrWhiteSpace(config.Caminhos.ExecutavelDiff)
+            && Worktrees.EditorDaPasta.Validar(config.Caminhos.ExecutavelDiff) is null => config.Caminhos.ExecutavelDiff,
+        _ => null,
+    };
+
     static readonly string[] PastasDeProgramas = ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"];
 
     /// <summary>TortoiseGitProc.exe na pasta configurada ou nos lugares de costume; nulo se não achar.</summary>

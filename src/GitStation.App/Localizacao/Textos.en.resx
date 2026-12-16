@@ -21,10 +21,10 @@
   <data name="AlterarEnderecoFetch" xml:space="preserve"><value>Change fetch URL</value></data>
   <data name="AlternarBarra" xml:space="preserve"><value>Toggle sidebar</value></data>
   <data name="AlternarSaida" xml:space="preserve"><value>Toggle output</value></data>
-  <data name="Amend" xml:space="preserve"><value>Amend last commit</value></data>
+  <data name="Amend" xml:space="preserve"><value>Amend</value></data>
   <data name="AmendContexto" xml:space="preserve"><value>Amend the last commit in {0} ({1}). Includes staged changes only.</value></data>
   <data name="AmendLocal" xml:space="preserve"><value>This commit does not appear in local remote-tracking references.</value></data>
-  <data name="AmendMenu" xml:space="preserve"><value>Amend last commit…</value></data>
+  <data name="AmendMenu" xml:space="preserve"><value>Amend…</value></data>
   <data name="AmendPublicado" xml:space="preserve"><value>This commit already appears on remote-tracking branches. Amending rewrites local history.</value></data>
   <data name="AparenciaInterface" xml:space="preserve"><value>Appearance and interface</value></data>
   <data name="Aplicar" xml:space="preserve"><value>Apply</value></data>
@@ -70,7 +70,7 @@
   <data name="Claro" xml:space="preserve"><value>Light</value></data>
   <data name="ClienteSsh" xml:space="preserve"><value>SSH client</value></data>
   <data name="ClonarRepositorio" xml:space="preserve"><value>Clone repository</value></data>
-  <data name="ComandoAmend" xml:space="preserve"><value>Amend last commit</value></data>
+  <data name="ComandoAmend" xml:space="preserve"><value>Amend</value></data>
   <data name="CommitsAlcancaveisDica" xml:space="preserve"><value>Show all commits reachable from the selected branch or tag</value></data>
   <data name="Configuracoes" xml:space="preserve"><value>Settings</value></data>
   <data name="ConflitoAmbos" xml:space="preserve"><value>Both</value></data>
@@ -419,14 +419,12 @@
   <data name="TiposCommit" xml:space="preserve"><value>Accepted types (comma-separated): feat:, fix(scope): ...</value></data>
   <data name="TodasBranchesTagsDica" xml:space="preserve"><value>Commits from all branches and tags</value></data>
   <data name="TodasReferencias" xml:space="preserve"><value>All references</value></data>
-  <data name="TortoiseGitCaminho" xml:space="preserve"><value>TortoiseGit bin folder (leave blank to search default locations)</value></data>
   <data name="UrlDeTesteSsh" xml:space="preserve"><value>SSH URL for testing</value></data>
   <data name="ValidarCommit" xml:space="preserve"><value>Validate commit messages (off by default)</value></data>
   <data name="VerHistorico" xml:space="preserve"><value>View commit history</value></data>
   <data name="VerificarChaveSsh" xml:space="preserve"><value>2. Check the key and save</value></data>
   <data name="VerPrevia" xml:space="preserve"><value>Preview</value></data>
   <data name="Versao" xml:space="preserve"><value>Version</value></data>
-  <data name="WinMergeCaminho" xml:space="preserve"><value>WinMerge (WinMergeU.exe, leave blank to search default locations)</value></data>
   <data name="AtualizacaoAutomatica" xml:space="preserve"><value>Check for updates automatically</value></data>
   <data name="AtualizacaoAutomaticaDica" xml:space="preserve"><value>Checks when enabled, on startup, and every 6 hours while GitStation is open. You choose when to install.</value></data>
   <data name="AtualizacaoErroPreferencia" xml:space="preserve"><value>Could not save the update preference. {0}</value></data>
@@ -793,7 +791,6 @@
   <data name="ConfigOpcaoRequerSalvar" xml:space="preserve"><value>Click Save to apply this option.</value></data>
   <data name="ConfigFecharSemSalvar" xml:space="preserve"><value>Close and discard unsaved settings?</value></data>
   <data name="ConfigPendentes" xml:space="preserve"><value>Unsaved settings</value></data>
-  <data name="ConfigFiltroExecutaveis" xml:space="preserve"><value>WinMerge (WinMergeU.exe)|WinMergeU.exe|Executables (*.exe)|*.exe</value></data>
   <data name="ExploradorTitulo" xml:space="preserve"><value>Repository Explorer</value></data>
   <data name="ExploradorEscolhaComparacao" xml:space="preserve"><value>Choose a branch, tag, or commit in the comparison field.</value></data>
   <data name="ExploradorRevisaoIgual" xml:space="preserve"><value>The comparison revision points to the open commit. Choose another revision.</value></data>
@@ -1294,7 +1291,6 @@
   <data name="ConfigEscolhaPlink" xml:space="preserve"><value>Choose PuTTY's Plink</value></data>
   <data name="ConfigEscolhaChave" xml:space="preserve"><value>Choose the PuTTY key</value></data>
   <data name="ConfigFiltroChave" xml:space="preserve"><value>PuTTY key (*.ppk)|*.ppk</value></data>
-  <data name="ConfigPastaTortoise" xml:space="preserve"><value>TortoiseGit bin folder</value></data>
   <data name="PaletaIndisponivel" xml:space="preserve"><value>Unavailable right now</value></data>
   <data name="GrupoCmdProjeto" xml:space="preserve"><value>Project</value></data>
   <data name="GrupoCmdMais" xml:space="preserve"><value>More</value></data>
@@ -1326,9 +1322,9 @@
   <data name="MonacoTituloHistoricoLinhas" xml:space="preserve"><value>Line history</value></data>
   <data name="MonacoLinhasDiferem" xml:space="preserve"><value>The preview lines differ from the content stored in the commit. Open the file at that revision in the Explorer to see its history.</value></data>
   <data name="DiffSemWebView" xml:space="preserve"><value>The diff needs the Microsoft Edge WebView2 Runtime, which was not found.
-Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or choose TortoiseGit or WinMerge in Settings &gt; Git.</value></data>
+Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or configure an external tool in Settings &gt; Git.</value></data>
   <data name="ConflitoSemWebView" xml:space="preserve"><value>The conflict editor needs the Microsoft Edge WebView2 Runtime, which was not found.
-Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or choose TortoiseGit or WinMerge in Settings &gt; Git.</value></data>
+Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or configure an external tool in Settings &gt; Git.</value></data>
   <data name="DiffNaoAbriuFerramenta" xml:space="preserve"><value>Could not open the diff tool</value></data>
   <data name="DiffDosMarcados" xml:space="preserve"><value>Diff of the selected projects</value></data>
   <data name="BlameTitulo" xml:space="preserve"><value>Blame · {0} · {1}</value></data>
@@ -1790,4 +1786,31 @@ Log: {1}</value></data>
   <data name="EsquecidosMostrarMenos" xml:space="preserve"><value>Show less</value></data>
   <data name="EsquecidosRecolher" xml:space="preserve"><value>Collapse forgotten items</value></data>
   <data name="EsquecidosExpandir" xml:space="preserve"><value>Show forgotten items</value></data>
+  <data name="DiffDescartarConflito" xml:space="preserve"><value>Conflicted files will be marked resolved using HEAD. Files missing from HEAD will be deleted.</value></data>
+  <data name="GradeProcessos" xml:space="preserve"><value>Processes</value></data>
+  <data name="ProcessosComConflito" xml:space="preserve"><value>Projects with conflicts · {0}</value></data>
+  <data name="ProcessosPendentes" xml:space="preserve"><value>Other pending items · {0}</value></data>
+  <data name="GradeProcessosDica" xml:space="preserve"><value>View current Git operations and conflicts across projects</value></data>
+  <data name="GradeSemProcessos" xml:space="preserve"><value>No pending Git operations or conflicts.</value></data>
+  <data name="ConfigExeDiff" xml:space="preserve"><value>Diff tool executable (.exe)</value></data>
+  <data name="ConfigArgsDiff" xml:space="preserve"><value>Comparison arguments (optional)</value></data>
+  <data name="ConfigArgsDiffDica" xml:space="preserve"><value>Leave blank to pass {left} {right}, one file pair at a time. If the program exits early, add its wait option.</value></data>
+  <data name="ConfigArgsConflito" xml:space="preserve"><value>Conflict resolution arguments (optional)</value></data>
+  <data name="ConfigArgsConflitoDica" xml:space="preserve"><value>Leave blank to use the built-in editor (WebView2). For external tools, specify your side {local}, the incoming side {remote} and the output {merged}. The base {base} is optional. Follow the order required by the program.</value></data>
+  <data name="DiffExternoAbrindo" xml:space="preserve"><value>{0} · Opening external diff…</value></data>
+  <data name="DiffExternoFalhou" xml:space="preserve"><value>{0} · External diff failed. {1}</value></data>
+  <data name="WebViewTitulo" xml:space="preserve"><value>Microsoft Edge WebView2 not found</value></data>
+  <data name="WebViewExplicacao" xml:space="preserve"><value>GitStation uses WebView2 to compare files and resolve conflicts in the built-in editor. You can continue using other features.</value></data>
+  <data name="WebViewDica" xml:space="preserve"><value>Installation downloads WebView2 from Microsoft and requires internet access. An external tool can handle diffs and conflicts, but some built-in features still require WebView2.</value></data>
+  <data name="WebViewInstalar" xml:space="preserve"><value>Install WebView2</value></data>
+  <data name="WebViewConfigurar" xml:space="preserve"><value>Configure external tool</value></data>
+  <data name="WebViewContinuar" xml:space="preserve"><value>Continue without installing</value></data>
+  <data name="WebViewInstalando" xml:space="preserve"><value>Downloading and installing WebView2…</value></data>
+  <data name="WebViewFalha" xml:space="preserve"><value>Could not confirm WebView2 installation. Try again or continue without installing.</value></data>
+  <data name="WebViewCodigo" xml:space="preserve"><value>The installer returned code {0}.</value></data>
+  <data name="WebViewAssinatura" xml:space="preserve"><value>Could not verify the Microsoft download source and signature.</value></data>
+  <data name="DiffDetectar" xml:space="preserve"><value>Select WinMergeU.exe or TortoiseGitProc.exe for automatic integration. For other tools, adjust the arguments if needed.</value></data>
+  <data name="DiffDetectada" xml:space="preserve"><value>Automatic {0} integration for comparisons and conflicts.</value></data>
+  <data name="WebViewNaoMostrar" xml:space="preserve"><value>Do not show again</value></data>
+  <data name="WebViewInstalado" xml:space="preserve"><value>WebView2 installed. The built-in editor is available.</value></data>
 </root>

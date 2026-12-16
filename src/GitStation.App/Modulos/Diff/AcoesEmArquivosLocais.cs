@@ -19,9 +19,6 @@ public sealed class AcoesEmArquivosLocais(ServicoDiff diff)
 {
     const int Amostra = 12;
 
-    /// <summary>Conflito se resolve na tela de conflito, não aqui.</summary>
-    internal static bool PodeDescartar(ArquivoAlterado arquivo) => arquivo.Tipo != TipoAlteracao.EmConflito;
-
     internal static bool EhNovo(ArquivoAlterado arquivo) => arquivo.Tipo == TipoAlteracao.Novo;
 
     public Task<bool> ExecutarAsync(IReadOnlyList<AlvoDeArquivoLocal> alvos, IServicoDeDialogos dialogos) =>
@@ -30,7 +27,7 @@ public sealed class AcoesEmArquivosLocais(ServicoDiff diff)
     internal async Task<bool> ExecutarAsync(IReadOnlyList<AlvoDeArquivoLocal> alvos, IServicoDeDialogos dialogos,
         Action<IReadOnlyList<string>> moverParaLixeira)
     {
-        var escolhidos = alvos.Where(a => PodeDescartar(a.Arquivo)).Distinct().ToArray();
+        var escolhidos = alvos.Distinct().ToArray();
         if (escolhidos.Length == 0) return false;
         var (novos, rastreados) = (escolhidos.Where(a => EhNovo(a.Arquivo)).ToArray(), escolhidos.Where(a => !EhNovo(a.Arquivo)).ToArray());
         if (!await dialogos.ConfirmarAsync(new Previa(Textos.Ler("DiffConfirmarDescarte"), Explicar(rastreados, novos), []) { Destrutiva = true })) return false;
@@ -82,6 +79,8 @@ public sealed class AcoesEmArquivosLocais(ServicoDiff diff)
             string.Join("\n", alvos.Take(Amostra).Select(a => a.Texto))
             + (alvos.Count > Amostra ? "\n" + Textos.Formatar("DiffArquivosDemais", alvos.Count - Amostra) : "");
         var partes = new List<string>();
+        if (rastreados.Any(a => a.Arquivo.Tipo == TipoAlteracao.EmConflito))
+            partes.Add(Textos.Ler("DiffDescartarConflito"));
         if (rastreados.Count > 0)
             partes.Add(Textos.Formatar("DiffDescarteRestaura", Core.Plural.De(rastreados.Count, "Arquivos")) + "\n" + Lista(rastreados));
         if (novos.Count > 0)

@@ -212,7 +212,7 @@ public partial class JanelaDiff : FluentWindow
         MarcarNovos.IsEnabled = !_descartando && Lista.TemArquivosNovos;
         MarcarTodos.IsEnabled = !_descartando && Lista.Total > 0;
         MarcarTodos.Texto = Lista.TodosMarcados ? Textos.Ler("DiffDesmarcarTodos") : Textos.Ler("DiffMarcarTodos");
-        DescartarMarcados.IsEnabled = !_descartando && marcados.Any(AcoesEmArquivosLocais.PodeDescartar);
+        DescartarMarcados.IsEnabled = !_descartando && marcados.Count > 0;
         if (!_descartando) TotalMarcados.Text = marcados.Count == 1 ? Textos.Ler("DiffUmMarcado") : Textos.Formatar("DiffArquivosMarcados", marcados.Count);
     }
 

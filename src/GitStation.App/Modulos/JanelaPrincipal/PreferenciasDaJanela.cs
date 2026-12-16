@@ -13,6 +13,8 @@ public sealed record PreferenciasDaJanela(
     IReadOnlyList<string>? OrdemDosProjetos = null, IReadOnlyList<string>? ColunasOcultas = null,
     IReadOnlyList<string>? WorktreesRecolhidas = null, bool EsquecidosRecolhidos = false)
 {
+    public bool OcultarAvisoWebView { get; init; }
+
     public const string Nome = "janela-principal";
 }
 

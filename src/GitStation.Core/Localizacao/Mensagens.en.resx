@@ -553,7 +553,7 @@
   <data name="MesclarAbortado" xml:space="preserve"><value>merge aborted by the user</value></data>
   <data name="BranchVoltou" xml:space="preserve"><value>The branch is back to its previous state.</value></data>
   <data name="MesclarAbortadoRestantes" xml:space="preserve"><value>merge aborted by the user - remaining projects not processed</value></data>
-  <data name="AmendNome" xml:space="preserve"><value>Amend last commit</value></data>
+  <data name="AmendNome" xml:space="preserve"><value>Amend</value></data>
   <data name="AmendFacaCheckout" xml:space="preserve"><value>Check out a branch before amending the commit.</value></data>
   <data name="AmendNaoLeu" xml:space="preserve"><value>Could not read the last commit.</value></data>
   <data name="AmendInformeMensagem" xml:space="preserve"><value>Enter the commit message.</value></data>
@@ -1000,4 +1000,10 @@
   <data name="EditorEscolha" xml:space="preserve"><value>Choose the editor executable (.exe) in Settings &gt; Paths, or leave the field empty to use VS Code.</value></data>
   <data name="EsquecidosStashes_Um" xml:space="preserve"><value>{0} stash</value></data>
   <data name="EsquecidosStashes_Outros" xml:space="preserve"><value>{0} stashes</value></data>
+  <data name="StashResolvido" xml:space="preserve"><value>Conflicts resolved in &quot;{0}&quot;. The stash was kept. Review the changes before applying other stashes.</value></data>
+  <data name="StashConflitoAnterior" xml:space="preserve"><value>The project already had conflicts. Review the changes and apply the stash again.</value></data>
+  <data name="DiffPersonalizado" xml:space="preserve"><value>External tool</value></data>
+  <data name="DiffExeInvalido" xml:space="preserve"><value>Choose an existing diff executable (.exe) in Settings &gt; Git.</value></data>
+  <data name="DiffModeloInvalido" xml:space="preserve"><value>Use {left} and {right} as separate arguments or leave the field empty. Check the quotes.</value></data>
+  <data name="ConflitoModeloInvalido" xml:space="preserve"><value>Use {local}, {remote} and {merged} as separate arguments. The {base} argument is optional. Check the quotes.</value></data>
 </root>

@@ -10,7 +10,8 @@ public sealed partial class ConfiguracoesViewModel
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(FetchMinutos) or nameof(FetchAutomatico) or nameof(FetchComTags)
-                or nameof(EditorGpuNoNavegador) or nameof(PastaDasWorktrees) or nameof(Diff) or nameof(SaidaRecolhida) or nameof(WinMerge) or nameof(TortoiseGit) or nameof(EditorDasPastas) or nameof(ArgumentosDoEditor)
+                or nameof(EditorGpuNoNavegador) or nameof(PastaDasWorktrees) or nameof(Diff)
+                or nameof(ExecutavelDiff) or nameof(ArgumentosDiff) or nameof(ArgumentosConflito) or nameof(SaidaRecolhida) or nameof(EditorDasPastas) or nameof(ArgumentosDoEditor)
                 or nameof(SshSelecionado) or nameof(ExecutavelPlink) or nameof(ChavePpk)
                 or nameof(BloquearPush) or nameof(BloquearExclusao) or nameof(BranchesProtegidas)
                 or nameof(ValidarCommit) or nameof(AceitarTicket) or nameof(TiposDeCommit))

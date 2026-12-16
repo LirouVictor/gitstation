@@ -48,6 +48,9 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
             if (!Enum.IsDefined(valor.Ssh.Cliente)) throw new JsonException(Textos.Ler("TransfSshDesconhecido"));
             var portavel = valor with
             {
+                // O executável e os argumentos personalizados pertencem somente à máquina local.
+                Git = valor.Git.FerramentaDeDiff == FerramentasDeDiff.Personalizada
+                    ? valor.Git with { FerramentaDeDiff = FerramentasDeDiff.Interno } : valor.Git,
                 Caminhos = new(),
                 Ssh = new() { Cliente = valor.Ssh.Cliente },
             };
@@ -74,7 +77,8 @@ public sealed class TransferenciaDeConfiguracoes(PastaDeDados pasta)
             if (valor.Temas is null || valor.Temas.Any(t => t?.Montar() is null)) throw new JsonException(Textos.Ler("TransfTemaInvalido"));
             return valor with { Temas = [.. valor.Temas.Select(t => t with { Emblema = local?.Temas.FirstOrDefault(l => l.Id == t.Id)?.Emblema })] };
         }),
-        Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela),
+        Definir<PreferenciasDaJanela>(PreferenciasDaJanela.Nome, Janela, (valor, local) =>
+            valor with { OcultarAvisoWebView = local?.OcultarAvisoWebView ?? false }),
 
     ];
 

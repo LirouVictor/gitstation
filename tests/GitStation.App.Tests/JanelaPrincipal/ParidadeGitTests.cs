@@ -20,6 +20,46 @@ namespace GitStation.App.Tests.JanelaPrincipal;
 public sealed class ParidadeGitTests
 {
     [Fact]
+    public void Processos_encontra_conflito_de_stash_fora_da_busca_e_sem_merge()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        File.WriteAllText(Path.Combine(repo.Caminho, "README.md"), "stash\n");
+        repo.Rodar("stash", "push");
+        repo.Commitar("README.md", "atual\n", "mudança local");
+        Action aplicar = () => repo.Rodar("stash", "apply");
+        aplicar.Should().Throw<InvalidOperationException>();
+        var pasta = new PastaDeDados(Directory.CreateDirectory(Path.Combine(repo.Raiz, "dados")).FullName);
+        new Armazenamento<CatalogoDeProjetos>(pasta, "projetos").Salvar(new() { Raiz = repo.Raiz }).EhOk.Should().BeTrue();
+
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), pasta);
+            var janela = servicos.GetRequiredService<Modulos.JanelaPrincipal.JanelaPrincipal>();
+            try
+            {
+                var grade = ((JanelaPrincipalViewModel)janela.DataContext).Grade;
+                await grade.LerAsync();
+                using var tempo = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+                while (grade.Lendo) await Task.Delay(20, tempo.Token);
+                var item = grade.Visiveis.Single(i => i.Caminho == repo.Caminho);
+                // O estado usado pelo menu vem do mesmo ambiente Git isolado que criou o conflito.
+                var leitor = new GitStation.Core.Estado.LeitorDeEstado(GitDeTeste.Criar());
+                item.Situacao = new(await leitor.LerAsync(item.Projeto), "");
+                item.RequerAtencao.Should().BeTrue();
+                var menu = janela.MenuDeExemplo(item);
+                ((Wpf.Ui.Controls.MenuItem)menu.Items[0]).Header.Should().Be("Resolver conflitos");
+                grade.Busca = "sem-resultado";
+                grade.Visiveis.Should().BeEmpty();
+                var processos = new ContextMenu();
+                janela.PreencherProcessos(processos);
+                processos.Items.OfType<Wpf.Ui.Controls.MenuItem>().Should().Contain(i => i.Header.Equals("w · Resolver conflitos"));
+            }
+            finally { janela.Close(); }
+        });
+    }
+
+    [Fact]
     public void Busca_de_comandos_fica_centralizada_e_encolhe_em_janelas_estreitas()
     {
         WpfDeTeste.Executar(() =>
@@ -122,6 +162,7 @@ public sealed class ParidadeGitTests
             var catalogo = servicos.GetRequiredService<ICatalogoDeComandos>();
             var projetos = servicos.GetRequiredService<IConfiguracaoDeProjetos>();
 
+            catalogo.Obter("git.amend")!.Texto.Should().Be("Amend");
             catalogo.Todos.Select(c => c.Id).Should().Contain(["git.checkout", "git.cherry-fila", "git.commit", "git.push", "projetos.gerenciar", "app.sobre"]);
             catalogo.Obter("git.historico-marcados").Should().NotBeNull();
             catalogo.Buscar("pull stash").Should().Contain(c => c.Id == "git.sync" && c.Texto.StartsWith("Pull com stash", StringComparison.Ordinal));

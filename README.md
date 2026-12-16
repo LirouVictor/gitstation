@@ -52,7 +52,7 @@ The app data (repositories, groups, preferences) is kept in `%LOCALAPPDATA%\GitS
 
 - Windows 10 or 11, 64-bit.
 - [Git for Windows](https://git-scm.com/download/win) on the PATH.
-- Microsoft Edge WebView2 Runtime for the diff, the conflict editor, the rebase and the blame (it ships with Windows 10 and 11). Without it, the app warns you and the diff can open in TortoiseGit or WinMerge.
+- Microsoft Edge WebView2 Runtime for the built-in diff, conflict editor, rebase and blame. If it is missing, you can install it later in Settings → Git. External tools are selected by executable, with automatic setup for WinMerge and TortoiseGit.
 - The installer is self-contained: there is no need to install .NET.
 
 GitStation uses Git for Windows, WPF on .NET 10 for its interface, and Monaco for its code editor.

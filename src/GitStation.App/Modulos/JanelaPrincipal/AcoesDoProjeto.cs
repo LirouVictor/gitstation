@@ -97,7 +97,12 @@ public sealed class AcoesDoProjeto(
     });
 
     Task AbrirDiffExternoAsync(Projeto projeto, string ferramenta) =>
-        ferramenta == FerramentasDeDiff.Tortoise ? AbrirTortoiseAsync(projeto, "repostatus") : AbrirWinMergeAsync(projeto);
+        ferramenta switch
+        {
+            FerramentasDeDiff.Tortoise => AbrirTortoiseAsync(projeto, "repostatus"),
+            FerramentasDeDiff.Personalizada => diff.AbrirAsync(new(projeto.Caminho), Application.Current.MainWindow),
+            _ => AbrirWinMergeAsync(projeto),
+        };
 
     public void AbrirHistorico(Projeto projeto) =>
         janelas.Abrir(GitStation.App.Modulos.CherryPick.CherryPickModulo.JanelaDeConsulta, projeto);
@@ -109,7 +114,7 @@ public sealed class AcoesDoProjeto(
     public Task ControlarEmAndamentoAsync(Projeto projeto, PassoDaOperacao passo) =>
         acoes.Proteger(() => acoes.Rodar(emAndamento, new PedidoDeControle(projeto, passo)));
 
-    public void ResolverConflitos(Projeto projeto) => conflitos.AbrirAsync(projeto.Caminho, Application.Current.MainWindow).SemEsperar();
+    public Task ResolverConflitosAsync(Projeto projeto) => conflitos.AbrirAsync(projeto.Caminho, Application.Current.MainWindow);
 
     public Task AbrirPastaAsync(Projeto projeto) => acoes.Proteger(() =>
     {

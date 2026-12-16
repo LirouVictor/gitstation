@@ -27,7 +27,7 @@ public sealed class RoteadorDeDiff(IGit git)
     const string NomeDaFerramenta = "gitstation-winmerge";
 
     public async Task<Resultado<AberturaDoDiff>> DecidirAsync(AlvoDoDiff alvo, string ferramenta, string? exeTortoise, string? exeWinMerge,
-        CancellationToken cancelar = default)
+        ConfigDeCaminhos? caminhos = null, CancellationToken cancelar = default)
     {
         ferramenta = FerramentasDeDiff.Normalizar(ferramenta);
         if (ferramenta == FerramentasDeDiff.Interno) return Ok(new AberturaDoDiff.Interno());
@@ -38,10 +38,14 @@ public sealed class RoteadorDeDiff(IGit git)
             return Resultado.Falha<AberturaDoDiff>(new Erro(Mensagens.Ler("WinMergeNaoEncontrado"),
                 Mensagens.Ler("WinMergeInstale")));
 
+        if (ferramenta == FerramentasDeDiff.Personalizada && FerramentaPersonalizada.Validar(caminhos ?? new()) is { } erro)
+            return Resultado.Falha<AberturaDoDiff>(erro);
         var par = await RevisoesAsync(alvo, cancelar);
         if (!par.EhOk) return Resultado.Falha<AberturaDoDiff>(par.Erro);
         if (par.Valor is null) return Ok(new AberturaDoDiff.Interno());
         var (antes, depois) = par.Valor.Value;
+        if (ferramenta == FerramentasDeDiff.Personalizada)
+            return Ok(new AberturaDoDiff.DiffToolDoGit(FerramentaPersonalizada.Comparar(caminhos!, alvo, antes, depois)));
         return Ok(ferramenta == FerramentasDeDiff.Tortoise
             ? new AberturaDoDiff.Programa(exeTortoise!, ArgumentosDoTortoise(alvo, antes, depois))
             : new AberturaDoDiff.DiffToolDoGit(ComandoDoWinMerge(alvo, exeWinMerge!, antes, depois)));
@@ -53,7 +57,7 @@ public sealed class RoteadorDeDiff(IGit git)
     /// Resolver conflitos na ferramenta escolhida. TortoiseGit: a janela "Resolve" dele, que lista os arquivos em conflito
     /// (abrir não marca nada como resolvido). WinMerge: <c>git mergetool</c> com três vias, arquivo por arquivo.
     /// </summary>
-    public static Resultado<AberturaDoDiff> DecidirConflito(string repo, string ferramenta, string? exeTortoise, string? exeWinMerge)
+    public static Resultado<AberturaDoDiff> DecidirConflito(string repo, string ferramenta, string? exeTortoise, string? exeWinMerge, ConfigDeCaminhos? caminhos = null)
     {
         ferramenta = FerramentasDeDiff.Normalizar(ferramenta);
         if (ferramenta == FerramentasDeDiff.Interno) return Ok(new AberturaDoDiff.Interno());
@@ -61,6 +65,12 @@ public sealed class RoteadorDeDiff(IGit git)
             return exeTortoise is null ? Resultado.Falha<AberturaDoDiff>(new Erro(Mensagens.Ler("TortoiseNaoEncontrado"),
                     Mensagens.Ler("TortoiseInstale")))
                 : Ok(new AberturaDoDiff.Programa(exeTortoise, $"/command:resolve /path:\"{repo.TrimEnd('\\', '/')}\""));
+        if (ferramenta == FerramentasDeDiff.Personalizada)
+        {
+            if (caminhos is null || string.IsNullOrWhiteSpace(caminhos.ArgumentosConflito)) return Ok(new AberturaDoDiff.Interno());
+            if (FerramentaPersonalizada.Validar(caminhos) is { } erro) return Resultado.Falha<AberturaDoDiff>(erro);
+            return Ok(new AberturaDoDiff.DiffToolDoGit(FerramentaPersonalizada.Resolver(caminhos, repo)));
+        }
         if (exeWinMerge is null)
             return Resultado.Falha<AberturaDoDiff>(new Erro(Mensagens.Ler("WinMergeNaoEncontrado"),
                 Mensagens.Ler("WinMergeInstale")));

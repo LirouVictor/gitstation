@@ -61,7 +61,23 @@ public sealed class BuscaUnicaTests
         });
         await Ocioso();
 
+        janela.Processos.IsVisible.Should().BeTrue();
+        System.Windows.Automation.AutomationProperties.GetName(janela.Processos).Should().Be("Processos");
         janela.BuscaUnica.IsVisible.Should().BeTrue();
+        janela.ProcessoAtivo.Visibility.Should().Be(Visibility.Collapsed);
+        janela.ContadorProcessos.Visibility.Should().Be(Visibility.Collapsed);
+        modelo.BuscandoFetch = true;
+        await Ocioso();
+        janela.ProcessoAtivo.IsVisible.Should().BeTrue();
+        var dica = (System.Windows.Controls.ToolTip)janela.Processos.ToolTip;
+        dica.PlacementTarget = janela.Processos;
+        dica.IsOpen = true;
+        await Ocioso();
+        ((System.Windows.Controls.TextBlock)dica.Content).Text.Should().Be(modelo.Indicador.Dica);
+        dica.IsOpen = false;
+        modelo.BuscandoFetch = false;
+        await Ocioso();
+        janela.ProcessoAtivo.Visibility.Should().Be(Visibility.Collapsed);
         janela.AtualizarNaBuscaUnica.IsVisible.Should().BeTrue("Atualizar status fica ao lado da busca única");
         janela.AtualizarNaBuscaUnica.Content.Should().BeNull("só com o ícone");
         janela.AtualizarNaBuscaUnica.ToolTip.Should().Be("Atualizar status (F5)");

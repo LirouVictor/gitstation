@@ -8,6 +8,39 @@ namespace GitStation.App.Tests;
 
 public sealed class DescartarNoDiffTests
 {
+    [Fact]
+    public void Descarte_no_diff_resolve_conflito_de_stash_sem_remover_a_entrada()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        var caminho = Path.Combine(repo.Caminho, "README.md");
+        File.WriteAllText(caminho, "stash\n");
+        repo.Rodar("stash", "push");
+        repo.Commitar("README.md", "atual\n", "mudança local");
+        Action aplicar = () => repo.Rodar("stash", "apply");
+        aplicar.Should().Throw<InvalidOperationException>();
+
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var janela = new JanelaDiff.Fabrica(new ServicoDiff(GitDeTeste.Criar())).Criar(repo.Caminho, "README.md");
+            janela.ShowActivated = janela.ShowInTaskbar = false;
+            using var tempo = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+            try
+            {
+                janela.Show();
+                while (janela.ListaDeArquivos.Selecionado is null) await Task.Delay(20, tempo.Token);
+                var arquivo = janela.ListaDeArquivos.Selecionado;
+                arquivo.Tipo.Should().Be(TipoAlteracao.EmConflito);
+                await janela.DescartarAsync([arquivo], new DialogosFalsos());
+                janela.ListaDeArquivos.Total.Should().Be(0);
+            }
+            finally { janela.Close(); }
+        });
+        repo.Rodar("status", "--porcelain").Should().BeEmpty();
+        repo.Rodar("stash", "list").Should().NotBeEmpty();
+        File.ReadAllText(caminho).Should().Be("atual\n");
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

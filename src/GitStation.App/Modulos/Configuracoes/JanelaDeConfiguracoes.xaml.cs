@@ -19,6 +19,7 @@ namespace GitStation.App.Modulos.Configuracoes;
 public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 {
     // Identificadores das seções (ConfiguracoesViewModel.Secoes); o título exibido vem dos Textos.
+    public const string ConfigurarDiffExterno = "git.diff-externo";
     public const string SecaoAparencia = "aparencia";
     public const string SecaoRegrasDeCheckout = "checkout";
     public const string SecaoAtualizacoes = "atualizacoes";
@@ -46,6 +47,8 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         _transicao = contexto.Transicao;
         DataContext = vm;
         InitializeComponent();
+        if (Inicializacao.JanelaWebView.Necessario(Diff.Monaco.AmbienteMonaco.VersaoDoRuntime))
+            WebViewAusente.Visibility = Visibility.Visible;
         PainelAtualizacoes.DataContext = atualizacoes;
         PainelProjetos.Content = projetos;
         PainelGrupos.Content = grupos;
@@ -64,6 +67,12 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
 
     public void Receber(object? parametro)
     {
+        if (parametro is ConfigurarDiffExterno)
+        {
+            Navegacao.SelectedValue = "git";
+            _modelo.Diff = _modelo.Diffs.Single(d => d.Id == Core.Configuracoes.FerramentasDeDiff.Personalizada);
+            Dispatcher.InvokeAsync(() => CaminhoDoDiff.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        }
         if (parametro is string secao && ConfiguracoesViewModel.Secoes.Contains(secao)) Navegacao.SelectedValue = secao;
         if (parametro is AcaoDeCadastro cadastro)
         {
@@ -133,10 +142,35 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).ChavePpk = caixa.FileName;
     }
 
-    void AoEscolherWinMerge(object sender, RoutedEventArgs e)
+    async void AoInstalarWebView(object sender, RoutedEventArgs e)
     {
-        var caixa = new OpenFileDialog { Title = "WinMergeU.exe", Filter = Textos.Ler("ConfigFiltroExecutaveis") };
-        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).WinMerge = caixa.FileName;
+        InstalarWebView.IsEnabled = false;
+        SituacaoWebView.Text = Textos.Ler("WebViewInstalando");
+        using var fechamento = new CancellationTokenSource();
+        void Cancelar(object? origem, EventArgs args) => fechamento.Cancel();
+        Closed += Cancelar;
+        try
+        {
+            await Inicializacao.InstaladorWebView.InstalarAsync(fechamento.Token);
+            var ausente = Inicializacao.JanelaWebView.Necessario(Diff.Monaco.AmbienteMonaco.VersaoDoRuntime);
+            SituacaoWebView.Text = Textos.Ler(ausente ? "WebViewFalha" : "WebViewInstalado");
+            if (!ausente) InstalarWebView.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex)
+        {
+            SituacaoWebView.Text = Textos.Ler("WebViewFalha") + " " + ex.Message;
+        }
+        finally
+        {
+            Closed -= Cancelar;
+            InstalarWebView.IsEnabled = true;
+        }
+    }
+
+    void AoEscolherDiff(object sender, RoutedEventArgs e)
+    {
+        var caixa = new OpenFileDialog { Title = Textos.Ler("ConfigExeDiff"), Filter = $"{Textos.Ler("ConfigExecutaveis")} (*.exe)|*.exe" };
+        if (caixa.ShowDialog(this) == true) _modelo.ExecutavelDiff = caixa.FileName;
     }
 
     void AoEscolherEditor(object sender, RoutedEventArgs e)
@@ -145,9 +179,4 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).EditorDasPastas = caixa.FileName;
     }
 
-    void AoEscolherTortoise(object sender, RoutedEventArgs e)
-    {
-        var caixa = new OpenFolderDialog { Title = Textos.Ler("ConfigPastaTortoise") };
-        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).TortoiseGit = caixa.FolderName;
-    }
 }

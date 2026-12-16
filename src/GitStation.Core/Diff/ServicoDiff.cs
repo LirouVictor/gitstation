@@ -162,9 +162,10 @@ public sealed partial class ServicoDiff(IGit git)
     // conferir: arquivos rastreados que recebem a assinatura com o hash do conteúdo; nulo confere todos.
     async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarEstadoAsync(string repo, Func<string, bool>? conferir, CancellationToken cancelar)
     {
-        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain=v2").Opcao("-z").Opcao("-uall"), cancelar);
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain=v2").Opcao("--branch").Opcao("--no-ahead-behind").Opcao("-z").Opcao("-uall"), cancelar);
         if (!saida.EhOk) return Resultado.Falha<IReadOnlyList<ArquivoAlterado>>(saida.Erro);
         var registros = saida.Valor.Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        var referencia = string.Join('\n', registros.TakeWhile(r => r.StartsWith('#')));
         var arquivos = new List<ArquivoAlterado>();
         for (var i = 0; i < registros.Length; i++)
         {
@@ -176,10 +177,10 @@ public sealed partial class ServicoDiff(IGit git)
             var antigo = registro[0] == '2' ? registros[++i] : null;
             var tipo = ArquivoAlterado.Classificar(codigo);
             var arquivo = new ArquivoAlterado(nome, tipo, tipo == TipoAlteracao.Renomeado ? antigo : null, codigo);
-            if (registro[0] is '1' or '2' && (conferir is null || conferir(nome)))
+            if (registro[0] is '1' or '2' or 'u' && (conferir is null || conferir(nome)))
             {
                 var hash = await HashLocalAsync(repo, nome, cancelar);
-                if (hash is not null) arquivo = arquivo with { Assinatura = registro[..(registro.Length - nome.Length)] + hash };
+                if (hash is not null) arquivo = arquivo with { Assinatura = referencia + registro[..(registro.Length - nome.Length)] + hash };
             }
             arquivos.Add(arquivo);
         }
@@ -265,7 +266,7 @@ public sealed partial class ServicoDiff(IGit git)
     public async Task<IReadOnlyList<Resultado<Nada>>> DescartarAsync(string repo, IReadOnlyList<ArquivoAlterado> arquivos, CancellationToken cancelar = default)
     {
         var andamento = await new ConsultasGit(git).OperacaoEmAndamentoAsync(repo, cancelar);
-        if (andamento.Length > 0)
+        if (andamento.Length > 0 && arquivos.All(a => a.Tipo != TipoAlteracao.EmConflito))
             return [.. arquivos.Select(_ => Resultado.Falha<Nada>(andamento, Mensagens.Ler("DiffConcluaOuAborte")))];
 
         var nomes = arquivos.Select(a => a.Caminho).ToHashSet(StringComparer.Ordinal);
@@ -278,6 +279,11 @@ public sealed partial class ServicoDiff(IGit git)
         var tamanho = 0;
         for (var i = 0; i < arquivos.Count; i++)
         {
+            if (andamento.Length > 0 && arquivos[i].Tipo != TipoAlteracao.EmConflito)
+            {
+                resultados[i] = Resultado.Falha<Nada>(andamento, Mensagens.Ler("DiffConcluaOuAborte"));
+                continue;
+            }
             var caminhos = ValidarDescarte(repo, arquivos[i], atuais);
             if (!caminhos.EhOk)
             {
@@ -322,7 +328,7 @@ public sealed partial class ServicoDiff(IGit git)
     {
         if (arquivo.Assinatura is null || !atuais.Contains(arquivo))
             return Resultado.Falha<IReadOnlyList<string>>(Mensagens.Ler("DiffStatusMudou"));
-        if (arquivo.Tipo is TipoAlteracao.Novo or TipoAlteracao.EmConflito)
+        if (arquivo.Tipo == TipoAlteracao.Novo)
             return Resultado.Falha<IReadOnlyList<string>>(Mensagens.Ler("DiffArquivoRastreado"));
         if (Directory.Exists(Path.Combine(repo, arquivo.Caminho)))
             return Resultado.Falha<IReadOnlyList<string>>(Mensagens.Ler("DiffSoArquivos"));

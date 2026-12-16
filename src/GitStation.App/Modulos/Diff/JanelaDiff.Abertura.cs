@@ -49,7 +49,7 @@ public partial class JanelaDiff
             var ferramenta = FerramentasDeDiff.Normalizar(atual.Git.FerramentaDeDiff);
             var tortoise = ferramenta == FerramentasDeDiff.Tortoise ? FerramentasExternasDeDiff.TortoiseProc(atual.Caminhos.TortoiseGit) : null;
             var winMerge = ferramenta == FerramentasDeDiff.WinMerge ? FerramentasExternasDeDiff.WinMergeExe(atual.Caminhos.WinMerge) : null;
-            return await roteador.DecidirAsync(alvo, ferramenta, tortoise, winMerge);
+            return await roteador.DecidirAsync(alvo, ferramenta, tortoise, winMerge, caminhos: atual.Caminhos);
         }
 
         void MostrarInterno(AlvoDoDiff alvo, Window dona, bool modal, EscopoDoDiff escopoInicial, string? textoParaRealcar)
@@ -85,11 +85,12 @@ public partial class JanelaDiff
         {
             if (git is null) return;
             var nome = System.IO.Path.GetFileName(alvo.Repo.TrimEnd('\\', '/'));
-            saida?.Escrever(Textos.Formatar("ProjAbrindoWinMerge", nome), TipoDeLinha.Fraco);
+            var personalizada = configuracoes?.Atual.Git.FerramentaDeDiff == FerramentasDeDiff.Personalizada;
+            saida?.Escrever(Textos.Formatar(personalizada ? "DiffExternoAbrindo" : "ProjAbrindoWinMerge", nome), TipoDeLinha.Fraco);
             Task.Run(async () =>
             {
                 var resultado = await git.ExecutarBrutoAsync(difftool.Comando);
-                if (!resultado.Sucesso) saida?.Escrever(Textos.Formatar("ProjWinMergeNaoAbriu", nome, resultado.TextoErro.Trim()), TipoDeLinha.Erro);
+                if (!resultado.Sucesso) saida?.Escrever(Textos.Formatar(personalizada ? "DiffExternoFalhou" : "ProjWinMergeNaoAbriu", nome, resultado.TextoErro.Trim()), TipoDeLinha.Erro);
             }).SemEsperar();
         }
     }

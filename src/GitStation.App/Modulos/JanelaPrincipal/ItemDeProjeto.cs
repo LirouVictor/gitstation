@@ -96,7 +96,7 @@ public sealed partial class ItemDeProjeto(Projeto projeto, TomDeCor tomDoGrupo, 
 
     public bool AguardandoSituacao => Situacao is null;
 
-    public bool RequerAtencao => Situacao is { Estado: var estado } && (estado.Falha.Length > 0 || estado.Operacao.Length > 0);
+    public bool RequerAtencao => Situacao is { Estado: var estado } && (estado.Conflitos > 0 || estado.Falha.Length > 0 || estado.Operacao.Length > 0);
 
     public bool TemAlteracoes => Situacao is { } s && ApresentacaoDoEstado.TemAlteracoes(s.Estado);
 

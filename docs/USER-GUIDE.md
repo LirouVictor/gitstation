@@ -86,12 +86,24 @@ The rebase runs step by step. On **Edit** it stops with the commit's changes in 
 
 ### Diff and conflicts
 
-The built-in diff uses Monaco. Images (PNG, JPEG, BMP) appear side by side; binaries and files over 32 MB show the reason. In **Settings → Git** you can choose **TortoiseGit** or **WinMerge** for every diff and conflict instead.
+The built-in diff uses Monaco. Images (PNG, JPEG, BMP) appear side by side; binaries and files over 32 MB show the reason. If WebView2 is missing at startup, choose **Install WebView2** to download and run the Microsoft installer, **Configure external tool** to open Git settings, or **Continue without installing** for this session. Select **Do not show again** before continuing to remember that choice on this computer. Saving a working external tool also suppresses the prompt while the tool remains available. If WebView2 is missing, **Settings → Git → Install WebView2** lets you install it later. Installation requires internet access. If the app starts minimized, the prompt waits until you restore the window.
+
+In **Settings → Git**, choose **GitStation (built-in)** or **External tool**. Select the executable and save. GitStation recognizes `WinMergeU.exe`, `WinMerge.exe` and `TortoiseGitProc.exe` by name and sets up comparisons and conflict resolution automatically. Existing WinMerge and TortoiseGit settings are retained.
+
+For another tool that takes two files, leave the arguments blank. Git opens one changed file at a time. For other tools, enter comparison arguments such as `--wait --diff {left} {right}` if supported. Use double quotes around arguments containing spaces and keep each placeholder separate. The program should wait until comparison finishes because Git cleans up temporary files when it exits.
+
+To resolve conflicts with another external tool, specify the arguments in the order required by your tool. Use `{local}` for your side, `{remote}` for incoming changes, optional `{base}` for the common ancestor and `{merged}` for the file to save. Leave this field empty for the built-in resolver. Some previews, including untracked files and root commits, still use the internal editor. Custom executables and arguments are local to the computer and are excluded from settings exports.
 
 - **F7**/**Shift+F7** (or Alt+arrows) move between changes and **Ctrl+Page Down**/**Ctrl+Page Up** between files. **View** collapses unchanged regions, ignores whitespace, switches to a single column and wraps lines.
 - In the working tree the right side is editable: **Ctrl+S** saves keeping the encoding and the BOM. **Stage**, **Unstage** and **Discard hunk** act on the selected lines or the current change.
 - **More → Diff selected projects** reviews the local changes of several repositories, one tab each.
 - **Ctrl+F** searches in any Monaco screen. **Ctrl+Plus**, **Ctrl+Minus** and **Ctrl+0** adjust the font.
+
+Hover over **Processes** to see active work and pending projects. A red count shows projects with conflicts. If there are no conflicts, an orange count shows other projects that need attention, including status errors. A blue dot indicates ongoing work when there are no pending items. It pulses unless reduced motion is enabled.
+
+Choose **Processes** next to Refresh to check pending Git operations and conflicts across projects, including those hidden by search. You can also right-click a project and choose **Resolve conflicts**. Stash apply and pop open the resolver automatically on conflict, keep the stash and stop applying further entries for that project.
+
+To discard a conflicted file, select it in the local diff and confirm **Discard**. This restores HEAD in both the index and the working tree, deleting the file if HEAD does not contain it. This resolves that file without aborting the operation.
 
 In **Resolve conflicts**, your code is at the top left, the incoming one (merged branch, rebase, cherry-pick or stash) at the top right and the editable result below. The result opens from the working-tree file, including Git's conflict blocks and any saved partial resolutions. The buttons above each conflict and on the bar (**Alt+1**, **Alt+2**, **Both**) choose the side, and each top pane has **Blame** and **File history** for its side. **Save and mark resolved** (Ctrl+S) checks the file and the repository before writing and running `git add`. **View → Conflicts only** hides everything but the pending conflicts.
 

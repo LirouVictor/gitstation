@@ -112,9 +112,14 @@ public partial class JanelaPrincipal
         Wpf.Ui.Controls.MenuItem Comando(string id, string nome) =>
             Entrada(nome, _doProjeto.IconeDoComando(id), () => _doProjeto.RodarSoNesteAsync(projeto, id).SemEsperar(), _doProjeto.MotivoDoComando(id));
 
-        if (MenuEmAndamento(projeto) is { } emAndamento)
+        if (MenuEmAndamento(item) is { } emAndamento)
         {
             menu.Items.Add(emAndamento);
+            menu.Items.Add(new Separator());
+        }
+        else if (item.Situacao?.Estado.Conflitos > 0)
+        {
+            menu.Items.Add(Resolver(item));
             menu.Items.Add(new Separator());
         }
 
@@ -168,17 +173,77 @@ public partial class JanelaPrincipal
         menu.Items.Add(copiar);
     }
 
+    Wpf.Ui.Controls.MenuItem Resolver(ItemDeProjeto item) =>
+        Entrada(Textos.Ler("ComandoResolverConflitos"), "DocumentSplitHint", () => ResolverAsync(item).SemEsperar());
+
+    async Task ResolverAsync(ItemDeProjeto item)
+    {
+        await _doProjeto.ResolverConflitosAsync(item.Projeto);
+        await _modelo.Grade.LerAsync([item.Projeto]);
+    }
+
+    void AoVerProcessos(object sender, RoutedEventArgs e)
+    {
+        _modelo.Grade.LerAsync().SemEsperar();
+        var menu = new System.Windows.Controls.ContextMenu
+        {
+            PlacementTarget = Processos,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+        };
+        void Atualizar(object? origem, System.ComponentModel.PropertyChangedEventArgs evento)
+        {
+            if (evento.PropertyName is nameof(GradeDeProjetosViewModel.Lendo) or nameof(JanelaPrincipalViewModel.EmOperacao)
+                or nameof(JanelaPrincipalViewModel.Mensagem) or nameof(JanelaPrincipalViewModel.BuscandoFetch))
+                PreencherProcessos(menu);
+        }
+        _modelo.Grade.PropertyChanged += Atualizar;
+        _modelo.PropertyChanged += Atualizar;
+        menu.Closed += (_, _) =>
+        {
+            _modelo.Grade.PropertyChanged -= Atualizar;
+            _modelo.PropertyChanged -= Atualizar;
+        };
+        PreencherProcessos(menu);
+        menu.IsOpen = true;
+    }
+
+    internal void PreencherProcessos(System.Windows.Controls.ContextMenu menu)
+    {
+        menu.Items.Clear();
+        void Info(string texto) => menu.Items.Add(new Wpf.Ui.Controls.MenuItem { Header = texto, IsEnabled = false });
+        if (_modelo.EmOperacao) Info(_modelo.Mensagem);
+        if (_modelo.BuscandoFetch) Info(Textos.Ler("FetchAutomaticoConsultando"));
+        if (_modelo.Grade.Lendo) Info(Textos.Ler("AtualizandoSituacao"));
+        foreach (var item in _modelo.Grade.PendenciasGit)
+        {
+            var estado = item.Situacao!.Estado;
+            var entrada = MenuEmAndamento(item);
+            if (entrada is null && estado.Conflitos > 0) entrada = Resolver(item);
+            if (entrada is null)
+            {
+                if (estado.Falha.Length > 0) Info($"{item.Projeto.Nome} · {estado.Falha}");
+                continue;
+            }
+            entrada.Header = $"{item.Projeto.Nome} · {entrada.Header}";
+            entrada.ToolTip = item.Caminho;
+            entrada.IsEnabled = !_modelo.EmOperacao;
+            menu.Items.Add(entrada);
+        }
+        if (menu.Items.Count == 0) Info(Textos.Ler("GradeSemProcessos"));
+    }
+
     /// <summary>
     /// Rebase, cherry-pick, revert ou merge pela metade: fica no topo do menu, porque trava as outras operações do projeto.
     /// Antes só o rebase tinha saída aqui; um merge em conflito não tinha como ser abortado pelo app.
     /// </summary>
-    Wpf.Ui.Controls.MenuItem? MenuEmAndamento(GitStation.Core.Projetos.Projeto projeto)
+    Wpf.Ui.Controls.MenuItem? MenuEmAndamento(ItemDeProjeto item)
     {
+        var projeto = item.Projeto;
         var tipo = OperacoesEmAndamento.Tipo(OperacaoEmAndamento.Detectar(projeto.Caminho));
         if (tipo == TipoEmAndamento.Nenhuma) return null;
         var nome = OperacoesEmAndamento.Nome(tipo);
         var menu = Submenu(Textos.Formatar("GradeOperacaoEmAndamento", nome), "Warning");
-        menu.Items.Add(Entrada(Textos.Ler("ComandoResolverConflitos"), "DocumentSplitHint", () => _doProjeto.ResolverConflitos(projeto)));
+        menu.Items.Add(Resolver(item));
         menu.Items.Add(Entrada(tipo == TipoEmAndamento.Merge ? Textos.Ler("GradeConcluirMerge") : Textos.Formatar("GradeContinuarOperacao", nome.ToLowerInvariant()), "Play",
             () => _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Continuar).SemEsperar(), _doProjeto.MotivoParaMarcar));
         if (OperacoesEmAndamento.PodePular(tipo))

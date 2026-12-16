@@ -39,6 +39,8 @@ public static class ApresentacaoDoEstado
         if (estado.Falha.Length > 0) return [new(estado.Falha, TomDaEtiqueta.Vermelho)];
 
         List<EtiquetaDoEstado> etiquetas = [];
+        if (estado.Conflitos > 0)
+            etiquetas.Add(new(Plural.De(estado.Conflitos, "ArquivosEmConflito"), TomDaEtiqueta.Vermelho));
         if (estado.Operacao.Length > 0)
             etiquetas.Add(new(estado.Operacao, TomDaEtiqueta.Vermelho) { Tipo = TipoDeEtiquetaDoEstado.Operacao });
         if (estado.Alteracoes > 0)

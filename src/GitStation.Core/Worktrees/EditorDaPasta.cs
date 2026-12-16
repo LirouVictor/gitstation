@@ -28,7 +28,7 @@ public static class EditorDaPasta
         return argumentos;
     }
 
-    static List<string> Separar(string modelo)
+    internal static List<string> Separar(string modelo)
     {
         var partes = new List<string>();
         var atual = new System.Text.StringBuilder();

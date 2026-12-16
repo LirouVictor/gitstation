@@ -80,7 +80,7 @@ public partial class JanelaConflito : FluentWindow
             var abertura = atual is null || git is null ? Core.Resultado.Ok<AberturaDoDiff>(new AberturaDoDiff.Interno())
                 : RoteadorDeDiff.DecidirConflito(repo, ferramenta,
                     ferramenta == Core.Configuracoes.FerramentasDeDiff.Tortoise ? FerramentasExternasDeDiff.TortoiseProc(atual.Caminhos.TortoiseGit) : null,
-                    ferramenta == Core.Configuracoes.FerramentasDeDiff.WinMerge ? FerramentasExternasDeDiff.WinMergeExe(atual.Caminhos.WinMerge) : null);
+                    ferramenta == Core.Configuracoes.FerramentasDeDiff.WinMerge ? FerramentasExternasDeDiff.WinMergeExe(atual.Caminhos.WinMerge) : null, atual.Caminhos);
             if (!abertura.EhOk)
             {
                 await new DialogosDiff(dona).MostrarErroAsync(abertura.Erro);
@@ -97,7 +97,7 @@ public partial class JanelaConflito : FluentWindow
                     {
                         var resultado = await git!.ExecutarBrutoAsync(mergetool.Comando);
                         if (!resultado.Sucesso && resultado.TextoErro.Trim() is { Length: > 0 } erro)
-                            await new DialogosDiff(dona).InformarAsync("WinMerge", erro);
+                            await new DialogosDiff(dona).InformarAsync(Core.Configuracoes.FerramentasDeDiff.Nome(ferramenta), erro);
                     }
                     finally { dona.IsEnabled = true; }
                     break;

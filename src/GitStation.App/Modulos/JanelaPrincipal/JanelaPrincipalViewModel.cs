@@ -29,7 +29,13 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     readonly ServicoDeConfiguracoes? _configuracoes;
     readonly AgendaDoFetch _agenda;
 
+    IReadOnlyList<Core.Estado.EstadoDoProjeto> _pendencias = [];
+
+    public IndicadorDeProcessos Indicador => IndicadorDeProcessos.Criar(_pendencias,
+        EmOperacao ? Mensagem : "", BuscandoFetch, Grade.Lendo);
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Indicador))]
     string _mensagem = "Pronto";
 
     [ObservableProperty]
@@ -39,6 +45,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     string _modoSsh = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Indicador))]
     bool _emOperacao;
 
     [ObservableProperty]
@@ -75,6 +82,8 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     /// <summary>Intervalo do fetch automático em uso (Configurações &gt; Git).</summary>
     public TimeSpan IntervaloDoFetch => _agenda.Intervalo;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Indicador))]
     bool _buscandoFetch;
 
     public JanelaPrincipalViewModel(
@@ -95,6 +104,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         _projetos.Alterado += AoMudarSelecao;
         Grade.Lida += () =>
         {
+            _pendencias = [.. Grade.PendenciasGit.Select(i => i.Situacao!.Estado)];
             BarraLateral.AtualizarSaude(Grade.Saude());
             BarraLateral.AtualizarStashes(Grade.Stashes(), _relogio.GetUtcNow());
             BarraLateral.AtualizarBranchesParaLimpar(Grade.ParaLimpar());
@@ -103,6 +113,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         // recalcula a altura da grade e da Saída.
         Grade.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(GradeDeProjetosViewModel.Lendo)) OnPropertyChanged(nameof(Indicador));
             if (e.PropertyName == nameof(GradeDeProjetosViewModel.LinhasEquivalentes)) Saida.LinhasDaGrade = Grade.LinhasEquivalentes;
         };
         Saida.LinhasDaGrade = Grade.LinhasEquivalentes;
@@ -149,7 +160,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     }
 
     void AtualizarContagemDoFetch() => (TextoDoFetch, FracaoDoFetch) =
-        ContagemDoFetch.Calcular(FetchAutomatico, _buscandoFetch, ProximoFetch, _relogio.GetUtcNow(), _agenda.Intervalo);
+        ContagemDoFetch.Calcular(FetchAutomatico, BuscandoFetch, ProximoFetch, _relogio.GetUtcNow(), _agenda.Intervalo);
 
     [RelayCommand]
     void PararAposOAtual() => _coordenador.PararApos();
@@ -165,7 +176,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     {
         if (_coordenador.EmAndamento || _projetos.Todos.Count == 0) return;
         Mensagem = Textos.Ler("FetchAutomaticoConsultando");
-        _buscandoFetch = true;
+        BuscandoFetch = true;
         AtualizarContagemDoFetch();
         int falhas;
         try
@@ -175,7 +186,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
         }
         finally
         {
-            _buscandoFetch = false;
+            BuscandoFetch = false;
             AtualizarContagemDoFetch();
         }
 

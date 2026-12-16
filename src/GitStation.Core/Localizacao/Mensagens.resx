@@ -553,7 +553,7 @@
   <data name="MesclarAbortado" xml:space="preserve"><value>merge abortado pelo usuário</value></data>
   <data name="BranchVoltou" xml:space="preserve"><value>A branch voltou ao estado anterior.</value></data>
   <data name="MesclarAbortadoRestantes" xml:space="preserve"><value>merge abortado pelo usuário - restantes não processados</value></data>
-  <data name="AmendNome" xml:space="preserve"><value>Corrigir último commit</value></data>
+  <data name="AmendNome" xml:space="preserve"><value>Amend</value></data>
   <data name="AmendFacaCheckout" xml:space="preserve"><value>Faça checkout de uma branch antes de corrigir o commit.</value></data>
   <data name="AmendNaoLeu" xml:space="preserve"><value>Não foi possível ler o último commit.</value></data>
   <data name="AmendInformeMensagem" xml:space="preserve"><value>Informe a mensagem do commit.</value></data>
@@ -1000,4 +1000,10 @@
   <data name="EditorEscolha" xml:space="preserve"><value>Escolha o executável (.exe) do editor em Configurações &gt; Caminhos, ou deixe o campo vazio para usar o VS Code.</value></data>
   <data name="EsquecidosStashes_Um" xml:space="preserve"><value>{0} stash</value></data>
   <data name="EsquecidosStashes_Outros" xml:space="preserve"><value>{0} stashes</value></data>
+  <data name="StashResolvido" xml:space="preserve"><value>Conflitos resolvidos em &quot;{0}&quot;. O stash foi mantido. Confira as alterações antes de aplicar outros stashes.</value></data>
+  <data name="StashConflitoAnterior" xml:space="preserve"><value>Já havia conflitos no projeto. Confira as alterações e aplique o stash novamente.</value></data>
+  <data name="DiffPersonalizado" xml:space="preserve"><value>Ferramenta externa</value></data>
+  <data name="DiffExeInvalido" xml:space="preserve"><value>Escolha um executável de diff (.exe) existente em Configurações &gt; Git.</value></data>
+  <data name="DiffModeloInvalido" xml:space="preserve"><value>Use {left} e {right} como argumentos separados ou deixe o campo vazio. Confira as aspas.</value></data>
+  <data name="ConflitoModeloInvalido" xml:space="preserve"><value>Use {local}, {remote} e {merged} como argumentos separados. A base {base} é opcional. Confira as aspas.</value></data>
 </root>

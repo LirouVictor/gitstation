@@ -23,7 +23,7 @@ public partial class JanelaDeFormulario
         public AlvoDeArquivoLocal Alvo { get; } = alvo;
         public GrupoDeArquivos Grupo { get; } = new(alvo.Repositorio);
         public string Pasta => Alvo.Arquivo.Pasta is { Length: > 0 } pasta ? pasta : Textos.Ler("FormRaizDoRepositorio");
-        public bool PodeMarcar { get; } = podeAlterar && AcoesEmArquivosLocais.PodeDescartar(alvo.Arquivo);
+        public bool PodeMarcar { get; } = podeAlterar;
         public bool Marcado { get => _marcado; set => SetProperty(ref _marcado, value); }
     }
 
@@ -64,7 +64,7 @@ public partial class JanelaDeFormulario
             diff.IsEnabled = lista.SelectedItem is LinhaDeArquivo;
             var podeAlterar = campo.PermiteAlterar(Escopo());
             marcarNovos.IsEnabled = podeAlterar && linhas.Any(l => AcoesEmArquivosLocais.EhNovo(l.Alvo.Arquivo) && !l.Marcado);
-            descartar.IsEnabled = podeAlterar && linhas.Any(l => l.Marcado && AcoesEmArquivosLocais.PodeDescartar(l.Alvo.Arquivo));
+            descartar.IsEnabled = podeAlterar && linhas.Any(l => l.Marcado);
             acoes.IsEnabled = marcarNovos.IsEnabled || descartar.IsEnabled;
         }
 

@@ -93,6 +93,31 @@ public sealed class JanelaPrincipalViewModelsTests : IDisposable
     }
 
     [Fact]
+    public void Indicador_prioriza_projetos_com_conflito_e_preserva_as_demais_pendencias_na_dica()
+    {
+        EstadoDoProjeto[] estados =
+        [
+            new(new Projeto("loja", "a")) { Conflitos = 5, Operacao = "rebase em andamento" },
+            new(new Projeto("web", "b")) { Conflitos = 1 },
+            new(new Projeto("api", "c")) { Operacao = "merge em andamento" },
+            new(new Projeto("mobile", "d")) { Falha = "Pasta não encontrada" },
+        ];
+        var vermelho = IndicadorDeProcessos.Criar(estados, "Pull 1/3", false, false);
+        vermelho.Estado.Should().Be(EstadoDosProcessos.Conflito);
+        vermelho.Quantidade.Should().Be(2);
+        vermelho.Dica.Should().Contain("loja · rebase em andamento").And.Contain("web")
+            .And.Contain("api · merge em andamento").And.Contain("Pull 1/3").And.Contain("mobile");
+        vermelho.Dica.Split("loja").Should().HaveCount(2);
+        var laranja = IndicadorDeProcessos.Criar(estados[2..], "", true, false);
+        laranja.Estado.Should().Be(EstadoDosProcessos.Pendente);
+        laranja.Quantidade.Should().Be(2);
+        laranja.Dica.Should().Contain(GitStation.App.Localizacao.Textos.Ler("FetchAutomaticoConsultando"));
+        IndicadorDeProcessos.Criar([], "", false, true).Estado.Should().Be(EstadoDosProcessos.Executando);
+        IndicadorDeProcessos.Criar([], "Pull", false, false).Estado.Should().Be(EstadoDosProcessos.Executando);
+        IndicadorDeProcessos.Criar([], "", false, false).Estado.Should().Be(EstadoDosProcessos.Livre);
+    }
+
+    [Fact]
     public void Filtrar_mexe_so_nas_linhas_que_mudam_e_avisa_a_altura_uma_vez_por_filtragem()
     {
         using var grade = Grade();

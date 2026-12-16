@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.Core;
 using GitStation.Core.Configuracoes;
+using GitStation.Core.Diff;
 using GitStation.Core.Protecao;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
@@ -36,7 +37,8 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         (_configuracoes, _protecao, _preferencias, _ambiente) = (configuracoes, protecao, preferencias, ambiente);
         _git = git;
         _projetos = projetos;
-        Diffs = FerramentasDeDiff.Todas.Select(d => new OpcaoDeLista(d, FerramentasDeDiff.Nome(d))).ToList();
+        Diffs = [new(FerramentasDeDiff.Interno, FerramentasDeDiff.Nome(FerramentasDeDiff.Interno)),
+            new(FerramentasDeDiff.Personalizada, FerramentasDeDiff.Nome(FerramentasDeDiff.Personalizada))];
         Carregar();
         ObservarAlteracoesManuais();
         CarregarAmbienteAsync().SemEsperar();
@@ -124,7 +126,25 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     // ---- Git
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DiffPersonalizado))]
     OpcaoDeLista? _diff;
+
+    public bool DiffPersonalizado => Diff?.Id == FerramentasDeDiff.Personalizada;
+
+    public bool UsaArgumentos => FerramentasExternasDeDiff.Identificar(ExecutavelDiff) == FerramentasDeDiff.Personalizada;
+
+    public string DicaDaFerramenta => UsaArgumentos ? Textos.Ler("DiffDetectar")
+        : Textos.Formatar("DiffDetectada", FerramentasDeDiff.Nome(FerramentasExternasDeDiff.Identificar(ExecutavelDiff)));
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UsaArgumentos), nameof(DicaDaFerramenta))]
+    string _executavelDiff = "";
+
+    [ObservableProperty]
+    string _argumentosDiff = "";
+
+    [ObservableProperty]
+    string _argumentosConflito = "";
 
     [ObservableProperty]
     bool _fetchAutomatico;
@@ -144,12 +164,6 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     [ObservableProperty]
     string _versaoDoGit = Textos.Ler("ConfigVerificandoGit");
-
-    [ObservableProperty]
-    string _winMerge = "";
-
-    [ObservableProperty]
-    string _tortoiseGit = "";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AvisoDoEditor), nameof(TemAvisoDoEditor))]
@@ -241,7 +255,8 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         RegraDeCheckout = Checkout.Montar(),
         Caminhos = _configuracoes.Atual.Caminhos with
         {
-            WinMerge = WinMerge.Trim(), TortoiseGit = TortoiseGit.Trim(), Editor = EditorDasPastas.Trim(),
+            ExecutavelDiff = ExecutavelDiff.Trim(), ArgumentosDiff = ArgumentosDiff.Trim(), ArgumentosConflito = ArgumentosConflito.Trim(),
+            Editor = EditorDasPastas.Trim(),
             ArgumentosDoEditor = ArgumentosDoEditor.Trim().Length > 0 ? ArgumentosDoEditor.Trim() : Core.Worktrees.EditorDaPasta.PadraoDosArgumentos,
         },
         Git = new ConfigDeGit { FerramentaDeDiff = Diff?.Id ?? FerramentasDeDiff.Interno, FetchMinutos = minutos, FetchComTags = FetchComTags,
@@ -266,7 +281,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     string EstadoEditado() => System.Text.Json.JsonSerializer.Serialize(new
     {
-        FetchMinutos, FetchAutomatico, FetchComTags, EditorGpuNoNavegador, PastaDasWorktrees, Diff, SaidaRecolhida, WinMerge, TortoiseGit, EditorDasPastas, ArgumentosDoEditor,
+        FetchMinutos, FetchAutomatico, FetchComTags, EditorGpuNoNavegador, PastaDasWorktrees, Diff, ExecutavelDiff, ArgumentosDiff, ArgumentosConflito, SaidaRecolhida, EditorDasPastas, ArgumentosDoEditor,
         Ssh = MontarSsh(), Protecao = MontarProtecao(), Regra = Checkout.Montar(),
     });
 
@@ -276,7 +291,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     {
         var c = _configuracoes.Atual;
         Checkout.Carregar(c.RegraDeCheckout, DestinosDeCheckout());
-        Diff = Diffs.FirstOrDefault(d => d.Id == c.Git.FerramentaDeDiff) ?? Diffs[0];
+        Diff = FerramentasDeDiff.Normalizar(c.Git.FerramentaDeDiff) == FerramentasDeDiff.Interno ? Diffs[0] : Diffs[1];
         FetchAutomatico = _preferencias.Valor.FetchAutomatico;
         FetchMinutos = c.Git.FetchMinutos.ToString(System.Globalization.CultureInfo.InvariantCulture);
         FetchComTags = c.Git.FetchComTags;
@@ -285,8 +300,14 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         SshSelecionado = ClientesSsh.FirstOrDefault(o => o.Id == c.Ssh.Cliente.ToString()) ?? ClientesSsh[0];
         ExecutavelPlink = c.Ssh.ExecutavelPlink;
         ChavePpk = c.Ssh.ChavePpk;
-        WinMerge = c.Caminhos.WinMerge;
-        TortoiseGit = c.Caminhos.TortoiseGit;
+        ExecutavelDiff = FerramentasExternasDeDiff.Executavel(c) ?? (c.Git.FerramentaDeDiff switch
+        {
+            FerramentasDeDiff.WinMerge => c.Caminhos.WinMerge,
+            FerramentasDeDiff.Tortoise when c.Caminhos.TortoiseGit.Length > 0 => System.IO.Path.Combine(c.Caminhos.TortoiseGit, "TortoiseGitProc.exe"),
+            _ => c.Caminhos.ExecutavelDiff,
+        });
+        ArgumentosDiff = c.Caminhos.ArgumentosDiff;
+        ArgumentosConflito = c.Caminhos.ArgumentosConflito;
         EditorDasPastas = c.Caminhos.Editor;
         ArgumentosDoEditor = c.Caminhos.ArgumentosDoEditor;
         var p = _protecao.Atual;

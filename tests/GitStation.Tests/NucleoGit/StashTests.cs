@@ -9,6 +9,67 @@ public sealed class StashTests : NucleoGitBase
     OpcoesDeStash Opcoes(string nome, bool naoVersionados = false) => new([new ItemDeStash(Projeto, nome)], naoVersionados);
 
     [Fact]
+    public async Task Fechar_sem_resolver_mantem_conflito_e_nao_reaplica_em_nova_tentativa()
+    {
+        Escrever("README.md", "stash\n");
+        await Operacao().ExecutarAsync(Opcoes("conflito"));
+        Repo.Commitar("README.md", "atual\n", "mudança local");
+        var pop = new StashPopEmLote(Projetos, Dialogos, Progresso, GitExec);
+        var entradas = await pop.ListarAsync([Projeto]);
+        var aberturas = 0;
+        var opcoes = new OpcoesDeStashPop(entradas)
+        {
+            AbrirConflitosAsync = _ => { aberturas++; return Task.CompletedTask; },
+        };
+
+        Unico(await pop.ExecutarAsync(opcoes)).Situacao.Should().Be(Situacao.Erro);
+        var conflito = Repo.Rodar("ls-files", "-u");
+        conflito.Should().NotBeEmpty();
+        var segunda = Unico(await pop.ExecutarAsync(opcoes));
+        segunda.Situacao.Should().Be(Situacao.Aviso);
+        segunda.Dados!.Aplicados.Should().Be(0);
+        aberturas.Should().Be(2);
+        Repo.Rodar("ls-files", "-u").Should().Be(conflito);
+        Repo.Rodar("rev-parse", "refs/stash").Should().Be(entradas.Single().Hash);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Conflito_abre_resolvedor_preserva_stash_e_revalida_descarte(bool manter)
+    {
+        Escrever("README.md", "stash\n");
+        await Operacao().ExecutarAsync(Opcoes("conflito"));
+        Repo.Commitar("README.md", "atual\n", "mudança na branch");
+        var pop = new StashPopEmLote(Projetos, Dialogos, Progresso, GitExec);
+        var entrada = (await pop.ListarAsync([Projeto])).Single();
+        var aberturas = 0;
+        var resultado = Unico(await pop.ExecutarAsync(new([entrada], manter)
+        {
+            AbrirConflitosAsync = async projeto =>
+            {
+                aberturas++;
+                var estado = await new GitStation.Core.Estado.LeitorDeEstado(GitExec).LerAsync(projeto);
+                estado.Conflitos.Should().Be(1);
+                estado.Operacao.Should().BeEmpty();
+                var diff = new GitStation.Core.Diff.ServicoDiff(GitExec);
+                var arquivo = (await diff.ListarAsync(projeto.Caminho)).Valor.Single();
+                arquivo.Tipo.Should().Be(GitStation.Core.Diff.TipoAlteracao.EmConflito);
+                Escrever("README.md", "edição posterior\n");
+                (await diff.DescartarAsync(projeto.Caminho, arquivo)).EhOk.Should().BeFalse();
+                File.ReadAllText(Arquivo("README.md")).Should().Be("edição posterior\n");
+                arquivo = (await diff.ListarAsync(projeto.Caminho)).Valor.Single();
+                (await diff.DescartarAsync(projeto.Caminho, arquivo)).EhOk.Should().BeTrue();
+            },
+        }));
+        aberturas.Should().Be(1);
+        resultado.Situacao.Should().Be(Situacao.Aviso);
+        Repo.Rodar("rev-parse", "refs/stash").Should().Be(entrada.Hash);
+        Repo.Rodar("status", "--porcelain").Should().BeEmpty();
+        File.ReadAllText(Arquivo("README.md")).Should().Be("atual\n");
+    }
+
+    [Fact]
     public async Task Previa_so_lista_projetos_com_alteracoes()
     {
         var limpo = Operacao();
