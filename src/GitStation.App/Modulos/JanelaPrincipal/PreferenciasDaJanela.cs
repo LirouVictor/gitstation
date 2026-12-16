@@ -15,6 +15,9 @@ public sealed record PreferenciasDaJanela(
 {
     public bool OcultarAvisoWebView { get; init; }
 
+    /// <summary>Tamanho, posição e maximização de cada tipo de janela ao fechar (<see cref="LembrarJanela"/>).</summary>
+    public IReadOnlyDictionary<string, PosicaoDeJanela>? Janelas { get; init; }
+
     public const string Nome = "janela-principal";
 }
 

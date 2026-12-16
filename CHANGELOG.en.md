@@ -5,6 +5,7 @@
 ### Improved
 
 - The Commit window has an Amend last commit box. With one repository checked, it loads the last commit message and includes the working folder files for the chosen scope, without staging them first. With no files, it only changes the message. If the commit is already on the remote, the window warns and turns off push afterwards. Amend… in the repository menu opens this same window.
+- Windows (history, diff, conflicts, settings and the other resizable ones, plus the main window) reopen with the size, position and maximized state they had when closed. If their monitor is gone, they open centered on the primary one.
 
 ## 0.3.6 - 2026-12-16
 

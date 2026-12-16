@@ -127,7 +127,8 @@ public static class ComposicaoDoApp
         servicos.AddTransient<PaletaDeComandosViewModel>();
         servicos.AddSingleton(sp => new ContextoDeJanela(
             sp.GetRequiredService<IServicoDeTema>(), sp.GetRequiredService<PaletaDeComandosViewModel>,
-            sp.GetRequiredService<ServicoDeTransicao>(), sp.GetRequiredService<ServicoDeAtalhos>()));
+            sp.GetRequiredService<ServicoDeTransicao>(), sp.GetRequiredService<ServicoDeAtalhos>(),
+            modo.Normal ? new LembrarJanela(sp.GetRequiredService<PreferenciasDaJanelaServico>()) : null));
         servicos.AddSingleton<ServicoDeTransicao>();
     }
 

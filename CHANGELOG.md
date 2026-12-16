@@ -5,6 +5,7 @@
 ### Melhorado
 
 - A tela de Commit tem a caixa Amend do último commit. Com um projeto marcado, ela traz a mensagem do último commit e inclui os arquivos da pasta conforme o escopo escolhido, sem precisar passar pela staging. Sem arquivos, corrige só a mensagem. Se o commit já está no remoto, a tela avisa e desliga o push em seguida. O Amend… do menu do projeto abre essa mesma tela.
+- As janelas (histórico, diff, conflito, configurações e as demais redimensionáveis, além da principal) reabrem com o tamanho, a posição e a maximização de quando foram fechadas. Se o monitor onde estavam não existir mais, abrem centralizadas no principal.
 
 ## 0.3.6 - 2026-12-16
 

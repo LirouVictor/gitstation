@@ -19,7 +19,8 @@ namespace GitStation.App.Controles;
 
 /// <summary>O que toda janela precisa, injetado de uma vez para as subclasses só repassarem.</summary>
 public sealed record ContextoDeJanela(
-    IServicoDeTema Tema, Func<PaletaDeComandosViewModel> CriarPaleta, ServicoDeTransicao Transicao, ServicoDeAtalhos Atalhos);
+    IServicoDeTema Tema, Func<PaletaDeComandosViewModel> CriarPaleta, ServicoDeTransicao Transicao, ServicoDeAtalhos Atalhos,
+    LembrarJanela? Lembrar = null);
 
 /// <summary>
 /// Janela do app. Já traz: barra de título, entrada animada, Ctrl+K (paleta), Ctrl+T (par do tema), Esc
@@ -272,6 +273,16 @@ public class JanelaBase : FluentWindow
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     static extern bool RedrawWindow(IntPtr janela, IntPtr retangulo, IntPtr regiao, uint flags);
+
+    // Depois do XAML (tamanho e mínimos já definidos) e antes de mostrar: a posição salva entra no lugar do padrão da janela.
+    protected override void OnInitialized(EventArgs e)
+    {
+        base.OnInitialized(e);
+        PosicaoLembrada = _contexto.Lembrar?.Ligar(this, GetType().Name) == true;
+    }
+
+    /// <summary>Abriu na posição de quando foi fechada (<see cref="LembrarJanela"/>): não centraliza na dona.</summary>
+    public bool PosicaoLembrada { get; private set; }
 
     // O fechamento real só acontece quando a saída termina; a janela fica visível até lá. Outro Close() no meio é ignorado.
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
