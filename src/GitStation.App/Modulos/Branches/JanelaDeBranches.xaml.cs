@@ -8,16 +8,22 @@ using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.OperacoesLote;
 using GitStation.Core;
 using GitStation.Core.Interacao;
+using GitStation.Core.Operacoes;
 using GitStation.Core.Projetos;
 using GitStation.Core.Repos;
+using GitStation.Core.Worktrees;
 using Wpf.Ui.Controls;
 using GitStation.App.Localizacao;
 
 namespace GitStation.App.Modulos.Branches;
 
 /// <summary>Uma linha da tela de branches: a branch e o texto pronto para as colunas.</summary>
-public sealed record LinhaDeBranch(BranchLocal Branch)
+/// <param name="Worktree">Outra pasta (worktree) em que a branch está aberta; nula se só nesta ou em nenhuma.</param>
+public sealed record LinhaDeBranch(BranchLocal Branch, WorktreeGit? Worktree = null)
 {
+    public string AbertaEm => Worktree is null ? "" : BranchesAbertas.NomeDaPasta(Worktree);
+    public bool TemWorktree => Worktree is not null;
+
     public string Nome => Branch.Nome;
     public bool Atual => Branch.Atual;
     public FontWeight Peso => Atual ? FontWeights.Bold : FontWeights.Normal;
@@ -45,15 +51,16 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
     readonly AcoesDoProjeto _doProjeto;
     readonly AcoesDeBranch _branch;
     readonly AcoesGit _acoes;
+    readonly GitAvancado _avancado;
     // A janela é reaproveitada para outro projeto: a lista de um projeto que chega depois da troca não pode aparecer no outro.
     readonly LeituraDePrevia _leitura = new();
     Projeto? _projeto;
     IReadOnlyList<LinhaDeBranch> _todas = [];
 
-    public JanelaDeBranches(ContextoDeJanela contexto, LeitorDeBranches leitor, AcoesDoProjeto doProjeto, AcoesDeBranch branch, AcoesGit acoes)
-        : base(contexto)
+    public JanelaDeBranches(ContextoDeJanela contexto, LeitorDeBranches leitor, AcoesDoProjeto doProjeto, AcoesDeBranch branch, AcoesGit acoes,
+        GitAvancado avancado) : base(contexto)
     {
-        (_leitor, _doProjeto, _branch, _acoes) = (leitor, doProjeto, branch, acoes);
+        (_leitor, _doProjeto, _branch, _acoes, _avancado) = (leitor, doProjeto, branch, acoes, avancado);
         InitializeComponent();
         Loaded += async (_, _) => await RecarregarAsync();
         Closed += (_, _) => _leitura.Cancelar();
@@ -94,7 +101,12 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
             return;
         }
 
-        _todas = [.. lidas.Valor.Select(b => new LinhaDeBranch(b))];
+        var worktrees = await _avancado.WorktreesAsync(projeto.Caminho, cancelar);
+        if (cancelar.IsCancellationRequested || !ReferenceEquals(projeto, _projeto)) return;
+        var abertas = worktrees.EhOk
+            ? worktrees.Valor.Where(w => w.Branch.Length > 0 && !GitAvancado.MesmaPasta(w.Caminho, projeto.Caminho)).ToDictionary(w => w.Branch)
+            : [];
+        _todas = [.. lidas.Valor.Select(b => new LinhaDeBranch(b, abertas.GetValueOrDefault(b.Nome)))];
         Filtrar();
     }
 
@@ -145,6 +157,23 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
         menu.Items.Add(Item(Textos.Ler("BranchesRenomear"), "Rename", () => RodarAsync(() => _branch.RenomearAsync(nome))));
         menu.Items.Add(Item(Textos.Ler("BranchesExcluir"), "Delete", () => RodarAsync(() => _branch.ExcluirAsync([nome])),
             linha.Atual ? Textos.Ler("BranchesEhAtualExcluir") : null));
+        menu.Items.Add(new Separator());
+        var worktrees = _doProjeto.Worktrees;
+        if (linha.Worktree is { } aberta)
+        {
+            menu.Items.Add(Item(Textos.Ler("WorktreeIrPara"), "FolderLink", () => Sincrono(() => worktrees.IrPara(aberta.Caminho))));
+            menu.Items.Add(Item(Textos.Ler("WorktreeRemoverEBranch"), "Delete", async () =>
+            {
+                if (await worktrees.RemoverAsync(projeto, aberta.Caminho)) await RecarregarAsync();
+            }, aberta.Bloqueada ? GitStation.Core.Localizacao.Mensagens.Ler("WorktreeBloqueadaNaoRemove") : null));
+        }
+        else
+        {
+            menu.Items.Add(Item(Textos.Ler("WorktreeNovaDestaBranch"), "FolderAdd", async () =>
+            {
+                if (await worktrees.NovaAsync(new Worktrees.PedidoDaNovaWorktree(projeto, ModoDaWorktree.BranchExistente, nome)) is not null) await RecarregarAsync();
+            }, linha.Atual ? Textos.Ler("WorktreeBranchAtualDica") : null));
+        }
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(Textos.Ler("BranchesHistorico"), "History", () => Sincrono(() => _doProjeto.AbrirHistorico(projeto))));
         menu.Items.Add(Item(Textos.Ler("BranchesCopiarNome"), "Copy", () => Sincrono(() => _doProjeto.CopiarTexto(nome, Textos.Formatar("BranchesCopiado", nome)))));

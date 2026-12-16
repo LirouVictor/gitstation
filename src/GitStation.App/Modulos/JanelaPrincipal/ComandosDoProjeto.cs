@@ -35,7 +35,7 @@ public sealed class ComandosDoProjetoModulo(IServiceProvider servicos, IProjetos
         Projeto("projeto.reset", Textos.Ler("ComandoResetDoProjetoMarcadoParaUmCommit"), "ArrowReset", (a, p) => a.ResetAsync(p));
         Projeto("projeto.rebase-interativo", Textos.Ler("ComandoRebaseInterativoNoProjetoMarcado"), "ArrowRepeatAll", (a, p) => a.Avancadas.RebaseAsync(p));
         Projeto("projeto.bisect", Textos.Ler("ComandoBisectNoProjetoMarcado"), "Search", (a, p) => a.Avancadas.BisectAsync(p));
-        Projeto("projeto.worktrees", Textos.Ler("ComandoWorktreesDoProjetoMarcado"), "FolderLink", (a, p) => a.Avancadas.WorktreesAsync(p));
+        Projeto("projeto.worktrees", Textos.Ler("ComandoWorktreesDoProjetoMarcado"), "FolderLink", (a, p) => a.Worktrees.AbrirJanelaAsync(p));
         Projeto("projeto.pasta", Textos.Ler("ComandoAbrirAPastaDoProjetoMarcado"), "FolderOpen", (a, p) => a.AbrirPastaAsync(p));
         Projeto("projeto.terminal", Textos.Ler("ComandoAbrirTerminalNoProjetoMarcado"), "WindowConsole", (a, p) => a.AbrirTerminalAsync(p));
 

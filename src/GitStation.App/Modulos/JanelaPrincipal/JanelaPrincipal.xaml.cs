@@ -67,6 +67,10 @@ public partial class JanelaPrincipal : JanelaBase
         AtualizarColunas();
         modelo.Grade.PropertyChanged += AoMudarGrade;
         Closed += (_, _) => modelo.Grade.PropertyChanged -= AoMudarGrade;
+        doProjeto.Worktrees.IrParaPasta += IrParaPasta;
+        Closed += (_, _) => doProjeto.Worktrees.IrParaPasta -= IrParaPasta;
+        acoes.BranchAbertaEmWorktree += AoBranchAbertaEmWorktree;
+        Closed += (_, _) => acoes.BranchAbertaEmWorktree -= AoBranchAbertaEmWorktree;
         Animador = new AnimadorBarraLateral(Hospedeiro, BarraLateralVisual, Centro, ColunaLateral, LarguraDoTrilho, LarguraDaBarra);
         if (modelo.BarraLateral.Recolhida) Animador.DefinirSemAnimar(false);
 

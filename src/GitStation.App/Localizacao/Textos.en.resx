@@ -1609,4 +1609,120 @@ Log: {1}</value></data>
   <data name="PainelVistas" xml:space="preserve"><value>Bottom panel view</value></data>
   <data name="PainelVistaLog" xml:space="preserve"><value>Log</value></data>
   <data name="PainelVistaLogDica" xml:space="preserve"><value>Log of the operation selected in Activity or, with nothing selected, of the latest operation</value></data>
+  <data name="GradeWorktreeDe" xml:space="preserve"><value>worktree of {0}</value></data>
+  <data name="GradeWorktreeDeDica" xml:space="preserve"><value>This folder is a worktree of {0}, which is not in the app. Right-click to add the main repository.</value></data>
+  <data name="GradeRecolherWorktrees" xml:space="preserve"><value>Collapse this project's worktrees</value></data>
+  <data name="GradeExpandirWorktrees" xml:space="preserve"><value>Show this project's worktrees</value></data>
+  <data name="GradeBloqueada" xml:space="preserve"><value>locked</value></data>
+  <data name="GradeBloqueadaDica" xml:space="preserve"><value>Locked worktree: Git won't remove it or prune its record until it is unlocked.</value></data>
+  <data name="ComandoNovaWorktreeDoProjetoMarcado" xml:space="preserve"><value>New worktree of the checked project…</value></data>
+  <data name="ComandoNovaWorktreeNosMarcados" xml:space="preserve"><value>New worktree in the checked projects…</value></data>
+  <data name="ComandoRemoverWorktreesMarcadas" xml:space="preserve"><value>Remove the checked worktrees…</value></data>
+  <data name="WorktreeAPartirDe" xml:space="preserve"><value>Starting from</value></data>
+  <data name="WorktreeAbrirNoEditor" xml:space="preserve"><value>Open in editor</value></data>
+  <data name="WorktreeAdicionarPrincipal" xml:space="preserve"><value>Add {0} (the main repository) to the app</value></data>
+  <data name="WorktreeAlteracoesNestaPasta" xml:space="preserve"><value>Changes in this folder</value></data>
+  <data name="WorktreeAlterar" xml:space="preserve"><value>Change…</value></data>
+  <data name="WorktreeAsAlteracoes" xml:space="preserve"><value>The uncommitted changes</value></data>
+  <data name="WorktreeAvisoBloqueada" xml:space="preserve"><value>Locked: remove and prune stay off until it is unlocked.</value></data>
+  <data name="WorktreeAvisoBloqueadaMotivo" xml:space="preserve"><value>Locked: "{0}". Remove and prune stay off until it is unlocked.</value></data>
+  <data name="WorktreeAvisoPelaMetade" xml:space="preserve"><value>There is an unfinished {0} in this folder. Continue or abort it from the row menu in the grid, as with projects.</value></data>
+  <data name="WorktreeAvisoSemPasta" xml:space="preserve"><value>The folder was deleted outside the app. "Prune missing folders" removes only the record; branch {0} stays.</value></data>
+  <data name="WorktreeBackupCriado" xml:space="preserve"><value>The commits only that branch had are kept in {0}.</value></data>
+  <data name="WorktreeBloquear" xml:space="preserve"><value>Lock</value></data>
+  <data name="WorktreeBloquearReticencias" xml:space="preserve"><value>Lock…</value></data>
+  <data name="WorktreeDesbloquear" xml:space="preserve"><value>Unlock</value></data>
+  <data name="WorktreeBloquearDescricao" xml:space="preserve"><value>While worktree {0} is locked, Git won't remove it or prune its record (useful for a folder on a removable drive or a running build).</value></data>
+  <data name="WorktreeBloquearTitulo" xml:space="preserve"><value>Lock worktree</value></data>
+  <data name="WorktreeMotivoOpcional" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="WorktreeBranchAbertaEm" xml:space="preserve"><value>open in {0}</value></data>
+  <data name="WorktreeRemotaCriaLocal" xml:space="preserve"><value>remote: creates local {0}</value></data>
+  <data name="WorktreeBranchComBackup" xml:space="preserve"><value>{0} that only this branch has are kept in {1} (local only, like the other backups) before the branch is deleted.</value></data>
+  <data name="WorktreeBranchContinua" xml:space="preserve"><value>Unchecked: the branch stays; you can open another worktree on it later.</value></data>
+  <data name="WorktreeBranchSemBackup" xml:space="preserve"><value>All of its commits are already in another branch or on origin: nothing is lost.</value></data>
+  <data name="WorktreeCampoCriadaAPartirDe" xml:space="preserve"><value>Created from</value></data>
+  <data name="WorktreeCampoPasta" xml:space="preserve"><value>Folder</value></data>
+  <data name="WorktreeCampoRastreamento" xml:space="preserve"><value>Tracking</value></data>
+  <data name="WorktreeCampoUltimoCommit" xml:space="preserve"><value>Last commit</value></data>
+  <data name="WorktreeCommitOuTag" xml:space="preserve"><value>Commit or tag (opens without a branch, to look at, test or build an old version)</value></data>
+  <data name="WorktreeCommitsNaoEnviadosEm" xml:space="preserve"><value>{0} on {1}. They are not lost when the folder is removed: the branch stays.</value></data>
+  <data name="WorktreeCopiaComAvisos" xml:space="preserve"><value>Worktree created, but some files were not copied</value></data>
+  <data name="WorktreeCopiarIgnorados" xml:space="preserve"><value>Copy files Git ignores</value></data>
+  <data name="WorktreeCopiarIgnoradosDica" xml:space="preserve"><value>Remembered per project. Without it the new folder starts without the local settings.</value></data>
+  <data name="WorktreeSemIgnorados" xml:space="preserve"><value>The project has no ignored files to copy (build and package folders are left out).</value></data>
+  <data name="WorktreeCriar" xml:space="preserve"><value>Create worktree</value></data>
+  <data name="WorktreeDepoisDeCriar" xml:space="preserve"><value>After creating</value></data>
+  <data name="WorktreeDepoisEditor" xml:space="preserve"><value>Open in the editor (VS Code)</value></data>
+  <data name="WorktreeDepoisNada" xml:space="preserve"><value>Just create (shows up in the grid under {0})</value></data>
+  <data name="WorktreeDepoisPasta" xml:space="preserve"><value>Open the folder</value></data>
+  <data name="WorktreeDescartarAlteracoes" xml:space="preserve"><value>Discard the changes</value></data>
+  <data name="WorktreeDescartarExplicacao" xml:space="preserve"><value>Removes with --force: the {0} are gone with no way to recover them.</value></data>
+  <data name="WorktreeEditor" xml:space="preserve"><value>Editor</value></data>
+  <data name="WorktreeEscolherPastaMae" xml:space="preserve"><value>Choose where to create the folder</value></data>
+  <data name="WorktreeEtiquetaPrincipal" xml:space="preserve"><value>main</value></data>
+  <data name="WorktreeEtiquetaSemPasta" xml:space="preserve"><value>folder not found</value></data>
+  <data name="WorktreeExcluirBranch" xml:space="preserve"><value>Also delete local branch {0}</value></data>
+  <data name="WorktreeFiltrarBranches" xml:space="preserve"><value>Filter local and remote branches…</value></data>
+  <data name="WorktreeGerenciar" xml:space="preserve"><value>Repository worktrees…</value></data>
+  <data name="WorktreeGuardarExplicacao" xml:space="preserve"><value>The stash belongs to the repository: it shows up in Stash as "{0}" and can be applied in any folder.</value></data>
+  <data name="WorktreeGuardarNumStash" xml:space="preserve"><value>Save to a stash before removing (recommended)</value></data>
+  <data name="WorktreeGuardarERemover" xml:space="preserve"><value>Save and remove</value></data>
+  <data name="WorktreeDescartarERemover" xml:space="preserve"><value>Discard and remove</value></data>
+  <data name="WorktreeHistorico" xml:space="preserve"><value>History</value></data>
+  <data name="WorktreeIrParaPrincipal" xml:space="preserve"><value>Go to the main repository</value></data>
+  <data name="WorktreeLimparEste" xml:space="preserve"><value>Prune this record</value></data>
+  <data name="WorktreeLimparRegistros" xml:space="preserve"><value>Prune missing folders</value></data>
+  <data name="WorktreeLimparRegistrosContagem" xml:space="preserve"><value>Prune missing folders ({0})</value></data>
+  <data name="WorktreeLimparRegistrosDica" xml:space="preserve"><value>git worktree prune: removes the records of worktrees whose folder was deleted outside the app. The branches stay.</value></data>
+  <data name="WorktreeLimparRegistrosMensagem" xml:space="preserve"><value>Git will remove the records of these folders, which no longer exist. The branches stay.</value></data>
+  <data name="WorktreeLoteAbrirNoEditor" xml:space="preserve"><value>Open the parent folder in the editor afterwards (one workspace with all of them)</value></data>
+  <data name="WorktreeLoteBaseDica" xml:space="preserve"><value>Where it doesn't exist, the project's default branch is used.</value></data>
+  <data name="WorktreeLoteBranch" xml:space="preserve"><value>New branch (same in all)</value></data>
+  <data name="WorktreeLoteColunaBase" xml:space="preserve"><value>Base</value></data>
+  <data name="WorktreeLoteColunaPrevia" xml:space="preserve"><value>Preview</value></data>
+  <data name="WorktreeLoteColunaProjeto" xml:space="preserve"><value>Project</value></data>
+  <data name="WorktreeLoteCopiar" xml:space="preserve"><value>Copy each project's remembered ignored files</value></data>
+  <data name="WorktreeLoteCriar" xml:space="preserve"><value>Create {0}</value></data>
+  <data name="WorktreeLoteDepois" xml:space="preserve"><value>Afterwards each worktree shows up under its project in the grid: check them for batch Commit and Push. When done, "Remove the checked worktrees" cleans up the whole set at once.</value></data>
+  <data name="WorktreeLoteDescricao" xml:space="preserve"><value>One branch, one parent folder, one worktree per project: a hotfix across several repositories without leaving what is open in each.</value></data>
+  <data name="WorktreeLotePastaMae" xml:space="preserve"><value>Parent folder of the set</value></data>
+  <data name="WorktreeLotePronto" xml:space="preserve"><value>ready</value></data>
+  <data name="WorktreeLoteResumo" xml:space="preserve"><value>{0} · {1}, {2}</value></data>
+  <data name="WorktreeLoteTitulo" xml:space="preserve"><value>New worktree · {0}</value></data>
+  <data name="WorktreeLoteInformeBranch" xml:space="preserve"><value>Enter the new branch.</value></data>
+  <data name="WorktreeCaminhoAbsolutoCurto" xml:space="preserve"><value>Enter the absolute path of the parent folder.</value></data>
+  <data name="WorktreeModoExistente" xml:space="preserve"><value>Existing branch</value></data>
+  <data name="WorktreeModoNova" xml:space="preserve"><value>New branch</value></data>
+  <data name="WorktreeModoRevisao" xml:space="preserve"><value>Commit or tag</value></data>
+  <data name="WorktreeNadaPelaMetade" xml:space="preserve"><value>No unfinished merge, rebase or cherry-pick.</value></data>
+  <data name="WorktreeNomeDaBranchNova" xml:space="preserve"><value>New branch name</value></data>
+  <data name="WorktreeNova" xml:space="preserve"><value>New worktree</value></data>
+  <data name="WorktreeNovaDescricao" xml:space="preserve"><value>A second folder of the same repository, with another branch checked out. Commits, branches and stashes are shared; uncommitted changes stay in each folder.</value></data>
+  <data name="WorktreeNovaReticencias" xml:space="preserve"><value>New worktree…</value></data>
+  <data name="WorktreeNovaTitulo" xml:space="preserve"><value>New worktree · {0}</value></data>
+  <data name="WorktreeOQueTemNaPasta" xml:space="preserve"><value>What is in this folder</value></data>
+  <data name="WorktreePastaLivre" xml:space="preserve"><value>Folder is free and outside the repository. The default (in {0}) can be changed in Settings &gt; Git.</value></data>
+  <data name="WorktreeRastreioEmDia" xml:space="preserve"><value>{0} · up to date</value></data>
+  <data name="WorktreeRemover" xml:space="preserve"><value>Remove worktree</value></data>
+  <data name="WorktreeRemoverPergunta" xml:space="preserve"><value>Remove worktree {0}?</value></data>
+  <data name="WorktreeRemoverReticencias" xml:space="preserve"><value>Remove worktree…</value></data>
+  <data name="WorktreeRevalidaAoRemover" xml:space="preserve"><value>When removing, the app checks the folder again. If anything changed since this preview, it cancels and shows what changed.</value></data>
+  <data name="WorktreeSemAlteracoes" xml:space="preserve"><value>Nothing changed: no modified or untracked files.</value></data>
+  <data name="WorktreeSemUpstream" xml:space="preserve"><value>no upstream</value></data>
+  <data name="WorktreeTudoEnviado" xml:space="preserve"><value>No commits left to push.</value></data>
+  <data name="WorktreeNadaAlterado" xml:space="preserve"><value>Nothing changed in this folder.</value></data>
+  <data name="WorktreePastaNaoExisteMais" xml:space="preserve"><value>The folder no longer exists.</value></data>
+  <data name="WorktreeEscolhaUmaBranch" xml:space="preserve"><value>Choose a branch from the list.</value></data>
+  <data name="WorktreeInformeOAlvo" xml:space="preserve"><value>Enter the branch or revision.</value></data>
+  <data name="WorktreeIrPara" xml:space="preserve"><value>Go to the worktree</value></data>
+  <data name="WorktreeRemoverEBranch" xml:space="preserve"><value>Remove worktree and branch…</value></data>
+  <data name="WorktreeNovaDestaBranch" xml:space="preserve"><value>New worktree of this branch…</value></data>
+  <data name="WorktreeBranchAtualDica" xml:space="preserve"><value>It is the branch open in this folder.</value></data>
+  <data name="WorktreeAbertaEmColuna" xml:space="preserve"><value>Open in</value></data>
+  <data name="WorktreeNovaAPartirDaqui" xml:space="preserve"><value>New worktree from here…</value></data>
+  <data name="WorktreeHistoricoAbertaEm" xml:space="preserve"><value>{0} is open in {1}</value></data>
+  <data name="WorktreeIrParaEssa" xml:space="preserve"><value>Go to that worktree?</value></data>
+  <data name="WorktreeIrParaEssaMensagem" xml:space="preserve"><value>{0} is already open in {1}. Git doesn't allow the same branch open in two folders: work on it there.</value></data>
+  <data name="ConfigPastaDasWorktrees" xml:space="preserve"><value>Suggested folder for a new worktree</value></data>
+  <data name="ConfigPastaDasWorktreesDica" xml:space="preserve"><value>{pai} is the folder that holds the project, {repo} its name and {branch} the branch (without invalid characters). Default: {pai}\{repo}.worktrees\{branch}.</value></data>
 </root>

@@ -67,7 +67,7 @@ public sealed class BarraDeAcoesViewModel : IDisposable
         new("Push", "ArrowUpload", TomDeCor.Destaque, "git.push"),
         new("Cherry-pick", "ArrowSplit", TomDeCor.Roxo, "git.cherry-pick"),
         new("Stash", "Box", TomDeCor.Amarelo, null, ["git.stash", "git.stash-apply", "git.stash-pop"]),
-        new("Branch", "BranchFork", TomDeCor.Roxo, null, ["projeto.branches", "git.branch-criar", "git.branch-renomear", "git.branch-excluir", "git.limpeza", "git.rebase", "git.merge", "git.revert"]),
+        new("Branch", "BranchFork", TomDeCor.Roxo, null, ["projeto.branches", "git.branch-criar", "git.branch-renomear", "git.branch-excluir", "git.limpeza", "git.worktree-lote", "git.worktree-remover-lote", "git.rebase", "git.merge", "git.revert"]),
         new("Mais", "MoreHorizontal", TomDeCor.Neutro, null, ["git.status", "git.historico-marcados", ComandosDoProjetoModulo.IdDoDiffDosMarcados, "git.cherry-fila", "janela.marcar-todos", "janela.limpar-selecao", "git.desfazer-commit", "git.buscar-commit", "mais.diagnostico", "mais.ferramentas"]),
     ];
 

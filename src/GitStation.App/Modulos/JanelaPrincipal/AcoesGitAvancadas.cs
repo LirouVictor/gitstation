@@ -11,7 +11,7 @@ using GitStation.Core.Repos;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
-public sealed partial class AcoesGitAvancadas(GitAvancado git, SugestoesDeBranches sugestoes, AcoesGit acoes,
+public sealed partial class AcoesGitAvancadas(GitAvancado git, AcoesGit acoes,
     IProjetos projetos, IServicoDeDialogos dialogos, IServicoDeJanelas janelas, CoordenadorDeOperacoes coordenador,
     ServicoDiff servicoDiff, JanelaDiff.Fabrica diff, Core.Operacoes.RebaseInterativo.PreparoDoRebase preparo,
     Core.Operacoes.RebaseInterativo.ExecucaoDoRebase execucao)
@@ -72,42 +72,6 @@ public sealed partial class AcoesGitAvancadas(GitAvancado git, SugestoesDeBranch
 
     internal Task<Erro?> ExecutarBisectAsync(Projeto projeto, PassoDoBisect passo, string boa, string ruim, string? revisaoEsperada) =>
         ExecutarNoPainelAsync(projeto, "git.bisect", "Bisect", ct => git.BisectAsync(projeto.Caminho, passo, boa, ruim, ct, revisaoEsperada));
-
-    public Task WorktreesAsync(Projeto projeto) => acoes.Proteger(() =>
-    {
-        janelas.Abrir(JanelaDeWorktrees.Id, projeto);
-        return Task.CompletedTask;
-    });
-
-    internal Task<Erro?> BloquearWorktreeAsync(Projeto projeto, WorktreeGit pasta)
-    {
-        var bloquear = !pasta.Bloqueada;
-        var acao = bloquear ? Textos.Ler("OperacaoBloquearWorktree") : Textos.Ler("OperacaoDesbloquearWorktree");
-        return ExecutarNoPainelAsync(projeto, "git.worktree", acao, ct => git.BloquearWorktreeAsync(projeto.Caminho, pasta.Caminho, bloquear, ct));
-    }
-
-    internal async Task<Erro?> RemoverWorktreeAsync(Projeto projeto, WorktreeGit pasta)
-    {
-        if (await dialogos.ConfirmarAsync(new Previa(Textos.Ler("OperacaoRemoverWorktree"), Textos.Ler("OperacaoOGitVaiRemoverAPasta"),
-            [pasta.Caminho]) { Destrutiva = true }))
-            return await ExecutarNoPainelAsync(projeto, "git.worktree", Textos.Ler("OperacaoRemoverWorktree2"), ct => git.RemoverWorktreeAsync(projeto.Caminho, pasta, ct));
-        return null;
-    }
-
-    internal async Task<Erro?> AdicionarWorktreeAsync(Projeto projeto)
-    {
-        var repo = projeto.Caminho;
-        var revisoes = await sugestoes.RevisoesAsync([projeto]);
-        if (await Perguntar(new(Textos.Ler("InterfaceAdicionarWorktree"), Textos.Ler("OperacaoUmaNovaPastaPermiteTrabalharEm"),
-        [
-            new CampoTexto("pasta", Textos.Ler("OperacaoCaminhoAbsolutoDaNovaPasta"), Obrigatorio: true),
-            new CampoEscolha("base", Textos.Ler("OperacaoBranchLocalOuRevisaoDeBase"), revisoes),
-            new CampoTexto("nova", Textos.Ler("OperacaoNomeDaNovaBranchOpcional")),
-        ], Textos.Ler("OperacaoAdicionar"), Altura: 480)) is { } adicionar)
-            return await ExecutarNoPainelAsync(projeto, "git.worktree", Textos.Ler("InterfaceAdicionarWorktree"),
-                ct => git.AdicionarWorktreeAsync(repo, adicionar.Texto("pasta"), adicionar.Texto("base"), adicionar.Texto("nova"), ct));
-        return null;
-    }
 
     async Task<RespostaDeFormulario?> Perguntar(PedidoDeFormulario pedido) =>
         await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) as RespostaDeFormulario;

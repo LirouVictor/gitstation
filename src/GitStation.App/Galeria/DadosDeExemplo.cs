@@ -15,7 +15,9 @@ public sealed class ConfiguracaoDeExemplo : IConfiguracaoDeProjetos
         ("loja-app", Familias.App), ("framework-tc", Familias.FrameworkTc), ("projeto-avulso", ""),
     ];
 
-    public ConfiguracaoDeExemplo()
+    static readonly string[] _worktrees = ["hotfix-frete", "revisao-pr-412"];
+
+    public ConfiguracaoDeExemplo(bool comWorktrees = false)
     {
         var padrao = CatalogoDeProjetos.Padrao() with { Grupos = CatalogoDePasta.GruposDasPastas };
         Catalogo = padrao;
@@ -31,7 +33,18 @@ public sealed class ConfiguracaoDeExemplo : IConfiguracaoDeProjetos
                 };
             }),
         ];
+        var web = Projetos[1];
+        Worktrees = !comWorktrees ? [] :
+        [
+            .. _worktrees.Select(n => new Projeto(n, @"C:\exemplo\loja-web.worktrees\" + n, web.Grupos)
+            {
+                GrupoPrincipal = web.GrupoPrincipal, Familia = web.Familia, WorktreeDe = web.Caminho,
+            }),
+        ];
     }
+
+    /// <summary>Na galeria principal, duas worktrees sob a loja-web, para mostrar as sub-linhas.</summary>
+    public IReadOnlyList<Projeto> Worktrees { get; }
 
     public event EventHandler? Alterado { add { } remove { } }
 
@@ -72,8 +85,10 @@ public sealed class LeitorDeExemplo : ILeitorDeSituacao
             new(exemplos[6]) { Branch = "develop", TemUpstream = true },
             new(exemplos[7]) { Branch = "develop", Falha = Mensagens.Ler("EstadoPastaNaoEncontrada") },
             new(exemplos[8]) { Branch = "master" },
+            new(new Projeto("hotfix-frete", "")) { Branch = "hotfix/frete", Alteracoes = 2, TemUpstream = true, Ahead = 1 },
+            new(new Projeto("revisao-pr-412", "")) { Branch = "feature/TKT-412-cupom", TemUpstream = true },
         ];
-        string[] versoes = ["9.4.1", "9.4.1", "9.4.0", "9.3.8", "9.4.1", "9.4.1", "2.1.0", "", "1.0.0"];
+        string[] versoes = ["9.4.1", "9.4.1", "9.4.0", "9.3.8", "9.4.1", "9.4.1", "2.1.0", "", "1.0.0", "9.4.1", "9.4.1"];
         var porNome = estados.Select((e, i) => new SituacaoDoProjeto(e, versoes[i])).ToDictionary(s => s.Projeto.Nome, StringComparer.Ordinal);
         return Task.FromResult<IReadOnlyList<SituacaoDoProjeto>>([.. projetos.Select(p =>
             porNome.TryGetValue(p.Nome, out var situacao) ? situacao with { Estado = situacao.Estado with { Projeto = p } }

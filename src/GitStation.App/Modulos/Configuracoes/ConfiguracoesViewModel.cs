@@ -138,6 +138,10 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     [ObservableProperty]
     bool _editorGpuNoNavegador;
 
+    /// <summary>Padrão da pasta de uma worktree nova: {pai}, {repo} e {branch}.</summary>
+    [ObservableProperty]
+    string _pastaDasWorktrees = "";
+
     [ObservableProperty]
     string _versaoDoGit = Textos.Ler("ConfigVerificandoGit");
 
@@ -225,7 +229,8 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         RegraDeCheckout = Checkout.Montar(),
         Caminhos = _configuracoes.Atual.Caminhos with { WinMerge = WinMerge.Trim(), TortoiseGit = TortoiseGit.Trim() },
         Git = new ConfigDeGit { FerramentaDeDiff = Diff?.Id ?? FerramentasDeDiff.Interno, FetchMinutos = minutos, FetchComTags = FetchComTags,
-            EditorGpuNoNavegador = EditorGpuNoNavegador },
+            EditorGpuNoNavegador = EditorGpuNoNavegador,
+            PastaDasWorktrees = PastaDasWorktrees.Trim().Length > 0 ? PastaDasWorktrees.Trim() : Core.Worktrees.CriacaoDeWorktree.PadraoDaPasta },
     };
 
     ConfigDeProtecao MontarProtecao() => new()
@@ -245,7 +250,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     string EstadoEditado() => System.Text.Json.JsonSerializer.Serialize(new
     {
-        FetchMinutos, FetchAutomatico, FetchComTags, EditorGpuNoNavegador, Diff, SaidaRecolhida, WinMerge, TortoiseGit,
+        FetchMinutos, FetchAutomatico, FetchComTags, EditorGpuNoNavegador, PastaDasWorktrees, Diff, SaidaRecolhida, WinMerge, TortoiseGit,
         Ssh = MontarSsh(), Protecao = MontarProtecao(), Regra = Checkout.Montar(),
     });
 
@@ -260,6 +265,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         FetchMinutos = c.Git.FetchMinutos.ToString(System.Globalization.CultureInfo.InvariantCulture);
         FetchComTags = c.Git.FetchComTags;
         EditorGpuNoNavegador = c.Git.EditorGpuNoNavegador;
+        PastaDasWorktrees = c.Git.PastaDasWorktrees;
         SshSelecionado = ClientesSsh.FirstOrDefault(o => o.Id == c.Ssh.Cliente.ToString()) ?? ClientesSsh[0];
         ExecutavelPlink = c.Ssh.ExecutavelPlink;
         ChavePpk = c.Ssh.ChavePpk;

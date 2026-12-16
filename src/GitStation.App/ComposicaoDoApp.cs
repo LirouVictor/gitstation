@@ -87,7 +87,7 @@ public static class ComposicaoDoApp
     static void EscolherProjetos(IServiceCollection servicos, ModoDeInicio modo)
     {
         if (modo.GaleriaPrincipal)
-            servicos.AddSingleton<IConfiguracaoDeProjetos, ConfiguracaoDeExemplo>();
+            servicos.AddSingleton<IConfiguracaoDeProjetos>(_ => new ConfiguracaoDeExemplo(comWorktrees: true));
         else if (modo.PastaDeProjetos is { } pasta)
             servicos.AddSingleton<IConfiguracaoDeProjetos>(_ => ConfiguracaoDeTeste(pasta));
     }
@@ -143,6 +143,7 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<AcoesGit>();
         servicos.AddSingleton<AcoesDoProjeto>();
         servicos.AddSingleton<AcoesGitAvancadas>();
+        servicos.AddSingleton<Modulos.Worktrees.AcoesDeWorktrees>();
         servicos.TryAddSingleton<GitStation.Core.Diff.ServicoDiff>();
         servicos.TryAddSingleton<GitStation.Core.Diff.RoteadorDeDiff>();
         servicos.TryAddSingleton<Modulos.Diff.Monaco.ServicoDoTemaDoEditor>();
@@ -153,6 +154,7 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<GitStation.Core.Interacao.IResolvedorDeConflitos, ResolvedorDeConflitosWpf>();
         servicos.AddModulo<ComandosDaJanelaModulo>();
         servicos.AddModulo<ComandosDoProjetoModulo>();
+        servicos.AddModulo<Modulos.Worktrees.ComandosDeWorktreesModulo>();
         servicos.AddCherryPickTelas();
         servicos.AddConfiguracoesApp();
         servicos.AddSingleton<IArmazenamento<PreferenciasDeAparencia>>(
@@ -183,7 +185,10 @@ public static class ComposicaoDoApp
         servicos.AddJanela<JanelaDeStash>(AcoesGit.JanelaDeStash);
         servicos.AddJanela<JanelaDeStashPop>(AcoesGit.JanelaDeStashPop);
         servicos.AddJanela<Modulos.RebaseInterativo.JanelaRebaseInterativo>(Modulos.RebaseInterativo.JanelaRebaseInterativo.Id);
-        servicos.AddJanela<JanelaDeWorktrees>(JanelaDeWorktrees.Id);
+        servicos.AddJanela<Modulos.Worktrees.JanelaDeWorktrees>(Modulos.Worktrees.JanelaDeWorktrees.Id);
+        servicos.AddJanela<Modulos.Worktrees.JanelaNovaWorktree>(Modulos.Worktrees.JanelaNovaWorktree.Id);
+        servicos.AddJanela<Modulos.Worktrees.JanelaRemoverWorktree>(Modulos.Worktrees.JanelaRemoverWorktree.Id);
+        servicos.AddJanela<Modulos.Worktrees.JanelaNovaWorktreeEmLote>(Modulos.Worktrees.JanelaNovaWorktreeEmLote.Id);
         servicos.AddJanela<JanelaDeBisect>(JanelaDeBisect.Id);
         servicos.AddJanela<JanelaDeDecisaoDeConflito>(ResolvedorDeConflitosWpf.JanelaId);
         servicos.AddTransient<PainelDeProjetos>();

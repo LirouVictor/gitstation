@@ -30,9 +30,11 @@ public sealed class AcoesDoProjeto(
     IProjetos projetos, CoordenadorDeOperacoes coordenador, ICatalogoDeComandos catalogo, AcoesGit acoes, SaidaDeOperacoes saida,
     IServicoDeDialogos dialogos, ServicoDeConfiguracoes configuracoes, JanelaDiff.Fabrica diff, CopiaDosMarcados copia, IGit git,
     DefinirOriginEmLote definirOrigin, AcoesDeReset reset, IServicoDeJanelas janelas, ControlarOperacaoEmAndamento emAndamento,
-    JanelaConflito.Fabrica conflitos, AcoesGitAvancadas avancadas)
+    JanelaConflito.Fabrica conflitos, AcoesGitAvancadas avancadas, Worktrees.AcoesDeWorktrees worktrees)
 {
     public AcoesGitAvancadas Avancadas { get; } = avancadas;
+
+    public Worktrees.AcoesDeWorktrees Worktrees { get; } = worktrees;
     /// <summary>Ações do dia a dia oferecidas "só neste projeto" na ordem do menu (id do catálogo, nome).</summary>
     public static readonly IReadOnlyList<(string Id, string Nome)> SoNeste =
     [
@@ -66,7 +68,7 @@ public sealed class AcoesDoProjeto(
     public void MarcarSo(Projeto projeto)
     {
         if (coordenador.EmAndamento) return;
-        foreach (var outro in projetos.Todos) projetos.Marcar(outro.Caminho, outro.Caminho.Equals(projeto.Caminho, StringComparison.OrdinalIgnoreCase));
+        foreach (var outro in projetos.Todos.Concat(projetos.Worktrees)) projetos.Marcar(outro.Caminho, outro.Caminho.Equals(projeto.Caminho, StringComparison.OrdinalIgnoreCase));
     }
 
     public Task DefinirOriginAsync(Projeto projeto) =>
@@ -173,7 +175,7 @@ public sealed class AcoesDoProjeto(
         }
         finally
         {
-            foreach (var p in projetos.Todos) projetos.Marcar(p.Caminho, antes.Contains(p.Caminho));
+            foreach (var p in projetos.Todos.Concat(projetos.Worktrees)) projetos.Marcar(p.Caminho, antes.Contains(p.Caminho));
         }
     }
 

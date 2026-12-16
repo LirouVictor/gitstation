@@ -24,6 +24,8 @@ public partial class JanelaCherryPick
         menu.Items.Add(Item("RebaseAtalhoDescartar", () => Atalho(painel, hash, AtalhoDeRebase.Descartar)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Item("RebaseAtalhoAPartirDaqui", () => _avancadas.RebaseAsync(painel.Projeto, hash, _modelo.CarregarAsync).SemEsperar()));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item("WorktreeNovaAPartirDaqui", () => _worktrees.NovaAsync(new Worktrees.PedidoDaNovaWorktree(painel.Projeto, Base: hash)).SemEsperar()));
     }
 
     void Atalho(PainelDeHistorico painel, string hash, AtalhoDeRebase atalho) =>

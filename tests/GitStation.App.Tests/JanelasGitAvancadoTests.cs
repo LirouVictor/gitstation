@@ -6,6 +6,7 @@ using GitStation.App.Controles;
 using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
+using GitStation.App.Modulos.Worktrees;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.Historico;
 using GitStation.Core.Interacao;
@@ -184,11 +185,12 @@ public sealed class JanelasGitAvancadoTests
     }
 
     [Fact]
-    public void Worktrees_aplicam_o_bloqueio_a_pasta_selecionada_e_atualizam_as_acoes()
+    public void Worktrees_aplicam_o_bloqueio_com_motivo_a_pasta_selecionada_e_atualizam_as_acoes()
     {
         using var repo = RepositorioDescartavel.Criar();
         var vinculada = Path.Combine(repo.Raiz, "worktree vinculada");
         repo.Rodar("worktree", "add", "-b", "feature/worktree", vinculada);
+        File.WriteAllText(Path.Combine(vinculada, "novo.txt"), "x");
         ComServicos(async servicos =>
         {
             var janela = servicos.GetRequiredService<JanelaDeWorktrees>();
@@ -199,14 +201,19 @@ public sealed class JanelasGitAvancadoTests
                 var bloquear = (Pilula)janela.FindName("Bloquear");
                 var remover = (Pilula)janela.FindName("Remover");
                 await EsperarAsync(() => lista.Items.Count == 2 && ((Pilula)janela.FindName("Atualizar")).IsEnabled);
-                bloquear.IsEnabled.Should().BeFalse("a worktree principal é selecionada inicialmente");
-                lista.SelectedItem = lista.Items.Cast<WorktreeGit>().Single(w => !w.Principal);
+                bloquear.Visibility.Should().NotBe(Visibility.Visible, "a pasta principal é selecionada primeiro e não se bloqueia");
+                var linha = lista.Items.Cast<LinhaDeWorktree>().Single(w => !w.Principal);
+                linha.Etiquetas.Select(e => e.Texto).Should().Contain("1 alterado");
+                lista.SelectedItem = linha;
                 bloquear.IsEnabled.Should().BeTrue();
                 remover.IsEnabled.Should().BeTrue();
-                bloquear.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await janela.BloquearAsync("build rodando");
                 await EsperarAsync(() => bloquear.Texto == "Desbloquear" && bloquear.IsEnabled);
                 remover.IsEnabled.Should().BeFalse();
-                lista.SelectedItem.Should().BeOfType<WorktreeGit>().Which.Branch.Should().Be("feature/worktree");
+                var bloqueada = lista.SelectedItem.Should().BeOfType<LinhaDeWorktree>().Which;
+                bloqueada.Branch.Should().Be("feature/worktree");
+                bloqueada.Worktree.MotivoDoBloqueio.Should().Be("build rodando");
+                bloqueada.Aviso.Should().Contain("build rodando");
             });
         });
     }

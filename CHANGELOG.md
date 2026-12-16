@@ -1,5 +1,17 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+### Novo
+
+- Worktrees: as pastas de trabalho extras de um repositório aparecem logo abaixo dele na grade, recuadas e com as mesmas colunas, e não contam como projetos. Na linha do principal, uma etiqueta azul com a quantidade recolhe e expande essas linhas. A worktree criada fora do app aparece sozinha no Atualizar status; uma pasta de worktree cadastrada ou achada na raiz vai para baixo do principal, e se o principal não está no app ela fica solta com "worktree de X" e a opção de adicionar o principal.
+- Janela Worktrees (menu do projeto, Git avançado > Worktrees): lista com etiquetas (principal, pasta não encontrada, alterados, bloqueada, operação pela metade) e, ao lado, a pasta, a branch, o rastreamento, de onde a branch foi criada, o último commit e os arquivos alterados. Dali dá para abrir a pasta, o editor, o terminal, o diff, o commit e o histórico, bloquear com motivo, remover e limpar o registro das worktrees cuja pasta foi apagada, com prévia.
+- Nova worktree: nova branch, branch existente (as abertas em outra pasta aparecem desabilitadas e as remotas criam a local rastreando) ou commit/tag. A pasta sugerida segue o padrão de Configurações > Git, a validação diz na hora se a pasta serve, os arquivos que o git ignora (como .env) podem ser copiados e a escolha fica lembrada por projeto. O rodapé mostra o comando git que vai rodar, e dá para escolher o que fazer depois de criar.
+- Remover worktree mostra antes o que tem na pasta (alterados, não versionados, commits não enviados, operação pela metade). As alterações vão para um stash por padrão ou são descartadas; a branch pode sair junto, com os commits que só ela tinha guardados em backup/worktree-<nome>. Na hora de remover, o app confere a pasta de novo e cancela se algo mudou.
+- Em lote: Nova worktree nos projetos marcados (mesma branch em todos, base por projeto) e Remover as worktrees marcadas (sempre guardando as alterações num stash).
+- Checkout de uma branch que já está aberta em outra worktree é pulado com aviso, e o app oferece ir para essa worktree. A tela de Branches ganhou a coluna Aberta em e, no botão direito, ir para a worktree, removê-la junto com a branch ou criar uma worktree da branch. O histórico mostra um ícone nas branches abertas em outra pasta e tem "Nova worktree a partir daqui…".
+- Fetch em vários projetos roda uma vez só por repositório quando o principal e as worktrees dele estão marcados.
+
 ## 0.3.2 - 2026-12-15
 
 ### Melhorado

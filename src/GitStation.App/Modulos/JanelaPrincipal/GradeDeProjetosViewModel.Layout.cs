@@ -119,8 +119,8 @@ public sealed partial class GradeDeProjetosViewModel
         var porGrupo = Visiveis.ToLookup(i => i.Grupo);
         foreach (var grupo in _grupos.Values)
         {
-            var itens = porGrupo[grupo];
-            grupo.Contar(itens.Count(), itens.Count(i => i.TemAlteracoes));
+            var itens = porGrupo[grupo].Where(i => !i.EhWorktree).ToList();
+            grupo.Contar(itens.Count, itens.Count(i => i.TemAlteracoes));
         }
 
         OnPropertyChanged(nameof(LinhasEquivalentes));

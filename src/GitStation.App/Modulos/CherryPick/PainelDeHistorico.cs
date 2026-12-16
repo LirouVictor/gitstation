@@ -39,6 +39,18 @@ public sealed partial class LinhaDeCommit(CommitLinha commit, int indice, bool m
 
     public string Refs => Commit.Refs;
 
+    /// <summary>Branch da ponta → pasta, para as branches deste commit que estão abertas em outra worktree.</summary>
+    public IReadOnlyDictionary<string, string> AbertasEmOutraPasta { get; init; } = new Dictionary<string, string>();
+
+    IEnumerable<string> BranchesNaPonta => Commit.Refs.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(r => r.StartsWith("HEAD -> ", StringComparison.Ordinal) ? r[8..] : r)
+        .Where(AbertasEmOutraPasta.ContainsKey);
+
+    public bool TemWorktree => AbertasEmOutraPasta.Count > 0 && BranchesNaPonta.Any();
+
+    public string DicaDaWorktree => string.Join(Environment.NewLine,
+        BranchesNaPonta.Select(b => Textos.Formatar("WorktreeHistoricoAbertaEm", b, AbertasEmOutraPasta[b])));
+
     public string ResumoDasBranches
     {
         get
@@ -349,7 +361,19 @@ public sealed partial class PainelDeHistorico(Projeto projeto, LeitorDeHistorico
     LinhaDeCommit Linha(int indice)
     {
         var commit = _commits[indice];
-        return new LinhaDeCommit(commit, indice, _marcados.Contains(commit.Hash)) { AoMarcar = _aoMarcar ??= AoMarcar, Mapa = _mapa };
+        return new LinhaDeCommit(commit, indice, _marcados.Contains(commit.Hash))
+        {
+            AoMarcar = _aoMarcar ??= AoMarcar, Mapa = _mapa, AbertasEmOutraPasta = _abertas ??= AbertasEmOutraPasta(),
+        };
+    }
+
+    IReadOnlyDictionary<string, string>? _abertas;
+
+    // Lido uma vez por painel (arquivos, sem git); a pasta deste projeto fica de fora: a branch dela é a atual.
+    Dictionary<string, string> AbertasEmOutraPasta()
+    {
+        var todas = GitStation.Core.Worktrees.DeteccaoDeWorktree.BranchesAbertas(Projeto.Repositorio);
+        return todas.Where(par => !GitAvancado.MesmaPasta(par.Value, Projeto.Caminho)).ToDictionary(par => par.Key, par => par.Value);
     }
 
     void AoMarcar(LinhaDeCommit linha)

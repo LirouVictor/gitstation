@@ -48,7 +48,15 @@ public sealed class AcoesGit(
     public Task SyncAsync() => Proteger(() => Rodar(sync, new OpcoesDeSync()));
 
     /// <summary>Checkout direto de uma branch já escolhida (botão direito na tela de branches), sem o diálogo.</summary>
-    public Task CheckoutParaAsync(string branch) => Proteger(() => Rodar(checkout, new OpcoesDeCheckout(branch)));
+    public Task CheckoutParaAsync(string branch) => Proteger(() => Rodar(checkout, new OpcoesDeCheckout(branch), AoTerminarCheckout));
+
+    /// <summary>Checkout num projeto só, recusado porque a branch está aberta em outra worktree: a pasta e a branch.</summary>
+    public event Action<string, string>? BranchAbertaEmWorktree;
+
+    void AoTerminarCheckout(ResumoDoLote<ResultadoDeCheckout> resumo)
+    {
+        if (resumo.Itens is [{ Resultado.Dados.AbertaEm: { } aberta }]) BranchAbertaEmWorktree?.Invoke(aberta.Caminho, aberta.Branch);
+    }
 
     public Task CheckoutAsync() => Proteger(async () =>
     {
@@ -59,7 +67,7 @@ public sealed class AcoesGit(
         var alinhamentoAtivo = regra.Ligada && marcados.Any(p => regra.DaOrigem(p.Nome) is not null);
         var pedido = new PedidoDeCheckout(nomes, [.. marcados.Select(p => p.Nome)], alinhamentoAtivo);
         if (await janelas.AbrirDialogoAsync(JanelaDeCheckout, pedido) is OpcoesDeCheckout opcoes)
-            await Rodar(checkout, opcoes);
+            await Rodar(checkout, opcoes, AoTerminarCheckout);
     });
 
     public Task StashAsync() => Proteger(async () =>

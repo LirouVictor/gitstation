@@ -14,6 +14,30 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 /// <summary>Botão direito da grade e teclado da grade.</summary>
 public partial class JanelaPrincipal
 {
+    // "Ir para a worktree": seleciona a linha (expandindo o principal). Uma worktree recém-criada só entra na grade quando a
+    // releitura do fim da operação termina, então tenta de novo algumas vezes.
+    void IrParaPasta(string pasta) => IrParaPasta(pasta, 6);
+
+    void AoBranchAbertaEmWorktree(string pasta, string branch) => _doProjeto.Worktrees.OferecerIrParaAsync(pasta, branch).SemEsperar();
+
+    void IrParaPasta(string pasta, int tentativas)
+    {
+        if (_modelo.Grade.MostrarPasta(pasta) is { } item)
+        {
+            Grade.SelectedItem = item;
+            Grade.ScrollIntoView(item);
+            return;
+        }
+        if (tentativas <= 0) return;
+        var espera = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        espera.Tick += (_, _) =>
+        {
+            espera.Stop();
+            IrParaPasta(pasta, tentativas - 1);
+        };
+        espera.Start();
+    }
+
     // Seta para baixo ou Enter na busca levam o foco para a grade (primeira linha se nada estava selecionado).
     void FocarGrade()
     {
@@ -124,7 +148,8 @@ public partial class JanelaPrincipal
         var avancado = Entrada(Textos.Ler("ComandoGitAvancado"), "WindowDevTools", () => { }, _doProjeto.MotivoParaMarcar);
         avancado.Items.Add(Entrada(Textos.Ler("ComandoRebaseInterativo"), "ArrowRepeatAll", () => _doProjeto.Avancadas.RebaseAsync(projeto).SemEsperar()));
         avancado.Items.Add(Entrada("Bisect…", "Search", () => _doProjeto.Avancadas.BisectAsync(projeto).SemEsperar()));
-        avancado.Items.Add(Entrada("Worktrees…", "FolderLink", () => _doProjeto.Avancadas.WorktreesAsync(projeto).SemEsperar()));
+        // Dentro do Git avançado: o primeiro nível tem de caber numa tela de 768 px (no máximo 16 itens).
+        avancado.Items.Add(MenuDeWorktrees(item));
         menu.Items.Add(avancado);
 
         menu.Items.Add(new Separator());
@@ -159,6 +184,29 @@ public partial class JanelaPrincipal
             menu.Items.Add(Entrada(Textos.Ler("ComandoPularEsteCommit"), "Next", () => _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Pular).SemEsperar(), _doProjeto.MotivoParaMarcar));
         menu.Items.Add(Entrada(Textos.Formatar("GradeAbortarOperacao", nome.ToLowerInvariant()), "DismissCircle",
             () => _doProjeto.ControlarEmAndamentoAsync(projeto, PassoDaOperacao.Abortar).SemEsperar(), _doProjeto.MotivoParaMarcar));
+        return menu;
+    }
+
+    // Worktree: as ações dela e o principal; principal: nova worktree e a janela; worktree solta: trazer o principal para o app.
+    Wpf.Ui.Controls.MenuItem MenuDeWorktrees(ItemDeProjeto item)
+    {
+        var projeto = item.Projeto;
+        var worktrees = _doProjeto.Worktrees;
+        var menu = Submenu("Worktrees", "FolderLink");
+        menu.Items.Add(Entrada(Textos.Ler("WorktreeNovaReticencias"), "FolderAdd",
+            () => worktrees.NovaAsync(new Worktrees.PedidoDaNovaWorktree(projeto)).SemEsperar(), _doProjeto.MotivoParaMarcar));
+        menu.Items.Add(Entrada(Textos.Ler("WorktreeGerenciar"), "FolderLink", () => worktrees.AbrirJanelaAsync(projeto).SemEsperar()));
+        if (!projeto.EhWorktree) return menu;
+        menu.Items.Add(new Separator());
+        if (Worktrees.EditorDeCodigo.Existe)
+            menu.Items.Add(Entrada(Textos.Ler("WorktreeAbrirNoEditor"), "Code", () => Worktrees.AcoesDeWorktrees.AbrirNoEditor(projeto.Caminho)));
+        if (item.EhWorktreeSolta)
+            menu.Items.Add(Entrada(Textos.Formatar("WorktreeAdicionarPrincipal", System.IO.Path.GetFileName(projeto.WorktreeDe)), "FolderAdd",
+                () => worktrees.AdicionarPrincipalAsync(projeto).SemEsperar()));
+        else
+            menu.Items.Add(Entrada(Textos.Ler("WorktreeIrParaPrincipal"), "ArrowUp", () => worktrees.IrPara(projeto.WorktreeDe)));
+        menu.Items.Add(Entrada(Textos.Ler("WorktreeRemoverReticencias"), "Delete",
+            () => worktrees.RemoverAsync(worktrees.PrincipalDe(projeto), projeto.Caminho).SemEsperar(), item.Bloqueada ? GitStation.Core.Localizacao.Mensagens.Ler("WorktreeBloqueadaNaoRemove") : _doProjeto.MotivoParaMarcar));
         return menu;
     }
 

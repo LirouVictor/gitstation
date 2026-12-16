@@ -75,6 +75,10 @@
             <TextBlock Text="{loc:Texto MinutosIntervalo}" VerticalAlignment="Center" Margin="8,0,0,0" Style="{StaticResource Texto.Legenda}"/>
           </StackPanel>
           <CheckBox Content="{loc:Texto FetchComTags}" IsChecked="{Binding FetchComTags}" Margin="0,12,0,0"/>
+          <TextBlock Text="{loc:Texto ConfigPastaDasWorktrees}" Style="{StaticResource Rotulo}"/>
+          <TextBox Text="{Binding PastaDasWorktrees, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Fonte.Mono}" MaxWidth="520"
+                   HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Texto ConfigPastaDasWorktrees}"/>
+          <TextBlock Text="{loc:Texto ConfigPastaDasWorktreesDica}" Style="{StaticResource Ajuda}" Margin="0,4,0,0"/>
         </StackPanel>
       </ScrollViewer>
 

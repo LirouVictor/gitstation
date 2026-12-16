@@ -189,8 +189,34 @@
     <!-- Célula Projeto: o nome encosta na caixa de marcação, sem espaço reservado à esquerda (todas as linhas alinhadas). O aviso
          (alterações, atenção) vem depois do nome e só ocupa lugar quando existe; a alça de arraste fica na coluna da caixa e o botão
          de ações à direita, os dois só com o mouse sobre a linha. -->
+    <!-- Na linha do principal, etiqueta azul compacta (seta, pasta vinculada e quantidade; "3 worktrees" na dica) que recolhe e expande as
+         linhas das worktrees logo abaixo. Compacta porque a coluna Projeto é estreita e o nome tem de continuar legível. -->
+    <Style x:Key="AlternadorDeWorktrees" TargetType="ToggleButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Grid Height="20">
+              <Border x:Name="Fundo" CornerRadius="{StaticResource Raio.Etiqueta}" Background="{DynamicResource Tema.Azul}" Opacity="0.18"/>
+              <StackPanel Orientation="Horizontal" Margin="4,0,6,0" VerticalAlignment="Center">
+                <ui:SymbolIcon x:Name="Seta" Symbol="ChevronDown16" FontSize="11" Foreground="{DynamicResource Tema.Azul}" Margin="0,0,3,0" VerticalAlignment="Center"/>
+                <ui:SymbolIcon Symbol="FolderLink20" FontSize="12" Foreground="{DynamicResource Tema.Azul}" Margin="0,0,3,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding QuantidadeDeWorktrees}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Azul}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="False"><Setter TargetName="Seta" Property="Symbol" Value="ChevronRight16"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fundo" Property="Opacity" Value="0.3"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <DataTemplate x:Key="CelulaProjeto" DataType="{x:Type vm:ItemDeProjeto}">
-      <DockPanel ToolTip="{Binding Dica}" Margin="0,5">
+      <DockPanel x:Name="Celula" ToolTip="{Binding Dica}" Margin="0,5">
         <!-- Fora do Tab: pelo teclado, o mesmo menu abre com a tecla de menu ou Shift+F10 na linha (AoAbrirMenuDaGrade). -->
         <Button DockPanel.Dock="Right" Margin="6,0,0,0" Padding="0" Width="26" Height="24" MinWidth="0" MinHeight="0" VerticalAlignment="Center"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Focusable="False"
@@ -205,9 +231,19 @@
             </Style>
           </Button.Style>
         </Button>
-        <ic:IconeOuPadrao DockPanel.Dock="Left" Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center"/>
+        <!-- Worktree sob o principal: recuada, com o ícone de pasta vinculada no lugar do ícone do projeto. -->
+        <ui:SymbolIcon x:Name="IconeDaWorktree" DockPanel.Dock="Left" Symbol="FolderLink20" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Tema.TextoFraco}" Visibility="Collapsed"/>
+        <ic:IconeOuPadrao x:Name="IconeDoProjeto" DockPanel.Dock="Left" Uso="Projeto" OcultarSemIcone="True" Id="{Binding Caminho}" Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center"/>
         <StackPanel VerticalAlignment="Center">
           <DockPanel>
+            <ToggleButton DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource AlternadorDeWorktrees}" IsChecked="{Binding WorktreesExpandidas, Mode=TwoWay}"
+                          ToolTip="{Binding DicaDasWorktrees}" AutomationProperties.Name="{Binding TextoDasWorktrees}"
+                          Visibility="{Binding TemWorktrees, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            <c:Etiqueta DockPanel.Dock="Right" Margin="8,0,0,0" Tom="Neutro" Texto="{loc:Texto GradeBloqueada}" ToolTip="{loc:Texto GradeBloqueadaDica}"
+                        Visibility="{Binding Bloqueada, Converter={x:Static c:Conversores.VisivelSe}}"/>
+            <c:Etiqueta DockPanel.Dock="Right" Margin="8,0,0,0" Tom="Neutro" Texto="{Binding TextoDeWorktreeDe}" ToolTip="{Binding DicaDeWorktreeDe}"
+                        Visibility="{Binding EhWorktreeSolta, Converter={x:Static c:Conversores.VisivelSe}}"/>
             <c:Etiqueta Texto="{Binding OutrosGrupos.Texto}" Tom="{Binding OutrosGrupos.Tom}" ToolTip="{Binding DicaDosOutrosGrupos}" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center"
                         Visibility="{Binding TemOutrosGrupos, Converter={x:Static c:Conversores.VisivelSe}}"/>
             <!-- Aviso logo depois do nome; limpo, não aparece nem reserva lugar. -->
@@ -216,12 +252,20 @@
               <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="15" Foreground="{DynamicResource Tema.Amarelo}" Visibility="{Binding Alterado, Converter={x:Static c:Conversores.VisivelSe}}"/>
               <ui:SymbolIcon Symbol="ErrorCircle24" Filled="True" FontSize="15" Foreground="{DynamicResource Tema.Vermelho}" Visibility="{Binding RequerAtencao, Converter={x:Static c:Conversores.VisivelSe}}"/>
             </Grid>
-            <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="NomeDoProjeto" Text="{Binding Nome}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
           <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Tema.TextoFraco}" TextTrimming="CharacterEllipsis"
                      Visibility="{DynamicResource Grade.PastaNaLinha}"/>
         </StackPanel>
       </DockPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding EhWorktree}" Value="True">
+          <Setter TargetName="Celula" Property="Margin" Value="18,5,0,5"/>
+          <Setter TargetName="IconeDaWorktree" Property="Visibility" Value="Visible"/>
+          <Setter TargetName="IconeDoProjeto" Property="Visibility" Value="Collapsed"/>
+          <Setter TargetName="NomeDoProjeto" Property="FontWeight" Value="Normal"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
     </DataTemplate>
 
     <DataTemplate x:Key="CelulaBranch">
@@ -613,6 +657,10 @@
                             <!-- Agrupada, o arraste só troca a posição dentro do grupo. -->
                             <DataTrigger Binding="{Binding DataContext.Grade.Agrupar, RelativeSource={RelativeSource AncestorType=c:JanelaBase}}" Value="True">
                               <Setter Property="ToolTip" Value="{loc:Texto ArrastarPosicaoNoGrupo}"/>
+                            </DataTrigger>
+                            <!-- A worktree acompanha o principal: não tem posição própria. -->
+                            <DataTrigger Binding="{Binding EhWorktree}" Value="True">
+                              <Setter Property="Visibility" Value="Hidden"/>
                             </DataTrigger>
                           </Style.Triggers>
                         </Style>

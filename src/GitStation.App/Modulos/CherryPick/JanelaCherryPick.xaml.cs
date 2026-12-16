@@ -24,13 +24,15 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
     readonly ServicoDiff _servicoDiff;
     readonly PreferenciasDaJanelaServico _preferencias;
     readonly AcoesGitAvancadas _avancadas;
+    readonly Worktrees.AcoesDeWorktrees _worktrees;
     bool _soConsulta;
     bool _combinando;
 
     public JanelaCherryPick(ContextoDeJanela contexto, JanelaCherryPickViewModel modelo, AcoesDeReset reset, JanelaDiff.Fabrica diff,
         GitStation.Core.Interacao.IServicoDeJanelas janelas, ServicoDiff servicoDiff, PreferenciasDaJanelaServico preferencias,
-        AcoesGitAvancadas avancadas) : base(contexto)
+        AcoesGitAvancadas avancadas, Worktrees.AcoesDeWorktrees worktrees) : base(contexto)
     {
+        _worktrees = worktrees;
         _modelo = modelo;
         _reset = reset;
         _diff = diff;

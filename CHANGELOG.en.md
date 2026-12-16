@@ -1,5 +1,17 @@
 # GitStation release history
 
+## In development
+
+### New
+
+- Worktrees: the extra working folders of a repository show right below it in the grid, indented and with the same columns, and do not count as projects. On the main row, a blue tag with the count collapses and expands those rows. A worktree created outside the app shows up on Refresh status; a worktree folder that is registered or found in the root goes under its main repository, and when the main one is not in the app it stays on its own with "worktree of X" and an option to add the main one.
+- Worktrees window (project menu, Advanced Git > Worktrees): a list with tags (main, folder not found, changed, locked, operation in progress) and, beside it, the folder, branch, tracking, where the branch was created from, the last commit and the changed files. From there you can open the folder, the editor, the terminal, the diff, the commit and the history, lock with a reason, remove, and clear the record of worktrees whose folder was deleted, with a preview.
+- New worktree: new branch, existing branch (the ones open in another folder are disabled and remote ones create a tracking local branch) or commit/tag. The suggested folder follows the pattern in Settings > Git, validation says right away whether the folder works, files ignored by git (like .env) can be copied and the choice is remembered per project. The footer shows the git command that will run, and you can choose what to do after creating it.
+- Remove worktree first shows what the folder holds (changed, untracked, unpushed commits, operation in progress). Changes go to a stash by default or are discarded; the branch can go too, with the commits only it had kept in backup/worktree-<name>. When removing, the app checks the folder again and cancels if anything changed.
+- In batch: New worktree on the selected projects (same branch in all, base per project) and Remove the selected worktrees (always keeping the changes in a stash).
+- Checking out a branch that is already open in another worktree is skipped with a warning, and the app offers to go to that worktree. The Branches window got the Open in column and, on right-click, go to the worktree, remove it along with the branch or create a worktree from the branch. The history shows an icon on branches open in another folder and has "New worktree from here…".
+- Fetch on several projects runs once per repository when the main one and its worktrees are selected.
+
 ## 0.3.2 - 2026-12-15
 
 ### Improved

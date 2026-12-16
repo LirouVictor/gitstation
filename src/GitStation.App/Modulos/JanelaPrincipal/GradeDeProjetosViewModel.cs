@@ -66,7 +66,8 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     public ColecaoSincronizada<ItemDeProjeto> Visiveis { get; } = [];
 
-    public int Total => _todos.Count;
+    /// <summary>Projetos da grade; as worktrees, que ficam sob o principal, não contam.</summary>
+    public int Total => _todos.Count(i => !i.EhWorktree);
     public bool SemProjetos => Total == 0;
 
     public bool TemFonteDeVersao => _todos.Any(i => i.Projeto.FonteDaVersao is not null);
@@ -159,6 +160,10 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             if (prioritarios is not null) _reler = true;
             return;
         }
+        // Worktree criada ou removida (pelo app ou fora dele): o registro do git é relido sem processo; se mudou, a grade se
+        // refaz e uma leitura completa já foi pedida por AoAlterarProjetos.
+        _configuracao.ReleWorktrees();
+        if (Lendo) return;
         Lendo = true;
         try
         {
@@ -210,7 +215,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     void AoAlterarProjetos(object? origem, EventArgs e)
     {
         if (_sincronizando) return;
-        if (_todos.Select(i => i.Projeto).SequenceEqual(_projetos.Todos)) SincronizarMarcas();
+        if (_todos.Select(i => i.Projeto).SequenceEqual(ProjetosEWorktrees())) SincronizarMarcas();
         else
         {
             Reconstruir();
@@ -221,23 +226,26 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     void Reconstruir()
     {
-        var ativos = _projetos.Todos.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var ativos = ProjetosEWorktrees().Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var caminho in _lidas.Keys.Where(c => !ativos.Contains(c)).ToArray()) _lidas.Remove(caminho);
         var grupos = _configuracao.Catalogo.Grupos.ToDictionary(g => g.Id);
         MontarGrupos();
-        _todos =
-        [
-            .. _projetos.Todos.Select(p =>
-            {
-                var item = new ItemDeProjeto(p, TomDoGrupo(p, grupos), AoMarcarItem) { Grupo = GrupoDe(p) };
-                if (_lidas.TryGetValue(p.Caminho, out var lida) && lida.Projeto.FonteDaVersao == p.FonteDaVersao) item.Situacao = lida;
-                return item;
-            }),
-        ];
+        _todos = [.. ProjetosEWorktrees().Select(p => NovoItem(p, grupos))];
+        LigarWorktrees();
         MostrarOutrosGrupos();
         SincronizarMarcas();
         Filtrar();
         OnPropertyChanged(nameof(TemFonteDeVersao));
+    }
+
+    ItemDeProjeto NovoItem(Projeto p, Dictionary<string, GrupoDeProjetos> grupos)
+    {
+        var item = new ItemDeProjeto(p, TomDoGrupo(p, grupos), AoMarcarItem)
+        {
+            Grupo = GrupoDe(p), EhWorktree = p.EhWorktree && _projetos.Worktrees.Contains(p),
+        };
+        if (_lidas.TryGetValue(p.Caminho, out var lida) && lida.Projeto.FonteDaVersao == p.FonteDaVersao) item.Situacao = lida;
+        return item;
     }
 
     void AoMarcarItem(ItemDeProjeto item, bool marcado)
@@ -269,7 +277,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     void Filtrar()
     {
         var busca = Busca.Trim();
-        var alvo = ProjetosNaOrdem().Where(i => i.Corresponde(busca)).ToList();
+        var alvo = ComWorktrees(ProjetosNaOrdem(), busca).ToList();
         if (!alvo.SequenceEqual(Visiveis)) Visiveis.Sincronizar(alvo);
 
         OnPropertyChanged(nameof(SemLinhas));
@@ -282,18 +290,20 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         ContarGrupos();
     }
 
+    /// <summary>Só os projetos (não as worktrees), na ordem salva; as worktrees vêm logo depois do principal em <see cref="ComWorktrees"/>.</summary>
     IEnumerable<ItemDeProjeto> ProjetosNaOrdem()
     {
-        if (_preferencias?.Valor.OrdemDosProjetos is not { Count: > 0 } ordem) return _todos;
+        var projetos = _todos.Where(i => !i.EhWorktree);
+        if (_preferencias?.Valor.OrdemDosProjetos is not { Count: > 0 } ordem) return projetos;
         var posicoes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < ordem.Count; i++)
             if (ordem[i] is { Length: > 0 } caminho) posicoes.TryAdd(caminho, i);
-        return _todos.OrderBy(item => posicoes.GetValueOrDefault(item.Caminho, int.MaxValue));
+        return projetos.OrderBy(item => posicoes.GetValueOrDefault(item.Caminho, int.MaxValue));
     }
 
     internal void MoverProjeto(ItemDeProjeto item, MovimentoDeProjeto movimento)
     {
-        if (_preferencias is null) return;
+        if (_preferencias is null || item.EhWorktree) return;
         if (Agrupar)
         {
             MoverNoGrupo(item, movimento);
@@ -316,7 +326,8 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
 
     internal bool MoverProjeto(ItemDeProjeto item, ItemDeProjeto referencia, bool depois)
     {
-        if (_preferencias is null || item == referencia) return false;
+        if (_preferencias is null || item == referencia || item.EhWorktree) return false;
+        if (referencia.EhWorktree) referencia = _todos.First(i => !i.EhWorktree && i.Caminho.Equals(referencia.Projeto.WorktreeDe, StringComparison.OrdinalIgnoreCase));
         var ordem = ProjetosNaOrdem().ToList();
         var atual = ordem.IndexOf(item);
         var destino = ordem.IndexOf(referencia);
@@ -345,7 +356,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     void ReordenarLinhas()
     {
         var visiveis = Visiveis.ToHashSet();
-        var ordem = ProjetosNaOrdem().Where(visiveis.Contains).ToList();
+        var ordem = ComWorktrees(ProjetosNaOrdem(), Busca.Trim()).Where(visiveis.Contains).ToList();
         for (var i = 0; i < ordem.Count; i++)
         {
             var atual = Visiveis.IndexOf(ordem[i]);

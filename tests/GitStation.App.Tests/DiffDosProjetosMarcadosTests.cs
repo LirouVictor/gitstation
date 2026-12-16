@@ -56,7 +56,7 @@ public sealed class DiffDosProjetosMarcadosTests
         acoes.Aviso += (titulo, mensagem, _) => avisos.Add($"{titulo}: {mensagem}");
         var doProjeto = new AcoesDoProjeto(projetos, servicos.GetRequiredService<CoordenadorDeOperacoes>(), new CatalogoDeComandos(),
             acoes, new(), new DialogosFalsos(), config, null!, null!, servicos.GetRequiredService<IGit>(),
-            null!, null!, null!, null!, null!, null!);
+            null!, null!, null!, null!, null!, null!, null!);
 
         await doProjeto.VerDiffDosMarcadosAsync();
 

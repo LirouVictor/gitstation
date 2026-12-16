@@ -178,15 +178,18 @@
                       </Style>
                     </DataGridTextColumn.ElementStyle>
                   </DataGridTextColumn>
-                  <DataGridTextColumn Header="{loc:Texto ReferenciasNaPonta}" c:PreferenciasDeColunas.Id="referencias" Binding="{Binding Refs}" Width="156" MinWidth="110" IsReadOnly="True">
-                    <DataGridTextColumn.ElementStyle>
-                      <Style TargetType="TextBlock">
-                        <Setter Property="FontWeight" Value="SemiBold"/>
-                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                        <Setter Property="ToolTip" Value="{Binding Refs}"/>
-                      </Style>
-                    </DataGridTextColumn.ElementStyle>
-                  </DataGridTextColumn>
+                  <DataGridTemplateColumn Header="{loc:Texto ReferenciasNaPonta}" c:PreferenciasDeColunas.Id="referencias" SortMemberPath="Refs" Width="156" MinWidth="110" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <DockPanel VerticalAlignment="Center">
+                          <!-- Branch da ponta aberta em outra worktree (só quando há): o mesmo ícone das sub-linhas da grade. -->
+                          <ui:SymbolIcon DockPanel.Dock="Left" Symbol="FolderLink20" FontSize="14" Foreground="{DynamicResource Tema.Azul}" Margin="0,0,5,0"
+                                         ToolTip="{Binding DicaDaWorktree}" Visibility="{Binding TemWorktree, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                          <TextBlock Text="{Binding Refs}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Refs}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
                   <DataGridTextColumn Header="{loc:Texto Mensagem}" c:PreferenciasDeColunas.Id="mensagem" Binding="{Binding Assunto}" Width="*" MinWidth="160" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
                       <Style TargetType="TextBlock">
