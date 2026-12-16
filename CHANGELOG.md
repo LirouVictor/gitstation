@@ -2,11 +2,19 @@
 
 ## 0.3.6 - 2026-12-16
 
-- O aviso de WebView2 ausente pode ser dispensado permanentemente e não aparece enquanto a ferramenta externa configurada estiver disponível. A instalação também fica em Configurações > Git.
-- A escolha do diff agora tem duas opções, GitStation (interno) e Ferramenta externa. O GitStation reconhece WinMerge e TortoiseGit pelo executável e aceita argumentos opcionais para outros programas.
-- Stash apply e pop abrem o resolvedor quando há conflitos e mantêm a entrada na lista. O diff permite descartar arquivos em conflito com confirmação.
+### Novo
+
 - O botão Processos mostra operações Git em andamento e conflitos por projeto, inclusive nos projetos fora da busca. A grade destaca arquivos em conflito. O botão indica a prioridade por cor e mostra um resumo ao passar o mouse.
+- O aviso de WebView2 ausente pode ser dispensado permanentemente e não aparece enquanto a ferramenta externa configurada estiver disponível. A instalação também fica em Configurações > Git.
+
+### Melhorado
+
+- A escolha do diff agora tem duas opções, GitStation (interno) e Ferramenta externa. O GitStation reconhece WinMerge e TortoiseGit pelo executável e aceita argumentos opcionais para outros programas.
 - O comando Corrigir último commit passou a se chamar Amend.
+
+### Corrigido
+
+- Stash apply e pop abrem o resolvedor quando há conflitos e mantêm a entrada na lista. O diff permite descartar arquivos em conflito com confirmação.
 
 ## 0.3.4 - 2026-12-16
 

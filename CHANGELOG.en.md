@@ -2,11 +2,19 @@
 
 ## 0.3.6 - 2026-12-16
 
-- The WebView2 prompt can be dismissed permanently and stays hidden while the configured external tool is available. You can also install WebView2 from Settings > Git.
-- The diff selector now offers GitStation (built-in) and External tool. GitStation recognizes WinMerge and TortoiseGit by executable name and accepts optional arguments for other tools.
-- Stash apply and pop open the resolver on conflicts and keep the stash. The diff lets you discard conflicted files after confirmation.
+### New
+
 - Processes shows pending Git operations and conflicts across projects, including those outside the search results. The grid highlights conflicts. The button shows a color-coded indicator and a summary on hover.
+- The WebView2 prompt can be dismissed permanently and stays hidden while the configured external tool is available. You can also install WebView2 from Settings > Git.
+
+### Improved
+
+- The diff selector now offers GitStation (built-in) and External tool. GitStation recognizes WinMerge and TortoiseGit by executable name and accepts optional arguments for other tools.
 - Renamed Amend last commit to Amend.
+
+### Fixed
+
+- Stash apply and pop open the resolver on conflicts and keep the stash. The diff lets you discard conflicted files after confirmation.
 
 ## 0.3.4 - 2026-12-16
 
