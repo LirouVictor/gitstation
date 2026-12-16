@@ -17,7 +17,7 @@
       <Setter Property="CornerRadius" Value="6,6,0,0"/>
     </Style>
   </c:JanelaBase.Resources>
-  <DockPanel Margin="20,6,20,18">
+  <DockPanel Margin="16,6,16,18">
     <TextBlock DockPanel.Dock="Top" Text="{loc:Texto WorktreeLoteDescricao}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
 
     <Grid DockPanel.Dock="Top" Margin="0,14,0,0">

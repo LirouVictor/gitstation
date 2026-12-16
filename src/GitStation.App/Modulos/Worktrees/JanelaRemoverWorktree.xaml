@@ -6,7 +6,7 @@
               xmlns:c="clr-namespace:GitStation.App.Controles"
               Title="{loc:Texto WorktreeRemover}" Width="720" SizeToContent="Height" WindowStartupLocation="CenterOwner"
               MostrarMinimizar="False" MostrarMaximizar="False" ResizeMode="NoResize">
-  <StackPanel Margin="20,4,20,18">
+  <StackPanel Margin="16,4,16,18">
     <TextBlock x:Name="Pergunta" Style="{StaticResource Texto.Titulo}" TextWrapping="Wrap"/>
     <TextBlock x:Name="Local" Style="{StaticResource Texto.Legenda}" FontFamily="{StaticResource Fonte.Mono}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
 

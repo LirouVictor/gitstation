@@ -11,7 +11,7 @@
       <Setter Property="Margin" Value="0,0,0,5"/>
     </Style>
   </c:JanelaBase.Resources>
-  <StackPanel Margin="20,6,20,18">
+  <StackPanel Margin="16,6,16,18">
     <TextBlock Text="{loc:Texto WorktreeNovaDescricao}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap"/>
 
     <Border Style="{StaticResource Segmentado}" HorizontalAlignment="Left" Margin="0,14,0,0">
