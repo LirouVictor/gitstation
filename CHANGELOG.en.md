@@ -1,6 +1,6 @@
 # GitStation release history
 
-## 0.3.5 - 2026-12-16
+## 0.3.6 - 2026-12-16
 
 - The WebView2 prompt can be dismissed permanently and stays hidden while the configured external tool is available. You can also install WebView2 from Settings > Git.
 - The diff selector now offers GitStation (built-in) and External tool. GitStation recognizes WinMerge and TortoiseGit by executable name and accepts optional arguments for other tools.

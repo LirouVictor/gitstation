@@ -1,6 +1,6 @@
 # Histórico de versões do GitStation
 
-## 0.3.5 - 2026-12-16
+## 0.3.6 - 2026-12-16
 
 - O aviso de WebView2 ausente pode ser dispensado permanentemente e não aparece enquanto a ferramenta externa configurada estiver disponível. A instalação também fica em Configurações > Git.
 - A escolha do diff agora tem duas opções, GitStation (interno) e Ferramenta externa. O GitStation reconhece WinMerge e TortoiseGit pelo executável e aceita argumentos opcionais para outros programas.

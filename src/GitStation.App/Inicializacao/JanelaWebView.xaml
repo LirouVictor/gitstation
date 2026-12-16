@@ -5,7 +5,7 @@
               xmlns:loc="clr-namespace:GitStation.App.Localizacao"
               Title="{loc:Texto WebViewTitulo}" Width="510" SizeToContent="Height" WindowStartupLocation="CenterOwner"
               MostrarMinimizar="False" MostrarMaximizar="False" ResizeMode="NoResize" FechaComEsc="True">
-  <StackPanel Margin="22,12,22,22">
+  <StackPanel Margin="16,12,16,22">
     <TextBlock Text="{loc:Texto WebViewExplicacao}" Style="{StaticResource Texto.Corpo}" TextWrapping="Wrap"/>
     <TextBlock Text="{loc:Texto WebViewDica}" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,8,0,16"/>
     <StackPanel x:Name="Opcoes">
