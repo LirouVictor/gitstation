@@ -1,11 +1,16 @@
 # GitStation release history
 
-## In development
+## 0.3.7 - 2026-12-16
 
 ### Improved
 
 - The Commit window has an Amend last commit box. With one repository checked, it loads the last commit message and includes the working folder files for the chosen scope, without staging them first. With no files, it only changes the message. If the commit is already on the remote, the window warns and turns off push afterwards. Amend… in the repository menu opens this same window.
 - Windows (history, diff, conflicts, settings and the other resizable ones, plus the main window) reopen with the size, position and maximized state they had when closed. If their monitor is gone, they open centered on the primary one.
+- The changed, attention or waiting badge now sits right after the project name in the grid instead of floating near the actions button. Long names are truncated with an ellipsis and the badge stays visible.
+
+### Fixed
+
+- In the diff with checked files, clicking another file did not switch the diff: it stayed on the first one.
 
 ## 0.3.6 - 2026-12-16
 

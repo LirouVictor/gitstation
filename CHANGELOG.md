@@ -1,11 +1,16 @@
 # Histórico de versões do GitStation
 
-## Em desenvolvimento
+## 0.3.7 - 2026-12-16
 
 ### Melhorado
 
 - A tela de Commit tem a caixa Amend do último commit. Com um projeto marcado, ela traz a mensagem do último commit e inclui os arquivos da pasta conforme o escopo escolhido, sem precisar passar pela staging. Sem arquivos, corrige só a mensagem. Se o commit já está no remoto, a tela avisa e desliga o push em seguida. O Amend… do menu do projeto abre essa mesma tela.
 - As janelas (histórico, diff, conflito, configurações e as demais redimensionáveis, além da principal) reabrem com o tamanho, a posição e a maximização de quando foram fechadas. Se o monitor onde estavam não existir mais, abrem centralizadas no principal.
+- O aviso de alterado, atenção ou aguardando fica logo depois do nome do projeto na grade, e não mais solto perto do botão de ações. Em nome longo, o nome é cortado com reticências e o aviso continua visível.
+
+### Corrigido
+
+- No diff com arquivos marcados, clicar em outro arquivo não trocava o diff: ficava no primeiro.
 
 ## 0.3.6 - 2026-12-16
 
