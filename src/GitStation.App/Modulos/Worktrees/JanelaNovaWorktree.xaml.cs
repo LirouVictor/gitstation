@@ -38,6 +38,7 @@ public partial class JanelaNovaWorktree : JanelaBase, IJanelaComParametro, IJane
     readonly PreferenciasDeWorktrees _preferencias;
     readonly ServicoDeConfiguracoes _configuracoes;
     readonly DispatcherTimer _espera = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    readonly EditorDeCodigo _editor;
     List<OpcaoDeBranch> _branches = [];
     PedidoDaNovaWorktree? _pedido;
     PlanoDeWorktree? _plano;
@@ -46,9 +47,9 @@ public partial class JanelaNovaWorktree : JanelaBase, IJanelaComParametro, IJane
     int _validacao;
 
     public JanelaNovaWorktree(ContextoDeJanela contexto, CriacaoDeWorktree criacao, GitAvancado avancado, SugestoesDeBranches sugestoes,
-        PreferenciasDeWorktrees preferencias, ServicoDeConfiguracoes configuracoes) : base(contexto)
+        PreferenciasDeWorktrees preferencias, ServicoDeConfiguracoes configuracoes, EditorDeCodigo editor) : base(contexto)
     {
-        (_criacao, _avancado, _sugestoes, _preferencias, _configuracoes) = (criacao, avancado, sugestoes, preferencias, configuracoes);
+        (_criacao, _avancado, _sugestoes, _preferencias, _configuracoes, _editor) = (criacao, avancado, sugestoes, preferencias, configuracoes, editor);
         InitializeComponent();
         _espera.Tick += (_, _) =>
         {
@@ -79,9 +80,10 @@ public partial class JanelaNovaWorktree : JanelaBase, IJanelaComParametro, IJane
         _pedido = pedido;
         Title = Textos.Formatar("WorktreeNovaTitulo", pedido.Principal.Nome);
         DepoisNada.Content = Textos.Formatar("WorktreeDepoisNada", pedido.Principal.Nome);
-        DepoisEditor.IsEnabled = EditorDeCodigo.Existe;
+        DepoisEditor.IsEnabled = _editor.Existe;
+        DepoisEditor.Content = Textos.Formatar("WorktreeDepoisEditor", _editor.Nome);
         var depois = _preferencias.DepoisDeCriar;
-        (depois == DepoisDeCriarWorktree.Editor && EditorDeCodigo.Existe ? DepoisEditor
+        (depois == DepoisDeCriarWorktree.Editor && _editor.Existe ? DepoisEditor
             : depois == DepoisDeCriarWorktree.Nada ? DepoisNada : DepoisPasta).IsChecked = true;
         EscolherModo(pedido.Modo);
         CarregarAsync(pedido).SemEsperar();

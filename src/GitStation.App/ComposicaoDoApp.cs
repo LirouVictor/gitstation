@@ -144,6 +144,7 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<AcoesDoProjeto>();
         servicos.AddSingleton<AcoesGitAvancadas>();
         servicos.AddSingleton<Modulos.Worktrees.AcoesDeWorktrees>();
+        servicos.AddSingleton<Modulos.Worktrees.EditorDeCodigo>();
         servicos.TryAddSingleton<GitStation.Core.Diff.ServicoDiff>();
         servicos.TryAddSingleton<GitStation.Core.Diff.RoteadorDeDiff>();
         servicos.TryAddSingleton<Modulos.Diff.Monaco.ServicoDoTemaDoEditor>();

@@ -996,4 +996,8 @@
   <data name="PatchAmComPulados" xml:space="preserve"><value>{0} created; patches skipped: {1}.</value></data>
   <data name="LadoUsarDoPatch" xml:space="preserve"><value>Use from patch</value></data>
   <data name="LadoPatchAplicado" xml:space="preserve"><value>(patch being applied)</value></data>
+  <data name="EditorNaoEncontrado" xml:space="preserve"><value>Editor not found: {0}</value></data>
+  <data name="EditorEscolha" xml:space="preserve"><value>Choose the editor executable (.exe) in Settings &gt; Paths, or leave the field empty to use VS Code.</value></data>
+  <data name="EsquecidosStashes_Um" xml:space="preserve"><value>{0} stash</value></data>
+  <data name="EsquecidosStashes_Outros" xml:space="preserve"><value>{0} stashes</value></data>
 </root>

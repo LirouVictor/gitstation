@@ -1652,7 +1652,7 @@ Log: {1}</value></data>
   <data name="WorktreeSemIgnorados" xml:space="preserve"><value>O projeto não tem arquivos ignorados para copiar (pastas de build e de pacotes ficam de fora).</value></data>
   <data name="WorktreeCriar" xml:space="preserve"><value>Criar worktree</value></data>
   <data name="WorktreeDepoisDeCriar" xml:space="preserve"><value>Depois de criar</value></data>
-  <data name="WorktreeDepoisEditor" xml:space="preserve"><value>Abrir no editor (VS Code)</value></data>
+  <data name="WorktreeDepoisEditor" xml:space="preserve"><value>Abrir no editor ({0})</value></data>
   <data name="WorktreeDepoisNada" xml:space="preserve"><value>Só criar (aparece na grade sob {0})</value></data>
   <data name="WorktreeDepoisPasta" xml:space="preserve"><value>Abrir a pasta</value></data>
   <data name="WorktreeDescartarAlteracoes" xml:space="preserve"><value>Descartar as alterações</value></data>
@@ -1780,4 +1780,14 @@ Log: {1}</value></data>
   <data name="PatchLadoComPatch" xml:space="preserve"><value>Com o patch</value></data>
   <data name="PatchLadoTrechoAntes" xml:space="preserve"><value>Trechos: como o patch espera</value></data>
   <data name="PatchLadoTrechoDepois" xml:space="preserve"><value>Trechos: como o patch deixa</value></data>
+  <data name="EditorNaoAbriu" xml:space="preserve"><value>O editor {0} não abriu</value></data>
+  <data name="ConfigEditorDasPastas" xml:space="preserve"><value>Editor para abrir as worktrees (.exe; vazio = VS Code, se estiver instalado)</value></data>
+  <data name="ConfigArgumentosDoEditor" xml:space="preserve"><value>Argumentos do editor</value></data>
+  <data name="ConfigArgumentosDoEditorDica" xml:space="preserve"><value>{pasta} vira a pasta da worktree; sem {pasta}, ela vai no fim. Exemplo: --new-window {pasta}</value></data>
+  <data name="ConfigEscolhaEditor" xml:space="preserve"><value>Escolha o executável do editor</value></data>
+  <data name="ConfigExecutaveis" xml:space="preserve"><value>Executáveis</value></data>
+  <data name="EsquecidosMais" xml:space="preserve"><value>+{0} mais</value></data>
+  <data name="EsquecidosMostrarMenos" xml:space="preserve"><value>Mostrar menos</value></data>
+  <data name="EsquecidosRecolher" xml:space="preserve"><value>Recolher os esquecidos</value></data>
+  <data name="EsquecidosExpandir" xml:space="preserve"><value>Mostrar os esquecidos</value></data>
 </root>

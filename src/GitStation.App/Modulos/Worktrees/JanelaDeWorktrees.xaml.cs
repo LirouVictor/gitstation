@@ -44,7 +44,7 @@ public partial class JanelaDeWorktrees : JanelaBase, IJanelaComParametro
     {
         (_leitor, _acoes, _doProjeto, _protecao, _janelas) = (leitor, acoes, doProjeto, protecao, janelas);
         InitializeComponent();
-        _temEditor = EditorDeCodigo.Existe;
+        _temEditor = acoes.Editor.Existe;
     }
 
     LinhaDeWorktree? Selecionada => Pastas.SelectedItem as LinhaDeWorktree;
@@ -144,7 +144,7 @@ public partial class JanelaDeWorktrees : JanelaBase, IJanelaComParametro
 
     void AoEditor(object sender, RoutedEventArgs e)
     {
-        if (Selecionada is { } s) AcoesDeWorktrees.AbrirNoEditor(s.Pasta);
+        if (Selecionada is { } s) _acoes.AbrirNoEditorAsync(s.Pasta).SemEsperar();
     }
 
     void AoTerminal(object sender, RoutedEventArgs e)

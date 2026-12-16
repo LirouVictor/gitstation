@@ -11,8 +11,10 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 /// </summary>
 public sealed partial class GradeDeProjetosViewModel
 {
-    // Recolhido sobrevive a reconstruções (Atualizar status, worktree nova), como os grupos.
-    readonly HashSet<string> _worktreesRecolhidas = new(StringComparer.OrdinalIgnoreCase);
+    // Recolhido sobrevive a reconstruções (Atualizar status, worktree nova) e a reabrir o app: fica nas preferências da janela.
+    HashSet<string>? _recolhidas;
+
+    HashSet<string> WorktreesRecolhidas => _recolhidas ??= new(_preferencias?.Valor.WorktreesRecolhidas ?? [], StringComparer.OrdinalIgnoreCase);
 
     IEnumerable<Projeto> ProjetosEWorktrees()
     {
@@ -36,7 +38,7 @@ public sealed partial class GradeDeProjetosViewModel
                 continue;
             }
             item.QuantidadeDeWorktrees = porPrincipal[item.Caminho].Count();
-            item.WorktreesExpandidas = !_worktreesRecolhidas.Contains(item.Caminho);
+            item.WorktreesExpandidas = !WorktreesRecolhidas.Contains(item.Caminho);
             item.PropertyChanged += AoMudarItem;
         }
     }
@@ -44,8 +46,8 @@ public sealed partial class GradeDeProjetosViewModel
     void AoMudarItem(object? origem, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(ItemDeProjeto.WorktreesExpandidas) || origem is not ItemDeProjeto item) return;
-        if (item.WorktreesExpandidas) _worktreesRecolhidas.Remove(item.Caminho);
-        else _worktreesRecolhidas.Add(item.Caminho);
+        var mudou = item.WorktreesExpandidas ? WorktreesRecolhidas.Remove(item.Caminho) : WorktreesRecolhidas.Add(item.Caminho);
+        if (mudou) _preferencias?.Alterar(p => p with { WorktreesRecolhidas = WorktreesRecolhidas.Count == 0 ? null : [.. WorktreesRecolhidas] });
         Filtrar();
     }
 

@@ -60,6 +60,7 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
             }
             await BuscaUnicaAsync(janela, salvar, esperar, antes);
             await PainelDeAtividadeAsync(janela, salvar, esperar);
+            await EsquecidosAsync(salvar, esperar);
         }
         finally
         {
@@ -67,6 +68,31 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
         }
 
         return _verificacoes;
+    }
+
+    // Cartão Esquecidos de quem acumula: 9 projetos com stash (a lista para em 5, com "+4 mais") e recolhido, só o resumo.
+    async Task EsquecidosAsync(Action<string> salvar, Func<int, Task> esperar)
+    {
+        var lateral = modelo.BarraLateral;
+        var agora = DateTimeOffset.Now;
+        lateral.AtualizarBranchesParaLimpar([(new Projeto("loja-web", @"C:\exemplo\loja-web"), new Core.Estado.BranchesSobrando(9, 3))]);
+        lateral.AtualizarStashes([.. Enumerable.Range(1, 9).Select(i => (new Projeto($"servico-{i}", $@"C:\exemplo\servico-{i}"),
+            new Core.Estado.StashesDoProjeto(i % 3 + 1, agora.AddDays(-i * 4))))], agora);
+        foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro })
+        {
+            tema.Trocar(id, animar: false);
+            lateral.EsquecidosRecolhidos = false;
+            await esperar(400);
+            Conferir($"{id}: Esquecidos mostra 5 stashes e \"{lateral.TextoDosOutrosStashes}\"", lateral.StashesVisiveis.Count == 5 && lateral.TemMaisStashes);
+            salvar($"esquecidos-{id}-expandido");
+            lateral.EsquecidosRecolhidos = true;
+            await esperar(400);
+            Conferir($"{id}: Esquecidos recolhido com o resumo \"{lateral.ResumoDosEsquecidos}\"", lateral.ResumoDosEsquecidos.Length > 0);
+            salvar($"esquecidos-{id}-recolhido");
+        }
+        lateral.EsquecidosRecolhidos = false;
+        lateral.AtualizarBranchesParaLimpar([]);
+        lateral.AtualizarStashes([], agora);
     }
 
     async Task PainelDeAtividadeAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar)
