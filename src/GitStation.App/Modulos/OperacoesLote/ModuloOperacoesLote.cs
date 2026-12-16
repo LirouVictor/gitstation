@@ -25,6 +25,7 @@ public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDe
         Git("git.commit", Textos.Ler("ComandoCommitNosProjetosMarcados"), commitEPush.CommitAsync, "Checkmark");
         Git("git.amend", Textos.Ler("ComandoAmend"), edicao.AmendAsync, "Edit");
         Git("git.remotos", Textos.Ler("GerenciarRemotos"), edicao.RemotosAsync, "Link");
+        Git(Modulos.Patch.JanelaAplicarPatch.IdDoComando, Textos.Ler("ComandoAplicarPatch"), edicao.AplicarPatchAsync, "ClipboardPaste");
         Git("git.push", Textos.Ler("ComandoPushDosProjetosMarcados"), commitEPush.PushAsync, "ArrowUpload");
         Git("git.branch-criar", Textos.Ler("ComandoCriarBranch"), branch.CriarAsync, "BranchFork", "Branch");
         Git("git.branch-renomear", Textos.Ler("ComandoRenomearBranch"), () => branch.RenomearAsync(), "Rename", "Branch");

@@ -12,7 +12,11 @@ public sealed record ConflitoDoGit(
     string TextoContinuar,
     string TextoPular,
     string TextoAbortar,
-    bool PermitePausar = false);
+    bool PermitePausar = false)
+{
+    /// <summary>Falso quando "pular" não tem sentido (um patch só, sem próximo passo): a tela esconde o botão.</summary>
+    public bool PermitePular { get; init; } = true;
+}
 
 /// <summary>O Core para no conflito e pergunta; o App mostra a tela de decisão.</summary>
 public interface IResolvedorDeConflitos

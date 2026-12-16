@@ -1725,4 +1725,59 @@ Log: {1}</value></data>
   <data name="WorktreeIrParaEssaMensagem" xml:space="preserve"><value>{0} is already open in {1}. Git doesn't allow the same branch open in two folders: work on it there.</value></data>
   <data name="ConfigPastaDasWorktrees" xml:space="preserve"><value>Suggested folder for a new worktree</value></data>
   <data name="ConfigPastaDasWorktreesDica" xml:space="preserve"><value>{pai} is the folder that holds the project, {repo} its name and {branch} the branch (without invalid characters). Default: {pai}\{repo}.worktrees\{branch}.</value></data>
+  <data name="ComandoAplicarPatch" xml:space="preserve"><value>Apply patch</value></data>
+  <data name="ComandoAplicarPatchMenu" xml:space="preserve"><value>Apply patch…</value></data>
+  <data name="PatchTitulo" xml:space="preserve"><value>Apply patch · {0}</value></data>
+  <data name="PatchColar" xml:space="preserve"><value>Paste</value></data>
+  <data name="PatchAbrirArquivo" xml:space="preserve"><value>Open file…</value></data>
+  <data name="PatchDicaDaOrigem" xml:space="preserve"><value>Paste from the clipboard (Ctrl+V), open a .patch or .diff file, or drag the file onto this window.</value></data>
+  <data name="PatchArquivosDoPatch" xml:space="preserve"><value>Files in the patch</value></data>
+  <data name="PatchSemPatchTitulo" xml:space="preserve"><value>No patch yet</value></data>
+  <data name="PatchSemPatchDescricao" xml:space="preserve"><value>Copy a patch (git diff, git format-patch or Copy patch in the diff) and click Paste, or open the file.</value></data>
+  <data name="PatchSelecioneArquivo" xml:space="preserve"><value>Select a file to see what the patch changes in it.</value></data>
+  <data name="PatchSemArquivos" xml:space="preserve"><value>The patch has no files.</value></data>
+  <data name="PatchOndeAplicar" xml:space="preserve"><value>Apply to</value></data>
+  <data name="PatchDestinoPasta" xml:space="preserve"><value>Working folder</value></data>
+  <data name="PatchDestinoPastaDica" xml:space="preserve"><value>git apply: changes the files in the folder and leaves staging alone.</value></data>
+  <data name="PatchDestinoPastaEStaging" xml:space="preserve"><value>Folder and staging</value></data>
+  <data name="PatchDestinoPastaEStagingDica" xml:space="preserve"><value>git apply --index: changes the folder and stages the changes.</value></data>
+  <data name="PatchDestinoStaging" xml:space="preserve"><value>Staging only</value></data>
+  <data name="PatchDestinoStagingDica" xml:space="preserve"><value>git apply --cached: puts the changes in staging only; the folder does not change.</value></data>
+  <data name="PatchDestinoDoAm" xml:space="preserve"><value>git am applies to the folder and staging and creates one commit per patch.</value></data>
+  <data name="PatchCriarCommit" xml:space="preserve"><value>Create a commit with the original author and message (git am)</value></data>
+  <data name="PatchAutor" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="PatchAutorVarios" xml:space="preserve"><value>{0} · {1} ({2} commits)</value></data>
+  <data name="PatchAplicar" xml:space="preserve"><value>Apply</value></data>
+  <data name="PatchCriarCommits" xml:space="preserve"><value>Create commits</value></data>
+  <data name="PatchDaAreaDeTransferencia" xml:space="preserve"><value>From the clipboard</value></data>
+  <data name="PatchNenhumPatch" xml:space="preserve"><value>No patch</value></data>
+  <data name="PatchColeOuAbra" xml:space="preserve"><value>Paste or open a patch to review it.</value></data>
+  <data name="PatchAreaSemPatch" xml:space="preserve"><value>The clipboard does not hold a patch: the text must start with diff --git or with From &lt;hash&gt;.</value></data>
+  <data name="PatchFiltroDoArquivo" xml:space="preserve"><value>Patch (*.patch;*.diff)|*.patch;*.diff|All files (*.*)|*.*</value></data>
+  <data name="PatchArquivoGrande" xml:space="preserve"><value>The file is over 32 MB: it does not look like a patch.</value></data>
+  <data name="PatchNaoLeuArquivo" xml:space="preserve"><value>Could not read the file: {0}</value></data>
+  <data name="PatchRenomeadoDe" xml:space="preserve"><value>renamed from {0}</value></data>
+  <data name="PatchAlteradoLocalmente" xml:space="preserve"><value>changed locally</value></data>
+  <data name="PatchBinario" xml:space="preserve"><value>binary</value></data>
+  <data name="PatchEtiquetaNovo" xml:space="preserve"><value>New</value></data>
+  <data name="PatchEtiquetaExcluido" xml:space="preserve"><value>Deleted</value></data>
+  <data name="PatchEtiquetaEncaixa" xml:space="preserve"><value>Fits</value></data>
+  <data name="PatchEtiquetaTresVias" xml:space="preserve"><value>3-way</value></data>
+  <data name="PatchEtiquetaConflito" xml:space="preserve"><value>Conflict</value></data>
+  <data name="PatchEtiquetaNaoEncaixa" xml:space="preserve"><value>Does not fit</value></data>
+  <data name="PatchConferindo" xml:space="preserve"><value>Checking the patch…</value></data>
+  <data name="PatchAvisoAlteracoesLocais" xml:space="preserve"><value>Already changed locally: {0}</value></data>
+  <data name="PatchEncaixa" xml:space="preserve"><value>The patch fits every file.</value></data>
+  <data name="PatchEncaixaCommits" xml:space="preserve"><value>The patch fits: each patch becomes a commit with the original author and message.</value></data>
+  <data name="PatchEncaixaEmTresVias" xml:space="preserve"><value>Fits through a 3-way merge, without conflicts.</value></data>
+  <data name="PatchEncaixaComConflito" xml:space="preserve"><value>Fits only with a 3-way merge, with conflicts in {0}: the conflict resolver opens when you apply.</value></data>
+  <data name="PatchNaoEncaixa" xml:space="preserve"><value>The patch does not fit, not even with a 3-way merge. Rejected: {0}.</value></data>
+  <data name="PatchNaoEncaixaStaging" xml:space="preserve"><value>The patch does not fit staging. Rejected: {0}. The 3-way merge only works with the folder as target.</value></data>
+  <data name="PatchSemDiffBinario" xml:space="preserve"><value>Binary file: no text diff.</value></data>
+  <data name="PatchSoTrechos" xml:space="preserve"><value>The patch does not fit this file directly: only the patch hunks are shown, not the whole file.</value></data>
+  <data name="PatchLadoAtual" xml:space="preserve"><value>Current</value></data>
+  <data name="PatchLadoNoStaging" xml:space="preserve"><value>In staging</value></data>
+  <data name="PatchLadoComPatch" xml:space="preserve"><value>With the patch</value></data>
+  <data name="PatchLadoTrechoAntes" xml:space="preserve"><value>Hunks: what the patch expects</value></data>
+  <data name="PatchLadoTrechoDepois" xml:space="preserve"><value>Hunks: what the patch leaves</value></data>
 </root>

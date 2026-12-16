@@ -70,9 +70,19 @@ public sealed class ConsultasGit(IGit git)
         return false;
     }
 
-    /// <summary>Descrição da operação pela metade (rebase, cherry-pick, merge) ou vazio.</summary>
+    /// <summary>
+    /// <c>git am</c> parado: ele usa a mesma pasta <c>rebase-apply</c> do rebase antigo, e só o arquivo <c>applying</c> o distingue.
+    /// </summary>
+    public async Task<bool> AmEmAndamentoAsync(string repo, CancellationToken cancelar = default)
+    {
+        var caminho = (await Bruto(Git.Em(repo).Comando("rev-parse").Opcao("--git-path").Argumento("rebase-apply/applying"), cancelar)).PrimeiraLinha();
+        return caminho.Length > 0 && File.Exists(Path.GetFullPath(caminho, repo));
+    }
+
+    /// <summary>Descrição da operação pela metade (git am, rebase, cherry-pick, merge) ou vazio.</summary>
     public async Task<string> OperacaoEmAndamentoAsync(string repo, CancellationToken cancelar = default)
     {
+        if (await AmEmAndamentoAsync(repo, cancelar)) return Mensagens.Ler("EmAndamentoAm");
         if (await RebaseEmAndamentoAsync(repo, cancelar)) return Mensagens.Ler("EmAndamentoRebase");
         if (await RefVerificaAsync(repo, "CHERRY_PICK_HEAD", cancelar)) return Mensagens.Ler("EmAndamentoCherryPick");
         if (await RefVerificaAsync(repo, "REVERT_HEAD", cancelar)) return Mensagens.Ler("EmAndamentoRevert");

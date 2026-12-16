@@ -11,8 +11,16 @@ using GitStation.Core.Projetos;
 namespace GitStation.App.Modulos.OperacoesLote;
 
 public sealed class AcoesDeEdicaoGit(AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas,
-    IServicoDeDialogos dialogos, AmendEmProjeto amend, GerenciarRemotosEmProjeto remotos, RevertEmProjeto revert)
+    IServicoDeDialogos dialogos, AmendEmProjeto amend, GerenciarRemotosEmProjeto remotos, RevertEmProjeto revert,
+    GitStation.Core.Operacoes.Patch.AplicarPatch aplicarPatch)
 {
+    /// <summary>A janela monta a prévia e devolve o que aplicar; a aplicação passa pelo coordenador (Atividade, conflito).</summary>
+    public Task AplicarPatchAsync() => ComProjeto(Textos.Ler("ComandoAplicarPatch"), async projeto =>
+    {
+        if (await janelas.AbrirDialogoAsync(Patch.JanelaAplicarPatch.Id, projeto) is GitStation.Core.Operacoes.Patch.OpcoesDeAplicarPatch opcoes)
+            await acoes.Rodar(aplicarPatch, opcoes);
+    });
+
     public Task AmendAsync() => ComProjeto(Textos.Ler("Amend"), async projeto =>
     {
         var titulo = Textos.Ler("Amend");

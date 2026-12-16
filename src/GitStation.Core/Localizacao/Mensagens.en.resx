@@ -962,4 +962,38 @@
   <data name="WorktreeRegistradas_Outros" xml:space="preserve"><value>{0} registered</value></data>
   <data name="WorktreeSemPasta_Um" xml:space="preserve"><value>{0} with its folder deleted</value></data>
   <data name="WorktreeSemPasta_Outros" xml:space="preserve"><value>{0} with their folder deleted</value></data>
+  <data name="EmAndamentoAm" xml:space="preserve"><value>git am in progress</value></data>
+  <data name="PatchNome" xml:space="preserve"><value>Apply patch</value></data>
+  <data name="PatchNomeCurto" xml:space="preserve"><value>Patch</value></data>
+  <data name="PatchInvalido" xml:space="preserve"><value>The text is not a patch git can read.</value></data>
+  <data name="PatchVazio" xml:space="preserve"><value>The patch does not change any file.</value></data>
+  <data name="PatchSemCommit" xml:space="preserve"><value>The patch has no author and message (it did not come from git format-patch).</value></data>
+  <data name="PatchOperacaoEmAndamento" xml:space="preserve"><value>There is a {0}: finish or abort it before applying the patch.</value></data>
+  <data name="PatchConflitosPendentes" xml:space="preserve"><value>There are conflicted files: resolve them before applying the patch.</value></data>
+  <data name="PatchAmComStaging" xml:space="preserve"><value>git am needs an empty staging area: commit or unstage the files first.</value></data>
+  <data name="PatchNaoEncaixa" xml:space="preserve"><value>The patch does not fit the current files.</value></data>
+  <data name="PatchRepositorioMudou" xml:space="preserve"><value>The repository changed since the patch preview.</value></data>
+  <data name="PatchConfiraDeNovo" xml:space="preserve"><value>Open Apply patch again to review it.</value></data>
+  <data name="PatchAplicado" xml:space="preserve"><value>Patch applied</value></data>
+  <data name="PatchAplicadoEmTresVias" xml:space="preserve"><value>Patch applied with a 3-way merge</value></data>
+  <data name="PatchConflitosResolvidos" xml:space="preserve"><value>Patch applied with the conflicts resolved</value></data>
+  <data name="PatchCommitsCriados" xml:space="preserve"><value>Commits created</value></data>
+  <data name="PatchResultado" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="PatchNaoAplicou" xml:space="preserve"><value>git did not apply the patch.</value></data>
+  <data name="PatchConflitoDescricao" xml:space="preserve"><value>The patch went in with a 3-way merge and left conflicts. Resolve the files and continue, or undo the patch.</value></data>
+  <data name="PatchConflitosParaDepois" xml:space="preserve"><value>The patch conflicts were left to resolve later.</value></data>
+  <data name="PatchDesfeito" xml:space="preserve"><value>Patch not applied.</value></data>
+  <data name="PatchDesfeitoExplicacao" xml:space="preserve"><value>The patch files went back to how they were, in the folder and in staging.</value></data>
+  <data name="PatchStagingFicou" xml:space="preserve"><value>Patch applied, but the staging of the files was not restored: {0}</value></data>
+  <data name="PatchContinuar" xml:space="preserve"><value>Finish: the conflicts are resolved.</value></data>
+  <data name="PatchDesfazer" xml:space="preserve"><value>Undo the patch: the files go back to how they were.</value></data>
+  <data name="PatchAmContinuar" xml:space="preserve"><value>Continue git am with this patch resolved.</value></data>
+  <data name="PatchAmPular" xml:space="preserve"><value>Skip this patch and go on with the next ones.</value></data>
+  <data name="PatchAmAbortar" xml:space="preserve"><value>Abort git am: the branch goes back to how it was.</value></data>
+  <data name="PatchAmConflitoDescricao" xml:space="preserve"><value>git am stopped on a conflict in the patch "{0}".</value></data>
+  <data name="PatchAmPausado" xml:space="preserve"><value>git am paused: continue, skip or abort from the project menu.</value></data>
+  <data name="PatchAmAbortado" xml:space="preserve"><value>git am aborted.</value></data>
+  <data name="PatchAmComPulados" xml:space="preserve"><value>{0} created; patches skipped: {1}.</value></data>
+  <data name="LadoUsarDoPatch" xml:space="preserve"><value>Use from patch</value></data>
+  <data name="LadoPatchAplicado" xml:space="preserve"><value>(patch being applied)</value></data>
 </root>

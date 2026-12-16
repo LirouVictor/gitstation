@@ -54,7 +54,9 @@ public sealed class LeitorDeLados(IGit git)
         bool Tem(string nome) => pastaGit.Length > 0 && (File.Exists(Path.Combine(pastaGit, nome)) || Directory.Exists(Path.Combine(pastaGit, nome)));
         Task<string> Commit(string referencia) => SaidaAsync(repo, cancelar, "log", "-1", "--format=%h  %s", referencia);
 
-        if (Tem("rebase-merge") || Tem("rebase-apply"))
+        // O git am usa a pasta rebase-apply, mas não inverte os lados: o atual é a branch e o que vem é o patch.
+        var am = Tem(Path.Combine("rebase-apply", "applying"));
+        if (!am && (Tem("rebase-merge") || Tem("rebase-apply")))
         {
             var (seu, onde) = (Commit("REBASE_HEAD"), Commit("HEAD"));
             return new()
@@ -72,6 +74,18 @@ public sealed class LeitorDeLados(IGit git)
         var lados = new LadosConflito { DetalheAtual = Mensagens.Ler("LadoComoEstaHoje") };
         if (branch.Length > 0 && branch != "HEAD")
             lados = lados with { TituloAtual = branch, UsarAtual = Mensagens.Formatar("LadoManter", branch), CurtoAtual = branch };
+        if (am || Tem(Operacoes.Patch.AplicarPatch.MarcaDoConflito))
+        {
+            var assunto = PrimeiraLinha(Path.Combine(pastaGit, am ? Path.Combine("rebase-apply", "msg") : Operacoes.Patch.AplicarPatch.MarcaDoConflito));
+            return lados with
+            {
+                Operacao = am ? "git am" : "patch",
+                TituloEntrando = "Patch",
+                UsarEntrando = Mensagens.Ler("LadoUsarDoPatch"),
+                CurtoEntrando = "patch",
+                DetalheEntrando = (assunto is { Length: > 0 } ? assunto + " " : "") + Mensagens.Ler("LadoPatchAplicado"),
+            };
+        }
         if (Tem("CHERRY_PICK_HEAD"))
             return lados with { Operacao = "cherry-pick", RevisaoEntrando = "CHERRY_PICK_HEAD", DetalheEntrando = await Commit("CHERRY_PICK_HEAD") + Mensagens.Ler("LadoSendoAplicado") };
         if (Tem("REVERT_HEAD"))

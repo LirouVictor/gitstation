@@ -184,6 +184,7 @@ public static class ComposicaoDoApp
         servicos.AddJanela<Modulos.Branches.JanelaDeBranches>(Modulos.Branches.JanelaDeBranches.Id);
         servicos.AddJanela<JanelaDeStash>(AcoesGit.JanelaDeStash);
         servicos.AddJanela<JanelaDeStashPop>(AcoesGit.JanelaDeStashPop);
+        servicos.AddJanela<Modulos.Patch.JanelaAplicarPatch>(Modulos.Patch.JanelaAplicarPatch.Id);
         servicos.AddJanela<Modulos.RebaseInterativo.JanelaRebaseInterativo>(Modulos.RebaseInterativo.JanelaRebaseInterativo.Id);
         servicos.AddJanela<Modulos.Worktrees.JanelaDeWorktrees>(Modulos.Worktrees.JanelaDeWorktrees.Id);
         servicos.AddJanela<Modulos.Worktrees.JanelaNovaWorktree>(Modulos.Worktrees.JanelaNovaWorktree.Id);
@@ -211,6 +212,7 @@ public static class ComposicaoDoApp
         servicos.AddSingleton<RoteiroDeIconesELayouts>();
         servicos.AddSingleton<RoteiroDoLayoutOpcional>();
         servicos.AddSingleton<RoteiroDeParidadeGit>();
+        servicos.AddSingleton<RoteiroDoAplicarPatch>();
         servicos.AddSingleton<VerificacaoDeConflitoEDiff>();
     }
 }

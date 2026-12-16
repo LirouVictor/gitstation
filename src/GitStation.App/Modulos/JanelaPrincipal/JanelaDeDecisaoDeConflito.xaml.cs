@@ -44,6 +44,7 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
         System.Windows.Automation.AutomationProperties.SetHelpText(BotaoAbortar, conflito.TextoAbortar);
         DicaDeFechar.Text = Textos.Formatar("ConflitoFecharFazOMesmoQue", conflito.TextoAbortar);
         BotaoPausar.Visibility = conflito.PermitePausar ? Visibility.Visible : Visibility.Collapsed;
+        BotaoPular.Visibility = conflito.PermitePular ? Visibility.Visible : Visibility.Collapsed;
     }
 
     async void AoResolver(object sender, RoutedEventArgs e) => await _editor.AbrirAsync(_repo, this);

@@ -1,6 +1,6 @@
 namespace GitStation.Core.Operacoes.EmAndamento;
 
-public enum TipoEmAndamento { Nenhuma, Rebase, CherryPick, Revert, Merge }
+public enum TipoEmAndamento { Nenhuma, Rebase, CherryPick, Revert, Merge, Am }
 
 public enum PassoDaOperacao { Continuar, Pular, Abortar }
 
@@ -16,6 +16,7 @@ public static class OperacoesEmAndamento
         : descricao == Mensagens.Ler("EmAndamentoCherryPick") ? TipoEmAndamento.CherryPick
         : descricao == Mensagens.Ler("EmAndamentoRevert") ? TipoEmAndamento.Revert
         : descricao == Mensagens.Ler("EmAndamentoMerge") ? TipoEmAndamento.Merge
+        : descricao == Mensagens.Ler("EmAndamentoAm") ? TipoEmAndamento.Am
         : TipoEmAndamento.Nenhuma;
 
     public static string Nome(TipoEmAndamento tipo) => tipo switch
@@ -24,17 +25,18 @@ public static class OperacoesEmAndamento
         TipoEmAndamento.CherryPick => "Cherry-pick",
         TipoEmAndamento.Revert => "Revert",
         TipoEmAndamento.Merge => "Merge",
+        TipoEmAndamento.Am => "git am",
         _ => "",
     };
 
-    public static bool PodePular(TipoEmAndamento tipo) => tipo is TipoEmAndamento.Rebase or TipoEmAndamento.CherryPick or TipoEmAndamento.Revert;
+    public static bool PodePular(TipoEmAndamento tipo) => tipo is TipoEmAndamento.Rebase or TipoEmAndamento.CherryPick or TipoEmAndamento.Revert or TipoEmAndamento.Am;
 
     /// <summary>Texto do "continuar": no merge é o commit que conclui.</summary>
     public static string TextoDeContinuar(TipoEmAndamento tipo) => tipo == TipoEmAndamento.Merge ? Mensagens.Ler("EmAndamentoConcluirMerge") : Mensagens.Formatar("EmAndamentoContinuar", Nome(tipo).ToLowerInvariant());
 }
 
 /// <summary>
-/// Continua, pula ou aborta o rebase, cherry-pick, revert ou merge que ficou pela metade (normalmente por conflito).
+/// Continua, pula ou aborta o rebase, cherry-pick, revert, merge ou git am que ficou pela metade (normalmente por conflito).
 /// Não é destrutiva para a proteção de branches: abortar devolve a branch ao estado de antes, e um merge travado numa
 /// branch protegida precisa poder ser abortado.
 /// </summary>
@@ -89,6 +91,7 @@ public sealed class ControlarOperacaoEmAndamento(IProjetos projetos, IServicoDeD
         {
             TipoEmAndamento.Rebase => "rebase",
             TipoEmAndamento.CherryPick => "cherry-pick",
+            TipoEmAndamento.Am => "am",
             _ => "revert",
         };
         var opcao = passo switch

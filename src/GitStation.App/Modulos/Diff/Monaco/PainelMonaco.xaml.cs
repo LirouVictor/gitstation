@@ -54,6 +54,9 @@ public partial class PainelMonaco : UserControl
 
     internal void ConfigurarRevisoes(RevisoesDoDiff revisoes) => _revisoes = revisoes;
 
+    /// <summary>Esconde o "Mais" (Copiar patch): na prévia de um patch os lados não vêm do repositório.</summary>
+    internal void SemCopiarPatch() => BotaoMais.Visibility = Visibility.Collapsed;
+
     internal void LigarPreferencias(PreferenciasDaJanelaServico? preferencias)
     {
         _preferencias = preferencias;

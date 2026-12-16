@@ -1,12 +1,13 @@
 namespace GitStation.Core.Estado;
 
-/// <summary>Rebase, cherry-pick, revert ou merge pela metade, descobertos pelos arquivos da pasta .git (zero processos).</summary>
+/// <summary>git am, rebase, cherry-pick, revert ou merge pela metade, descobertos pelos arquivos da pasta .git (zero processos).</summary>
 public static class OperacaoEmAndamento
 {
     public static string Detectar(string repo)
     {
         var git = PastaGit(repo);
         if (git is null) return "";
+        if (File.Exists(Path.Combine(git, "rebase-apply", "applying"))) return Mensagens.Ler("EmAndamentoAm");
         if (Directory.Exists(Path.Combine(git, "rebase-merge")) || Directory.Exists(Path.Combine(git, "rebase-apply"))) return Mensagens.Ler("EmAndamentoRebase");
         if (File.Exists(Path.Combine(git, "CHERRY_PICK_HEAD"))) return Mensagens.Ler("EmAndamentoCherryPick");
         if (File.Exists(Path.Combine(git, "REVERT_HEAD"))) return Mensagens.Ler("EmAndamentoRevert");

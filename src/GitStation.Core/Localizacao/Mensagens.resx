@@ -962,4 +962,38 @@
   <data name="WorktreeRegistradas_Outros" xml:space="preserve"><value>{0} registradas</value></data>
   <data name="WorktreeSemPasta_Um" xml:space="preserve"><value>{0} com a pasta apagada</value></data>
   <data name="WorktreeSemPasta_Outros" xml:space="preserve"><value>{0} com a pasta apagada</value></data>
+  <data name="EmAndamentoAm" xml:space="preserve"><value>git am em andamento</value></data>
+  <data name="PatchNome" xml:space="preserve"><value>Aplicar patch</value></data>
+  <data name="PatchNomeCurto" xml:space="preserve"><value>Patch</value></data>
+  <data name="PatchInvalido" xml:space="preserve"><value>O texto não é um patch que o git consiga ler.</value></data>
+  <data name="PatchVazio" xml:space="preserve"><value>O patch não altera nenhum arquivo.</value></data>
+  <data name="PatchSemCommit" xml:space="preserve"><value>O patch não tem autor e mensagem (não veio do git format-patch).</value></data>
+  <data name="PatchOperacaoEmAndamento" xml:space="preserve"><value>Há {0}: conclua ou aborte antes de aplicar o patch.</value></data>
+  <data name="PatchConflitosPendentes" xml:space="preserve"><value>Há arquivos em conflito: resolva antes de aplicar o patch.</value></data>
+  <data name="PatchAmComStaging" xml:space="preserve"><value>O git am precisa do staging vazio: faça o commit ou tire os arquivos do staging antes.</value></data>
+  <data name="PatchNaoEncaixa" xml:space="preserve"><value>O patch não encaixa nos arquivos atuais.</value></data>
+  <data name="PatchRepositorioMudou" xml:space="preserve"><value>O repositório mudou desde a prévia do patch.</value></data>
+  <data name="PatchConfiraDeNovo" xml:space="preserve"><value>Abra o Aplicar patch de novo para conferir.</value></data>
+  <data name="PatchAplicado" xml:space="preserve"><value>Patch aplicado</value></data>
+  <data name="PatchAplicadoEmTresVias" xml:space="preserve"><value>Patch aplicado em 3 vias</value></data>
+  <data name="PatchConflitosResolvidos" xml:space="preserve"><value>Patch aplicado com os conflitos resolvidos</value></data>
+  <data name="PatchCommitsCriados" xml:space="preserve"><value>Commits criados</value></data>
+  <data name="PatchResultado" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="PatchNaoAplicou" xml:space="preserve"><value>O git não aplicou o patch.</value></data>
+  <data name="PatchConflitoDescricao" xml:space="preserve"><value>O patch entrou em 3 vias e deixou conflitos. Resolva os arquivos e continue, ou desfaça o patch.</value></data>
+  <data name="PatchConflitosParaDepois" xml:space="preserve"><value>Conflitos do patch ficaram para resolver depois.</value></data>
+  <data name="PatchDesfeito" xml:space="preserve"><value>Patch não aplicado.</value></data>
+  <data name="PatchDesfeitoExplicacao" xml:space="preserve"><value>Os arquivos do patch voltaram ao estado de antes, na pasta e no staging.</value></data>
+  <data name="PatchStagingFicou" xml:space="preserve"><value>Patch aplicado, mas o staging dos arquivos não voltou ao que era: {0}</value></data>
+  <data name="PatchContinuar" xml:space="preserve"><value>Concluir: os conflitos já foram resolvidos.</value></data>
+  <data name="PatchDesfazer" xml:space="preserve"><value>Desfazer o patch: os arquivos voltam ao estado de antes.</value></data>
+  <data name="PatchAmContinuar" xml:space="preserve"><value>Continuar o git am com este patch resolvido.</value></data>
+  <data name="PatchAmPular" xml:space="preserve"><value>Pular este patch e seguir com os próximos.</value></data>
+  <data name="PatchAmAbortar" xml:space="preserve"><value>Abortar o git am: a branch volta ao estado de antes.</value></data>
+  <data name="PatchAmConflitoDescricao" xml:space="preserve"><value>O git am parou em conflito no patch "{0}".</value></data>
+  <data name="PatchAmPausado" xml:space="preserve"><value>git am pausado: continue, pule ou aborte pelo menu do projeto.</value></data>
+  <data name="PatchAmAbortado" xml:space="preserve"><value>git am abortado.</value></data>
+  <data name="PatchAmComPulados" xml:space="preserve"><value>{0} criados; patches pulados: {1}.</value></data>
+  <data name="LadoUsarDoPatch" xml:space="preserve"><value>Usar do patch</value></data>
+  <data name="LadoPatchAplicado" xml:space="preserve"><value>(patch sendo aplicado)</value></data>
 </root>

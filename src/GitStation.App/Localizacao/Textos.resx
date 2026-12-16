@@ -1725,4 +1725,59 @@ Log: {1}</value></data>
   <data name="WorktreeIrParaEssaMensagem" xml:space="preserve"><value>{0} já está aberta em {1}. O git não deixa a mesma branch aberta em duas pastas: trabalhe nela por lá.</value></data>
   <data name="ConfigPastaDasWorktrees" xml:space="preserve"><value>Pasta sugerida para uma worktree nova</value></data>
   <data name="ConfigPastaDasWorktreesDica" xml:space="preserve"><value>{pai} é a pasta onde está o projeto, {repo} o nome dele e {branch} a branch (sem caracteres inválidos). Padrão: {pai}\{repo}.worktrees\{branch}.</value></data>
+  <data name="ComandoAplicarPatch" xml:space="preserve"><value>Aplicar patch</value></data>
+  <data name="ComandoAplicarPatchMenu" xml:space="preserve"><value>Aplicar patch…</value></data>
+  <data name="PatchTitulo" xml:space="preserve"><value>Aplicar patch · {0}</value></data>
+  <data name="PatchColar" xml:space="preserve"><value>Colar</value></data>
+  <data name="PatchAbrirArquivo" xml:space="preserve"><value>Abrir arquivo…</value></data>
+  <data name="PatchDicaDaOrigem" xml:space="preserve"><value>Cole da área de transferência (Ctrl+V), abra um .patch ou .diff, ou arraste o arquivo para esta janela.</value></data>
+  <data name="PatchArquivosDoPatch" xml:space="preserve"><value>Arquivos do patch</value></data>
+  <data name="PatchSemPatchTitulo" xml:space="preserve"><value>Nenhum patch ainda</value></data>
+  <data name="PatchSemPatchDescricao" xml:space="preserve"><value>Copie um patch (git diff, git format-patch ou Copiar patch do diff) e clique em Colar, ou abra o arquivo.</value></data>
+  <data name="PatchSelecioneArquivo" xml:space="preserve"><value>Selecione um arquivo para ver o que o patch muda nele.</value></data>
+  <data name="PatchSemArquivos" xml:space="preserve"><value>O patch não tem arquivos.</value></data>
+  <data name="PatchOndeAplicar" xml:space="preserve"><value>Onde aplicar</value></data>
+  <data name="PatchDestinoPasta" xml:space="preserve"><value>Pasta de trabalho</value></data>
+  <data name="PatchDestinoPastaDica" xml:space="preserve"><value>git apply: muda os arquivos na pasta, sem mexer no staging.</value></data>
+  <data name="PatchDestinoPastaEStaging" xml:space="preserve"><value>Pasta e staging</value></data>
+  <data name="PatchDestinoPastaEStagingDica" xml:space="preserve"><value>git apply --index: muda a pasta e já põe as alterações no staging.</value></data>
+  <data name="PatchDestinoStaging" xml:space="preserve"><value>Só staging</value></data>
+  <data name="PatchDestinoStagingDica" xml:space="preserve"><value>git apply --cached: põe as alterações só no staging; a pasta não muda.</value></data>
+  <data name="PatchDestinoDoAm" xml:space="preserve"><value>O git am aplica na pasta e no staging e cria um commit por patch.</value></data>
+  <data name="PatchCriarCommit" xml:space="preserve"><value>Criar commit com autor e mensagem originais (git am)</value></data>
+  <data name="PatchAutor" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="PatchAutorVarios" xml:space="preserve"><value>{0} · {1} ({2} commits)</value></data>
+  <data name="PatchAplicar" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="PatchCriarCommits" xml:space="preserve"><value>Criar commits</value></data>
+  <data name="PatchDaAreaDeTransferencia" xml:space="preserve"><value>Da área de transferência</value></data>
+  <data name="PatchNenhumPatch" xml:space="preserve"><value>Nenhum patch</value></data>
+  <data name="PatchColeOuAbra" xml:space="preserve"><value>Cole ou abra um patch para conferir.</value></data>
+  <data name="PatchAreaSemPatch" xml:space="preserve"><value>A área de transferência não tem um patch: o texto precisa começar com diff --git ou com From &lt;hash&gt;.</value></data>
+  <data name="PatchFiltroDoArquivo" xml:space="preserve"><value>Patch (*.patch;*.diff)|*.patch;*.diff|Todos os arquivos (*.*)|*.*</value></data>
+  <data name="PatchArquivoGrande" xml:space="preserve"><value>O arquivo passa de 32 MB: não parece um patch.</value></data>
+  <data name="PatchNaoLeuArquivo" xml:space="preserve"><value>Não deu para ler o arquivo: {0}</value></data>
+  <data name="PatchRenomeadoDe" xml:space="preserve"><value>renomeado de {0}</value></data>
+  <data name="PatchAlteradoLocalmente" xml:space="preserve"><value>alterado localmente</value></data>
+  <data name="PatchBinario" xml:space="preserve"><value>binário</value></data>
+  <data name="PatchEtiquetaNovo" xml:space="preserve"><value>Novo</value></data>
+  <data name="PatchEtiquetaExcluido" xml:space="preserve"><value>Excluído</value></data>
+  <data name="PatchEtiquetaEncaixa" xml:space="preserve"><value>Encaixa</value></data>
+  <data name="PatchEtiquetaTresVias" xml:space="preserve"><value>Em 3 vias</value></data>
+  <data name="PatchEtiquetaConflito" xml:space="preserve"><value>Conflito</value></data>
+  <data name="PatchEtiquetaNaoEncaixa" xml:space="preserve"><value>Não encaixa</value></data>
+  <data name="PatchConferindo" xml:space="preserve"><value>Conferindo o patch…</value></data>
+  <data name="PatchAvisoAlteracoesLocais" xml:space="preserve"><value>Já têm alterações locais: {0}</value></data>
+  <data name="PatchEncaixa" xml:space="preserve"><value>O patch encaixa em todos os arquivos.</value></data>
+  <data name="PatchEncaixaCommits" xml:space="preserve"><value>O patch encaixa: cada patch vira um commit com o autor e a mensagem originais.</value></data>
+  <data name="PatchEncaixaEmTresVias" xml:space="preserve"><value>Encaixa pelo merge em 3 vias, sem conflito.</value></data>
+  <data name="PatchEncaixaComConflito" xml:space="preserve"><value>Só encaixa em 3 vias, com conflito em {0}: o resolvedor de conflito abre ao aplicar.</value></data>
+  <data name="PatchNaoEncaixa" xml:space="preserve"><value>O patch não encaixa, nem em 3 vias. Recusados: {0}.</value></data>
+  <data name="PatchNaoEncaixaStaging" xml:space="preserve"><value>O patch não encaixa no staging. Recusados: {0}. O merge em 3 vias só vale com a pasta como destino.</value></data>
+  <data name="PatchSemDiffBinario" xml:space="preserve"><value>Arquivo binário: sem diff de texto.</value></data>
+  <data name="PatchSoTrechos" xml:space="preserve"><value>O patch não encaixa direto neste arquivo: aparecem só os trechos do patch, não o arquivo inteiro.</value></data>
+  <data name="PatchLadoAtual" xml:space="preserve"><value>Atual</value></data>
+  <data name="PatchLadoNoStaging" xml:space="preserve"><value>No staging</value></data>
+  <data name="PatchLadoComPatch" xml:space="preserve"><value>Com o patch</value></data>
+  <data name="PatchLadoTrechoAntes" xml:space="preserve"><value>Trechos: como o patch espera</value></data>
+  <data name="PatchLadoTrechoDepois" xml:space="preserve"><value>Trechos: como o patch deixa</value></data>
 </root>

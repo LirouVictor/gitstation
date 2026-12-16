@@ -28,6 +28,8 @@ public static class OperacoesDeLoteExtensions
             .AddSingleton<ComDevelopEmLote>()
             .AddSingleton<Revert.RevertEmProjeto>()
             .AddSingleton<Reset.ResetEmProjeto>()
+            .AddSingleton<Patch.LeitorDePatch>()
+            .AddSingleton<Patch.AplicarPatch>()
             .AddSingleton<LimpezaEmLote>()
             .AddSingleton<DesfazerCommitEmLote>()
             .AddSingleton<DivergenciaEmLote>()
