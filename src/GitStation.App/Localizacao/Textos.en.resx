@@ -1652,7 +1652,7 @@ Log: {1}</value></data>
   <data name="WorktreeSemIgnorados" xml:space="preserve"><value>The project has no ignored files to copy (build and package folders are left out).</value></data>
   <data name="WorktreeCriar" xml:space="preserve"><value>Create worktree</value></data>
   <data name="WorktreeDepoisDeCriar" xml:space="preserve"><value>After creating</value></data>
-  <data name="WorktreeDepoisEditor" xml:space="preserve"><value>Open in the editor (VS Code)</value></data>
+  <data name="WorktreeDepoisEditor" xml:space="preserve"><value>Open in the editor ({0})</value></data>
   <data name="WorktreeDepoisNada" xml:space="preserve"><value>Just create (shows up in the grid under {0})</value></data>
   <data name="WorktreeDepoisPasta" xml:space="preserve"><value>Open the folder</value></data>
   <data name="WorktreeDescartarAlteracoes" xml:space="preserve"><value>Discard the changes</value></data>
@@ -1725,4 +1725,14 @@ Log: {1}</value></data>
   <data name="WorktreeIrParaEssaMensagem" xml:space="preserve"><value>{0} is already open in {1}. Git doesn't allow the same branch open in two folders: work on it there.</value></data>
   <data name="ConfigPastaDasWorktrees" xml:space="preserve"><value>Suggested folder for a new worktree</value></data>
   <data name="ConfigPastaDasWorktreesDica" xml:space="preserve"><value>{pai} is the folder that holds the project, {repo} its name and {branch} the branch (without invalid characters). Default: {pai}\{repo}.worktrees\{branch}.</value></data>
+  <data name="EditorNaoAbriu" xml:space="preserve"><value>The editor {0} did not open</value></data>
+  <data name="ConfigEditorDasPastas" xml:space="preserve"><value>Editor to open worktrees (.exe; empty = VS Code, if installed)</value></data>
+  <data name="ConfigArgumentosDoEditor" xml:space="preserve"><value>Editor arguments</value></data>
+  <data name="ConfigArgumentosDoEditorDica" xml:space="preserve"><value>{pasta} becomes the worktree folder; without {pasta}, it goes at the end. Example: --new-window {pasta}</value></data>
+  <data name="ConfigEscolhaEditor" xml:space="preserve"><value>Choose the editor executable</value></data>
+  <data name="ConfigExecutaveis" xml:space="preserve"><value>Executables</value></data>
+  <data name="EsquecidosMais" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="EsquecidosMostrarMenos" xml:space="preserve"><value>Show less</value></data>
+  <data name="EsquecidosRecolher" xml:space="preserve"><value>Collapse forgotten items</value></data>
+  <data name="EsquecidosExpandir" xml:space="preserve"><value>Show forgotten items</value></data>
 </root>

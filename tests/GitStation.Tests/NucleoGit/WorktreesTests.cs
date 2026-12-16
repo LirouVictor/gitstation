@@ -271,4 +271,23 @@ public sealed class WorktreesTests : NucleoGitBase
         Directory.Exists(Repo.Caminho).Should().BeTrue();
         Repo.Rodar("stash", "list", "--format=%gs").Should().Contain("worktree a");
     }
+
+    [Fact]
+    public void Editor_monta_os_argumentos_com_a_pasta_e_recusa_executavel_que_nao_existe()
+    {
+        var pasta = @"C:\x\minha pasta";
+        EditorDaPasta.Argumentos("{pasta}", pasta).Should().Equal(pasta);
+        EditorDaPasta.Argumentos("", pasta).Should().Equal(pasta);
+        EditorDaPasta.Argumentos("--new-window \"{pasta}\"", pasta).Should().Equal("--new-window", pasta);
+        EditorDaPasta.Argumentos("-n", pasta).Should().Equal(new[] { "-n", pasta }, "sem {pasta}, a pasta vai no fim");
+
+        EditorDaPasta.Validar("").Should().BeNull();
+        EditorDaPasta.Validar(Path.Combine(Repo.Raiz, "nao-existe.exe")).Should().NotBeNull();
+        EditorDaPasta.Validar("editor.exe").Should().NotBeNull("caminho relativo não serve");
+        var semEditor = new GitStation.Core.Configuracoes.ConfiguracoesGerais
+        {
+            Caminhos = new() { Editor = Path.Combine(Repo.Raiz, "nao-existe.exe") },
+        };
+        semEditor.Validar()!.Causa.Should().Contain("nao-existe.exe");
+    }
 }

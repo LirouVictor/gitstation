@@ -40,7 +40,7 @@ public partial class JanelaNovaWorktreeEmLote : JanelaBase, IJanelaComParametro,
     int _validacao;
 
     public JanelaNovaWorktreeEmLote(ContextoDeJanela contexto, NovaWorktreeEmLote lote, SugestoesDeBranches sugestoes, CriacaoDeWorktree criacao,
-        PreferenciasDeWorktrees preferencias) : base(contexto)
+        PreferenciasDeWorktrees preferencias, EditorDeCodigo editor) : base(contexto)
     {
         (_lote, _sugestoes, _criacao, _preferencias) = (lote, sugestoes, criacao, preferencias);
         InitializeComponent();
@@ -50,7 +50,7 @@ public partial class JanelaNovaWorktreeEmLote : JanelaBase, IJanelaComParametro,
             PlanejarAsync().SemEsperar();
         };
         DependencyPropertyDescriptor.FromProperty(CampoComSugestoes.TextProperty, typeof(CampoComSugestoes)).AddValueChanged(Base, (_, _) => Agendar());
-        AbrirNoEditor.IsEnabled = EditorDeCodigo.Existe;
+        AbrirNoEditor.IsEnabled = editor.Existe;
         ContentRendered += (_, _) => Branch.Focus();
         Closed += (_, _) => _espera.Stop();
     }

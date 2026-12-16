@@ -40,6 +40,7 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
     {
         (_projetos, _configuracao, _preferencias) = (projetos, configuracao, preferencias);
         _recolhida = preferencias.Valor.BarraRecolhida;
+        _esquecidosRecolhidos = preferencias.Valor.EsquecidosRecolhidos;
         (_modeloB, _modeloC, _modeloD) = Modelos(aparencia.Valor.Barra);
         aparencia.Alterado += p => (ModeloB, ModeloC, ModeloD) = Modelos(p.Barra);
         Reconstruir();
@@ -189,6 +190,56 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
     /// <summary>Cartão "Esquecidos": aparece se há stash guardado ou branch para limpar.</summary>
     public bool TemEsquecidos => TemStashes || TemBranchesParaLimpar;
 
+    /// <summary>
+    /// Recolhido pelo cabeçalho (lembrado): fica só a linha "Esquecidos" com o resumo. Quem tem muitos stashes não perde a lateral.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DicaDosEsquecidos))]
+    bool _esquecidosRecolhidos;
+
+    public string DicaDosEsquecidos => Textos.Ler(EsquecidosRecolhidos ? "EsquecidosExpandir" : "EsquecidosRecolher");
+
+    partial void OnEsquecidosRecolhidosChanged(bool value) => _preferencias.Alterar(p => p with { EsquecidosRecolhidos = value });
+
+    /// <summary>"12 branches · 9 stashes", no cabeçalho do cartão recolhido.</summary>
+    [ObservableProperty]
+    string _resumoDosEsquecidos = "";
+
+    /// <summary>Expandido, a lista mostra os stashes mais antigos; "+N mais" mostra o resto ali mesmo.</summary>
+    public const int StashesNaLateral = 5;
+
+    /// <summary>Os stashes da lista: os <see cref="StashesNaLateral"/> mais antigos ou, depois de "+N mais", todos.</summary>
+    public ObservableCollection<StashDaLateral> StashesVisiveis { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TextoDosOutrosStashes))]
+    bool _todosOsStashes;
+
+    partial void OnTodosOsStashesChanged(bool value) => MostrarStashes();
+
+    public bool TemMaisStashes => Stashes.Count > StashesNaLateral;
+
+    public string TextoDosOutrosStashes => TodosOsStashes ? Textos.Ler("EsquecidosMostrarMenos")
+        : Textos.Formatar("EsquecidosMais", Stashes.Count - StashesNaLateral);
+
+    void MostrarStashes()
+    {
+        StashesVisiveis.Clear();
+        foreach (var stash in TodosOsStashes ? Stashes : Stashes.Take(StashesNaLateral)) StashesVisiveis.Add(stash);
+        OnPropertyChanged(nameof(TemMaisStashes));
+        OnPropertyChanged(nameof(TextoDosOutrosStashes));
+    }
+
+    void ResumirEsquecidos()
+    {
+        var partes = new List<string>();
+        if (TemBranchesParaLimpar) partes.Add(GitStation.Core.Plural.De(_branchesParaLimpar, "Branches"));
+        if (Stashes.Count > 0) partes.Add(GitStation.Core.Plural.De(Stashes.Sum(s => s.Quantidade), "EsquecidosStashes"));
+        ResumoDosEsquecidos = string.Join(" · ", partes);
+    }
+
+    int _branchesParaLimpar;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TemEsquecidos))]
     bool _temBranchesParaLimpar;
@@ -212,6 +263,8 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
         TextoDasBranches = Textos.Formatar("BranchesParaLimparQuantidade", GitStation.Core.Plural.De(sumiu + backups, "Branches"), projetos);
         DicaDasBranches = Textos.Formatar("BranchesParaLimparDica", sumiu, backups, projetos);
         TemBranchesParaLimpar = sumiu + backups > 0;
+        _branchesParaLimpar = sumiu + backups;
+        ResumirEsquecidos();
     }
 
     /// <summary>Projetos com stash guardado, o mais antigo primeiro.</summary>
@@ -228,6 +281,8 @@ public sealed partial class BarraLateralViewModel : ObservableObject, IDisposabl
         foreach (var (projeto, stashes) in lidos.OrderBy(l => l.Stashes.MaisAntigo).ThenBy(l => l.Projeto.Nome, StringComparer.CurrentCultureIgnoreCase))
             Stashes.Add(new StashDaLateral(projeto, stashes, agora));
         TemStashes = Stashes.Count > 0;
+        MostrarStashes();
+        ResumirEsquecidos();
     }
 
     int Contar(string id) => _projetos.DoGrupo(id).Count;

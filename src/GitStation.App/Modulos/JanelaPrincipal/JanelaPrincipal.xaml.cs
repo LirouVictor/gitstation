@@ -367,6 +367,11 @@ public partial class JanelaPrincipal : JanelaBase
         if ((sender as FrameworkElement)?.DataContext is StashDaLateral item) _ = _acoes.VerStashesDoProjetoAsync(item.Projeto);
     }
 
+    void AoClicarCabecalhoEsquecidos(object sender, MouseButtonEventArgs e) =>
+        _modelo.BarraLateral.EsquecidosRecolhidos = !_modelo.BarraLateral.EsquecidosRecolhidos;
+
+    void AoClicarMaisStashes(object sender, MouseButtonEventArgs e) => _modelo.BarraLateral.TodosOsStashes = !_modelo.BarraLateral.TodosOsStashes;
+
     void AoClicarBranchesParaLimpar(object sender, MouseButtonEventArgs e) =>
         _ = _manutencao.LimparSobrasAsync(_modelo.BarraLateral.ProjetosParaLimpar);
 
@@ -392,6 +397,15 @@ public partial class JanelaPrincipal : JanelaBase
         if (e.OriginalSource is not DependencyObject origem || Ancestral<DataGridColumnHeader>(origem) is not null) return;
         // Qualquer clique numa linha (caixa, menu, a própria linha) a torna a atual: a anterior não fica para trás.
         if (Ancestral<DataGridRow>(origem) is { Item: ItemDeProjeto atual }) Grade.SelectedItem = atual;
+        // A etiqueta das worktrees troca o estado aqui, no túnel: no MouseDown a grade pega a captura do mouse (seleção por
+        // arraste) depois do ToggleButton, que perde o IsPressed e não dá o clique.
+        if (Ancestral<ToggleButton>(origem) is { DataContext: ItemDeProjeto { TemWorktrees: true } principal } alternador
+            && alternador.Style == FindResource("AlternadorDeWorktrees"))
+        {
+            principal.WorktreesExpandidas = !principal.WorktreesExpandidas;
+            e.Handled = true;
+            return;
+        }
         if (Ancestral<ButtonBase>(origem) is not null) return;
         if (Ancestral<DataGridRow>(origem) is { Item: ItemDeProjeto item })
         {

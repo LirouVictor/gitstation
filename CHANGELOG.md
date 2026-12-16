@@ -1,5 +1,16 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+### Melhorado
+
+- Configurações > Caminhos ganhou o editor que abre as worktrees: o caminho do executável (com Escolher…) e os argumentos, com {pasta} no lugar da pasta. Vazio, continua o VS Code; sem nenhum editor, abre a pasta. Vale para Abrir no editor na grade e na janela Worktrees, para "Depois de criar" e para o lote. Um executável que não existe é recusado ao salvar, e se ele sumir depois o app avisa em vez de abrir outro editor.
+- O cartão Esquecidos da lateral recolhe pelo cabeçalho (fica lembrado) e, recolhido, mostra só o resumo, como "12 branches · 16 stashes". Expandido, lista os 5 projetos com stash mais antigo e "+N mais" mostra o resto ali mesmo.
+
+### Corrigido
+
+- Clicar na etiqueta de worktrees da grade não recolhia as linhas das worktrees. Agora recolhe e expande, e o estado fica lembrado por projeto ao reabrir o app.
+
 ## 0.3.3 - 2026-12-16
 
 ### Novo

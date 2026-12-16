@@ -427,40 +427,71 @@
           </Border>
 
           <!-- Esquecidos: branches para limpar (upstream apagado, backup antigo) e projetos com stash guardado, o mais antigo
-               primeiro. Cada linha some quando não há nada; sem nenhuma, o cartão some. -->
+               primeiro. Cada linha some quando não há nada; sem nenhuma, o cartão some. O cabeçalho recolhe o cartão (lembrado) e
+               mostra o resumo; expandido, a lista tem os 5 stashes mais antigos e "+N mais" mostra o resto ali mesmo. -->
           <Border x:Name="CartaoEsquecidos" Style="{StaticResource CartaoLateral}"
                   Visibility="{Binding BarraLateral.TemEsquecidos, Converter={x:Static c:Conversores.VisivelSe}}">
             <StackPanel>
-              <TextBlock Text="{loc:Texto EsquecidosMaiusculo}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" Margin="6,0,0,4"/>
-              <c:ItemClicavel x:Name="LinhaBranchesParaLimpar" Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding BarraLateral.DicaDasBranches}"
-                              MouseLeftButtonUp="AoClicarBranchesParaLimpar" AutomationProperties.Name="{loc:Texto BranchesParaLimpar}"
-                              AutomationProperties.ItemStatus="{Binding BarraLateral.TextoDasBranches}"
-                              Visibility="{Binding BarraLateral.TemBranchesParaLimpar, Converter={x:Static c:Conversores.VisivelSe}}">
-                <!-- Duas linhas, como os grupos: "Branches para limpar" e a contagem não cabem lado a lado na lateral. -->
+              <c:ItemClicavel x:Name="CabecalhoEsquecidos" Style="{StaticResource LinhaDeGrupo}" Padding="6,2,6,3" Margin="0,0,0,2"
+                              MouseLeftButtonUp="AoClicarCabecalhoEsquecidos" ToolTip="{Binding BarraLateral.DicaDosEsquecidos}"
+                              AutomationProperties.Name="{Binding BarraLateral.DicaDosEsquecidos}" AutomationProperties.ItemStatus="{Binding BarraLateral.ResumoDosEsquecidos}">
+                <!-- Recolhido, o resumo vai na linha de baixo, como a contagem dos grupos: ao lado do título não cabe na lateral. -->
                 <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                  <ui:SymbolIcon Symbol="Branch24" FontSize="15" Foreground="{DynamicResource Tema.TextoFraco}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1,2,0,0"/>
-                  <StackPanel Grid.Column="1" Style="{StaticResource Esmaece}">
-                    <TextBlock Text="{loc:Texto BranchesParaLimpar}" Foreground="{DynamicResource Tema.Texto}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding BarraLateral.TextoDasBranches}" Style="{StaticResource ContagemDoGrupo}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
-                  </StackPanel>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <ui:SymbolIcon x:Name="SetaDosEsquecidos" FontSize="11" Foreground="{DynamicResource Tema.TextoFraco}"
+                                 Margin="0,0,5,0" VerticalAlignment="Center">
+                    <ui:SymbolIcon.Style>
+                      <Style TargetType="ui:SymbolIcon">
+                        <Setter Property="Symbol" Value="ChevronDown16"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding BarraLateral.EsquecidosRecolhidos}" Value="True"><Setter Property="Symbol" Value="ChevronRight16"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </ui:SymbolIcon.Style>
+                  </ui:SymbolIcon>
+                  <TextBlock Grid.Column="1" Text="{loc:Texto EsquecidosMaiusculo}" Style="{StaticResource Texto.Legenda}" FontWeight="SemiBold" TextWrapping="NoWrap" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BarraLateral.ResumoDosEsquecidos}" Style="{StaticResource ContagemDoGrupo}"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                             Visibility="{Binding BarraLateral.EsquecidosRecolhidos, Converter={x:Static c:Conversores.VisivelSe}}"/>
                 </Grid>
               </c:ItemClicavel>
-              <ItemsControl x:Name="ListaDeStashes" ItemsSource="{Binding BarraLateral.Stashes}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate DataType="{x:Type vm:StashDaLateral}">
-                    <c:ItemClicavel Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarStash"
-                                    AutomationProperties.Name="{Binding Nome}" AutomationProperties.ItemStatus="{Binding Texto}">
-                      <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <ui:SymbolIcon Symbol="Box24" FontSize="15" Foreground="{DynamicResource Tema.TextoFraco}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="1,0,0,0"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Nome}" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Esmaece}"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Texto}" Style="{StaticResource ContagemDoGrupo}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                      </Grid>
-                    </c:ItemClicavel>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+              <StackPanel Visibility="{Binding BarraLateral.EsquecidosRecolhidos, Converter={x:Static c:Conversores.OcultoSe}}">
+                <c:ItemClicavel x:Name="LinhaBranchesParaLimpar" Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding BarraLateral.DicaDasBranches}"
+                                MouseLeftButtonUp="AoClicarBranchesParaLimpar" AutomationProperties.Name="{loc:Texto BranchesParaLimpar}"
+                                AutomationProperties.ItemStatus="{Binding BarraLateral.TextoDasBranches}"
+                                Visibility="{Binding BarraLateral.TemBranchesParaLimpar, Converter={x:Static c:Conversores.VisivelSe}}">
+                  <!-- Duas linhas, como os grupos: "Branches para limpar" e a contagem não cabem lado a lado na lateral. -->
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="Branch24" FontSize="15" Foreground="{DynamicResource Tema.TextoFraco}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1,2,0,0"/>
+                    <StackPanel Grid.Column="1" Style="{StaticResource Esmaece}">
+                      <TextBlock Text="{loc:Texto BranchesParaLimpar}" Foreground="{DynamicResource Tema.Texto}" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding BarraLateral.TextoDasBranches}" Style="{StaticResource ContagemDoGrupo}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                    </StackPanel>
+                  </Grid>
+                </c:ItemClicavel>
+                <ItemsControl x:Name="ListaDeStashes" ItemsSource="{Binding BarraLateral.StashesVisiveis}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:StashDaLateral}">
+                      <c:ItemClicavel Style="{StaticResource LinhaDeGrupo}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarStash"
+                                      AutomationProperties.Name="{Binding Nome}" AutomationProperties.ItemStatus="{Binding Texto}">
+                        <Grid>
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                          <ui:SymbolIcon Symbol="Box24" FontSize="15" Foreground="{DynamicResource Tema.TextoFraco}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="1,0,0,0"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Nome}" Foreground="{DynamicResource Tema.Texto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Esmaece}"/>
+                          <TextBlock Grid.Column="2" Text="{Binding Texto}" Style="{StaticResource ContagemDoGrupo}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </Grid>
+                      </c:ItemClicavel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <c:ItemClicavel x:Name="LinhaMaisStashes" Style="{StaticResource LinhaDeGrupo}" Padding="28,3,6,4" MouseLeftButtonUp="AoClicarMaisStashes"
+                                AutomationProperties.Name="{Binding BarraLateral.TextoDosOutrosStashes}"
+                                Visibility="{Binding BarraLateral.TemMaisStashes, Converter={x:Static c:Conversores.VisivelSe}}">
+                  <TextBlock Text="{Binding BarraLateral.TextoDosOutrosStashes}" Style="{StaticResource ContagemDoGrupo}" Foreground="{DynamicResource Tema.Azul}"/>
+                </c:ItemClicavel>
+              </StackPanel>
             </StackPanel>
           </Border>
 

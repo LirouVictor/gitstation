@@ -1,5 +1,16 @@
 # GitStation release history
 
+## In development
+
+### Improved
+
+- Settings > Paths got the editor that opens worktrees: the executable path (with Choose…) and the arguments, with {pasta} standing for the folder. Empty, it is still VS Code; with no editor at all, the folder opens. It applies to Open in editor in the grid and in the Worktrees window, to "After creating" and to the batch. An executable that does not exist is refused on save, and if it disappears later the app warns instead of opening another editor.
+- The Forgotten card in the sidebar collapses from its header (remembered) and, collapsed, shows only the summary, like "12 branches · 16 stashes". Expanded, it lists the 5 projects with the oldest stash and "+N more" shows the rest right there.
+
+### Fixed
+
+- Clicking the worktrees tag in the grid did not collapse the worktree rows. It now collapses and expands them, and the state is remembered per project when the app reopens.
+
 ## 0.3.3 - 2026-12-16
 
 ### New

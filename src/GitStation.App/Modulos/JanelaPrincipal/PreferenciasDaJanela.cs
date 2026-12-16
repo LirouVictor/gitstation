@@ -10,7 +10,8 @@ public sealed record PreferenciasDaJanela(
     string PaletaDaSintaxe = "", bool MostrarPasta = true, bool RecolherDiff = true, bool IgnorarEspacosDiff = true, bool IgnorarFimDeLinhaDiff = true,
     bool UmaColunaDiff = false, bool QuebrarLinhasDiff = false, double LarguraDaListaDiff = 240,
     IReadOnlyList<ColunaPreferida>? ColunasDosProjetos = null, IReadOnlyList<ColunaPreferida>? ColunasDosCommits = null,
-    IReadOnlyList<string>? OrdemDosProjetos = null, IReadOnlyList<string>? ColunasOcultas = null)
+    IReadOnlyList<string>? OrdemDosProjetos = null, IReadOnlyList<string>? ColunasOcultas = null,
+    IReadOnlyList<string>? WorktreesRecolhidas = null, bool EsquecidosRecolhidos = false)
 {
     public const string Nome = "janela-principal";
 }

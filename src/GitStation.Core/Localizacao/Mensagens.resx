@@ -962,4 +962,8 @@
   <data name="WorktreeRegistradas_Outros" xml:space="preserve"><value>{0} registradas</value></data>
   <data name="WorktreeSemPasta_Um" xml:space="preserve"><value>{0} com a pasta apagada</value></data>
   <data name="WorktreeSemPasta_Outros" xml:space="preserve"><value>{0} com a pasta apagada</value></data>
+  <data name="EditorNaoEncontrado" xml:space="preserve"><value>Editor não encontrado: {0}</value></data>
+  <data name="EditorEscolha" xml:space="preserve"><value>Escolha o executável (.exe) do editor em Configurações &gt; Caminhos, ou deixe o campo vazio para usar o VS Code.</value></data>
+  <data name="EsquecidosStashes_Um" xml:space="preserve"><value>{0} stash</value></data>
+  <data name="EsquecidosStashes_Outros" xml:space="preserve"><value>{0} stashes</value></data>
 </root>

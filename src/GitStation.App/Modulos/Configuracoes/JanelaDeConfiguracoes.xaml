@@ -96,6 +96,19 @@
             <Button Content="{loc:Texto Escolher}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherTortoise"/>
             <TextBox Text="{Binding TortoiseGit, UpdateSourceTrigger=PropertyChanged}"/>
           </DockPanel>
+          <TextBlock Text="{loc:Texto ConfigEditorDasPastas}" Style="{StaticResource Rotulo}"/>
+          <DockPanel>
+            <Button Content="{loc:Texto Escolher}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AoEscolherEditor"/>
+            <TextBox Text="{Binding EditorDasPastas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Texto ConfigEditorDasPastas}"/>
+          </DockPanel>
+          <DockPanel Margin="0,6,0,0" Visibility="{Binding TemAvisoDoEditor, Converter={x:Static c:Conversores.VisivelSe}}">
+            <ui:SymbolIcon Symbol="ErrorCircle16" FontSize="14" Foreground="{DynamicResource Tema.Vermelho}" Margin="0,0,6,0" VerticalAlignment="Top"/>
+            <TextBlock Text="{Binding AvisoDoEditor}" Style="{StaticResource Texto.Legenda}" Foreground="{DynamicResource Tema.Vermelho}" TextWrapping="Wrap"/>
+          </DockPanel>
+          <TextBlock Text="{loc:Texto ConfigArgumentosDoEditor}" Style="{StaticResource Rotulo}"/>
+          <TextBox Text="{Binding ArgumentosDoEditor, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Fonte.Mono}"
+                   AutomationProperties.Name="{loc:Texto ConfigArgumentosDoEditor}"/>
+          <TextBlock Text="{loc:Texto ConfigArgumentosDoEditorDica}" Style="{StaticResource Ajuda}"/>
         </StackPanel>
       </ScrollViewer>
 

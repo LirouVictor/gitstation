@@ -151,6 +151,18 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     [ObservableProperty]
     string _tortoiseGit = "";
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AvisoDoEditor), nameof(TemAvisoDoEditor))]
+    string _editorDasPastas = "";
+
+    [ObservableProperty]
+    string _argumentosDoEditor = Core.Worktrees.EditorDaPasta.PadraoDosArgumentos;
+
+    /// <summary>Aviso embaixo do campo do editor: o executável não existe (salvar recusa), ou qual será usado se vazio.</summary>
+    public string AvisoDoEditor => Core.Worktrees.EditorDaPasta.Validar(EditorDasPastas.Trim()) is { } erro ? erro.Causa : "";
+
+    public bool TemAvisoDoEditor => AvisoDoEditor.Length > 0;
+
     // ---- Proteção
     [ObservableProperty]
     bool _bloquearPush;
@@ -227,7 +239,11 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     {
         Ssh = MontarSsh(),
         RegraDeCheckout = Checkout.Montar(),
-        Caminhos = _configuracoes.Atual.Caminhos with { WinMerge = WinMerge.Trim(), TortoiseGit = TortoiseGit.Trim() },
+        Caminhos = _configuracoes.Atual.Caminhos with
+        {
+            WinMerge = WinMerge.Trim(), TortoiseGit = TortoiseGit.Trim(), Editor = EditorDasPastas.Trim(),
+            ArgumentosDoEditor = ArgumentosDoEditor.Trim().Length > 0 ? ArgumentosDoEditor.Trim() : Core.Worktrees.EditorDaPasta.PadraoDosArgumentos,
+        },
         Git = new ConfigDeGit { FerramentaDeDiff = Diff?.Id ?? FerramentasDeDiff.Interno, FetchMinutos = minutos, FetchComTags = FetchComTags,
             EditorGpuNoNavegador = EditorGpuNoNavegador,
             PastaDasWorktrees = PastaDasWorktrees.Trim().Length > 0 ? PastaDasWorktrees.Trim() : Core.Worktrees.CriacaoDeWorktree.PadraoDaPasta },
@@ -250,7 +266,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     string EstadoEditado() => System.Text.Json.JsonSerializer.Serialize(new
     {
-        FetchMinutos, FetchAutomatico, FetchComTags, EditorGpuNoNavegador, PastaDasWorktrees, Diff, SaidaRecolhida, WinMerge, TortoiseGit,
+        FetchMinutos, FetchAutomatico, FetchComTags, EditorGpuNoNavegador, PastaDasWorktrees, Diff, SaidaRecolhida, WinMerge, TortoiseGit, EditorDasPastas, ArgumentosDoEditor,
         Ssh = MontarSsh(), Protecao = MontarProtecao(), Regra = Checkout.Montar(),
     });
 
@@ -271,6 +287,8 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         ChavePpk = c.Ssh.ChavePpk;
         WinMerge = c.Caminhos.WinMerge;
         TortoiseGit = c.Caminhos.TortoiseGit;
+        EditorDasPastas = c.Caminhos.Editor;
+        ArgumentosDoEditor = c.Caminhos.ArgumentosDoEditor;
         var p = _protecao.Atual;
         (BloquearPush, BloquearExclusao, ValidarCommit, AceitarTicket) = (p.BloquearPush, p.BloquearExclusao, p.ValidarCommit, p.AceitarTicket);
         BranchesProtegidas = string.Join(Environment.NewLine, p.Branches);

@@ -470,6 +470,27 @@ public sealed class LayoutOpcionalTests : IDisposable
     }
 
     [Fact]
+    public void Esquecidos_mostram_cinco_stashes_com_mais_e_recolhem_com_resumo_lembrado()
+    {
+        using var lateral = new BarraLateralViewModel(_projetos, _configuracao, _janela, _aparencia);
+        var agora = new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero);
+        lateral.AtualizarBranchesParaLimpar([(new Projeto("loja-web", @"C:\loja-web"), new BranchesSobrando(10, 2))]);
+        lateral.AtualizarStashes([.. Enumerable.Range(1, 8).Select(i => (new Projeto($"p{i}", $@"C:\p{i}"), new StashesDoProjeto(2, agora.AddDays(-i))))], agora);
+
+        lateral.StashesVisiveis.Select(s => s.Nome).Should().Equal("p8", "p7", "p6", "p5", "p4");
+        (lateral.TemMaisStashes, lateral.TextoDosOutrosStashes).Should().Be((true, "+3 mais"));
+        lateral.TodosOsStashes = true;
+        lateral.StashesVisiveis.Should().HaveCount(8);
+        lateral.TextoDosOutrosStashes.Should().Be("Mostrar menos");
+
+        lateral.ResumoDosEsquecidos.Should().Be("12 branches · 16 stashes");
+        lateral.EsquecidosRecolhidos = true;
+        _janela.Valor.EsquecidosRecolhidos.Should().BeTrue();
+        using var reaberta = new BarraLateralViewModel(_projetos, _configuracao, _janela, _aparencia);
+        reaberta.EsquecidosRecolhidos.Should().BeTrue("o cartão recolhido fica recolhido ao reabrir");
+    }
+
+    [Fact]
     public void Linha_de_branches_para_limpar_soma_os_projetos_e_o_cartao_some_sem_nada()
     {
         using var lateral = new BarraLateralViewModel(_projetos, _configuracao, _janela, _aparencia);

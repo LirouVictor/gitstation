@@ -122,6 +122,67 @@ public sealed class JanelasDeWorktreesTests
         });
     }
 
+    [Fact]
+    public void Editor_configurado_vale_no_lugar_do_vs_code_e_o_que_sumiu_da_erro_sem_abrir_nada()
+    {
+        var dados = Directory.CreateTempSubdirectory("gitstation-editor-");
+        try
+        {
+            var configuracoes = new GitStation.Core.Configuracoes.ServicoDeConfiguracoes(new PastaDeDados(dados.FullName));
+            var editor = new EditorDeCodigo(configuracoes);
+            var exe = Path.Combine(Environment.SystemDirectory, "where.exe");
+            configuracoes.Salvar(configuracoes.Atual with { Caminhos = new() { Editor = exe, ArgumentosDoEditor = "-n {pasta}" } }).EhOk.Should().BeTrue();
+            (editor.Executavel, editor.Nome, editor.Existe).Should().Be((exe, "where", true));
+
+            var sumiu = Path.Combine(dados.FullName, "sumiu.exe");
+            File.WriteAllText(sumiu, "");
+            configuracoes.Salvar(configuracoes.Atual with { Caminhos = new() { Editor = sumiu } }).EhOk.Should().BeTrue();
+            File.Delete(sumiu);
+            editor.Existe.Should().BeFalse("o configurado que sumiu não vira o VS Code sem avisar");
+            var aberto = editor.Abrir(dados.FullName);
+            aberto.EhOk.Should().BeFalse();
+            aberto.Erro.Causa.Should().Contain("sumiu.exe");
+            aberto.Erro.AcaoSugerida.Should().Contain("Configurações");
+        }
+        finally { dados.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public void Configuracoes_avisam_editor_que_nao_existe_e_recusam_salvar()
+    {
+        ComServicos(async servicos =>
+        {
+            var atualizador = new GitStation.Core.Atualizacao.ServicoDeInstalacoes(new SemInstalador(), new(null, null),
+                Path.Combine(Path.GetTempPath(), "gitstation-sem-atualizacao.json"), "0.3.3");
+            var janela = new GitStation.App.Modulos.Configuracoes.JanelaDeConfiguracoes(servicos.GetRequiredService<GitStation.App.Controles.ContextoDeJanela>(),
+                servicos.GetRequiredService<GitStation.App.Modulos.Configuracoes.ConfiguracoesViewModel>(),
+                servicos.GetRequiredService<GitStation.App.Modulos.Personalizacao.IconesViewModel>(),
+                new GitStation.App.Modulos.Instalacoes.SobreViewModel(atualizador, ModoDeInicio.Ler([])),
+                servicos.GetRequiredService<GitStation.App.Modulos.JanelaPrincipal.PainelDeProjetos>(),
+                servicos.GetRequiredService<GitStation.App.Modulos.Configuracoes.PainelDeGrupos>(),
+                servicos.GetRequiredService<GitStation.App.Modulos.Configuracoes.PainelTransferencia>());
+            janela.Receber("caminhos");
+            await ComJanela(janela, async () =>
+            {
+                var modelo = (GitStation.App.Modulos.Configuracoes.ConfiguracoesViewModel)janela.DataContext;
+                modelo.AvisoDoEditor.Should().BeEmpty("vazio usa o VS Code");
+                modelo.EditorDasPastas = @"C:\nao\existe\editor.exe";
+                modelo.ArgumentosDoEditor = "--new-window {pasta}";
+                modelo.AvisoDoEditor.Should().Contain("editor.exe");
+                await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                Capturar(janela, "configuracoes-editor");
+                var configuracoes = servicos.GetRequiredService<GitStation.Core.Configuracoes.ServicoDeConfiguracoes>();
+                configuracoes.Salvar(configuracoes.Atual with { Caminhos = new() { Editor = modelo.EditorDasPastas } }).EhOk.Should().BeFalse();
+                modelo.DescartarCommand.Execute(null); // sem isso, fechar pergunta das alterações pendentes e o teste fica preso no diálogo
+            });
+        });
+    }
+
+    sealed class SemInstalador : GitStation.Core.Atualizacao.IFabricaDeGerente
+    {
+        public GitStation.Core.Atualizacao.IGerenteDeInstalacao? Criar(string? origem, string? canal) => null;
+    }
+
     static void Clicar(ToggleButton botao)
     {
         botao.IsChecked = true;

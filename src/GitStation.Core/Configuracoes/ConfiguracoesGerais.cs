@@ -145,6 +145,12 @@ public sealed record ConfigDeCaminhos
 
     /// <summary>Pasta bin do TortoiseGit; vazio = procurar nos lugares de costume.</summary>
     public string TortoiseGit { get; init; } = "";
+
+    /// <summary>Executável do editor que abre as worktrees; vazio = o VS Code, se estiver instalado.</summary>
+    public string Editor { get; init; } = "";
+
+    /// <summary>Argumentos do editor, com <c>{pasta}</c> no lugar da pasta (ver <see cref="Worktrees.EditorDaPasta"/>).</summary>
+    public string ArgumentosDoEditor { get; init; } = Worktrees.EditorDaPasta.PadraoDosArgumentos;
 }
 
 /// <summary>Conteúdo de <c>configuracoes.json</c>. Raiz dos projetos e proteção de branches têm arquivo próprio.</summary>
@@ -173,6 +179,7 @@ public sealed record ConfiguracoesGerais
                 || !string.Equals(Path.GetExtension(Ssh.ChavePpk), ".ppk", StringComparison.OrdinalIgnoreCase) || !File.Exists(Ssh.ChavePpk)))
                 return new Erro(Mensagens.Ler("PpkNaoEncontrada"), Mensagens.Ler("PpkEscolha"));
         }
+        if (Worktrees.EditorDaPasta.Validar(Caminhos.Editor) is { } editor) return editor;
         return RegraDeCheckout.Validar();
     }
 }

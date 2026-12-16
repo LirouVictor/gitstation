@@ -112,7 +112,7 @@
       <Border Grid.Column="2" Style="{StaticResource Cartao.Padrao}" Padding="12,10">
         <StackPanel>
           <TextBlock Text="{loc:Texto WorktreeDepoisDeCriar}" FontWeight="SemiBold" Style="{StaticResource Texto.Corpo}" Margin="0,0,0,4"/>
-          <RadioButton x:Name="DepoisEditor" GroupName="Depois" Content="{loc:Texto WorktreeDepoisEditor}" Margin="0,4,0,0"/>
+          <RadioButton x:Name="DepoisEditor" GroupName="Depois" Margin="0,4,0,0"/>
           <RadioButton x:Name="DepoisPasta" GroupName="Depois" Content="{loc:Texto WorktreeDepoisPasta}" Margin="0,4,0,0"/>
           <RadioButton x:Name="DepoisNada" GroupName="Depois" Margin="0,4,0,0"/>
         </StackPanel>

@@ -29,8 +29,10 @@ public sealed record PedidoDeRemocao(PreviaDaRemocao Previa);
 public sealed class AcoesDeWorktrees(IProjetos projetos, IConfiguracaoDeProjetos configuracao, IServicoDeJanelas janelas,
     IServicoDeDialogos dialogos, CoordenadorDeOperacoes coordenador, AcoesGit acoes, CriacaoDeWorktree criacao,
     RemocaoDeWorktree remocao, GitAvancado avancado, PreferenciasDeWorktrees preferencias, NovaWorktreeEmLote lote,
-    RemoverWorktreesEmLote removerLote)
+    RemoverWorktreesEmLote removerLote, EditorDeCodigo editor)
 {
+    public EditorDeCodigo Editor => editor;
+
     /// <summary>A janela principal seleciona a linha da pasta (expandindo o principal) quando alguém pede "Ir para a worktree".</summary>
     public event Action<string>? IrParaPasta;
 
@@ -84,7 +86,7 @@ public sealed class AcoesDeWorktrees(IProjetos projetos, IConfiguracaoDeProjetos
             criada = resultado.Pasta;
             if (resultado.Avisos.Count > 0)
                 await dialogos.InformarAsync(Textos.Ler("WorktreeCopiaComAvisos"), string.Join(Environment.NewLine, resultado.Avisos));
-            Depois(resposta.DepoisDeCriar, resultado.Pasta);
+            await DepoisAsync(resposta.DepoisDeCriar, resultado.Pasta);
             IrPara(resultado.Pasta);
         });
         return criada;
@@ -100,7 +102,7 @@ public sealed class AcoesDeWorktrees(IProjetos projetos, IConfiguracaoDeProjetos
         foreach (var (principal, copiar) in resposta.Opcoes.Copiar) preferencias.Lembrar(principal, copiar, preferencias.DepoisDeCriar);
         var criadas = new List<string>();
         await acoes.Rodar(lote, resposta.Opcoes, resumo => criadas.AddRange(resumo.Itens.Where(i => i.Resultado.Dados is not null).Select(i => i.Resultado.Dados!.Pasta)));
-        if (resposta.AbrirNoEditor && criadas.Count > 0) AbrirNoEditor(resposta.Opcoes.PastaMae);
+        if (resposta.AbrirNoEditor && criadas.Count > 0) await AbrirNoEditorAsync(resposta.Opcoes.PastaMae);
         if (criadas.Count > 0) IrPara(criadas[0]);
     });
 
@@ -111,9 +113,9 @@ public sealed class AcoesDeWorktrees(IProjetos projetos, IConfiguracaoDeProjetos
         await acoes.Rodar(removerLote, new OpcoesDeRemocaoEmLote());
     });
 
-    static void Depois(string depois, string pasta)
+    async Task DepoisAsync(string depois, string pasta)
     {
-        if (depois == DepoisDeCriarWorktree.Editor) AbrirNoEditor(pasta);
+        if (depois == DepoisDeCriarWorktree.Editor) await AbrirNoEditorAsync(pasta);
         else if (depois == DepoisDeCriarWorktree.Pasta) AbrirPasta(pasta);
     }
 
@@ -205,18 +207,11 @@ public sealed class AcoesDeWorktrees(IProjetos projetos, IConfiguracaoDeProjetos
         if (Directory.Exists(pasta)) Iniciar(new ProcessStartInfo("explorer.exe", $"\"{pasta}\"") { UseShellExecute = false });
     }
 
-    /// <summary>VS Code (instalação do usuário, a da máquina ou o <c>code</c> do PATH); sem ele, abre a pasta.</summary>
-    public static void AbrirNoEditor(string pasta)
+    /// <summary>O editor configurado (ou o VS Code); sem nenhum, abre a pasta. Executável configurado que sumiu mostra o erro.</summary>
+    public async Task AbrirNoEditorAsync(string pasta)
     {
-        if (!Directory.Exists(pasta)) return;
-        if (EditorDeCodigo.Localizar() is not { } editor)
-        {
-            AbrirPasta(pasta);
-            return;
-        }
-        var info = new ProcessStartInfo(editor) { UseShellExecute = false, CreateNoWindow = true };
-        info.ArgumentList.Add(pasta);
-        Iniciar(info);
+        var aberto = Editor.Abrir(pasta);
+        if (!aberto.EhOk) await dialogos.MostrarErroAsync(aberto.Erro);
     }
 
     static void Iniciar(ProcessStartInfo info)
@@ -225,10 +220,49 @@ public sealed class AcoesDeWorktrees(IProjetos projetos, IConfiguracaoDeProjetos
     }
 }
 
-/// <summary>Onde está o VS Code nesta máquina.</summary>
-public static class EditorDeCodigo
+/// <summary>
+/// O editor que abre as pastas: o executável de Configurações &gt; Caminhos ou, vazio, o VS Code desta máquina. Sem nenhum dos dois,
+/// "Abrir no editor" abre a pasta.
+/// </summary>
+public sealed class EditorDeCodigo(ServicoDeConfiguracoes configuracoes)
 {
-    public static string? Localizar()
+    /// <summary>O executável que vai abrir a pasta (nulo se nenhum serve). O configurado que sumiu devolve nulo, não o VS Code.</summary>
+    public string? Executavel => configuracoes.Atual.Caminhos.Editor is { Length: > 0 } configurado
+        ? (EditorDaPasta.Validar(configurado) is null ? configurado : null)
+        : VsCode();
+
+    public bool Existe => Executavel is not null;
+
+    /// <summary>Nome para os textos ("VS Code", "idea64"…).</summary>
+    public string Nome => configuracoes.Atual.Caminhos.Editor is { Length: > 0 } configurado ? Path.GetFileNameWithoutExtension(configurado) : "VS Code";
+
+    /// <summary>Abre a pasta no editor; sem editor, abre a pasta no Explorer. Falha se o executável configurado não existe mais.</summary>
+    public Resultado<Nada> Abrir(string pasta)
+    {
+        if (!Directory.Exists(pasta)) return Resultado.Ok();
+        var caminhos = configuracoes.Atual.Caminhos;
+        if (EditorDaPasta.Validar(caminhos.Editor) is { } erro) return Resultado.Falha<Nada>(erro);
+        if (Executavel is not { } editor)
+        {
+            AcoesDeWorktrees.AbrirPasta(pasta);
+            return Resultado.Ok();
+        }
+        var info = new ProcessStartInfo(editor) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = pasta };
+        foreach (var argumento in caminhos.Editor.Length > 0 ? EditorDaPasta.Argumentos(caminhos.ArgumentosDoEditor, pasta) : [pasta])
+            info.ArgumentList.Add(argumento);
+        try
+        {
+            using var processo = Process.Start(info);
+            return Resultado.Ok();
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            return Resultado.Falha<Nada>(new Erro(Textos.Formatar("EditorNaoAbriu", Path.GetFileName(editor)), ex.Message));
+        }
+    }
+
+    /// <summary>VS Code: instalação do usuário, a da máquina ou o <c>code</c> do PATH.</summary>
+    public static string? VsCode()
     {
         string[] candidatos =
         [
@@ -243,6 +277,4 @@ public static class EditorDeCodigo
             .Where(p => File.Exists(Path.Combine(p, "code.cmd")))
             .Select(p => Path.GetFullPath(Path.Combine(p, "..", "Code.exe"))).FirstOrDefault(File.Exists);
     }
-
-    public static bool Existe => Localizar() is not null;
 }

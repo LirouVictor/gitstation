@@ -962,4 +962,8 @@
   <data name="WorktreeRegistradas_Outros" xml:space="preserve"><value>{0} registered</value></data>
   <data name="WorktreeSemPasta_Um" xml:space="preserve"><value>{0} with its folder deleted</value></data>
   <data name="WorktreeSemPasta_Outros" xml:space="preserve"><value>{0} with their folder deleted</value></data>
+  <data name="EditorNaoEncontrado" xml:space="preserve"><value>Editor not found: {0}</value></data>
+  <data name="EditorEscolha" xml:space="preserve"><value>Choose the editor executable (.exe) in Settings &gt; Paths, or leave the field empty to use VS Code.</value></data>
+  <data name="EsquecidosStashes_Um" xml:space="preserve"><value>{0} stash</value></data>
+  <data name="EsquecidosStashes_Outros" xml:space="preserve"><value>{0} stashes</value></data>
 </root>

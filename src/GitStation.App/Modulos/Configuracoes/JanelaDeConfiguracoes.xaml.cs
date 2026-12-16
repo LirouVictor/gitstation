@@ -139,6 +139,12 @@ public partial class JanelaDeConfiguracoes : JanelaBase, IJanelaComParametro
         if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).WinMerge = caixa.FileName;
     }
 
+    void AoEscolherEditor(object sender, RoutedEventArgs e)
+    {
+        var caixa = new OpenFileDialog { Title = Textos.Ler("ConfigEscolhaEditor"), Filter = $"{Textos.Ler("ConfigExecutaveis")} (*.exe)|*.exe" };
+        if (caixa.ShowDialog(this) == true) ((ConfiguracoesViewModel)DataContext).EditorDasPastas = caixa.FileName;
+    }
+
     void AoEscolherTortoise(object sender, RoutedEventArgs e)
     {
         var caixa = new OpenFolderDialog { Title = Textos.Ler("ConfigPastaTortoise") };

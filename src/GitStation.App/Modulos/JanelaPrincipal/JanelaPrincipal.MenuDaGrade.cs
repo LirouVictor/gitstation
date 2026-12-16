@@ -198,8 +198,8 @@ public partial class JanelaPrincipal
         menu.Items.Add(Entrada(Textos.Ler("WorktreeGerenciar"), "FolderLink", () => worktrees.AbrirJanelaAsync(projeto).SemEsperar()));
         if (!projeto.EhWorktree) return menu;
         menu.Items.Add(new Separator());
-        if (Worktrees.EditorDeCodigo.Existe)
-            menu.Items.Add(Entrada(Textos.Ler("WorktreeAbrirNoEditor"), "Code", () => Worktrees.AcoesDeWorktrees.AbrirNoEditor(projeto.Caminho)));
+        if (worktrees.Editor.Existe)
+            menu.Items.Add(Entrada(Textos.Ler("WorktreeAbrirNoEditor"), "Code", () => worktrees.AbrirNoEditorAsync(projeto.Caminho).SemEsperar()));
         if (item.EhWorktreeSolta)
             menu.Items.Add(Entrada(Textos.Formatar("WorktreeAdicionarPrincipal", System.IO.Path.GetFileName(projeto.WorktreeDe)), "FolderAdd",
                 () => worktrees.AdicionarPrincipalAsync(projeto).SemEsperar()));
