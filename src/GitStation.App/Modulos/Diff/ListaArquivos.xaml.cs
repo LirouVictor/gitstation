@@ -8,8 +8,14 @@ using Wpf.Ui.Controls;
 namespace GitStation.App.Modulos.Diff;
 
 /// <summary>Item da lista: etiqueta com a letra do tipo (na cor do tipo), nome e pasta.</summary>
+/// <remarks>Igualdade por referência: marcar a caixa muda <see cref="Marcado"/>, e um hash que muda
+/// com o item já na lista faz o ListBox perder a seleção (o diff ficava preso no primeiro arquivo).</remarks>
 public sealed record ItemArquivo(ArquivoAlterado Arquivo, Brush CorLetra, Brush FundoLetra)
 {
+    public bool Equals(ItemArquivo? other) => ReferenceEquals(this, other);
+
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+
     public bool Marcado { get; set; }
     public string Nome => Arquivo.Nome;
 

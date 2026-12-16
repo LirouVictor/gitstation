@@ -105,6 +105,52 @@ public sealed class ColunaDeArquivosTests
         });
     }
 
+    [Fact]
+    public void Com_arquivos_marcados_trocar_de_arquivo_troca_o_diff()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var painel = new ListaArquivos { PermiteDescartar = true };
+            var arquivos = new[] { "um.txt", "dois.txt", "tres.txt" }
+                .Select(caminho => new GitStation.Core.Diff.ArquivoAlterado(caminho, GitStation.Core.Diff.TipoAlteracao.Modificado))
+                .ToArray();
+            var escolhidos = new List<GitStation.Core.Diff.ArquivoAlterado>();
+            painel.Escolheu += escolhidos.Add;
+            painel.Definir(arquivos);
+            painel.Measure(new System.Windows.Size(300, 400));
+            painel.Arrange(new System.Windows.Rect(0, 0, 300, 400));
+            painel.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            painel.UpdateLayout();
+
+            var lista = (ListBox)painel.FindName("Lista");
+            for (var i = 0; i < arquivos.Length; i++)
+            {
+                var linha = (ListBoxItem)lista.ItemContainerGenerator.ContainerFromIndex(i);
+                Caixas(linha).Single().IsChecked = true;
+            }
+            painel.Marcados.Should().Equal(arquivos);
+            escolhidos.Clear();
+
+            lista.SelectedIndex = 1;
+            painel.Selecionado.Should().Be(arquivos[1]);
+            lista.SelectedIndex = 2;
+            painel.Selecionado.Should().Be(arquivos[2]);
+            lista.SelectedIndex = 0;
+            painel.Selecionado.Should().Be(arquivos[0]);
+            escolhidos.Should().Equal(arquivos[1], arquivos[2], arquivos[0]);
+            painel.Marcados.Should().Equal(arquivos, "trocar de arquivo não mexe nas marcações");
+        });
+    }
+
+    static IEnumerable<CheckBox> Caixas(System.Windows.DependencyObject elemento)
+    {
+        if (elemento is CheckBox caixa) yield return caixa;
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(elemento); i++)
+            foreach (var descendente in Caixas(System.Windows.Media.VisualTreeHelper.GetChild(elemento, i)))
+                yield return descendente;
+    }
+
     static IEnumerable<TextBlock> Textos(System.Windows.DependencyObject elemento)
     {
         if (elemento is TextBlock texto) yield return texto;
