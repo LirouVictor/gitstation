@@ -16,9 +16,22 @@ public sealed class ProjetosConfigurados : IProjetos
 
     public IReadOnlyList<Projeto> Todos => _configuracao.Projetos;
 
+    public IReadOnlyList<Projeto> Worktrees => _configuracao.Worktrees;
+
     public IReadOnlyList<string> Grupos => [.. _configuracao.Catalogo.Grupos.Select(g => g.Id)];
 
-    public IReadOnlyList<Projeto> Marcados => [.. Todos.Where(p => _marcados.Contains(p.Caminho))];
+    /// <summary>Projetos e worktrees marcados, cada worktree logo depois do seu principal.</summary>
+    public IReadOnlyList<Projeto> Marcados => [.. ComWorktrees(Todos, Worktrees).Where(p => _marcados.Contains(p.Caminho))];
+
+    internal static IEnumerable<Projeto> ComWorktrees(IReadOnlyList<Projeto> todos, IReadOnlyList<Projeto> worktrees)
+    {
+        var porPrincipal = worktrees.ToLookup(w => w.WorktreeDe, StringComparer.OrdinalIgnoreCase);
+        foreach (var projeto in todos)
+        {
+            yield return projeto;
+            foreach (var worktree in porPrincipal[projeto.Caminho]) yield return worktree;
+        }
+    }
 
     public IReadOnlyList<Projeto> DoGrupo(string grupo) =>
         [.. Todos.Where(p => grupo switch

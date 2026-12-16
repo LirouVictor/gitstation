@@ -898,4 +898,68 @@
   <data name="TagBackupNaoCriado" xml:space="preserve"><value>não foi possível criar o backup; a tag não foi alterada</value></data>
   <data name="BuscarCommitFetchFalhou" xml:space="preserve"><value>O fetch falhou. Busca feita nas referências locais ({0}).</value></data>
   <data name="BuscarCommitSemRemoto" xml:space="preserve"><value>Projeto sem remoto configurado. Busca feita nas referências locais.</value></data>
+  <data name="WorktreeInformeRevisao" xml:space="preserve"><value>Informe o commit ou a tag que a pasta vai abrir.</value></data>
+  <data name="WorktreeInformeBranch" xml:space="preserve"><value>Informe a branch.</value></data>
+  <data name="WorktreeBranchJaExiste" xml:space="preserve"><value>A branch {0} já existe. Use "Branch existente" para abri-la numa pasta nova.</value></data>
+  <data name="WorktreeRevisaoNaoExiste" xml:space="preserve"><value>{0} não foi encontrado neste repositório.</value></data>
+  <data name="WorktreeBranchAberta" xml:space="preserve"><value>{0} já está aberta em {1}. O git não deixa a mesma branch aberta em duas pastas.</value></data>
+  <data name="WorktreePastaPrincipal" xml:space="preserve"><value>pasta principal</value></data>
+  <data name="WorktreeMudouDesdeAPrevia" xml:space="preserve"><value>O estado mudou desde a prévia. Nada foi feito; confira de novo.</value></data>
+  <data name="WorktreePastaOcupada" xml:space="preserve"><value>A pasta já existe e não está vazia. Escolha outra.</value></data>
+  <data name="WorktreePastaDentroDoRepositorio" xml:space="preserve"><value>A pasta fica dentro de uma pasta do repositório. Escolha uma pasta fora dele.</value></data>
+  <data name="WorktreeCopiaForaDaPasta" xml:space="preserve"><value>{0}: caminho fora da pasta do projeto, não copiado</value></data>
+  <data name="WorktreeCopiaNaoExiste" xml:space="preserve"><value>{0}: não existe mais no projeto, não copiado</value></data>
+  <data name="WorktreeBloqueadaNaoRemove" xml:space="preserve"><value>A worktree está bloqueada. Desbloqueie antes de remover.</value></data>
+  <data name="WorktreeOperacaoPelaMetade" xml:space="preserve"><value>Há um {0} pela metade na pasta: não dá para guardar num stash. Conclua ou aborte, ou escolha descartar.</value></data>
+  <data name="WorktreeMensagemDoStash" xml:space="preserve"><value>worktree {0}</value></data>
+  <data name="WorktreeBackupNaoCriado" xml:space="preserve"><value>A pasta foi removida, mas o backup da branch não foi criado: a branch ficou.</value></data>
+  <data name="WorktreeBranchNaoExcluida" xml:space="preserve"><value>A pasta foi removida, mas a branch não foi excluída.</value></data>
+  <data name="WorktreeMudouHead" xml:space="preserve"><value>o commit da pasta mudou</value></data>
+  <data name="WorktreeMudouBranch" xml:space="preserve"><value>a branch da pasta mudou</value></data>
+  <data name="WorktreeMudouArquivos" xml:space="preserve"><value>os arquivos alterados mudaram</value></data>
+  <data name="WorktreeMudouBloqueio" xml:space="preserve"><value>o bloqueio mudou</value></data>
+  <data name="WorktreeMudouOperacao" xml:space="preserve"><value>uma operação pela metade começou ou terminou</value></data>
+  <data name="WorktreeNadaParaLimpar" xml:space="preserve"><value>Não há registro sem pasta para limpar.</value></data>
+  <data name="WorktreeLoteNome" xml:space="preserve"><value>Nova worktree</value></data>
+  <data name="WorktreeLoteBranchExiste" xml:space="preserve"><value>{0} já existe: abre a existente</value></data>
+  <data name="WorktreeLoteBranchRemota" xml:space="preserve"><value>{0} existe no origin: cria a local rastreando</value></data>
+  <data name="WorktreeLoteSemBase" xml:space="preserve"><value>não tem {0}: usa {1}</value></data>
+  <data name="WorktreeRemoverLoteNome" xml:space="preserve"><value>Remover worktrees</value></data>
+  <data name="WorktreeNenhumaMarcada" xml:space="preserve"><value>Nenhuma worktree marcada</value></data>
+  <data name="WorktreeMarqueAsWorktrees" xml:space="preserve"><value>Marque as linhas de worktree na grade, sob o projeto principal.</value></data>
+  <data name="WorktreeLoteGuardar" xml:space="preserve"><value>As alterações não commitadas de cada pasta vão para um stash do repositório ("worktree &lt;nome&gt;").</value></data>
+  <data name="WorktreeLoteDescartar" xml:space="preserve"><value>As alterações não commitadas de cada pasta serão descartadas, sem como recuperar.</value></data>
+  <data name="WorktreeRemoverLoteTitulo" xml:space="preserve"><value>Remover {0}?</value></data>
+  <data name="Worktrees_Um" xml:space="preserve"><value>{0} worktree</value></data>
+  <data name="Worktrees_Outros" xml:space="preserve"><value>{0} worktrees</value></data>
+  <data name="WorktreeAlterados_Um" xml:space="preserve"><value>{0} alterado</value></data>
+  <data name="WorktreeAlterados_Outros" xml:space="preserve"><value>{0} alterados</value></data>
+  <data name="WorktreeNaoVersionados_Um" xml:space="preserve"><value>{0} não versionado</value></data>
+  <data name="WorktreeNaoVersionados_Outros" xml:space="preserve"><value>{0} não versionados</value></data>
+  <data name="WorktreeCommitsNaoEnviados_Um" xml:space="preserve"><value>{0} commit não enviado</value></data>
+  <data name="WorktreeCommitsNaoEnviados_Outros" xml:space="preserve"><value>{0} commits não enviados</value></data>
+  <data name="WorktreePelaMetade" xml:space="preserve"><value>{0} pela metade</value></data>
+  <data name="WorktreeBloqueadaCurto" xml:space="preserve"><value>bloqueada</value></data>
+  <data name="WorktreeLimpa" xml:space="preserve"><value>nada alterado</value></data>
+  <data name="WorktreeRemovidaComStash" xml:space="preserve"><value>removida; alterações no stash "{0}"</value></data>
+  <data name="WorktreeRemovida" xml:space="preserve"><value>removida</value></data>
+  <data name="CheckoutAbertaEmWorktree" xml:space="preserve"><value>pulado, {0} está aberta na worktree {1}</value></data>
+  <data name="WorktreeArquivos_Um" xml:space="preserve"><value>{0} arquivo</value></data>
+  <data name="WorktreeArquivos_Outros" xml:space="preserve"><value>{0} arquivos</value></data>
+  <data name="WorktreeAvisos_Um" xml:space="preserve"><value>{0} aviso</value></data>
+  <data name="WorktreeAvisos_Outros" xml:space="preserve"><value>{0} avisos</value></data>
+  <data name="WorktreeCommits_Um" xml:space="preserve"><value>{0} commit</value></data>
+  <data name="WorktreeCommits_Outros" xml:space="preserve"><value>{0} commits</value></data>
+  <data name="WorktreeErros_Um" xml:space="preserve"><value>{0} erro</value></data>
+  <data name="WorktreeErros_Outros" xml:space="preserve"><value>{0} erros</value></data>
+  <data name="WorktreeParaBaixar_Um" xml:space="preserve"><value>{0} para baixar</value></data>
+  <data name="WorktreeParaBaixar_Outros" xml:space="preserve"><value>{0} para baixar</value></data>
+  <data name="WorktreeParaEnviar_Um" xml:space="preserve"><value>{0} para enviar</value></data>
+  <data name="WorktreeParaEnviar_Outros" xml:space="preserve"><value>{0} para enviar</value></data>
+  <data name="WorktreeProjetosMarcados_Um" xml:space="preserve"><value>{0} projeto marcado</value></data>
+  <data name="WorktreeProjetosMarcados_Outros" xml:space="preserve"><value>{0} projetos marcados</value></data>
+  <data name="WorktreeRegistradas_Um" xml:space="preserve"><value>{0} registrada</value></data>
+  <data name="WorktreeRegistradas_Outros" xml:space="preserve"><value>{0} registradas</value></data>
+  <data name="WorktreeSemPasta_Um" xml:space="preserve"><value>{0} com a pasta apagada</value></data>
+  <data name="WorktreeSemPasta_Outros" xml:space="preserve"><value>{0} com a pasta apagada</value></data>
 </root>

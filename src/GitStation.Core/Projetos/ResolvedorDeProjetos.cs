@@ -1,10 +1,15 @@
 using System.Text.RegularExpressions;
+using GitStation.Core.Worktrees;
 
 namespace GitStation.Core.Projetos;
 
 /// <param name="Principais">Grupo principal de cada projeto, já corrigido.</param>
 public sealed record ProjetosResolvidos(
-    IReadOnlyList<Projeto> Projetos, IReadOnlyDictionary<string, string> Principais, IReadOnlyList<string> Avisos);
+    IReadOnlyList<Projeto> Projetos, IReadOnlyDictionary<string, string> Principais, IReadOnlyList<string> Avisos)
+{
+    /// <summary>Worktrees vinculadas dos projetos (pasta existente), logo depois umas das outras na ordem do principal.</summary>
+    public IReadOnlyList<Projeto> Worktrees { get; init; } = [];
+}
 
 /// <summary>
 /// Do catálogo para a lista de projetos: pasta raiz, repositórios avulsos, pastas de busca e regras dos grupos. A raiz e as pastas
@@ -50,8 +55,39 @@ public static class ResolvedorDeProjetos
         var principais = new Dictionary<string, string>(catalogo.Principais, StringComparer.OrdinalIgnoreCase);
         var fontes = new Dictionary<string, FonteDaVersao>(catalogo.FontesDeVersao, StringComparer.OrdinalIgnoreCase);
         var projetos = achados.ConvertAll(a => Montar(a, catalogo, principais) with { FonteDaVersao = fontes.GetValueOrDefault(a) });
-        return new(projetos, principais, avisos);
+        var (soltos, worktrees) = SepararWorktrees(projetos);
+        return new(soltos, principais, avisos) { Worktrees = worktrees };
     }
+
+    /// <summary>
+    /// Worktree achada pela raiz ou cadastrada deixa de ser projeto solto quando o principal está na lista: vai para baixo dele,
+    /// com os grupos dele. Sem o principal, fica solta e marcada com <see cref="Projeto.WorktreeDe"/> (a grade oferece adicioná-lo).
+    /// As worktrees de cada principal vêm do registro do git, então as criadas fora do app aparecem sozinhas.
+    /// </summary>
+    public static (IReadOnlyList<Projeto> Projetos, IReadOnlyList<Projeto> Worktrees) SepararWorktrees(IReadOnlyList<Projeto> projetos)
+    {
+        var principalDe = projetos.ToDictionary(p => p.Caminho, p => DeteccaoDeWorktree.PrincipalDe(p.Caminho), StringComparer.OrdinalIgnoreCase);
+        var caminhos = projetos.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var soltos = new List<Projeto>();
+        foreach (var projeto in projetos)
+        {
+            var principal = principalDe[projeto.Caminho];
+            if (principal is null) soltos.Add(projeto);
+            else if (!caminhos.Contains(principal)) soltos.Add(projeto with { WorktreeDe = principal });
+        }
+
+        return (soltos, WorktreesDe(soltos.Where(p => !p.EhWorktree)));
+    }
+
+    /// <summary>Worktrees vinculadas (pasta existente) dos projetos, como projetos com os grupos do principal.</summary>
+    public static IReadOnlyList<Projeto> WorktreesDe(IEnumerable<Projeto> principais) =>
+    [
+        .. principais.SelectMany(p => DeteccaoDeWorktree.Registradas(p.Caminho).Where(r => r.PastaExiste)
+            .Select(r => new Projeto(Path.GetFileName(r.Caminho), r.Caminho, p.Grupos)
+            {
+                GrupoPrincipal = p.GrupoPrincipal, Familia = p.Familia, FonteDaVersao = p.FonteDaVersao, WorktreeDe = p.Caminho,
+            })),
+    ];
 
     /// <summary>
     /// Repositórios da pasta raiz: as subpastas que são repositório e, nas que não são, as subpastas delas (um nível abaixo, como

@@ -133,6 +133,9 @@ public sealed record ConfigDeGit
     /// versões do runtime, e uma falha da GPU derruba o navegador de todas as janelas abertas.
     /// </summary>
     public bool EditorGpuNoNavegador { get; init; }
+
+    /// <summary>Pasta sugerida para uma worktree nova: <c>{pai}</c>, <c>{repo}</c> e <c>{branch}</c> (ver <c>CriacaoDeWorktree.SugerirPasta</c>).</summary>
+    public string PastaDasWorktrees { get; init; } = "{pai}\\{repo}.worktrees\\{branch}";
 }
 
 public sealed record ConfigDeCaminhos

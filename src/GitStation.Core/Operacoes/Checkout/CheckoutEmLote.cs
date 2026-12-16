@@ -1,4 +1,5 @@
 using GitStation.Core.Operacoes.Tags;
+using GitStation.Core.Worktrees;
 
 namespace GitStation.Core.Operacoes.Checkout;
 
@@ -13,11 +14,16 @@ public sealed record OpcoesDeCheckout(string Branch, bool AutoStash = false, boo
 }
 
 /// <param name="Trocou">Falso quando a troca falhou.</param>
-public sealed record ResultadoDeCheckout(bool Trocou, TipoDeRef? Tipo = null);
+public sealed record ResultadoDeCheckout(bool Trocou, TipoDeRef? Tipo = null)
+{
+    /// <summary>Pasta (worktree) em que a branch pedida já está aberta, quando o checkout foi pulado por isso.</summary>
+    public WorktreeGit? AbertaEm { get; init; }
+}
 
 /// <summary>Branch local, depois origin, depois tag; se não acha ou falha, faz fetch e tenta de novo uma vez.</summary>
 public sealed class CheckoutEmLote(
-    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, IGit git, ConsultasGit consultas, AutoStash autoStash, AlinhamentoDeCheckout? alinhamento = null)
+    IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso, IGit git, ConsultasGit consultas, AutoStash autoStash, AlinhamentoDeCheckout? alinhamento = null,
+    GitAvancado? avancado = null)
     : OperacaoEmLote<OpcoesDeCheckout, ResultadoDeCheckout>(projetos, dialogos, progresso)
 {
     public override string Id => "git.checkout";
@@ -35,6 +41,9 @@ public sealed class CheckoutEmLote(
     protected override async Task<ResultadoDoProjeto<ResultadoDeCheckout>> ExecutarEmProjeto(Projeto projeto, OpcoesDeCheckout opcoes, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
+        if (await AbertaEmOutraPastaAsync(repo, opcoes, cancelar) is { } aberta)
+            return ResultadoDoProjeto<ResultadoDeCheckout>.Aviso(Mensagens.Formatar("CheckoutAbertaEmWorktree", opcoes.Nome, BranchesAbertas.NomeDaPasta(aberta)),
+                new ResultadoDeCheckout(false) { AbertaEm = aberta });
         var guardado = opcoes.AutoStash ? await autoStash.GuardarAsync(repo, opcoes.Nome, cancelar) : new PassoDeAutoStash(null, null);
         if (guardado.Falhou) return ResultadoDoProjeto<ResultadoDeCheckout>.Falha(guardado.Nota!);
         var resultado = await TrocarAsync(repo, projeto.Nome, opcoes, cancelar);
@@ -76,6 +85,13 @@ public sealed class CheckoutEmLote(
             await consultas.AtualizarRefsAsync(repo, cancelar);
             fezFetch = true;
         }
+    }
+
+    /// <summary>Antes de guardar stash ou trocar: a branch local pedida já aberta em outra worktree faz o git recusar o switch.</summary>
+    async Task<WorktreeGit?> AbertaEmOutraPastaAsync(string repo, OpcoesDeCheckout opcoes, CancellationToken cancelar)
+    {
+        if (avancado is null || !await consultas.RefExisteAsync(repo, "refs/heads/" + opcoes.Nome, cancelar)) return null;
+        return await BranchesAbertas.OndeEstaAbertaAsync(avancado, repo, opcoes.Nome, cancelar);
     }
 
     async Task<RefResolvida?> ResolverAsync(string repo, OpcoesDeCheckout opcoes, CancellationToken cancelar)

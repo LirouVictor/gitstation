@@ -1,9 +1,12 @@
 namespace GitStation.Core.Projetos;
 
 /// <summary>Implementação simples (sem disco). A de produção, que lê a configuração, nasce em <c>nucleo-git</c>.</summary>
-public sealed class ProjetosEmMemoria(IEnumerable<Projeto>? projetos = null) : IProjetos
+public sealed class ProjetosEmMemoria(IEnumerable<Projeto>? projetos = null, IEnumerable<Projeto>? worktrees = null) : IProjetos
 {
     readonly List<Projeto> _todos = [.. projetos ?? []];
+    readonly List<Projeto> _worktrees = [.. worktrees ?? []];
+
+    public IReadOnlyList<Projeto> Worktrees => _worktrees;
     readonly HashSet<string> _marcados = new(StringComparer.OrdinalIgnoreCase);
 
     public event EventHandler? Alterado;
@@ -12,7 +15,7 @@ public sealed class ProjetosEmMemoria(IEnumerable<Projeto>? projetos = null) : I
 
     public IReadOnlyList<string> Grupos => [.. _todos.SelectMany(p => p.Grupos).Distinct(StringComparer.OrdinalIgnoreCase).Order()];
 
-    public IReadOnlyList<Projeto> Marcados => [.. _todos.Where(p => _marcados.Contains(p.Caminho))];
+    public IReadOnlyList<Projeto> Marcados => [.. ProjetosConfigurados.ComWorktrees(_todos, _worktrees).Where(p => _marcados.Contains(p.Caminho))];
 
     public IReadOnlyList<Projeto> DoGrupo(string grupo) =>
         [.. _todos.Where(p => grupo == GruposEspeciais.Todos || p.Grupos.Contains(grupo, StringComparer.OrdinalIgnoreCase))];

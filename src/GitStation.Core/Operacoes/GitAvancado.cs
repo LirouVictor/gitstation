@@ -3,7 +3,20 @@ using GitStation.Core.Historico;
 
 namespace GitStation.Core.Operacoes;
 
-public sealed record WorktreeGit(string Caminho, string Branch, string Hash, bool Principal, bool Bloqueada);
+public sealed record WorktreeGit(string Caminho, string Branch, string Hash, bool Principal, bool Bloqueada)
+{
+    /// <summary>Texto do <c>lock --reason</c>; vazio sem motivo.</summary>
+    public string MotivoDoBloqueio { get; init; } = "";
+
+    /// <summary>O git marcou o registro como sem pasta (apagada fora do app): <c>git worktree prune</c> o tira.</summary>
+    public bool Prunavel { get; init; }
+
+    public string MotivoDePrunavel { get; init; } = "";
+
+    public bool Detached { get; init; }
+
+    public string Nome => Path.GetFileName(Caminho.TrimEnd('\\', '/'));
+}
 
 public enum PassoDoBisect { Iniciar, Bom, Ruim, Pular, Encerrar }
 public enum AcaoDoRebaseInterativo { Pick, Edit, Squash, Fixup, Drop }
@@ -163,16 +176,33 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
     public async Task<Resultado<IReadOnlyList<WorktreeGit>>> WorktreesAsync(string repo, CancellationToken ct = default)
     {
         var resultado = await git.ExecutarAsync(Git.Em(repo).Comando("worktree").Argumento("list").Opcao("--porcelain").Opcao("-z"), ct);
-        return resultado.Mapear<IReadOnlyList<WorktreeGit>>(s => s.Texto.Split("\0\0", StringSplitOptions.RemoveEmptyEntries)
-            .Select((bloco, i) =>
-            {
-                var partes = bloco.Split('\0', StringSplitOptions.RemoveEmptyEntries);
-                string Ler(string prefixo) => partes.FirstOrDefault(p => p.StartsWith(prefixo, StringComparison.Ordinal))?[prefixo.Length..] ?? "";
-                var branch = Ler("branch ");
-                return new WorktreeGit(Ler("worktree "), branch.StartsWith("refs/heads/", StringComparison.Ordinal) ? branch["refs/heads/".Length..] : branch,
-                    Ler("HEAD "), i == 0, partes.Any(p => p == "locked" || p.StartsWith("locked ", StringComparison.Ordinal)));
-            }).Where(w => w.Caminho.Length > 0).ToArray());
+        return resultado.Mapear(s => InterpretarWorktrees(s.Texto));
     }
+
+    /// <summary>
+    /// Saída de <c>git worktree list --porcelain -z</c>: campos separados por NUL e entradas por um campo vazio. Com <c>-z</c>, o motivo
+    /// de <c>locked</c> e <c>prunable</c> vem sem aspas nem escape.
+    /// </summary>
+    public static IReadOnlyList<WorktreeGit> InterpretarWorktrees(string texto) =>
+    [
+        .. texto.Split("\0\0", StringSplitOptions.RemoveEmptyEntries).Select((bloco, i) =>
+        {
+            var partes = bloco.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+            string? Campo(string nome) => partes.FirstOrDefault(p => p == nome || p.StartsWith(nome + " ", StringComparison.Ordinal)) is { } p
+                ? (p.Length > nome.Length ? p[(nome.Length + 1)..] : "") : null;
+            var branch = Campo("branch") ?? "";
+            // O git devolve "C:/x/y" no Windows; com a barra do sistema a pasta aparece como o usuário a conhece.
+            return new WorktreeGit((Campo("worktree") ?? "").Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar),
+                branch.StartsWith("refs/heads/", StringComparison.Ordinal) ? branch["refs/heads/".Length..] : branch,
+                Campo("HEAD") ?? "", i == 0, Campo("locked") is not null)
+            {
+                MotivoDoBloqueio = Campo("locked") ?? "",
+                Prunavel = Campo("prunable") is not null,
+                MotivoDePrunavel = Campo("prunable") ?? "",
+                Detached = Campo("detached") is not null,
+            };
+        }).Where(w => w.Caminho.Length > 0),
+    ];
 
     public async Task<Resultado<SaidaProcesso>> AdicionarWorktreeAsync(string repo, string caminho, string revisao, string novaBranch, CancellationToken ct)
     {
@@ -203,7 +233,7 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
         var worktrees = await WorktreesAsync(repo, ct);
         if (!worktrees.EhOk) return Resultado.Falha<SaidaProcesso>(worktrees.Erro);
         var alvo = worktrees.Valor.FirstOrDefault(w => !w.Principal && !w.Bloqueada
-            && string.Equals(Path.GetFullPath(w.Caminho), Path.GetFullPath(caminho), StringComparison.OrdinalIgnoreCase));
+            && MesmaPasta(w.Caminho, caminho));
         if (alvo is null) return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeEscolhaDesbloqueada"));
         if (selecionada is not null && (alvo.Hash != selecionada.Hash || alvo.Branch != selecionada.Branch))
             return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeRevisaoMudou"));
@@ -214,15 +244,26 @@ public sealed partial class GitAvancado(IGit git, ConsultasGit consultas, Explor
         return await git.ExecutarAsync(Git.Em(repo).Comando("worktree").Argumento("remove").Opcao("--").Argumento(alvo.Caminho), ct);
     }
 
-    public async Task<Resultado<SaidaProcesso>> BloquearWorktreeAsync(string repo, string caminho, bool bloquear, CancellationToken ct)
+    public Task<Resultado<SaidaProcesso>> BloquearWorktreeAsync(string repo, string caminho, bool bloquear, CancellationToken ct) =>
+        BloquearWorktreeAsync(repo, caminho, bloquear, "", ct);
+
+    public async Task<Resultado<SaidaProcesso>> BloquearWorktreeAsync(string repo, string caminho, bool bloquear, string motivo, CancellationToken ct)
     {
         var worktrees = await WorktreesAsync(repo, ct);
         if (!worktrees.EhOk) return Resultado.Falha<SaidaProcesso>(worktrees.Erro);
-        var alvo = worktrees.Valor.FirstOrDefault(w => !w.Principal && w.Caminho.Equals(caminho, StringComparison.OrdinalIgnoreCase));
+        var alvo = worktrees.Valor.FirstOrDefault(w => !w.Principal && MesmaPasta(w.Caminho, caminho));
         if (alvo is null) return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeEscolha"));
         if (alvo.Bloqueada == bloquear) return Resultado.Falha<SaidaProcesso>(Mensagens.Ler("WorktreeJaNoEstado"));
-        return await git.ExecutarAsync(Git.Em(repo).Comando("worktree").Argumento(bloquear ? "lock" : "unlock").Opcao("--").Argumento(alvo.Caminho), ct);
+        var args = Git.Em(repo).Comando("worktree").Argumento(bloquear ? "lock" : "unlock");
+        if (bloquear && motivo.Trim().Length > 0) args = args.Opcao("--reason", motivo.Trim());
+        return await git.ExecutarAsync(args.Opcao("--").Argumento(alvo.Caminho), ct);
     }
+}
+
+public sealed partial class GitAvancado
+{
+    public static bool MesmaPasta(string a, string b) =>
+        string.Equals(Path.GetFullPath(a).TrimEnd('\\', '/'), Path.GetFullPath(b).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
 }
 
 public sealed class OperacaoGitAvancada(IProjetos projetos, IServicoDeDialogos dialogos, IProgresso progresso,

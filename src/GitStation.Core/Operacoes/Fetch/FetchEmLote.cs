@@ -22,6 +22,10 @@ public sealed class FetchEmLote(IProjetos projetos, IServicoDeDialogos dialogos,
 
     public override int Paralelismo => EmParalelo.LimiteDeRede;
 
+    /// <summary>Worktrees compartilham as refs do repositório: um fetch por repositório basta (o primeiro marcado de cada um).</summary>
+    public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeFetch opcoes) =>
+        [.. base.ProjetosAlvo(opcoes).DistinctBy(p => p.Repositorio, StringComparer.OrdinalIgnoreCase)];
+
     protected override Task<IReadOnlyList<string>> ServidoresAsync(Projeto projeto, OpcoesDeFetch opcoes, CancellationToken cancelar) =>
         ServidoresDoProjeto.LerAsync(git, projeto.Caminho, remoto: null, cancelar);
 

@@ -898,4 +898,68 @@
   <data name="TagBackupNaoCriado" xml:space="preserve"><value>could not create the backup; the tag was not changed</value></data>
   <data name="BuscarCommitFetchFalhou" xml:space="preserve"><value>Fetch failed. Searched the locally available references ({0}).</value></data>
   <data name="BuscarCommitSemRemoto" xml:space="preserve"><value>No remote is configured. Searched the locally available references.</value></data>
+  <data name="WorktreeInformeRevisao" xml:space="preserve"><value>Enter the commit or tag the folder will open.</value></data>
+  <data name="WorktreeInformeBranch" xml:space="preserve"><value>Enter the branch.</value></data>
+  <data name="WorktreeBranchJaExiste" xml:space="preserve"><value>Branch {0} already exists. Use "Existing branch" to open it in a new folder.</value></data>
+  <data name="WorktreeRevisaoNaoExiste" xml:space="preserve"><value>{0} was not found in this repository.</value></data>
+  <data name="WorktreeBranchAberta" xml:space="preserve"><value>{0} is already open in {1}. Git does not allow the same branch to be open in two folders.</value></data>
+  <data name="WorktreePastaPrincipal" xml:space="preserve"><value>main folder</value></data>
+  <data name="WorktreeMudouDesdeAPrevia" xml:space="preserve"><value>The state changed since the preview. Nothing was done; check again.</value></data>
+  <data name="WorktreePastaOcupada" xml:space="preserve"><value>The folder already exists and is not empty. Choose another.</value></data>
+  <data name="WorktreePastaDentroDoRepositorio" xml:space="preserve"><value>The folder is inside a folder of the repository. Choose a folder outside it.</value></data>
+  <data name="WorktreeCopiaForaDaPasta" xml:space="preserve"><value>{0}: path outside the project folder, not copied</value></data>
+  <data name="WorktreeCopiaNaoExiste" xml:space="preserve"><value>{0}: no longer exists in the project, not copied</value></data>
+  <data name="WorktreeBloqueadaNaoRemove" xml:space="preserve"><value>The worktree is locked. Unlock it before removing.</value></data>
+  <data name="WorktreeOperacaoPelaMetade" xml:space="preserve"><value>There is an unfinished {0} in the folder, so it cannot be stashed. Finish or abort it, or choose discard.</value></data>
+  <data name="WorktreeMensagemDoStash" xml:space="preserve"><value>worktree {0}</value></data>
+  <data name="WorktreeBackupNaoCriado" xml:space="preserve"><value>The folder was removed, but the branch backup was not created, so the branch was kept.</value></data>
+  <data name="WorktreeBranchNaoExcluida" xml:space="preserve"><value>The folder was removed, but the branch was not deleted.</value></data>
+  <data name="WorktreeMudouHead" xml:space="preserve"><value>the folder commit changed</value></data>
+  <data name="WorktreeMudouBranch" xml:space="preserve"><value>the folder branch changed</value></data>
+  <data name="WorktreeMudouArquivos" xml:space="preserve"><value>the changed files changed</value></data>
+  <data name="WorktreeMudouBloqueio" xml:space="preserve"><value>the lock changed</value></data>
+  <data name="WorktreeMudouOperacao" xml:space="preserve"><value>an unfinished operation started or ended</value></data>
+  <data name="WorktreeNadaParaLimpar" xml:space="preserve"><value>There is no record without a folder to clean.</value></data>
+  <data name="WorktreeLoteNome" xml:space="preserve"><value>New worktree</value></data>
+  <data name="WorktreeLoteBranchExiste" xml:space="preserve"><value>{0} already exists: opens the existing one</value></data>
+  <data name="WorktreeLoteBranchRemota" xml:space="preserve"><value>{0} exists on origin: creates the local branch tracking it</value></data>
+  <data name="WorktreeLoteSemBase" xml:space="preserve"><value>has no {0}: uses {1}</value></data>
+  <data name="WorktreeRemoverLoteNome" xml:space="preserve"><value>Remove worktrees</value></data>
+  <data name="WorktreeNenhumaMarcada" xml:space="preserve"><value>No worktree checked</value></data>
+  <data name="WorktreeMarqueAsWorktrees" xml:space="preserve"><value>Check the worktree rows in the grid, under the main project.</value></data>
+  <data name="WorktreeLoteGuardar" xml:space="preserve"><value>Uncommitted changes in each folder go to a repository stash ("worktree &lt;name&gt;").</value></data>
+  <data name="WorktreeLoteDescartar" xml:space="preserve"><value>Uncommitted changes in each folder will be discarded, with no way to recover them.</value></data>
+  <data name="WorktreeRemoverLoteTitulo" xml:space="preserve"><value>Remove {0}?</value></data>
+  <data name="Worktrees_Um" xml:space="preserve"><value>{0} worktree</value></data>
+  <data name="Worktrees_Outros" xml:space="preserve"><value>{0} worktrees</value></data>
+  <data name="WorktreeAlterados_Um" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="WorktreeAlterados_Outros" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="WorktreeNaoVersionados_Um" xml:space="preserve"><value>{0} untracked</value></data>
+  <data name="WorktreeNaoVersionados_Outros" xml:space="preserve"><value>{0} untracked</value></data>
+  <data name="WorktreeCommitsNaoEnviados_Um" xml:space="preserve"><value>{0} unpushed commit</value></data>
+  <data name="WorktreeCommitsNaoEnviados_Outros" xml:space="preserve"><value>{0} unpushed commits</value></data>
+  <data name="WorktreePelaMetade" xml:space="preserve"><value>unfinished {0}</value></data>
+  <data name="WorktreeBloqueadaCurto" xml:space="preserve"><value>locked</value></data>
+  <data name="WorktreeLimpa" xml:space="preserve"><value>nothing changed</value></data>
+  <data name="WorktreeRemovidaComStash" xml:space="preserve"><value>removed; changes in stash "{0}"</value></data>
+  <data name="WorktreeRemovida" xml:space="preserve"><value>removed</value></data>
+  <data name="CheckoutAbertaEmWorktree" xml:space="preserve"><value>skipped, {0} is open in worktree {1}</value></data>
+  <data name="WorktreeArquivos_Um" xml:space="preserve"><value>{0} file</value></data>
+  <data name="WorktreeArquivos_Outros" xml:space="preserve"><value>{0} files</value></data>
+  <data name="WorktreeAvisos_Um" xml:space="preserve"><value>{0} warning</value></data>
+  <data name="WorktreeAvisos_Outros" xml:space="preserve"><value>{0} warnings</value></data>
+  <data name="WorktreeCommits_Um" xml:space="preserve"><value>{0} commit</value></data>
+  <data name="WorktreeCommits_Outros" xml:space="preserve"><value>{0} commits</value></data>
+  <data name="WorktreeErros_Um" xml:space="preserve"><value>{0} error</value></data>
+  <data name="WorktreeErros_Outros" xml:space="preserve"><value>{0} errors</value></data>
+  <data name="WorktreeParaBaixar_Um" xml:space="preserve"><value>{0} to pull</value></data>
+  <data name="WorktreeParaBaixar_Outros" xml:space="preserve"><value>{0} to pull</value></data>
+  <data name="WorktreeParaEnviar_Um" xml:space="preserve"><value>{0} to push</value></data>
+  <data name="WorktreeParaEnviar_Outros" xml:space="preserve"><value>{0} to push</value></data>
+  <data name="WorktreeProjetosMarcados_Um" xml:space="preserve"><value>{0} checked project</value></data>
+  <data name="WorktreeProjetosMarcados_Outros" xml:space="preserve"><value>{0} checked projects</value></data>
+  <data name="WorktreeRegistradas_Um" xml:space="preserve"><value>{0} registered</value></data>
+  <data name="WorktreeRegistradas_Outros" xml:space="preserve"><value>{0} registered</value></data>
+  <data name="WorktreeSemPasta_Um" xml:space="preserve"><value>{0} with its folder deleted</value></data>
+  <data name="WorktreeSemPasta_Outros" xml:space="preserve"><value>{0} with their folder deleted</value></data>
 </root>

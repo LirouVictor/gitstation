@@ -84,6 +84,12 @@ public static class GitStationCoreExtensions
             .AddSingleton<RebaseEmLote>()
             .AddSingleton<ControlarOperacaoEmAndamento>()
             .AddSingleton<GitAvancado>()
+            .AddSingleton<GitStation.Core.Worktrees.LeitorDeWorktrees>()
+            .AddSingleton<GitStation.Core.Worktrees.CriacaoDeWorktree>()
+            .AddSingleton<GitStation.Core.Worktrees.RemocaoDeWorktree>()
+            .AddSingleton<GitStation.Core.Worktrees.NovaWorktreeEmLote>()
+            .AddSingleton<GitStation.Core.Worktrees.RemoverWorktreesEmLote>()
+            .AddSingleton(sp => new GitStation.Core.Worktrees.PreferenciasDeWorktrees(sp.GetRequiredService<PastaDeDados>()))
             .AddSingleton<GitStation.Core.Operacoes.RebaseInterativo.PreparoDoRebase>()
             .AddSingleton<GitStation.Core.Operacoes.RebaseInterativo.ExecucaoDoRebase>()
             .AddSingleton<BuscarCommitEmLote>();

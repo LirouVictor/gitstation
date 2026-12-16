@@ -17,6 +17,12 @@ public interface IConfiguracaoDeProjetos : IModoBeta
 
     IReadOnlyList<Projeto> Projetos { get; }
 
+    /// <summary>Worktrees vinculadas dos projetos, lidas do registro do git (ver <see cref="ResolvedorDeProjetos.SepararWorktrees"/>).</summary>
+    IReadOnlyList<Projeto> Worktrees => [];
+
+    /// <summary>Relê só as worktrees (sem processo git), para as criadas ou removidas fora do app; avisa <see cref="Alterado"/> se mudaram.</summary>
+    void ReleWorktrees() { }
+
     /// <summary>Texto para o usuário quando a configuração foi recuperada ou algo não pôde ser lido; vazio se está tudo bem.</summary>
     string Aviso { get; }
 
@@ -56,6 +62,16 @@ public sealed class ConfiguracaoDeProjetos : IConfiguracaoDeProjetos
     public CatalogoDeProjetos Catalogo { get; private set; } = new();
 
     public IReadOnlyList<Projeto> Projetos { get; private set; } = [];
+
+    public IReadOnlyList<Projeto> Worktrees { get; private set; } = [];
+
+    public void ReleWorktrees()
+    {
+        var atuais = ResolvedorDeProjetos.WorktreesDe(Projetos.Where(p => !p.EhWorktree));
+        if (atuais.SequenceEqual(Worktrees)) return;
+        Worktrees = atuais;
+        Alterado?.Invoke(this, EventArgs.Empty);
+    }
 
     public string Aviso { get; private set; } = "";
 
@@ -111,6 +127,7 @@ public sealed class ConfiguracaoDeProjetos : IConfiguracaoDeProjetos
         var resolvidos = ResolvedorDeProjetos.Resolver(catalogo);
         Catalogo = catalogo with { Principais = new Dictionary<string, string>(resolvidos.Principais) };
         Projetos = resolvidos.Projetos;
+        Worktrees = resolvidos.Worktrees;
         if (resolvidos.Avisos.Count > 0) Aviso = string.Join('\n', new[] { Aviso }.Concat(resolvidos.Avisos).Where(a => a.Length > 0));
     }
 
