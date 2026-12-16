@@ -1,6 +1,11 @@
 # Histórico de versões do GitStation
 
-## Em desenvolvimento
+## 0.3.4 - 2026-12-16
+
+### Novo
+
+- Em Aplicar patch, cole o texto ou abra um arquivo .patch ou .diff. Confira as alterações por arquivo e escolha onde aplicá-las. Se o patch não encaixar diretamente, a prévia indica quando é possível usar o merge em três vias.
+- Quando um git am para em conflito, o GitStation identifica a operação e oferece os comandos do próprio git am.
 
 ### Melhorado
 
@@ -9,6 +14,7 @@
 
 ### Corrigido
 
+- Ao restaurar a janela minimizada, a grade não pisca mais com uma barra de rolagem horizontal que fazia as linhas saltarem.
 - Clicar na etiqueta de worktrees da grade não recolhia as linhas das worktrees. Agora recolhe e expande, e o estado fica lembrado por projeto ao reabrir o app.
 
 ## 0.3.3 - 2026-12-16

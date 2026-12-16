@@ -49,6 +49,14 @@ Searching keeps the batch selection, and the action bar warns when selected repo
 
 In the **Output**, drag to select part of the log and copy it with **Ctrl+C**, or copy the whole log with its button.
 
+### Worktrees and forgotten items
+
+Click the worktree count next to a project to collapse or expand its worktrees. In **Settings → Paths**, choose the editor executable and use `{pasta}` in its arguments for the worktree folder. Leave the executable blank to use VS Code. Click **Forgotten** in the sidebar to switch between the list and a summary. GitStation remembers both collapse settings.
+
+### Applying a patch
+
+Select a project and choose **Apply patch**. Paste the patch with Ctrl+V or drag a `.patch` or `.diff` file into the window. Select a file to review its changes. Choose **Working folder** to leave staging untouched or **Folder and staging** to stage the changes too. Check the preview for conflicts before applying.
+
 ### Commit history
 
 **View commit history**, in the **⋯** menu or the right-click menu of a repository, opens the history of the current branch. Clear the HEAD scope (or use **All references**) to see every branch. **More → History of the selected projects** opens one history per repository, in tabs or side by side, and **Search in all projects** applies the search, branch, author and dates to every tab.

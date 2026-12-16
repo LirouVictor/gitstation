@@ -1,6 +1,11 @@
 # GitStation release history
 
-## In development
+## 0.3.4 - 2026-12-16
+
+### New
+
+- In Apply patch, paste text or open a .patch or .diff file. Review changes by file and choose where to apply them. If the patch does not apply directly, the preview shows when a three-way merge is possible.
+- When git am stops at a conflict, GitStation identifies the operation and offers the corresponding git am commands.
 
 ### Improved
 
@@ -9,6 +14,7 @@
 
 ### Fixed
 
+- Restoring a minimized window no longer makes the horizontal scrollbar flash and the grid rows jump.
 - Clicking the worktrees tag in the grid did not collapse the worktree rows. It now collapses and expands them, and the state is remembered per project when the app reopens.
 
 ## 0.3.3 - 2026-12-16
