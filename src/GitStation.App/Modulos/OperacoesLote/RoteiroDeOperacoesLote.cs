@@ -79,10 +79,14 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
                 "loja-dados: ignorado - detached HEAD - faça checkout de uma branch",
             ]),
             new CampoTexto("mensagem", "Mensagem do commit", SugestaoDeTicket.DaBranch("feature/VENDAS-123-tela") ?? "", VariasLinhas: true, Obrigatorio: true),
+            AcoesDeCommitEPush.CampoDoAmend(null, false),
             new CampoOpcoes("escopo", "Arquivos no commit", ["Todos os versionados", "Incluir arquivos novos", "Somente staging"]),
             .. AcoesDeCommitEPush.CamposDeEnvioDoCommit(),
             ArquivosDeExemplo(),
         ], "Criar commits", Altura: 740));
+
+        foreach (var (nome, publicado, marcado) in new[] { ("commit-um-projeto", false, false), ("commit-amend", false, true), ("commit-amend-publicado", true, true) })
+            yield return (nome, CommitDeUmProjeto(publicado, marcado));
 
         yield return ("excluir-branches", new("Excluir branches / tags", "Um nome por linha (ou separados por vírgula). Se não for branch, procura tag.",
         [
@@ -124,15 +128,33 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
         ], "Salvar", Altura: 640));
     }
 
-    /// <summary>Arquivos que não cabem na lista: mostra que só ela rola, sem a rolagem do formulário por fora.</summary>
-    CampoArquivosLocais ArquivosDeExemplo()
+    /// <summary>Tela de Commit com um projeto: a caixa de amend habilitada, marcada ou não, e o commit local ou já no remoto.</summary>
+    PedidoDeFormulario CommitDeUmProjeto(bool publicado, bool marcado)
     {
-        IReadOnlyList<Diff.AlvoDeArquivoLocal> arquivos = [.. Enumerable.Range(1, 24).Select(i => new Diff.AlvoDeArquivoLocal(
-            i % 2 == 0 ? @"C:\exemplos\loja-core" : @"C:\exemplos\loja-web",
+        var projeto = new GitStation.Core.Projetos.Projeto("loja-core", @"C:\exemplos\loja-core");
+        var ultimo = GitStation.Core.Resultado.Ok(new PreviaDeAmend(projeto, "feature/VENDAS-123-tela", "3ba8945ed0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5",
+            "VENDAS-123 Ajusta a tela de pedidos\n\nMostra o desconto por item.", "", publicado ? ["origin/feature/VENDAS-123-tela"] : []));
+        return new(Localizacao.Textos.Ler("CommitEmLoteTitulo"), Localizacao.Textos.Ler("OperacaoAMesmaMensagemSeraUsadaEm"),
+        [
+            new CampoInformacao("previa", Localizacao.Textos.Ler("Projetos"), ["loja-core · feature/VENDAS-123-tela"]),
+            new CampoTexto("mensagem", Localizacao.Textos.Ler("MensagemCommit"), "VENDAS-123 ", VariasLinhas: true, Obrigatorio: true),
+            AcoesDeCommitEPush.CampoDoAmend(ultimo, marcado),
+            new CampoOpcoes("escopo", Localizacao.Textos.Ler("OperacaoArquivosNoCommit"), ["Todos os versionados", "Incluir arquivos novos", "Somente staging"]),
+            .. AcoesDeCommitEPush.CamposDeEnvioDoCommit(),
+            ArquivosDeExemplo(umProjeto: true),
+        ], Localizacao.Textos.Ler("CommitEmLoteConfirmar"), Altura: 740);
+    }
+
+    /// <summary>Arquivos que não cabem na lista: mostra que só ela rola, sem a rolagem do formulário por fora.</summary>
+    CampoArquivosLocais ArquivosDeExemplo(bool umProjeto = false)
+    {
+        IReadOnlyList<Diff.AlvoDeArquivoLocal> arquivos = [.. Enumerable.Range(1, umProjeto ? 12 : 24).Select(i => new Diff.AlvoDeArquivoLocal(
+            umProjeto || i % 2 == 0 ? @"C:\exemplos\loja-core" : @"C:\exemplos\loja-web",
             new($"src/main/servicos/Servico{i}.cs", GitStation.Core.Diff.TipoAlteracao.Modificado)))];
         return new(arquivos, () => Task.FromResult(arquivos), (_, _, _) => Task.CompletedTask,
             servicos.GetRequiredService<Diff.AcoesEmArquivosLocais>(), "escopo", (_, _) => true, _ => true,
-            (_, _) => new([new("loja-core", 12, null), new("loja-web", 12, null), new("loja-dados", 0, "Falta indicar uma branch")]));
+            (_, _, amend) => umProjeto ? new([new("loja-core", 12, null)], amend)
+                : new([new("loja-core", 12, null), new("loja-web", 12, null), new("loja-dados", 0, "Falta indicar uma branch")]));
     }
 
     static void Salvar(Window janela, string arquivo)

@@ -559,8 +559,15 @@
   <data name="AmendInformeMensagem" xml:space="preserve"><value>Enter the commit message.</value></data>
   <data name="AmendRemotasConhecidas" xml:space="preserve"><value>The confirmation uses the remote references known locally.</value></data>
   <data name="AmendJaNoRemoto" xml:space="preserve"><value>The commit is already on remote branches. Amending it rewrites the local branch and the next push may need force-with-lease.</value></data>
-  <data name="AmendMudou" xml:space="preserve"><value>The commit, the branch, the staging area or the remote references changed. Open the amend again.</value></data>
-  <data name="AmendCorrigido" xml:space="preserve"><value>Last commit amended locally.</value></data>
+  <data name="AmendMudou" xml:space="preserve"><value>The last commit, the branch, the staging area or the remote references changed after the preview. Open the amend again.</value></data>
+  <data name="AmendCorrigido" xml:space="preserve"><value>Last commit amended: {0} on {1} ({2})</value></data>
+  <data name="AmendUsePushForcado" xml:space="preserve"><value>The amended commit was already on the remote. To publish it, use Push with the force-with-lease option.</value></data>
+  <data name="AmendPushPublicado" xml:space="preserve"><value>{0}  |  push skipped: the commit was already on the remote. Use Push with force-with-lease.</value></data>
+  <data name="AmendPreviaArquivos" xml:space="preserve"><value>Files included ({0}):</value></data>
+  <data name="AmendPreviaSoMensagem" xml:space="preserve"><value>No files in scope: only the message changes.</value></data>
+  <data name="AmendSoMensagem" xml:space="preserve"><value>message only</value></data>
+  <data name="AmendPreviaCommit" xml:space="preserve"><value>{0} ({1}) · last commit {2}</value></data>
+  <data name="AmendSemCommits" xml:space="preserve"><value>The repository has no commits to amend yet.</value></data>
   <data name="CommitInformeMensagem" xml:space="preserve"><value>Enter the commit message</value></data>
   <data name="CommitUmEscopo" xml:space="preserve"><value>Choose a single scope for the commit</value></data>
   <data name="CommitIgnoradoDetached" xml:space="preserve"><value>skipped - detached HEAD: enter a new branch</value></data>

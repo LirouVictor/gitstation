@@ -55,9 +55,10 @@ public partial class JanelaDeFormulario
         var branch = _textos.Find(c => c.Campo.Chave == "branch").Caixa;
         void AtualizarResumo()
         {
-            if (campo.Resumir is { } resumir) ExibirResumoDoCommit(resumir(Escopo(), branch?.Text ?? ""));
+            if (campo.Resumir is { } resumir) ExibirResumoDoCommit(resumir(Escopo(), branch?.Text ?? "", AmendMarcado));
         }
         if (branch is not null) branch.TextChanged += (_, _) => AtualizarResumo();
+        AmendAlterado += AtualizarResumo;
 
         void AtualizarBotoes()
         {

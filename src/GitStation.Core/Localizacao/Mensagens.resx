@@ -559,8 +559,15 @@
   <data name="AmendInformeMensagem" xml:space="preserve"><value>Informe a mensagem do commit.</value></data>
   <data name="AmendRemotasConhecidas" xml:space="preserve"><value>A confirmação usa as referências remotas conhecidas localmente.</value></data>
   <data name="AmendJaNoRemoto" xml:space="preserve"><value>O commit já aparece em branches remotas. Corrigi-lo reescreve a branch local e um novo push pode exigir force-with-lease.</value></data>
-  <data name="AmendMudou" xml:space="preserve"><value>O commit, a branch, a staging ou as referências remotas mudaram. Abra a correção novamente.</value></data>
-  <data name="AmendCorrigido" xml:space="preserve"><value>Último commit corrigido localmente.</value></data>
+  <data name="AmendMudou" xml:space="preserve"><value>O último commit, a branch, a staging ou as referências remotas mudaram depois da prévia. Abra o amend novamente.</value></data>
+  <data name="AmendCorrigido" xml:space="preserve"><value>Último commit corrigido: {0} em {1} ({2})</value></data>
+  <data name="AmendUsePushForcado" xml:space="preserve"><value>O commit corrigido já estava no remoto. Para publicá-lo, use o Push com a opção force-with-lease.</value></data>
+  <data name="AmendPushPublicado" xml:space="preserve"><value>{0}  |  push ignorado: o commit já estava no remoto. Use o Push com force-with-lease.</value></data>
+  <data name="AmendPreviaArquivos" xml:space="preserve"><value>Arquivos incluídos ({0}):</value></data>
+  <data name="AmendPreviaSoMensagem" xml:space="preserve"><value>Sem arquivos no escopo: muda só a mensagem.</value></data>
+  <data name="AmendSoMensagem" xml:space="preserve"><value>só a mensagem</value></data>
+  <data name="AmendPreviaCommit" xml:space="preserve"><value>{0} ({1}) · último commit {2}</value></data>
+  <data name="AmendSemCommits" xml:space="preserve"><value>O projeto ainda não tem commits para corrigir.</value></data>
   <data name="CommitInformeMensagem" xml:space="preserve"><value>Informe a mensagem do commit</value></data>
   <data name="CommitUmEscopo" xml:space="preserve"><value>Escolha um único escopo para o commit</value></data>
   <data name="CommitIgnoradoDetached" xml:space="preserve"><value>ignorado - detached HEAD: informe uma branch nova</value></data>

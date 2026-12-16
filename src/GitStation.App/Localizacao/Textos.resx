@@ -22,10 +22,15 @@
   <data name="AlternarBarra" xml:space="preserve"><value>Recolher ou expandir a barra lateral</value></data>
   <data name="AlternarSaida" xml:space="preserve"><value>Recolher ou abrir a Saída</value></data>
   <data name="Amend" xml:space="preserve"><value>Amend</value></data>
-  <data name="AmendContexto" xml:space="preserve"><value>Corrige o último commit de {0} ({1}). Inclui somente alterações em staging.</value></data>
-  <data name="AmendLocal" xml:space="preserve"><value>As referências remotas conhecidas localmente não contêm este commit.</value></data>
+  <data name="AmendCaixa" xml:space="preserve"><value>Amend do último commit</value></data>
+  <data name="AmendUltimoCommit" xml:space="preserve"><value>Último commit: {0}</value></data>
+  <data name="AmendUmProjetoPorVez" xml:space="preserve"><value>O amend corrige um projeto por vez. Marque só um projeto para usá-lo.</value></data>
+  <data name="AmendDescricao" xml:space="preserve"><value>Corrige o último commit de {0} ({1}) com a mensagem e os arquivos escolhidos abaixo.</value></data>
+  <data name="AmendBloqueiaPush" xml:space="preserve"><value>O commit já está no remoto. Depois do amend, publique pelo Push com force-with-lease.</value></data>
+  <data name="AmendSubstituirMensagem" xml:space="preserve"><value>Substituir a mensagem digitada pela do último commit?</value></data>
+  <data name="CommitResumoAmend" xml:space="preserve"><value>Amend · {0}</value></data>
+  <data name="CommitResumoAmendSoMensagem" xml:space="preserve"><value>Amend · só a mensagem</value></data>
   <data name="AmendMenu" xml:space="preserve"><value>Amend…</value></data>
-  <data name="AmendPublicado" xml:space="preserve"><value>Este commit já aparece em branches remotas. A correção reescreve o histórico local.</value></data>
   <data name="AparenciaInterface" xml:space="preserve"><value>Aparência e interface</value></data>
   <data name="Aplicar" xml:space="preserve"><value>Aplicar</value></data>
   <data name="AplicarCommitsDica" xml:space="preserve"><value>Aplica os commits agora, em sequência (Ctrl+Enter)</value></data>
@@ -388,7 +393,6 @@
   <data name="SelecionePai" xml:space="preserve"><value>Selecione um pai</value></data>
   <data name="SelecioneProjeto" xml:space="preserve"><value>Selecione um único projeto.</value></data>
   <data name="SemBranch" xml:space="preserve"><value>Sem branch</value></data>
-  <data name="SemStagingAmend" xml:space="preserve"><value>Sem arquivos preparados. A correção pode alterar apenas a mensagem.</value></data>
   <data name="Sistema" xml:space="preserve"><value>Sistema</value></data>
   <data name="Situacao" xml:space="preserve"><value>Situação</value></data>
   <data name="SoBranchAtualDica" xml:space="preserve"><value>Só o que a branch atual alcança (HEAD)</value></data>

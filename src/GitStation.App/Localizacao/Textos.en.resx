@@ -22,10 +22,15 @@
   <data name="AlternarBarra" xml:space="preserve"><value>Toggle sidebar</value></data>
   <data name="AlternarSaida" xml:space="preserve"><value>Toggle output</value></data>
   <data name="Amend" xml:space="preserve"><value>Amend</value></data>
-  <data name="AmendContexto" xml:space="preserve"><value>Amend the last commit in {0} ({1}). Includes staged changes only.</value></data>
-  <data name="AmendLocal" xml:space="preserve"><value>This commit does not appear in local remote-tracking references.</value></data>
+  <data name="AmendCaixa" xml:space="preserve"><value>Amend last commit</value></data>
+  <data name="AmendUltimoCommit" xml:space="preserve"><value>Last commit: {0}</value></data>
+  <data name="AmendUmProjetoPorVez" xml:space="preserve"><value>Amend fixes one repository at a time. Check a single repository to use it.</value></data>
+  <data name="AmendDescricao" xml:space="preserve"><value>Amends the last commit in {0} ({1}) with the message and the files chosen below.</value></data>
+  <data name="AmendBloqueiaPush" xml:space="preserve"><value>The commit is already on the remote. After the amend, publish it with Push using force-with-lease.</value></data>
+  <data name="AmendSubstituirMensagem" xml:space="preserve"><value>Replace the message you typed with the last commit message?</value></data>
+  <data name="CommitResumoAmend" xml:space="preserve"><value>Amend · {0}</value></data>
+  <data name="CommitResumoAmendSoMensagem" xml:space="preserve"><value>Amend · message only</value></data>
   <data name="AmendMenu" xml:space="preserve"><value>Amend…</value></data>
-  <data name="AmendPublicado" xml:space="preserve"><value>This commit already appears on remote-tracking branches. Amending rewrites local history.</value></data>
   <data name="AparenciaInterface" xml:space="preserve"><value>Appearance and interface</value></data>
   <data name="Aplicar" xml:space="preserve"><value>Apply</value></data>
   <data name="AplicarCommitsDica" xml:space="preserve"><value>Apply commits now, in order (Ctrl+Enter)</value></data>
@@ -388,7 +393,6 @@
   <data name="SelecionePai" xml:space="preserve"><value>Select a parent</value></data>
   <data name="SelecioneProjeto" xml:space="preserve"><value>Select exactly one repository.</value></data>
   <data name="SemBranch" xml:space="preserve"><value>No branch</value></data>
-  <data name="SemStagingAmend" xml:space="preserve"><value>No staged files. You can still amend the commit message.</value></data>
   <data name="Sistema" xml:space="preserve"><value>System</value></data>
   <data name="Situacao" xml:space="preserve"><value>Status</value></data>
   <data name="SoBranchAtualDica" xml:space="preserve"><value>Commits reachable from the current branch (HEAD)</value></data>

@@ -1,5 +1,11 @@
 # GitStation release history
 
+## In development
+
+### Improved
+
+- The Commit window has an Amend last commit box. With one repository checked, it loads the last commit message and includes the working folder files for the chosen scope, without staging them first. With no files, it only changes the message. If the commit is already on the remote, the window warns and turns off push afterwards. Amend… in the repository menu opens this same window.
+
 ## 0.3.6 - 2026-12-16
 
 ### New

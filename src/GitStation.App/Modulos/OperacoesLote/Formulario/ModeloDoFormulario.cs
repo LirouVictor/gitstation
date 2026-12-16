@@ -38,7 +38,20 @@ public sealed record CampoArquivosLocais(
     string ChaveDoEscopo,
     Func<GitStation.App.Modulos.Diff.AlvoDeArquivoLocal, string, bool> Inclui,
     Func<string, bool> PermiteAlterar,
-    Func<string, string, ResumoDoCommit>? Resumir = null) : CampoDeFormulario("arquivos-locais", GitStation.App.Localizacao.Textos.Ler("FormPreviaArquivos"));
+    Func<string, string, bool, ResumoDoCommit>? Resumir = null) : CampoDeFormulario("arquivos-locais", GitStation.App.Localizacao.Textos.Ler("FormPreviaArquivos"));
+
+/// <summary>
+/// Caixa que troca o commit por um amend do último commit: marcada, a mensagem passa a ser a do commit e o título, a descrição e o
+/// botão de confirmar mudam; desmarcada, volta a mensagem de antes. <paramref name="Modo"/> nulo deixa a caixa desabilitada.
+/// </summary>
+/// <param name="Dica">Linha abaixo da caixa: o commit que será corrigido ou o motivo de não poder corrigir.</param>
+public sealed record CampoAmend(string Rotulo, string Dica, ModoAmend? Modo, bool Valor = false, string ChaveDaMensagem = "mensagem")
+    : CampoDeFormulario("amend", Rotulo);
+
+/// <param name="Aviso">Mostrado com a caixa marcada (commit já no remoto); nulo, nenhum.</param>
+/// <param name="CaixasBloqueadas">Caixas desligadas enquanto o amend está marcado, com <paramref name="DicaDoBloqueio"/>.</param>
+public sealed record ModoAmend(string Mensagem, string Titulo, string Descricao, string Confirmar, string? Aviso = null,
+    IReadOnlyList<string>? CaixasBloqueadas = null, string DicaDoBloqueio = "");
 
 public sealed class ItemMarcavel(string id, string texto, bool marcado)
 {

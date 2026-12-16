@@ -23,7 +23,7 @@ public sealed class ComandosDeLoteModulo(AcoesDeCommitEPush commitEPush, AcoesDe
             catalogo.Adicionar(new Comando(id, texto, _ => acao(), grupo, icone, Habilitado: PodeOperar));
 
         Git("git.commit", Textos.Ler("ComandoCommitNosProjetosMarcados"), commitEPush.CommitAsync, "Checkmark");
-        Git("git.amend", Textos.Ler("ComandoAmend"), edicao.AmendAsync, "Edit");
+        Git("git.amend", Textos.Ler("ComandoAmend"), commitEPush.AmendAsync, "Edit");
         Git("git.remotos", Textos.Ler("GerenciarRemotos"), edicao.RemotosAsync, "Link");
         Git(Modulos.Patch.JanelaAplicarPatch.IdDoComando, Textos.Ler("ComandoAplicarPatch"), edicao.AplicarPatchAsync, "ClipboardPaste");
         Git("git.push", Textos.Ler("ComandoPushDosProjetosMarcados"), commitEPush.PushAsync, "ArrowUpload");

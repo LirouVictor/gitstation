@@ -37,6 +37,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
             if (campo.DependeDe is { } chave)
                 VincularCaixa(caixa, _caixas.Single(c => c.Campo.Chave == chave).Caixa);
         }
+        VincularAmend();
         AjustarRolagem();
     }
 
@@ -65,11 +66,12 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
 
     void Adicionar(CampoDeFormulario campo)
     {
-        if (campo is not CampoCaixa) Incluir(Rotulo(campo.Rotulo));
+        if (campo is not (CampoCaixa or CampoAmend)) Incluir(Rotulo(campo.Rotulo));
         switch (campo)
         {
             case CampoTexto texto: AdicionarTexto(texto); break;
             case CampoCaixa caixa: AdicionarCaixa(caixa); break;
+            case CampoAmend amend: AdicionarAmend(amend); break;
             case CampoEscolha escolha: AdicionarEscolha(escolha); break;
             case CampoVarios varios: AdicionarVarios(varios); break;
             case CampoOpcoes opcoes: AdicionarOpcoes(opcoes); break;
@@ -233,6 +235,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         foreach (var (campo, combo) in _escolhas) resposta.Textos[campo.Chave] = combo.Text;
         foreach (var (campo, combo) in _opcoes) resposta.Textos[campo.Chave] = combo.SelectedItem as string ?? "";
         foreach (var (campo, caixa) in _caixas) resposta.Caixas[campo.Chave] = caixa.IsChecked == true;
+        if (_amend is { } amend) resposta.Caixas[amend.Campo.Chave] = AmendMarcado;
         foreach (var lista in _listas) resposta.Marcados[lista.Chave] = [.. lista.Itens.Where(i => i.Marcado).Select(i => i.Id)];
         // O que ficou digitado sem Enter também conta: confirmar o diálogo não pode perder o último nome.
         foreach (var (campo, valores, caixa) in _varios)

@@ -10,12 +10,16 @@ public sealed record ProjetoNoResumoDoCommit(string Projeto, int Arquivos, strin
         : $"{Projeto} · {Motivo}";
 }
 
-public sealed record ResumoDoCommit(IReadOnlyList<ProjetoNoResumoDoCommit> Projetos)
+/// <param name="Amend">Corrige o último commit: sem arquivos no escopo, muda só a mensagem (não é motivo para ficar de fora).</param>
+public sealed record ResumoDoCommit(IReadOnlyList<ProjetoNoResumoDoCommit> Projetos, bool Amend = false)
 {
     public string Total
     {
         get
         {
+            if (Amend)
+                return Projetos.Sum(p => p.Arquivos) is var total and > 0
+                    ? Textos.Formatar("CommitResumoAmend", Core.Plural.De(total, "Arquivos")) : Textos.Ler("CommitResumoAmendSoMensagem");
             var incluidos = Projetos.Count(p => p.Arquivos > 0);
             var arquivos = Projetos.Sum(p => p.Arquivos);
             return Textos.Formatar("CommitResumoTotal",
@@ -24,11 +28,12 @@ public sealed record ResumoDoCommit(IReadOnlyList<ProjetoNoResumoDoCommit> Proje
         }
     }
 
-    internal static ResumoDoCommit De(IReadOnlyList<PreviaDeCommit> previa, OpcoesDeCommit opcoes) =>
-        new([.. previa.Select(projeto => ResumirProjeto(projeto, opcoes))]);
+    internal static ResumoDoCommit De(IReadOnlyList<PreviaDeCommit> previa, OpcoesDeCommit opcoes, bool amend = false) =>
+        new([.. previa.Select(projeto => ResumirProjeto(projeto, opcoes, amend))], amend);
 
-    static ProjetoNoResumoDoCommit ResumirProjeto(PreviaDeCommit projeto, OpcoesDeCommit opcoes)
+    static ProjetoNoResumoDoCommit ResumirProjeto(PreviaDeCommit projeto, OpcoesDeCommit opcoes, bool amend)
     {
+        if (amend) return new(projeto.Projeto.Nome, projeto.Arquivos.Count(opcoes.Inclui), null);
         if (projeto.Ignorado) return new(projeto.Projeto.Nome, 0, projeto.Situacao);
         if (projeto.PrecisaDeBranch && string.IsNullOrWhiteSpace(opcoes.NovaBranch))
             return new(projeto.Projeto.Nome, 0, Textos.Ler("CommitResumoSemBranch"));

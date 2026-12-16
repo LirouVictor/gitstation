@@ -3,6 +3,7 @@ using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.Diff;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
+using GitStation.Core;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
 using GitStation.Core.Operacoes.Commit;
@@ -12,17 +13,36 @@ using GitStation.Core.Saida;
 
 namespace GitStation.App.Modulos.OperacoesLote;
 
-/// <summary>Commit e Push: pergunta o que falta (mensagem, opções) mostrando a prévia por projeto e entrega ao coordenador.</summary>
+/// <summary>Commit (ou amend do último commit) e Push: pergunta o que falta (mensagem, opções) mostrando a prévia por projeto e entrega ao coordenador.</summary>
 public sealed class AcoesDeCommitEPush(
-    AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, SaidaDeOperacoes saida,
-    CommitEmLote commit, PushEmLote push, JanelaDiff.Fabrica diff, AcoesEmArquivosLocais acoesNosArquivos)
+    AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas, IServicoDeDialogos dialogos,
+    SaidaDeOperacoes saida, CommitEmLote commit, AmendEmProjeto amend, PushEmLote push, JanelaDiff.Fabrica diff, AcoesEmArquivosLocais acoesNosArquivos)
 {
-    public Task CommitAsync() => acoes.Proteger(async () =>
+    public Task CommitAsync() => acoes.Proteger(() => AbrirAsync(amendMarcado: false));
+
+    /// <summary>Menu "Amend…" e paleta: a mesma tela de Commit do projeto, com a caixa de amend já marcada.</summary>
+    public Task AmendAsync() => acoes.Proteger(async () =>
+    {
+        if (coordenador.EmAndamento) return;
+        var titulo = Textos.Ler("AmendCaixa");
+        if (projetos.Marcados.Count != 1)
+        {
+            await dialogos.InformarAsync(titulo, Textos.Ler("AmendUmProjetoPorVez"));
+            return;
+        }
+        var ultimo = await amend.PrepararAsync(projetos.Marcados[0]);
+        if (ultimo.EhOk) await AbrirAsync(amendMarcado: true, ultimo);
+        else await dialogos.InformarAsync(titulo, ultimo.Erro.ToString());
+    });
+
+    async Task AbrirAsync(bool amendMarcado, Resultado<PreviaDeAmend>? ultimoLido = null)
     {
         if (projetos.Marcados.Count == 0 || coordenador.EmAndamento) return;
         var marcados = projetos.Marcados.ToArray();
+        var lendoUltimo = ultimoLido is { } lido ? Task.FromResult(lido) : marcados.Length == 1 ? amend.PrepararAsync(marcados[0]) : null;
         var previa = await commit.ListarAsync(marcados);
-        if (previa.All(p => p.Ignorado || p.SemAlteracoes))
+        var ultimo = lendoUltimo is null ? null : await lendoUltimo;
+        if (!amendMarcado && previa.All(p => p.Ignorado || p.SemAlteracoes))
         {
             saida.Escrever(Textos.Ler("OperacaoCommitNenhumProjetoMarcadoTemAlteracoes"), TipoDeLinha.Aviso);
             await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, Aviso("Commit", Textos.Ler("OperacaoNenhumProjetoMarcadoTemAlteracoesPara"), previa.Select(LinhaDoCommit)));
@@ -36,6 +56,7 @@ public sealed class AcoesDeCommitEPush(
                 p.Ignorado ? LinhaDoCommit(p) : $"{p.Projeto.Nome} · {(p.Branch.Length == 0 ? Textos.Ler("OperacaoSemBranchAtual") : p.Branch)}")]),
             new CampoTexto("mensagem", Textos.Ler("MensagemCommit"), ticket ?? "", VariasLinhas: true, Obrigatorio: true,
                 Dica: Textos.Ler("OperacaoAPrimeiraLinhaEOResumo")),
+            CampoDoAmend(ultimo, amendMarcado),
         };
         if (previa.Any(p => p.PrecisaDeBranch))
             campos.Add(new CampoTexto("branch", Textos.Ler("OperacaoCriarBranchNosProjetosSemBranch"), "",
@@ -55,19 +76,31 @@ public sealed class AcoesDeCommitEPush(
                 (dona, alvo, escolha) => diff.AbrirAsync(new(alvo.Repositorio, alvo.Arquivo.Caminho), dona, modal: true,
                     escopoInicial: escolha == somenteStaging ? GitStation.Core.Diff.EscopoDoDiff.Staging : GitStation.Core.Diff.EscopoDoDiff.Todas),
                 acoesNosArquivos, "escopo", (alvo, escolha) => Escopo(escolha).Inclui(alvo.Arquivo), escolha => escolha != somenteStaging,
-                (escolha, branch) => ResumoDoCommit.De(previa, Escopo(escolha) with { NovaBranch = branch })),
+                (escolha, branch, comAmend) => ResumoDoCommit.De(previa, Escopo(escolha) with { NovaBranch = branch }, comAmend)),
         ]);
         var pedido = new PedidoDeFormulario(Textos.Ler("CommitEmLoteTitulo"), Textos.Ler("OperacaoAMesmaMensagemSeraUsadaEm"),
             campos, Textos.Ler("CommitEmLoteConfirmar"), Altura: 740);
         if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario r) return;
-        await acoes.Rodar(commit, Escopo(r.Texto("escopo")) with
-        {
-            Mensagem = r.Texto("mensagem"),
-            Push = r.Caixa("push"),
-            PublicarNova = r.Caixa("push") && r.Caixa("publicar"),
-            NovaBranch = r.Texto("branch"),
-        });
-    });
+        var escopo = Escopo(r.Texto("escopo"));
+        var (push, publicar) = (r.Caixa("push"), r.Caixa("push") && r.Caixa("publicar"));
+        if (r.Caixa("amend") && ultimo is { EhOk: true })
+            await acoes.Rodar(amend, new OpcoesDeAmend(ultimo.Valor, r.Texto("mensagem"), escopo.IncluirNovos, escopo.SomenteStaging, push, publicar));
+        else
+            await acoes.Rodar(commit, escopo with { Mensagem = r.Texto("mensagem"), Push = push, PublicarNova = publicar, NovaBranch = r.Texto("branch") });
+    }
+
+    /// <summary>Habilitada só com um projeto marcado e um commit para corrigir; senão a dica diz por quê.</summary>
+    internal static CampoAmend CampoDoAmend(Resultado<PreviaDeAmend>? ultimo, bool marcado)
+    {
+        var rotulo = Textos.Ler("AmendCaixa");
+        if (ultimo is null) return new(rotulo, Textos.Ler("AmendUmProjetoPorVez"), null);
+        if (!ultimo.EhOk) return new(rotulo, ultimo.Erro.Causa, null);
+        var commit = ultimo.Valor;
+        return new(rotulo, Textos.Formatar("AmendUltimoCommit", commit.Resumo), new ModoAmend(commit.Mensagem, rotulo,
+            Textos.Formatar("AmendDescricao", commit.Projeto.Nome, commit.Branch), Textos.Ler("Amend"),
+            commit.Publicado ? Core.Localizacao.Mensagens.Ler("AmendJaNoRemoto") : null,
+            commit.Publicado ? ["push", "publicar"] : null, Textos.Ler("AmendBloqueiaPush")), marcado);
+    }
 
     internal static CampoCaixa[] CamposDeEnvioDoCommit() =>
     [

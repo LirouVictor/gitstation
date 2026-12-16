@@ -3,7 +3,6 @@ using GitStation.App.Localizacao;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes;
-using GitStation.Core.Operacoes.Commit;
 using GitStation.Core.Operacoes.Remotos;
 using GitStation.Core.Operacoes.Revert;
 using GitStation.Core.Projetos;
@@ -11,7 +10,7 @@ using GitStation.Core.Projetos;
 namespace GitStation.App.Modulos.OperacoesLote;
 
 public sealed class AcoesDeEdicaoGit(AcoesGit acoes, IProjetos projetos, CoordenadorDeOperacoes coordenador, IServicoDeJanelas janelas,
-    IServicoDeDialogos dialogos, AmendEmProjeto amend, GerenciarRemotosEmProjeto remotos, RevertEmProjeto revert,
+    IServicoDeDialogos dialogos, GerenciarRemotosEmProjeto remotos, RevertEmProjeto revert,
     GitStation.Core.Operacoes.Patch.AplicarPatch aplicarPatch)
 {
     /// <summary>A janela monta a prévia e devolve o que aplicar; a aplicação passa pelo coordenador (Atividade, conflito).</summary>
@@ -19,26 +18,6 @@ public sealed class AcoesDeEdicaoGit(AcoesGit acoes, IProjetos projetos, Coorden
     {
         if (await janelas.AbrirDialogoAsync(Patch.JanelaAplicarPatch.Id, projeto) is GitStation.Core.Operacoes.Patch.OpcoesDeAplicarPatch opcoes)
             await acoes.Rodar(aplicarPatch, opcoes);
-    });
-
-    public Task AmendAsync() => ComProjeto(Textos.Ler("Amend"), async projeto =>
-    {
-        var titulo = Textos.Ler("Amend");
-        var previa = await amend.PrepararAsync(projeto);
-        if (!previa.EhOk)
-        {
-            await dialogos.InformarAsync(titulo, previa.Erro.ToString());
-            return;
-        }
-
-        var aviso = Textos.Ler(previa.Valor.Remotas.Count > 0 ? "AmendPublicado" : "AmendLocal");
-        var resposta = await Perguntar(new(titulo, Textos.Formatar("AmendContexto", projeto.Nome, previa.Valor.Branch),
-            [new CampoInformacao("publicacao", Textos.Ler("Publicacao"), [aviso, .. previa.Valor.Remotas]),
-                new CampoInformacao("arquivos", "Staging", previa.Valor.ArquivosEmStaging is { Count: > 0 } arquivos
-                    ? arquivos : [Textos.Ler("SemStagingAmend")]),
-                new CampoTexto("mensagem", Textos.Ler("MensagemCommit"), previa.Valor.Mensagem, VariasLinhas: true, Obrigatorio: true)],
-            Textos.Ler("VerPrevia")));
-        if (resposta is not null) await acoes.Rodar(amend, new OpcoesDeAmend(previa.Valor, resposta.Texto("mensagem")));
     });
 
     public Task RevertAsync() => ComProjeto(Textos.Ler("ReverterCommit"), async projeto =>

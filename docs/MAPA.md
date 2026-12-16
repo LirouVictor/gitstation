@@ -29,7 +29,8 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Fetch, Pull, Pull com rebase, Pull com stash | `Operacoes/Fetch`, `Operacoes/Pull`, `Operacoes/Sync` |
 | Commit (inclusive somente staging ou criar branch em detached HEAD), Push, Push multirremoto | `Operacoes/Commit`, `Operacoes/Push`, `Operacoes/Ferramentas/PushMultiRemotoEmLote`, `Repos/DestinoRemoto` |
 | Resumo no rodapé da confirmação de commit em lote | `OperacoesLote/ResumoDoCommit`, `Formulario/JanelaDeFormulario.Arquivos` |
-| Corrigir último commit, gerenciar remotos, escolher o pai no revert de merge | App: `OperacoesLote/AcoesDeEdicaoGit`; Core: `Operacoes/Commit/AmendEmProjeto`, `Operacoes/Remotos`, `Operacoes/Revert` |
+| Amend do último commit (caixa na tela de Commit; o Amend… do menu abre a mesma tela) | App: `OperacoesLote/AcoesDeCommitEPush`, `Formulario/JanelaDeFormulario.Amend`; Core: `Operacoes/Commit/AmendEmProjeto` |
+| Gerenciar remotos, escolher o pai no revert de merge | App: `OperacoesLote/AcoesDeEdicaoGit`; Core: `Operacoes/Remotos`, `Operacoes/Revert` |
 | Checkout e alinhamento de dependências por tag | `Operacoes/Checkout` (`CheckoutEmLote`, `AlinhamentoDeCheckout`) |
 | Tags locais que divergem do origin (aviso no fetch, pergunta no checkout, Atualizar tags divergentes com backup) | `Operacoes/Tags` (`TagsDoOrigin`, `AtualizarTagsEmLote`; tela: `AcoesDeFerramentas.TagsDivergentesAsync`) |
 | Criar, renomear, excluir branch/tag; limpeza de branches | `Operacoes/CriarBranch`, `Renomear`, `Excluir`, `Limpeza` |

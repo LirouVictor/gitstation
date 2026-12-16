@@ -90,7 +90,7 @@ public sealed class CommitEmLote(
         var texto = Mensagens.Formatar("CommitTexto", hash, branch, Plural.De(arquivos, "Arquivos"));
         var resultadoDoCommit = new ResultadoDeCommit(hash, arquivos, false);
         return opcoes.Push
-            ? await EnviarAsync(projeto.Caminho, branch, resultadoDoCommit, texto, opcoes.PublicarNova, cancelar)
+            ? await EnviarAsync(envio, projeto.Caminho, branch, resultadoDoCommit, texto, opcoes.PublicarNova, cancelar)
             : ResultadoDoProjeto<ResultadoDeCommit>.Ok(resultadoDoCommit, texto);
     }
 
@@ -101,7 +101,7 @@ public sealed class CommitEmLote(
             Observacoes = opcoes.Push ? [] : [new(Mensagens.Ler("CommitSoNesteComputador"))],
         });
 
-    async Task<ResultadoDoProjeto<ResultadoDeCommit>> EnviarAsync(string repo, string branch, ResultadoDeCommit commit,
+    internal static async Task<ResultadoDoProjeto<ResultadoDeCommit>> EnviarAsync(EnvioParaOrigin envio, string repo, string branch, ResultadoDeCommit commit,
         string texto, bool publicarNova, CancellationToken cancelar)
     {
         var plano = await envio.PrepararAsync(repo, branch, "origin", usarUpstream: true, cancelar);
