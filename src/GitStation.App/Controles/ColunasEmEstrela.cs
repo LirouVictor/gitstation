@@ -84,9 +84,14 @@ internal sealed class ColunasEmEstrela
 
     void AoMudarVisibilidade(object? origem, EventArgs e) => Agendar();
 
+    // Na hora, não agendado: o ScrollChanged sai do LayoutUpdated, ainda antes do render, e as larguras novas entram no mesmo
+    // quadro. Agendado (Loaded), um quadro saía com as colunas da largura anterior: maximizada, a janela ganha 16 px ao minimizar
+    // (sai a compensação da borda) e, ao restaurar, mostrava a barra horizontal e as linhas subiam por uns 60 ms. A extensão
+    // também conta: o DataGrid agenda por conta própria (OnDelayedViewportWidthChanged, em Loaded) tirar ou dar a diferença da
+    // área às colunas, em cima da divisão já feita, e sobrava uma faixa vazia à direita.
     void AoRolar(object origem, ScrollChangedEventArgs e)
     {
-        if (e.ViewportWidthChange != 0) Agendar();
+        if (e.ViewportWidthChange != 0 || e.ExtentWidthChange != 0) Ajustar();
     }
 
     void Agendar()
@@ -98,6 +103,7 @@ internal sealed class ColunasEmEstrela
 
     void Ajustar()
     {
+        if (_ajustando) return;
         if (Visuais.Descendentes(_grade).OfType<ScrollViewer>().FirstOrDefault() is not { ViewportWidth: > 0 } rolagem) return;
         var visiveis = _grade.Columns.Where(c => c.Visibility == Visibility.Visible).ToList();
         var estrelas = visiveis.Where(_pesos.ContainsKey).ToList();
@@ -112,7 +118,9 @@ internal sealed class ColunasEmEstrela
             {
                 var nova = new DataGridLength(Math.Round(larguras[i], 2), DataGridLengthUnitType.Star);
                 _definidas[estrelas[i]] = nova;
-                if (!estrelas[i].Width.IsStar || !estrelas[i].Width.Value.Equals(nova.Value)) estrelas[i].Width = nova;
+                // Mesmo peso com outra largura na tela (o DataGrid redistribuiu sozinho): regravar faz ele refazer a divisão.
+                var coluna = estrelas[i];
+                if (!coluna.Width.IsStar || !coluna.Width.Value.Equals(nova.Value) || Math.Abs(coluna.ActualWidth - larguras[i]) > Folga) coluna.Width = nova;
             }
         }
         finally { _ajustando = false; }

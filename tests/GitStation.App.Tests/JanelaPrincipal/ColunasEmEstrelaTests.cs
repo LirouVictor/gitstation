@@ -77,6 +77,51 @@ public sealed class ColunasEmEstrelaTests
         finally { dados.Delete(recursive: true); }
     }
 
+    [Fact]
+    public void Largura_que_volta_ao_restaurar_ja_cabe_no_mesmo_passe_de_layout()
+    {
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var grade = new DataGrid
+            {
+                Width = 800, Height = 300, ColumnWidth = new DataGridLength(1, DataGridLengthUnitType.Star),
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, AutoGenerateColumns = false,
+                ItemsSource = Enumerable.Range(0, 30).Select(i => $"projeto-{i}").ToList(),
+            };
+            grade.Columns.Add(new DataGridTextColumn { Width = 54, MinWidth = 54 });
+            foreach (var (peso, minimo) in new[] { (1.6, 165.0), (1.3, 100.0), (1.9, 200.0), (1.0, 110.0) })
+                grade.Columns.Add(new DataGridTextColumn { Width = new DataGridLength(peso, DataGridLengthUnitType.Star), MinWidth = minimo });
+            _ = new ColunasEmEstrela(grade);
+            var janela = new Window { Content = grade, SizeToContent = SizeToContent.WidthAndHeight, ShowActivated = false, ShowInTaskbar = false };
+            janela.Show();
+            try
+            {
+                await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                var rolagem = Visuais.Descendentes(grade).OfType<ScrollViewer>().First();
+                rolagem.ComputedVerticalScrollBarVisibility.Should().Be(Visibility.Visible);
+
+                // Janela maximizada que minimiza e volta: a grade ganha 16 px e, um tempo depois, os perde. Logo depois do layout,
+                // sem o dispatcher rodar, o que o próximo render desenharia já tem de caber (antes, a divisão vinha em Loaded e um
+                // quadro saía com a barra horizontal). Depois de ocioso, sem faixa vazia: o DataGrid redistribui a diferença sozinho.
+                foreach (var largura in new[] { 816, 800, 1000, 800 })
+                {
+                    grade.Width = largura;
+                    grade.UpdateLayout();
+                    rolagem.ExtentWidth.Should().BeLessThanOrEqualTo(rolagem.ViewportWidth, $"{largura} px, no mesmo passe");
+                    rolagem.ComputedHorizontalScrollBarVisibility.Should().Be(Visibility.Collapsed, $"{largura} px, no mesmo passe");
+                    await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                    rolagem.ExtentWidth.Should().BeInRange(rolagem.ViewportWidth - 2, rolagem.ViewportWidth, $"{largura} px, ocioso");
+                    rolagem.ComputedHorizontalScrollBarVisibility.Should().Be(Visibility.Collapsed, $"{largura} px, ocioso");
+                }
+            }
+            finally
+            {
+                janela.Close();
+            }
+        });
+    }
+
     /// <summary>
     /// O Windows limita a janela ao tamanho da tela (WM_GETMINMAXINFO): no runner do CI, de 1024x768, a janela de
     /// 1300 px ficava com uns 1024 e a grade não cabia. O teste mede larguras de janela, não a tela da máquina.
