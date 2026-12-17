@@ -1,6 +1,6 @@
 # Histórico de versões do GitStation
 
-## Em desenvolvimento
+## 0.3.10 - 2026-12-17
 
 - A janela Comparar branches permite pesquisar branches locais e remotas, inverter os lados, fazer Fetch e abrir o diff dos commits exclusivos. Acesse pelo menu do projeto, barra, Ctrl+K ou Branches locais.
 - Commit e Amend incluem somente os arquivos marcados. Descartar atua na linha selecionada.

@@ -1,6 +1,6 @@
 # GitStation release history
 
-## In development
+## 0.3.10 - 2026-12-17
 
 - Open Compare branches from the project menu, toolbar, Ctrl+K or Local branches. Search local and remote branches, swap sides, fetch and open diffs for unique commits.
 - Commit and Amend include only checked files. Discard applies to the highlighted row.
