@@ -57,6 +57,10 @@ Click the worktree count next to a project to collapse or expand its worktrees. 
 
 Select a project and choose **Apply patch**. Paste the patch with Ctrl+V or drag a `.patch` or `.diff` file into the window. Select a file to review its changes. Choose **Working folder** to leave staging untouched or **Folder and staging** to stage the changes too. Check the preview for conflicts before applying.
 
+### Committing on a new branch
+
+In **Commit**, select **New branch** and enter a name. Each repository with files in the selected scope creates and switches to that branch from its own HEAD before committing. If the branch already exists locally, that repository reports an error and skips the commit. With the box unchecked, repositories on detached HEAD are skipped. The option is unavailable during Amend. Publishing the branch to origin is a separate choice.
+
 ### Commit history
 
 **View commit history**, in the **⋯** menu or the right-click menu of a repository, opens the history of the current branch. Clear the HEAD scope (or use **All references**) to see every branch. **More → History of the selected projects** opens one history per repository, in tabs or side by side, and **Search in all projects** applies the search, branch, author and dates to every tab.

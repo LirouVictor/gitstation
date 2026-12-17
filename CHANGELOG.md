@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- Na tela de Commit, marque Nova branch para criar uma branch a partir do HEAD atual de cada projeto com arquivos no commit, mesmo quando já existe uma branch ativa.
+
 - A família Monocromático oferece temas claro e escuro com cores para alterações e estados. O tema claro GitStation usa fundo creme no aplicativo e no editor padrão.
 
 ## 0.3.7 - 2026-12-16

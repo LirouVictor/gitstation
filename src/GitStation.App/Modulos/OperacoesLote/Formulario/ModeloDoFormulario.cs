@@ -5,7 +5,7 @@ public abstract record CampoDeFormulario(string Chave, string Rotulo);
 
 /// <param name="Obrigatorio">Vazio impede confirmar.</param>
 public sealed record CampoTexto(string Chave, string Rotulo, string Valor = "", bool VariasLinhas = false, bool Obrigatorio = false,
-    string Dica = "", string Aviso = "")
+    string Dica = "", string Aviso = "", string? AtivarCom = null)
     : CampoDeFormulario(Chave, Rotulo);
 
 public sealed record CampoCaixa(string Chave, string Rotulo, bool Valor = false, string Ajuda = "", string? DependeDe = null) : CampoDeFormulario(Chave, Rotulo);

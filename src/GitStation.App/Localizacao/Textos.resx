@@ -875,8 +875,8 @@
   <data name="OperacaoNenhumProjetoMarcadoTemAlteracoesPara" xml:space="preserve"><value>Nenhum projeto marcado tem alterações para commitar.</value></data>
   <data name="OperacaoSemBranchAtual" xml:space="preserve"><value>sem branch atual</value></data>
   <data name="OperacaoAPrimeiraLinhaEOResumo" xml:space="preserve"><value>A primeira linha é o resumo; deixe uma linha em branco antes do corpo.</value></data>
-  <data name="OperacaoCriarBranchNosProjetosSemBranch" xml:space="preserve"><value>Criar branch nos projetos sem branch</value></data>
-  <data name="OperacaoSeEsteCampoFicarVazioOs" xml:space="preserve"><value>Se este campo ficar vazio, os projetos em detached HEAD serão ignorados.</value></data>
+  <data name="CommitNovaBranchDica" xml:space="preserve"><value>Cria uma branch com o mesmo nome a partir do HEAD atual de cada projeto com arquivos no commit.</value></data>
+  <data name="CommitDetachedSemNovaBranch" xml:space="preserve"><value>Sem nova branch, os projetos em detached HEAD serão ignorados.</value></data>
   <data name="OperacaoIncluirArquivosNovos" xml:space="preserve"><value>Incluir arquivos novos</value></data>
   <data name="OperacaoArquivosNoCommit" xml:space="preserve"><value>Arquivos no commit</value></data>
   <data name="OperacaoTodosOsVersionados" xml:space="preserve"><value>Todos os versionados</value></data>

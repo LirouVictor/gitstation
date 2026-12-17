@@ -66,7 +66,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
 
     void Adicionar(CampoDeFormulario campo)
     {
-        if (campo is not (CampoCaixa or CampoAmend)) Incluir(Rotulo(campo.Rotulo));
+        if (campo is not (CampoCaixa or CampoAmend or CampoTexto { AtivarCom: not null })) Incluir(Rotulo(campo.Rotulo));
         switch (campo)
         {
             case CampoTexto texto: AdicionarTexto(texto); break;
@@ -93,13 +93,40 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
         if (campo.VariasLinhas)
             (caixa.AcceptsReturn, caixa.TextWrapping, caixa.MinHeight, caixa.MaxHeight, caixa.VerticalScrollBarVisibility) = (true, TextWrapping.Wrap, 90, 180, ScrollBarVisibility.Auto);
         _textos.Add((campo, caixa));
-        Incluir(caixa);
+        if (campo.AtivarCom is { } opcao) AdicionarTextoOpcional(campo, caixa, opcao);
+        else Incluir(caixa);
         if (campo.Aviso.Length == 0) return;
         AutomationProperties.SetHelpText(caixa, campo.Aviso);
         var aviso = Rotulo(campo.Aviso);
         aviso.Margin = new Thickness(0, 4, 0, 0);
         aviso.SetResourceReference(TextBlock.ForegroundProperty, "Tema.Laranja");
         Incluir(aviso);
+    }
+
+    void AdicionarTextoOpcional(CampoTexto campo, TextBox caixa, string opcao)
+    {
+        var linha = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var ativar = new CheckBox { Content = opcao, ToolTip = campo.Dica, Margin = new Thickness(0, 0, 12, 0) };
+        AutomationProperties.SetName(caixa, campo.Rotulo);
+        caixa.IsEnabled = false;
+        ativar.Checked += (_, _) =>
+        {
+            caixa.IsEnabled = true;
+            caixa.Focus();
+        };
+        ativar.Unchecked += (_, _) =>
+        {
+            caixa.IsEnabled = false;
+            caixa.Clear();
+        };
+        AmendAlterado += () =>
+        {
+            if (AmendMarcado) ativar.IsChecked = false;
+            ativar.IsEnabled = !AmendMarcado;
+        };
+        linha.Children.Add(ativar);
+        linha.Children.Add(caixa);
+        Incluir(linha);
     }
 
     void AdicionarCaixa(CampoCaixa campo)
@@ -224,7 +251,7 @@ public partial class JanelaDeFormulario : JanelaBase, IJanelaComParametro, IJane
 
     void AoConfirmar(object sender, RoutedEventArgs e)
     {
-        if (_textos.Find(t => t.Campo.Obrigatorio && t.Caixa.Text.Trim().Length == 0) is { Caixa: { } vazia })
+        if (_textos.Find(t => t.Campo.Obrigatorio && t.Caixa.IsEnabled && t.Caixa.Text.Trim().Length == 0) is { Caixa: { } vazia })
         {
             vazia.Focus();
             return;

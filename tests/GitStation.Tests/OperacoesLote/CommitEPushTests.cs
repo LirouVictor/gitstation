@@ -125,10 +125,13 @@ public sealed class CommitEPushTests : NucleoGitBase
         item.Mensagem.Should().Contain("detached");
     }
 
-    [Fact]
-    public async Task Commit_em_detached_lista_arquivos_e_cria_branch_antes_de_publicar()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Commit_lista_arquivos_e_cria_branch_antes_de_publicar(bool detached)
     {
-        Repo.Rodar("checkout", "--detach");
+        var original = Repo.BranchAtual;
+        if (detached) Repo.Rodar("checkout", "--detach");
         var baseDoCommit = Repo.Rodar("rev-parse", "HEAD");
         var pasta = Path.Combine(Repo.Caminho, "imagens");
         Directory.CreateDirectory(pasta);
@@ -137,22 +140,26 @@ public sealed class CommitEPushTests : NucleoGitBase
         var operacao = Commit();
 
         var previa = (await operacao.ListarAsync([Projeto])).Should().ContainSingle().Which;
-        previa.PrecisaDeBranch.Should().BeTrue();
+        previa.PrecisaDeBranch.Should().Be(detached);
         previa.Arquivos.Select(a => a.Caminho).Should().BeEquivalentTo(["imagens/ação.txt", "README.md"]);
 
         var item = Unico(await operacao.ExecutarAsync(new("fix: alterações", IncluirNovos: true, Push: true, NovaBranch: "feat/do-commit", PublicarNova: true)));
 
         item.Situacao.Should().Be(Situacao.Ok, item.Mensagem);
         Repo.BranchAtual.Should().Be("feat/do-commit");
+        Repo.Rodar("rev-parse", original).Should().Be(baseDoCommit);
         Repo.Rodar("rev-parse", "HEAD^").Should().Be(baseDoCommit);
         Repo.Rodar("status", "--porcelain").Should().BeEmpty();
         Repo.Rodar("ls-remote", "--heads", "origin", "feat/do-commit").Should().NotBeEmpty();
     }
 
-    [Fact]
-    public async Task Commit_em_detached_com_branch_existente_preserva_head_e_alteracoes()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Commit_com_branch_existente_preserva_head_e_alteracoes(bool detached)
     {
-        Repo.Rodar("checkout", "--detach");
+        if (detached) Repo.Rodar("checkout", "--detach");
+        var original = Repo.BranchAtual;
         Escrever("README.md", "alterado\n");
         var antes = Repo.Rodar("rev-parse", "HEAD");
 
@@ -160,7 +167,7 @@ public sealed class CommitEPushTests : NucleoGitBase
 
         item.Situacao.Should().Be(Situacao.Erro);
         Repo.Rodar("rev-parse", "HEAD").Should().Be(antes);
-        Repo.BranchAtual.Should().Be("HEAD");
+        Repo.BranchAtual.Should().Be(original);
         Repo.Rodar("status", "--porcelain").Should().Be(" M README.md");
     }
 

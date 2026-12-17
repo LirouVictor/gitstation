@@ -70,11 +70,11 @@ public sealed class CommitEmLote(
         }
 
         var branch = e.Branch;
-        if (e.Detached)
+        if (!string.IsNullOrEmpty(novaBranch))
         {
-            var criar = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("switch").Opcao("-c", novaBranch!), cancelar);
+            var criar = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("switch").Opcao("-c", novaBranch), cancelar);
             if (!criar.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(new Erro(Mensagens.Formatar("CommitNaoCriouBranch", novaBranch), criar.Erro.ToString()));
-            branch = novaBranch!;
+            branch = novaBranch;
         }
 
         if (!opcoes.SomenteStaging)

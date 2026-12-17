@@ -2,6 +2,8 @@
 
 ## In development
 
+- In the Commit window, select New branch to create a branch from the current HEAD of each repository with files to commit, even when a branch is already checked out.
+
 - The Monochrome family offers light and dark themes with colors for changes and statuses. The GitStation light theme uses a warm background in the app and default editor.
 
 ## 0.3.7 - 2026-12-16

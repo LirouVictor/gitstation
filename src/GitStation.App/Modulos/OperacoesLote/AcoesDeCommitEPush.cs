@@ -58,9 +58,7 @@ public sealed class AcoesDeCommitEPush(
                 Dica: Textos.Ler("OperacaoAPrimeiraLinhaEOResumo")),
             CampoDoAmend(ultimo, amendMarcado),
         };
-        if (previa.Any(p => p.PrecisaDeBranch))
-            campos.Add(new CampoTexto("branch", Textos.Ler("OperacaoCriarBranchNosProjetosSemBranch"), "",
-                Aviso: Textos.Ler("OperacaoSeEsteCampoFicarVazioOs")));
+        campos.Add(CampoDaBranch(previa.Any(p => p.PrecisaDeBranch)));
         var somenteStaging = Textos.Ler("DiffSomenteStaging");
         var todos = Textos.Ler("OperacaoIncluirArquivosNovos");
         var padrao = new OpcoesDeCommit("");
@@ -88,6 +86,11 @@ public sealed class AcoesDeCommitEPush(
         else
             await acoes.Rodar(commit, escopo with { Mensagem = r.Texto("mensagem"), Push = push, PublicarNova = publicar, NovaBranch = r.Texto("branch") });
     }
+
+    internal static CampoTexto CampoDaBranch(bool detached) =>
+        new("branch", Textos.Ler("OperacaoNomeDaNovaBranch"), Obrigatorio: true,
+            AtivarCom: Textos.Ler("OperacaoNovaBranch"), Dica: Textos.Ler("CommitNovaBranchDica"),
+            Aviso: detached ? Textos.Ler("CommitDetachedSemNovaBranch") : "");
 
     /// <summary>Habilitada só com um projeto marcado e um commit para corrigir; senão a dica diz por quê.</summary>
     internal static CampoAmend CampoDoAmend(Resultado<PreviaDeAmend>? ultimo, bool marcado)

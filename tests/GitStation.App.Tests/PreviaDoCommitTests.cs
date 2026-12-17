@@ -20,7 +20,28 @@ public sealed class PreviaDoCommitTests
 {
     const string Todos = "Incluir arquivos novos";
     const string Staging = "Somente staging";
-    const string Aviso = "Se este campo ficar vazio, os projetos em detached HEAD serão ignorados.";
+    const string Aviso = "Sem nova branch, os projetos em detached HEAD serão ignorados.";
+
+    [Fact]
+    public void Nova_branch_exige_nome_e_desmarcar_descarta_o_destino()
+    {
+        ComFormulario([], (_, _) => { }, janela =>
+        {
+            var criar = Caixa(janela, "Nova branch");
+            var nome = Visuais.Descendentes(janela).OfType<TextBox>().Single(t => AutomationProperties.GetName(t) == "Nome da nova branch");
+            criar.IsChecked.Should().BeFalse();
+            nome.IsEnabled.Should().BeFalse();
+            criar.IsChecked = true;
+            nome.IsEnabled.Should().BeTrue();
+            nome.Text = "  ";
+            janela.Confirmar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            janela.Resultado.Should().BeNull();
+            nome.Text = "feat/pedido";
+            criar.IsChecked = false;
+            janela.Confirmar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            ((RespostaDeFormulario)janela.Resultado!).Texto("branch").Should().BeEmpty();
+        });
+    }
 
     [Fact]
     public void Agrupa_arquivos_exibe_nome_e_pasta_e_respeita_escopo_do_diff_e_das_acoes()
@@ -76,7 +97,7 @@ public sealed class PreviaDoCommitTests
         {
             ListaDaPrevia(janela).Items.Groups.Should().BeNull();
             var campo = Visuais.Descendentes(janela).OfType<TextBox>().Single(t => AutomationProperties.GetHelpText(t) == Aviso);
-            campo.ToolTip.Should().BeNull();
+            campo.ToolTip.Should().NotBeNull();
             var aviso = Visuais.Descendentes(janela).OfType<TextBlock>().Single(t => t.Text == Aviso);
             campo.TranslatePoint(new Point(0, campo.ActualHeight), janela).Y.Should().BeLessThan(aviso.TranslatePoint(new Point(), janela).Y);
         });
@@ -142,6 +163,7 @@ public sealed class PreviaDoCommitTests
             {
                 janela.TotalDoCommit.Text.Should().Be("1 projeto · 2 arquivos");
                 janela.ProjetosForaDoCommit.Text.Should().Contain("loja-web").And.Contain("branch");
+                Caixa(janela, "Nova branch").IsChecked = true;
                 Visuais.Descendentes(janela).OfType<TextBox>().Single(t => AutomationProperties.GetHelpText(t) == Aviso).Text = "nova";
                 janela.TotalDoCommit.Text.Should().Be("2 projetos · 3 arquivos");
                 Visuais.Descendentes(janela).OfType<ComboBox>().Single().SelectedItem = Staging;
@@ -198,6 +220,7 @@ public sealed class PreviaDoCommitTests
         ComFormulario([], (_, _) => { }, janela =>
         {
             Caixa(janela, "Amend do último commit").IsChecked.Should().BeTrue();
+            Caixa(janela, "Nova branch").IsEnabled.Should().BeFalse();
             Mensagem(janela).Text.Should().Be("fix: antigo\n\ncorpo");
             Visuais.Descendentes(janela).OfType<TextBlock>().Single(t => t.Text == "Já no remoto").Visibility.Should().Be(Visibility.Visible);
             var push = Caixa(janela, "Fazer push em seguida");
@@ -253,7 +276,7 @@ public sealed class PreviaDoCommitTests
                 var janela = servicos.GetRequiredService<JanelaDeFormulario>();
                 janela.Receber(new PedidoDeFormulario("Commit", "", [
                     .. antes ?? [],
-                    new CampoTexto("branch", "Criar branch nos projetos sem branch", Aviso: Aviso),
+                    AcoesDeCommitEPush.CampoDaBranch(true),
                     new CampoOpcoes("escopo", "Arquivos no commit", [Todos, Staging]),
                     .. AcoesDeCommitEPush.CamposDeEnvioDoCommit(),
                     new CampoArquivosLocais(arquivos, () => Task.FromResult(arquivos),

@@ -875,8 +875,8 @@
   <data name="OperacaoNenhumProjetoMarcadoTemAlteracoesPara" xml:space="preserve"><value>No selected project has changes to commit.</value></data>
   <data name="OperacaoSemBranchAtual" xml:space="preserve"><value>no current branch</value></data>
   <data name="OperacaoAPrimeiraLinhaEOResumo" xml:space="preserve"><value>Use the first line as the summary and leave a blank line before the body.</value></data>
-  <data name="OperacaoCriarBranchNosProjetosSemBranch" xml:space="preserve"><value>Create a branch in projects without one</value></data>
-  <data name="OperacaoSeEsteCampoFicarVazioOs" xml:space="preserve"><value>Leave this field blank to skip projects with a detached HEAD.</value></data>
+  <data name="CommitNovaBranchDica" xml:space="preserve"><value>Create a branch with the same name from the current HEAD of each repository with files to commit.</value></data>
+  <data name="CommitDetachedSemNovaBranch" xml:space="preserve"><value>Without a new branch, repositories with a detached HEAD will be skipped.</value></data>
   <data name="OperacaoIncluirArquivosNovos" xml:space="preserve"><value>Include untracked files</value></data>
   <data name="OperacaoArquivosNoCommit" xml:space="preserve"><value>Files to commit</value></data>
   <data name="OperacaoTodosOsVersionados" xml:space="preserve"><value>All tracked files</value></data>
