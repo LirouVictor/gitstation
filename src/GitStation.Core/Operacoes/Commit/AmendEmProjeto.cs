@@ -16,6 +16,8 @@ public sealed record PreviaDeAmend(Projeto Projeto, string Branch, string Head, 
 public sealed record OpcoesDeAmend(PreviaDeAmend Previa, string Mensagem, bool IncluirNovos = false, bool SomenteStaging = false,
     bool Push = false, bool PublicarNova = false) : IComMensagemDeCommit
 {
+    public IReadOnlyDictionary<string, IReadOnlyList<ArquivoAlterado>>? Selecao { get; init; }
+
     public string MensagemDeCommit => Mensagem;
 
     public OpcoesDeCommit Escopo => new(Mensagem, IncluirNovos, SomenteStaging: SomenteStaging);
@@ -74,19 +76,20 @@ public sealed class AmendEmProjeto(IProjetos projetos, IServicoDeDialogos dialog
         var atual = await PrepararAsync(projeto, cancelar);
         if (!atual.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(atual.Erro);
         var anterior = opcoes.Previa;
-        // A staging só conta quando é ela que vai para o commit; nos outros escopos o add prepara a pasta inteira.
+        // A staging só conta quando é ela que vai para o commit; nos outros escopos usamos a versão da pasta.
         if (atual.Valor.Branch != anterior.Branch || atual.Valor.Head != anterior.Head || !atual.Valor.Remotas.SequenceEqual(anterior.Remotas)
             || (opcoes.SomenteStaging && atual.Valor.Staging != anterior.Staging))
             return ResultadoDoProjeto<ResultadoDeCommit>.Falha(Mensagens.Ler("AmendMudou"));
 
         var arquivos = (await ArquivosNoEscopoAsync(projeto.Caminho, opcoes, cancelar)).Count;
-        if (!opcoes.SomenteStaging && arquivos > 0)
+        if (opcoes.Selecao is null && !opcoes.SomenteStaging && arquivos > 0)
         {
             var preparo = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("add").Opcao(opcoes.IncluirNovos ? "-A" : "-u"), cancelar);
             if (!preparo.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(new Erro(Mensagens.Ler("CommitNaoPreparou"), preparo.Erro.ToString()));
         }
 
-        var falha = await CommitEmLote.CommitarAsync(git, projeto.Caminho, opcoes.Mensagem, cancelar, amend: true);
+        var falha = await CommitEmLote.CommitarAsync(git, projeto.Caminho, opcoes.Mensagem, cancelar, amend: true,
+            selecionados: opcoes.Selecao?.GetValueOrDefault(projeto.Caminho, []), staging: opcoes.SomenteStaging);
         if (falha is not null) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(Mensagens.Formatar("CommitFalhou", falha), null, Mensagens.Ler("CommitHook"));
 
         var hash = (await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("rev-parse").Opcao("--short").Argumento("HEAD"), cancelar)).PrimeiraLinha().Trim();
@@ -107,5 +110,5 @@ public sealed class AmendEmProjeto(IProjetos projetos, IServicoDeDialogos dialog
         });
 
     async Task<IReadOnlyList<ArquivoAlterado>> ArquivosNoEscopoAsync(string repo, OpcoesDeAmend opcoes, CancellationToken cancelar) =>
-        [.. (await new ServicoDiff(git).ListarAsync(repo, cancelar)).ValorOu([]).Where(opcoes.Escopo.Inclui)];
+        opcoes.Selecao?.GetValueOrDefault(repo, []) ?? [.. (await new ServicoDiff(git).ListarAsync(repo, cancelar)).ValorOu([]).Where(opcoes.Escopo.Inclui)];
 }

@@ -61,6 +61,9 @@ public sealed class AcoesDeCommitEPush(
         campos.Add(CampoDaBranch(previa.Any(p => p.PrecisaDeBranch)));
         var somenteStaging = Textos.Ler("DiffSomenteStaging");
         var todos = Textos.Ler("OperacaoIncluirArquivosNovos");
+        IReadOnlyList<AlvoDeArquivoLocal> selecionados = [];
+        IReadOnlyList<GitStation.Core.Diff.ArquivoAlterado> DoProjeto(string repo) =>
+            [.. selecionados.Where(a => a.Repositorio == repo).Select(a => a.Arquivo)];
         var padrao = new OpcoesDeCommit("");
         var incluirNovos = padrao with { IncluirNovos = true };
         var staging = padrao with { SomenteStaging = true };
@@ -74,15 +77,17 @@ public sealed class AcoesDeCommitEPush(
                 (dona, alvo, escolha) => diff.AbrirAsync(new(alvo.Repositorio, alvo.Arquivo.Caminho), dona, modal: true,
                     escopoInicial: escolha == somenteStaging ? GitStation.Core.Diff.EscopoDoDiff.Staging : GitStation.Core.Diff.EscopoDoDiff.Todas),
                 acoesNosArquivos, "escopo", (alvo, escolha) => Escopo(escolha).Inclui(alvo.Arquivo), escolha => escolha != somenteStaging,
-                (escolha, branch, comAmend) => ResumoDoCommit.De(previa, Escopo(escolha) with { NovaBranch = branch }, comAmend)),
+                (escolha, branch, comAmend) => ResumoDoCommit.De(
+                    [.. previa.Select(p => p with { Arquivos = DoProjeto(p.Projeto.Caminho) })],
+                    Escopo(escolha) with { NovaBranch = branch }, comAmend), itens => selecionados = itens),
         ]);
         var pedido = new PedidoDeFormulario(Textos.Ler("CommitEmLoteTitulo"), Textos.Ler("OperacaoAMesmaMensagemSeraUsadaEm"),
             campos, Textos.Ler("CommitEmLoteConfirmar"), Altura: 740);
         if (await janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario r) return;
-        var escopo = Escopo(r.Texto("escopo"));
+        var escopo = Escopo(r.Texto("escopo")) with { Selecao = previa.ToDictionary(p => p.Projeto.Caminho, p => DoProjeto(p.Projeto.Caminho)) };
         var (push, publicar) = (r.Caixa("push"), r.Caixa("push") && r.Caixa("publicar"));
         if (r.Caixa("amend") && ultimo is { EhOk: true })
-            await acoes.Rodar(amend, new OpcoesDeAmend(ultimo.Valor, r.Texto("mensagem"), escopo.IncluirNovos, escopo.SomenteStaging, push, publicar));
+            await acoes.Rodar(amend, new OpcoesDeAmend(ultimo.Valor, r.Texto("mensagem"), escopo.IncluirNovos, escopo.SomenteStaging, push, publicar) { Selecao = escopo.Selecao });
         else
             await acoes.Rodar(commit, escopo with { Mensagem = r.Texto("mensagem"), Push = push, PublicarNova = publicar, NovaBranch = r.Texto("branch") });
     }

@@ -19,6 +19,49 @@ public sealed class CommitEPushTests : NucleoGitBase
     string UltimaMensagem => Repo.Rodar("log", "-1", "--format=%B");
 
     [Fact]
+    public async Task Selecao_de_renomeado_leva_os_dois_caminhos_sem_incluir_novos_desmarcados()
+    {
+        Repo.Rodar("mv", "README.md", "novo [1].md");
+        Escrever("fora.txt", "fora");
+        var commit = Commit();
+        var previa = (await commit.ListarAsync([Projeto])).Single();
+        var opcoes = new OpcoesDeCommit("renomear", IncluirNovos: true)
+        {
+            Selecao = new Dictionary<string, IReadOnlyList<GitStation.Core.Diff.ArquivoAlterado>>
+            {
+                [Projeto.Caminho] = [previa.Arquivos.Single(a => a.Caminho == "novo [1].md")],
+            },
+        };
+        Unico(await commit.ExecutarAsync(opcoes)).Situacao.Should().Be(Situacao.Ok);
+        Repo.Rodar("status", "--porcelain").Should().Be("?? fora.txt");
+        Repo.Rodar("ls-tree", "--name-only", "HEAD").Should().Be("novo [1].md");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Selecao_preserva_staging_dos_desmarcados(bool staging)
+    {
+        Escrever("README.md", "indice");
+        Escrever("fora.txt", "fora");
+        Repo.Rodar("add", ".");
+        Escrever("README.md", "pasta");
+        var commit = Commit();
+        var previa = (await commit.ListarAsync([Projeto])).Single();
+        var opcoes = new OpcoesDeCommit("parcial", SomenteStaging: staging)
+        {
+            Selecao = new Dictionary<string, IReadOnlyList<GitStation.Core.Diff.ArquivoAlterado>>
+            {
+                [Projeto.Caminho] = [previa.Arquivos.Single(a => a.Caminho == "README.md")],
+            },
+        };
+        Unico(await commit.ExecutarAsync(opcoes)).Situacao.Should().Be(Situacao.Ok);
+        Repo.Rodar("show", "HEAD:README.md").Should().Be(staging ? "indice" : "pasta");
+        Repo.Rodar("diff", "--cached", "--name-only").Should().Be("fora.txt");
+        Repo.Rodar("diff", "--name-only").Should().Be(staging ? "README.md" : "");
+    }
+
+    [Fact]
     public async Task Commit_so_leva_versionados_por_padrao_e_novos_com_a_opcao()
     {
         Repo.Rodar("checkout", "-b", "feat");

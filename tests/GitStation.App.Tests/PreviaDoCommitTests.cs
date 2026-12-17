@@ -23,6 +23,23 @@ public sealed class PreviaDoCommitTests
     const string Aviso = "Sem nova branch, os projetos em detached HEAD serão ignorados.";
 
     [Fact]
+    public void Desmarcar_exclui_do_commit_e_persiste_ao_trocar_escopo()
+    {
+        var alvo = new AlvoDeArquivoLocal("repo", new("a.txt", TipoAlteracao.Modificado, CodigoStatus: "M "));
+        IReadOnlyList<AlvoDeArquivoLocal> inclusos = [];
+        ComFormulario([alvo], (_, _) => { }, janela =>
+        {
+            inclusos.Should().ContainSingle();
+            var caixa = Visuais.Descendentes(ListaDaPrevia(janela)).OfType<CheckBox>().Single();
+            caixa.IsChecked = false;
+            caixa.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+            inclusos.Should().BeEmpty();
+            Visuais.Descendentes(janela).OfType<ComboBox>().Single().SelectedItem = Staging;
+            inclusos.Should().BeEmpty();
+        }, selecionar: itens => inclusos = itens);
+    }
+
+    [Fact]
     public void Nova_branch_exige_nome_e_desmarcar_descarta_o_destino()
     {
         ComFormulario([], (_, _) => { }, janela =>
@@ -67,12 +84,13 @@ public sealed class PreviaDoCommitTests
             pasta.TextTrimming.Should().Be(TextTrimming.CharacterEllipsis);
             pasta.TextWrapping.Should().Be(TextWrapping.NoWrap);
 
-            var acoes = Botao(janela, "Ações dos marcados");
+            var acoes = Botao(janela, "Ações de arquivo");
             var marcar = Item(acoes, "Marcar arquivos novos");
             var descartar = Item(acoes, "Descartar…");
-            acoes.IsEnabled.Should().BeTrue();
+            Visuais.Descendentes(lista).OfType<CheckBox>().Should().OnlyContain(c => c.IsChecked == true);
             descartar.IsEnabled.Should().BeFalse();
-            marcar.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            marcar.IsEnabled.Should().BeFalse();
+            lista.SelectedIndex = 0;
             descartar.IsEnabled.Should().BeTrue();
 
             lista.SelectedIndex = 0;
@@ -83,7 +101,7 @@ public sealed class PreviaDoCommitTests
             janela.UpdateLayout();
             lista.Items.Count.Should().Be(1);
             acoes.IsEnabled.Should().BeFalse();
-            Visuais.Descendentes(lista).OfType<CheckBox>().Single().IsEnabled.Should().BeFalse();
+            Visuais.Descendentes(lista).OfType<CheckBox>().Single().IsEnabled.Should().BeTrue();
             Botao(janela, "Ver diff").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             diffAberto.Should().Be((alterado, Staging));
         });
@@ -264,7 +282,8 @@ public sealed class PreviaDoCommitTests
     }
 
     static void ComFormulario(IReadOnlyList<AlvoDeArquivoLocal> arquivos, Action<AlvoDeArquivoLocal, string> diff,
-        Action<JanelaDeFormulario> verificar, Func<string, string, bool, ResumoDoCommit>? resumir = null, IReadOnlyList<CampoDeFormulario>? antes = null)
+        Action<JanelaDeFormulario> verificar, Func<string, string, bool, ResumoDoCommit>? resumir = null, IReadOnlyList<CampoDeFormulario>? antes = null,
+        Action<IReadOnlyList<AlvoDeArquivoLocal>>? selecionar = null)
     {
         var pasta = Directory.CreateTempSubdirectory("gitstation-previa-commit-");
         try
@@ -282,7 +301,7 @@ public sealed class PreviaDoCommitTests
                     new CampoArquivosLocais(arquivos, () => Task.FromResult(arquivos),
                         (_, alvo, escopo) => { diff(alvo, escopo); return Task.CompletedTask; },
                         new AcoesEmArquivosLocais(null!), "escopo", (alvo, escopo) => escopo != Staging || alvo.Arquivo.EstaEmStaging,
-                        escopo => escopo != Staging, resumir),
+                        escopo => escopo != Staging, resumir, selecionar),
                 ], "Criar commits"));
                 janela.ShowActivated = false;
                 janela.ShowInTaskbar = false;

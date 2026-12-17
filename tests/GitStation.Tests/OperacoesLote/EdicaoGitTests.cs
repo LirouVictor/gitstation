@@ -13,6 +13,22 @@ public sealed class EdicaoGitTests : NucleoGitBase
     async Task<PreviaDeAmend> PrepararAsync() => (await Amend().PrepararAsync(Projeto)).Valor;
 
     [Fact]
+    public async Task Amend_sem_marcados_preserva_o_indice_e_altera_so_a_mensagem()
+    {
+        Repo.Commitar("a.txt", "original", "antiga");
+        Escrever("a.txt", "staging");
+        Repo.Rodar("add", "a.txt");
+        var opcoes = new OpcoesDeAmend(await PrepararAsync(), "corrigida")
+        {
+            Selecao = new Dictionary<string, IReadOnlyList<GitStation.Core.Diff.ArquivoAlterado>> { [Projeto.Caminho] = [] },
+        };
+        Unico(await Amend().ExecutarAsync(opcoes)).Situacao.Should().Be(Situacao.Ok);
+        Repo.Rodar("show", "HEAD:a.txt").Should().Be("original");
+        Repo.Rodar("show", ":a.txt").Should().Be("staging");
+        Repo.Rodar("log", "-1", "--format=%s").Should().Be("corrigida");
+    }
+
+    [Fact]
     public async Task Amend_padrao_leva_os_versionados_da_pasta_sem_passar_pela_staging()
     {
         Repo.Commitar("a.txt", "antes\n", "Mensagem antiga");

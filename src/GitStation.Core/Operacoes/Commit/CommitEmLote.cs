@@ -12,6 +12,8 @@ namespace GitStation.Core.Operacoes.Commit;
 /// <param name="SomenteStaging">Usa o índice como está, sem preparar mudanças da área de trabalho.</param>
 public sealed record OpcoesDeCommit(string Mensagem, bool IncluirNovos = false, bool Push = false, string? NovaBranch = null, bool SomenteStaging = false, bool PublicarNova = false) : IComMensagemDeCommit
 {
+    public IReadOnlyDictionary<string, IReadOnlyList<ArquivoAlterado>>? Selecao { get; init; }
+
     public string MensagemDeCommit => Mensagem;
 
     public bool Inclui(ArquivoAlterado arquivo) => SomenteStaging ? arquivo.EstaEmStaging : IncluirNovos || arquivo.Tipo != TipoAlteracao.Novo;
@@ -59,9 +61,10 @@ public sealed class CommitEmLote(
         if (e.Detached && string.IsNullOrEmpty(novaBranch))
             return ResultadoDoProjeto<ResultadoDeCommit>.Aviso(Mensagens.Ler("CommitIgnoradoDetached"));
 
-        var arquivos = opcoes.SomenteStaging
+        var selecionados = opcoes.Selecao?.GetValueOrDefault(projeto.Caminho, []);
+        var arquivos = selecionados?.Count ?? (opcoes.SomenteStaging
             ? (await LerArquivosAsync(projeto.Caminho, cancelar)).Count(opcoes.Inclui)
-            : e.Alteracoes + (opcoes.IncluirNovos ? e.NaoVersionados : 0);
+            : e.Alteracoes + (opcoes.IncluirNovos ? e.NaoVersionados : 0));
         if (arquivos == 0)
         {
             if (opcoes.SomenteStaging) return ResultadoDoProjeto<ResultadoDeCommit>.Aviso(Mensagens.Ler("CommitSemStaging"));
@@ -77,13 +80,13 @@ public sealed class CommitEmLote(
             branch = novaBranch;
         }
 
-        if (!opcoes.SomenteStaging)
+        if (selecionados is null && !opcoes.SomenteStaging)
         {
             var preparo = await git.ExecutarAsync(Git.Em(projeto.Caminho).Comando("add").Opcao(opcoes.IncluirNovos ? "-A" : "-u"), cancelar);
             if (!preparo.EhOk) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(new Erro(Mensagens.Ler("CommitNaoPreparou"), preparo.Erro.ToString()));
         }
 
-        var falha = await CommitarAsync(git, projeto.Caminho, opcoes.Mensagem, cancelar);
+        var falha = await CommitarAsync(git, projeto.Caminho, opcoes.Mensagem, cancelar, selecionados: selecionados, staging: opcoes.SomenteStaging);
         if (falha is not null) return ResultadoDoProjeto<ResultadoDeCommit>.Falha(Mensagens.Formatar("CommitFalhou", falha), null, Mensagens.Ler("CommitHook"));
 
         var hash = (await git.ExecutarBrutoAsync(Git.Em(projeto.Caminho).Comando("rev-parse").Opcao("--short").Argumento("HEAD"), cancelar)).PrimeiraLinha().Trim();
@@ -117,14 +120,59 @@ public sealed class CommitEmLote(
             : ResultadoDoProjeto<ResultadoDeCommit>.Falha(Mensagens.Formatar("CommitPushFalhou", texto, enviado.Erro.Causa));
     }
 
+    static async Task<string?> PrepararIndiceAsync(IGit git, string repo, string indice,
+        IReadOnlyList<ArquivoAlterado> selecionados, bool staging, CancellationToken cancelar)
+    {
+        // O índice temporário parte do HEAD. Só os caminhos marcados vêm do índice real.
+        var estado = await new ServicoDiff(git).ListarAsync(repo, cancelar);
+        if (!estado.EhOk || selecionados.Except(estado.Valor).Any()) return Mensagens.Ler("CommitNaoPreparou");
+        var caminhos = selecionados.SelectMany(a => a.Antigo is { Length: > 0 } antigo && a.Tipo == TipoAlteracao.Renomeado
+            ? new[] { antigo, a.Caminho } : [a.Caminho]).Distinct(StringComparer.Ordinal).ToArray();
+        static GitArgs ComArquivos(GitArgs comando, string[] nomes) =>
+            comando.Opcao("--pathspec-from-file=-").Opcao("--pathspec-file-nul")
+                .ComEntrada(Encoding.UTF8.GetBytes(string.Join('\0', nomes) + "\0"));
+        var literal = Git.Em(repo).Opcao("--literal-pathspecs");
+        var isolado = literal with { Indice = indice };
+        var head = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("rev-parse").Opcao("--verify").Argumento("HEAD"), cancelar);
+        if (!head.Sucesso)
+        {
+            var branch = await git.ExecutarAsync(Git.Em(repo).Comando("symbolic-ref").Argumento("HEAD"), cancelar);
+            if (!branch.EhOk) return branch.Erro.ToString();
+        }
+        var baseDoCommit = await git.ExecutarAsync(isolado.Comando("read-tree").Argumento(head.Sucesso ? "HEAD" : "--empty"), cancelar);
+        if (!baseDoCommit.EhOk) return baseDoCommit.Erro.ToString();
+        if (caminhos.Length > 0)
+        {
+            var trabalho = selecionados.Where(a => a.CodigoStatus is not [_, ' ']).Select(a => a.Caminho).ToArray();
+            if (!staging && trabalho.Length > 0)
+            {
+                var preparar = await git.ExecutarAsync(ComArquivos(literal.Comando("add").Opcao("-A"), trabalho), cancelar);
+                if (!preparar.EhOk) return preparar.Erro.ToString();
+            }
+            var arvore = await git.ExecutarAsync(Git.Em(repo).Comando("write-tree"), cancelar);
+            if (!arvore.EhOk) return arvore.Erro.ToString();
+            var copiar = await git.ExecutarAsync(ComArquivos(isolado.Comando("reset").Opcao("-q").Argumento(arvore.Valor.Texto.Trim()), caminhos), cancelar);
+            if (!copiar.EhOk) return copiar.Erro.ToString();
+        }
+        return null;
+    }
+
     // Mensagem num arquivo temporário (várias linhas, sem problema de aspas); hook que recusa devolve o motivo.
-    internal static async Task<string?> CommitarAsync(IGit git, string repo, string mensagem, CancellationToken cancelar, bool amend = false)
+    internal static async Task<string?> CommitarAsync(IGit git, string repo, string mensagem, CancellationToken cancelar, bool amend = false,
+        IReadOnlyList<ArquivoAlterado>? selecionados = null, bool staging = false)
     {
         var arquivo = Path.Combine(Path.GetTempPath(), "gitstation-commit-" + Guid.NewGuid().ToString("N") + ".txt");
+        var indice = arquivo + ".index";
         await File.WriteAllTextAsync(arquivo, mensagem.Trim() + "\n", new UTF8Encoding(false), cancelar);
         try
         {
             var args = Git.Em(repo).Comando("commit");
+            if (selecionados is not null)
+            {
+                var erro = await PrepararIndiceAsync(git, repo, indice, selecionados, staging, cancelar);
+                if (erro is not null) return erro;
+                args = args with { Indice = indice };
+            }
             if (amend) args = args.Opcao("--amend");
             var saida = await git.ExecutarBrutoAsync(args.Opcao("-F").Argumento(arquivo), cancelar);
             if (saida.Sucesso) return null;
@@ -133,7 +181,7 @@ public sealed class CommitEmLote(
         }
         finally
         {
-            try { File.Delete(arquivo); } catch (IOException) { }
+            try { File.Delete(arquivo); File.Delete(indice); } catch (IOException) { }
         }
     }
 

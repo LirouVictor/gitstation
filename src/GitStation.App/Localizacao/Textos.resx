@@ -865,7 +865,7 @@
   <data name="FormularioAheadFormato" xml:space="preserve"><value>↑ {0} à frente</value></data>
   <data name="FormularioBehindFormato" xml:space="preserve"><value>↓ {0} atrás</value></data>
   <data name="FormularioIgnoradoFormato" xml:space="preserve"><value>Ignorado · {0}</value></data>
-  <data name="FormularioMarcarArquivoFormato" xml:space="preserve"><value>Marcar {0} para ações de arquivo</value></data>
+  <data name="FormularioMarcarArquivoFormato" xml:space="preserve"><value>Incluir {0} no commit</value></data>
   <data name="FormularioContagemArquivoFormato" xml:space="preserve"><value>{0} arquivos</value></data>
   <data name="HistoricoVerDiffDeFormato" xml:space="preserve"><value>Ver diff de {0}</value></data>
   <data name="ListaMarcarArquivoFormato" xml:space="preserve"><value>Marcar {0}</value></data>
@@ -1221,11 +1221,11 @@
   <data name="ResetEmAndamento" xml:space="preserve"><value>{0}: {1} em andamento</value></data>
   <data name="ResetAbortarAntes" xml:space="preserve"><value>O reset não roda com um {0} pela metade. Abortar o {0} agora (a branch volta ao estado de antes dele) e seguir para o reset?</value></data>
   <data name="FormRaizDoRepositorio" xml:space="preserve"><value>Raiz do repositório</value></data>
-  <data name="FormAcoesDosMarcados" xml:space="preserve"><value>Ações dos marcados</value></data>
+  <data name="FormAcoesDosMarcados" xml:space="preserve"><value>Ações de arquivo</value></data>
   <data name="FormMarcarNovos" xml:space="preserve"><value>Marcar arquivos novos</value></data>
   <data name="FormNenhumArquivo" xml:space="preserve"><value>Nenhum arquivo neste escopo.</value></data>
-  <data name="FormEscopoDefine" xml:space="preserve"><value>O escopo acima define o que entra no commit. Use as caixas para marcar alvos das ações de arquivo.</value></data>
-  <data name="FormUsaStaging" xml:space="preserve"><value>O commit usa as versões em staging.</value></data>
+  <data name="FormEscopoDefine" xml:space="preserve"><value>Só os arquivos marcados entram no commit. Descartar afeta apenas a linha selecionada.</value></data>
+  <data name="FormUsaStaging" xml:space="preserve"><value>Só entram as versões em staging dos arquivos marcados.</value></data>
   <data name="FormPreviaArquivos" xml:space="preserve"><value>Prévia dos arquivos do commit</value></data>
   <data name="MonacoMudancaDe" xml:space="preserve"><value>Mudança {0} de {1}</value></data>
   <data name="MonacoFalhaPatch" xml:space="preserve"><value>Falha ao copiar patch</value></data>

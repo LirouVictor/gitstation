@@ -38,7 +38,8 @@ public sealed record CampoArquivosLocais(
     string ChaveDoEscopo,
     Func<GitStation.App.Modulos.Diff.AlvoDeArquivoLocal, string, bool> Inclui,
     Func<string, bool> PermiteAlterar,
-    Func<string, string, bool, ResumoDoCommit>? Resumir = null) : CampoDeFormulario("arquivos-locais", GitStation.App.Localizacao.Textos.Ler("FormPreviaArquivos"));
+    Func<string, string, bool, ResumoDoCommit>? Resumir = null,
+    Action<IReadOnlyList<GitStation.App.Modulos.Diff.AlvoDeArquivoLocal>>? Selecionar = null) : CampoDeFormulario("arquivos-locais", GitStation.App.Localizacao.Textos.Ler("FormPreviaArquivos"));
 
 /// <summary>
 /// Caixa que troca o commit por um amend do último commit: marcada, a mensagem passa a ser a do commit e o título, a descrição e o

@@ -57,6 +57,10 @@ Click the worktree count next to a project to collapse or expand its worktrees. 
 
 Select a project and choose **Apply patch**. Paste the patch with Ctrl+V or drag a `.patch` or `.diff` file into the window. Select a file to review its changes. Choose **Working folder** to leave staging untouched or **Folder and staging** to stage the changes too. Check the preview for conflicts before applying.
 
+### Choosing files for a commit
+
+All files in the selected scope start checked. Uncheck files to leave them out of the commit or amend. Staged changes in excluded files stay staged. **File actions → Discard** only affects the highlighted row and requires confirmation.
+
 ### Committing on a new branch
 
 In **Commit**, select **New branch** and enter a name. Each repository with files in the selected scope creates and switches to that branch from its own HEAD before committing. If the branch already exists locally, that repository reports an error and skips the commit. With the box unchecked, repositories on detached HEAD are skipped. The option is unavailable during Amend. Publishing the branch to origin is a separate choice.

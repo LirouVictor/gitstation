@@ -27,6 +27,8 @@ public sealed record GitArgs
 
     internal GitArgs ComEditorDeSequencia(string editor) => this with { EditorDeSequencia = editor };
 
+    internal string? Indice { get; init; }
+
     internal string? EditorDeCommit { get; private init; }
 
     internal GitArgs ComEditorDeCommit(string editor) => this with { EditorDeCommit = editor };

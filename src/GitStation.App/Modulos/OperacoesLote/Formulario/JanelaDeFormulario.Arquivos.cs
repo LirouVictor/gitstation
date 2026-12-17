@@ -17,13 +17,12 @@ public partial class JanelaDeFormulario
         public string Nome => Path.GetFileName(Path.TrimEndingDirectorySeparator(Caminho));
     }
 
-    sealed class LinhaDeArquivo(AlvoDeArquivoLocal alvo, bool podeAlterar) : ObservableObject
+    sealed class LinhaDeArquivo(AlvoDeArquivoLocal alvo) : ObservableObject
     {
         bool _marcado;
         public AlvoDeArquivoLocal Alvo { get; } = alvo;
         public GrupoDeArquivos Grupo { get; } = new(alvo.Repositorio);
         public string Pasta => Alvo.Arquivo.Pasta is { Length: > 0 } pasta ? pasta : Textos.Ler("FormRaizDoRepositorio");
-        public bool PodeMarcar { get; } = podeAlterar;
         public bool Marcado { get => _marcado; set => SetProperty(ref _marcado, value); }
     }
 
@@ -51,10 +50,12 @@ public partial class JanelaDeFormulario
         acoes.Click += (_, _) => menu.IsOpen = true;
         barra.Children.Add(diff);
         barra.Children.Add(acoes);
+        var excluidos = new HashSet<(string Repo, string Caminho)>();
         var linhas = new List<LinhaDeArquivo>();
         var branch = _textos.Find(c => c.Campo.Chave == "branch").Caixa;
         void AtualizarResumo()
         {
+            campo.Selecionar?.Invoke([.. linhas.Where(l => l.Marcado).Select(l => l.Alvo)]);
             if (campo.Resumir is { } resumir) ExibirResumoDoCommit(resumir(Escopo(), branch?.Text ?? "", AmendMarcado));
         }
         if (branch is not null) branch.TextChanged += (_, _) => AtualizarResumo();
@@ -65,18 +66,23 @@ public partial class JanelaDeFormulario
             diff.IsEnabled = lista.SelectedItem is LinhaDeArquivo;
             var podeAlterar = campo.PermiteAlterar(Escopo());
             marcarNovos.IsEnabled = podeAlterar && linhas.Any(l => AcoesEmArquivosLocais.EhNovo(l.Alvo.Arquivo) && !l.Marcado);
-            descartar.IsEnabled = podeAlterar && linhas.Any(l => l.Marcado);
+            descartar.IsEnabled = podeAlterar && lista.SelectedItem is LinhaDeArquivo;
             acoes.IsEnabled = marcarNovos.IsEnabled || descartar.IsEnabled;
         }
 
         void Exibir()
         {
-            var marcados = linhas.Where(l => l.Marcado).Select(l => l.Alvo).ToHashSet();
+            foreach (var linha in linhas)
+            {
+                var chave = (linha.Alvo.Repositorio, linha.Alvo.Arquivo.Caminho);
+                if (linha.Marcado) excluidos.Remove(chave);
+                else excluidos.Add(chave);
+            }
             var selecionado = (lista.SelectedItem as LinhaDeArquivo)?.Alvo;
             var escopo = Escopo();
             var podeAlterar = campo.PermiteAlterar(escopo);
             linhas = arquivos.Where(a => campo.Inclui(a, escopo))
-                .Select(a => new LinhaDeArquivo(a, podeAlterar) { Marcado = marcados.Contains(a) }).ToList();
+                .Select(a => new LinhaDeArquivo(a) { Marcado = !excluidos.Contains((a.Repositorio, a.Arquivo.Caminho)) }).ToList();
             var visao = new ListCollectionView(linhas);
             if (arquivos.Select(a => a.Repositorio).Distinct(StringComparer.OrdinalIgnoreCase).Skip(1).Any())
                 visao.GroupDescriptions.Add(new PropertyGroupDescription(nameof(LinhaDeArquivo.Grupo)));
@@ -91,12 +97,12 @@ public partial class JanelaDeFormulario
 
         async Task DescartarAsync()
         {
-            if (_executandoAcaoDeArquivo || !campo.PermiteAlterar(Escopo())) return;
+            if (_executandoAcaoDeArquivo || !campo.PermiteAlterar(Escopo()) || lista.SelectedItem is not LinhaDeArquivo alvo) return;
             _executandoAcaoDeArquivo = true;
             Confirmar.IsEnabled = barra.IsEnabled = lista.IsEnabled = false;
             try
             {
-                if (await campo.Acoes.ExecutarAsync([.. linhas.Where(l => l.Marcado).Select(l => l.Alvo)], new DialogosDiff(this)))
+                if (await campo.Acoes.ExecutarAsync([alvo.Alvo], new DialogosDiff(this)))
                 {
                     arquivos = await campo.Recarregar();
                     Exibir();
@@ -136,6 +142,7 @@ public partial class JanelaDeFormulario
         {
             if (e.OriginalSource is CheckBox { DataContext: LinhaDeArquivo linha }) lista.SelectedItem = linha;
             AtualizarBotoes();
+            AtualizarResumo();
         }));
         lista.MouseDoubleClick += async (_, e) =>
         {
@@ -147,6 +154,7 @@ public partial class JanelaDeFormulario
         {
             foreach (var linha in linhas.Where(l => AcoesEmArquivosLocais.EhNovo(l.Alvo.Arquivo))) linha.Marcado = true;
             AtualizarBotoes();
+            AtualizarResumo();
         };
         descartar.Click += async (_, _) => await DescartarAsync();
 

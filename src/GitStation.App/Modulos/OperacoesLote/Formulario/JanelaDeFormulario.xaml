@@ -50,7 +50,7 @@
           <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <CheckBox IsChecked="{Binding Marcado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                  IsEnabled="{Binding PodeMarcar}" VerticalAlignment="Center"
+                  VerticalAlignment="Center"
                   AutomationProperties.Name="{Binding Alvo.Arquivo.Nome, StringFormat={loc:Texto FormularioMarcarArquivoFormato}}"/>
         <StackPanel Grid.Column="1">
           <DockPanel>

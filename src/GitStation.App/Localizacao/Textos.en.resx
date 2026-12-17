@@ -865,7 +865,7 @@
   <data name="FormularioAheadFormato" xml:space="preserve"><value>↑ {0} ahead</value></data>
   <data name="FormularioBehindFormato" xml:space="preserve"><value>↓ {0} behind</value></data>
   <data name="FormularioIgnoradoFormato" xml:space="preserve"><value>Skipped · {0}</value></data>
-  <data name="FormularioMarcarArquivoFormato" xml:space="preserve"><value>Select {0} for file actions</value></data>
+  <data name="FormularioMarcarArquivoFormato" xml:space="preserve"><value>Include {0} in the commit</value></data>
   <data name="FormularioContagemArquivoFormato" xml:space="preserve"><value>{0} files</value></data>
   <data name="HistoricoVerDiffDeFormato" xml:space="preserve"><value>View diff for {0}</value></data>
   <data name="ListaMarcarArquivoFormato" xml:space="preserve"><value>Select {0}</value></data>
@@ -1221,11 +1221,11 @@
   <data name="ResetEmAndamento" xml:space="preserve"><value>{0}: {1} in progress</value></data>
   <data name="ResetAbortarAntes" xml:space="preserve"><value>The reset does not run with a {0} halfway. Abort the {0} now (the branch goes back to its state before it) and go on with the reset?</value></data>
   <data name="FormRaizDoRepositorio" xml:space="preserve"><value>Repository root</value></data>
-  <data name="FormAcoesDosMarcados" xml:space="preserve"><value>Actions on selected</value></data>
+  <data name="FormAcoesDosMarcados" xml:space="preserve"><value>File actions</value></data>
   <data name="FormMarcarNovos" xml:space="preserve"><value>Select new files</value></data>
   <data name="FormNenhumArquivo" xml:space="preserve"><value>No file in this scope.</value></data>
-  <data name="FormEscopoDefine" xml:space="preserve"><value>The scope above defines what goes into the commit. Use the boxes to select targets for the file actions.</value></data>
-  <data name="FormUsaStaging" xml:space="preserve"><value>The commit uses the staged versions.</value></data>
+  <data name="FormEscopoDefine" xml:space="preserve"><value>Only checked files will be committed. Discard affects only the highlighted row.</value></data>
+  <data name="FormUsaStaging" xml:space="preserve"><value>Only staged versions of checked files will be committed.</value></data>
   <data name="FormPreviaArquivos" xml:space="preserve"><value>Preview of the commit files</value></data>
   <data name="MonacoMudancaDe" xml:space="preserve"><value>Change {0} of {1}</value></data>
   <data name="MonacoFalhaPatch" xml:space="preserve"><value>Failed to copy the patch</value></data>
