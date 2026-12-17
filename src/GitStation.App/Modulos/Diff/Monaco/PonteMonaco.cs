@@ -1,3 +1,4 @@
+using GitStation.App.Controles;
 using GitStation.App.Localizacao;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -102,6 +103,7 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         area.Children.Add(web);
 
         _janela = Window.GetWindow(dono);
+        if (_janela is JanelaBase janela) janela.DialogoAlterado += AtualizarVisibilidade;
         AdicionarAtalho(Key.F, ModifierKeys.Control, BuscarNoConteudo);
         foreach (var (tecla, passo) in PassosDaFonte)
         {
@@ -187,7 +189,15 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     internal void DefinirVisibilidade(bool visivel)
     {
         _visivel = visivel;
-        if (_web is { } web) web.Visibility = _pronto && visivel ? Visibility.Visible : Visibility.Hidden;
+        AtualizarVisibilidade();
+    }
+
+    // O WebView2 é uma janela nativa. Preserve a visibilidade pedida pelo painel enquanto o diálogo WPF cobre a janela.
+    void AtualizarVisibilidade()
+    {
+        if (_web is { } web)
+            web.Visibility = _pronto && _visivel && _janela is not JanelaBase { DialogoAberto: not null }
+                ? Visibility.Visible : Visibility.Hidden;
     }
 
     /// <summary>Roda um script na página e devolve o resultado em JSON (testes que conferem o que o Monaco desenhou).</summary>
@@ -213,6 +223,7 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         area.Children.Remove(web);
         foreach (var atalho in _atalhos) _janela?.InputBindings.Remove(atalho);
         _atalhos.Clear();
+        if (_janela is JanelaBase janela) janela.DialogoAlterado -= AtualizarVisibilidade;
         _janela = null;
         web.Dispose();
     }

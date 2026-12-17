@@ -87,6 +87,8 @@ public class JanelaBase : FluentWindow
 
     public PaletaDeComandos? Paleta { get; private set; }
 
+    internal event Action? DialogoAlterado;
+
     public ContentDialog? DialogoAberto => _dialogoAberto;
 
     /// <summary>
@@ -153,11 +155,13 @@ public class JanelaBase : FluentWindow
         try
         {
             _dialogoAberto = criar(_dialogos!);
+            DialogoAlterado?.Invoke();
             return await _dialogoAberto.ShowAsync();
         }
         finally
         {
             _dialogoAberto = null;
+            DialogoAlterado?.Invoke();
             fim.SetResult();
         }
     }

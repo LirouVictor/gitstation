@@ -117,6 +117,14 @@ public sealed class RebaseInterativoJanelaTests
         {
             janela.Lista.SelectedIndex = 0;
             await EsperarAsync(() => janela.Monaco.CabecalhoDir.Text.Contains(janela.Linhas[0].Curto, StringComparison.Ordinal));
+            var web = janela.Monaco.Area.Children.OfType<Microsoft.Web.WebView2.Wpf.WebView2>().Single();
+            await EsperarAsync(() => web.IsVisible);
+            var aviso = janela.MostrarDialogoAsync(host => new Wpf.Ui.Controls.ContentDialog(host) { CloseButtonText = "OK" });
+            web.Visibility.Should().Be(Visibility.Hidden);
+            await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            janela.DialogoAberto!.Hide();
+            await aviso;
+            web.Visibility.Should().Be(Visibility.Visible);
             janela.Lista.SelectedIndex = 1;
             await EsperarAsync(() => janela.Monaco.CabecalhoDir.Text.Contains(janela.Linhas[1].Curto, StringComparison.Ordinal));
         });
