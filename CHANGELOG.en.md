@@ -2,6 +2,10 @@
 
 ## In development
 
+- Open Compare branches from the project menu, toolbar, Ctrl+K or Local branches. Search local and remote branches, swap sides, fetch and open diffs for unique commits.
+- Commit and Amend include only checked files. Discard applies to the highlighted row.
+- Monaco editors no longer cover dialogs. Branch and tag deletion details wrap onto multiple lines.
+
 ### Improved
 
 - GitStation Light returns to its original white background with blue-tinted buttons and selections. The new GitStation Solarized family offers a light theme with a cream background, sand-colored buttons and peach selections, and a dark theme in deep teal.

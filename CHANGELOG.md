@@ -2,6 +2,10 @@
 
 ## Em desenvolvimento
 
+- A janela Comparar branches permite pesquisar branches locais e remotas, inverter os lados, fazer Fetch e abrir o diff dos commits exclusivos. Acesse pelo menu do projeto, barra, Ctrl+K ou Branches locais.
+- Commit e Amend incluem somente os arquivos marcados. Descartar atua na linha selecionada.
+- Os editores Monaco deixam de cobrir os diálogos e os detalhes de exclusão de branches e tags quebram linha.
+
 ### Melhorado
 
 - O tema claro GitStation voltou ao fundo branco com botões e seleções em tons de azul. A nova família GitStation Solarized oferece uma versão clara com fundo creme, botões em tons de areia e seleção em pêssego e uma versão escura em azul-petróleo.
