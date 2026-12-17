@@ -9,6 +9,7 @@
   <DockPanel Margin="16,4,16,16">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
       <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="{loc:Texto AtualizarLista}" Margin="8,0,0,0" Click="AoAtualizar" ToolTip="{loc:Texto InterfaceLerAsBranchesDeNovoF5}"/>
+      <ui:Button DockPanel.Dock="Right" Content="{loc:Texto BranchesCompararAtual}" Margin="8,0,0,0" Click="AoComparar"/>
       <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Add24}" Content="{loc:Texto InterfaceNovaBranch}" Margin="8,0,0,0" Click="AoNova"/>
       <c:CampoDeBusca x:Name="Busca" PlaceholderText="{loc:Texto InterfaceFiltrarPorNomeOuMensagem}" TextChanged="AoFiltrar" AutomationProperties.Name="{loc:Texto InterfaceFiltrarBranches}"/>
     </DockPanel>

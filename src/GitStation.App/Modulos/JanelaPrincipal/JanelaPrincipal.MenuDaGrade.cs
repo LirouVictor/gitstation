@@ -128,6 +128,7 @@ public partial class JanelaPrincipal
         menu.Items.Add(Entrada(Localizacao.Textos.Ler("ExplorarRepositorio"), "DocumentSearch", () => _doProjeto.Explorar(projeto)));
         menu.Items.Add(Entrada("Reflog", "Timeline", () => _doProjeto.Explorar(projeto, reflog: true)));
         menu.Items.Add(Entrada(Localizacao.Textos.Ler("BranchesLocais"), "BranchFork", () => _doProjeto.AbrirBranches(projeto)));
+        menu.Items.Add(Entrada(Textos.Ler("BranchesCompararAtual"), "ArrowSwap", () => _doProjeto.CompararBranches(projeto)));
         var ordem = Submenu(Textos.Ler("ComandoPosicaoNaLista"), "ArrowSort");
         ordem.Items.Add(Entrada(Textos.Ler("ComandoMoverParaOInicio"), "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Inicio)));
         ordem.Items.Add(Entrada(Textos.Ler("ComandoSubirUmaPosicao"), "ArrowUp", () => _modelo.Grade.MoverProjeto(item, MovimentoDeProjeto.Cima)));

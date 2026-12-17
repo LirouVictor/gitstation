@@ -110,6 +110,11 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
         Filtrar();
     }
 
+    void AoComparar(object sender, RoutedEventArgs e)
+    {
+        if (_projeto is { } projeto) _doProjeto.CompararBranches(projeto, (Grade.SelectedItem as LinhaDeBranch)?.Nome);
+    }
+
     void Filtrar()
     {
         var filtro = Busca.Text.Trim();
@@ -153,6 +158,7 @@ public partial class JanelaDeBranches : JanelaBase, IJanelaComParametro
         var ehAtual = linha.Atual ? Textos.Ler("BranchesEhAtual") : null;
         var menu = new System.Windows.Controls.ContextMenu();
         menu.Items.Add(Item(Textos.Ler("BranchesCheckout"), "ArrowSwap", () => RodarAsync(() => _acoes.CheckoutParaAsync(nome)), ehAtual));
+        menu.Items.Add(Item(Textos.Ler("BranchesCompararAtual"), "ArrowSwap", () => Sincrono(() => _doProjeto.CompararBranches(projeto, nome))));
         menu.Items.Add(Item(Textos.Ler("BranchesMesclar"), "Merge", () => RodarAsync(() => _branch.MergeAsync(nome)), ehAtual));
         menu.Items.Add(Item(Textos.Ler("BranchesRenomear"), "Rename", () => RodarAsync(() => _branch.RenomearAsync(nome))));
         menu.Items.Add(Item(Textos.Ler("BranchesExcluir"), "Delete", () => RodarAsync(() => _branch.ExcluirAsync([nome])),

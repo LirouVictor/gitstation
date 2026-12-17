@@ -149,6 +149,9 @@ public sealed class AcoesDoProjeto(
     /// <summary>Roda uma ação de lote só neste projeto e devolve as marcações como estavam (telas que agem num projeto só).</summary>
     public Task SoNesteAsync(Projeto projeto, Func<Task> acao) => ComSomenteAsync(projeto, acao);
 
+    public void CompararBranches(Projeto projeto, string? destino = null) =>
+        janelas.Abrir(Branches.JanelaCompararBranches.Id, new Branches.PedidoDeComparacao(projeto, destino));
+
     public void AbrirBranches(Projeto projeto) => janelas.Abrir(GitStation.App.Modulos.Branches.JanelaDeBranches.Id, projeto);
 
     public Task CopiarAsync(Projeto projeto, TipoDeCopia tipo) => acoes.Proteger(async () =>

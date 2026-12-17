@@ -26,6 +26,7 @@ public sealed class ComandosDoProjetoModulo(IServiceProvider servicos, IProjetos
         void Projeto(string id, string texto, string icone, Func<AcoesDoProjeto, Projeto, Task> acao) =>
             catalogo.Adicionar(new Comando(id, texto, _ => acao(Acoes(), projetos.Marcados[0]), "Projeto", icone, Habilitado: UmSo));
 
+        Projeto("projeto.comparar-branches", Textos.Ler("BranchesCompararAtual"), "ArrowSwap", (a, p) => Sincrono(() => a.CompararBranches(p)));
         Projeto("projeto.branches", Textos.Ler("ComandoBranchesLocaisDoProjetoMarcado"), "BranchFork", (a, p) => Sincrono(() => a.AbrirBranches(p)));
         Projeto("projeto.diff", Textos.Ler("ComandoVerDiffDasAlteracoesDoProjetoMarcado"), "DocumentSplitHint", (a, p) => a.VerDiffAsync(p));
         catalogo.Adicionar(new Comando(IdDoDiffDosMarcados, Textos.Ler("ComandoDiffDosProjetosMarcados"), _ => Acoes().VerDiffDosMarcadosAsync(),

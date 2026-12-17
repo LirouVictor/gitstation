@@ -3,6 +3,19 @@ namespace GitStation.Tests.NucleoGit;
 public sealed class LeitorDeBranchesTests
 {
     [Fact]
+    public async Task Compara_apenas_commits_exclusivos_de_cada_branch()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Rodar("checkout", "-b", "feature/ajuste");
+        repo.Commitar("a", "a", "da tarefa");
+        repo.Rodar("checkout", "main");
+        repo.Commitar("b", "b", "da base");
+        var lados = (await new LeitorDeBranches(GitDeTeste.Criar()).CompararAsync(repo.Caminho, "refs/heads/feature/ajuste", "refs/heads/main")).Valor;
+        lados.Esquerda.Should().ContainSingle().Which.Resumo.Should().EndWith("da tarefa");
+        lados.Direita.Should().ContainSingle().Which.Resumo.Should().EndWith("da base");
+    }
+
+    [Fact]
     public async Task Lista_as_branches_locais_com_a_atual_marcada_e_o_ultimo_commit()
     {
         using var repo = RepositorioDescartavel.Criar();

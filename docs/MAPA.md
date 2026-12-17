@@ -34,7 +34,8 @@ Telas e formulários em `GitStation.App/Modulos/OperacoesLote/` (`AcoesDeBranch`
 | Checkout e alinhamento de dependências por tag | `Operacoes/Checkout` (`CheckoutEmLote`, `AlinhamentoDeCheckout`) |
 | Tags locais que divergem do origin (aviso no fetch, pergunta no checkout, Atualizar tags divergentes com backup) | `Operacoes/Tags` (`TagsDoOrigin`, `AtualizarTagsEmLote`; tela: `AcoesDeFerramentas.TagsDivergentesAsync`) |
 | Criar, renomear, excluir branch/tag; limpeza de branches | `Operacoes/CriarBranch`, `Renomear`, `Excluir`, `Limpeza` |
-| Tela de branches locais de um projeto (botão direito: checkout, mesclar, renomear, excluir) | App: `Modulos/Branches/JanelaDeBranches`; Core: `Repos/LeitorDeBranches` |
+| Comparar branches locais e remotas, Fetch e diff de commits exclusivos | App: `Modulos/Branches/JanelaCompararBranches`; Core: `Repos/LeitorDeBranches` |
+| Tela de branches locais de um projeto (botão direito: comparar, checkout, mesclar, renomear, excluir) | App: `Modulos/Branches/JanelaDeBranches`; Core: `Repos/LeitorDeBranches` |
 | Merge, rebase, cherry-pick ou revert pela metade (continuar, pular, abortar) | `Operacoes/EmAndamento` (menu: `JanelaPrincipal.MenuDaGrade`) |
 | Merge de branch local (`ComDevelopEmLote`, id `git.merge-local`) | `Operacoes/ComDevelop` |
 | Rebase | `Operacoes/Rebase` (`RebaseEmLote`, `ConflitoDeRebase`) |

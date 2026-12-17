@@ -2,6 +2,8 @@ using System.Globalization;
 
 namespace GitStation.Core.Repos;
 
+public sealed record CommitExclusivo(string Hash, string Resumo);
+
 /// <param name="Situacao">Relação com o upstream, em português: "em dia", "2 à frente", "1 atrás", "sem upstream", "upstream sumiu".</param>
 public sealed record BranchLocal(string Nome, string Commit, DateTimeOffset? Data, string Autor, string Assunto, string Upstream, string Situacao, bool Atual);
 
@@ -12,12 +14,33 @@ public sealed class LeitorDeBranches(IGit git)
 
     public async Task<Resultado<IReadOnlyList<BranchLocal>>> ListarAsync(string repo, CancellationToken cancelar = default)
     {
-        var formato = string.Join("%1f", "%(refname:short)", "%(objectname:short)", "%(committerdate:iso-strict)", "%(authorname)",
+        var formato = string.Join("%1f", "%(refname:strip=2)", "%(objectname:short)", "%(committerdate:iso-strict)", "%(authorname)",
             "%(contents:subject)", "%(upstream:short)", "%(upstream:track,nobracket)", "%(HEAD)");
         var saida = await git.ExecutarAsync(Git.Em(repo).Comando("for-each-ref").Opcao("--format=" + formato)
             .Opcao("--sort=-committerdate").Argumento("refs/heads"), cancelar);
         if (!saida.EhOk) return Resultado.Falha<IReadOnlyList<BranchLocal>>(saida.Erro);
         return Resultado.Ok<IReadOnlyList<BranchLocal>>([.. saida.Valor.Linhas().Select(Ler).OfType<BranchLocal>()]);
+    }
+
+    public async Task<Resultado<string[]>> RemotasAsync(string repo, CancellationToken cancelar = default)
+    {
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("for-each-ref")
+            .Opcao("--format=%(symref)%1f%(refname:strip=2)").Argumento("refs/remotes"), cancelar);
+        if (!saida.EhOk) return Resultado.Falha<string[]>(saida.Erro);
+        return Resultado.Ok(saida.Valor.Linhas().Where(l => l.StartsWith(Separador)).Select(l => l[1..]).ToArray());
+    }
+
+    public async Task<Resultado<(CommitExclusivo[] Esquerda, CommitExclusivo[] Direita)>> CompararAsync(
+        string repo, string esquerda, string direita, CancellationToken cancelar = default)
+    {
+        var saida = await git.ExecutarAsync(Git.Em(repo).Comando("log").Opcao("--left-right")
+            .Opcao("--format=%m%H%x1f%h · %as · %an · %s").Opcao("--end-of-options")
+            .Argumento($"{esquerda}...{direita}").Caminhos([]), cancelar);
+        if (!saida.EhOk) return Resultado.Falha<(CommitExclusivo[], CommitExclusivo[])>(saida.Erro);
+        var linhas = saida.Valor.Linhas().ToArray();
+        CommitExclusivo[] Lado(char marca) => [.. linhas.Where(l => l.StartsWith(marca))
+            .Select(l => l[1..].Split(Separador, 2)).Where(p => p.Length == 2).Select(p => new CommitExclusivo(p[0], p[1]))];
+        return Resultado.Ok((Lado('<'), Lado('>')));
     }
 
     internal static BranchLocal? Ler(string linha)

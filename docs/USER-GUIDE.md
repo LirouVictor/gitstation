@@ -145,6 +145,10 @@ Use **Explore repository** in the repository menu or **Explore commit** in the h
 
 ### Branches, tags, stashes and remotes
 
+Right-click a project and choose **Compare branches**. With one project checked, you can also use **Compare** on the customizable toolbar or search for **Compare branches** in Ctrl+K. The current branch starts on the left. The right side starts empty unless you open the comparison from a selected branch in **Local branches…**.
+
+Type part of a local or remote branch name in either selector and pick a match. Each list shows commits unique to that side. **Swap sides** exchanges the selections. Double-click a commit or press Enter to open its diff. F5 refreshes the local view. **Fetch** updates the project's remote references and refreshes both lists without switching branches.
+
 **Local branches…** lists the branches with upstream, status and last commit, with checkout, merge, rename, delete and history in the right-click menu. Branches and tags can be deleted in bulk; the backup of a deleted branch stays on this computer unless you check **Also push the backup to origin**.
 
 When a tag moved to another commit on origin, Fetch ends with a warning that shows both commits. **Update diverging tags** lists them and moves only the ones you check, keeping the old tag in a local backup.

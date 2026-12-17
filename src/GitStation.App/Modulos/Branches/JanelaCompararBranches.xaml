@@ -1,0 +1,55 @@
+<c:JanelaBase x:Class="GitStation.App.Modulos.Branches.JanelaCompararBranches"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:GitStation.App.Localizacao"
+              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+              xmlns:c="clr-namespace:GitStation.App.Controles"
+              xmlns:b="clr-namespace:GitStation.App.Modulos.Branches"
+              Title="{loc:Texto BranchesCompararAtual}" Width="1040" Height="620" MinWidth="700" MinHeight="380"
+              WindowStartupLocation="CenterOwner" FechaComEsc="True">
+  <Grid Margin="16,4,16,16">
+    <Grid.Resources>
+      <DataTemplate x:Key="CommitExclusivo">
+        <TextBlock Text="{Binding Resumo}" TextWrapping="Wrap" Margin="0,4" ToolTip="{Binding Hash}"/>
+      </DataTemplate>
+    </Grid.Resources>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,12">
+      <ui:Button x:Name="BuscarRemotas" DockPanel.Dock="Right" Content="Fetch" Icon="{ui:SymbolIcon ArrowSync24}"
+                 Click="AoBuscarRemotas" ToolTip="{loc:Texto BranchesFetchDica}"/>
+      <ui:Button DockPanel.Dock="Right" Content="{loc:Texto AtualizarLista}" Icon="{ui:SymbolIcon ArrowClockwise24}"
+                 Click="AoAtualizar" ToolTip="{loc:Texto InterfaceLerAsBranchesDeNovoF5}" Margin="8,0"/>
+      <ui:Button x:Name="Inverter" DockPanel.Dock="Right" Content="{loc:Texto BranchesInverter}"
+                 Icon="{ui:SymbolIcon ArrowSwap24}" Click="AoInverter"/>
+      <TextBlock Text="{loc:Texto BranchesSelecionar}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+    </DockPanel>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+      <DockPanel Grid.Column="0">
+        <ComboBox x:Name="Esquerda" DockPanel.Dock="Top" IsEditable="True" IsTextSearchEnabled="False"
+                  StaysOpenOnEdit="True" SelectionChanged="AoTrocarBranch" AutomationProperties.Name="{loc:Texto BranchesEsquerda}"/>
+        <TextBlock x:Name="TotalEsquerda" DockPanel.Dock="Top" Style="{StaticResource Texto.Legenda}"
+                   Margin="0,8" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        <ListBox x:Name="SoEsquerda" Style="{StaticResource Lista.Virtualizada}" ItemTemplate="{StaticResource CommitExclusivo}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="AoDuploClique" KeyDown="AoTeclar"/>
+      </DockPanel>
+      <DockPanel Grid.Column="2">
+        <ComboBox x:Name="Direita" DockPanel.Dock="Top" IsEditable="True" IsTextSearchEnabled="False"
+                  StaysOpenOnEdit="True" SelectionChanged="AoTrocarBranch" AutomationProperties.Name="{loc:Texto BranchesDireita}"/>
+        <TextBlock x:Name="TotalDireita" DockPanel.Dock="Top" Style="{StaticResource Texto.Legenda}"
+                   Margin="0,8" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        <ListBox x:Name="SoDireita" Style="{StaticResource Lista.Virtualizada}" ItemTemplate="{StaticResource CommitExclusivo}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="AoDuploClique" KeyDown="AoTeclar"/>
+      </DockPanel>
+    </Grid>
+    <TextBlock x:Name="Status" Grid.Row="2" Style="{StaticResource Texto.Legenda}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+  </Grid>
+</c:JanelaBase>
