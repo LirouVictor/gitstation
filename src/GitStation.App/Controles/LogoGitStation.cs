@@ -7,7 +7,7 @@ using System.Windows.Shapes;
 namespace GitStation.App.Controles;
 
 /// <summary>
-/// O logo do GitStation (hexágono com o G e o S encaixados), em vetor. Todas as cores são fixas em todos os temas e são as
+/// O logo do GitStation (hexágono com o G e o S encaixados), em vetor. Fora do monocromático, as cores são as
 /// mesmas do logo_desktop.svg e do gitstation.ico: amarelo, verde-água, laranja, o roxo claro (#A57AF0) e o azul claro do S
 /// (#4D8DFF, lateral #3F7BE6). O roxo não segue <c>Tema.MarcaRoxo</c> (que no Claro é o #733BB5 e continua no grafo e nos tons).
 /// </summary>
@@ -17,6 +17,13 @@ public sealed class LogoGitStation : Viewbox
     public static readonly Color Roxo = Color.FromRgb(0xA5, 0x7A, 0xF0);
     public static readonly Color Azul = Color.FromRgb(0x4D, 0x8D, 0xFF);
     public static readonly Color AzulDaLateralDoS = Color.FromRgb(0x3F, 0x7B, 0xE6);
+
+    public static readonly DependencyProperty MonocromaticoProperty = DependencyProperty.RegisterAttached(
+        "Monocromatico", typeof(bool), typeof(LogoGitStation), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static bool GetMonocromatico(DependencyObject alvo) => (bool)alvo.GetValue(MonocromaticoProperty);
+
+    public static void SetMonocromatico(DependencyObject alvo, bool valor) => alvo.SetValue(MonocromaticoProperty, valor);
 
     const double Quadro = 390;
 
@@ -45,16 +52,33 @@ public sealed class LogoGitStation : Viewbox
         Child = new Border { Width = Quadro, Height = Quadro, ClipToBounds = false, Child = quadro };
     }
 
-    /// <summary>"Git" em laranja e "Station" no azul claro do logo, como no logotipo, em todos os temas.</summary>
+    /// <summary>"Git" em laranja e "Station" no azul claro do logo, salvo no monocromático.</summary>
     public static TextBlock Nome(double tamanho)
     {
         var texto = new TextBlock { FontSize = tamanho, FontWeight = FontWeights.Bold };
-        texto.Inlines.Add(new Run("Git") { Foreground = _laranja });
-        texto.Inlines.Add(new Run("Station") { Foreground = _azul });
+        texto.Inlines.Add(new Run("Git") { Style = Estilo(typeof(Run), Run.ForegroundProperty, _laranja, "Tema.TextoForte") });
+        texto.Inlines.Add(new Run("Station") { Style = Estilo(typeof(Run), Run.ForegroundProperty, _azul, "Tema.TextoFraco") });
         return texto;
     }
 
-    static Path Parte(string dados, Brush cor) => new() { Data = Geometry.Parse(dados), Fill = cor };
+    static Path Parte(string dados, Brush cor)
+    {
+        var tom = cor == _laranja ? "Tema.TextoForte" : cor == _azul ? "Tema.Texto" : "Tema.TextoFraco";
+        return new Path { Data = Geometry.Parse(dados), Style = Estilo(typeof(Path), Shape.FillProperty, cor, tom) };
+    }
+
+    static Style Estilo(Type tipo, DependencyProperty propriedade, Brush original, string tom) =>
+        Estilo(tipo, propriedade, original, new DynamicResourceExtension(tom));
+
+    internal static Style Estilo(Type tipo, DependencyProperty propriedade, Brush original, object neutro)
+    {
+        var estilo = new Style(tipo);
+        estilo.Setters.Add(new Setter(propriedade, original));
+        var mono = new Trigger { Property = MonocromaticoProperty, Value = true };
+        mono.Setters.Add(new Setter(propriedade, neutro));
+        estilo.Triggers.Add(mono);
+        return estilo;
+    }
 
     static SolidColorBrush Fixo(byte r, byte g, byte b)
     {

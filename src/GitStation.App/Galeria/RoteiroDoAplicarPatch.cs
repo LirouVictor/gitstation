@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using GitStation.App.Modulos.Patch;
+using GitStation.App.Modulos.Diff;
 using GitStation.App.Tema;
 using GitStation.Core.Operacoes.Patch;
 using GitStation.Core.Projetos;
@@ -48,6 +49,21 @@ public sealed class RoteiroDoAplicarPatch(IServiceProvider servicos, IServicoDeT
                     : $"FALHOU: aplicar patch ({id}) prévia inesperada: {previa?.Modo} {previa?.Arquivos.Count} {previa?.Impedimento}");
                 await SalvarAsync(janela, Path.Combine(pasta, $"aplicar-patch-{id}.png"));
                 janela.Close();
+            }
+            var frete = File.ReadAllText(Path.Combine(repo, "src/Frete.java"));
+            Escrever(repo, "src/Frete.java", frete.Replace("return Math.max(peso * 1.25, 9.90);",
+                "double taxa = entregaFracionada ? 1.10 : 1.25;\n        return Math.max(peso * taxa, 9.90);", StringComparison.Ordinal)
+                .ReplaceLineEndings(Environment.NewLine));
+            foreach (var id in new[] { CatalogoDeTemas.IdClaro, CatalogoDeTemas.IdEscuro })
+            {
+                tema.Trocar(id, animar: false);
+                var diff = servicos.GetRequiredService<JanelaDiff.Fabrica>().Criar(repo, "src/Frete.java");
+                diff.Owner = dono;
+                diff.ShowActivated = diff.ShowInTaskbar = false;
+                diff.Show();
+                await Esperar(3500);
+                await SalvarAsync(diff, Path.Combine(pasta, $"diff-{id}.png"));
+                diff.Close();
             }
         }
         catch (Exception ex)

@@ -1,5 +1,9 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+- A família Monocromático oferece temas claro e escuro com cores para alterações e estados. O tema claro GitStation usa fundo creme no aplicativo e no editor padrão.
+
 ## 0.3.7 - 2026-12-16
 
 ### Melhorado

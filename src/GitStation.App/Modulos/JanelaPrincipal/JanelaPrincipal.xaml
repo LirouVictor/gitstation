@@ -11,7 +11,7 @@
               Title="GitStation" Width="1280" Height="780" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterScreen" TituloIntegrado="True">
   <c:JanelaBase.Resources>
     <SolidColorBrush x:Key="Fundo.Alterado" Color="{DynamicResource Tema.Vermelho.Cor}" Opacity="0.10"/>
-    <SolidColorBrush x:Key="Fundo.Status" Color="{DynamicResource Tema.Azul.Cor}" Opacity="0.06"/>
+    <SolidColorBrush x:Key="Fundo.Status" Color="{DynamicResource Tema.FundoStatus.Cor}" Opacity="0.06"/>
 
     <!-- Rótulos da barra lateral somem em fade quando ela recolhe (só opacidade). -->
     <Style x:Key="Esmaece" TargetType="FrameworkElement">

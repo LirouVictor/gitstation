@@ -43,6 +43,10 @@
             </StackPanel>
           </Grid>
           <ControlTemplate.Triggers>
+
+            <Trigger Property="c:LogoGitStation.Monocromatico" Value="True">
+              <Setter TargetName="IconeDaPilula" Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Trigger.EnterActions>
                 <BeginStoryboard>

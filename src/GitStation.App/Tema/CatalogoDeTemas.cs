@@ -21,7 +21,7 @@ public interface ICatalogoDeTemas
     IReadOnlyList<string> DefinirPrivados(IEnumerable<TemaPrivado> privados);
 }
 
-/// <summary>Os 12 temas do programa (6 pares: o do GitStation e as famílias de cor do logo), mais os privados que vierem de arquivo.</summary>
+/// <summary>Os temas do programa em pares claro/escuro, mais os privados que vierem de arquivo.</summary>
 public sealed class CatalogoDeTemas : ICatalogoDeTemas
 {
     public const string IdEscuro = "escuro";
@@ -74,6 +74,8 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
     [
         Novo("escuro", Textos.Ler("TemaEscuro"), "claro", true, PaletasBase.Escura),
         Novo("claro", Textos.Ler("TemaClaro"), "escuro", false, PaletasBase.Clara),
+        Monocromatico(true),
+        Monocromatico(false),
         Familia("azul-escuro", Textos.Ler("TemaAzulEscuro"), "azul-claro", true, (0, 34, 92), (0x2F, 0x7B, 0xEA), (0x4A, 0x8F, 0xF2), (0x6E, 0xA8, 0xFF)),
         Familia("azul-claro", Textos.Ler("TemaAzulClaro"), "azul-escuro", false, (204, 220, 246), (0x00, 0x46, 0xAF), (0x0A, 0x58, 0xCC), (0x1F, 0x5F, 0xD0)),
         Familia("esmeralda-escuro", Textos.Ler("TemaEsmeraldaEscuro"), "esmeralda-claro", true, (0, 70, 68), (0x00, 0x96, 0x8F), (0x00, 0xA8, 0xA3), (0x5C, 0xE0, 0xDA)),
@@ -89,6 +91,34 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
     static DefinicaoDeTema Novo(string id, string nome, string par, bool escuro, IReadOnlyList<Color> cores) =>
         new(id, nome, par, escuro, Finalizar(cores, escuro));
 
+    static DefinicaoDeTema Monocromatico(bool escuro)
+    {
+        var cores = Completar(escuro ? PaletasBase.NeutraEscura : PaletasBase.NeutraClara, escuro);
+        cores[(int)PapelDeCor.Destaque] = Cinza(escuro ? 167 : 72);
+        cores[(int)PapelDeCor.DestaqueHover] = Cinza(escuro ? 188 : 89);
+        cores[(int)PapelDeCor.TextoSobreDestaque] = escuro ? Cinza(22) : Colors.White;
+        if (!escuro) LateralEscura(cores, Cinza(72), Cinza(34));
+        foreach (var papel in Enum.GetValues<PapelDeCor>())
+        {
+            if (papel is PapelDeCor.Verde or PapelDeCor.Amarelo or PapelDeCor.Laranja or PapelDeCor.Vermelho
+                or PapelDeCor.Azul or PapelDeCor.MarcaAzul or PapelDeCor.MarcaRoxo) continue;
+            var cor = cores[(int)papel];
+            cores[(int)papel] = Cinza((byte)((cor.R + cor.G + cor.B) / 3));
+        }
+        cores[(int)PapelDeCor.TextoFraco] = Cinza(escuro ? 160 : 98);
+        cores[(int)PapelDeCor.Painel] = Cinza(escuro ? 43 : 245);
+        cores[(int)PapelDeCor.Fundo] = Cinza(escuro ? 31 : 239);
+        cores[(int)PapelDeCor.GradeSel] = Cinza(escuro ? 88 : 204);
+        cores[(int)PapelDeCor.SelNaLateral] = Cinza(89);
+        cores[(int)PapelDeCor.GrupoWeb] = Cinza(132);
+        cores[(int)PapelDeCor.GrupoFw] = Cinza(151);
+        cores[(int)PapelDeCor.GrupoApp] = Cinza(115);
+        cores[(int)PapelDeCor.GrupoTc] = Cinza(166);
+        return escuro
+            ? Novo("mono-escuro", Textos.Ler("TemaMonoEscuro"), "mono-claro", true, cores)
+            : Novo("mono-claro", Textos.Ler("TemaMonoClaro"), "mono-escuro", false, cores);
+    }
+
     static DefinicaoDeTema Familia(string id, string nome, string par, bool escuro,
         (byte, byte, byte) matiz, (byte, byte, byte) destaque, (byte, byte, byte) hover, (byte, byte, byte) azul,
         (byte, byte, byte)? lateral = null, bool textoEscuro = false)
@@ -99,6 +129,8 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
         if (textoEscuro) cores[(int)PapelDeCor.TextoSobreDestaque] = TextoEscuroSobreDestaque;
         return Novo(id, nome, par, escuro, cores);
     }
+
+    static Color Cinza(int valor) => Color.FromRgb((byte)valor, (byte)valor, (byte)valor);
 
     static Color Rgb((byte R, byte G, byte B) c) => Color.FromRgb(c.R, c.G, c.B);
 }

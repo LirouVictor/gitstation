@@ -1,5 +1,9 @@
 # GitStation release history
 
+## In development
+
+- The Monochrome family offers light and dark themes with colors for changes and statuses. The GitStation light theme uses a warm background in the app and default editor.
+
 ## 0.3.7 - 2026-12-16
 
 ### Improved

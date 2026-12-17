@@ -7,6 +7,8 @@
   </ResourceDictionary.MergedDictionaries>
   <!-- Toda janela do app: barra própria, conteúdo, diálogos, avisos, paleta Ctrl+K e a camada da troca de tema. -->
   <Style x:Key="Janela.Base" TargetType="c:JanelaBase" BasedOn="{StaticResource {x:Type ui:FluentWindow}}">
+
+    <Setter Property="c:LogoGitStation.Monocromatico" Value="{DynamicResource Tema.Monocromatico}"/>
     <Setter Property="ExtendsContentIntoTitleBar" Value="True"/>
     <Setter Property="WindowBackdropType" Value="None"/>
     <Setter Property="WindowCornerPreference" Value="Round"/>

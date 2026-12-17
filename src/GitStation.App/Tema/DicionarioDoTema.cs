@@ -49,6 +49,9 @@ public static class DicionarioDoTema
     public static ResourceDictionary Montar(DefinicaoDeTema tema)
     {
         var dicionario = new ResourceDictionary();
+        var mono = tema.Id is "mono-claro" or "mono-escuro";
+        dicionario["Tema.Monocromatico"] = mono;
+        dicionario["Tema.FundoStatus.Cor"] = tema[mono ? Texto : Azul];
         foreach (var papel in Enum.GetValues<PapelDeCor>())
         {
             dicionario[$"Tema.{papel}.Cor"] = tema[papel];

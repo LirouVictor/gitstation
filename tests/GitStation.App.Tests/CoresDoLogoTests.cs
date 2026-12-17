@@ -22,7 +22,31 @@ public sealed partial class CoresDoLogoTests
     static readonly Color RoxoForte = Color.FromRgb(0x73, 0x3B, 0xB5);
 
     [Fact]
-    public void Logo_e_station_do_app_usam_o_azul_e_o_roxo_claros_fixos_em_qualquer_tema()
+    public void Marca_e_faixa_acompanham_a_troca_de_tema()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var painel = new StackPanel();
+            var logo = new LogoGitStation();
+            var faixa = new FaixaDoLogo();
+            painel.Children.Add(logo);
+            painel.Children.Add(faixa);
+            painel.Resources.MergedDictionaries.Add(Tema.DicionarioDoTema.Montar(new Tema.CatalogoDeTemas().Buscar("mono-claro")!));
+            var partes = ((Canvas)((Border)logo.Child).Child).Children.OfType<System.Windows.Shapes.Shape>()
+                .Concat(faixa.Children.OfType<System.Windows.Shapes.Shape>()).ToList();
+            var originais = partes.Select(p => p.Fill).ToList();
+            LogoGitStation.SetMonocromatico(painel, true);
+            foreach (var parte in partes)
+            {
+                var cor = ((SolidColorBrush)parte.Fill).Color;
+                Math.Abs(cor.R - cor.B).Should().BeLessThan(10);
+            }
+            LogoGitStation.SetMonocromatico(painel, false);
+            partes.Select(p => p.Fill).Should().Equal(originais);
+        });
+    }
+    [Fact]
+    public void Logo_e_station_do_app_usam_o_azul_e_o_roxo_claros_fora_do_monocromatico()
     {
         WpfDeTeste.Executar(() =>
         {
@@ -30,7 +54,7 @@ public sealed partial class CoresDoLogoTests
             ((SolidColorBrush)partes[^2].Fill).Color.Should().Be(Azul, "o S");
             ((SolidColorBrush)partes[^1].Fill).Color.Should().Be(AzulDaLateral, "a lateral do S");
             ((SolidColorBrush)partes[2].Fill).Color.Should().Be(Roxo, "o lado direito do hexágono");
-            partes.Should().OnlyContain(p => p.Fill.IsFrozen, "nenhuma cor do logo vem do tema");
+            partes.Should().OnlyContain(p => p.Fill.IsFrozen, "as cores originais usam pincéis congelados");
 
             var station = LogoGitStation.Nome(16).Inlines.OfType<Run>().Single(r => r.Text == "Station");
             ((SolidColorBrush)station.Foreground).Color.Should().Be(Azul);

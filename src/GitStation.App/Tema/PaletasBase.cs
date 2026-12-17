@@ -26,7 +26,7 @@ public static class PaletasBase
     /// <summary>Lateral azul-marinho com texto claro; o centro fica claro.</summary>
     public static IReadOnlyList<Color> Clara { get; } = Ler(
     [
-        "#F2F4F8", "#FDFDFE", "#E5EAF2", "#E9EDF4", "#D3DAE5",
+        "#F1EFED", "#F7F4F1", "#E7E3DE", "#EDEAE6", "#D4CEC8",
         "#16203A", "#5B677E", "#0B1226",
         "#E03C00", "#F04B0E", "#0B857B", "#A87400", "#B4530A", "#C62828", "#0046AF",
         "#F6F8FB", "#E4E9F0", "#D6DEE9", "#DCE3EE", "#D6E3F8", "#DAE1EB", "#E8ECF2", "#D9E6FB",

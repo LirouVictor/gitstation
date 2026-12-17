@@ -1,11 +1,47 @@
 using System.Windows.Media;
 using GitStation.App.Tema;
+using GitStation.App.Modulos.Diff.Monaco;
 
 namespace GitStation.App.Tests;
 
 public class CatalogoDeTemasTests
 {
     readonly CatalogoDeTemas _catalogo = new();
+
+    [Theory]
+    [InlineData("mono-claro")]
+    [InlineData("mono-escuro")]
+    public void Monocromatico_tem_destaque_neutro_e_diff_com_estados_coloridos(string id)
+    {
+        var tema = _catalogo.Buscar(id)!;
+        var destaque = tema[PapelDeCor.Destaque];
+        destaque.R.Should().Be(destaque.G);
+        destaque.G.Should().Be(destaque.B);
+        var editor = TemasDoEditor.Buscar(null).Paleta(tema);
+        editor.Fundo.Should().Be(MontadorDoTemaMonaco.Hex(tema[PapelDeCor.Painel]));
+        editor.Sintaxe.PalavraChave.Should().NotBe(editor.Texto);
+        editor.Inserido.Should().NotBe(editor.Removido).And.NotBe(editor.Modificado);
+    }
+
+    [Fact]
+    public void Claro_padrao_usa_fundo_quente_no_app_e_no_editor()
+    {
+        var tema = _catalogo.Buscar(CatalogoDeTemas.IdClaro)!;
+        tema[PapelDeCor.Painel].R.Should().BeGreaterThan(tema[PapelDeCor.Painel].B);
+        TemasDoEditor.Buscar(null).Paleta(tema).Fundo.Should().Be(MontadorDoTemaMonaco.Hex(tema[PapelDeCor.Painel]));
+    }
+
+    [Fact]
+    public void Monocromatico_claro_tem_superficies_cinzas()
+    {
+        var tema = _catalogo.Buscar("mono-claro")!;
+        foreach (var papel in new[] { PapelDeCor.Fundo, PapelDeCor.Painel, PapelDeCor.PainelClaro })
+        {
+            var cor = tema[papel];
+            Math.Abs(cor.R - cor.G).Should().BeLessThanOrEqualTo(1);
+            Math.Abs(cor.G - cor.B).Should().BeLessThanOrEqualTo(1);
+        }
+    }
 
     public static TheoryData<string> Ids()
     {
@@ -15,10 +51,10 @@ public class CatalogoDeTemasTests
     }
 
     [Fact]
-    public void Tem_12_temas_em_6_pares()
+    public void Tem_14_temas_em_7_pares()
     {
-        _catalogo.Todos.Should().HaveCount(12);
-        _catalogo.Todos.Count(t => t.Escuro).Should().Be(6);
+        _catalogo.Todos.Should().HaveCount(14);
+        _catalogo.Todos.Count(t => t.Escuro).Should().Be(7);
         foreach (var tema in _catalogo.Todos)
         {
             var par = _catalogo.ParDe(tema);
@@ -131,7 +167,7 @@ public class CatalogoDeTemasTests
         var rejeitados = _catalogo.DefinirPrivados([Privado("escuro", "claro"), Privado("ruim", "claro") with { Destaque = "azul" }]);
 
         rejeitados.Should().BeEquivalentTo("escuro", "ruim");
-        _catalogo.Todos.Should().HaveCount(12);
+        _catalogo.Todos.Should().HaveCount(14);
     }
 
     [Fact]
