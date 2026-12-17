@@ -26,7 +26,7 @@ public static class PaletasBase
     /// <summary>Lateral azul-marinho com texto claro; o centro fica claro.</summary>
     public static IReadOnlyList<Color> Clara { get; } = Ler(
     [
-        "#F1EFED", "#F7F4F1", "#E7E3DE", "#EDEAE6", "#D4CEC8",
+        "#F2F4F8", "#FDFDFE", "#E5EAF2", "#E9EDF4", "#D3DAE5",
         "#16203A", "#5B677E", "#0B1226",
         "#E03C00", "#F04B0E", "#0B857B", "#A87400", "#B4530A", "#C62828", "#0046AF",
         "#F6F8FB", "#E4E9F0", "#D6DEE9", "#DCE3EE", "#D6E3F8", "#DAE1EB", "#E8ECF2", "#D9E6FB",
@@ -34,6 +34,32 @@ public static class PaletasBase
         "#1F5FD0", "#733BB5", "#02A39F", "#D9480F", "#EEF3FC",
         "#000000", "#D6DBE6", "#1A2238", "#27314A",
         "#0E1A33", "#E8EDF7", "#9EABC6", "#16264A", "#26385F", "#1E3159", "#2A3F6B",
+        "#0046AF", "#733BB4", "#4D8DFF", "#A57AF0",
+    ]);
+
+    public static IReadOnlyList<Color> SolarizedEscura { get; } = Ler(
+    [
+        "#002B36", "#073642", "#15434D", "#0B303B", "#30515A",
+        "#E5E6D9", "#B2C8CA", "#FDF6E3",
+        "#F0561C", "#FF6A2E", "#42CFB2", "#F2BE4B", "#FF995A", "#FF7775", "#71B7F5",
+        "#0D3B46", "#164551", "#235662", "#194A54", "#285968", "#214D57", "#113D48", "#245564",
+        "#103843", "#6F8C90", "#56777D",
+        "#70B4F0", "#BA9AF4", "#40CBB5", "#FF8756", "#12444F",
+        "#000000", "#D5E1DF", "#14343D", "#234851",
+        "#00232D", "#EEE8D5", "#ADC4C5", "#062F39", "#214650", "#133F4A", "#214F5D",
+        "#4D8DFF", "#A57AF0", "#4D8DFE", "#A57AEF",
+    ]);
+
+    public static IReadOnlyList<Color> SolarizedClara { get; } = Ler(
+    [
+        "#F1EFED", "#F7F4F1", "#E7E3DE", "#EDEAE6", "#D4CEC8",
+        "#16203A", "#515B70", "#0B1226",
+        "#E03C00", "#F04B0E", "#0B857B", "#A87400", "#B4530A", "#C62828", "#0046AF",
+        "#FBF9F6", "#EFE9E2", "#E5DACF", "#EBE3DB", "#F3D6C1", "#E6DDD4", "#ECE6E0", "#F6DCC8",
+        "#F0ECE8", "#958E88", "#BDB5AD",
+        "#1F5FD0", "#733BB5", "#02A39F", "#D9480F", "#F2E9E0",
+        "#000000", "#D6DBE6", "#1A2238", "#27314A",
+        "#1C2433", "#F2EFEA", "#BABFC9", "#273142", "#384254", "#303C50", "#3C4B62",
         "#0046AF", "#733BB4", "#4D8DFF", "#A57AF0",
     ]);
 

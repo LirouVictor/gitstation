@@ -1,5 +1,11 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+### Melhorado
+
+- O tema claro GitStation voltou ao fundo branco com botões e seleções em tons de azul. A nova família GitStation Solarized oferece uma versão clara com fundo creme, botões em tons de areia e seleção em pêssego e uma versão escura em azul-petróleo.
+
 ## 0.3.9 - 2026-12-17
 
 ### Melhorado

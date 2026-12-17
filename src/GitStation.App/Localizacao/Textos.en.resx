@@ -1385,6 +1385,8 @@ Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or configure an external 
   <data name="PaletaBuscarComando" xml:space="preserve"><value>Search commands</value></data>
   <data name="TemaEscuro" xml:space="preserve"><value>Dark</value></data>
   <data name="TemaClaro" xml:space="preserve"><value>Light</value></data>
+  <data name="TemaSolarizedEscuro" xml:space="preserve"><value>GitStation Solarized (dark)</value></data>
+  <data name="TemaSolarizedClaro" xml:space="preserve"><value>GitStation Solarized (light)</value></data>
   <data name="TemaMonoEscuro" xml:space="preserve"><value>Monochrome (dark)</value></data>
   <data name="TemaMonoClaro" xml:space="preserve"><value>Monochrome (light)</value></data>
   <data name="TemaAzulEscuro" xml:space="preserve"><value>Blue (dark)</value></data>

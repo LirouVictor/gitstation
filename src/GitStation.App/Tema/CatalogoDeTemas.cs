@@ -74,6 +74,8 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
     [
         Novo("escuro", Textos.Ler("TemaEscuro"), "claro", true, PaletasBase.Escura),
         Novo("claro", Textos.Ler("TemaClaro"), "escuro", false, PaletasBase.Clara),
+        Novo("solarized-escuro", Textos.Ler("TemaSolarizedEscuro"), "solarized-claro", true, PaletasBase.SolarizedEscura),
+        Novo("solarized-claro", Textos.Ler("TemaSolarizedClaro"), "solarized-escuro", false, PaletasBase.SolarizedClara),
         Monocromatico(true),
         Monocromatico(false),
         Familia("azul-escuro", Textos.Ler("TemaAzulEscuro"), "azul-claro", true, (0, 34, 92), (0x2F, 0x7B, 0xEA), (0x4A, 0x8F, 0xF2), (0x6E, 0xA8, 0xFF)),

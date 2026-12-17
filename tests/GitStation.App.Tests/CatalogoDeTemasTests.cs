@@ -24,11 +24,49 @@ public class CatalogoDeTemasTests
     }
 
     [Fact]
-    public void Claro_padrao_usa_fundo_quente_no_app_e_no_editor()
+    public void Claro_padrao_preserva_painel_botoes_e_selecao_originais()
     {
         var tema = _catalogo.Buscar(CatalogoDeTemas.IdClaro)!;
-        tema[PapelDeCor.Painel].R.Should().BeGreaterThan(tema[PapelDeCor.Painel].B);
+        tema[PapelDeCor.Painel].Should().Be(Color.FromRgb(0xFD, 0xFD, 0xFE));
+        tema[PapelDeCor.BotaoSutil].Should().Be(Color.FromRgb(0xE4, 0xE9, 0xF0));
+        tema[PapelDeCor.GradeSel].Should().Be(Color.FromRgb(0xD9, 0xE6, 0xFB));
+    }
+
+    [Fact]
+    public void Solarized_escuro_usa_azul_petroleo_e_alterna_para_o_creme()
+    {
+        var tema = _catalogo.Buscar("solarized-escuro")!;
+        var familia = Modulos.Personalizacao.FamiliaDeTema.De(tema);
+        familia.Nome.Should().Be("GitStation Solarized");
+        familia.IdClaro.Should().Be("solarized-claro");
+        tema[PapelDeCor.Fundo].Should().Be(Color.FromRgb(0x00, 0x2B, 0x36));
+        Contraste(tema[PapelDeCor.TextoFraco], tema[PapelDeCor.GradeSel]).Should().BeGreaterThanOrEqualTo(4.5);
+        Contraste(tema[PapelDeCor.TextoFracoLateral], tema[PapelDeCor.SelNaLateral]).Should().BeGreaterThanOrEqualTo(4.5);
         TemasDoEditor.Buscar(null).Paleta(tema).Fundo.Should().Be(MontadorDoTemaMonaco.Hex(tema[PapelDeCor.Painel]));
+    }
+
+    [Fact]
+    public void Solarized_claro_usa_fundo_quente_no_app_e_no_editor()
+    {
+        var tema = _catalogo.Buscar("solarized-claro")!;
+        foreach (var papel in new[] { PapelDeCor.Painel, PapelDeCor.BotaoSutil, PapelDeCor.BotaoHover, PapelDeCor.GradeHover, PapelDeCor.GradeSel })
+            tema[papel].R.Should().BeGreaterThan(tema[papel].B, $"{papel} deve acompanhar o fundo creme");
+        var painel = tema[PapelDeCor.Painel];
+        var selecao = tema[PapelDeCor.GradeSel];
+        Contraste(selecao, painel).Should().BeGreaterThan(Contraste(tema[PapelDeCor.GradeHover], painel));
+        Contraste(tema[PapelDeCor.TextoFraco], selecao).Should().BeGreaterThanOrEqualTo(4.5);
+        TemasDoEditor.Buscar(null).Paleta(tema).Fundo.Should().Be(MontadorDoTemaMonaco.Hex(tema[PapelDeCor.Painel]));
+    }
+
+    [Fact]
+    public void Solarized_claro_mantem_a_lateral_azul_marinho_com_texto_quente()
+    {
+        var tema = _catalogo.Buscar("solarized-claro")!;
+        var fundo = tema[PapelDeCor.FundoLateral];
+        var texto = tema[PapelDeCor.TextoLateral];
+        fundo.B.Should().BeGreaterThan(fundo.R);
+        texto.R.Should().BeGreaterThan(texto.B);
+        Contraste(tema[PapelDeCor.TextoFracoLateral], tema[PapelDeCor.SelNaLateral]).Should().BeGreaterThanOrEqualTo(4.5);
     }
 
     [Fact]
@@ -51,10 +89,10 @@ public class CatalogoDeTemasTests
     }
 
     [Fact]
-    public void Tem_14_temas_em_7_pares()
+    public void Tem_16_temas_em_8_pares()
     {
-        _catalogo.Todos.Should().HaveCount(14);
-        _catalogo.Todos.Count(t => t.Escuro).Should().Be(7);
+        _catalogo.Todos.Should().HaveCount(16);
+        _catalogo.Todos.Count(t => t.Escuro).Should().Be(8);
         foreach (var tema in _catalogo.Todos)
         {
             var par = _catalogo.ParDe(tema);
@@ -167,7 +205,7 @@ public class CatalogoDeTemasTests
         var rejeitados = _catalogo.DefinirPrivados([Privado("escuro", "claro"), Privado("ruim", "claro") with { Destaque = "azul" }]);
 
         rejeitados.Should().BeEquivalentTo("escuro", "ruim");
-        _catalogo.Todos.Should().HaveCount(14);
+        _catalogo.Todos.Should().HaveCount(16);
     }
 
     [Fact]

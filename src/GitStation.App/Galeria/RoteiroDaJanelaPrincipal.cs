@@ -26,7 +26,8 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
         try
         {
             await Esperar(900);
-            foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro, "mono-escuro", "mono-claro" }) await CapturarTemaAsync(id);
+            foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro, "solarized-escuro", "solarized-claro", "mono-escuro", "mono-claro" })
+                await CapturarTemaAsync(id);
             _verificacoes.AddRange(await lote.ExecutarAsync(_janela, pasta));
             _verificacoes.AddRange(await paridade.ExecutarAsync(_janela, pasta));
             _verificacoes.AddRange(await aplicarPatch.ExecutarAsync(_janela, pasta));
@@ -82,7 +83,7 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
         await Esperar(300);
     }
 
-    // Linha atual (clique) desmarcada, entre linhas marcadas: fica com o fundo normal, sem o azul de marcada.
+    // A linha atual desmarcada mantém o fundo normal mesmo entre linhas marcadas.
     async Task LinhaSelecionadaAsync(string id)
     {
         var desmarcada = _janela.Grade.Items.OfType<ItemDeProjeto>().First(i => !i.Marcado);

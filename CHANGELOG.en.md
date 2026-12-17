@@ -1,5 +1,11 @@
 # GitStation release history
 
+## In development
+
+### Improved
+
+- GitStation Light returns to its original white background with blue-tinted buttons and selections. The new GitStation Solarized family offers a light theme with a cream background, sand-colored buttons and peach selections, and a dark theme in deep teal.
+
 ## 0.3.9 - 2026-12-17
 
 ### Improved

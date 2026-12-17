@@ -3,7 +3,7 @@ using GitStation.App.Tema;
 
 namespace GitStation.App.Tests;
 
-/// <summary>Contraste (WCAG) dos pares texto/fundo mais usados, nos 12 temas (claros e escuros).</summary>
+/// <summary>Contraste (WCAG) dos pares texto/fundo mais usados em todos os temas do catálogo.</summary>
 public class ContrasteDosTemasTests
 {
     readonly CatalogoDeTemas _catalogo = new();
