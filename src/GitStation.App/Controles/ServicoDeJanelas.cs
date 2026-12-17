@@ -78,7 +78,8 @@ public sealed class ServicoDeJanelas(IServiceProvider servicos, IEnumerable<Regi
         if (dona is null || dona == janela || new System.Windows.Interop.WindowInteropHelper(dona).Handle == IntPtr.Zero) return;
         janela.Owner = dona;
         janela.ShowInTaskbar = !modal;
-        if (janela is not JanelaBase { PosicaoLembrada: true }) janela.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        if (janela is not JanelaBase { PosicaoLembrada: true } and not Modulos.Diff.JanelaDiff { PosicaoLembrada: true })
+            janela.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         if (!modal)
         {
             if (janela is JanelaBase janelaBase) janelaBase.TransferirFocoAoFechar = true;

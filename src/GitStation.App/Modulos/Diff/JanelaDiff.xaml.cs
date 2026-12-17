@@ -94,6 +94,8 @@ public partial class JanelaDiff : FluentWindow
 
         JanelaDiff Ligar(JanelaDiff janela)
         {
+            if (preferencias is not null)
+                janela.PosicaoLembrada = new Controles.LembrarJanela(preferencias).Ligar(janela, nameof(JanelaDiff));
             janela.Monaco.LigarTemaDoEditor(temaDoEditor);
             janela.Monaco.LigarPreferencias(preferencias);
             if (janelas is not null)
@@ -107,6 +109,8 @@ public partial class JanelaDiff : FluentWindow
     }
 
     public ListaArquivos ListaDeArquivos => Lista;
+
+    internal bool PosicaoLembrada { get; private set; }
 
     Projeto ProjetoAtual() => AbasDosProjetos.SelectedItem as Projeto ?? new(Path.GetFileName(_repo.TrimEnd('\\', '/')), _repo);
 

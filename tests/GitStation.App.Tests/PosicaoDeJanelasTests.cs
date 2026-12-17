@@ -3,6 +3,8 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
+using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core.Armazenamento;
 using GitStation.Core.Diff;
 using GitStation.Core.Repos;
 using GitStation.TestKit;
@@ -11,6 +13,38 @@ namespace GitStation.App.Tests;
 
 public sealed class PosicaoDeJanelasTests
 {
+    [Fact]
+    public void Diff_restaura_maximizacao_e_nao_e_centralizado_na_dona()
+    {
+        var pasta = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gitstation-posicao-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var arquivo = new Armazenamento<PreferenciasDaJanela>(new PastaDeDados(pasta), PreferenciasDaJanela.Nome);
+            arquivo.Salvar(new PreferenciasDaJanela { Janelas = new Dictionary<string, PosicaoDeJanela>
+                { [nameof(JanelaDiff)] = new(50, 50, 900, 600, Maximizada: true) } });
+            var preferencias = new PreferenciasDaJanelaServico(arquivo);
+            var runner = new RunnerFalso();
+            var servico = new ServicoDiff(new GitExecutor(runner, new AmbienteSsh(runner)));
+            WpfDeTeste.CarregarRecursosDoApp();
+            WpfDeTeste.Executar(() =>
+            {
+                var foraDaTela = JanelasForaDaTela.LigadoNaThread;
+                JanelasForaDaTela.Desligar();
+                var dona = new Window();
+                var diff = new JanelaDiff.Fabrica(servico, preferencias).Criar("repo-de-teste");
+                try
+                {
+                    new WindowInteropHelper(dona).EnsureHandle();
+                    ServicoDeJanelas.CentralizarNaDona(diff, dona);
+                    diff.WindowState.Should().Be(WindowState.Maximized);
+                    diff.WindowStartupLocation.Should().Be(WindowStartupLocation.Manual);
+                }
+                finally { diff.Close(); dona.Close(); if (foraDaTela) JanelasForaDaTela.Ligar(); }
+            });
+        }
+        finally { if (System.IO.Directory.Exists(pasta)) System.IO.Directory.Delete(pasta, recursive: true); }
+    }
+
     [Fact]
     public void Fechar_dona_executa_closing_de_cada_diff_e_respeita_veto()
     {
