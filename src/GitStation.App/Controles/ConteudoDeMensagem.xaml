@@ -12,7 +12,14 @@
       <TextBlock x:Name="Titulo" Style="{StaticResource Texto.Subtitulo}" TextWrapping="Wrap"/>
       <TextBlock x:Name="Texto" Style="{StaticResource Texto.Corpo}" Margin="0,6,0,0"/>
       <TextBlock x:Name="Sugestao" Style="{StaticResource Texto.Legenda}" Margin="0,8,0,0"/>
-      <ListBox x:Name="Detalhes" Style="{StaticResource Lista.Virtualizada}" Margin="0,8,0,0" MaxHeight="220" Focusable="False"/>
+      <ListBox x:Name="Detalhes" Style="{StaticResource Lista.Virtualizada}" Margin="0,8,0,0" MaxHeight="220" Focusable="False"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
       <CheckBox x:Name="Opcao" Margin="0,12,0,0" Visibility="Collapsed"/>
     </StackPanel>
   </Grid>

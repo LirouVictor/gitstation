@@ -6,6 +6,20 @@ namespace GitStation.App.Tests;
 
 public sealed class ConfirmacaoDestrutivaNoDialogoTests
 {
+    [Fact]
+    public void Detalhes_longos_quebram_linha_sem_barra_horizontal()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var mensagem = new ConteudoDeMensagem(TipoDeSelo.Pergunta, "Excluir", detalhes: [new string('a', 300)]);
+            System.Windows.Controls.ScrollViewer.GetHorizontalScrollBarVisibility(mensagem.Detalhes)
+                .Should().Be(System.Windows.Controls.ScrollBarVisibility.Disabled);
+            var texto = (System.Windows.Controls.TextBlock)mensagem.Detalhes.ItemTemplate.LoadContent();
+            texto.TextWrapping.Should().Be(System.Windows.TextWrapping.Wrap);
+        });
+    }
+
     [Theory]
     [InlineData(true, ControlAppearance.Danger)]
     [InlineData(false, ControlAppearance.Primary)]
