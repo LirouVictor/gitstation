@@ -1,10 +1,16 @@
 # Histórico de versões do GitStation
 
-## Em desenvolvimento
+## 0.3.8 - 2026-12-17
+
+### Melhorado
 
 - Na tela de Commit, marque Nova branch para criar uma branch a partir do HEAD atual de cada projeto com arquivos no commit, mesmo quando já existe uma branch ativa.
 
 - A família Monocromático oferece temas claro e escuro com cores para alterações e estados. O tema claro GitStation usa fundo creme no aplicativo e no editor padrão.
+
+### Corrigido
+
+- A janela de diff volta a abrir com o tamanho, a posição e a maximização que tinha ao fechar.
 
 ## 0.3.7 - 2026-12-16
 

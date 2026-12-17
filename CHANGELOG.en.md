@@ -1,10 +1,16 @@
 # GitStation release history
 
-## In development
+## 0.3.8 - 2026-12-17
+
+### Improved
 
 - In the Commit window, select New branch to create a branch from the current HEAD of each repository with files to commit, even when a branch is already checked out.
 
 - The Monochrome family offers light and dark themes with colors for changes and statuses. The GitStation light theme uses a warm background in the app and default editor.
+
+### Fixed
+
+- The diff window reopens with the size, position and maximized state it had when closed.
 
 ## 0.3.7 - 2026-12-16
 
