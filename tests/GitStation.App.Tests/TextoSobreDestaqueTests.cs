@@ -4,7 +4,7 @@ using GitStation.App.Tema;
 
 namespace GitStation.App.Tests;
 
-/// <summary>Texto sobre o destaque (botão primário, pílula marcada, interruptor ligado): branco, e escuro no Amarelo.</summary>
+/// <summary>Contraste do texto e dos símbolos sobre o destaque de cada tema.</summary>
 public class TextoSobreDestaqueTests
 {
     readonly CatalogoDeTemas _catalogo = new();
@@ -33,7 +33,8 @@ public class TextoSobreDestaqueTests
     [Theory]
     [InlineData("amarelo-escuro")]
     [InlineData("amarelo-claro")]
-    public void Amarelo_tem_texto_escuro_sobre_o_destaque(string id)
+    [InlineData("mono-escuro")]
+    public void Destaques_claros_usam_texto_escuro(string id)
     {
         var tema = _catalogo.Buscar(id)!;
         Contraste.Luminancia(tema[PapelDeCor.TextoSobreDestaque]).Should().BeLessThan(0.05);
@@ -42,9 +43,9 @@ public class TextoSobreDestaqueTests
 
     [Theory]
     [MemberData(nameof(Ids))]
-    public void Fora_do_Amarelo_o_texto_continua_branco(string id)
+    public void Demais_destaques_usam_texto_branco(string id)
     {
-        if (id.StartsWith("amarelo", StringComparison.Ordinal)) return;
+        if (id is "amarelo-claro" or "amarelo-escuro" or "mono-escuro") return;
         _catalogo.Buscar(id)![PapelDeCor.TextoSobreDestaque].Should().Be(Colors.White, id);
     }
 
@@ -61,13 +62,15 @@ public class TextoSobreDestaqueTests
         Contraste.Razao(tema[PapelDeCor.TextoSobreDestaque], tema[PapelDeCor.Destaque]).Should().BeGreaterThanOrEqualTo(Contraste.TextoGrandeOuControle);
     }
 
-    [Fact]
-    public void Dicionario_leva_o_texto_escuro_aos_controles_do_WPF_UI_so_no_Amarelo() => WpfDeTeste.Executar(() =>
+    [Theory]
+    [InlineData("amarelo-claro")]
+    [InlineData("mono-escuro")]
+    public void Dicionario_leva_o_texto_escuro_aos_controles_do_WPF_UI(string id) => WpfDeTeste.Executar(() =>
     {
-        var amarelo = _catalogo.Buscar("amarelo-claro")!;
-        var recursos = DicionarioDoTema.Montar(amarelo);
+        var tema = _catalogo.Buscar(id)!;
+        var recursos = DicionarioDoTema.Montar(tema);
         foreach (var chave in new[] { "Tema.TextoSobreCor", "AccentButtonForeground", "ToggleSwitchKnobFillOn", "CheckBoxCheckGlyphForeground" })
-            ((SolidColorBrush)recursos[chave]).Color.Should().Be(amarelo[PapelDeCor.TextoSobreDestaque], chave);
+            ((SolidColorBrush)recursos[chave]).Color.Should().Be(tema[PapelDeCor.TextoSobreDestaque], chave);
 
         var laranja = DicionarioDoTema.Montar(_catalogo.Buscar("grafite-claro")!);
         ((SolidColorBrush)laranja["AccentButtonForeground"]).Color.Should().Be(Colors.White);
