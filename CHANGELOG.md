@@ -1,6 +1,6 @@
 # Histórico de versões do GitStation
 
-## 0.3.8 - 2026-12-17
+## 0.3.9 - 2026-12-17
 
 ### Melhorado
 
