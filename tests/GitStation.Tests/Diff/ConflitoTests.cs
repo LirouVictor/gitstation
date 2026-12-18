@@ -44,7 +44,10 @@ public sealed class ConflitoTests : IDisposable
         lados.DetalheEntrando.Should().Contain("outra");
         lados.TituloAtual.Should().Be("main");
         (lados.RevisaoAtual, lados.RevisaoEntrando).Should().Be(("HEAD", "CHERRY_PICK_HEAD"));
-        lista.Should().ContainSingle().Which.CodigoStatus.Should().Be("UU");
+        var naLista = lista.Should().ContainSingle().Which;
+        naLista.CodigoStatus.Should().Be("UU");
+        naLista.Linhas.Should().NotBeNull();
+        naLista.Linhas!.Adicionadas.Should().BeGreaterThan(0);
         var arquivo = (await _servico.CarregarAsync(_repo.Caminho, "p.txt")).Valor;
         arquivo.Atual.Should().Equal("a", "B MAIN", "c");
         arquivo.Entrando.Should().Equal("a", "B OUTRA", "c");

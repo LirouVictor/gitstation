@@ -98,8 +98,12 @@
                                 </Border>
                             </Grid>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" Visibility="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}">
-                                <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <DockPanel>
+                                    <ContentControl DockPanel.Dock="Right" Content="{Binding Arquivo.Linhas}"
+                                                    ContentTemplate="{StaticResource ContagemDeLinhas}" Focusable="False"/>
+                                    <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                </DockPanel>
                                 <TextBlock Text="{Binding Pasta}" FontSize="11" TextTrimming="CharacterEllipsis"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                                 <TextBlock Text="{Binding LocalDaAlteracao}" FontSize="10"

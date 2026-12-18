@@ -1,10 +1,11 @@
 using System.Globalization;
+using GitStation.Core.Diff;
 using GitStation.Core.Estado;
 
 namespace GitStation.Core.Worktrees;
 
 /// <param name="Situacao">Código de uma letra do <c>git status --porcelain</c> (M, A, D, R, U ou ? para não versionado).</param>
-/// <param name="Adicionadas">Linhas a mais pelo <c>diff --numstat HEAD</c>; nulo em binário ou não versionado.</param>
+/// <param name="Adicionadas">Linhas a mais pelo <c>diff --numstat HEAD</c>; nulo quando a contagem está indisponível.</param>
 public sealed record ArquivoDaWorktree(string Situacao, string Caminho, int? Adicionadas = null, int? Removidas = null);
 
 /// <param name="Estado">Branch, alterações, rastreamento e operação pela metade da pasta; nulo se a pasta não existe.</param>
@@ -49,22 +50,20 @@ public sealed class LeitorDeWorktrees(IGit git, GitAvancado avancado, LeitorDeEs
         return estado.Falha.Length > 0 ? null : estado;
     }
 
-    /// <summary>Arquivos alterados e não versionados da pasta, com as linhas a mais e a menos dos versionados.</summary>
+    /// <summary>Arquivos alterados e não versionados da pasta, com as linhas a mais e a menos por arquivo.</summary>
     public async Task<IReadOnlyList<ArquivoDaWorktree>> ArquivosAsync(string pasta, CancellationToken cancelar = default)
     {
         var status = await git.ExecutarBrutoAsync(Git.Em(pasta).Comando("status").Opcao("--porcelain").Opcao("-z").Opcao("--untracked-files=all"), cancelar);
         if (!status.Sucesso) return [];
         var arquivos = InterpretarStatus(status.Texto).Take(MaximoDeArquivos).ToList();
-        if (arquivos.Count == 0) return arquivos;
-        var numeros = await git.ExecutarBrutoAsync(Git.Em(pasta).Comando("diff").Opcao("--numstat").Opcao("-z").Opcao("--no-renames").Argumento("HEAD").Opcao("--"), cancelar);
-        if (!numeros.Sucesso) return arquivos;
-        var porCaminho = new Dictionary<string, (int?, int?)>(StringComparer.Ordinal);
-        foreach (var linha in numeros.Texto.Split('\0', StringSplitOptions.RemoveEmptyEntries))
+        var alterados = arquivos.Select(a => new ArquivoAlterado(a.Caminho,
+            a.Situacao == "?" ? TipoAlteracao.Novo : TipoAlteracao.Modificado)).ToList();
+        var contagens = await new ServicoDiff(git).IncluirContagensAsync(pasta, alterados, EscopoDoDiff.Todas, cancelar);
+        return [.. arquivos.Zip(contagens, (a, c) => a with
         {
-            var partes = linha.Split('\t', 3);
-            if (partes.Length == 3) porCaminho[partes[2]] = (Numero(partes[0]), Numero(partes[1]));
-        }
-        return [.. arquivos.Select(a => porCaminho.TryGetValue(a.Caminho, out var n) ? a with { Adicionadas = n.Item1, Removidas = n.Item2 } : a)];
+            Adicionadas = c.Linhas?.Adicionadas,
+            Removidas = c.Linhas?.Removidas,
+        })];
     }
 
     /// <summary>Saída de <c>git status --porcelain -z</c>: renomeados trazem a origem no campo seguinte, que é pulado.</summary>
@@ -106,5 +105,4 @@ public sealed class LeitorDeWorktrees(IGit git, GitAvancado avancado, LeitorDeEs
             : origem;
     }
 
-    static int? Numero(string texto) => int.TryParse(texto, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : null;
 }

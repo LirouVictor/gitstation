@@ -62,7 +62,17 @@
           <Run Text="{loc:Texto InterfaceFilaPausadaEm}"/> <Run Text="{Binding PausadoEm.Projeto, Mode=OneWay}"/><Run Text=":"/> <Run Text="{Binding PausadoEm.Titulo, Mode=OneWay}"/>
         </TextBlock>
         <TextBlock Text="{Binding PausadoEm.Situacao}" Style="{StaticResource Texto.Corpo}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding ListaDeArquivos}" FontFamily="Consolas" Margin="0,6,0,0" Foreground="{DynamicResource Tema.Laranja}"/>
+        <ItemsControl x:Name="ArquivosDaPausa" Margin="0,6,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel>
+                <ContentControl DockPanel.Dock="Right" Content="{Binding Linhas}" ContentTemplate="{StaticResource ContagemDeLinhas}" Focusable="False"/>
+                <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" Foreground="{DynamicResource Tema.Laranja}"
+                           ToolTip="{Binding Caminho}" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <TextBlock Text="{Binding Mensagem}" Margin="0,6,0,0" Foreground="{DynamicResource Tema.Vermelho}" TextWrapping="Wrap"/>
         <WrapPanel Margin="0,10,0,0">
           <ui:Button Content="{loc:Texto InterfaceResolverAqui}" Appearance="Primary" Click="AoResolverAqui" Margin="0,0,8,4" Visibility="{Binding EhErro, Converter={x:Static c:Conversores.OcultoSe}}"/>

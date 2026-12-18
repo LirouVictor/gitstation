@@ -73,8 +73,10 @@
                     <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding Pasta}" Style="{StaticResource Texto.Legenda}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                   </StackPanel>
-                  <TextBlock Grid.Column="1" Text="{Binding Descricao}" Style="{StaticResource Texto.Legenda}"
-                             Margin="10,0,0,0" VerticalAlignment="Center"/>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ContentControl Content="{Binding Linhas}" ContentTemplate="{StaticResource ContagemDeLinhas}" Focusable="False"/>
+                    <TextBlock Text="{Binding Descricao}" Style="{StaticResource Texto.Legenda}" Margin="10,0,0,0"/>
+                  </StackPanel>
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>

@@ -147,7 +147,8 @@ public partial class JanelaRebaseInterativo
         }
         else if (estado.Situacao == SituacaoDoRebase.Conflito)
         {
-            Arquivos.ItemsSource = estado.Arquivos.Select(a => new ArquivoAlterado(a, TipoAlteracao.EmConflito)).ToList();
+            var conflitos = estado.Arquivos.Select(a => new ArquivoAlterado(a, TipoAlteracao.EmConflito)).ToList();
+            Arquivos.ItemsSource = await _servicoDiff.IncluirContagensAsync(projeto.Caminho, conflitos, EscopoDoDiff.Todas);
             LimparDiff(Textos.Ler("RebaseConflitoNoResolvedor"));
         }
         else
@@ -164,7 +165,7 @@ public partial class JanelaRebaseInterativo
     {
         if (_projeto is not { } projeto || _situacao != SituacaoDoRebase.Editar) return;
         var anterior = (Arquivos.SelectedItem as ArquivoAlterado)?.Caminho;
-        var arquivos = await _servicoDiff.ListarAsync(projeto.Caminho);
+        var arquivos = await _servicoDiff.ListarLocaisAsync(projeto.Caminho, EscopoDoDiff.Todas, incluirAssinaturas: false);
         var lista = arquivos.EhOk ? arquivos.Valor : [];
         Arquivos.ItemsSource = lista;
         if (lista.Count == 0) LimparDiff(arquivos.EhOk ? Textos.Ler("RebaseCommitSemArquivos") : arquivos.Erro.Causa);

@@ -25,6 +25,42 @@ public sealed class ServicoDiffTests : IDisposable
     }
 
     [Fact]
+    public async Task Contagens_locais_acompanham_escopo_e_incluem_novos()
+    {
+        _repo.Commitar("a.txt", "base\nfixa\n", "base");
+        Gravar("a.txt", "nova\nfixa\n");
+        _repo.Rodar("add", "--", "a.txt");
+        Gravar("a.txt", "nova\nfixa\nextra\n");
+        Gravar("novo.txt", "uma\r\nduas");
+        Gravar("binario.dat", [0, 1, 2]);
+
+        var todas = (await _servico.ListarLocaisAsync(_repo.Caminho, EscopoDoDiff.Todas)).Valor;
+        var staging = (await _servico.ListarLocaisAsync(_repo.Caminho, EscopoDoDiff.Staging)).Valor;
+        var trabalho = (await _servico.ListarLocaisAsync(_repo.Caminho, EscopoDoDiff.AreaDeTrabalho)).Valor;
+        var commit = await _servico.ListarPreviaDeCommitAsync(_repo.Caminho, default);
+
+        todas.Single(a => a.Caminho == "a.txt").Linhas.Should().Be(new ContagemDeLinhas(2, 1));
+        todas.Single(a => a.Caminho == "novo.txt").Linhas.Should().Be(new ContagemDeLinhas(2, 0));
+        todas.Single(a => a.Caminho == "binario.dat").Linhas.Should().BeNull();
+        staging.Single().Linhas.Should().Be(new ContagemDeLinhas(1, 1));
+        trabalho.Single(a => a.Caminho == "a.txt").Linhas.Should().Be(new ContagemDeLinhas(1, 0));
+        commit.Single(a => a.Caminho == "a.txt").LinhasEmStaging.Should().Be(new ContagemDeLinhas(1, 1));
+    }
+
+    [Fact]
+    public async Task Contagens_de_commit_e_stash_incluem_arquivos_adicionados()
+    {
+        _repo.Commitar("novo.txt", "uma\nduas", "novo");
+        var commit = (await _servico.ListarRevisoesAsync(_repo.Caminho, new("HEAD"))).Valor;
+        commit.Single().Linhas.Should().Be(new ContagemDeLinhas(2, 0));
+
+        Gravar("fora.txt", "uma\nduas\ntres\n");
+        _repo.Rodar("stash", "push", "-u");
+        var stash = (await _servico.ListarRevisoesAsync(_repo.Caminho, new("stash@{0}", Stash: true))).Valor;
+        stash.Single().Linhas.Should().Be(new ContagemDeLinhas(3, 0));
+    }
+
+    [Fact]
     public async Task Aplica_retira_e_descarta_so_a_linha_selecionada()
     {
         _repo.Commitar("a.txt", "um\ndois\ntres\n", "base");

@@ -28,10 +28,9 @@ public sealed partial class ServicoDiff(IGit git)
         if (!baseDoDiff.EhOk) return Resultado.Falha<IReadOnlyList<ArquivoAlterado>>(baseDoDiff.Erro);
         var antes = baseDoDiff.Valor;
         var args = antes is null ? CompararCommit(repo) : Git.Em(repo).Comando("diff");
-        args = args.Opcao("--name-status").Opcao("--no-renames").Opcao("-z").Opcao("--end-of-options");
-        if (antes is not null) args = args.Argumento(antes);
-        var resultado = await git.ExecutarAsync(args.Argumento(revisoes.Depois).Opcao("--"), cancelar);
-        return resultado.Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(LerArquivosDasRevisoes(s.Texto)));
+        args = args.Opcao("--no-renames").Opcao("-z");
+        var revisoesGit = antes is null ? new[] { revisoes.Depois } : [antes, revisoes.Depois];
+        return await ListarComContagensAsync(git, args, revisoesGit, stash: false, cancelar);
     }
 
     /// <summary>Lado esquerdo do diff de revisões. Nulo: compara <see cref="RevisoesDoDiff.Depois"/> com o primeiro pai.</summary>
@@ -89,9 +88,8 @@ public sealed partial class ServicoDiff(IGit git)
         IGit git, string repo, string hash, CancellationToken cancelar = default)
     {
         var args = Git.Em(repo).Comando("stash").Argumento("show").Opcao("--include-untracked")
-            .Opcao("--name-status").Opcao("--no-renames").Opcao("-z").Argumento(hash);
-        return (await git.ExecutarAsync(args, cancelar))
-            .Mapear<IReadOnlyList<ArquivoAlterado>>(s => OrdenarPorPasta(LerArquivosDasRevisoes(s.Texto)));
+            .Opcao("--no-renames").Opcao("-z");
+        return await ListarComContagensAsync(git, args, [hash], stash: true, cancelar);
     }
 
     static IEnumerable<ArquivoAlterado> LerArquivosDasRevisoes(string texto)
@@ -210,12 +208,14 @@ public sealed partial class ServicoDiff(IGit git)
         string repo, EscopoDoDiff escopo, bool incluirAssinaturas, CancellationToken cancelar = default)
     {
         var resultado = await ListarEstadoAsync(repo, incluirAssinaturas ? null : static _ => false, cancelar);
-        return resultado.Mapear<IReadOnlyList<ArquivoAlterado>>(arquivos => escopo switch
+        if (!resultado.EhOk) return resultado;
+        IReadOnlyList<ArquivoAlterado> arquivos = escopo switch
         {
-            EscopoDoDiff.Staging => [.. arquivos.Where(a => a.EstaEmStaging)],
-            EscopoDoDiff.AreaDeTrabalho => [.. arquivos.Where(a => a.CodigoStatus[1] != ' ')],
-            _ => arquivos,
-        });
+            EscopoDoDiff.Staging => [.. resultado.Valor.Where(a => a.EstaEmStaging)],
+            EscopoDoDiff.AreaDeTrabalho => [.. resultado.Valor.Where(a => a.CodigoStatus[1] != ' ')],
+            _ => resultado.Valor,
+        };
+        return Resultado.Ok(await IncluirContagensAsync(repo, arquivos, escopo, cancelar));
     }
 
     /// <summary>Confere vários arquivos novos com um único status; devolve o caminho de cada um, na mesma ordem.</summary>
@@ -233,10 +233,15 @@ public sealed partial class ServicoDiff(IGit git)
         if (arquivo.Tipo != TipoAlteracao.Novo || !atuais.Contains(arquivo))
             return Resultado.Falha<string>(Mensagens.Ler("DiffNaoEhMaisNovo"));
 
+        return ValidarCaminhoNovo(repo, arquivo.Caminho);
+    }
+
+    static Resultado<string> ValidarCaminhoNovo(string repo, string nome)
+    {
         try
         {
             var raiz = Path.TrimEndingDirectorySeparator(Path.GetFullPath(repo));
-            var caminho = Path.GetFullPath(arquivo.Caminho, raiz);
+            var caminho = Path.GetFullPath(nome, raiz);
             var relativo = Path.GetRelativePath(raiz, caminho);
             if (Path.IsPathRooted(relativo) || relativo == ".." || relativo.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
                 return Resultado.Falha<string>(Mensagens.Ler("DiffForaDoRepositorio"));

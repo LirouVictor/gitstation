@@ -10,9 +10,10 @@ public sealed partial class ServicoDiff
         AcaoTrecho acao, IReadOnlySet<int> esquerda, IReadOnlySet<int> direita, CancellationToken cancelar = default)
     {
         var escopo = acao == AcaoTrecho.Retirar ? EscopoDoDiff.Staging : EscopoDoDiff.AreaDeTrabalho;
-        var lista = await ListarLocaisAsync(repo, escopo, cancelar);
+        var lista = await ListarEstadoAsync(repo, nome => nome == arquivo.Caminho, cancelar);
         if (!lista.EhOk) return Resultado.Falha<Nada>(lista.Erro);
-        if (arquivo.Tipo != TipoAlteracao.Modificado || !lista.Valor.Contains(arquivo))
+        var noEscopo = escopo == EscopoDoDiff.Staging ? arquivo.EstaEmStaging : arquivo.CodigoStatus is [_, not ' '];
+        if (!noEscopo || arquivo.Tipo != TipoAlteracao.Modificado || !lista.Valor.Contains(arquivo))
             return Resultado.Falha<Nada>(Mensagens.Ler("DiffArquivoMudou"));
         if (acao == AcaoTrecho.Descartar && (await new ConsultasGit(git).OperacaoEmAndamentoAsync(repo, cancelar)).Length > 0)
             return Resultado.Falha<Nada>(Mensagens.Ler("DiffConcluaOperacao"));

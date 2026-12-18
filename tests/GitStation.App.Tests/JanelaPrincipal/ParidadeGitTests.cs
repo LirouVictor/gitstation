@@ -185,7 +185,7 @@ public sealed class ParidadeGitTests
     {
         var janelas = new JanelasFalsas { RespostaDoDialogo = decisao };
 
-        var resposta = await new ResolvedorDeConflitosWpf(janelas).DecidirAsync(Conflito());
+        var resposta = await new ResolvedorDeConflitosWpf(janelas, new(GitDeTeste.Criar())).DecidirAsync(Conflito());
 
         resposta.Should().Be(decisao);
         janelas.Abertas.Should().ContainSingle().Which.Id.Should().Be(ResolvedorDeConflitosWpf.JanelaId);
@@ -194,7 +194,7 @@ public sealed class ParidadeGitTests
     [Fact]
     public async Task Resolvedor_sem_resposta_aborta_o_caminho_seguro()
     {
-        var resposta = await new ResolvedorDeConflitosWpf(new JanelasFalsas { RespostaDoDialogo = null }).DecidirAsync(Conflito());
+        var resposta = await new ResolvedorDeConflitosWpf(new JanelasFalsas { RespostaDoDialogo = null }, new(GitDeTeste.Criar())).DecidirAsync(Conflito());
 
         resposta.Should().Be(DecisaoDeConflito.Abortar);
     }

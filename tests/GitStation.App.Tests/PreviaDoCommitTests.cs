@@ -64,7 +64,11 @@ public sealed class PreviaDoCommitTests
     public void Agrupa_arquivos_exibe_nome_e_pasta_e_respeita_escopo_do_diff_e_das_acoes()
     {
         var alterado = new AlvoDeArquivoLocal(@"C:\projetos\loja-core",
-            new("src/pasta-com-caminho-longo/servicos/Pedido.cs", TipoAlteracao.Modificado, CodigoStatus: "M "));
+            new("src/pasta-com-caminho-longo/servicos/Pedido.cs", TipoAlteracao.Modificado, CodigoStatus: "MM")
+            {
+                Linhas = new(12, 4),
+                LinhasEmStaging = new(7, 2),
+            });
         var novo = new AlvoDeArquivoLocal(@"C:\projetos\loja-web", new("Pedido.cs", TipoAlteracao.Novo, CodigoStatus: "??"));
         (AlvoDeArquivoLocal, string)? diffAberto = null;
         ComFormulario([alterado, novo], (alvo, escopo) => diffAberto = (alvo, escopo), janela =>
@@ -80,6 +84,7 @@ public sealed class PreviaDoCommitTests
             var controles = Visuais.Descendentes(linha).ToArray();
             var nome = controles.OfType<TextBlock>().Single(t => t.Text == "Pedido.cs");
             nome.FontWeight.Should().Be(FontWeights.SemiBold);
+            controles.OfType<TextBlock>().Select(t => t.Text).Should().Contain(["+12", "−4"]);
             var pasta = controles.OfType<TextBlock>().Single(t => t.Text == "src/pasta-com-caminho-longo/servicos");
             pasta.TextTrimming.Should().Be(TextTrimming.CharacterEllipsis);
             pasta.TextWrapping.Should().Be(TextWrapping.NoWrap);
@@ -100,6 +105,7 @@ public sealed class PreviaDoCommitTests
             Visuais.Descendentes(janela).OfType<ComboBox>().Single().SelectedItem = Staging;
             janela.UpdateLayout();
             lista.Items.Count.Should().Be(1);
+            Visuais.Descendentes(lista).OfType<TextBlock>().Select(t => t.Text).Should().Contain(["+7", "−2"]);
             acoes.IsEnabled.Should().BeFalse();
             Visuais.Descendentes(lista).OfType<CheckBox>().Single().IsEnabled.Should().BeTrue();
             Botao(janela, "Ver diff").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

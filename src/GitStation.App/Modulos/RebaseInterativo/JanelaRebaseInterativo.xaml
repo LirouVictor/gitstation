@@ -264,6 +264,7 @@
                 <DockPanel Height="24">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding Descricao}" Margin="8,0,0,0"
                              Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
+                  <ContentControl DockPanel.Dock="Right" Content="{Binding Linhas}" ContentTemplate="{StaticResource ContagemDeLinhas}" Focusable="False"/>
                   <TextBlock Text="{Binding Caminho}" Style="{StaticResource Texto.Corpo}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Caminho}"/>
                 </DockPanel>
               </DataTemplate>

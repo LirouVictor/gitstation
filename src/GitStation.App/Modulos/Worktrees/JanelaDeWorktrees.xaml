@@ -140,8 +140,7 @@
                 <ListBox.ItemTemplate>
                   <DataTemplate>
                     <DockPanel Margin="6,3">
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding Removidas}" Foreground="{DynamicResource Tema.Vermelho}" Style="{StaticResource Texto.Legenda}" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding Adicionadas}" Foreground="{DynamicResource Tema.Verde}" Style="{StaticResource Texto.Legenda}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                      <ContentControl DockPanel.Dock="Right" Content="{Binding Linhas}" ContentTemplate="{StaticResource ContagemDeLinhas}" Focusable="False"/>
                       <c:Etiqueta DockPanel.Dock="Left" Texto="{Binding Situacao}" Tom="{Binding Tom}" MinWidth="22" VerticalAlignment="Center" Margin="0,0,8,0"/>
                       <TextBlock Text="{Binding Caminho}" FontFamily="{StaticResource Fonte.Mono}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Caminho}"/>
                     </DockPanel>

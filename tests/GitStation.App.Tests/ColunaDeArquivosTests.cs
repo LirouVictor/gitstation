@@ -80,7 +80,10 @@ public sealed class ColunaDeArquivosTests
         {
             WpfDeTeste.CarregarRecursosDoApp();
             var painel = new ListaArquivos();
-            var primeiro = new GitStation.Core.Diff.ArquivoAlterado("PedidoManager.java", GitStation.Core.Diff.TipoAlteracao.Modificado);
+            var primeiro = new GitStation.Core.Diff.ArquivoAlterado("PedidoManager.java", GitStation.Core.Diff.TipoAlteracao.Modificado)
+            {
+                Linhas = new(12, 3),
+            };
             var segundo = primeiro with { Caminho = "PedidoService.java" };
             painel.Definir([primeiro, segundo]);
             painel.AoMudarEstado(false);
@@ -97,11 +100,15 @@ public sealed class ColunaDeArquivosTests
             iniciais.Visibility.Should().Be(System.Windows.Visibility.Visible);
             iniciais.ActualWidth.Should().BeGreaterThan(0);
             var nome = Textos(linha).Single(texto => texto.Text == primeiro.Nome);
-            ((StackPanel)nome.Parent).Visibility.Should().Be(System.Windows.Visibility.Collapsed);
+            ((StackPanel)((DockPanel)nome.Parent).Parent).Visibility.Should().Be(System.Windows.Visibility.Collapsed);
 
             lista.SelectedIndex = 1;
             painel.AoMudarEstado(true);
             painel.Selecionado.Should().Be(segundo);
+            painel.Measure(new System.Windows.Size(300, 250));
+            painel.Arrange(new System.Windows.Rect(0, 0, 300, 250));
+            painel.UpdateLayout();
+            Textos(linha).Select(texto => texto.Text).Should().Contain(["+12", "−3"]);
         });
     }
 

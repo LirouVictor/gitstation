@@ -5,6 +5,16 @@ public enum TipoAlteracao { Modificado, Adicionado, Excluido, Novo, Renomeado, E
 /// <summary>Arquivo da lista de alterações. <c>Caminho</c> é relativo ao repositório, com "/"; <c>Antigo</c>, o nome no HEAD quando renomeado.</summary>
 public sealed record ArquivoAlterado(string Caminho, TipoAlteracao Tipo, string? Antigo = null, string CodigoStatus = "")
 {
+    public ContagemDeLinhas? Linhas { get; init; }
+
+    public ContagemDeLinhas? LinhasEmStaging { get; init; }
+
+    // As contagens são da prévia. A identidade usada para seleção e revalidação continua sendo a do status e da assinatura.
+    public bool Equals(ArquivoAlterado? outro) => outro is not null
+        && (Caminho, Tipo, Antigo, CodigoStatus, Assinatura) == (outro.Caminho, outro.Tipo, outro.Antigo, outro.CodigoStatus, outro.Assinatura);
+
+    public override int GetHashCode() => HashCode.Combine(Caminho, Tipo, Antigo, CodigoStatus, Assinatura);
+
     internal string? Assinatura { get; init; }
 
     public string Nome => Caminho[(Caminho.LastIndexOf('/') + 1)..];

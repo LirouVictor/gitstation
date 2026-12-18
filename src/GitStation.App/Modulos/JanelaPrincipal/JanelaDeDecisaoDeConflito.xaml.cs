@@ -3,6 +3,7 @@ using System.Windows;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff.Conflito;
 using GitStation.Core.Interacao;
+using GitStation.Core.Diff;
 
 namespace GitStation.App.Modulos.JanelaPrincipal;
 
@@ -26,13 +27,17 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
 
     public void Receber(object? parametro)
     {
-        if (parametro is not ConflitoDoGit conflito) return;
+        var previa = parametro as ResolvedorDeConflitosWpf.Previa;
+        if ((previa?.Conflito ?? parametro as ConflitoDoGit) is not { } conflito) return;
         _repo = conflito.Projeto.Caminho;
         Title = Textos.Formatar("ConflitoTituloDoProjeto", conflito.Operacao, conflito.Projeto.Nome);
         Descricao.Text = conflito.Descricao;
         Aviso.Text = conflito.Aviso ?? "";
         Aviso.Visibility = string.IsNullOrWhiteSpace(conflito.Aviso) ? Visibility.Collapsed : Visibility.Visible;
-        var arquivos = ArquivoDoConflito.Ler(conflito.Status).Select(ArquivoDoConflitoVisual.De).ToList();
+        var arquivos = ArquivoDoConflito.Ler(conflito.Status).Select(a => ArquivoDoConflitoVisual.De(a) with
+        {
+            Linhas = previa?.Linhas.GetValueOrDefault((a.Caminho, a.Codigo)),
+        }).ToList();
         Arquivos.ItemsSource = arquivos;
         Arquivos.Visibility = arquivos.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         SemArquivos.Visibility = arquivos.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -67,6 +72,8 @@ public partial class JanelaDeDecisaoDeConflito : JanelaBase, IJanelaComParametro
 /// <summary>Linha da lista de arquivos da decisão de conflito: caminho e etiqueta no estilo da coluna Situação da grade.</summary>
 public sealed record ArquivoDoConflitoVisual(string Caminho, EtiquetaVisual Etiqueta)
 {
+    public ContagemDeLinhas? Linhas { get; init; }
+
     public string NomeAcessivel => $"{Caminho}: {Etiqueta.Texto}";
 
     public static ArquivoDoConflitoVisual De(ArquivoDoConflito arquivo) =>

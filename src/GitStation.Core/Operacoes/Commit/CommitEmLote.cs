@@ -43,7 +43,7 @@ public sealed class CommitEmLote(
             var e = await estados.LerAsync(projeto, c);
             var motivo = MotivoParaIgnorar(e);
             var arquivos = motivo is null && e.Alteracoes + e.NaoVersionados > 0
-                ? await LerArquivosAsync(projeto.Caminho, c)
+                ? await new ServicoDiff(git).ListarPreviaDeCommitAsync(projeto.Caminho, c)
                 : [];
             return new PreviaDeCommit(projeto, e.Detached ? "" : e.Branch, e.Alteracoes, e.NaoVersionados, motivo is not null, motivo ?? "", arquivos);
         }, cancelar);

@@ -152,7 +152,7 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
     {
         IReadOnlyList<Diff.AlvoDeArquivoLocal> arquivos = [.. Enumerable.Range(1, umProjeto ? 12 : 24).Select(i => new Diff.AlvoDeArquivoLocal(
             umProjeto || i % 2 == 0 ? @"C:\exemplos\loja-core" : @"C:\exemplos\loja-web",
-            new($"src/main/servicos/Servico{i}.cs", GitStation.Core.Diff.TipoAlteracao.Modificado)))];
+            new($"src/main/servicos/Servico{i}.cs", GitStation.Core.Diff.TipoAlteracao.Modificado) { Linhas = new(i + 2, i / 2) }))];
         return new(arquivos, () => Task.FromResult(arquivos), (_, _, _) => Task.CompletedTask,
             servicos.GetRequiredService<Diff.AcoesEmArquivosLocais>(), "escopo", (_, _) => true, _ => true,
             (_, _, amend) => umProjeto ? new([new("loja-core", 12, null)], amend)

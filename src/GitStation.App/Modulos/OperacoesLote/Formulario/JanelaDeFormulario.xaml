@@ -56,6 +56,7 @@
           <DockPanel>
             <TextBlock DockPanel.Dock="Right" Text="{Binding Alvo.Arquivo.Descricao}" Style="{StaticResource Texto.Legenda}"
                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="8,0,0,0" MaxWidth="112"/>
+            <ContentControl DockPanel.Dock="Right" Content="{Binding Linhas}" ContentTemplate="{StaticResource ContagemDeLinhas}" Focusable="False"/>
             <TextBlock Text="{Binding Alvo.Arquivo.Nome}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
           </DockPanel>
           <TextBlock Text="{Binding Pasta}" Style="{StaticResource Texto.Legenda}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>

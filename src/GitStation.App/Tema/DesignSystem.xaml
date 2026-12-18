@@ -53,4 +53,22 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <DataTemplate x:Key="ContagemDeLinhas">
+    <Grid VerticalAlignment="Center" Margin="8,0,0,0">
+      <StackPanel x:Name="Numeros" Orientation="Horizontal">
+        <TextBlock Text="{Binding Adicionadas, StringFormat='+{0}'}" Foreground="{DynamicResource Tema.Verde}"
+                   FontFamily="{StaticResource Fonte.Mono}" FontSize="11"/>
+        <TextBlock Text="{Binding Removidas, StringFormat='−{0}'}" Foreground="{DynamicResource Tema.Vermelho}"
+                   FontFamily="{StaticResource Fonte.Mono}" FontSize="11" Margin="6,0,0,0"/>
+      </StackPanel>
+      <TextBlock x:Name="Indisponivel" Text="—" Visibility="Collapsed"
+                 Foreground="{DynamicResource Tema.TextoFraco}" FontSize="11"/>
+    </Grid>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding}" Value="{x:Null}">
+        <Setter TargetName="Numeros" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="Indisponivel" Property="Visibility" Value="Visible"/>
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
 </ResourceDictionary>

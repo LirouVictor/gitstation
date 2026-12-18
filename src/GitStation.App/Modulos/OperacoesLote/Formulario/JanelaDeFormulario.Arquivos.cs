@@ -17,10 +17,11 @@ public partial class JanelaDeFormulario
         public string Nome => Path.GetFileName(Path.TrimEndingDirectorySeparator(Caminho));
     }
 
-    sealed class LinhaDeArquivo(AlvoDeArquivoLocal alvo) : ObservableObject
+    sealed class LinhaDeArquivo(AlvoDeArquivoLocal alvo, bool somenteStaging) : ObservableObject
     {
         bool _marcado;
         public AlvoDeArquivoLocal Alvo { get; } = alvo;
+        public GitStation.Core.Diff.ContagemDeLinhas? Linhas => somenteStaging ? Alvo.Arquivo.LinhasEmStaging : Alvo.Arquivo.Linhas;
         public GrupoDeArquivos Grupo { get; } = new(alvo.Repositorio);
         public string Pasta => Alvo.Arquivo.Pasta is { Length: > 0 } pasta ? pasta : Textos.Ler("FormRaizDoRepositorio");
         public bool Marcado { get => _marcado; set => SetProperty(ref _marcado, value); }
@@ -82,7 +83,7 @@ public partial class JanelaDeFormulario
             var escopo = Escopo();
             var podeAlterar = campo.PermiteAlterar(escopo);
             linhas = arquivos.Where(a => campo.Inclui(a, escopo))
-                .Select(a => new LinhaDeArquivo(a) { Marcado = !excluidos.Contains((a.Repositorio, a.Arquivo.Caminho)) }).ToList();
+                .Select(a => new LinhaDeArquivo(a, escopo == Textos.Ler("DiffSomenteStaging")) { Marcado = !excluidos.Contains((a.Repositorio, a.Arquivo.Caminho)) }).ToList();
             var visao = new ListCollectionView(linhas);
             if (arquivos.Select(a => a.Repositorio).Distinct(StringComparer.OrdinalIgnoreCase).Skip(1).Any())
                 visao.GroupDescriptions.Add(new PropertyGroupDescription(nameof(LinhaDeArquivo.Grupo)));

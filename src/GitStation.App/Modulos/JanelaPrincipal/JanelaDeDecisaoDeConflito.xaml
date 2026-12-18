@@ -27,6 +27,7 @@
             <DataTemplate DataType="{x:Type local:ArquivoDoConflitoVisual}">
               <DockPanel MinHeight="26">
                 <c:Etiqueta DockPanel.Dock="Right" Texto="{Binding Etiqueta.Texto}" Tom="{Binding Etiqueta.Tom}" Margin="8,0,0,0"/>
+                <ContentControl DockPanel.Dock="Right" Content="{Binding Linhas}" ContentTemplate="{StaticResource ContagemDeLinhas}" Focusable="False"/>
                 <TextBlock Text="{Binding Caminho}" ToolTip="{Binding Caminho}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                            Foreground="{DynamicResource Tema.Texto}"/>
               </DockPanel>

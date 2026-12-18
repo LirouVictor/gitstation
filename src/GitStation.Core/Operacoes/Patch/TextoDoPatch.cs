@@ -126,27 +126,8 @@ public static partial class TextoDoPatch
     /// Lê <c>git apply --numstat -z</c>: "adições TAB remoções TAB caminho NUL"; no renome o caminho vem vazio e os dois nomes
     /// seguem em entradas próprias (antigo, novo). Binário tem "-" nas contagens.
     /// </summary>
-    public static IReadOnlyList<(string Caminho, string? Antigo, int? Adicoes, int? Remocoes)> LerNumstat(string saida)
-    {
-        var lista = new List<(string, string?, int?, int?)>();
-        var partes = saida.Split('\0');
-        for (var i = 0; i < partes.Length; i++)
-        {
-            var campos = partes[i].TrimStart('\n', '\r').Split('\t', 3);
-            if (campos.Length < 3) continue;
-            int? Contagem(string valor) => int.TryParse(valor, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
-            var (adicoes, remocoes) = (Contagem(campos[0]), Contagem(campos[1]));
-            if (campos[2].Length > 0)
-            {
-                lista.Add((campos[2], null, adicoes, remocoes));
-                continue;
-            }
-            if (i + 2 >= partes.Length) break;
-            lista.Add((partes[i + 2], partes[i + 1], adicoes, remocoes));
-            i += 2;
-        }
-        return lista;
-    }
+    public static IReadOnlyList<(string Caminho, string? Antigo, int? Adicoes, int? Remocoes)> LerNumstat(string saida) =>
+        GitStation.Core.Diff.Numstat.Ler(saida);
 
     /// <summary>Arquivos que o <c>git apply --check</c> recusou: "error: caminho: motivo" (o "patch failed: x:linha" não conta).</summary>
     public static IReadOnlySet<string> Recusados(string erro, IEnumerable<string> caminhos)

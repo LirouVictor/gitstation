@@ -54,8 +54,9 @@ public sealed partial class ServicoConflito(IGit git)
     public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarAsync(string repo, CancellationToken cancelar = default)
     {
         var saida = await git.ExecutarAsync(Git.Em(repo).Comando("status").Opcao("--porcelain").Opcao("-z"), cancelar);
-        return saida.Mapear<IReadOnlyList<ArquivoAlterado>>(
-            s => ArquivoAlterado.LerStatus(s.Texto).Where(a => a.Tipo == TipoAlteracao.EmConflito).ToList());
+        if (!saida.EhOk) return Resultado.Falha<IReadOnlyList<ArquivoAlterado>>(saida.Erro);
+        var arquivos = ArquivoAlterado.LerStatus(saida.Valor.Texto).Where(a => a.Tipo == TipoAlteracao.EmConflito).ToList();
+        return Resultado.Ok(await new ServicoDiff(git).IncluirContagensAsync(repo, arquivos, EscopoDoDiff.Todas, cancelar));
     }
 
     public async Task<Resultado<ArquivoEmConflito>> CarregarAsync(string repo, string arquivo, CancellationToken cancelar = default)

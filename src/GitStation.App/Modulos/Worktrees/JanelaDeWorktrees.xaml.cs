@@ -5,6 +5,7 @@ using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.Core;
 using GitStation.Core.Localizacao;
+using GitStation.Core.Diff;
 using GitStation.Core.Historico;
 using GitStation.Core.Interacao;
 using GitStation.Core.Projetos;
@@ -12,10 +13,10 @@ using GitStation.Core.Worktrees;
 
 namespace GitStation.App.Modulos.Worktrees;
 
-public sealed record LinhaDeArquivoDaWorktree(string Situacao, string Caminho, string Adicionadas, string Removidas, TomDeCor Tom)
+public sealed record LinhaDeArquivoDaWorktree(string Situacao, string Caminho, ContagemDeLinhas? Linhas, TomDeCor Tom)
 {
     public static LinhaDeArquivoDaWorktree De(ArquivoDaWorktree a) => new(a.Situacao, a.Caminho,
-        a.Adicionadas is > 0 ? $"+{a.Adicionadas}" : "", a.Removidas is > 0 ? $"−{a.Removidas}" : "", a.Situacao switch
+        a.Adicionadas is { } mais && a.Removidas is { } menos ? new(mais, menos) : null, a.Situacao switch
         {
             "A" => TomDeCor.Verde, "D" => TomDeCor.Vermelho, "?" => TomDeCor.Neutro, "U" => TomDeCor.Vermelho, "R" => TomDeCor.Azul, _ => TomDeCor.Amarelo,
         });

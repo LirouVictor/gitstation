@@ -1,8 +1,10 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
 using GitStation.App.Modulos.Diff.Conflito;
+using GitStation.Core.Diff;
 
 namespace GitStation.App.Modulos.CherryPick;
 
@@ -13,17 +15,47 @@ public partial class JanelaFila : JanelaBase
     readonly JanelaConflito.Fabrica _conflitos;
     readonly JanelaDiff.Fabrica _diff;
 
-    public JanelaFila(ContextoDeJanela contexto, FilaViewModel modelo, JanelaConflito.Fabrica conflitos, JanelaDiff.Fabrica diff) : base(contexto)
+    readonly LeituraDePrevia _leituraDosArquivos = new();
+    readonly ServicoDiff _servicoDiff;
+
+    public JanelaFila(ContextoDeJanela contexto, FilaViewModel modelo, JanelaConflito.Fabrica conflitos,
+        JanelaDiff.Fabrica diff, ServicoDiff servicoDiff) : base(contexto)
     {
         (_modelo, _conflitos) = (modelo, conflitos);
-        _diff = diff;
+        (_diff, _servicoDiff) = (diff, servicoDiff);
         DataContext = modelo;
         InitializeComponent();
         _modelo.PediuResolverAqui += AoPedirResolver;
-        Closed += (_, _) => _modelo.Dispose();
+        _modelo.PropertyChanged += AoMudarArquivos;
+        Loaded += (_, _) => AtualizarArquivosAsync().SemEsperar();
+        Closed += (_, _) =>
+        {
+            _modelo.PropertyChanged -= AoMudarArquivos;
+            _leituraDosArquivos.Cancelar();
+            _modelo.Dispose();
+        };
     }
 
     public FilaViewModel Modelo => _modelo;
+
+    void AoMudarArquivos(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FilaViewModel.ListaDeArquivos)) AtualizarArquivosAsync().SemEsperar();
+    }
+
+    Task AtualizarArquivosAsync() => _leituraDosArquivos.LerAsync(async cancelar =>
+    {
+        var item = _modelo.PausadoEm?.Item;
+        if (item is null || item.Arquivos.Count == 0)
+        {
+            ArquivosDaPausa.ItemsSource = null;
+            return;
+        }
+
+        var arquivos = item.Arquivos.Select(a => new ArquivoAlterado(a, TipoAlteracao.EmConflito)).ToList();
+        var atualizados = await _servicoDiff.IncluirContagensAsync(item.Caminho, arquivos, EscopoDoDiff.Todas, cancelar);
+        if (!cancelar.IsCancellationRequested) ArquivosDaPausa.ItemsSource = atualizados;
+    });
 
     async void AoIniciar(object sender, RoutedEventArgs e) => await _modelo.IniciarAsync();
 
