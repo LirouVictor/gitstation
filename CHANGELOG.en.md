@@ -1,5 +1,9 @@
 # GitStation release history
 
+## In development
+
+- Text diffs and the conflict resolver use the same line comparison engine as TortoiseGitMerge.
+
 ## 0.3.10 - 2026-12-17
 
 - Open Compare branches from the project menu, toolbar, Ctrl+K or Local branches. Search local and remote branches, swap sides, fetch and open diffs for unique commits.

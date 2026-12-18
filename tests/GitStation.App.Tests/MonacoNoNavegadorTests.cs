@@ -284,9 +284,18 @@ public sealed partial class MonacoNoNavegadorTests
         Rodar(async () =>
         {
             var (janela, painel) = await AbrirAsync(new PainelMonaco());
+            await painel.AvaliarAsync("""
+                window.blocosSvn = null;
+                window.chrome.webview.addEventListener('message', e => {
+                    if (e.data.tipo === 'diffSvn') window.blocosSvn = e.data.dados.blocos;
+                });
+                """);
             var modelo = new ConstrutorDiff().Construir(ArquivoTexto.DeTexto("a\nb\nc\nd\n"), ArquivoTexto.DeTexto("a\nB\nc\nd\nE\n"));
             painel.Mostrar(new ArquivoAlterado("pasta/a.txt", TipoAlteracao.Modificado), modelo);
             await EsperarAsync(() => painel.TextoFicha.Text is "2 mudanças" or "Mudança 1 de 2");
+            using var blocos = JsonDocument.Parse(await painel.AvaliarAsync("window.blocosSvn"));
+            blocos.RootElement.EnumerateArray().Select(b => (b.GetProperty("aIni").GetInt32(), b.GetProperty("bLen").GetInt32()))
+                .Should().Equal((1, 1), (4, 1));
             painel.Sujo.Should().BeFalse();
             janela.Close();
         });

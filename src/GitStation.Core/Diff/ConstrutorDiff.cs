@@ -5,7 +5,7 @@ namespace GitStation.Core.Diff;
 
 /// <summary>
 /// Compara dois arquivos em duas etapas. Primeiro alinha pelo texto exato, sem o fim de linha: é o alinhamento do
-/// git, e um arquivo que só mudou de CRLF para LF sai na hora e linha a linha. Depois, só dentro de cada bloco
+/// diff, e um arquivo que só mudou de CRLF para LF é comparado linha a linha. Depois, só dentro de cada bloco
 /// alterado, compara sem os espaços, para achar as linhas que só mudaram a indentação. Ignorar espaços já na primeira
 /// etapa casava o "}" de um bloco inserido com o "}" antigo de outra indentação (visto em 23 de 150 arquivos reais).
 /// </summary>
@@ -24,11 +24,15 @@ public sealed class ConstrutorDiff
         ({ } e, { } d) => Comparar(e, d),
     };
 
+    /// <summary>Blocos do svn diff de dois textos, ou nulo quando o motor nativo não está disponível.</summary>
+    public static IReadOnlyList<Bloco>? CompararLinhas(IReadOnlyList<string> esquerda, IReadOnlyList<string> direita,
+        bool ignorarEspacos = false) => LibSvnDiff.CompararLinhas(esquerda, direita, ignorarEspacos);
+
     ModeloDiff Comparar(ArquivoTexto esq, ArquivoTexto dir)
     {
         var segmentos = new List<Segmento>();
         var (i, j) = (0, 0);
-        foreach (var bloco in BlocosDiff.Entre(esq.Linhas, dir.Linhas, _differ))
+        foreach (var bloco in CompararLinhas(esq.Linhas, dir.Linhas) ?? BlocosDiff.Entre(esq.Linhas, dir.Linhas, _differ))
         {
             Iguais(esq, dir, i, j, bloco.AIni - i, segmentos);
             Detalhar(esq, dir, bloco, segmentos);

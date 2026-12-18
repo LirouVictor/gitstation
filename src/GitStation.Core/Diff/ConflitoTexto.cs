@@ -27,13 +27,45 @@ public sealed partial class JuncaoConflito
 {
     public const int TamanhoDoMarcador = 7;
 
-    JuncaoConflito(IReadOnlyList<string> resultado, IReadOnlyList<ConflitoTexto> conflitos, int tamanhoDoMarcador)
-        => (Resultado, Conflitos, _tamanhoDoMarcador) = (resultado, conflitos, tamanhoDoMarcador);
+    JuncaoConflito(IReadOnlyList<string> resultado, IReadOnlyList<ConflitoTexto> conflitos, int tamanhoDoMarcador, IReadOnlyList<int> posicoes)
+        => (Resultado, Conflitos, _tamanhoDoMarcador, Posicoes) = (resultado, conflitos, tamanhoDoMarcador, posicoes);
 
     readonly int _tamanhoDoMarcador;
     public IReadOnlyList<string> Resultado { get; }
 
     public IReadOnlyList<ConflitoTexto> Conflitos { get; }
+    IReadOnlyList<int> Posicoes { get; }
+    internal bool TemJuncaoAutomatica { get; private init; }
+
+    internal readonly record struct LinhaDaJuncao(string Texto, ConflitoTexto? Conflito = null);
+
+    internal JuncaoConflito AplicarJuncoes(IReadOnlyDictionary<int, IReadOnlyList<LinhaDaJuncao>> juncoes)
+    {
+        if (juncoes.Count == 0) return this;
+        var conflitos = new List<ConflitoTexto>();
+        var posicoes = new List<int>();
+        var resultado = new List<string>();
+        var inicio = 0;
+        foreach (var conflito in Conflitos)
+        {
+            var posicao = Posicoes[conflito.Numero - 1];
+            resultado.AddRange(Resultado.Skip(inicio).Take(posicao - inicio));
+            if (!juncoes.TryGetValue(conflito.Numero, out var linhas)) linhas = [new("", conflito)];
+            foreach (var linha in linhas)
+            {
+                if (linha.Conflito is { } pendente)
+                {
+                    posicoes.Add(resultado.Count);
+                    conflitos.Add(pendente with { Numero = conflitos.Count + 1 });
+                }
+                resultado.Add(linha.Texto);
+            }
+            inicio = posicao + 1;
+        }
+        resultado.AddRange(Resultado.Skip(inicio));
+        for (var i = 0; i < posicoes.Count; i++) resultado[posicoes[i]] = TextoDaMarca(i + 1, conflitos.Count);
+        return new(resultado, conflitos, _tamanhoDoMarcador, posicoes) { TemJuncaoAutomatica = true };
+    }
 
     /// <summary>
     /// No idioma da interface. A marca de outro idioma continua valendo (<see cref="Pendentes"/> e o <c>conflito.js</c> leem as duas):
@@ -74,7 +106,7 @@ public sealed partial class JuncaoConflito
             i = fim;
         }
         for (var i = 0; i < conflitos.Count; i++) resultado[posicoes[i]] = TextoDaMarca(i + 1, conflitos.Count);
-        return new(resultado, conflitos, tamanhoDoMarcador);
+        return new(resultado, conflitos, tamanhoDoMarcador, posicoes);
     }
 
     internal bool TemMarcadoresGit(IReadOnlyList<string> linhas) =>

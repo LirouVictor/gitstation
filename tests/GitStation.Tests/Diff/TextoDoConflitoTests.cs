@@ -60,6 +60,37 @@ public sealed class TextoDoConflitoTests : IDisposable
         _repo.Rodar("ls-files", "-u").Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData("merge")]
+    [InlineData("diff3")]
+    [InlineData("zdiff3")]
+    public async Task Junta_substituicao_e_remocao_vizinhas_ao_abrir_e_grava_o_resultado_sem_edicao_manual(string estilo)
+    {
+        const string baseDoArquivo = "inicio \nimprimeTotal();\nif (temTitulo) {\n    imprimeTitulo();\n}\nfim\n";
+        _repo.Commitar(Nome, baseDoArquivo, "base");
+        _repo.Rodar("checkout", "-b", "outra");
+        _repo.Commitar(Nome, baseDoArquivo.Replace("imprimeTotal();", "imprimeTotalADireita();", StringComparison.Ordinal), "alinha total");
+        _repo.Rodar("checkout", "main");
+        _repo.Commitar(Nome, "inicio \nimprimeTotal();\nfim\n", "remove titulo");
+        var aplicar = () => _repo.Rodar("-c", $"merge.conflictStyle={estilo}", "cherry-pick", "outra");
+        aplicar.Should().Throw<InvalidOperationException>();
+        // Um editor externo pode remover os espaços finais do contexto e manter os marcadores.
+        var linhasDoDisco = File.ReadAllLines(Caminho);
+        linhasDoDisco[0] = "inicio";
+        File.WriteAllLines(Caminho, linhasDoDisco);
+        var bytesAntes = File.ReadAllBytes(Caminho);
+
+        var arquivo = await AbrirAsync();
+        arquivo.Juncao.Conflitos.Should().BeEmpty();
+        arquivo.Juncao.Resultado.Should().Equal("inicio", "imprimeTotalADireita();", "fim");
+        File.ReadAllBytes(Caminho).Should().Equal(bytesAntes);
+        _repo.Rodar("ls-files", "-u").Should().NotBeEmpty();
+
+        (await _servico.GravarAsync(_repo.Caminho, arquivo, arquivo.Juncao.Resultado)).EhOk.Should().BeTrue();
+        File.ReadAllLines(Caminho).Should().Equal(arquivo.Juncao.Resultado);
+        _repo.Rodar("ls-files", "-u").Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Marcador_incompleto_fica_no_texto_e_impede_marcar_resolvido()
     {

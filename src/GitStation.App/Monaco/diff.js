@@ -1,6 +1,7 @@
 // Ponte do diff Monaco com o GitStation (WebView2). O C# manda {tipo: ...} e recebe {tipo: ...}: ver PainelMonaco.Ponte.cs.
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 import './contribuicoes.js';
+import { diffSvn } from './diff-svn.js';
 import './linguagens.js';
 import { ligarConflito } from './conflito.js';
 import { ligarBlame } from './blame.js';
@@ -19,7 +20,7 @@ OverviewRulerFeature.ONE_OVERVIEW_WIDTH = 5;
 OverviewRulerFeature.ENTIRE_DIFF_OVERVIEW_WIDTH = 10;
 
 self.MonacoEnvironment = {
-    // Só o worker do editor: é ele que calcula o diff. Os serviços de linguagem (TypeScript, JSON, CSS, HTML) ficam de fora.
+    // Só o worker do editor. Os serviços de linguagem (TypeScript, JSON, CSS, HTML) ficam de fora.
     getWorker: () => new Worker(new URL('editor.worker.js', import.meta.url), { type: 'module' }),
 };
 
@@ -160,7 +161,7 @@ function opcoes({ recolher, ignorarEspacos, umaColuna, quebrar, soConflitos = fa
     conflito.recolherIguais(recolher);
 }
 
-function mostrar(dados) {
+function mostrar(dados, usarSvn = true) {
     criarDiff();
     conflito.limpar();
     guardarVista();
@@ -184,6 +185,7 @@ function mostrar(dados) {
     modelos.modified.setEOL(fim);
     atual = -1;
     mudancas = [];
+    if (usarSvn) diffSvn.marcar(modelos.original, dados.carga);
     editor.setModel(modelos);
     editor.getModifiedEditor().updateOptions({ readOnly: !dados.editavel });
     textoSalvo = modelos.modified.getValue();
@@ -195,7 +197,7 @@ function mostrar(dados) {
 // O editor usa LF. O Core devolve o fim de linha original ao gravar.
 function mostrarConflito(dados) {
     // Em cima: o atual à esquerda e o que vem à direita, como no diff (antes | depois), só leitura. Embaixo: o resultado.
-    mostrar({ carga: dados.carga, caminho: dados.caminho, antes: dados.atual, depois: dados.entrando, crlf: false, editavel: false });
+    mostrar({ carga: dados.carga, caminho: dados.caminho, antes: dados.atual, depois: dados.entrando, crlf: false, editavel: false }, false);
     const caminho = dados.caminho.split('/').map(encodeURIComponent).join('/');
     conflito.mostrar(dados, monaco.Uri.parse(`gitstation://diff/resultado/${dados.carga}/${caminho}`));
 }
@@ -411,6 +413,7 @@ host?.addEventListener('message', ({ data: mensagem }) => {
         case 'fonte': fonteDoTema = dados; aplicarFonte(); break;
         case 'opcoes': opcoes(dados); break;
         case 'mostrar': mostrar(dados); break;
+        case 'diffSvn': diffSvn.receber(dados); break;
         case 'conflito': mostrarConflito(dados); break;
         case 'origensConflito': conflito?.origens(dados); break;
         case 'baseConflito': conflito?.receberBase(dados); break;

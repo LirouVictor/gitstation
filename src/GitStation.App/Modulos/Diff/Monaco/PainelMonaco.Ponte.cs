@@ -1,4 +1,5 @@
 using System.Text.Json;
+using GitStation.Core.Diff;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
@@ -36,6 +37,7 @@ public partial class PainelMonaco
         switch (tipo)
         {
             case "carregado": AoCarregar(m); break;
+            case "calcularDiffSvn": CalcularDiffSvnAsync(m).SemEsperar(); break;
             case "mudancaAtual": AoMudancaAtual(m.GetProperty("indice").GetInt32(), m.GetProperty("total").GetInt32()); break;
             case "ocorrenciaBusca" when m.GetProperty("carga").GetInt32() == _carga:
                 AtualizarOcorrencias(m.GetProperty("indice").GetInt32(), m.GetProperty("total").GetInt32(), m.GetProperty("limitada").GetBoolean());
@@ -46,6 +48,18 @@ public partial class PainelMonaco
             case "texto": AoReceberTexto(m.GetProperty("pedido").GetInt32(), m.GetProperty("texto").GetString() ?? ""); break;
             case "tecla": AoTecla(m.GetProperty("tecla").GetString() ?? ""); break;
         }
+    }
+
+    async Task CalcularDiffSvnAsync(JsonElement mensagem)
+    {
+        var pedido = mensagem.GetProperty("pedido").GetInt32();
+        var carga = mensagem.GetProperty("carga").GetInt32();
+        if (carga != _carga) return;
+        var antes = mensagem.GetProperty("antes").Deserialize<string[]>() ?? [];
+        var depois = mensagem.GetProperty("depois").Deserialize<string[]>() ?? [];
+        var ignorar = mensagem.GetProperty("ignorarEspacos").GetBoolean();
+        var blocos = await Task.Run(() => ConstrutorDiff.CompararLinhas(antes, depois, ignorar));
+        if (carga == _carga) _ponte?.Enviar("diffSvn", new { Pedido = pedido, Blocos = blocos });
     }
 
     void AoTecla(string tecla)

@@ -11,6 +11,13 @@
     <EmbeddedResource Include="../../CHANGELOG.en.md" LogicalName="GitStation.Changelog.en" WithCulture="false" />
   </ItemGroup>
 
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <Content Include="Terceiros/Subversion/*.dll" Link="%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="Terceiros/Subversion/Licencas/*.txt" Link="Licencas/Subversion/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Velopack" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />

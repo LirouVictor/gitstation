@@ -1,5 +1,9 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+- O diff de texto e o resolvedor de conflitos usam o mesmo motor de comparação de linhas do TortoiseGitMerge.
+
 ## 0.3.10 - 2026-12-17
 
 - A janela Comparar branches permite pesquisar branches locais e remotas, inverter os lados, fazer Fetch e abrir o diff dos commits exclusivos. Acesse pelo menu do projeto, barra, Ctrl+K ou Branches locais.

@@ -76,8 +76,8 @@ public sealed partial class ServicoConflito(IGit git)
         if (erro is not null) return Resultado.Falha<Nada>(erro);
 
         var antes = arquivo.Estado!;
-        if (linhas.SequenceEqual(arquivo.Juncao.Resultado, StringComparer.Ordinal) ||
-            (linhas is [""] && arquivo.Juncao.Resultado.Count == 0))
+        if (!arquivo.Juncao.TemJuncaoAutomatica && (linhas.SequenceEqual(arquivo.Juncao.Resultado, StringComparer.Ordinal) ||
+            (linhas is [""] && arquivo.Juncao.Resultado.Count == 0)))
             return Vazio(await AdicionarAsync(repo, arquivo.Caminho, cancelar));
         var gravado = antes with { Conteudo = arquivo.Formato.Montar(linhas is [""] ? [] : linhas) };
         var gravacao = await GravacaoDoConflito.TrocarAsync(antes, gravado, cancelar);
