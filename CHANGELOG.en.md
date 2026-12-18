@@ -2,6 +2,7 @@
 
 ## In development
 
+- Creating a branch from another branch or tag applies checkout rules to related repositories.
 - Text diffs and the conflict resolver use the same line comparison engine as TortoiseGitMerge.
 
 ## 0.3.10 - 2026-12-17

@@ -1,3 +1,5 @@
+using GitStation.Core.Configuracoes;
+using GitStation.Core.Operacoes.Checkout;
 using GitStation.Core.Operacoes.CriarBranch;
 
 namespace GitStation.Tests.NucleoGit;
@@ -5,6 +7,44 @@ namespace GitStation.Tests.NucleoGit;
 public sealed class CriarBranchTests : NucleoGitBase
 {
     CriarBranchEmLote Operacao() => new(Projetos, Dialogos, Progresso, GitExec, Consultas);
+
+    [Theory]
+    [InlineData("base-local", true)]
+    [InlineData("base-tag", true)]
+    [InlineData("base-tag", false)]
+    public async Task Base_explicita_alinha_destino_quando_a_regra_esta_ligada(string basePedida, bool ligada)
+    {
+        using var dependencia = RepositorioDescartavel.Criar();
+        var destino = dependencia.ComoProjeto("dependencia");
+        Projetos.Adicionar(destino);
+        var commitDaTag = dependencia.Rodar("rev-parse", "HEAD");
+        dependencia.Rodar("tag", "5.060");
+        dependencia.Commitar("depois.txt", "versão mais nova", "depois da tag");
+        var commitAnterior = dependencia.Rodar("rev-parse", "HEAD");
+
+        Repo.Rodar("checkout", "-b", "base-local");
+        Repo.Commitar("pom.xml", "<project><properties><version>5.060</version></properties></project>", "versão da base");
+        var commitDaBase = Repo.Rodar("rev-parse", "HEAD");
+        Repo.Rodar("tag", "base-tag");
+        Repo.Rodar("checkout", "main");
+
+        var configuracoes = new ServicoDeConfiguracoes(new PastaDeDados(Path.Combine(Repo.Raiz, "configuracao-do-teste")));
+        configuracoes.Salvar(new()
+        {
+            RegraDeCheckout = RegraDeCheckout.Com(ligada, [new() { Origens = [Projeto.Nome], ProjetoDestino = destino.Caminho }]),
+        }).EhOk.Should().BeTrue();
+        var alinhamento = new AlinhamentoDeCheckout(configuracoes, Projetos, GitExec, Consultas, Dialogos);
+        var operacao = new CriarBranchEmLote(Projetos, Dialogos, Progresso, GitExec, Consultas, alinhamento);
+
+        var resultado = await operacao.ExecutarAsync(new OpcoesDeCriarBranch("nova", basePedida));
+
+        resultado.EhOk.Should().BeTrue(resultado.ToString());
+        Repo.BranchAtual.Should().Be("nova");
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(commitDaBase);
+        Dialogos.Previas.Should().HaveCount(ligada ? 1 : 0);
+        resultado.Valor.Itens.Should().HaveCount(ligada ? 2 : 1);
+        dependencia.Rodar("rev-parse", "HEAD").Should().Be(ligada ? commitDaTag : commitAnterior);
+    }
 
     [Fact]
     public async Task Base_no_origin_com_publicacao_acompanha_a_propria_branch()

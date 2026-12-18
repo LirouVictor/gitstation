@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Criar uma branch a partir de outra branch ou tag aplica as regras de checkout aos projetos relacionados.
 - O diff de texto e o resolvedor de conflitos usam o mesmo motor de comparação de linhas do TortoiseGitMerge.
 
 ## 0.3.10 - 2026-12-17

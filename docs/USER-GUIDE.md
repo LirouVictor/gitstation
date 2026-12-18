@@ -173,6 +173,8 @@ For HTTPS remotes on GitHub, use the Git Credential Manager of Git for Windows. 
 
 In **Settings → Checkout rules**, turn on **Align dependencies after checkout** and choose the sources and a group or repository as the destination. The rule reads the XML property in the commit of each source (for example `pom.xml` and `properties/framework.version`) and checks out, in detached HEAD, the tag with that version in the destination. Divergent versions, a missing tag or local changes prevent the alignment.
 
+Creating a branch from an explicitly selected branch or tag also applies the rule. Confirm the alignment to switch the destination repositories.
+
 ### Import and export settings
 
 **Settings → Import and export** saves the checked sections to a JSON file (repositories, groups, version sources, Git, checkout rules, protections, appearance, shortcuts, themes and panes). On import, the app shows what will be replaced and keeps a copy of the previous settings in `%LOCALAPPDATA%\GitStation\backups`. Credentials, SSH keys, tool paths, local icons and the cherry-pick queue stay on the source computer.
