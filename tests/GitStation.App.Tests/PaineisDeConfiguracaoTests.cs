@@ -147,6 +147,14 @@ public sealed class PaineisDeConfiguracaoTests
                 var notificacoesDeAparencia = 0;
                 try
                 {
+                    var painelGit = (ScrollViewer)janela.FindName("Painel1");
+                    var rotuloDaPasta = (TextBlock)janela.FindName("RotuloDaPastaDasWorktrees");
+                    var campoDaPasta = (TextBox)janela.FindName("CampoDaPastaDasWorktrees");
+                    painelGit.Measure(new Size(760, 600));
+                    painelGit.Arrange(new Rect(0, 0, 760, 600));
+                    campoDaPasta.ActualWidth.Should().BeApproximately(520, 1);
+                    campoDaPasta.TranslatePoint(new Point(0, 0), rotuloDaPasta).X.Should().BeApproximately(0, 1);
+
                     var atualizacoes = (PainelDeAtualizacoes)janela.FindName("PainelAtualizacoes");
                     var projetos = (ContentControl)janela.FindName("PainelProjetos");
                     var salvar = (Button)janela.FindName("SalvarConfig");
