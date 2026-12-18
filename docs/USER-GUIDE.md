@@ -96,6 +96,8 @@ The rebase runs step by step. On **Edit** it stops with the commit's changes in 
 
 ### Diff and conflicts
 
+In the diff sidebar, use **Search files** to filter changed files by name or by part of the path. Clear the search to see every file again.
+
 Changed-file lists show lines added (+) and removed (−) for each file. The local diff follows the selected scope, and the commit form switches to the staged counts when you select **Staging only**. Conflict counts compare the working file, including any conflict markers, with HEAD. A dash indicates that line counts are unavailable.
 
 The built-in diff uses Monaco. Images (PNG, JPEG, BMP) appear side by side; binaries and files over 32 MB show the reason. If WebView2 is missing at startup, choose **Install WebView2** to download and run the Microsoft installer, **Configure external tool** to open Git settings, or **Continue without installing** for this session. Select **Do not show again** before continuing to remember that choice on this computer. Saving a working external tool also suppresses the prompt while the tool remains available. If WebView2 is missing, **Settings → Git → Install WebView2** lets you install it later. Installation requires internet access. If the app starts minimized, the prompt waits until you restore the window.

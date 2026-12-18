@@ -233,6 +233,7 @@
   <data name="DiffStaging" xml:space="preserve"><value>Staging</value></data>
   <data name="DiffTituloRevisoes" xml:space="preserve"><value>{0} - {1}</value></data>
   <data name="DiffTodasAlteracoes" xml:space="preserve"><value>Todas as alterações</value></data>
+  <data name="DiffBuscarArquivos" xml:space="preserve"><value>Buscar arquivos</value></data>
   <data name="DiffTotalArquivos" xml:space="preserve"><value>Arquivos  ({0})</value></data>
   <data name="DiffUltimoCommit" xml:space="preserve"><value>Último commit</value></data>
   <data name="DiffUmaColuna" xml:space="preserve"><value>Uma coluna</value></data>

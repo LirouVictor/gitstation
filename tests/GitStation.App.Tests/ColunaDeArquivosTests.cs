@@ -74,6 +74,42 @@ public sealed class ColunaDeArquivosTests
     }
 
     [Fact]
+    public void Busca_filtra_por_nome_e_caminho_sem_trocar_a_previa_ou_perder_marcacoes()
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            var painel = new ListaArquivos();
+            var arquivos = new[] { "README.md", "src/PedidoService.cs", "tests/PedidoServiceTests.cs" }
+                .Select(caminho => new GitStation.Core.Diff.ArquivoAlterado(caminho, GitStation.Core.Diff.TipoAlteracao.Modificado))
+                .ToArray();
+            var lista = (ListBox)painel.FindName("Lista");
+            var busca = (TextBox)painel.FindName("Busca");
+            painel.Definir(arquivos);
+            painel.AlternarTodos();
+            var escolhidos = new List<GitStation.Core.Diff.ArquivoAlterado>();
+            painel.Escolheu += escolhidos.Add;
+
+            busca.Text = " pedidoservice ";
+            lista.Items.OfType<ItemArquivo>().Select(i => i.Arquivo).Should().Equal(arquivos[1..]);
+            var resultados = lista.ItemsSource;
+            busca.Text = "pedidoservic";
+            lista.ItemsSource.Should().BeSameAs(resultados);
+            painel.Selecionado.Should().Be(arquivos[0]);
+            painel.Marcados.Should().Equal(arquivos);
+
+            busca.Text = "tests/";
+            lista.Items.OfType<ItemArquivo>().Select(i => i.Arquivo).Should().Equal(arquivos[2]);
+            busca.Text = "inexistente";
+            lista.Items.Count.Should().Be(0);
+            busca.Clear();
+            lista.Items.Count.Should().Be(3);
+            lista.SelectedIndex.Should().Be(0);
+            escolhidos.Should().BeEmpty();
+        });
+    }
+
+    [Fact]
     public void Lista_recolhida_mostra_iniciais_e_permite_trocar_de_arquivo()
     {
         WpfDeTeste.Executar(() =>

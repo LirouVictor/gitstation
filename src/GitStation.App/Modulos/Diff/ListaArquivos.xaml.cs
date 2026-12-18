@@ -39,6 +39,8 @@ public sealed record ItemArquivo(ArquivoAlterado Arquivo, Brush CorLetra, Brush 
 public partial class ListaArquivos : UserControl
 {
     readonly CoresDiff _cores;
+    List<ItemArquivo> _itens = [];
+    ItemArquivo? _selecionado;
 
     public ListaArquivos()
     {
@@ -58,7 +60,7 @@ public partial class ListaArquivos : UserControl
 
     public event Action? PediuRecolher;
 
-    public ArquivoAlterado? Selecionado => (Lista.SelectedItem as ItemArquivo)?.Arquivo;
+    public ArquivoAlterado? Selecionado => _selecionado?.Arquivo;
 
     internal void NavegarArquivo(int passo)
     {
@@ -67,7 +69,7 @@ public partial class ListaArquivos : UserControl
         Lista.ScrollIntoView(Lista.SelectedItem);
     }
 
-    public int Total => Lista.Items.Count;
+    public int Total => _itens.Count;
 
     public static readonly DependencyProperty PermiteDescartarProperty = DependencyProperty.Register(
         nameof(PermiteDescartar), typeof(bool), typeof(ListaArquivos), new PropertyMetadata(false));
@@ -78,11 +80,11 @@ public partial class ListaArquivos : UserControl
         set => SetValue(PermiteDescartarProperty, value);
     }
 
-    public IReadOnlyList<ArquivoAlterado> Marcados => [.. Lista.Items.OfType<ItemArquivo>().Where(i => i.Marcado).Select(i => i.Arquivo)];
+    public IReadOnlyList<ArquivoAlterado> Marcados => [.. _itens.Where(i => i.Marcado).Select(i => i.Arquivo)];
 
-    public bool TemArquivosNovos => Lista.Items.OfType<ItemArquivo>().Any(i => i.Arquivo.Tipo == TipoAlteracao.Novo);
+    public bool TemArquivosNovos => _itens.Any(i => i.Arquivo.Tipo == TipoAlteracao.Novo);
 
-    public bool TodosMarcados => Lista.Items.OfType<ItemArquivo>().Any() && Lista.Items.OfType<ItemArquivo>().All(i => i.Marcado);
+    public bool TodosMarcados => _itens.Count > 0 && _itens.All(i => i.Marcado);
 
     public void MarcarArquivosNovos() => Marcar(i => i.Marcado || i.Arquivo.Tipo == TipoAlteracao.Novo);
 
@@ -95,12 +97,10 @@ public partial class ListaArquivos : UserControl
 
     void Marcar(Func<ItemArquivo, bool> marcado)
     {
-        var atual = Selecionado?.Caminho;
-        var itens = Lista.Items.OfType<ItemArquivo>().Select(i => i with { Marcado = marcado(i) }).ToList();
-        Lista.SelectionChanged -= AoSelecionar;
-        Lista.ItemsSource = itens;
-        Lista.SelectedItem = itens.Find(i => i.Arquivo.Caminho == atual);
-        Lista.SelectionChanged += AoSelecionar;
+        var atual = _selecionado;
+        _itens = _itens.Select(i => i with { Marcado = marcado(i) }).ToList();
+        _selecionado = _itens.Find(i => i.Arquivo == atual?.Arquivo);
+        AtualizarListaVisivel();
         MarcacaoMudou?.Invoke();
     }
 
@@ -137,34 +137,61 @@ public partial class ListaArquivos : UserControl
     {
         var antes = manter ?? Selecionado?.Caminho;
         var marcados = Marcados.ToHashSet();
-        var itens = arquivos.Select(Item).ToList();
-        foreach (var item in itens) item.Marcado = marcados.Contains(item.Arquivo);
-        Titulo.Text = Textos.Formatar("DiffTotalArquivos", arquivos.Count);
-        Lista.SelectionChanged -= AoSelecionar;
-        Lista.ItemsSource = itens;
-        Lista.SelectedItem = itens.Find(i => string.Equals(i.Arquivo.Caminho, antes, StringComparison.OrdinalIgnoreCase)) ?? itens.FirstOrDefault();
-        Lista.SelectionChanged += AoSelecionar;
+        _itens = arquivos.Select(Item).ToList();
+        foreach (var item in _itens) item.Marcado = marcados.Contains(item.Arquivo);
+        _selecionado = _itens.Find(i => string.Equals(i.Arquivo.Caminho, antes, StringComparison.OrdinalIgnoreCase)) ?? _itens.FirstOrDefault();
+        AtualizarListaVisivel();
         if (Selecionado is { } a) Escolheu?.Invoke(a);
         MarcacaoMudou?.Invoke();
     }
 
     /// <summary>Escolhe pelo caminho, como um clique na lista.</summary>
-    public void Selecionar(string caminho) =>
-        Lista.SelectedItem = Lista.Items.OfType<ItemArquivo>().FirstOrDefault(i => i.Arquivo.Caminho == caminho);
+    public void Selecionar(string caminho)
+    {
+        var item = _itens.Find(i => i.Arquivo.Caminho == caminho);
+        if (item is not null && !Lista.Items.Contains(item))
+            Busca.Clear();
+
+        Lista.SelectedItem = item;
+    }
 
     /// <summary>Volta a seleção sem avisar ninguém (o usuário desistiu de trocar de arquivo).</summary>
     public void VoltarPara(string? caminho)
     {
         Lista.SelectionChanged -= AoSelecionar;
-        Lista.SelectedItem = Lista.Items.OfType<ItemArquivo>().FirstOrDefault(i => i.Arquivo.Caminho == caminho);
+        _selecionado = _itens.Find(i => i.Arquivo.Caminho == caminho);
+        Lista.SelectedItem = _selecionado;
         Lista.SelectionChanged += AoSelecionar;
     }
 
     public void AoMudarEstado(bool expandida)
     {
         var detalhes = expandida ? Visibility.Visible : Visibility.Collapsed;
-        Lista.Tag = Titulo.Visibility = BotaoAtualizar.Visibility = detalhes;
+        Lista.Tag = Titulo.Visibility = BotaoAtualizar.Visibility = Busca.Visibility = detalhes;
+        AtualizarListaVisivel();
         BotaoRecolher.Icon = new SymbolIcon { Symbol = expandida ? SymbolRegular.PanelLeftContract24 : SymbolRegular.PanelLeftExpand24 };
+    }
+
+    void AoBuscar(object sender, TextChangedEventArgs e)
+    {
+        if (Lista is not null)
+            AtualizarListaVisivel();
+    }
+
+    void AtualizarListaVisivel()
+    {
+        var termo = Busca.Visibility == Visibility.Visible ? Busca.Text.Trim() : "";
+        var visiveis = termo.Length == 0
+            ? _itens
+            : _itens.Where(i => i.Arquivo.Caminho.Contains(termo, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        Lista.SelectionChanged -= AoSelecionar;
+        // Consultas sucessivas podem produzir a mesma lista. Reuse os contêineres e a rolagem.
+        if (Lista.ItemsSource is not List<ItemArquivo> anteriores || !anteriores.SequenceEqual(visiveis))
+            Lista.ItemsSource = visiveis;
+        Lista.SelectedItem = _selecionado;
+        Lista.SelectionChanged += AoSelecionar;
+        Titulo.Text = Textos.Formatar("DiffTotalArquivos", visiveis.Count);
     }
 
     ItemArquivo Item(ArquivoAlterado a)
@@ -181,6 +208,7 @@ public partial class ListaArquivos : UserControl
 
     void AoSelecionar(object sender, SelectionChangedEventArgs e)
     {
+        _selecionado = Lista.SelectedItem as ItemArquivo;
         if (Selecionado is { } a) Escolheu?.Invoke(a);
     }
 
