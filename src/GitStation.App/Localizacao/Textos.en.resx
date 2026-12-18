@@ -281,7 +281,7 @@
   <data name="JanelaPrincipal" xml:space="preserve"><value>Main window</value></data>
   <data name="LadoALadoAbasDica" xml:space="preserve"><value>Side by side / tabs (Ctrl+L)</value></data>
   <data name="LateralClara" xml:space="preserve"><value>Light sidebar</value></data>
-  <data name="LateralClaraDescricao" xml:space="preserve"><value>Light sidebar: match the main panel in the light theme (off uses navy blue)</value></data>
+  <data name="LateralClaraDescricao" xml:space="preserve"><value>Light sidebar — matches the sidebar to the project area’s colors and keeps a divider between them.</value></data>
   <data name="Ligaduras" xml:space="preserve"><value>Ligatures</value></data>
   <data name="LigadurasDica" xml:space="preserve"><value>Ligatures (=&gt;, !=, ===) appear in compatible fonts such as Cascadia Code. This list shows installed monospace fonts. GitStation and Match the app follow the app theme. The other themes stay fixed.</value></data>
   <data name="LigadurasNoEditor" xml:space="preserve"><value>Editor ligatures</value></data>

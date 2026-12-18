@@ -165,6 +165,8 @@ In the Push preview, each repository shows the local branch, the destination and
 
 In **Settings → Appearance and interface** (Ctrl+,) choose the theme, color family, accent, density and the code editor (theme, font, size and ligatures). The **Language** takes effect after a restart, and the pane offers **Restart now**.
 
+**Light sidebar** matches the sidebar to the project area's colors. A thin divider separates the two areas with the sidebar expanded or collapsed.
+
 The Monochrome family uses grayscale for the in-app logo, header strip, action icons and group markers in both light and dark modes. Changes and statuses keep their colors. Its default GitStation editor keeps syntax highlighting. Independently selected editor themes keep their own palettes. The GitStation light theme uses a warm background in the app and the default editor.
 
 Appearance, shortcut and icon changes are saved as you edit. The footer confirms the write or reports an error. **Undo customization** restores the appearance and shortcuts from when you opened Settings. Options such as whether Output starts collapsed are marked as requiring **Save**. The footer shows when manual changes are pending.

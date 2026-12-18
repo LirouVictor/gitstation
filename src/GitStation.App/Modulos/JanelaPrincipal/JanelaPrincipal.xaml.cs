@@ -25,6 +25,13 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 /// </summary>
 public partial class JanelaPrincipal : JanelaBase
 {
+    void AoRedimensionarContornoDaGrade(object sender, SizeChangedEventArgs e)
+    {
+        var camadas = (Grid)sender;
+        var raio = ContornoDaGrade.CornerRadius.TopLeft;
+        camadas.Clip = new RectangleGeometry(new Rect(e.NewSize), raio, raio);
+    }
+
     const double LarguraDoTrilho = 56;
     const double LarguraDaBarra = 248;
 

@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Tema;
 using GitStation.Core.Operacoes;
@@ -44,6 +45,7 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
                     janela.ColunaSituacao.ActualWidth >= 200);
                 Conferir($"{id}: véu da barra flutuante com a altura da folga ({janela.VeuDaBarraFlutuante.ActualHeight:0} px)",
                     janela.VeuDaBarraFlutuante.ActualHeight > 0 && Math.Abs(janela.VeuDaBarraFlutuante.ActualHeight - modelo.Saida.FolgaDaGrade) < 1);
+                Conferir($"{id}: contorno arredondado acima da barra flutuante", ContornoDaGradeVisivel(janela));
                 // Uma linha desmarcada selecionada, para conferir que ela não parece marcada na grade agrupada.
                 janela.Grade.SelectedItem = janela.Grade.Items.OfType<ItemDeProjeto>().First(i => !i.Marcado);
                 await esperar(200);
@@ -61,6 +63,8 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
             await BuscaUnicaAsync(janela, salvar, esperar, antes);
             await PainelDeAtividadeAsync(janela, salvar, esperar);
             await EsquecidosAsync(salvar, esperar);
+            await LateralClaraAsync(janela, salvar, esperar);
+            await RodapeEmJanelaEstreitaAsync(janela, salvar, esperar);
         }
         finally
         {
@@ -68,6 +72,66 @@ public sealed class RoteiroDoLayoutOpcional(IServicoDeTema tema, IPreferenciasDe
         }
 
         return _verificacoes;
+    }
+
+    static bool ContornoDaGradeVisivel(JanelaPrincipal janela)
+    {
+        var contorno = janela.ContornoDaGrade;
+        var largura = contorno.ActualWidth;
+        var altura = contorno.ActualHeight;
+        return contorno is { IsVisible: true, IsHitTestVisible: false, Parent: System.Windows.Controls.Grid camadas }
+            && ReferenceEquals(camadas.Children[camadas.Children.Count - 1], contorno)
+            && camadas.Clip is RectangleGeometry recorte && recorte.Rect.Size == contorno.RenderSize
+            && !recorte.FillContains(new Point(1, 1)) && !recorte.FillContains(new Point(largura - 1, 1))
+            && !recorte.FillContains(new Point(1, altura - 1)) && !recorte.FillContains(new Point(largura - 1, altura - 1));
+    }
+
+    async Task RodapeEmJanelaEstreitaAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar)
+    {
+        var largura = janela.Width;
+        var emOperacao = modelo.EmOperacao;
+        var temProximoProjeto = modelo.TemProximoProjeto;
+        try
+        {
+            janela.Width = janela.MinWidth;
+            await esperar(400);
+            Conferir("rodapé estreito: status, SSH e origem dos projetos mantêm espaço em uma linha",
+                janela.MensagemDoRodape.ActualWidth > 100 && janela.SshDoRodape.ActualWidth > 24
+                && janela.ProjetosDoRodape.ActualWidth > 24 && janela.AmbienteDoRodape.ActualHeight <= 22);
+            salvar("rodape-janela-estreita");
+
+            modelo.EmOperacao = true;
+            modelo.TemProximoProjeto = true;
+            await esperar(400);
+            Conferir("rodapé em operação: status ocupa as duas colunas e metadados cedem espaço para os controles",
+                System.Windows.Controls.Grid.GetColumnSpan(janela.StatusDoRodape) == 2
+                && !janela.AmbienteDoRodape.IsVisible && janela.MensagemDoRodape.ActualWidth > 24);
+            salvar("rodape-janela-estreita-em-operacao");
+        }
+        finally
+        {
+            modelo.EmOperacao = emOperacao;
+            modelo.TemProximoProjeto = temProximoProjeto;
+            janela.Width = largura;
+        }
+    }
+
+    async Task LateralClaraAsync(JanelaPrincipal janela, Action<string> salvar, Func<int, Task> esperar)
+    {
+        tema.Trocar("grafite-claro", animar: false);
+        preferencias.Alterar(p => p with { Barra = ModeloDaBarra.B, LateralClara = true });
+        foreach (var estado in new[] { "expandida", "recolhida" })
+        {
+            await esperar(700);
+            var divisoria = janela.DivisoriaDaLateral;
+            Conferir($"lateral clara {estado}: divisória visível em toda a altura",
+                divisoria.IsVisible && divisoria.ActualWidth == 1 && divisoria.ActualHeight == janela.Centro.ActualHeight
+                && divisoria.Fill is SolidColorBrush borda && janela.Centro.Background is SolidColorBrush fundo
+                && borda.Color != fundo.Color);
+            salvar($"lateral-clara-{estado}");
+            janela.AlternarBarra();
+        }
+        await esperar(700);
     }
 
     // Cartão Esquecidos de quem acumula: 9 projetos com stash (a lista para em 5, com "+4 mais") e recolhido, só o resumo.

@@ -281,7 +281,7 @@
   <data name="JanelaPrincipal" xml:space="preserve"><value>Janela principal</value></data>
   <data name="LadoALadoAbasDica" xml:space="preserve"><value>Lado a lado / abas (Ctrl+L)</value></data>
   <data name="LateralClara" xml:space="preserve"><value>Lateral clara</value></data>
-  <data name="LateralClaraDescricao" xml:space="preserve"><value>Lateral clara: no tema Claro a barra lateral fica com as cores do centro (desligado, azul-marinho)</value></data>
+  <data name="LateralClaraDescricao" xml:space="preserve"><value>Lateral clara — usa as cores da área de projetos na barra lateral e mantém uma divisória entre elas.</value></data>
   <data name="Ligaduras" xml:space="preserve"><value>Ligaduras</value></data>
   <data name="LigadurasDica" xml:space="preserve"><value>Ligaduras (=&gt;, !=, ===) aparecem em fontes compatíveis, como Cascadia Code. A lista mostra fontes monoespaçadas instaladas no Windows. GitStation e Acompanhar o app mudam com o tema do app; os outros temas ficam fixos.</value></data>
   <data name="LigadurasNoEditor" xml:space="preserve"><value>Ligaduras no editor</value></data>
