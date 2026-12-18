@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using GitStation.App.Controles;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Tema;
 using GitStation.Core.Interacao;
@@ -29,8 +30,9 @@ public sealed class RoteiroDeParidadeGit(IServiceProvider servicos, IServicoDeTe
             tema.Trocar(id, animar: false);
             var item = dono.GradeDeProjetos.Items.OfType<ItemDeProjeto>().First();
             var menu = dono.MenuDeExemplo(item);
-            resultado.Add($"{(menu.Items.Count is >= 10 and <= 16 ? "ok" : "FALHOU")}: menu de contexto ({id}) tem {menu.Items.Count} itens no primeiro nível (cabe numa tela de 768 px)");
-            await CapturarMenuAsync(menu, dono, Path.Combine(destino, $"menu-de-contexto-{id}.png"));
+            var (altura, temRolagem) = await CapturarMenuAsync(menu, Path.Combine(destino, $"menu-de-contexto-{id}.png"));
+            var cabe = altura is > 0 and <= 768 && !temRolagem;
+            resultado.Add($"{(cabe ? "ok" : "FALHOU")}: menu de contexto ({id}) mede {altura} px, limite 768 px, rolagem: {(temRolagem ? "sim" : "não")}");
 
             var janela = servicos.GetRequiredService<JanelaDeDecisaoDeConflito>();
             janela.Receber(new ConflitoDoGit("Merge", item.Projeto, $"Conflito no merge de develop em {item.Branch}", "M  src/Cliente.java\nUU src/Pedido.java\nUD pom.xml\nAA docs/nota.md\nR  docs/antigo.md -> docs/leia-me.md", "Ainda há arquivos em conflito. Resolva e faça git add antes de continuar.",
@@ -44,23 +46,32 @@ public sealed class RoteiroDeParidadeGit(IServiceProvider servicos, IServicoDeTe
     }
 
     // O menu abre de verdade, mas num ponto absoluto fora da tela (-12000), para a captura não aparecer nem tirar o foco.
-    static async Task CapturarMenuAsync(ContextMenu menu, Window dono, string arquivo)
+    static async Task<(int Altura, bool TemRolagem)> CapturarMenuAsync(ContextMenu menu, string arquivo)
     {
         menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Absolute;
         (menu.HorizontalOffset, menu.VerticalOffset) = (-12000, 0);
         menu.StaysOpen = true;
         menu.IsOpen = true;
-        await Task.Delay(700);
-        await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        Salvar(menu, arquivo);
-        menu.IsOpen = false;
+        try
+        {
+            await Task.Delay(700);
+            await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var altura = (int)Math.Ceiling(menu.ActualHeight * VisualTreeHelper.GetDpi(menu).DpiScaleY);
+            var temRolagem = Visuais.Descendentes(menu).OfType<ScrollViewer>().Any(v => v.ScrollableHeight > 0);
+            // O popup tem deslocamento para a sombra. Use coordenadas locais para capturar todos os itens.
+            var visual = new DrawingVisual();
+            using (var desenho = visual.RenderOpen())
+                desenho.DrawRectangle(new VisualBrush(menu), null, new Rect(0, 0, menu.ActualWidth, menu.ActualHeight));
+            Salvar(visual, new Size(menu.ActualWidth, menu.ActualHeight), VisualTreeHelper.GetDpi(menu), arquivo);
+            return (altura, temRolagem);
+        }
+        finally { menu.IsOpen = false; }
     }
 
-    static void Salvar(FrameworkElement elemento, string arquivo)
+    static void Salvar(Visual visual, Size tamanho, DpiScale dpi, string arquivo)
     {
-        var dpi = VisualTreeHelper.GetDpi(elemento);
-        var imagem = new RenderTargetBitmap((int)Math.Ceiling(elemento.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(elemento.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-        imagem.Render(elemento);
+        var imagem = new RenderTargetBitmap((int)Math.Ceiling(tamanho.Width * dpi.DpiScaleX), (int)Math.Ceiling(tamanho.Height * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        imagem.Render(visual);
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(imagem));
         using var stream = File.Create(arquivo);
@@ -75,7 +86,8 @@ public sealed class RoteiroDeParidadeGit(IServiceProvider servicos, IServicoDeTe
         janela.Show();
         await Task.Delay(700);
         await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        Salvar((FrameworkElement)VisualTreeHelper.GetChild(janela, 0), arquivo);
+        var visual = (FrameworkElement)VisualTreeHelper.GetChild(janela, 0);
+        Salvar(visual, visual.RenderSize, VisualTreeHelper.GetDpi(visual), arquivo);
         janela.Content = null;
         janela.Close();
     }

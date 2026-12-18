@@ -155,7 +155,7 @@ public partial class JanelaPrincipal
         avancado.Items.Add(Entrada(Textos.Ler("ComandoRebaseInterativo"), "ArrowRepeatAll", () => _doProjeto.Avancadas.RebaseAsync(projeto).SemEsperar()));
         avancado.Items.Add(Entrada("Bisect…", "Search", () => _doProjeto.Avancadas.BisectAsync(projeto).SemEsperar()));
         avancado.Items.Add(Comando(Patch.JanelaAplicarPatch.IdDoComando, Textos.Ler("ComandoAplicarPatchMenu")));
-        // Dentro do Git avançado: o primeiro nível tem de caber numa tela de 768 px (no máximo 16 itens).
+        // Dentro do Git avançado para manter o primeiro nível acessível em telas de 768 px.
         avancado.Items.Add(MenuDeWorktrees(item));
         menu.Items.Add(avancado);
 
