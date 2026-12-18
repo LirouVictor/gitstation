@@ -26,7 +26,10 @@ public static class GitErros
         if (texto.Contains("not a git repository", StringComparison.OrdinalIgnoreCase))
             return new Erro(Mensagens.Ler("GitNaoEhRepositorio"), Mensagens.Ler("GitSemPastaGit"), Mensagens.Ler("GitConfiraCaminho"));
 
-        var falha = FalhasDoGit.Reconhecer(texto, hostPadrao);
+        // O Git também usa "unable to access" ao avisar que não pôde ler arquivos locais como o ignore global.
+        var diagnosticos = string.Join('\n', texto.Split('\n').Where(linha =>
+            !linha.StartsWith("warning: unable to access ", StringComparison.OrdinalIgnoreCase)));
+        var falha = FalhasDoGit.Reconhecer(diagnosticos, hostPadrao);
         return falha.Tipo switch
         {
             TipoDeFalhaGit.ConfiguracaoSsh => SshIncompativel(),

@@ -50,6 +50,19 @@ public class GitExecutorTests
         r.Erro.Causa.Should().Be("Conflito de merge");
     }
 
+    [Theory]
+    [InlineData("warning: unable to access 'C:/perfil/.config/git/ignore': Permission denied", "Conflito de merge")]
+    [InlineData("fatal: unable to access 'https://example.invalid/repo/': Failed to connect", "Sem conexão com o remoto")]
+    public async Task Distingue_aviso_de_acesso_local_de_falha_de_rede(string mensagem, string causa)
+    {
+        var runner = new RunnerFalso(_ => RunnerFalso.Saida(1, texto: "CONFLICT (content): Merge conflict in a.txt", erro: mensagem));
+        var git = new GitExecutor(runner, new SshFixo([]));
+
+        var resultado = await git.ExecutarAsync(Git.Em("repo").Comando("merge"));
+
+        resultado.Erro.Causa.Should().Be(causa);
+    }
+
     [Fact]
     public async Task Git_real_reconhece_o_conflito_e_mantem_acentos_nos_caminhos()
     {
