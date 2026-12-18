@@ -139,7 +139,7 @@ Pick commits from the history of any branch, or by name. With an empty destinati
 
 Use **Explore repository** in the repository menu or **Explore commit** in the history. Choose a branch, tag or hash: the files change without a checkout. **Search file** (Ctrl+P) suggests files by name or by parts of the path.
 
-- **File history** lists the commits that touched the file, following renames, with the diff of the chosen commit below.
+- **File history** lists the commits that touched the file, following renames, with the diff of the chosen commit below. Search the loaded commits by hash, message, author name or email. Select **Load older commits** to extend the search.
 - With a short file history the commit list starts smaller to leave more space for the diff. Drag the divider to adjust it.
 - **View history of the selected lines**, in the context menu of the code, follows a piece of text through the commits.
 - **Blame** shows the code with syntax highlighting and one block per commit hunk, colored by age. Click a block to open the diff of that commit.

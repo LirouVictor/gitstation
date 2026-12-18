@@ -77,6 +77,26 @@ public sealed class BlameEHistoricoDoArquivoTests
         linhas[2].DicaDasLinhas.Should().Contain("merge");
     }
 
+    [Theory]
+    [InlineData("  AB12  ", "ab12")]
+    [InlineData("corrige", "ab12")]
+    [InlineData("bia", "cd34")]
+    [InlineData("ana@", "ab12")]
+    [InlineData("pedido", "ab12,cd34")]
+    [InlineData("  ", "ab12,cd34")]
+    [InlineData("ausente", "")]
+    public void Busca_do_historico_filtra_commits_sem_mudar_a_ordem(string busca, string hashes)
+    {
+        var linhas = LinhaDoHistoricoDoArquivo.Montar(
+            [new("ab12", "Ana", "ana@exemplo.com", Agora, "Corrige pedido", "Pedido.java", null, 'M', 1, 1),
+             new("cd34", "Bia", "bia@exemplo.com", Agora.AddDays(-1), "Cria pedido", "Pedido.java", null, 'A', 5, 0)],
+            "Pedido.java", Agora);
+
+        var filtradas = JanelaHistoricoDoArquivo.FiltrarCommits(linhas, busca);
+
+        string.Join(",", filtradas.Select(l => l.Commit.Hash)).Should().Be(hashes);
+    }
+
     [Fact]
     public void Blame_no_monaco_desenha_um_bloco_por_trecho_e_o_clique_pede_o_commit()
     {

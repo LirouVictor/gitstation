@@ -104,6 +104,12 @@ public sealed record CommitDoArquivo(string Hash, string Autor, string Email, Da
     public string Curto => Hash[..Math.Min(9, Hash.Length)];
 
     public bool Renomeou => CaminhoAnterior is not null;
+
+    public bool CorrespondeABusca(string termo) =>
+        Hash.StartsWith(termo, StringComparison.OrdinalIgnoreCase)
+        || Assunto.Contains(termo, StringComparison.OrdinalIgnoreCase)
+        || Autor.Contains(termo, StringComparison.OrdinalIgnoreCase)
+        || Email.Contains(termo, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>

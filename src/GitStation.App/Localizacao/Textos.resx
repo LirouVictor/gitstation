@@ -531,6 +531,9 @@
   <data name="InterfaceSubirAlt" xml:space="preserve"><value>Subir (Alt+↑)</value></data>
   <data name="InterfaceDescerAlt" xml:space="preserve"><value>Descer (Alt+↓)</value></data>
   <data name="InterfaceRemoverDelete" xml:space="preserve"><value>Remover (Delete)</value></data>
+  <data name="HistoricoArquivoBuscarCommits" xml:space="preserve"><value>Buscar commits carregados</value></data>
+  <data name="HistoricoArquivoDicaDaBusca" xml:space="preserve"><value>Busque pelo hash, mensagem, nome ou e-mail do autor.</value></data>
+  <data name="HistoricoArquivoBuscaSemResultados" xml:space="preserve"><value>Nenhum commit carregado corresponde à busca.</value></data>
   <data name="InterfaceCarregarAnteriores" xml:space="preserve"><value>Carregar anteriores</value></data>
   <data name="InterfaceAbrirArquivoNestaRevisao" xml:space="preserve"><value>Abrir arquivo nesta revisão</value></data>
   <data name="InterfaceAbreOArquivoComoEstavaNeste" xml:space="preserve"><value>Abre o arquivo como estava neste commit no Explorador do repositório</value></data>

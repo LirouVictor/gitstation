@@ -64,6 +64,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     PedidoDeArquivoGit? _pedido;
     const int Pagina = 500;
     int _limite = Pagina;
+    LinhaDoHistoricoDoArquivo[] _linhasCarregadas = [];
     int _leitura;
     bool _alturaInicialAjustada;
 
@@ -122,6 +123,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         Ficha.Text = "Carregando…";
         var selecionado = Selecionada?.Commit.Hash;
         Anteriores.Visibility = Visibility.Collapsed;
+        _linhasCarregadas = [];
         Commits.ItemsSource = null;
         MostrarMensagem(pedido.Trecho is null ? Textos.Ler("HistoricoArquivoLendo") : Textos.Ler("HistoricoLinhasRastreando"));
         var historico = await LerHistoricoAsync(pedido, cancelar);
@@ -138,14 +140,35 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         var renomes = linhas.Count(l => l.Commit.Renomeou);
         Ficha.Text = (temMais ? $"{_limite} mais recentes" : linhas.Length == 1 ? "1 commit" : $"{linhas.Length} commits")
             + (renomes == 0 ? "" : renomes == 1 ? "   •   1 renome" : $"   •   {renomes} renomes");
-        Commits.ItemsSource = linhas;
+        _linhasCarregadas = linhas;
         AjustarAlturaInicial(linhas.Length);
-        if (linhas.Length == 0)
+        AplicarBusca(selecionado);
+    }
+
+    void AoBuscar(object sender, TextChangedEventArgs e)
+    {
+        if (_linhasCarregadas.Length > 0) AplicarBusca(Selecionada?.Commit.Hash);
+    }
+
+    void AplicarBusca(string? selecionado)
+    {
+        var linhas = FiltrarCommits(_linhasCarregadas, Busca.Text);
+        Commits.DescricaoVazia = Textos.Ler(linhas.Count == 0 && _linhasCarregadas.Length > 0
+            ? "HistoricoArquivoBuscaSemResultados"
+            : _pedido?.Trecho is null ? "HistoricoArquivoForaDaRevisao" : "HistoricoSemCommitsDasLinhas");
+        Commits.ItemsSource = linhas;
+        if (linhas.Count == 0)
         {
             MostrarMensagem(Commits.DescricaoVazia ?? Textos.Ler("HistNenhumCommit"));
             return;
         }
         Commits.SelectedItem = linhas.FirstOrDefault(l => l.Commit.Hash == selecionado) ?? linhas[0];
+    }
+
+    internal static IReadOnlyList<LinhaDoHistoricoDoArquivo> FiltrarCommits(IReadOnlyList<LinhaDoHistoricoDoArquivo> linhas, string busca)
+    {
+        var termo = busca.Trim();
+        return termo.Length == 0 ? linhas : [.. linhas.Where(l => l.Commit.CorrespondeABusca(termo))];
     }
 
     void AjustarAlturaInicial(int quantidade)
