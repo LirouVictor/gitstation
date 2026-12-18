@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
 using GitStation.App.Modulos.JanelaPrincipal;
@@ -61,6 +62,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     readonly IServicoDeJanelas _janelas;
     readonly LeituraDePrevia _leituraDaPrevia = new();
     readonly LeituraDePrevia _leituraDoHistorico = new();
+    readonly DispatcherTimer _pausaDaBusca = new() { Interval = TimeSpan.FromMilliseconds(150) };
     PedidoDeArquivoGit? _pedido;
     const int Pagina = 500;
     int _limite = Pagina;
@@ -87,8 +89,19 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
             if (_pedido is { } pedido)
                 _janelas.Abrir(IdDasLinhas, new PedidoDeArquivoGit(pedido.Projeto, revisao, caminho, Trecho: trecho));
         };
+        _pausaDaBusca.Tick += (_, _) =>
+        {
+            _pausaDaBusca.Stop();
+            AplicarBusca(Selecionada?.Commit.Hash);
+        };
         Loaded += async (_, _) => await CarregarAsync();
-        Closed += (_, _) => { _leitura++; _leituraDoHistorico.Cancelar(); _leituraDaPrevia.Cancelar(); };
+        Closed += (_, _) =>
+        {
+            _pausaDaBusca.Stop();
+            _leitura++;
+            _leituraDoHistorico.Cancelar();
+            _leituraDaPrevia.Cancelar();
+        };
     }
 
     internal IReadOnlyList<LinhaDoHistoricoDoArquivo> Linhas => Commits.ItemsSource as IReadOnlyList<LinhaDoHistoricoDoArquivo> ?? [];
@@ -118,6 +131,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
     async Task CarregarAsync(CancellationToken cancelar)
     {
         if (_pedido is not { } pedido) return;
+        _pausaDaBusca.Stop();
         _leituraDaPrevia.Cancelar();
         var leitura = ++_leitura;
         Ficha.Text = "Carregando…";
@@ -147,7 +161,9 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
 
     void AoBuscar(object sender, TextChangedEventArgs e)
     {
-        if (_linhasCarregadas.Length > 0) AplicarBusca(Selecionada?.Commit.Hash);
+        if (_linhasCarregadas.Length == 0) return;
+        _pausaDaBusca.Stop();
+        _pausaDaBusca.Start();
     }
 
     void AplicarBusca(string? selecionado)
@@ -156,13 +172,19 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         Commits.DescricaoVazia = Textos.Ler(linhas.Count == 0 && _linhasCarregadas.Length > 0
             ? "HistoricoArquivoBuscaSemResultados"
             : _pedido?.Trecho is null ? "HistoricoArquivoForaDaRevisao" : "HistoricoSemCommitsDasLinhas");
+        var anterior = Selecionada;
+        var atual = linhas.FirstOrDefault(l => l.Commit.Hash == selecionado) ?? (linhas.Count > 0 ? linhas[0] : null);
+
+        Commits.SelectionChanged -= AoSelecionar;
         Commits.ItemsSource = linhas;
+        Commits.SelectedItem = atual;
+        Commits.SelectionChanged += AoSelecionar;
+
+        if (!ReferenceEquals(anterior, atual))
+            AtualizarPreviaAsync().SemEsperar();
+
         if (linhas.Count == 0)
-        {
             MostrarMensagem(Commits.DescricaoVazia ?? Textos.Ler("HistNenhumCommit"));
-            return;
-        }
-        Commits.SelectedItem = linhas.FirstOrDefault(l => l.Commit.Hash == selecionado) ?? linhas[0];
     }
 
     internal static IReadOnlyList<LinhaDoHistoricoDoArquivo> FiltrarCommits(IReadOnlyList<LinhaDoHistoricoDoArquivo> linhas, string busca)
@@ -200,7 +222,9 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
                 .Zip(itens, (linha, item) => linha with { Trecho = item })]);
     }
 
-    async void AoSelecionar(object sender, SelectionChangedEventArgs e)
+    void AoSelecionar(object sender, SelectionChangedEventArgs e) => AtualizarPreviaAsync().SemEsperar();
+
+    async Task AtualizarPreviaAsync()
     {
         AcoesDoCommit.IsEnabled = Commits.SelectedItem is LinhaDoHistoricoDoArquivo;
         if (Commits.SelectedItem is LinhaDoHistoricoDoArquivo linha) await MostrarDiffAsync(linha);
