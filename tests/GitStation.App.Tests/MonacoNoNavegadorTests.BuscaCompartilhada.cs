@@ -59,10 +59,19 @@ public sealed partial class MonacoNoNavegadorTests
             AbrirJanelaDeBusca(janela);
             try
             {
-                await EsperarAsync(() => janela.Monaco.TextoFicha.Text == "Mudança 1 de 1");
+                await EsperarAsync(() => janela.Monaco.Arquivo?.Caminho == "README.md");
                 var web = Visuais.Descendentes(janela).OfType<WebView2>().Single();
                 await ConferirSelecaoECopiaCompartilhadasAsync(web, janela.Monaco.AvaliarAsync, "#diff .original-in-monaco-diff-editor", antes);
-                await ConferirBuscaCompartilhadaAsync(janela, janela.Monaco.AvaliarAsync, "#diff .modified-in-monaco-diff-editor", texto);
+                const string editor = "#diff .modified-in-monaco-diff-editor";
+                await ConferirBuscaCompartilhadaAsync(janela, janela.Monaco.AvaliarAsync, editor, texto);
+                await janela.Monaco.AvaliarAsync($$"""
+                    (() => {
+                        const campo = document.querySelector('{{editor}} .find-widget.visible .find-part :is(input, textarea)');
+                        campo.value = 'valor novo';
+                        campo.dispatchEvent(new InputEvent('input', { bubbles: true }));
+                    })()
+                    """);
+                await EsperarElementoAsync(janela.Monaco.AvaliarAsync, $"{editor} .view-overlays :is(.findMatch, .currentFindMatch)");
             }
             finally { janela.Close(); }
         });
@@ -127,8 +136,19 @@ public sealed partial class MonacoNoNavegadorTests
         await web.CoreWebView2.CallDevToolsProtocolMethodAsync("Emulation.setFocusEmulationEnabled", "{\"enabled\":true}");
         var seletor = $"{editor} :is(.native-edit-context, textarea.inputarea)";
         await EsperarElementoAsync(avaliar, seletor);
-        (await avaliar($"(() => {{ const entrada = document.querySelector('{seletor}'); entrada.focus(); return entrada === document.activeElement; }})()"))
-            .Should().Be("true");
+        var ponto = JsonSerializer.Deserialize<double[]>(await avaliar($$"""
+            (() => {
+                const linha = document.querySelector('{{editor}} .view-line');
+                const r = linha.getBoundingClientRect();
+                return [r.left + 4, r.top + r.height / 2];
+            })()
+            """))!;
+        foreach (var tipo in new[] { "mousePressed", "mouseReleased" })
+        {
+            var clique = JsonSerializer.Serialize(new { type = tipo, button = "left", clickCount = 1, x = ponto[0], y = ponto[1] });
+            await web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent", clique);
+        }
+        (await avaliar($"document.activeElement.matches('{seletor}')")).Should().Be("true");
         const int ctrl = 2;
         foreach (var tipo in new[] { "rawKeyDown", "keyUp" })
         {

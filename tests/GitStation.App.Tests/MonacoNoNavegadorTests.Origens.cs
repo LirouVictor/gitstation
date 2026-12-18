@@ -178,6 +178,8 @@ public sealed partial class MonacoNoNavegadorTests
                 painel.ChaveOrigens.IsChecked.Should().BeFalse();
 
                 painel.ChaveOrigens.IsChecked = true;
+                await EsperarAsync(() => painel.EstadoDasOrigens.Text ==
+                    GitStation.App.Localizacao.Textos.Ler("ConflitoOrigensSobreALinha"));
                 await PairarSobreLinhaAsync(painel, ".modified-in-monaco-diff-editor", "OUTRA");
                 await EsperarTextoDaOrigemAsync(painel, "abcdef012");
 
@@ -192,10 +194,10 @@ public sealed partial class MonacoNoNavegadorTests
 
                 painel.ChaveOrigens.IsChecked = false;
                 painel.ChavePaineis.IsChecked.Should().BeFalse();
-                painel.ChaveOrigens.IsChecked = true;
+                painel.ChaveOrigens.IsChecked.Should().BeFalse();
                 pedidos.Should().Be(1);
                 AlternarPaineis(painel, true);
-                painel.ChaveOrigens.IsChecked.Should().BeTrue();
+                painel.ChaveOrigens.IsChecked.Should().BeFalse();
                 painel.Cabecalhos.Visibility.Should().Be(Visibility.Visible);
                 painel.Pendentes.Should().Be(2);
             }
