@@ -130,7 +130,12 @@
         <DataTemplate>
           <Border Style="{StaticResource Cartao.Padrao}" Margin="0,0,8,0" Padding="8">
             <Grid>
-              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="3*"/><RowDefinition Height="Auto"/><RowDefinition Height="90"/><RowDefinition Height="Auto"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="3*" MinHeight="200"/>
+                <RowDefinition Height="10"/>
+                <RowDefinition Height="2*" MinHeight="64"/>
+              </Grid.RowDefinitions>
               <StackPanel Margin="0,0,0,6">
                 <DockPanel Margin="0,0,0,6">
                   <TextBlock Text="{Binding Status}" DockPanel.Dock="Right" Style="{StaticResource Texto.Legenda}" VerticalAlignment="Center"/>
@@ -139,151 +144,170 @@
                 <c:Pilula Texto="{loc:Texto InterfaceAlteracoesLocais}" Icone="DocumentEdit24" Tom="Amarelo" Style="{StaticResource Acao}" HorizontalAlignment="Left" Click="AoAlteracoesLocais"
                           ToolTip="{loc:Texto RevisarArquivosLocais}"/>
               </StackPanel>
-              <c:GradePadrao x:Name="GradeCommits" Grid.Row="1" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
-                             SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="False"
-                             TituloVazio="{loc:Texto NenhumCommit}" DescricaoVazia="{Binding DescricaoDoVazio}"
-                             Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" SelectionChanged="AoMudarSelecaoDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique"
-                             ContextMenuOpening="AoAbrirMenuDoCommit">
-                <c:GradePadrao.ContextMenu><ContextMenu/></c:GradePadrao.ContextMenu>
-                <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
-                <c:GradePadrao.Columns>
-                  <!-- Caixa comum na célula, como na grade principal: marca com um clique. A DataGridCheckBoxColumn só alternava no
-                       segundo clique (o primeiro seleciona a célula). Coluna só leitura para o clique não pôr a célula em edição e
-                       recriar a caixa no meio dele; o binding grava pela própria caixa. -->
-                  <DataGridTemplateColumn Width="34" MinWidth="34" CanUserSort="False" IsReadOnly="True">
-                    <DataGridTemplateColumn.CellTemplate>
-                      <DataTemplate><CheckBox Style="{StaticResource Grade.CaixaDeMarcar}" IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}"/></DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                  </DataGridTemplateColumn>
-                  <DataGridTemplateColumn Header="{loc:Texto Grafo}" c:PreferenciasDeColunas.Id="grafo" Width="64" MinWidth="64" IsReadOnly="True">
-                    <DataGridTemplateColumn.CellTemplate>
-                      <DataTemplate><h:DesenhoDoGrafo Linha="{Binding Grafo}" Height="28"/></DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                  </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="Commit" c:PreferenciasDeColunas.Id="commit" Binding="{Binding Curto}" Width="88" MinWidth="88" IsReadOnly="True" SortMemberPath="Indice"/>
-                  <DataGridTextColumn Header="{loc:Texto Data}" c:PreferenciasDeColunas.Id="data" Binding="{Binding Data, StringFormat=g}" Width="132" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
-                  <DataGridTextColumn Header="{loc:Texto Autor}" c:PreferenciasDeColunas.Id="autor" Binding="{Binding Autor}" Width="102" MinWidth="100" IsReadOnly="True">
-                    <DataGridTextColumn.ElementStyle>
-                      <Style TargetType="TextBlock">
-                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                        <Setter Property="ToolTip" Value="{Binding Autor}"/>
-                      </Style>
-                    </DataGridTextColumn.ElementStyle>
-                  </DataGridTextColumn>
-                  <DataGridTextColumn Header="{loc:Texto BranchesQueContem}" c:PreferenciasDeColunas.Id="branches" Binding="{Binding ResumoDasBranches}" Width="202" MinWidth="120" IsReadOnly="True">
-                    <DataGridTextColumn.ElementStyle>
-                      <Style TargetType="TextBlock">
-                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                        <Setter Property="ToolTip" Value="{Binding DicaDasBranches}"/>
-                      </Style>
-                    </DataGridTextColumn.ElementStyle>
-                  </DataGridTextColumn>
-                  <DataGridTemplateColumn Header="{loc:Texto ReferenciasNaPonta}" c:PreferenciasDeColunas.Id="referencias" SortMemberPath="Refs" Width="156" MinWidth="110" IsReadOnly="True">
-                    <DataGridTemplateColumn.CellTemplate>
-                      <DataTemplate>
-                        <DockPanel VerticalAlignment="Center">
-                          <!-- Branch da ponta aberta em outra worktree (só quando há): o mesmo ícone das sub-linhas da grade. -->
-                          <ui:SymbolIcon DockPanel.Dock="Left" Symbol="FolderLink20" FontSize="14" Foreground="{DynamicResource Tema.Azul}" Margin="0,0,5,0"
-                                         ToolTip="{Binding DicaDaWorktree}" Visibility="{Binding TemWorktree, Converter={x:Static c:Conversores.VisivelSe}}"/>
-                          <TextBlock Text="{Binding Refs}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Refs}" VerticalAlignment="Center"/>
-                        </DockPanel>
-                      </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                  </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{loc:Texto Mensagem}" c:PreferenciasDeColunas.Id="mensagem" Binding="{Binding Assunto}" Width="*" MinWidth="160" IsReadOnly="True">
-                    <DataGridTextColumn.ElementStyle>
-                      <Style TargetType="TextBlock">
-                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                        <Setter Property="ToolTip" Value="{Binding Assunto}"/>
-                      </Style>
-                    </DataGridTextColumn.ElementStyle>
-                  </DataGridTextColumn>
-                </c:GradePadrao.Columns>
-              </c:GradePadrao>
-              <WrapPanel Grid.Row="2" Margin="0,6,0,0">
-                <c:Pilula Icone="BranchFork24" Tom="Roxo" Click="AoVerBranches">
-                  <c:Pilula.Style>
-                    <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoDaBarra}">
-                      <Setter Property="Texto" Value="{loc:Texto HistoricoVerBranchesQueContem}"/>
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Texto" Value="{loc:Texto HistoricoOcultarBranches}"/></DataTrigger>
-                        <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </c:Pilula.Style>
-                </c:Pilula>
-                <c:Pilula Texto="{loc:Texto InterfaceVerDiffDoCommit}" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource AcaoDaBarra}" Click="AoDiffDoCommit"/>
-                <c:Pilula Texto="{loc:Texto InterfaceCompararEstados}" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
-                          ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DicaDoIntervalo}">
-                  <c:Pilula.Style>
-                    <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
-                      <Setter Property="IsEnabled" Value="False"/>
-                      <Setter Property="ToolTip" Value="{loc:Texto HistoricoCompararDicaSelecione}"/>
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding PodeComparar}" Value="True">
-                          <Setter Property="IsEnabled" Value="True"/>
-                          <Setter Property="ToolTip" Value="{loc:Texto HistoricoCompararDica}"/>
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </c:Pilula.Style>
-                </c:Pilula>
-                <c:Pilula Texto="{loc:Texto InterfaceCompararIntervaloInclusivo}" Icone="SplitVertical24" Tom="Azul" Click="AoCompararIntervalo"
-                          Style="{StaticResource AcaoSoNoHistorico}" IsEnabled="{Binding PodeCompararIntervalo}"
-                          ToolTip="{Binding DicaDoIntervalo}" ToolTipService.ShowOnDisabled="True"
-                          AutomationProperties.HelpText="{Binding DicaDoIntervalo}"/>
-                <c:Pilula Texto="{loc:Texto CombinarCommits}" Icone="Merge24" Tom="Roxo" Click="AoCombinarCommits"
-                          Tag="{Binding ElementName=GradeCommits}" Style="{StaticResource AcaoSoNoHistorico}"
-                          IsEnabled="{Binding PodeCombinar}" ToolTip="{loc:Texto CombinarSelecaoDica}" ToolTipService.ShowOnDisabled="True"/>
-                <c:Pilula Texto="{loc:Texto InterfaceExplorarCommit}" Icone="DocumentSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
-                <c:Pilula Texto="{loc:Texto InterfaceRebaseAPartirDesteCommit}" Icone="ArrowRepeatAll24" Tom="Roxo" Click="AoRebaseDoCommit"
-                          ToolTip="{loc:Texto MontarPlanoBranchDica}">
-                  <c:Pilula.Style>
-                    <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </c:Pilula.Style>
-                </c:Pilula>
-                <c:Pilula Texto="{loc:Texto InterfaceResetParaEsteCommit}" Icone="ArrowReset24" Tom="Vermelho" Click="AoReset">
-                  <c:Pilula.Style>
-                    <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}">
-                          <Setter Property="IsEnabled" Value="False"/>
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </c:Pilula.Style>
-                </c:Pilula>
-              </WrapPanel>
-              <TextBox Grid.Row="3" IsReadOnly="True" Text="{Binding DetalheTexto, Mode=OneWay}" TextWrapping="Wrap"
-                       VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"/>
-              <Border Grid.Row="4" Margin="0,6,0,0" Padding="8" BorderThickness="1" CornerRadius="6" BorderBrush="{DynamicResource Tema.Borda}">
-                <Border.Style>
-                  <Style TargetType="Border">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers><DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                  </Style>
-                </Border.Style>
-                <DockPanel>
-                  <TextBlock DockPanel.Dock="Top" Text="{Binding EstadoDasBranches}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                  <ScrollViewer MaxHeight="84" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding Branches}">
-                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                      <ItemsControl.ItemTemplate>
+              <Grid Grid.Row="1">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="*" MinHeight="64"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="90"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <c:GradePadrao x:Name="GradeCommits" ItemsSource="{Binding Visao}" SelectedItem="{Binding Selecionada, Mode=TwoWay}" AutoGenerateColumns="False"
+                               SelectionMode="Extended" IsReadOnly="False" CanUserAddRows="False" CanUserSortColumns="False"
+                               TituloVazio="{loc:Texto NenhumCommit}" DescricaoVazia="{Binding DescricaoDoVazio}"
+                               Loaded="AoCarregarGradeDeCommits" SizeChanged="AoRedimensionarGradeDeCommits" SelectionChanged="AoMudarSelecaoDeCommits" PreviewKeyDown="AoTeclaNaGrade" MouseDoubleClick="AoDuploClique"
+                               ContextMenuOpening="AoAbrirMenuDoCommit">
+                  <c:GradePadrao.ContextMenu><ContextMenu/></c:GradePadrao.ContextMenu>
+                  <!-- MinWidth em todas: com coluna '*' e pouco espaço, o DataGrid espreme as fixas até ~20 px em vez de rolar. -->
+                  <c:GradePadrao.Columns>
+                    <!-- Caixa comum na célula, como na grade principal: marca com um clique. A DataGridCheckBoxColumn só alternava no
+                         segundo clique (o primeiro seleciona a célula). Coluna só leitura para o clique não pôr a célula em edição e
+                         recriar a caixa no meio dele; o binding grava pela própria caixa. -->
+                    <DataGridTemplateColumn Width="34" MinWidth="34" CanUserSort="False" IsReadOnly="True">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate><CheckBox Style="{StaticResource Grade.CaixaDeMarcar}" IsChecked="{Binding Marcado, UpdateSourceTrigger=PropertyChanged}"/></DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="{loc:Texto Grafo}" c:PreferenciasDeColunas.Id="grafo" Width="64" MinWidth="64" IsReadOnly="True">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate><h:DesenhoDoGrafo Linha="{Binding Grafo}" Height="28"/></DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Commit" c:PreferenciasDeColunas.Id="commit" Binding="{Binding Curto}" Width="88" MinWidth="88" IsReadOnly="True" SortMemberPath="Indice"/>
+                    <DataGridTextColumn Header="{loc:Texto Data}" c:PreferenciasDeColunas.Id="data" Binding="{Binding Data, StringFormat=g}" Width="132" MinWidth="132" IsReadOnly="True" SortMemberPath="Data"/>
+                    <DataGridTextColumn Header="{loc:Texto Autor}" c:PreferenciasDeColunas.Id="autor" Binding="{Binding Autor}" Width="102" MinWidth="100" IsReadOnly="True">
+                      <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                          <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                          <Setter Property="ToolTip" Value="{Binding Autor}"/>
+                        </Style>
+                      </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="{loc:Texto BranchesQueContem}" c:PreferenciasDeColunas.Id="branches" Binding="{Binding ResumoDasBranches}" Width="202" MinWidth="120" IsReadOnly="True">
+                      <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                          <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                          <Setter Property="ToolTip" Value="{Binding DicaDasBranches}"/>
+                        </Style>
+                      </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTemplateColumn Header="{loc:Texto ReferenciasNaPonta}" c:PreferenciasDeColunas.Id="referencias" SortMemberPath="Refs" Width="156" MinWidth="110" IsReadOnly="True">
+                      <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                          <Border Margin="0,5,6,0" Padding="8,3" CornerRadius="8" Background="{DynamicResource ControlFillColorSecondaryBrush}">
-                            <TextBlock Text="{Binding}" ToolTip="{Binding}" MaxWidth="280" TextTrimming="CharacterEllipsis"/>
-                          </Border>
+                          <DockPanel VerticalAlignment="Center">
+                            <!-- Branch da ponta aberta em outra worktree (só quando há): o mesmo ícone das sub-linhas da grade. -->
+                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="FolderLink20" FontSize="14" Foreground="{DynamicResource Tema.Azul}" Margin="0,0,5,0"
+                                           ToolTip="{Binding DicaDaWorktree}" Visibility="{Binding TemWorktree, Converter={x:Static c:Conversores.VisivelSe}}"/>
+                            <TextBlock Text="{Binding Refs}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Refs}" VerticalAlignment="Center"/>
+                          </DockPanel>
                         </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </ScrollViewer>
-                </DockPanel>
-              </Border>
-              <c:GradePadrao x:Name="GradeArquivos" Grid.Row="5" ItemsSource="{Binding ArquivosDoCommit}" MouseDoubleClick="AoDuploCliqueArquivo" KeyDown="AoTeclaNoArquivo" Margin="0,6,0,0"
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{loc:Texto Mensagem}" c:PreferenciasDeColunas.Id="mensagem" Binding="{Binding Assunto}" Width="*" MinWidth="160" IsReadOnly="True">
+                      <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                          <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                          <Setter Property="ToolTip" Value="{Binding Assunto}"/>
+                        </Style>
+                      </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                  </c:GradePadrao.Columns>
+                </c:GradePadrao>
+                <WrapPanel Grid.Row="1" Margin="0,6,0,0">
+                  <c:Pilula Icone="BranchFork24" Tom="Roxo" Click="AoVerBranches">
+                    <c:Pilula.Style>
+                      <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoDaBarra}">
+                        <Setter Property="Texto" Value="{loc:Texto HistoricoVerBranchesQueContem}"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Texto" Value="{loc:Texto HistoricoOcultarBranches}"/></DataTrigger>
+                          <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </c:Pilula.Style>
+                  </c:Pilula>
+                  <c:Pilula Texto="{loc:Texto InterfaceVerDiffDoCommit}" Icone="DocumentSplitHint24" Tom="Azul" Style="{StaticResource AcaoDaBarra}" Click="AoDiffDoCommit"/>
+                  <c:Pilula Texto="{loc:Texto InterfaceCompararEstados}" Icone="SplitVertical24" Tom="Azul" Click="AoCompararCommits" Tag="{Binding ElementName=GradeCommits}"
+                            ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DicaDoIntervalo}">
+                    <c:Pilula.Style>
+                      <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
+                        <Setter Property="IsEnabled" Value="False"/>
+                        <Setter Property="ToolTip" Value="{loc:Texto HistoricoCompararDicaSelecione}"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding PodeComparar}" Value="True">
+                            <Setter Property="IsEnabled" Value="True"/>
+                            <Setter Property="ToolTip" Value="{loc:Texto HistoricoCompararDica}"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </c:Pilula.Style>
+                  </c:Pilula>
+                  <c:Pilula Texto="{loc:Texto InterfaceCompararIntervaloInclusivo}" Icone="SplitVertical24" Tom="Azul" Click="AoCompararIntervalo"
+                            Style="{StaticResource AcaoSoNoHistorico}" IsEnabled="{Binding PodeCompararIntervalo}"
+                            ToolTip="{Binding DicaDoIntervalo}" ToolTipService.ShowOnDisabled="True"
+                            AutomationProperties.HelpText="{Binding DicaDoIntervalo}"/>
+                  <c:Pilula Texto="{loc:Texto CombinarCommits}" Icone="Merge24" Tom="Roxo" Click="AoCombinarCommits"
+                            Tag="{Binding ElementName=GradeCommits}" Style="{StaticResource AcaoSoNoHistorico}"
+                            IsEnabled="{Binding PodeCombinar}" ToolTip="{loc:Texto CombinarSelecaoDica}" ToolTipService.ShowOnDisabled="True"/>
+                  <c:Pilula Texto="{loc:Texto InterfaceExplorarCommit}" Icone="DocumentSearch24" Tom="Verde" Style="{StaticResource AcaoSoNoHistorico}" Click="AoExplorarCommit"/>
+                  <c:Pilula Texto="{loc:Texto InterfaceRebaseAPartirDesteCommit}" Icone="ArrowRepeatAll24" Tom="Roxo" Click="AoRebaseDoCommit"
+                            ToolTip="{loc:Texto MontarPlanoBranchDica}">
+                    <c:Pilula.Style>
+                      <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </c:Pilula.Style>
+                  </c:Pilula>
+                  <c:Pilula Texto="{loc:Texto InterfaceResetParaEsteCommit}" Icone="ArrowReset24" Tom="Vermelho" Click="AoReset">
+                    <c:Pilula.Style>
+                      <Style TargetType="c:Pilula" BasedOn="{StaticResource AcaoSoNoHistorico}">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Selecionada}" Value="{x:Null}">
+                            <Setter Property="IsEnabled" Value="False"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </c:Pilula.Style>
+                  </c:Pilula>
+                </WrapPanel>
+                <TextBox Grid.Row="2" IsReadOnly="True" Text="{Binding DetalheTexto, Mode=OneWay}" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"/>
+                <Border Grid.Row="3" Margin="0,6,0,0" Padding="8" BorderThickness="1" CornerRadius="6" BorderBrush="{DynamicResource Tema.Borda}">
+                  <Border.Style>
+                    <Style TargetType="Border">
+                      <Setter Property="Visibility" Value="Collapsed"/>
+                      <Style.Triggers><DataTrigger Binding="{Binding MostraBranches}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding EstadoDasBranches}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <ScrollViewer MaxHeight="84" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <ItemsControl ItemsSource="{Binding Branches}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Border Margin="0,5,6,0" Padding="8,3" CornerRadius="8" Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                              <TextBlock Text="{Binding}" ToolTip="{Binding}" MaxWidth="280" TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </DockPanel>
+                </Border>
+              </Grid>
+              <GridSplitter x:Name="DivisoriaDoHistorico" Grid.Row="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            Background="Transparent" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Cursor="SizeNS"
+                            AutomationProperties.Name="{loc:Texto HistoricoDivisoriaDeArquivos}">
+                <GridSplitter.Template>
+                  <ControlTemplate TargetType="GridSplitter">
+                    <Border Background="{TemplateBinding Background}">
+                      <Border Height="2" Width="32" VerticalAlignment="Center" CornerRadius="1" Background="{DynamicResource Tema.Borda}"/>
+                    </Border>
+                  </ControlTemplate>
+                </GridSplitter.Template>
+              </GridSplitter>
+              <c:GradePadrao x:Name="GradeArquivos" Grid.Row="3" ItemsSource="{Binding ArquivosDoCommit}" MouseDoubleClick="AoDuploCliqueArquivo" KeyDown="AoTeclaNoArquivo"
                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                              TituloVazio="{loc:Texto NenhumArquivo}" DescricaoVazia="{loc:Texto ArquivosAlteradosCommitDica}">
                 <c:GradePadrao.Columns>

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using GitStation.App.Controles;
@@ -97,6 +98,36 @@ public sealed class CaixaDeMarcarNaGradeTests
     }
 
     static Task Ocioso(DispatcherObject alvo) => alvo.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle).Task;
+
+    [Fact]
+    public void Divisoria_aumenta_a_lista_de_arquivos_e_a_de_commits()
+    {
+        ComJanelaDeCherryPick(RepositorioDescartavel.Criar(), commits =>
+        {
+            var janela = Window.GetWindow(commits);
+            var arquivos = Visuais.Descendentes(janela).OfType<GradePadrao>().Single(g => g.Name == "GradeArquivos");
+            var divisoria = Visuais.Descendentes(janela).OfType<GridSplitter>().Single(g => g.Name == "DivisoriaDoHistorico");
+            var alturaInicialDosCommits = commits.ActualHeight;
+            var alturaInicialDosArquivos = arquivos.ActualHeight;
+
+            Arrastar(-40);
+            commits.ActualHeight.Should().BeLessThan(alturaInicialDosCommits);
+            arquivos.ActualHeight.Should().BeGreaterThan(alturaInicialDosArquivos);
+
+            Arrastar(80);
+            commits.ActualHeight.Should().BeGreaterThan(alturaInicialDosCommits);
+            arquivos.ActualHeight.Should().BeLessThan(alturaInicialDosArquivos);
+            return Task.CompletedTask;
+
+            void Arrastar(double distancia)
+            {
+                divisoria.RaiseEvent(new DragStartedEventArgs(0, 0) { RoutedEvent = Thumb.DragStartedEvent });
+                divisoria.RaiseEvent(new DragDeltaEventArgs(0, distancia) { RoutedEvent = Thumb.DragDeltaEvent });
+                divisoria.RaiseEvent(new DragCompletedEventArgs(0, distancia, false) { RoutedEvent = Thumb.DragCompletedEvent });
+                janela.UpdateLayout();
+            }
+        });
+    }
 
     static void ComJanelaDeCherryPick(RepositorioDescartavel repo, Func<GradePadrao, Task> verificar)
     {

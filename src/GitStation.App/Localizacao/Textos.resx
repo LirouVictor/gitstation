@@ -539,6 +539,7 @@
   <data name="InterfaceVerCommitInteiro" xml:space="preserve"><value>Ver commit inteiro</value></data>
   <data name="InterfaceDiffDeTodosOsArquivosDeste" xml:space="preserve"><value>Diff de todos os arquivos deste commit</value></data>
   <data name="InterfaceNomeNoCommit" xml:space="preserve"><value>Nome no commit</value></data>
+  <data name="HistoricoDivisoriaDeArquivos" xml:space="preserve"><value>Divisória entre o histórico de commits e os arquivos</value></data>
   <data name="InterfaceDivisoriaEntreAListaEO" xml:space="preserve"><value>Divisória entre a lista e o diff</value></data>
   <data name="InterfaceSelecioneUmCommitParaVerO" xml:space="preserve"><value>Selecione um commit para ver o diff do arquivo.</value></data>
   <data name="InterfaceGruposDeProjetos" xml:space="preserve"><value>Grupos de projetos</value></data>

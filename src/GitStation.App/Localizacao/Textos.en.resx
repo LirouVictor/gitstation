@@ -539,6 +539,7 @@
   <data name="InterfaceVerCommitInteiro" xml:space="preserve"><value>View full commit</value></data>
   <data name="InterfaceDiffDeTodosOsArquivosDeste" xml:space="preserve"><value>Diff for all files in this commit</value></data>
   <data name="InterfaceNomeNoCommit" xml:space="preserve"><value>Name at commit</value></data>
+  <data name="HistoricoDivisoriaDeArquivos" xml:space="preserve"><value>Splitter between commit history and files</value></data>
   <data name="InterfaceDivisoriaEntreAListaEO" xml:space="preserve"><value>Splitter between the list and the diff</value></data>
   <data name="InterfaceSelecioneUmCommitParaVerO" xml:space="preserve"><value>Select a commit to view the file diff.</value></data>
   <data name="InterfaceGruposDeProjetos" xml:space="preserve"><value>Project groups</value></data>

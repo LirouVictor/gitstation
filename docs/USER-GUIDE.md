@@ -69,6 +69,8 @@ In **Commit**, select **New branch** and enter a name. Each repository with file
 
 **View commit history**, in the **⋯** menu or the right-click menu of a repository, opens the history of the current branch. Clear the HEAD scope (or use **All references**) to see every branch. **More → History of the selected projects** opens one history per repository, in tabs or side by side, and **Search in all projects** applies the search, branch, author and dates to every tab.
 
+Drag the divider above the changed files up or down to give more room to the file list or the commit list.
+
 - History starts with the most recent commits and loads older ones as you scroll. Text, author and date filters search the full Git scope.
 - Drag column headers to reorder them and drag the dividers to resize them. Right-click a header to show or hide columns or restore the default layout. The message stays visible. The app remembers the choices across history and cherry-pick windows. Branches and references still collapse automatically in narrow panes.
 - The **Graph** column links each commit to its parents. The larger dot marks a merge, and the dotted line a parent outside the view.
