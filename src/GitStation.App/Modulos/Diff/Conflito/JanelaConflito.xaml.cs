@@ -155,6 +155,7 @@ public partial class JanelaConflito : FluentWindow
         {
             var janela = new JanelaConflito(servico, repo);
             janela.Monaco.LigarTemaDoEditor(temaDoEditor);
+            janela.Ajuda.TemaDoEditor = temaDoEditor;
             janela.Monaco.LigarPreferencias(preferencias);
             if (janelas is not null) janela.LigarConsultas(janelas);
             return janela;

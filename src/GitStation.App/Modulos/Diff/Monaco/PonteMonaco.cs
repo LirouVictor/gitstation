@@ -8,7 +8,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.Input;
-using GitStation.App.Tema;
 using GitStation.Core.Personalizacao;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
@@ -322,10 +321,5 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         maximo = FonteDoEditor.TamanhoMaximo,
     };
 
-    static TemaMonaco TemaSemServico()
-    {
-        var claro = ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light;
-        var app = new CatalogoDeTemas().BuscarOuPadrao(claro ? CatalogoDeTemas.IdClaro : CatalogoDeTemas.IdEscuro);
-        return MontadorDoTemaMonaco.Montar(TemasDoEditor.Buscar(null).Paleta(app));
-    }
+    static TemaMonaco TemaSemServico() => MontadorDoTemaMonaco.Montar(ServicoDoTemaDoEditor.PaletaPadrao());
 }

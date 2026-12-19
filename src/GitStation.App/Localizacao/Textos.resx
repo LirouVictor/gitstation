@@ -1839,4 +1839,25 @@ Log: {1}</value></data>
   <data name="BranchesSelecionar" xml:space="preserve"><value>Digite para filtrar e selecione uma branch de cada lado.</value></data>
   <data name="BranchesVerDiff" xml:space="preserve"><value>Duplo clique ou Enter para ver o diff do commit.</value></data>
   <data name="OperacaoSobrescreverBranchLocal" xml:space="preserve"><value>Sobrescrever branch local existente (force)</value></data>
+  <data name="DiffAjuda" xml:space="preserve"><value>Ajuda</value></data>
+  <data name="DiffAjudaCores" xml:space="preserve"><value>Legenda de cores</value></data>
+  <data name="DiffAjudaBotoes" xml:space="preserve"><value>Botões e atalhos</value></data>
+  <data name="DiffAjudaAcoes" xml:space="preserve"><value>↑ / ↓ — vão para a mudança anterior ou seguinte.&#10;Ctrl+F — busca no texto. As setas da busca percorrem os resultados.&#10;Exibir — recolhe linhas iguais, ignora espaços, troca para uma coluna&#10;ou quebra linhas longas.&#10;Mais → Copiar patch — copia as alterações do arquivo.&#10;Salvar (Ctrl+S) — grava o arquivo quando a edição está disponível.&#10;&#10;No diff local&#10;O seletor filtra entre todas as alterações, staging e pasta de trabalho.&#10;Marcar todos / Marcar novos — selecionam arquivos para descarte.&#10;Descartar — abre a confirmação para os arquivos marcados.&#10;Adicionar à staging / Retirar da staging — move o trecho selecionado.&#10;Descartar trecho — reverte o trecho selecionado da pasta de trabalho.</value></data>
+  <data name="ConflitoAjudaAcoes" xml:space="preserve"><value>Setas de Mudanças — navegam pelas diferenças da comparação.&#10;Setas de Conflitos — navegam pelos trechos em conflito.&#10;Alt+1 — usa o lado atual. Alt+2 — usa o lado que está entrando.&#10;Os dois — insere os dois lados do trecho na ordem escolhida.&#10;Desfazer / Refazer — volta ou repete uma escolha ou edição.&#10;Exibir — controla os painéis, a base e o filtro Só conflitos.&#10;Blame / Histórico do arquivo — consultam a origem de cada lado.&#10;Alterações do commit — abre a comparação do commit recebido,&#10;quando disponível.&#10;Ctrl+F — busca texto no painel em uso.&#10;Salvar e marcar resolvido (Ctrl+S) — grava o resultado e o adiciona&#10;à staging quando todos os conflitos do arquivo forem resolvidos.</value></data>
+  <data name="DiffLegendaEditor" xml:space="preserve"><value>Editor · {0}</value></data>
+  <data name="DiffLegendaAdicao" xml:space="preserve"><value>Trecho adicionado</value></data>
+  <data name="DiffLegendaRemocao" xml:space="preserve"><value>Trecho removido</value></data>
+  <data name="DiffLegendaAlteracao" xml:space="preserve"><value>Trecho modificado</value></data>
+  <data name="DiffLegendaConflito" xml:space="preserve"><value>Conflito pendente</value></data>
+  <data name="DiffLegendaEscolha" xml:space="preserve"><value>Trecho escolhido no resultado</value></data>
+  <data name="DiffLegendaArquivos" xml:space="preserve"><value>Lista de arquivos</value></data>
+  <data name="DiffLegendaArquivoNovo" xml:space="preserve"><value>N / A · Novo ou adicionado</value></data>
+  <data name="DiffLegendaArquivoExcluido" xml:space="preserve"><value>D · Excluído</value></data>
+  <data name="DiffLegendaArquivoModificado" xml:space="preserve"><value>M · Modificado</value></data>
+  <data name="DiffLegendaArquivoConflito" xml:space="preserve"><value>U · Em conflito</value></data>
+  <data name="DiffLegendaArquivoRenomeado" xml:space="preserve"><value>R · Renomeado</value></data>
+  <data name="DiffLegendaEscolhas" xml:space="preserve"><value>Botões de escolha</value></data>
+  <data name="DiffLegendaLadoAtual" xml:space="preserve"><value>Usar o lado atual</value></data>
+  <data name="DiffLegendaLadoEntrando" xml:space="preserve"><value>Usar o lado que está entrando</value></data>
+  <data name="DiffLegendaAmbos" xml:space="preserve"><value>Usar os dois lados</value></data>
 </root>

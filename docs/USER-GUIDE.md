@@ -98,6 +98,8 @@ The rebase runs step by step. On **Edit** it stops with the commit's changes in 
 
 ### Diff and conflicts
 
+Open **Help → Color legend** to see swatches from the active editor theme and the app's file badges, or **Help → Buttons and shortcuts** for the actions available in the diff or conflict resolver.
+
 In the diff sidebar, use **Search files** to filter changed files by name or by part of the path. Clear the search to see every file again.
 
 Changed-file lists show lines added (+) and removed (−) for each file. The local diff follows the selected scope, and the commit form switches to the staged counts when you select **Staging only**. Conflict counts compare the working file, including any conflict markers, with HEAD. A dash indicates that line counts are unavailable.

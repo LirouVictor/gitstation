@@ -97,6 +97,7 @@ public partial class JanelaDiff : FluentWindow
             if (preferencias is not null)
                 janela.PosicaoLembrada = new Controles.LembrarJanela(preferencias).Ligar(janela, nameof(JanelaDiff));
             janela.Monaco.LigarTemaDoEditor(temaDoEditor);
+            janela.Ajuda.TemaDoEditor = temaDoEditor;
             janela.Monaco.LigarPreferencias(preferencias);
             if (janelas is not null)
             {

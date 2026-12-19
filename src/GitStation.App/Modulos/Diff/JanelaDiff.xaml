@@ -32,27 +32,32 @@
                 <TextBlock Text="{Binding Nome}" ToolTip="{Binding Caminho}" Margin="8,2" FontWeight="SemiBold"/>
             </DataTemplate></ListBox.ItemTemplate>
         </ListBox>
-        <DockPanel x:Name="EscopoLocal" Grid.Row="2" Margin="10,0,10,0" LastChildFill="False">
-            <ComboBox x:Name="EscolhaDeEscopo" MinWidth="210" AutomationProperties.Name="{loc:Texto DiffEscopo}"
-                      SelectionChanged="AoTrocarEscopo">
-                <ComboBoxItem Content="{loc:Texto DiffTodasAlteracoes}"/>
-                <ComboBoxItem Content="{loc:Texto DiffSomenteStaging}"/>
-                <ComboBoxItem Content="{loc:Texto DiffSomentePasta}"/>
-            </ComboBox>
-            <TextBlock x:Name="AjudaDoEscopo" Visibility="Collapsed" Margin="10,0,0,0" VerticalAlignment="Center"
-                       Text="{loc:Texto DiffEscopoDescartar}"/>
-            <StackPanel x:Name="AcoesMarcadas" Orientation="Horizontal" Margin="10,0,0,0">
-                <TextBlock x:Name="TotalMarcados" Text="{loc:Texto DiffZeroMarcados}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                <gs:Pilula x:Name="MarcarTodos" Texto="{loc:Texto DiffMarcarTodos}" Icone="SelectAllOn24" Tom="Azul" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarTodos" ToolTip="{loc:Texto DiffMarcarTodosDica}"/>
-                <gs:Pilula x:Name="MarcarNovos" Texto="{loc:Texto DiffMarcarNovos}" Icone="Add24" Tom="Verde" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
-                <!-- Um botão para os dois casos: rastreado volta ao último commit, novo vai para a Lixeira (a confirmação separa). -->
-                <gs:Pilula x:Name="DescartarMarcados" Texto="{loc:Texto DiffDescartar}" Icone="Delete24" Tom="Vermelho" IsEnabled="False" Click="AoDescartarMarcados"
-                           ToolTip="{loc:Texto DiffDescartarDica}"/>
-            </StackPanel>
+        <DockPanel Grid.Row="2" Margin="10,0">
+            <d:AjudaDoDiff x:Name="Ajuda" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0"/>
+            <Grid>
+                <DockPanel x:Name="EscopoLocal" LastChildFill="False">
+                    <ComboBox x:Name="EscolhaDeEscopo" MinWidth="210" AutomationProperties.Name="{loc:Texto DiffEscopo}"
+                              SelectionChanged="AoTrocarEscopo">
+                        <ComboBoxItem Content="{loc:Texto DiffTodasAlteracoes}"/>
+                        <ComboBoxItem Content="{loc:Texto DiffSomenteStaging}"/>
+                        <ComboBoxItem Content="{loc:Texto DiffSomentePasta}"/>
+                    </ComboBox>
+                    <TextBlock x:Name="AjudaDoEscopo" Visibility="Collapsed" Margin="10,0,0,0" VerticalAlignment="Center"
+                               Text="{loc:Texto DiffEscopoDescartar}"/>
+                    <StackPanel x:Name="AcoesMarcadas" Orientation="Horizontal" Margin="10,0,0,0">
+                        <TextBlock x:Name="TotalMarcados" Text="{loc:Texto DiffZeroMarcados}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <gs:Pilula x:Name="MarcarTodos" Texto="{loc:Texto DiffMarcarTodos}" Icone="SelectAllOn24" Tom="Azul" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarTodos" ToolTip="{loc:Texto DiffMarcarTodosDica}"/>
+                        <gs:Pilula x:Name="MarcarNovos" Texto="{loc:Texto DiffMarcarNovos}" Icone="Add24" Tom="Verde" Margin="0,0,6,0" IsEnabled="False" Click="AoMarcarNovos"/>
+                        <!-- Um botão para os dois casos: rastreado volta ao último commit, novo vai para a Lixeira (a confirmação separa). -->
+                        <gs:Pilula x:Name="DescartarMarcados" Texto="{loc:Texto DiffDescartar}" Icone="Delete24" Tom="Vermelho" IsEnabled="False" Click="AoDescartarMarcados"
+                                   ToolTip="{loc:Texto DiffDescartarDica}"/>
+                    </StackPanel>
+                </DockPanel>
+                <!-- Comparar dois commits: deixa claro que a lista é de tudo o que mudou entre eles (não um commit só). -->
+                <TextBlock x:Name="ResumoDasRevisoes" Margin="2,0" Visibility="Collapsed" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold"/>
+            </Grid>
         </DockPanel>
-        <!-- Comparar dois commits: deixa claro que a lista é de tudo o que mudou entre eles (não um commit só). -->
-        <TextBlock x:Name="ResumoDasRevisoes" Grid.Row="2" Margin="12,0,12,0" Visibility="Collapsed" TextWrapping="Wrap"
-                   Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold"/>
         <Grid Grid.Row="3" Margin="10,10,10,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColunaLista" Width="240"/>

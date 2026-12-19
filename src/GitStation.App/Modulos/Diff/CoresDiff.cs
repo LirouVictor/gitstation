@@ -37,7 +37,7 @@ public sealed class CoresDiff
         return _pinceis[cor] = Solido(cor);
     }
 
-    static Color Token(string chave, Color padrao) => Application.Current?.TryFindResource(chave) switch
+    internal static Color Token(string chave, Color padrao) => Application.Current?.TryFindResource(chave) switch
     {
         SolidColorBrush b => b.Color,
         Color c => c,

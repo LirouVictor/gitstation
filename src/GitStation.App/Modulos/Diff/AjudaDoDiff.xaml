@@ -1,0 +1,14 @@
+<UserControl x:Class="GitStation.App.Modulos.Diff.AjudaDoDiff"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gs="clr-namespace:GitStation.App.Controles"
+             xmlns:loc="clr-namespace:GitStation.App.Localizacao">
+    <gs:Pilula x:Name="Botao" Texto="{loc:Texto DiffAjuda}" Icone="QuestionCircle24">
+        <gs:Pilula.Menu>
+            <ContextMenu>
+                <MenuItem x:Name="Cores" Header="{loc:Texto DiffAjudaCores}" Click="AoAbrirTopico"/>
+                <MenuItem x:Name="Botoes" Header="{loc:Texto DiffAjudaBotoes}" Click="AoAbrirTopico"/>
+            </ContextMenu>
+        </gs:Pilula.Menu>
+    </gs:Pilula>
+</UserControl>

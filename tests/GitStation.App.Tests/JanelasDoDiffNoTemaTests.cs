@@ -28,6 +28,8 @@ public sealed class JanelasDoDiffNoTemaTests
             {
                 Logicos(janela).OfType<FaixaDoLogo>().Should().ContainSingle(janela.GetType().Name);
                 barra.Background.Should().BeSameAs(Application.Current.FindResource("Tema.Fundo"), janela.GetType().Name);
+                Logicos(janela).OfType<AjudaDoDiff>().Should().ContainSingle().Which.DoConflito
+                    .Should().Be(janela == conflito);
                 janela.Close();
             }
 

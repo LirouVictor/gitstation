@@ -39,8 +39,10 @@ public sealed class DialogosDiff(System.Windows.Window? dona = null) : IServicoD
         };
     }
 
-    public Task InformarAsync(string titulo, string mensagem) =>
-        new MessageBox { Owner = dona, Title = titulo, Content = mensagem, CloseButtonText = "OK" }.ShowDialogAsync();
+    public Task InformarAsync(string titulo, string mensagem) => InformarConteudoAsync(titulo, mensagem);
+
+    internal Task InformarConteudoAsync(string titulo, object conteudo) =>
+        new MessageBox { Owner = dona, Title = titulo, Content = conteudo, CloseButtonText = "OK" }.ShowDialogAsync();
 
     public Task MostrarErroAsync(Erro erro) => InformarAsync(erro.Causa, erro.ToString());
 

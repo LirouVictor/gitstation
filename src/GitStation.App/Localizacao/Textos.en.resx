@@ -1839,4 +1839,25 @@ Log: {1}</value></data>
   <data name="BranchesSelecionar" xml:space="preserve"><value>Type to filter and select a branch on each side.</value></data>
   <data name="BranchesVerDiff" xml:space="preserve"><value>Double-click or press Enter to view the commit diff.</value></data>
   <data name="OperacaoSobrescreverBranchLocal" xml:space="preserve"><value>Overwrite existing local branch (force)</value></data>
+  <data name="DiffAjuda" xml:space="preserve"><value>Help</value></data>
+  <data name="DiffAjudaCores" xml:space="preserve"><value>Color legend</value></data>
+  <data name="DiffAjudaBotoes" xml:space="preserve"><value>Buttons and shortcuts</value></data>
+  <data name="DiffAjudaAcoes" xml:space="preserve"><value>↑ / ↓ — jump to the previous or next change.&#10;Ctrl+F — searches the text. The search arrows step through matches.&#10;View — collapses unchanged lines, ignores whitespace, switches&#10;to one column, or wraps long lines.&#10;More → Copy patch — copies the file's changes.&#10;Save (Ctrl+S) — writes the file when editing is available.&#10;&#10;In the local diff&#10;The scope picker filters all changes, staging, or the working tree.&#10;Select all / Select untracked — select files to discard.&#10;Discard — opens the confirmation for selected files.&#10;Stage / Unstage — moves the selected change.&#10;Discard hunk — reverts the selected working-tree change.</value></data>
+  <data name="ConflitoAjudaAcoes" xml:space="preserve"><value>Changes arrows — step through differences in the comparison.&#10;Conflicts arrows — step through conflict blocks.&#10;Alt+1 — uses the current side. Alt+2 — uses the incoming side.&#10;Both — inserts both sides of the block in the chosen order.&#10;Undo / Redo — reverts or repeats a choice or edit.&#10;View — controls comparison panes, the base, and Conflicts only.&#10;Blame / File history — show where each side came from.&#10;Commit changes — opens a comparison for the incoming commit,&#10;when available.&#10;Ctrl+F — searches the pane in use.&#10;Save and mark resolved (Ctrl+S) — writes the result and stages it&#10;when all conflicts in the file have been resolved.</value></data>
+  <data name="DiffLegendaEditor" xml:space="preserve"><value>Editor · {0}</value></data>
+  <data name="DiffLegendaAdicao" xml:space="preserve"><value>Added text</value></data>
+  <data name="DiffLegendaRemocao" xml:space="preserve"><value>Removed text</value></data>
+  <data name="DiffLegendaAlteracao" xml:space="preserve"><value>Modified text</value></data>
+  <data name="DiffLegendaConflito" xml:space="preserve"><value>Unresolved conflict</value></data>
+  <data name="DiffLegendaEscolha" xml:space="preserve"><value>Chosen text in the result</value></data>
+  <data name="DiffLegendaArquivos" xml:space="preserve"><value>File list</value></data>
+  <data name="DiffLegendaArquivoNovo" xml:space="preserve"><value>N / A · New or added</value></data>
+  <data name="DiffLegendaArquivoExcluido" xml:space="preserve"><value>D · Deleted</value></data>
+  <data name="DiffLegendaArquivoModificado" xml:space="preserve"><value>M · Modified</value></data>
+  <data name="DiffLegendaArquivoConflito" xml:space="preserve"><value>U · Conflicted</value></data>
+  <data name="DiffLegendaArquivoRenomeado" xml:space="preserve"><value>R · Renamed</value></data>
+  <data name="DiffLegendaEscolhas" xml:space="preserve"><value>Choice buttons</value></data>
+  <data name="DiffLegendaLadoAtual" xml:space="preserve"><value>Use the current side</value></data>
+  <data name="DiffLegendaLadoEntrando" xml:space="preserve"><value>Use the incoming side</value></data>
+  <data name="DiffLegendaAmbos" xml:space="preserve"><value>Use both sides</value></data>
 </root>

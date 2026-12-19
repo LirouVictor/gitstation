@@ -15,15 +15,16 @@
     <Grid Background="{DynamicResource Tema.Fundo}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <!-- Mesma faixa e barra das outras janelas (JanelaBase): sem isso a barra fica no cinza padrão do WPF UI. -->
         <StackPanel>
             <gs:FaixaDoLogo/>
             <ui:TitleBar x:Name="Barra" Padding="10,4,0,4" Background="{DynamicResource Tema.Fundo}" ButtonsForeground="{DynamicResource Tema.Texto}"/>
         </StackPanel>
-        <Grid Grid.Row="1" Margin="10,10,10,10">
+        <d:AjudaDoDiff x:Name="Ajuda" Grid.Row="1" DoConflito="True" HorizontalAlignment="Right" Margin="10,0"/>
+        <Grid Grid.Row="2" Margin="10,10,10,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColunaLista" Width="280"/>
                 <ColumnDefinition Width="*"/>

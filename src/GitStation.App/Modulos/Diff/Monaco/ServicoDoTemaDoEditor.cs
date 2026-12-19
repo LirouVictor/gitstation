@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Messaging;
 using GitStation.App.Tema;
 using GitStation.Core.Personalizacao;
+using Wpf.Ui.Appearance;
 
 namespace GitStation.App.Modulos.Diff.Monaco;
 
@@ -29,6 +30,13 @@ public sealed class ServicoDoTemaDoEditor
     public TemaDoEditor Escolhido => TemasDoEditor.Buscar(_preferencias.Valor.TemaDoEditor);
 
     public PaletaDoEditor Paleta() => Escolhido.Paleta(_tema.Atual);
+
+    internal static PaletaDoEditor PaletaPadrao()
+    {
+        var claro = ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light;
+        var app = new CatalogoDeTemas().BuscarOuPadrao(claro ? CatalogoDeTemas.IdClaro : CatalogoDeTemas.IdEscuro);
+        return TemasDoEditor.Buscar(null).Paleta(app);
+    }
 
     public TemaMonaco Atual() => MontadorDoTemaMonaco.Montar(Paleta());
 
