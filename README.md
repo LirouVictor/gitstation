@@ -26,16 +26,19 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/principal-escuro.png">
-    <img src="docs/imagens/principal-claro.png" alt="Main screen with the repositories, groups in the sidebar, action bar and Output pane" width="860">
+    <img src="docs/imagens/principal-claro.png" alt="Repository dashboard with the expanded sidebar, repository groups, action bar and Activity pane" width="860">
   </picture>
 </p>
 
 ## Features
 
-- **Repository dashboard.** Group repositories and see the branch, working changes, and upstream status for each one.
-- **Batch operations.** Preview and run Fetch, Pull, Checkout, Commit, or Push, then retry the repositories that failed or were skipped.
-- **History and review.** Browse a commit graph, compare revisions, and edit or stage changes in a side-by-side diff.
-- **Rebase and cherry-pick.** Reorder commits interactively, queue cherry-picks across sessions, and resolve conflicts in a three-pane editor.
+- **Repository dashboard.** Group repositories, monitor incoming commits with automatic fetch, and check branch, working tree and upstream status. Use Ctrl+K to find a repository or command.
+- **Batch operations.** Preview Fetch, Pull, Checkout, Commit or Push, follow results in Output, and retry failed or skipped repositories. Checkout rules can align related repositories to the dependency versions recorded in a commit.
+- **Branches and worktrees.** Compare local and remote branches from the **Branch** menu, fetch updates, and inspect commits exclusive to either side. Create and manage worktrees alongside their parent repositories.
+- **History and diff.** Browse the commit graph, search file history, and filter changed files by name. See added and removed line counts, edit changes, and stage individual hunks in Monaco.
+- **Conflict resolution.** Compare your changes with incoming changes and their common base, then edit the merged result. GitStation uses the Subversion line comparison engine for text diffs and three-way merges.
+- **Rebase and cherry-pick.** Reorder and edit an interactive rebase plan, or queue commits for cherry-pick across sessions.
+- **Appearance.** Switch among light and dark themes, customize the action bar, and collapse the sidebar to keep more room for the repository grid.
 
 See the [user guide](docs/USER-GUIDE.md) for more screenshots, settings, and keyboard shortcuts.
 
@@ -43,6 +46,8 @@ See the [user guide](docs/USER-GUIDE.md) for more screenshots, settings, and key
 
 1. Download `GitStationApp-win-Setup.exe` from the [latest release](https://github.com/LirouVictor/gitstation/releases/latest) and run it.
 2. Turn on **Check for updates automatically** in **Settings → Updates** to be notified on the main screen, or use **Check for updates** on that same screen. Click **Update** to install. If a window with unsaved edits is still open, the app names it and lets you go back to it or install anyway.
+
+For a portable setup, extract `GitStationApp-win-Portable.zip`.
 
 The **Release history**, on the same screen, shows the changes of each version in the interface language and works offline. The notes are also in [CHANGELOG.en.md](CHANGELOG.en.md).
 
