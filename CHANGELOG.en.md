@@ -2,25 +2,40 @@
 
 ## 0.3.11 - 2026-12-19
 
-- Git operation notifications appear in compact cards that follow the theme, with an icon identifying the outcome.
-- Creating a branch can overwrite a local branch with confirmation and a temporary local backup that is kept on failure. Rebase accepts bases such as `origin/release`, and checkout finds the local branch even after the remote-tracking reference is removed.
+### New
+
+- Creating a branch can overwrite a local branch with confirmation and a temporary local backup that is kept on failure.
 - Creating a branch from another branch or tag applies checkout rules to related repositories.
-- Text diffs and the conflict resolver use the same line comparison engine as TortoiseGitMerge.
-- Minimize interactive rebase and conflict resolution windows to browse other commit histories.
 - Resize the commit and file lists in commit history, and search commits in file history.
 - Search changed files in the diff sidebar and see added and removed line counts per file.
-- The diff and conflict resolver explain controls and colors, with clearer highlighting when navigating changes. The resolver has separate arrows for changes and conflicts, and its resolution buttons wrap when space is limited.
-- The suggested worktree folder field aligns with the other fields in Git settings.
-
-## 0.3.10 - 2026-12-17
-
-- Open Compare branches from the project menu, toolbar, Ctrl+K or Local branches. Search local and remote branches, swap sides, fetch and open diffs for unique commits.
-- Commit and Amend include only checked files. Discard applies to the highlighted row.
-- Monaco editors no longer cover dialogs. Branch and tag deletion details wrap onto multiple lines.
 
 ### Improved
 
+- Text diffs and the conflict resolver use the same line comparison engine as TortoiseGitMerge.
+- Git operation notifications appear in compact cards that follow the theme, with an icon identifying the outcome.
+- Minimize interactive rebase and conflict resolution windows to browse other commit histories.
+- The diff and conflict resolver explain controls and colors, with clearer highlighting when navigating changes. The resolver has separate arrows for changes and conflicts.
+
+### Fixed
+
+- Rebase accepts bases such as `origin/release`, and checkout finds the local branch even after the remote-tracking reference is removed.
+- The suggested worktree folder field aligns with the other fields in Git settings.
+- The conflict resolver toolbar buttons wrap when space is limited, preventing overlap.
+
+## 0.3.10 - 2026-12-17
+
+### New
+
+- Open Compare branches from the project menu, toolbar, Ctrl+K or Local branches. Search local and remote branches, swap sides, fetch and open diffs for unique commits.
+
+### Improved
+
+- Commit and Amend include only checked files. Discard applies to the highlighted row.
 - GitStation Light returns to its original white background with blue-tinted buttons and selections. The new GitStation Solarized family offers a light theme with a cream background, sand-colored buttons and peach selections, and a dark theme in deep teal.
+
+### Fixed
+
+- Monaco editors no longer cover dialogs. Branch and tag deletion details wrap onto multiple lines.
 
 ## 0.3.9 - 2026-12-17
 

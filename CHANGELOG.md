@@ -2,25 +2,40 @@
 
 ## 0.3.11 - 2026-12-19
 
-- Os avisos das operações Git aparecem em cartões compactos que acompanham o tema, com um ícone para identificar o resultado.
-- Criar branch permite sobrescrever uma branch local com confirmação e backup local temporário, mantido em caso de falha. Rebase aceita bases como `origin/release`, e o checkout encontra a branch local mesmo após removerem a referência remota.
+### Novo
+
+- Criar branch permite sobrescrever uma branch local com confirmação e backup local temporário, mantido em caso de falha.
 - Criar uma branch a partir de outra branch ou tag aplica as regras de checkout aos projetos relacionados.
-- O diff de texto e o resolvedor de conflitos usam o mesmo motor de comparação de linhas do TortoiseGitMerge.
-- Minimize as janelas de rebase interativo e resolução de conflitos para consultar outros históricos de commits.
 - Redimensione as listas de commits e arquivos no histórico e pesquise commits no histórico de um arquivo.
 - Pesquise arquivos alterados na lateral do diff e veja as contagens de linhas adicionadas e removidas por arquivo.
-- O diff e o resolvedor incluem ajuda sobre comandos e cores, com realce mais visível ao navegar pelas alterações. No resolvedor, há setas separadas para alterações e conflitos, e os botões de resolução quebram linha quando falta espaço.
-- O campo da pasta sugerida para worktrees está alinhado com os demais campos da aba Git.
-
-## 0.3.10 - 2026-12-17
-
-- A janela Comparar branches permite pesquisar branches locais e remotas, inverter os lados, fazer Fetch e abrir o diff dos commits exclusivos. Acesse pelo menu do projeto, barra, Ctrl+K ou Branches locais.
-- Commit e Amend incluem somente os arquivos marcados. Descartar atua na linha selecionada.
-- Os editores Monaco deixam de cobrir os diálogos e os detalhes de exclusão de branches e tags quebram linha.
 
 ### Melhorado
 
+- O diff de texto e o resolvedor de conflitos usam o mesmo motor de comparação de linhas do TortoiseGitMerge.
+- Os avisos das operações Git aparecem em cartões compactos que acompanham o tema, com um ícone para identificar o resultado.
+- Minimize as janelas de rebase interativo e resolução de conflitos para consultar outros históricos de commits.
+- O diff e o resolvedor incluem ajuda sobre comandos e cores, com realce mais visível ao navegar pelas alterações. No resolvedor, há setas separadas para alterações e conflitos.
+
+### Corrigido
+
+- Rebase aceita bases como `origin/release`, e o checkout encontra a branch local mesmo após removerem a referência remota.
+- O campo da pasta sugerida para worktrees está alinhado com os demais campos da aba Git.
+- Os botões da barra do resolvedor quebram linha quando falta espaço, evitando sobreposição.
+
+## 0.3.10 - 2026-12-17
+
+### Novo
+
+- A janela Comparar branches permite pesquisar branches locais e remotas, inverter os lados, fazer Fetch e abrir o diff dos commits exclusivos. Acesse pelo menu do projeto, barra, Ctrl+K ou Branches locais.
+
+### Melhorado
+
+- Commit e Amend incluem somente os arquivos marcados. Descartar atua na linha selecionada.
 - O tema claro GitStation voltou ao fundo branco com botões e seleções em tons de azul. A nova família GitStation Solarized oferece uma versão clara com fundo creme, botões em tons de areia e seleção em pêssego e uma versão escura em azul-petróleo.
+
+### Corrigido
+
+- Os editores Monaco deixam de cobrir os diálogos e os detalhes de exclusão de branches e tags quebram linha.
 
 ## 0.3.9 - 2026-12-17
 
