@@ -83,6 +83,8 @@
   <data name="ConflitoAmbosEstado" xml:space="preserve"><value>os dois ({0} primeiro)</value></data>
   <data name="ConflitoAmbosPrimeiro" xml:space="preserve"><value>Os dois ({0} primeiro)</value></data>
   <data name="ConflitoAnterior" xml:space="preserve"><value>Conflito anterior</value></data>
+  <data name="ConflitoNavegacaoMudancas" xml:space="preserve"><value>Alterações</value></data>
+  <data name="ConflitoNavegacaoConflitos" xml:space="preserve"><value>Conflitos</value></data>
   <data name="ConflitoAnteriorDica" xml:space="preserve"><value>Conflito anterior (Shift+F7 ou Alt+↑)</value></data>
   <data name="ConflitoBinario" xml:space="preserve"><value>{0} é binário: não dá para juntar as duas versões.</value></data>
   <data name="ConflitoContagem" xml:space="preserve"><value>Conflito {0} de {1}   ·   {2}</value></data>

@@ -8,6 +8,7 @@ import { ligarBlame } from './blame.js';
 import { buscarNoEditor, ligarArquivo } from './arquivo.js';
 import { manterPosicaoVisual, observarTamanho, restaurarPosicaoVisual } from './posicao-visual.js';
 import { criarNavegacaoDeOcorrencias } from './ocorrencias-do-diff.js';
+import { criarAlvoDaNavegacao } from './alvo-da-navegacao.js';
 import { localizarPagina } from './localizacao.js';
 import { intervaloSelecionado, ligarHistoricoDeLinhas } from './historico-de-linhas.js';
 import { OverviewRulerFeature } from './node_modules/monaco-editor/esm/vs/editor/browser/widget/diffEditor/features/overviewRulerFeature.js';
@@ -55,6 +56,7 @@ let atual = -1;
 let sujo = false;
 let textoSalvo = '';
 let buscaNoDiff;
+let alvoOriginal, alvoModificado;
 let duasColunas = true;
 let editorComFoco;
 let historicoEsq, historicoDir;
@@ -88,6 +90,8 @@ function criarDiff() {
     });
     observarTamanho(raiz, editor, editor.getModifiedEditor());
     buscaNoDiff = criarNavegacaoDeOcorrencias(monaco, editor);
+    alvoOriginal = criarAlvoDaNavegacao(editor.getOriginalEditor());
+    alvoModificado = criarAlvoDaNavegacao(editor.getModifiedEditor());
     historicoEsq = ligarHistoricoDeLinhas(editor.getOriginalEditor(), intervalo => enviar({ tipo: 'historicoDeLinhas', carga, intervalo, lado: 'esq' }));
     historicoDir = ligarHistoricoDeLinhas(editor.getModifiedEditor(), intervalo => enviar({ tipo: 'historicoDeLinhas', carga, intervalo, lado: 'dir' }));
     conflito = ligarConflito(monaco, editor, enviar, comuns, lembrarFoco);
@@ -243,7 +247,7 @@ function navegar(passo) {
     }
     if (mudancas.length === 0) return;
     const linha = editor.getModifiedEditor().getPosition()?.lineNumber ?? 0;
-    if (atual < 0 || !dentro(mudancas[atual], linha)) {
+    if (!mudancas[atual] || !dentro(mudancas[atual], linha)) {
         atual = passo > 0 ? mudancas.findIndex((m) => inicio(m) > linha) : findLastIndex(mudancas, (m) => inicio(m) < linha);
         if (atual < 0) atual = passo > 0 ? 0 : mudancas.length - 1;
     } else {
@@ -262,7 +266,14 @@ function revelar(indice) {
     const lado = editor.getModifiedEditor();
     lado.setPosition({ lineNumber: inicio(m), column: 1 });
     lado.revealLinesInCenterIfOutsideViewport(inicio(m), fimDe(m));
+    marcarMudanca(m);
     enviar({ tipo: 'mudancaAtual', indice, total: mudancas.length });
+}
+
+function marcarMudanca(m) {
+    // Em remoções sem linha no lado modificado, marque a âncora do trecho removido.
+    alvoModificado(m ? inicio(m) : null);
+    alvoOriginal(duasColunas && m?.originalEndLineNumber ? m.originalStartLineNumber : null);
 }
 
 function publicarOcorrencias() {
@@ -281,6 +292,7 @@ function revelarOcorrencia(alvo) {
     if (alvo.original) editor.getModifiedEditor().setPosition({ lineNumber: inicio(mudancas[atual]), column: 1 });
     lado.setPosition(alvo.faixa.getStartPosition());
     lado.revealRangeInCenterIfOutsideViewport(alvo.faixa);
+    marcarMudanca(mudancas[atual]);
     enviar({ tipo: 'mudancaAtual', indice: atual, total: mudancas.length });
 }
 
@@ -314,6 +326,7 @@ function diferencasAtualizadas() {
     conflito.diferencasAtualizadas();
     const lista = editor.getLineChanges() ?? [];
     mudancas = lista;
+    if (!conflito.ativo()) marcarMudanca(lista[atual]);
     enviar({
         tipo: 'carregado',
         carga,
@@ -432,6 +445,7 @@ host?.addEventListener('message', ({ data: mensagem }) => {
         case 'escolher': conflito?.escolherNoAtual(dados.escolha); break;
         case 'limpar': limpar(); break;
         case 'navegar': navegar(dados.passo); break;
+        case 'navegarMudanca': conflito?.navegarMudanca(dados.passo); break;
         case 'navegarOcorrencia': navegarOcorrencia(dados.passo); break;
         case 'salvo': conflito?.salvo(); textoSalvo = modelos?.modified.getValue() ?? ''; sujo = false; enviar({ tipo: 'alterado', sujo: false }); break;
         case 'pedirTexto': enviar({ tipo: 'texto', pedido: dados.pedido, texto: conflito?.ativo() ? conflito.texto() : modelos?.modified.getValue() ?? '' }); break;

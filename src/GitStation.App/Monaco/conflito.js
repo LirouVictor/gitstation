@@ -4,6 +4,7 @@
 // escolha pode ser trocada quantas vezes for preciso. Os botões agem no conflito atual (setas, F7, clique ou cursor).
 
 import { criarRealceDeConflito, filtrarLinhasDoConflito } from './realce-conflito.js';
+import { criarAlvoDaNavegacao } from './alvo-da-navegacao.js';
 import { ligarRolagemDoConflito } from './rolagem-conflito.js';
 import { commitNaLinha, dicaDaLinha, dicaDoTrecho } from './origens-conflito.js';
 import { criarComparacaoComBase } from './comparacao-base.js';
@@ -58,7 +59,10 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
     let rolagem;
     let modelo = null;
     let avisos = null;
+    let alvoResultado;
+    const alvosSuperiores = new WeakMap();
     let atual = 0;
+    let mudancaAtual = -1;
     let soConflitos = false;
     let mostrarPaineis = true;
     let origens = null;
@@ -110,6 +114,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         lembrarFoco(resultado);
         observarTamanho(area, resultado);
         avisos = resultado.createDecorationsCollection();
+        alvoResultado = criarAlvoDaNavegacao(resultado);
         const comando = resultado.addCommand(0, (_, numero, escolha) => escolher(numero, escolha));
         const selecionar = resultado.addCommand(0, (_, numero) => definirAtual(numero, true));
         resultado.onDidChangeModelContent(atualizar);
@@ -249,6 +254,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
     function definirAtual(numero, revelarResultado) {
         atual = numero;
         const lugar = todos().find((c) => c.numero === numero);
+        alvoResultado(lugar?.linha, true);
         rolagem.suspender(() => {
             if (revelarResultado && lugar) {
                 resultado.setPosition({ lineNumber: lugar.linha, column: 1 });
@@ -259,14 +265,27 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         enviar({ tipo: 'conflitoAtual', numero, total: dados?.conflitos.length ?? 0, escolha: escolhidos.get(numero)?.escolha ?? null });
     }
 
+    function ladosSuperiores() {
+        if (!comparacao.ativa()) return [diff.getOriginalEditor(), diff.getModifiedEditor()];
+        const [esquerda, , direita] = comparacao.editores();
+        return [esquerda, direita];
+    }
+
+    function marcarEmCima(editor, linha, conflito) {
+        if (!alvosSuperiores.has(editor)) alvosSuperiores.set(editor, criarAlvoDaNavegacao(editor));
+        alvosSuperiores.get(editor)(linha, conflito);
+    }
+
     /// Rola os painéis superiores para o conflito selecionado.
     function revelarEmCima(numero) {
         const c = dados?.conflitos.find((x) => x.numero === numero);
         if (!c) return;
-        const [esquerda, , direita] = comparacao.ativa() ? comparacao.editores() : [diff.getOriginalEditor(), null, diff.getModifiedEditor()];
+        const [esquerda, direita] = ladosSuperiores();
         const lados = [[esquerda, c.atualIni, c.atualLen], [direita, c.entrandoIni, c.entrandoLen]];
-        for (const [editor, ini, len] of lados)
+        for (const [editor, ini, len] of lados) {
+            marcarEmCima(editor, ini >= 0 ? ini + 1 : null, true);
             if (ini >= 0) editor.revealLinesInCenter(ini + 1, ini + Math.max(1, len), monaco.editor.ScrollType.Immediate);
+        }
     }
 
     function atualizarExibicao(avisosAgora, mudouDiff = false) {
@@ -313,6 +332,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
                 overviewRuler: { color: '#e45565', position: monaco.editor.OverviewRulerLane.Full } },
         })));
         rolagem.suspender(() => atualizarExibicao(avisosAgora));
+        alvoResultado(avisosAgora.get(atual) ?? faixaEscolhida(atual)?.startLineNumber, true);
         mudou.fire();
         enviar({ tipo: 'pendentes', total: avisosAgora.size, sujo: modelo.getAlternativeVersionId() !== dados.versao });
         if (atual) enviar({ tipo: 'conflitoAtual', numero: atual, total: dados.conflitos.length, escolha: escolhidos.get(atual)?.escolha ?? null });
@@ -355,6 +375,23 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
         definirAtual(lista[proximo].numero, true);
     }
 
+    function navegarMudanca(passo) {
+        if (!dados || !mostrarPaineis || soConflitos) return;
+        const mudancas = diff.getLineChanges() ?? [];
+        if (!mudancas.length) return;
+        mudancaAtual = mudancas[mudancaAtual]
+            ? (mudancaAtual + passo + mudancas.length) % mudancas.length
+            : passo > 0 ? 0 : mudancas.length - 1;
+        const m = mudancas[mudancaAtual];
+        const [esquerda, direita] = ladosSuperiores();
+        const anterior = m.originalEndLineNumber ? m.originalStartLineNumber : null;
+        const posterior = m.modifiedEndLineNumber ? m.modifiedStartLineNumber : null;
+        marcarEmCima(esquerda, anterior, false);
+        marcarEmCima(direita, posterior, false);
+        const [editor, linha] = posterior == null ? [esquerda, anterior] : [direita, posterior];
+        editor.revealLineInCenter(linha, monaco.editor.ScrollType.Immediate);
+    }
+
     return {
         mostrar(novos, uri) {
             criarResultado();
@@ -367,6 +404,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
             escolhidos.clear();
             ultimaLinha.clear();
             atual = 0;
+            mudancaAtual = -1;
             pendentesExibidos = null;
             modelo = monaco.editor.createModel(novos.resultado, undefined, uri);
             modelo.setEOL(monaco.editor.EndOfLineSequence.LF);
@@ -440,12 +478,16 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
             if (comparacao.ativa()) rolagem.suspender(() => atualizarExibicao(pendentes(), true));
         },
         editorDoResultado: () => dados ? resultado : null,
-        diferencasAtualizadas() { rolagem?.suspender(() => atualizarExibicao(pendentes(), true)); },
+        diferencasAtualizadas() {
+            mudancaAtual = -1;
+            rolagem?.suspender(() => atualizarExibicao(pendentes(), true));
+        },
         filtrar(valor) {
             if (soConflitos === valor) return;
             soConflitos = valor;
             rolagem?.suspender(() => atualizarExibicao(pendentes(), true));
             if (soConflitos && !pendentes().has(atual)) navegar(1);
+            else if (soConflitos) rolagem.suspender(() => revelarEmCima(atual));
         },
         opcoes(o) {
             manterPosicaoVisual(resultado, () => resultado?.updateOptions(o));
@@ -456,6 +498,7 @@ export function ligarConflito(monaco, diff, enviar, opcoesDoEditor, lembrarFoco)
             resultado?.trigger('gitstation', acao, null);
         },
         navegar,
+        navegarMudanca,
         texto: () => modelo?.getValue() ?? '',
         escolherNoAtual(escolha) {
             if (atual) escolher(atual, escolha);

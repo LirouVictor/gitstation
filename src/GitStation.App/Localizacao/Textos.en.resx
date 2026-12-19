@@ -83,6 +83,8 @@
   <data name="ConflitoAmbosEstado" xml:space="preserve"><value>both ({0} first)</value></data>
   <data name="ConflitoAmbosPrimeiro" xml:space="preserve"><value>Both ({0} first)</value></data>
   <data name="ConflitoAnterior" xml:space="preserve"><value>Previous conflict</value></data>
+  <data name="ConflitoNavegacaoMudancas" xml:space="preserve"><value>Changes</value></data>
+  <data name="ConflitoNavegacaoConflitos" xml:space="preserve"><value>Conflicts</value></data>
   <data name="ConflitoAnteriorDica" xml:space="preserve"><value>Previous conflict (Shift+F7 or Alt+↑)</value></data>
   <data name="ConflitoBinario" xml:space="preserve"><value>{0} is a binary file. Its two versions cannot be combined.</value></data>
   <data name="ConflitoContagem" xml:space="preserve"><value>Conflict {0} of {1}   ·   {2}</value></data>

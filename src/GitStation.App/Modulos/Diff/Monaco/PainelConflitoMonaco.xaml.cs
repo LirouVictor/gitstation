@@ -150,15 +150,21 @@ public partial class PainelConflitoMonaco : UserControl
         AtualizarBaseAsync().SemEsperar();
     }
 
-    void EnviarOpcoes() => _ponte.Enviar("opcoes", new
+    void EnviarOpcoes()
     {
-        Recolher = ChaveRecolher.IsChecked == true,
-        IgnorarEspacos = ChaveEspacos.IsChecked == true,
-        UmaColuna = false,
-        Quebrar = ChaveQuebrar.IsChecked == true,
-        SoConflitos = ChaveSoConflitos.IsChecked == true,
-        MostrarPaineis = ChavePaineis.IsChecked,
-    });
+        var soConflitos = ChaveSoConflitos.IsChecked;
+        var mostrarPaineis = ChavePaineis.IsChecked;
+        NavegacaoDeMudancas.IsEnabled = mostrarPaineis && !soConflitos;
+        _ponte.Enviar("opcoes", new
+        {
+            Recolher = ChaveRecolher.IsChecked == true,
+            IgnorarEspacos = ChaveEspacos.IsChecked == true,
+            UmaColuna = false,
+            Quebrar = ChaveQuebrar.IsChecked == true,
+            SoConflitos = soConflitos,
+            MostrarPaineis = mostrarPaineis,
+        });
+    }
 
     void AoSalvar(object sender, RoutedEventArgs e) => PediuSalvar?.Invoke();
 
@@ -179,6 +185,8 @@ public partial class PainelConflitoMonaco : UserControl
 
 
     void AoAnterior(object sender, RoutedEventArgs e) => Ir(-1);
+    void AoMudancaAnterior(object sender, RoutedEventArgs e) => _ponte.Enviar("navegarMudanca", new { Passo = -1 });
+    void AoProximaMudanca(object sender, RoutedEventArgs e) => _ponte.Enviar("navegarMudanca", new { Passo = 1 });
 
     void AoProximo(object sender, RoutedEventArgs e) => Ir(1);
 

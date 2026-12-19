@@ -64,6 +64,16 @@ body.conflito #diff .diffOverviewRuler { visibility: hidden; }
 .gs-conflito-lado { background: color-mix(in srgb, var(--conflito, #ff5f70) 27%, transparent); }
 .gs-conflito-margem { box-sizing: border-box; border-left: 3px solid var(--conflito, #ff5f70); }
 .gs-conflito-escolhido { background: var(--escolhido, rgba(0, 150, 255, 0.10)); }
+.gs-alvo-mudanca { --contorno-do-alvo: var(--texto, #d4d4d4); }
+.gs-alvo-conflito { --contorno-do-alvo: var(--conflito, #ff5f70); }
+.gs-alvo-linha {
+    box-shadow: inset 0 2px var(--contorno-do-alvo), inset 0 -2px var(--contorno-do-alvo);
+    pointer-events: none;
+}
+.monaco-editor .line-numbers.gs-alvo-numero {
+    font-weight: bold;
+    box-shadow: inset 3px 0 var(--contorno-do-alvo);
+}
 /* Régua do diff = a barra de rolagem: sem fundo próprio (fica no fundo do editor) e com o indicador arredondado, como as barras finas do VS Code. */
 .monaco-diff-editor .diffOverview { background: transparent !important; }
 .monaco-diff-editor .diffOverview .diffViewport { border-radius: 4px; }

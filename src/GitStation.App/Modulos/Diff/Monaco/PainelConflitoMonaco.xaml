@@ -12,8 +12,6 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <!-- Mesmo molde do PainelMonaco (diff): uma linha de barra (navegação e ações à esquerda, Exibir e Salvar à direita),
-         cabeçalhos "rótulo • detalhe" e o editor. -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -21,33 +19,23 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Pílulas como no diff: cada lado na cor do cabeçalho dele (atual em vermelho, o que vem em verde-água), "{loc:Texto ConflitoAmbos}" em roxo,
-             navegação em azul. A esquerda quebra linha quando falta largura, para nada ficar por baixo de "Exibir" e "Salvar". -->
         <Grid Margin="0,0,0,6">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <WrapPanel x:Name="FerramentasEsquerda" Orientation="Horizontal">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <WrapPanel Orientation="Horizontal">
                 <Border Style="{StaticResource FichaDiff}" VerticalAlignment="Center" Margin="0,0,6,4">
                     <TextBlock x:Name="TextoFicha" Foreground="{DynamicResource Tema.TextoForte}" FontWeight="SemiBold" Text="{loc:Texto Carregando}"/>
                 </Border>
-                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto ConflitoAnterior}" ToolTip="{loc:Texto ConflitoAnteriorDica}" Icone="ChevronUp24" Click="AoAnterior"/>
-                <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto ConflitoProximo}" ToolTip="{loc:Texto ConflitoProximoDica}" Icone="ChevronDown24" Click="AoProximo" Margin="0,0,12,4"/>
-                <c:Pilula x:Name="BotaoAtual" Style="{StaticResource AcaoDiff}" Icone="ArrowLeft24" Tom="Vermelho" Click="AoEscolher" Tag="atual"/>
-                <c:Pilula x:Name="BotaoEntrando" Style="{StaticResource AcaoDiff}" Icone="ArrowRight24" Tom="Verde" Click="AoEscolher" Tag="entrando"/>
-                <c:Pilula x:Name="BotaoDois" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoAmbos}" Icone="Merge24" Tom="Roxo" Margin="0,0,12,4" ToolTip="{loc:Texto ConflitoAmbosDica}">
-                    <c:Pilula.Menu>
-                        <ContextMenu>
-                            <MenuItem x:Name="MenuDois" Click="AoEscolher" Tag="atualDepois"/>
-                            <MenuItem x:Name="MenuDoisInvertido" Click="AoEscolher" Tag="entrandoDepois"/>
-                        </ContextMenu>
-                    </c:Pilula.Menu>
-                </c:Pilula>
-                <c:Pilula x:Name="BotaoDesfazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoDesfazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoDesfazerDica}" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,4,4"/>
-                <c:Pilula x:Name="BotaoRefazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoRefazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoRefazerDica}" Icone="ArrowRedo24" Click="AoRefazer"/>
-                <c:Pilula x:Name="BotaoAlteracoesDoCommit" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoAlteracoesDoCommit}"
-                          Icone="DocumentSplitHint24" Tom="Neutro" Visibility="Collapsed" Click="AoAlteracoesDoCommit"
-                          ToolTip="{loc:Texto ConflitoAlteracoesDoCommitDica}"/>
-                <TextBlock x:Name="EstadoDasOrigens" Style="{StaticResource Texto.Legenda}" Visibility="Collapsed"
-                           VerticalAlignment="Center" Margin="4,0,6,4" AutomationProperties.LiveSetting="Polite"/>
+                <StackPanel x:Name="NavegacaoDeMudancas" Orientation="Horizontal" Margin="0,0,8,0">
+                    <TextBlock Style="{StaticResource Texto.Legenda}" Text="{loc:Texto ConflitoNavegacaoMudancas}" VerticalAlignment="Center" Margin="0,0,4,4"/>
+                    <c:Pilula x:Name="BotaoMudancaAnterior" Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto DiffMudancaAnterior}" ToolTip="{loc:Texto DiffMudancaAnterior}" Icone="ChevronUp24" Click="AoMudancaAnterior"/>
+                    <c:Pilula x:Name="BotaoProximaMudanca" Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto DiffProximaMudanca}" ToolTip="{loc:Texto DiffProximaMudanca}" Icone="ChevronDown24" Click="AoProximaMudanca"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
+                    <TextBlock Style="{StaticResource Texto.Legenda}" Text="{loc:Texto ConflitoNavegacaoConflitos}" VerticalAlignment="Center" Margin="0,0,4,4"/>
+                    <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto ConflitoAnterior}" ToolTip="{loc:Texto ConflitoAnteriorDica}" Icone="ChevronUp24" Click="AoAnterior"/>
+                    <c:Pilula Style="{StaticResource NavegacaoDiff}" Texto="{loc:Texto ConflitoProximo}" ToolTip="{loc:Texto ConflitoProximoDica}" Icone="ChevronDown24" Click="AoProximo"/>
+                </StackPanel>
             </WrapPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                 <c:Pilula x:Name="BotaoExibir" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto DiffExibir}" Icone="Eye24" Tom="Neutro">
@@ -68,6 +56,29 @@
                 <c:Pilula x:Name="Salvar" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoSalvar}" Icone="DocumentCheckmark24" Tom="Destaque" Preenchida="True"
                           ToolTip="Ctrl+S" Click="AoSalvar" Margin="0,0,0,4"/>
             </StackPanel>
+            <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,2,0,0">
+                <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
+                    <c:Pilula x:Name="BotaoAtual" Style="{StaticResource AcaoDiff}" Icone="ArrowLeft24" Tom="Vermelho" Click="AoEscolher" Tag="atual"/>
+                    <c:Pilula x:Name="BotaoEntrando" Style="{StaticResource AcaoDiff}" Icone="ArrowRight24" Tom="Verde" Click="AoEscolher" Tag="entrando"/>
+                    <c:Pilula x:Name="BotaoDois" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoAmbos}" Icone="Merge24" Tom="Roxo" ToolTip="{loc:Texto ConflitoAmbosDica}">
+                        <c:Pilula.Menu>
+                            <ContextMenu>
+                                <MenuItem x:Name="MenuDois" Click="AoEscolher" Tag="atualDepois"/>
+                                <MenuItem x:Name="MenuDoisInvertido" Click="AoEscolher" Tag="entrandoDepois"/>
+                            </ContextMenu>
+                        </c:Pilula.Menu>
+                    </c:Pilula>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
+                    <c:Pilula x:Name="BotaoDesfazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoDesfazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoDesfazerDica}" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,4,4"/>
+                    <c:Pilula x:Name="BotaoRefazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoRefazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoRefazerDica}" Icone="ArrowRedo24" Click="AoRefazer"/>
+                </StackPanel>
+                <c:Pilula x:Name="BotaoAlteracoesDoCommit" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoAlteracoesDoCommit}"
+                          Icone="DocumentSplitHint24" Tom="Neutro" Visibility="Collapsed" Click="AoAlteracoesDoCommit"
+                          ToolTip="{loc:Texto ConflitoAlteracoesDoCommitDica}"/>
+                <TextBlock x:Name="EstadoDasOrigens" Style="{StaticResource Texto.Legenda}" Visibility="Collapsed"
+                           VerticalAlignment="Center" Margin="4,0,6,4" AutomationProperties.LiveSetting="Polite"/>
+            </WrapPanel>
         </Grid>
 
         <Grid x:Name="Cabecalhos" Grid.Row="1" Margin="0,0,0,4">
