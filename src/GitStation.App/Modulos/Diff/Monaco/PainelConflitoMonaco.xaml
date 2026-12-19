@@ -56,19 +56,17 @@
                 <c:Pilula x:Name="Salvar" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoSalvar}" Icone="DocumentCheckmark24" Tom="Destaque" Preenchida="True"
                           ToolTip="Ctrl+S" Click="AoSalvar" Margin="0,0,0,4"/>
             </StackPanel>
-            <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,2,0,0">
-                <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
-                    <c:Pilula x:Name="BotaoAtual" Style="{StaticResource AcaoDiff}" Icone="ArrowLeft24" Tom="Vermelho" Click="AoEscolher" Tag="atual"/>
-                    <c:Pilula x:Name="BotaoEntrando" Style="{StaticResource AcaoDiff}" Icone="ArrowRight24" Tom="Verde" Click="AoEscolher" Tag="entrando"/>
-                    <c:Pilula x:Name="BotaoDois" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoAmbos}" Icone="Merge24" Tom="Roxo" ToolTip="{loc:Texto ConflitoAmbosDica}">
-                        <c:Pilula.Menu>
-                            <ContextMenu>
-                                <MenuItem x:Name="MenuDois" Click="AoEscolher" Tag="atualDepois"/>
-                                <MenuItem x:Name="MenuDoisInvertido" Click="AoEscolher" Tag="entrandoDepois"/>
-                            </ContextMenu>
-                        </c:Pilula.Menu>
-                    </c:Pilula>
-                </StackPanel>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,2,8,0">
+                <c:Pilula x:Name="BotaoAtual" Style="{StaticResource AcaoDiff}" Icone="ArrowLeft24" Tom="Vermelho" Click="AoEscolher" Tag="atual"/>
+                <c:Pilula x:Name="BotaoEntrando" Style="{StaticResource AcaoDiff}" Icone="ArrowRight24" Tom="Verde" Click="AoEscolher" Tag="entrando"/>
+                <c:Pilula x:Name="BotaoDois" Style="{StaticResource AcaoDiff}" Texto="{loc:Texto ConflitoAmbos}" Icone="Merge24" Tom="Roxo" ToolTip="{loc:Texto ConflitoAmbosDica}" Margin="0,0,12,4">
+                    <c:Pilula.Menu>
+                        <ContextMenu>
+                            <MenuItem x:Name="MenuDois" Click="AoEscolher" Tag="atualDepois"/>
+                            <MenuItem x:Name="MenuDoisInvertido" Click="AoEscolher" Tag="entrandoDepois"/>
+                        </ContextMenu>
+                    </c:Pilula.Menu>
+                </c:Pilula>
                 <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
                     <c:Pilula x:Name="BotaoDesfazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoDesfazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoDesfazerDica}" Icone="ArrowUndo24" Click="AoDesfazer" Margin="0,0,4,4"/>
                     <c:Pilula x:Name="BotaoRefazer" Style="{StaticResource AcaoDiff}" Compacta="True" Texto="{loc:Texto ConflitoRefazer}" Tom="Neutro" ToolTip="{loc:Texto ConflitoRefazerDica}" Icone="ArrowRedo24" Click="AoRefazer"/>
