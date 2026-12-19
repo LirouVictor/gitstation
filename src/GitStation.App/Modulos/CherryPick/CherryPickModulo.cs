@@ -61,9 +61,9 @@ public static class CherryPickExtensoes
         servicos.TryAddSingleton<JanelaConflito.Fabrica>();
         servicos.AddTransient(sp => CriarJanela<JanelaCherryPick, JanelaCherryPickViewModel>(sp));
         servicos.AddTransient(sp => CriarJanela<JanelaFila, FilaViewModel>(sp));
-        servicos.AddSingleton(new RegistroDeJanela(CherryPickModulo.JanelaDoHistorico, typeof(JanelaCherryPick)));
-        servicos.AddSingleton(new RegistroDeJanela(CherryPickModulo.JanelaDeConsulta, typeof(JanelaCherryPick)));
-        servicos.AddSingleton(new RegistroDeJanela(JanelaCherryPickViewModel.IdDaFila, typeof(JanelaFila)));
+        servicos.AddSingleton(new RegistroDeJanela(CherryPickModulo.JanelaDoHistorico, typeof(JanelaCherryPick), Independente: true));
+        servicos.AddSingleton(new RegistroDeJanela(CherryPickModulo.JanelaDeConsulta, typeof(JanelaCherryPick), Independente: true, PermiteVarias: true));
+        servicos.AddSingleton(new RegistroDeJanela(JanelaCherryPickViewModel.IdDaFila, typeof(JanelaFila), Independente: true));
         servicos.AddSingleton<ExploradorGit>();
         servicos.AddJanela<JanelaExploradorGit>(JanelaExploradorGit.Id);
         servicos.AddSingleton(new RegistroDeJanela(JanelaExploradorGit.IdReflog, typeof(JanelaExploradorGit)));

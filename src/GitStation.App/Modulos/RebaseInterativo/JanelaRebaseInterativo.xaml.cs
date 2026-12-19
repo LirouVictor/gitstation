@@ -54,6 +54,8 @@ public partial class JanelaRebaseInterativo : JanelaBase, IJanelaComParametro, I
     /// <summary>Depois que o rebase começa: onde ele está (para a Saída). Nulo se nada começou.</summary>
     public object? Resultado { get; private set; }
 
+    internal string? Repositorio => _projeto?.Caminho;
+
     internal EditorDoPlano? Editor => _editor;
 
     internal IReadOnlyList<LinhaDoPlano> Linhas => _linhas;

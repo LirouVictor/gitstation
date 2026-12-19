@@ -1,3 +1,6 @@
+using System.IO;
+using System.Windows;
+using GitStation.App.Controles;
 using GitStation.App.Localizacao;
 using GitStation.App.Modulos.OperacoesLote.Formulario;
 using GitStation.App.Modulos.RebaseInterativo;
@@ -13,13 +16,14 @@ public enum AtalhoDeRebase { EditarMensagem, SquashComAnterior, Descartar }
 
 public sealed partial class AcoesGitAvancadas
 {
+    readonly HashSet<string> _fluxosDeRebase = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>
     /// Abre a tela do rebase interativo. Se um rebase começado pelo app ficou pela metade neste projeto, abre nele.
     /// Ao fechar, o resumo vai para a Saída e a situação do projeto é lida de novo.
     /// </summary>
-    public Task RebaseAsync(Projeto projeto, string? primeiroCommit = null, Func<Task>? recarregar = null) => acoes.Proteger(async () =>
+    public Task RebaseAsync(Projeto projeto, string? primeiroCommit = null, Func<Task>? recarregar = null) => ComRebaseAsync(projeto, async () =>
     {
-        if (coordenador.EmAndamento) return;
         var repo = projeto.Caminho;
         if (await execucao.EmAndamentoAsync(repo) is { } emAndamento)
         {
@@ -64,9 +68,8 @@ public sealed partial class AcoesGitAvancadas
     /// Editar mensagem, squash com o anterior ou descartar um commit: um formulário curto e o rebase roda direto, com backup.
     /// Se parar (conflito), abre a tela do rebase na parada. A opção "revisar" abre o plano montado na tela cheia.
     /// </summary>
-    public Task AtalhoDeRebaseAsync(Projeto projeto, string hash, AtalhoDeRebase atalho, Func<Task>? recarregar = null) => acoes.Proteger(async () =>
+    public Task AtalhoDeRebaseAsync(Projeto projeto, string hash, AtalhoDeRebase atalho, Func<Task>? recarregar = null) => ComRebaseAsync(projeto, async () =>
     {
-        if (coordenador.EmAndamento) return;
         var repo = projeto.Caminho;
         if (await execucao.EmAndamentoAsync(repo) is { } emAndamento)
         {
@@ -103,6 +106,25 @@ public sealed partial class AcoesGitAvancadas
         }
         await RodarAtalhoAsync(projeto, new PedidoDeRebase(previa.Valor, editor.Passos, editor.MensagensEditadas, new OpcoesDoRebase()), recarregar);
     });
+
+    Task ComRebaseAsync(Projeto projeto, Func<Task> executar) => acoes.Proteger(async () =>
+    {
+        var caminho = CaminhoDoRebase(projeto.Caminho);
+        if (_fluxosDeRebase.Contains(caminho))
+        {
+            var aberta = Application.Current.Windows.OfType<JanelaRebaseInterativo>().FirstOrDefault(j =>
+                !j.Fechando && j.Repositorio is { } repo && StringComparer.OrdinalIgnoreCase.Equals(CaminhoDoRebase(repo), caminho));
+            if (aberta is not null) ServicoDeJanelas.Restaurar(aberta);
+            return;
+        }
+        if (coordenador.EmAndamento) return;
+
+        _fluxosDeRebase.Add(caminho);
+        try { await executar(); }
+        finally { _fluxosDeRebase.Remove(caminho); }
+    });
+
+    static string CaminhoDoRebase(string repo) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(repo));
 
     static PedidoDeFormulario FormularioDoAtalho(PreviaDoRebase previa, EditorDoPlano editor, string hash, AtalhoDeRebase atalho)
     {

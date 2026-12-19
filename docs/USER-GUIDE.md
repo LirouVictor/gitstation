@@ -86,6 +86,8 @@ Drag the divider above the changed files up or down to give more room to the fil
 
 Open **Interactive rebase…** from the repository menu or the Ctrl+K palette, or start from a commit in the history. The plan lists each commit with its action in a colored tag (Keep, Reword, Edit, Squash, Fixup, Drop, Exec and Break), changed with the buttons, the right-click menu or the letter (P, R, E, S, F, D, X, B).
 
+Minimize the rebase window to check another branch in **History** while keeping your plan or paused rebase open. Restore the window from the taskbar or open **Interactive rebase…** again for the same repository.
+
 - Reorder by dragging, with **Move up** and **Move down** or with Alt+arrows, also with several commits selected. Ctrl+Z and Ctrl+Y undo and redo everything.
 - Next to the plan are the message (editable for Reword and Squash), the files and the diff of the selected commit, and the **Result** column with the final commits. **Enlarge diff** gives the diff the whole width.
 - **Insert commit…** adds a commit from another branch or tag, applied like a cherry-pick.
@@ -124,6 +126,8 @@ To discard a conflicted file, select it in the local diff and confirm **Discard*
 In **Resolve conflicts**, your code is at the top left, the incoming one (merged branch, rebase, cherry-pick or stash) at the top right and the editable result below. The result opens from the working-tree file, including saved partial resolutions. The internal resolver compares the base and both sides with Apache Subversion's diff3 engine. It uses the result to narrow or resolve the Git conflict blocks still present in the working file, and writes the resolution when you save. The buttons above each conflict and on the bar (**Alt+1**, **Alt+2**, **Both**) choose the side, and each top pane has **Blame** and **File history** for its side. **Save and mark resolved** (Ctrl+S) checks the file and the repository before writing and running `git add`. **View → Conflicts only** hides everything but the pending conflicts.
 
 Scroll any of the three conflict panes to follow the corresponding lines in the others. Right-click a file in the conflict list and choose **Export conflicted file…** to save a copy of the working-tree file, including conflict markers and saved edits.
+
+Minimize the internal conflict editor or the cherry-pick window to use the dashboard. Open **History** for the same repository, then select a branch in the history filters without checking it out. Each history opens in its own window. Restore the editor or the cherry-pick window from the Windows taskbar to pick up where you left off.
 
 For a cherry-pick text conflict, **Commit changes** opens a read-only comparison of the cherry-pick base and the incoming commit for that file. Additions and removals are marked there, while unchanged lines provide context. You can keep the comparison open while editing the resolution.
 

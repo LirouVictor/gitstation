@@ -8,6 +8,7 @@ using GitStation.App.Modulos.Diff.Conflito;
 using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.Core.Diff;
 using GitStation.TestKit;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GitStation.App.Tests;
 
@@ -109,37 +110,60 @@ public sealed class ConsultasNoConflitoTests
     }
 
     [Fact]
-    public void Minimizar_o_conflito_minimiza_a_principal_e_leva_a_decisao_junto()
+    public void Conflito_minimizado_aguarda_fechamento_e_deixa_abrir_historicos_independentes()
     {
-        WpfDeTeste.Executar(() =>
+        using var repo = RepositorioDescartavel.Criar();
+        WpfDeTeste.CarregarRecursosDoApp();
+        WpfDeTeste.ExecutarAsync(async () =>
         {
-            Window Fora() => new() { Style = new Style(typeof(Window)), Width = 200, Height = 150, Left = -3000, Top = 0, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual };
-            var principal = Fora();
-            var decisao = Fora();
-            var conflito = Fora();
+            var principal = new Window { Style = new Style(typeof(Window)) };
+            var app = Application.Current;
+            var principalAnterior = app.MainWindow;
+            app.MainWindow = principal;
+            using var servicos = new ServiceCollection().AddTransient<JanelaDeConsultaTeste>().BuildServiceProvider();
+            var janelas = new ServicoDeJanelas(servicos, [new("historico", typeof(JanelaDeConsultaTeste), Independente: true, PermiteVarias: true)]);
+            var fabrica = new JanelaConflito.Fabrica(new ServicoConflito(GitDeTeste.Criar()));
+            JanelaConflito? conflito = null;
             try
             {
                 principal.Show();
-                ServicoDeJanelas.CentralizarNaDona(decisao, principal, modal: true);
-                decisao.WindowStartupLocation = WindowStartupLocation.Manual;
-                decisao.Show();
-                ServicoDeJanelas.CentralizarNaDona(conflito, decisao, modal: true);
-                conflito.WindowStartupLocation = WindowStartupLocation.Manual;
-                conflito.Show();
-
+                var resolucao = fabrica.AbrirAsync(repo.Caminho, principal);
+                conflito = app.Windows.OfType<JanelaConflito>().Single();
                 conflito.WindowState = WindowState.Minimized;
 
-                principal.WindowState.Should().Be(WindowState.Minimized, "a dona de tudo minimiza e esconde a decisão e o conflito junto");
-                decisao.WindowState.Should().Be(WindowState.Normal);
-                conflito.WindowState.Should().Be(WindowState.Normal, "ao restaurar a principal, os dois voltam por cima dela");
+                janelas.Abrir("historico", "main");
+                janelas.Abrir("historico", "feature");
+
+                conflito.WindowState.Should().Be(WindowState.Minimized);
+                conflito.ShowInTaskbar.Should().BeTrue();
+                principal.WindowState.Should().Be(WindowState.Normal);
+                ServicoDeJanelas.Alcancavel(principal).Should().BeTrue();
+                app.Windows.OfType<JanelaDeConsultaTeste>().Select(j => j.Title).Should().BeEquivalentTo(new[] { "main", "feature" });
+                resolucao.IsCompleted.Should().BeFalse();
+
+                var reabertura = fabrica.AbrirAsync(repo.Caminho, principal);
+                app.Windows.OfType<JanelaConflito>().Should().ContainSingle().Which.Should().BeSameAs(conflito);
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                conflito.WindowState.Should().NotBe(WindowState.Minimized);
+                conflito.Close();
+                await Task.WhenAll(resolucao, reabertura);
             }
             finally
             {
-                conflito.Close();
-                decisao.Close();
+                conflito?.Close();
+                janelas.Fechar("historico");
+                janelas.Fechar("historico");
+                app.MainWindow = principalAnterior;
                 principal.Close();
             }
         });
+    }
+
+    sealed class JanelaDeConsultaTeste : Window, IJanelaComParametro
+    {
+        public JanelaDeConsultaTeste() => Style = new Style(typeof(Window));
+
+        public void Receber(object? parametro) => Title = (string)parametro!;
     }
 
     static ArquivoEmConflito Conflito()

@@ -41,8 +41,13 @@ public partial class JanelaConflito : FluentWindow
         Closed += (_, _) => _leituraDaPrevia.Cancelar();
         Loaded += async (_, _) =>
         {
-            Title = Barra.Title = Textos.Formatar("ConflitoTituloJanela", Path.GetFileName(repo.TrimEnd('\\', '/')), (await _servico.LerLadosAsync(repo)).Operacao);
-            await RecarregarAsync();
+            await _leituraDaPrevia.LerAsync(async cancelar =>
+            {
+                var lados = await _servico.LerLadosAsync(repo, cancelar);
+                if (cancelar.IsCancellationRequested) return;
+                Title = Barra.Title = Textos.Formatar("ConflitoTituloJanela", Path.GetFileName(repo.TrimEnd('\\', '/')), lados.Operacao);
+            });
+            if (IsVisible) await RecarregarAsync();
         };
     }
 
@@ -69,10 +74,9 @@ public partial class JanelaConflito : FluentWindow
         JanelaPrincipal.PreferenciasDaJanelaServico? preferencias = null, Core.Configuracoes.ServicoDeConfiguracoes? configuracoes = null,
         Core.Repos.IGit? git = null, Monaco.ServicoDoTemaDoEditor? temaDoEditor = null, IServicoDeJanelas? janelas = null)
     {
-        /// <summary>
-        /// Resolve na ferramenta de Configurações > Git e só volta quando ela fecha, como a janela do GitStation (modal):
-        /// quem chamou segue para "continuar" o merge, o rebase ou o cherry-pick.
-        /// </summary>
+        readonly Dictionary<string, (JanelaConflito Janela, Task Fechamento)> _abertas = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Resolve na ferramenta escolhida e espera seu fechamento antes de devolver o controle à operação.</summary>
         public async Task AbrirAsync(string repo, Window dona)
         {
             var atual = configuracoes?.Atual;
@@ -102,11 +106,34 @@ public partial class JanelaConflito : FluentWindow
                     finally { dona.IsEnabled = true; }
                     break;
                 default:
-                    var janela = Criar(repo);
-                    Controles.ServicoDeJanelas.CentralizarNaDona(janela, dona, modal: true);
-                    janela.ShowDialog();
+                    await MostrarEditorAsync(repo, dona);
                     break;
             }
+        }
+
+        async Task MostrarEditorAsync(string repo, Window origem)
+        {
+            var bloquearOrigem = origem != Application.Current.MainWindow && origem.IsEnabled;
+            if (bloquearOrigem) origem.IsEnabled = false;
+            try { await MostrarEditorAsync(repo); }
+            finally { if (bloquearOrigem) origem.IsEnabled = true; }
+        }
+
+        async Task MostrarEditorAsync(string repo)
+        {
+            var caminho = Path.TrimEndingDirectorySeparator(Path.GetFullPath(repo));
+            if (_abertas.TryGetValue(caminho, out var aberta))
+            {
+                ServicoDeJanelas.Restaurar(aberta.Janela);
+                await aberta.Fechamento;
+                return;
+            }
+
+            var janela = Criar(repo);
+            janela.Closed += (_, _) => _abertas.Remove(caminho);
+            var fechamento = ServicoDeJanelas.MostrarAteFecharAsync(janela);
+            if (janela.IsVisible) _abertas.Add(caminho, (janela, fechamento));
+            await fechamento;
         }
 
         static async Task EsperarProgramaAsync(AberturaDoDiff.Programa programa, Window dona)
@@ -134,10 +161,12 @@ public partial class JanelaConflito : FluentWindow
         }
     }
 
-    public async Task RecarregarAsync()
+    public Task RecarregarAsync() => _leituraDaPrevia.LerAsync(RecarregarAsync);
+
+    async Task RecarregarAsync(CancellationToken cancelar)
     {
-        _leituraDaPrevia.Cancelar();
-        var lista = await _servico.ListarAsync(_repo);
+        var lista = await _servico.ListarAsync(_repo, cancelar);
+        if (cancelar.IsCancellationRequested) return;
         if (!lista.EhOk)
         {
             await _dialogos.MostrarErroAsync(lista.Erro);

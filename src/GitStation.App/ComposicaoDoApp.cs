@@ -188,13 +188,13 @@ public static class ComposicaoDoApp
         servicos.AddJanela<JanelaDeStash>(AcoesGit.JanelaDeStash);
         servicos.AddJanela<JanelaDeStashPop>(AcoesGit.JanelaDeStashPop);
         servicos.AddJanela<Modulos.Patch.JanelaAplicarPatch>(Modulos.Patch.JanelaAplicarPatch.Id);
-        servicos.AddJanela<Modulos.RebaseInterativo.JanelaRebaseInterativo>(Modulos.RebaseInterativo.JanelaRebaseInterativo.Id);
+        servicos.AddJanela<Modulos.RebaseInterativo.JanelaRebaseInterativo>(Modulos.RebaseInterativo.JanelaRebaseInterativo.Id, independente: true);
         servicos.AddJanela<Modulos.Worktrees.JanelaDeWorktrees>(Modulos.Worktrees.JanelaDeWorktrees.Id);
         servicos.AddJanela<Modulos.Worktrees.JanelaNovaWorktree>(Modulos.Worktrees.JanelaNovaWorktree.Id);
         servicos.AddJanela<Modulos.Worktrees.JanelaRemoverWorktree>(Modulos.Worktrees.JanelaRemoverWorktree.Id);
         servicos.AddJanela<Modulos.Worktrees.JanelaNovaWorktreeEmLote>(Modulos.Worktrees.JanelaNovaWorktreeEmLote.Id);
         servicos.AddJanela<JanelaDeBisect>(JanelaDeBisect.Id);
-        servicos.AddJanela<JanelaDeDecisaoDeConflito>(ResolvedorDeConflitosWpf.JanelaId);
+        servicos.AddJanela<JanelaDeDecisaoDeConflito>(ResolvedorDeConflitosWpf.JanelaId, independente: true);
         servicos.AddTransient<PainelDeProjetos>();
         servicos.AddModuloOperacoesLote();
     }

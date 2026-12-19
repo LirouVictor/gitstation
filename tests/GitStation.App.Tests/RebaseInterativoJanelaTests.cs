@@ -2,10 +2,14 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
+using GitStation.App.Controles;
 using GitStation.App.Localizacao;
+using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.Diff.Monaco;
+using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Modulos.RebaseInterativo;
 using GitStation.Core.Armazenamento;
+using GitStation.Core.Interacao;
 using GitStation.Core.Operacoes.RebaseInterativo;
 using GitStation.TestKit;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +18,52 @@ namespace GitStation.App.Tests;
 
 public sealed class RebaseInterativoJanelaTests
 {
+    [Fact]
+    public void Rebase_minimizado_permite_consultar_historico_e_reabrir_o_mesmo_plano()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        repo.Commitar("a.txt", "a\n", "Primeiro");
+        var primeiro = repo.Rodar("rev-parse", "HEAD");
+        repo.Commitar("b.txt", "b\n", "Segundo");
+        ComServicosDoRebase(repo, async servicos =>
+        {
+            var acoes = servicos.GetRequiredService<AcoesGitAvancadas>();
+            var janelas = servicos.GetRequiredService<IServicoDeJanelas>();
+            var projeto = repo.ComoProjeto();
+            var principal = new Window { Style = new Style(typeof(Window)) };
+            principal.Show();
+            var fluxo = acoes.RebaseAsync(projeto, primeiro);
+            try
+            {
+                await EsperarAsync(() => Application.Current.Windows.OfType<JanelaRebaseInterativo>().Any(j => j.IsVisible));
+                var rebase = Application.Current.Windows.OfType<JanelaRebaseInterativo>().Single(j => j.IsVisible);
+                rebase.Lista.SelectedIndex = 1;
+                rebase.AplicarAcao(AcaoDoPasso.Drop);
+                rebase.WindowState = WindowState.Minimized;
+
+                rebase.ShowInTaskbar.Should().BeTrue();
+                rebase.Owner.Should().BeNull();
+                ServicoDeJanelas.Alcancavel(principal).Should().BeTrue();
+                janelas.Abrir(CherryPickModulo.JanelaDeConsulta, projeto);
+                Application.Current.Windows.OfType<JanelaCherryPick>().Should().ContainSingle(j => j.IsVisible);
+                rebase.WindowState.Should().Be(WindowState.Minimized);
+                fluxo.IsCompleted.Should().BeFalse();
+
+                await acoes.RebaseAsync(projeto, primeiro);
+                await EsperarAsync(() => rebase.WindowState != WindowState.Minimized);
+                Application.Current.Windows.OfType<JanelaRebaseInterativo>().Should().ContainSingle(j => j.IsVisible);
+                rebase.Linhas[1].Passo.Acao.Should().Be(AcaoDoPasso.Drop);
+            }
+            finally
+            {
+                janelas.Fechar(CherryPickModulo.JanelaDeConsulta);
+                janelas.Fechar(JanelaRebaseInterativo.Id);
+                principal.Close();
+                await fluxo;
+            }
+        });
+    }
+
     [Fact]
     public void Plano_aplica_autosquash_troca_acoes_desfaz_e_confere_o_texto()
     {
@@ -191,6 +241,27 @@ public sealed class RebaseInterativoJanelaTests
 
     static void ComJanelaDoRebase(RepositorioDescartavel repo, string baseDoRebase, Func<JanelaRebaseInterativo, Task> verificar)
     {
+        ComServicosDoRebase(repo, async servicos =>
+        {
+            var previa = await servicos.GetRequiredService<PreparoDoRebase>().PrepararAsync(repo.Caminho, baseDoRebase);
+            previa.EhOk.Should().BeTrue(previa.EhOk ? "" : previa.Erro.Causa);
+            var janela = servicos.GetRequiredService<JanelaRebaseInterativo>();
+            janela.Receber(new PedidoDoRebaseInterativo(repo.ComoProjeto(), previa.Valor));
+            janela.ShowActivated = janela.ShowInTaskbar = false;
+            janela.WindowStartupLocation = WindowStartupLocation.Manual;
+            janela.Left = -3000;
+            janela.Show();
+            try
+            {
+                await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                await verificar(janela);
+            }
+            finally { if (janela.IsVisible) janela.Close(); }
+        });
+    }
+
+    static void ComServicosDoRebase(RepositorioDescartavel repo, Func<IServiceProvider, Task> verificar)
+    {
         // O git do app usa a configuração da máquina: no CI não há nome e e-mail globais para criar commits.
         repo.Rodar("config", "user.name", "Teste");
         repo.Rodar("config", "user.email", "teste@gitstation.local");
@@ -203,22 +274,9 @@ public sealed class RebaseInterativoJanelaTests
             WpfDeTeste.ExecutarAsync(async () =>
             {
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
-                var previa = await servicos.GetRequiredService<PreparoDoRebase>().PrepararAsync(repo.Caminho, baseDoRebase);
-                previa.EhOk.Should().BeTrue(previa.EhOk ? "" : previa.Erro.Causa);
-                var janela = servicos.GetRequiredService<JanelaRebaseInterativo>();
-                janela.Receber(new PedidoDoRebaseInterativo(repo.ComoProjeto(), previa.Valor));
-                janela.ShowActivated = janela.ShowInTaskbar = false;
-                janela.WindowStartupLocation = WindowStartupLocation.Manual;
-                janela.Left = -3000;
-                janela.Show();
-                try
-                {
-                    await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-                    await verificar(janela);
-                }
+                try { await verificar(servicos); }
                 finally
                 {
-                    if (janela.IsVisible) janela.Close();
                     // Leituras de diff em curso (git na pasta do repositório) terminam antes de apagar o repositório.
                     await Task.Delay(800);
                 }
