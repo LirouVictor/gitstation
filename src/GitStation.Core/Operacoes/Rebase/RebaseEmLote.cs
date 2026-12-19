@@ -1,6 +1,10 @@
 namespace GitStation.Core.Operacoes.Rebase;
 
-public sealed record OpcoesDeRebase(string Base);
+public sealed record OpcoesDeRebase(string Base)
+{
+    internal bool SoOrigin => Base.StartsWith("origin/", StringComparison.Ordinal);
+    internal string NomeDaBranch => SoOrigin ? Base["origin/".Length..] : Base;
+}
 
 /// <param name="Sobre">Onde a branch foi rebaseada ("develop" ou "origin/develop").</param>
 public sealed record ResultadoDeRebase(string Sobre, bool SolucaoManual = false);
@@ -20,7 +24,7 @@ public sealed class RebaseEmLote(
     public override bool Destrutiva => true;
 
     protected override async Task<Erro?> ValidarAsync(OpcoesDeRebase opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
-        await consultas.NomeDeBranchValidoAsync(opcoes.Base, cancelar)
+        await consultas.NomeDeBranchValidoAsync(opcoes.NomeDaBranch, cancelar)
             ? Validar(opcoes, alvo)
             : new Erro(Mensagens.Formatar("BranchNomeInvalido", opcoes.Base));
 
@@ -35,16 +39,17 @@ public sealed class RebaseEmLote(
         if (await consultas.RebaseEmAndamentoAsync(repo, cancelar)) return ResultadoDoProjeto<ResultadoDeRebase>.Falha(Mensagens.Ler("RebaseJaHavia"), null, Mensagens.Ler("ConcluaOuAborte"));
 
         await consultas.AtualizarRefsAsync(repo, cancelar);
-        var temOrigin = await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + opcoes.Base, cancelar);
-        if (!temOrigin && !await consultas.RefExisteAsync(repo, "refs/heads/" + opcoes.Base, cancelar))
+        var baseBr = opcoes.NomeDaBranch;
+        var temOrigin = await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + baseBr, cancelar);
+        if (!temOrigin && (opcoes.SoOrigin || !await consultas.RefExisteAsync(repo, "refs/heads/" + baseBr, cancelar)))
             return ResultadoDoProjeto<ResultadoDeRebase>.Falha(Mensagens.Formatar("BranchNaoExiste", opcoes.Base));
 
         var guardou = await guarda.GuardarAsync(repo, Mensagens.Formatar("StashAntesDoRebase", atual, opcoes.Base), cancelar);
         if (!guardou.EhOk) return ResultadoDoProjeto<ResultadoDeRebase>.Falha(guardou.Erro);
 
-        var resultado = atual == opcoes.Base
-            ? await SoPullAsync(repo, opcoes.Base, temOrigin, cancelar)
-            : await RebasearAsync(projeto, atual, opcoes.Base, temOrigin, cancelar);
+        var resultado = atual == baseBr && !opcoes.SoOrigin
+            ? await SoPullAsync(repo, baseBr, temOrigin, cancelar)
+            : await RebasearAsync(projeto, atual, opcoes, temOrigin, cancelar);
         if (guardou.Valor is not { } hash) return resultado;
         return await guarda.DevolverAsync(repo, hash) switch
         {
@@ -75,12 +80,14 @@ public sealed class RebaseEmLote(
             : ResultadoDoProjeto<ResultadoDeRebase>.Falha(new Erro(Mensagens.Formatar("RebaseJaEstavaSemFf", baseBr), pull.Erro.ToString(), Mensagens.Ler("ResolvaManualmente")));
     }
 
-    async Task<ResultadoDoProjeto<ResultadoDeRebase>> RebasearAsync(Projeto projeto, string atual, string baseBr, bool temOrigin, CancellationToken cancelar)
+    async Task<ResultadoDoProjeto<ResultadoDeRebase>> RebasearAsync(Projeto projeto, string atual, OpcoesDeRebase opcoes, bool temOrigin, CancellationToken cancelar)
     {
         var repo = projeto.Caminho;
-        var (onto, nome, aviso) = await AtualizarBaseAsync(repo, baseBr, temOrigin, cancelar);
+        var (onto, nome, aviso) = opcoes.SoOrigin
+            ? ("refs/remotes/" + opcoes.Base, opcoes.Base, null)
+            : await AtualizarBaseAsync(repo, opcoes.Base, temOrigin, cancelar);
 
-        var rebase = await git.ExecutarAsync(Git.Em(repo).Comando("rebase").Argumento(onto).ComTimeout(ConsultasGit.TempoLongo), cancelar);
+        var rebase = await git.ExecutarAsync(Git.Em(repo).Comando("rebase").Opcao("--end-of-options").Argumento(onto).ComTimeout(ConsultasGit.TempoLongo), cancelar);
         var resultado = await DesfechoAsync(rebase, projeto, new(atual, onto, nome), cancelar);
         if (aviso is null || resultado.Situacao != Situacao.Ok) return resultado;
         return resultado with { Situacao = Situacao.Aviso, Mensagem = $"{resultado.Mensagem}; {aviso}" };

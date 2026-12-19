@@ -85,6 +85,19 @@ public sealed class CheckoutTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Origin_barra_nome_troca_para_local_que_ainda_existe()
+    {
+        Repo.Rodar("push", "origin", "--delete", "develop");
+        Repo.Rodar("update-ref", "-d", "refs/remotes/origin/develop");
+
+        var item = Unico(await Checkout().ExecutarAsync(new OpcoesDeCheckout("origin/develop")));
+
+        item.Situacao.Should().Be(Situacao.Ok);
+        item.Mensagem.Should().Contain("branch local");
+        Repo.BranchAtual.Should().Be("develop");
+    }
+
+    [Fact]
     public async Task Alteracao_local_que_bloqueia_vira_erro_e_continua_na_branch()
     {
         Repo.Rodar("checkout", "develop");

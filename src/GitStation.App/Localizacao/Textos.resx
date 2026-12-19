@@ -1836,4 +1836,5 @@ Log: {1}</value></data>
   <data name="BranchesDireita" xml:space="preserve"><value>Branch da direita</value></data>
   <data name="BranchesSelecionar" xml:space="preserve"><value>Digite para filtrar e selecione uma branch de cada lado.</value></data>
   <data name="BranchesVerDiff" xml:space="preserve"><value>Duplo clique ou Enter para ver o diff do commit.</value></data>
+  <data name="OperacaoSobrescreverBranchLocal" xml:space="preserve"><value>Sobrescrever branch local existente (force)</value></data>
 </root>

@@ -157,6 +157,10 @@ Type part of a local or remote branch name in either selector and pick a match. 
 
 **Local branches…** lists the branches with upstream, status and last commit, with checkout, merge, rename, delete and history in the right-click menu. Branches and tags can be deleted in bulk; the backup of a deleted branch stays on this computer unless you check **Also push the backup to origin**.
 
+In **New branch**, check **Overwrite existing local branch (force)** to move an existing local branch to the selected base. Confirm the change for each affected repository. The app removes its local `backup/branch-…` after a successful overwrite and optional push. If either step fails, the backup keeps the previous commit. Branch protection applies to the target. **Publish to origin** uses a regular push.
+
+In batch **Rebase**, select `origin/release` to rebase directly onto the remote-tracking branch. In **Checkout**, selecting `origin/release` switches to an existing local `release` if available, or creates a local branch that tracks `origin/release`.
+
 When a tag moved to another commit on origin, Fetch ends with a warning that shows both commits. **Update diverging tags** lists them and moves only the ones you check, keeping the old tag in a local backup.
 
 **Stash → View stashes** lists the stashes newest first, with search, the files of the selected one and diffs on demand. Apply the selected entry or check several. **Amend last commit**, **Manage remotes** and **Revert commit** (with the choice of parent for merges) are in the repository menu and the palette.

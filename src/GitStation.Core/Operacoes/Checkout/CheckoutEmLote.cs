@@ -97,19 +97,18 @@ public sealed class CheckoutEmLote(
     async Task<RefResolvida?> ResolverAsync(string repo, OpcoesDeCheckout opcoes, CancellationToken cancelar)
     {
         if (!opcoes.SoOrigin) return await consultas.ResolverCheckoutAsync(repo, opcoes.Nome, cancelar);
-        if (!await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + opcoes.Nome, cancelar)) return null;
-
-        // já existe a local: troca para ela
-        return await consultas.RefExisteAsync(repo, "refs/heads/" + opcoes.Nome, cancelar)
-            ? new(opcoes.Nome, TipoDeRef.BranchLocal)
-            : new("origin/" + opcoes.Nome, TipoDeRef.BranchEmOrigin);
+        if (await consultas.RefExisteAsync(repo, "refs/heads/" + opcoes.Nome, cancelar))
+            return new(opcoes.Nome, TipoDeRef.BranchLocal);
+        return await consultas.RefExisteAsync(repo, "refs/remotes/origin/" + opcoes.Nome, cancelar)
+            ? new(opcoes.Branch, TipoDeRef.BranchEmOrigin)
+            : null;
     }
 
     static GitArgs ComandoDeTroca(string repo, string nome, RefResolvida alvo) => alvo.Tipo switch
     {
-        TipoDeRef.Tag => Git.Em(repo).Comando("checkout").Argumento(alvo.Ref),
-        TipoDeRef.BranchLocal => Git.Em(repo).Comando("switch").Argumento(nome),
-        _ => Git.Em(repo).Comando("switch").Opcao("-c").Argumento(nome).Opcao("--track").Argumento(alvo.Ref),
+        TipoDeRef.Tag => Git.Em(repo).Comando("checkout").Argumento(alvo.Ref).Opcao("--"),
+        TipoDeRef.BranchLocal => Git.Em(repo).Comando("switch").Caminhos([nome]),
+        _ => Git.Em(repo).Comando("switch").Opcao("--track").Opcao("-c", nome).Caminhos(["refs/remotes/origin/" + nome]),
     };
 
     static ResultadoDoProjeto<ResultadoDeCheckout> Trocou(string nome, RefResolvida alvo) =>

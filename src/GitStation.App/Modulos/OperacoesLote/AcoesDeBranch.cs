@@ -26,14 +26,18 @@ public sealed class AcoesDeBranch(
     {
         if (!Livre) return;
         var bases = await sugestoes.BasesAsync(projetos.Marcados);
-        if (await Perguntar(new(Textos.Ler("OperacaoNovaBranch"), Textos.Ler("OperacaoCriaABranchEmCadaProjeto"),
+        if (await Perguntar(FormularioDeCriacao(bases)) is not RespostaDeFormulario r) return;
+        await acoes.Rodar(criar, new OpcoesDeCriarBranch(r.Texto("nome"), r.Texto("base"), r.Caixa("publicar"), r.Caixa("force")));
+    });
+
+    internal static PedidoDeFormulario FormularioDeCriacao(IReadOnlyList<string> bases) =>
+        new(Textos.Ler("OperacaoNovaBranch"), Textos.Ler("OperacaoCriaABranchEmCadaProjeto"),
         [
             new CampoTexto("nome", Textos.Ler("OperacaoNomeDaNovaBranch"), Obrigatorio: true),
             new CampoEscolha("base", Textos.Ler("OperacaoCriarAPartirDeVazioCommit"), bases),
+            new CampoCaixa("force", Textos.Ler("OperacaoSobrescreverBranchLocal")),
             new CampoCaixa("publicar", Textos.Ler("OperacaoPublicarNoOriginPushU")),
-        ], Textos.Ler("OperacaoCriar"), Altura: 430)) is not RespostaDeFormulario r) return;
-        await acoes.Rodar(criar, new OpcoesDeCriarBranch(r.Texto("nome"), r.Texto("base"), r.Caixa("publicar")));
-    });
+        ], Textos.Ler("OperacaoCriar"), Altura: 460);
 
     /// <param name="atual">Já escolhida (botão direito na tela de branches); vazio = o usuário escolhe.</param>
     public Task RenomearAsync(string? atual = null) => acoes.Proteger(async () =>
@@ -87,7 +91,7 @@ public sealed class AcoesDeBranch(
     public Task RebaseAsync() => acoes.Proteger(async () =>
     {
         if (!Livre) return;
-        var bases = await sugestoes.BasesAsync(projetos.Marcados);
+        var bases = await sugestoes.BasesAsync(projetos.Marcados, incluirTags: false);
         if (await Perguntar(new("Rebase", Textos.Ler("OperacaoReescreveOHistoricoDaBranchAtual"),
         [
             new CampoEscolha("base", Textos.Ler("OperacaoRebaseSobre"), bases, "develop"),

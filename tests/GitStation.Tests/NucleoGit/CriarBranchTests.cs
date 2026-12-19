@@ -103,12 +103,94 @@ public sealed class CriarBranchTests : NucleoGitBase
     }
 
     [Fact]
-    public async Task Branch_que_ja_existe_no_origin_e_erro()
+    public async Task Branch_que_ja_existe_so_no_origin_pode_ser_criada_localmente()
     {
+        Repo.Rodar("branch", "-D", "feature/exemplo");
         var item = Unico(await Operacao().ExecutarAsync(new OpcoesDeCriarBranch("feature/exemplo")));
 
+        item.Situacao.Should().Be(Situacao.Ok);
+        Repo.BranchAtual.Should().Be("feature/exemplo");
+        Assunto().Should().Be("Commit inicial");
+    }
+
+    [Fact]
+    public async Task Force_remove_o_backup_apos_sobrescrever_com_sucesso()
+    {
+        var anterior = Repo.Rodar("rev-parse", "refs/heads/feature/exemplo");
+        var destino = Repo.Rodar("rev-parse", "HEAD");
+        var semForce = Unico(await Operacao().ExecutarAsync(new OpcoesDeCriarBranch("feature/exemplo")));
+        semForce.Situacao.Should().Be(Situacao.Erro);
+
+        var comForce = Unico(await Operacao().ExecutarAsync(new OpcoesDeCriarBranch("feature/exemplo", Forcar: true)));
+
+        comForce.Situacao.Should().Be(Situacao.Ok);
+        Dialogos.Previas.Should().ContainSingle().Which.Destrutiva.Should().BeTrue();
+        Repo.BranchAtual.Should().Be("feature/exemplo");
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(destino);
+        Repo.Rodar("for-each-ref", "refs/heads/backup").Should().BeEmpty();
+        Repo.Rodar("rev-parse", "refs/remotes/origin/feature/exemplo").Should().Be(anterior);
+    }
+
+    [Fact]
+    public async Task Force_mantem_o_backup_quando_o_checkout_falha()
+    {
+        Repo.Rodar("checkout", "-b", "base-do-force");
+        Repo.Commitar("README.md", "conteúdo da base\n", "base para o force");
+        Repo.Rodar("checkout", "main");
+        Escrever("README.md", "alteração local\n");
+        var anterior = Repo.Rodar("rev-parse", "refs/heads/feature/exemplo");
+
+        var item = Unico(await Operacao().ExecutarAsync(new OpcoesDeCriarBranch("feature/exemplo", "base-do-force", Forcar: true)));
+
         item.Situacao.Should().Be(Situacao.Erro);
-        item.Mensagem.Should().Contain("já existe");
+        item.Erro!.ToString().Should().Contain("backup/branch-");
+        Repo.BranchAtual.Should().Be("main");
+        Repo.Rodar("rev-parse", "refs/heads/feature/exemplo").Should().Be(anterior);
+        Repo.Rodar("for-each-ref", "--format=%(objectname)", "refs/heads/backup").Should().Be(anterior);
+    }
+
+    [Fact]
+    public async Task Force_mantem_o_backup_quando_o_push_falha()
+    {
+        var anterior = Repo.Rodar("rev-parse", "refs/heads/feature/exemplo");
+        var destino = Repo.Rodar("rev-parse", "HEAD");
+
+        var item = Unico(await Operacao().ExecutarAsync(new OpcoesDeCriarBranch("feature/exemplo", Publicar: true, Forcar: true)));
+
+        item.Situacao.Should().Be(Situacao.Aviso);
+        item.Mensagem.Should().Contain("backup/branch-");
+        Repo.Rodar("rev-parse", "refs/heads/feature/exemplo").Should().Be(destino);
+        Repo.Rodar("for-each-ref", "--format=%(objectname)", "refs/heads/backup").Should().Be(anterior);
+    }
+
+    [Fact]
+    public async Task Force_recusa_se_a_branch_mudar_durante_a_confirmacao()
+    {
+        Repo.Rodar("branch", "alvo", "origin/feature/exemplo");
+        var inicial = Repo.Rodar("rev-parse", "HEAD");
+        Dialogos.AoConfirmar = _ => Repo.Rodar("branch", "-f", "alvo", "origin/develop");
+        var atualizada = Repo.Rodar("rev-parse", "origin/develop");
+
+        var item = Unico(await Operacao().ExecutarAsync(new OpcoesDeCriarBranch("alvo", Forcar: true)));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        Repo.Rodar("rev-parse", "refs/heads/alvo").Should().Be(atualizada);
+        Repo.Rodar("rev-parse", "HEAD").Should().Be(inicial);
+        Repo.Rodar("for-each-ref", "refs/heads/backup").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Force_respeita_a_protecao_da_branch_alvo()
+    {
+        Repo.Rodar("checkout", "feature/exemplo");
+        var anterior = Repo.Rodar("rev-parse", "refs/heads/main");
+
+        var item = Unico(await Operacao().ExecutarAsync(new OpcoesDeCriarBranch("main", Forcar: true)));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        item.Mensagem.Should().Contain("proteção de branches");
+        Repo.Rodar("rev-parse", "refs/heads/main").Should().Be(anterior);
+        Dialogos.Previas.Should().BeEmpty();
     }
 
     [Fact]

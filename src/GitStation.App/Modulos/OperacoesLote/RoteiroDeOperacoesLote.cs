@@ -70,6 +70,8 @@ public sealed class RoteiroDeOperacoesLote(IServiceProvider servicos, IServicoDe
 
     IEnumerable<(string Nome, PedidoDeFormulario Pedido)> Exemplos()
     {
+        yield return ("nova-branch", AcoesDeBranch.FormularioDeCriacao(["develop", "origin/release"]));
+
         yield return ("commit", new("Commit em lote", "A mesma mensagem será usada em cada projeto marcado.",
         [
             new CampoInformacao("previa", "Projetos",

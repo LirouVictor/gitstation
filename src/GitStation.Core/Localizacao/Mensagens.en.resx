@@ -1013,4 +1013,9 @@
   <data name="DiffExeInvalido" xml:space="preserve"><value>Choose an existing diff executable (.exe) in Settings &gt; Git.</value></data>
   <data name="DiffModeloInvalido" xml:space="preserve"><value>Use {left} and {right} as separate arguments or leave the field empty. Check the quotes.</value></data>
   <data name="ConflitoModeloInvalido" xml:space="preserve"><value>Use {local}, {remote} and {merged} as separate arguments. The {base} argument is optional. Check the quotes.</value></data>
+  <data name="CriarBranchConfirmarForce" xml:space="preserve"><value>Reset local branch {0}? The local backup of its previous commit is removed on success and kept if the operation fails.</value></data>
+  <data name="CriarBranchBackup" xml:space="preserve"><value>Local backup at {0}.</value></data>
+  <data name="CriarBranchLimpezaBackupFalhou" xml:space="preserve"><value>Could not remove local backup {0}: {1}</value></data>
+  <data name="CriarBranchSobrescrita" xml:space="preserve"><value>Local branch {0} overwritten.</value></data>
+  <data name="CriarBranchEstadoMudou" xml:space="preserve"><value>The repository state changed. Open New branch again.</value></data>
 </root>

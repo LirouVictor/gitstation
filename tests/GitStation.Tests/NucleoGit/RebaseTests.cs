@@ -30,6 +30,32 @@ public sealed class RebaseTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Base_origin_explicita_faz_rebase_sem_atualizar_branch_local()
+    {
+        MontarFeat();
+        Repo.Rodar("branch", "-f", "develop", "main");
+
+        var item = Unico(await Rebase().ExecutarAsync(new OpcoesDeRebase("origin/develop")));
+
+        item.Situacao.Should().Be(Situacao.Ok);
+        Historico(2).Should().Be("feat web|develop novo");
+        Assunto("refs/heads/develop").Should().Be("Commit inicial");
+    }
+
+    [Fact]
+    public async Task Base_origin_explicita_ausente_nao_usa_branch_local()
+    {
+        MontarFeat();
+        Repo.Rodar("push", "origin", "--delete", "develop");
+
+        var item = Unico(await Rebase().ExecutarAsync(new OpcoesDeRebase("origin/develop")));
+
+        item.Situacao.Should().Be(Situacao.Erro);
+        item.Mensagem.Should().Contain("origin/develop");
+        Historico(2).Should().Be("feat web|Commit inicial");
+    }
+
+    [Fact]
     public async Task Alteracoes_locais_vao_para_o_stash_e_voltam_no_final()
     {
         MontarFeat();

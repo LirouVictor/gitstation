@@ -18,11 +18,15 @@ public sealed class SugestoesDeBranches(IGit git)
     }
 
     /// <summary>Para base e destino: nomes, depois "origin/nome" (explicitamente o remoto), depois as tags.</summary>
-    public async Task<IReadOnlyList<string>> BasesAsync(IEnumerable<Projeto> projetos, CancellationToken cancelar = default)
+    public Task<IReadOnlyList<string>> BasesAsync(IEnumerable<Projeto> projetos, CancellationToken cancelar = default) =>
+        BasesAsync(projetos, incluirTags: true, cancelar);
+
+    public async Task<IReadOnlyList<string>> BasesAsync(IEnumerable<Projeto> projetos, bool incluirTags, CancellationToken cancelar = default)
     {
         HashSet<string> nomes = NovoConjunto(), remotas = NovoConjunto(), tags = NovoConjunto();
+        string[] prefixos = incluirTags ? ["refs/heads", "refs/remotes/origin", "refs/tags"] : ["refs/heads", "refs/remotes/origin"];
         foreach (var projeto in projetos)
-            foreach (var referencia in await RefsAsync(projeto, ["refs/heads", "refs/remotes/origin", "refs/tags"], cancelar))
+            foreach (var referencia in await RefsAsync(projeto, prefixos, cancelar))
                 Classificar(referencia, nomes, remotas, tags);
 
         return [.. Ordenar(nomes), .. Ordenar(remotas), .. Ordenar(tags.Where(t => !nomes.Contains(t)))];
