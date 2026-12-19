@@ -95,6 +95,8 @@ public partial class JanelaPrincipal : JanelaBase
 
     public BarraDePilulas BarraDeAcoes => BarraDePilulas;
 
+    protected override SnackbarPresenter ApresentadorDeAvisos => AvisosDosProjetos;
+
     public double ColunaDaBarra => ColunaLateral.ActualWidth;
 
     public GradePadrao GradeDeProjetos => Grade;

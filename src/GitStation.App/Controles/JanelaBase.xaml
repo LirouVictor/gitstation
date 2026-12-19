@@ -1,10 +1,63 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:loc="clr-namespace:GitStation.App.Localizacao"
                     xmlns:c="clr-namespace:GitStation.App.Controles">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/GitStation;component/Tema/Tokens.xaml"/>
   </ResourceDictionary.MergedDictionaries>
+  <Style TargetType="ui:Snackbar">
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="MaxWidth" Value="480"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:Snackbar">
+          <Border x:Name="CartaoDoAviso" Background="{DynamicResource Tema.Painel}"
+                  BorderBrush="{DynamicResource Tema.Borda}" BorderThickness="1"
+                  CornerRadius="{StaticResource Raio.Controle}" Padding="12,10"
+                  RenderTransform="{TemplateBinding SlideTransform}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <ui:SymbolIcon x:Name="IconeDoAviso" Symbol="Info16" FontSize="16" Margin="0,1,10,0"
+                             VerticalAlignment="Top" Foreground="{DynamicResource Tema.TextoFraco}"/>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Tema.Texto}"/>
+                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                           Margin="0,2,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Tema.TextoFraco}"/>
+              </StackPanel>
+              <ui:Button x:Name="FecharAviso" Grid.Column="2" Icon="{ui:SymbolIcon Dismiss16}"
+                         Appearance="Transparent" Padding="4" Margin="8,0,0,0" VerticalAlignment="Top"
+                         AutomationProperties.Name="{loc:Texto Fechar}" ToolTip="{loc:Texto Fechar}"
+                         Command="{TemplateBinding TemplateButtonCommand}" CommandParameter="close"/>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsCloseButtonEnabled" Value="False">
+              <Setter TargetName="FecharAviso" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="Appearance" Value="Success">
+              <Setter TargetName="IconeDoAviso" Property="Symbol" Value="CheckmarkCircle16"/>
+              <Setter TargetName="IconeDoAviso" Property="Foreground" Value="{DynamicResource Tema.Verde}"/>
+            </Trigger>
+            <Trigger Property="Appearance" Value="Caution">
+              <Setter TargetName="IconeDoAviso" Property="Symbol" Value="Warning16"/>
+              <Setter TargetName="IconeDoAviso" Property="Foreground" Value="{DynamicResource Tema.Amarelo}"/>
+            </Trigger>
+            <Trigger Property="Appearance" Value="Danger">
+              <Setter TargetName="IconeDoAviso" Property="Symbol" Value="ErrorCircle16"/>
+              <Setter TargetName="IconeDoAviso" Property="Foreground" Value="{DynamicResource Tema.Vermelho}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Toda janela do app: barra própria, conteúdo, diálogos, avisos, paleta Ctrl+K e a camada da troca de tema. -->
   <Style x:Key="Janela.Base" TargetType="c:JanelaBase" BasedOn="{StaticResource {x:Type ui:FluentWindow}}">
 
@@ -34,7 +87,8 @@
                                ButtonsForeground="{DynamicResource Tema.Texto}"/>
                   <!-- Tamanho do texto da Personalização: zoom do conteúdo (LayoutTransform), igual em controles nossos e do WPF UI. -->
                   <ContentPresenter Grid.Row="2" LayoutTransform="{DynamicResource Interface.Escala}"/>
-                  <ui:SnackbarPresenter x:Name="PART_Avisos" Grid.Row="2" VerticalAlignment="Bottom" ContentSource=""/>
+                  <ui:SnackbarPresenter x:Name="PART_Avisos" Grid.Row="2" VerticalAlignment="Bottom"
+                                        Margin="16,0,16,20" LayoutTransform="{DynamicResource Interface.Escala}" ContentSource=""/>
                   <ui:ContentDialogHost x:Name="PART_Dialogos" Grid.RowSpan="3"/>
                   <c:PaletaDeComandos x:Name="PART_Paleta" Grid.Row="2" Panel.ZIndex="2" Visibility="Collapsed"
                                       VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,8,0,0"/>

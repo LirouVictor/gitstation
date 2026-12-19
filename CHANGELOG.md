@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Os avisos das operações Git aparecem em cartões compactos que acompanham o tema, com um ícone para identificar o resultado.
 - Criar branch permite sobrescrever uma branch local com confirmação e backup local temporário, mantido em caso de falha. Rebase aceita bases como `origin/release`, e o checkout encontra a branch local mesmo após removerem a referência remota.
 - Criar uma branch a partir de outra branch ou tag aplica as regras de checkout aos projetos relacionados.
 - O diff de texto e o resolvedor de conflitos usam o mesmo motor de comparação de linhas do TortoiseGitMerge.

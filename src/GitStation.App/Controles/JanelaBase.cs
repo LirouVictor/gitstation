@@ -166,8 +166,10 @@ public class JanelaBase : FluentWindow
         }
     }
 
+    protected virtual SnackbarPresenter? ApresentadorDeAvisos => _avisos;
+
     public void Avisar(string titulo, string mensagem, ControlAppearance aparencia = ControlAppearance.Secondary) =>
-        new Snackbar(_avisos!) { Title = titulo, Content = mensagem, Appearance = aparencia, Timeout = TimeSpan.FromSeconds(4) }.Show();
+        new Snackbar(ApresentadorDeAvisos!) { Title = titulo, Content = mensagem, Appearance = aparencia, Timeout = TimeSpan.FromSeconds(4) }.Show();
 
     /// <summary>Cobre a janela com a imagem de como ela está, antes de os recursos mudarem.</summary>
     public void CongelarParaTransicao()

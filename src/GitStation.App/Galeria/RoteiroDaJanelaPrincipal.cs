@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using GitStation.App.Modulos.JanelaPrincipal;
 using GitStation.App.Tema;
 using GitStation.Core.Saida;
+using Wpf.Ui.Controls;
 
 namespace GitStation.App.Galeria;
 
@@ -62,6 +63,8 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
         Conferir($"{id}: o cartão Configurações entra no Tab e tem nome para leitor de tela", _janela.FindName("CartaoConfiguracoes") is System.Windows.Controls.Border { Focusable: true } cartao && System.Windows.Automation.AutomationProperties.GetName(cartao) == "Configurações");
         Conferir($"{id}: o botão da Saída tem nome acessível", System.Windows.Automation.AutomationProperties.GetName((DependencyObject)_janela.FindName("BotaoSaida")).Length > 0);
         Salvar($"principal-{id}-expandida");
+        if (id is CatalogoDeTemas.IdEscuro or CatalogoDeTemas.IdClaro)
+            await AvisoComSaidaAbertaAsync(id);
         await LinhaSelecionadaAsync(id);
 
         await RecolherBarraAsync(id);
@@ -82,6 +85,46 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
         modelo.BarraLateral.AlternarGrupo(web, somar: false);
         await Esperar(300);
     }
+
+    async Task AvisoComSaidaAbertaAsync(string id)
+    {
+        var sucesso = id == CatalogoDeTemas.IdEscuro;
+        var atividadeSelecionada = _janela.VistaAtividade.IsChecked == true;
+        _janela.VistaSaida.IsChecked = true;
+        if (!sucesso)
+        {
+            saida.Escrever("> Pull", TipoDeLinha.Comando);
+            saida.Escrever("  × loja-dados: A branch local tem alterações pendentes.", TipoDeLinha.Erro);
+        }
+        await Esperar(150);
+        var saidaAntes = Limites(_janela.MolduraDaSaida);
+        _janela.Avisar(sucesso ? "Fetch concluído" : "Pull com erro",
+            sucesso ? "2 projetos atualizados." : "1 projeto com erro. Confira os detalhes na Saída.",
+            sucesso ? ControlAppearance.Success : ControlAppearance.Danger);
+        await Esperar(450);
+
+        if (_janela.AvisosDosProjetos.Content is not Snackbar aviso ||
+            aviso.Template.FindName("CartaoDoAviso", aviso) is not FrameworkElement cartao)
+        {
+            Conferir($"{id}: aviso visível na janela principal", false);
+            return;
+        }
+        var limites = Limites(cartao);
+        var acoes = Limites(_janela.AcoesDosProjetos);
+        var saidaDepois = Limites(_janela.MolduraDaSaida);
+        Conferir($"{id}: aviso a 8–20 px abaixo das ações e recuado à direita",
+            aviso.IsShown && limites.Top - acoes.Bottom is >= 8 and <= 20 && acoes.Right - limites.Right is > 0 and <= 20);
+        Conferir($"{id}: Saída aberta mantém as dimensões e fica abaixo do aviso",
+            _janela.VistaSaida.IsChecked == true && _janela.MolduraDaSaida.IsVisible && saidaDepois.Height > 0 &&
+            saidaDepois == saidaAntes && limites.Bottom < saidaDepois.Top);
+        Salvar($"principal-{id}-aviso-saida-aberta");
+        var fechar = (Button)aviso.Template.FindName("FecharAviso", aviso);
+        fechar.Command.Execute(fechar.CommandParameter);
+        if (atividadeSelecionada) _janela.VistaAtividade.IsChecked = true;
+        await Esperar(300);
+    }
+
+    Rect Limites(FrameworkElement elemento) => elemento.TransformToAncestor(_janela).TransformBounds(new Rect(elemento.RenderSize));
 
     // A linha atual desmarcada mantém o fundo normal mesmo entre linhas marcadas.
     async Task LinhaSelecionadaAsync(string id)

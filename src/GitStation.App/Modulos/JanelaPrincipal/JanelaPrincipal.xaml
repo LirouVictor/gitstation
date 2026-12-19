@@ -904,6 +904,11 @@
                   CornerRadius="{StaticResource Raio.Controle}" IsHitTestVisible="False" SnapsToDevicePixels="True"/>
         </Grid>
 
+        <Grid ClipToBounds="True">
+          <ui:SnackbarPresenter x:Name="AvisosDosProjetos" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="16,8,16,0" ContentSource=""/>
+        </Grid>
+
         <Thumb x:Name="Divisoria" Grid.Row="1" Cursor="SizeNS" Opacity="0" AutomationProperties.Name="{loc:Texto DivisoriaSaida}" DragDelta="AoArrastarDivisoria" DragCompleted="AoSoltarDivisoria" ToolTip="{loc:Texto ArrastarAlturaSaida}">
           <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Border Height="2" CornerRadius="1" Background="{DynamicResource Tema.Borda}" VerticalAlignment="Center" Margin="40,0"/></Border></ControlTemplate></Thumb.Template>
         </Thumb>

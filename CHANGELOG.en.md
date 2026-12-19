@@ -2,6 +2,7 @@
 
 ## In development
 
+- Git operation notifications appear in compact cards that follow the theme, with an icon identifying the outcome.
 - Creating a branch can overwrite a local branch with confirmation and a temporary local backup that is kept on failure. Rebase accepts bases such as `origin/release`, and checkout finds the local branch even after the remote-tracking reference is removed.
 - Creating a branch from another branch or tag applies checkout rules to related repositories.
 - Text diffs and the conflict resolver use the same line comparison engine as TortoiseGitMerge.

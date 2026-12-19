@@ -1,7 +1,11 @@
 using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using GitStation.App.Modulos.CherryPick;
 using GitStation.App.Modulos.OperacoesLote;
+using GitStation.App.Tema;
 using GitStation.Core;
 using GitStation.Core.Armazenamento;
 using GitStation.Core.CherryPick;
@@ -27,6 +31,7 @@ public sealed class AvisoDeFimDeLoteTests
             {
                 WpfDeTeste.CarregarRecursosDoApp();
                 using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(dados.FullName));
+                servicos.GetRequiredService<IServicoDeTema>().Iniciar();
                 var principal = servicos.GetRequiredService<GitStation.App.Modulos.JanelaPrincipal.JanelaPrincipal>();
                 var janela = servicos.GetRequiredService<JanelaCherryPick>();
                 janela.ShowActivated = false;
@@ -45,6 +50,27 @@ public sealed class AvisoDeFimDeLoteTests
                     aviso.Title.Should().Be("Cherry-pick");
                     aviso.Content.Should().Be("1 commit aplicado");
                     aviso.Appearance.Should().Be(ControlAppearance.Success);
+                    aviso.ApplyTemplate();
+                    var cartao = (Border)aviso.Template.FindName("CartaoDoAviso", aviso);
+                    var icone = (SymbolIcon)aviso.Template.FindName("IconeDoAviso", aviso);
+                    foreach (var (aparencia, simbolo, cor) in new[]
+                    {
+                        (ControlAppearance.Success, SymbolRegular.CheckmarkCircle16, "Tema.Verde"),
+                        (ControlAppearance.Caution, SymbolRegular.Warning16, "Tema.Amarelo"),
+                        (ControlAppearance.Danger, SymbolRegular.ErrorCircle16, "Tema.Vermelho"),
+                        (ControlAppearance.Secondary, SymbolRegular.Info16, "Tema.TextoFraco")
+                    })
+                    {
+                        aviso.Appearance = aparencia;
+                        icone.Symbol.Should().Be(simbolo);
+                        ((SolidColorBrush)icone.Foreground).Color.Should().Be(((SolidColorBrush)janela.FindResource(cor)).Color);
+                        cartao.Background.Should().BeSameAs(janela.FindResource("Tema.Painel"));
+                        cartao.BorderThickness.Should().Be(new Thickness(1));
+                    }
+
+                    var fechar = (Wpf.Ui.Controls.Button)aviso.Template.FindName("FecharAviso", aviso);
+                    fechar.Command.Execute(fechar.CommandParameter);
+                    aviso.IsShown.Should().BeFalse();
                 }
                 finally
                 {
