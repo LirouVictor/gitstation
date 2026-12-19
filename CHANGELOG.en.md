@@ -1,11 +1,16 @@
 # GitStation release history
 
-## In development
+## 0.3.11 - 2026-12-19
 
 - Git operation notifications appear in compact cards that follow the theme, with an icon identifying the outcome.
 - Creating a branch can overwrite a local branch with confirmation and a temporary local backup that is kept on failure. Rebase accepts bases such as `origin/release`, and checkout finds the local branch even after the remote-tracking reference is removed.
 - Creating a branch from another branch or tag applies checkout rules to related repositories.
 - Text diffs and the conflict resolver use the same line comparison engine as TortoiseGitMerge.
+- Minimize interactive rebase and conflict resolution windows to browse other commit histories.
+- Resize the commit and file lists in commit history, and search commits in file history.
+- Search changed files in the diff sidebar and see added and removed line counts per file.
+- The diff and conflict resolver explain controls and colors, with clearer highlighting when navigating changes. The resolver has separate arrows for changes and conflicts, and its resolution buttons wrap when space is limited.
+- The suggested worktree folder field aligns with the other fields in Git settings.
 
 ## 0.3.10 - 2026-12-17
 

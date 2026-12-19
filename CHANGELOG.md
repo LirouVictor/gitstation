@@ -1,11 +1,16 @@
 # Histórico de versões do GitStation
 
-## Em desenvolvimento
+## 0.3.11 - 2026-12-19
 
 - Os avisos das operações Git aparecem em cartões compactos que acompanham o tema, com um ícone para identificar o resultado.
 - Criar branch permite sobrescrever uma branch local com confirmação e backup local temporário, mantido em caso de falha. Rebase aceita bases como `origin/release`, e o checkout encontra a branch local mesmo após removerem a referência remota.
 - Criar uma branch a partir de outra branch ou tag aplica as regras de checkout aos projetos relacionados.
 - O diff de texto e o resolvedor de conflitos usam o mesmo motor de comparação de linhas do TortoiseGitMerge.
+- Minimize as janelas de rebase interativo e resolução de conflitos para consultar outros históricos de commits.
+- Redimensione as listas de commits e arquivos no histórico e pesquise commits no histórico de um arquivo.
+- Pesquise arquivos alterados na lateral do diff e veja as contagens de linhas adicionadas e removidas por arquivo.
+- O diff e o resolvedor incluem ajuda sobre comandos e cores, com realce mais visível ao navegar pelas alterações. No resolvedor, há setas separadas para alterações e conflitos, e os botões de resolução quebram linha quando falta espaço.
+- O campo da pasta sugerida para worktrees está alinhado com os demais campos da aba Git.
 
 ## 0.3.10 - 2026-12-17
 
