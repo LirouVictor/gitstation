@@ -1832,7 +1832,6 @@ Log: {1}</value></data>
   <data name="BranchesExclusivos" xml:space="preserve"><value>Somente em {0} ({1})</value></data>
   <data name="BranchesRemota" xml:space="preserve"><value>{0} (remota)</value></data>
   <data name="BranchesFetchDica" xml:space="preserve"><value>Atualizar referências remotas deste projeto e refazer a comparação sem trocar de branch.</value></data>
-  <data name="BranchesCompararCurto" xml:space="preserve"><value>Comparar</value></data>
   <data name="BranchesInverter" xml:space="preserve"><value>Inverter lados</value></data>
   <data name="BranchesEsquerda" xml:space="preserve"><value>Branch da esquerda</value></data>
   <data name="BranchesDireita" xml:space="preserve"><value>Branch da direita</value></data>

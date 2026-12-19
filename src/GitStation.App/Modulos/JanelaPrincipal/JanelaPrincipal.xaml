@@ -120,8 +120,34 @@
       <Setter Property="CornerRadius" Value="10"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Style.Triggers>
-        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True"><Setter Property="Background" Value="{DynamicResource Tema.GradeSel}"/></DataTrigger>
         <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Tema.GradeHover}"/></Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="GrupoDoTrilho" TargetType="Border" BasedOn="{StaticResource ItemDoTrilho}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Completo}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource Tema.GradeSel}"/>
+        </DataTrigger>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{DynamicResource Tema.GradeHover}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="IndicadorAtivoDoTrilho" TargetType="Ellipse">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="Height" Value="8"/>
+      <Setter Property="Fill" Value="{DynamicResource Tema.Verde}"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="Margin" Value="0,1,1,0"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=c:ItemClicavel}}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
       </Style.Triggers>
     </Style>
 
@@ -564,7 +590,7 @@
             <ItemsControl ItemsSource="{Binding BarraLateral.Grupos}" HorizontalAlignment="Center">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:ItemDeGrupo}">
-                <c:ItemClicavel Style="{StaticResource ItemDoTrilho}" Tag="{Binding Completo}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}"
+                <c:ItemClicavel Style="{StaticResource GrupoDoTrilho}" ToolTip="{Binding Dica}" MouseLeftButtonUp="AoClicarGrupo" AutomationProperties.Name="{Binding Nome}"
                                 AutomationProperties.ItemStatus="{Binding Texto}">
                   <ic:IconeOuPadrao Uso="Grupo" Id="{Binding Id}" Width="22" Height="22"><c:Bolinha Tom="{Binding Tom}" HorizontalAlignment="Center" VerticalAlignment="Center"/></ic:IconeOuPadrao>
                 </c:ItemClicavel>
@@ -586,10 +612,15 @@
               <Grid Width="32" Height="32">
                 <c:AnelDeProgresso Valor="{Binding FracaoDoFetch}" Espessura="2"/>
                 <ui:SymbolIcon Symbol="ArrowSync24" FontSize="16" Foreground="{DynamicResource Tema.Azul}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Ellipse x:Name="FetchAtivoNoTrilho" Style="{StaticResource IndicadorAtivoDoTrilho}"/>
               </Grid>
             </c:ItemClicavel>
             <c:ItemClicavel x:Name="AtalhoRegraCompacto" Style="{StaticResource ItemDoTrilho}" MouseLeftButtonUp="AoAlternarRegraDeCheckout">
-              <ui:SymbolIcon Symbol="BranchCompare24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>
+              <Grid Width="32" Height="32">
+                <ui:SymbolIcon Symbol="BranchCompare24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Ellipse x:Name="RegraAtivaNoTrilho" Style="{StaticResource IndicadorAtivoDoTrilho}"/>
+              </Grid>
             </c:ItemClicavel>
             <c:ItemClicavel Style="{StaticResource ItemDoTrilho}" ToolTip="{loc:Texto Configuracoes}" MouseLeftButtonUp="AoClicarConfiguracoes" AutomationProperties.Name="{loc:Texto Configuracoes}">
               <ui:SymbolIcon Symbol="Settings24" FontSize="20" Foreground="{DynamicResource Tema.TextoFraco}"/>

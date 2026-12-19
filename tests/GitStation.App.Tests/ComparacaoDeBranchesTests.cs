@@ -31,7 +31,8 @@ public sealed class ComparacaoDeBranchesTests
                 var projeto = configuracao.Projetos.Single(p => p.Caminho == repo.Caminho);
                 var comando = servicos.GetRequiredService<ICatalogoDeComandos>().Obter("projeto.comparar-branches");
                 comando!.Texto.Should().Be("Comparar branches");
-                BarraDeAcoesViewModel.Definicoes.Should().Contain(d => d.IdPrincipal == comando.Id);
+                BarraDeAcoesViewModel.Definicoes.Should().NotContain(d => d.IdPrincipal == comando.Id);
+                BarraDeAcoesViewModel.Definicoes.Single(d => d.Texto == "Branch").IdsDoMenu.Should().Contain(comando.Id);
                 var janela = servicos.GetRequiredService<JanelaCompararBranches>();
                 janela.Receber(new PedidoDeComparacao(projeto));
                 janela.ShowActivated = janela.ShowInTaskbar = false;

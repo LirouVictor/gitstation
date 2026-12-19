@@ -338,7 +338,7 @@ public partial class JanelaPrincipal : JanelaBase
         _atualizandoInterruptorDaRegra = true;
         try { InterruptorDaRegra.IsChecked = ligada; }
         finally { _atualizandoInterruptorDaRegra = false; }
-        AtalhoRegraCompacto.Tag = ligada; // no trilho, o fundo de seleção marca "ligada", como o Fetch automático
+        AtalhoRegraCompacto.Tag = ligada;
         AtalhoRegraCompacto.ToolTip = Textos.Formatar("RegraDica", estado);
         System.Windows.Automation.AutomationProperties.SetName(AtalhoRegraCompacto, Textos.Formatar("RegraNomeAcessivel", estado));
     }

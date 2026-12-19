@@ -1,5 +1,12 @@
 # GitStation release history
 
+## In development
+
+### Improved
+
+- In the collapsed sidebar, a green dot indicates when automatic fetch or checkout rules are enabled.
+- Compare branches is available from the Branch menu on the action bar.
+
 ## 0.3.11 - 2026-12-19
 
 ### New

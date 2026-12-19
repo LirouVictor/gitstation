@@ -1,5 +1,12 @@
 # Histórico de versões do GitStation
 
+## Em desenvolvimento
+
+### Melhorado
+
+- Na barra lateral recolhida, um ponto verde indica quando o Fetch automático ou as regras de checkout estão ativos.
+- Comparar branches fica no menu Branch da barra de ações.
+
 ## 0.3.11 - 2026-12-19
 
 ### Novo

@@ -189,6 +189,26 @@ public sealed class LayoutOpcionalNaJanelaTests
                     var modelo = (JanelaPrincipalViewModel)janela.DataContext;
                     AutomationProperties.GetHelpText(fetch).Should().Be(modelo.TextoDoFetch).And.NotBeEmpty();
 
+                    var regra = (Border)janela.FindName("AtalhoRegraCompacto");
+                    var indicadorFetch = (FrameworkElement)janela.FindName("FetchAtivoNoTrilho");
+                    var indicadorRegra = (FrameworkElement)janela.FindName("RegraAtivaNoTrilho");
+                    var configuracoes = servicos.GetRequiredService<GitStation.Core.Configuracoes.ServicoDeConfiguracoes>();
+
+                    indicadorFetch.Visibility.Should().Be(Visibility.Collapsed);
+                    indicadorRegra.Visibility.Should().Be(Visibility.Collapsed);
+
+                    modelo.FetchAutomatico = true;
+                    var atual = configuracoes.Atual;
+                    var alinhamento = new GitStation.Core.Configuracoes.AlinhamentoDeGrupo { Origens = ["loja-core"], GrupoDestino = "WEB" };
+                    var ativa = GitStation.Core.Configuracoes.RegraDeCheckout.Com(true, [alinhamento]);
+                    configuracoes.Salvar(atual with { RegraDeCheckout = ativa }).EhOk.Should().BeTrue();
+                    await janela.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+
+                    indicadorFetch.Visibility.Should().Be(Visibility.Visible);
+                    indicadorRegra.Visibility.Should().Be(Visibility.Visible);
+                    ((System.Windows.Media.SolidColorBrush)((Border)fetch).Background).Color.A.Should().Be(0);
+                    ((System.Windows.Media.SolidColorBrush)regra.Background).Color.A.Should().Be(0);
+
                     // Itens clicáveis da lateral: botões com nome na UI Automation (antes, Border sem par: só a janela aparecia).
                     var botoes = Controles.Visuais.Descendentes(janela).OfType<Controles.ItemClicavel>()
                         .Select(UIElementAutomationPeer.CreatePeerForElement)

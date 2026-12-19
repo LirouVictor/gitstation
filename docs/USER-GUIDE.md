@@ -159,7 +159,7 @@ Use **Explore repository** in the repository menu or **Explore commit** in the h
 
 ### Branches, tags, stashes and remotes
 
-Right-click a project and choose **Compare branches**. With one project checked, you can also use **Compare** on the customizable toolbar or search for **Compare branches** in Ctrl+K. The current branch starts on the left. The right side starts empty unless you open the comparison from a selected branch in **Local branches…**.
+Right-click a project and choose **Compare branches**. With one project checked, you can also choose **Branch → Compare branches** on the toolbar or search for **Compare branches** in Ctrl+K. The current branch starts on the left. The right side starts empty unless you open the comparison from a selected branch in **Local branches…**.
 
 Type part of a local or remote branch name in either selector and pick a match. Each list shows commits unique to that side. **Swap sides** exchanges the selections. Double-click a commit or press Enter to open its diff. F5 refreshes the local view. **Fetch** updates the project's remote references and refreshes both lists without switching branches.
 
@@ -190,6 +190,8 @@ Appearance, shortcut and icon changes are saved as you edit. The footer confirms
 For HTTPS remotes on GitHub, use the Git Credential Manager of Git for Windows. In **Settings → SSH**, choose **Git configuration**, **OpenSSH** or **Plink (PuTTY / Pageant)** with a `.ppk` key, and use **Test SSH access** with the URL of a repository.
 
 ### Checkout rules
+
+In the collapsed sidebar, a green dot marks each enabled shortcut for automatic fetch or checkout rules. Hover over automatic fetch to see when it will run next.
 
 In **Settings → Checkout rules**, turn on **Align dependencies after checkout** and choose the sources and a group or repository as the destination. The rule reads the XML property in the commit of each source (for example `pom.xml` and `properties/framework.version`) and checks out, in detached HEAD, the tag with that version in the destination. Divergent versions, a missing tag or local changes prevent the alignment.
 
