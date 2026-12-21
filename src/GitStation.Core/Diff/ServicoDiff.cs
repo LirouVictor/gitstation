@@ -19,6 +19,10 @@ public sealed partial class ServicoDiff(IGit git)
     const long LimiteDeBytes = 32L * 1024 * 1024;
 
     readonly ConstrutorDiff _construtor = new();
+    int _comparacoes;
+
+    /// <summary>Quantas vezes este serviço comparou dois conteúdos (os testes conferem que conferir a prévia não compara de novo).</summary>
+    internal int Comparacoes => Volatile.Read(ref _comparacoes);
 
     public async Task<Resultado<IReadOnlyList<ArquivoAlterado>>> ListarRevisoesAsync(
         string repo, RevisoesDoDiff revisoes, CancellationToken cancelar = default)
@@ -119,19 +123,16 @@ public sealed partial class ServicoDiff(IGit git)
         if (!origem.EhOk) return Resultado.Falha<ModeloDiff>(origem.Erro);
         var objetoAntes = arquivo.Tipo == TipoAlteracao.Adicionado ? null : $"{origem.Valor}:{arquivo.Antigo ?? arquivo.Caminho}";
         var objetoDepois = arquivo.Tipo == TipoAlteracao.Excluido ? null : $"{destino.Valor}:{arquivo.Caminho}";
-        if (await RevisoesExcedemLimiteAsync(repo, objetoAntes, objetoDepois, cancelar))
-            return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
+        var tamanho = await MedirRevisoesAsync(repo, objetoAntes, objetoDepois, cancelar);
+        if (tamanho == TamanhoDasRevisoes.Excede) return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
 
-        var antes = objetoAntes is null ? null : await LerObjetoAsync(repo, objetoAntes, cancelar);
-        cancelar.ThrowIfCancellationRequested();
+        var (antes, depois) = await LerRevisoesAsync(repo, objetoAntes, objetoDepois, tamanho, cancelar);
         var revisaoDireita = destino.Valor;
-        var depois = objetoDepois is null ? null : await LerObjetoAsync(repo, objetoDepois, cancelar);
-        cancelar.ThrowIfCancellationRequested();
         if (revisoes.Stash && arquivo.Tipo == TipoAlteracao.Adicionado && depois is { EhOk: false })
         {
             revisaoDireita += "^3";
             var objetoDoStash = $"{revisaoDireita}:{arquivo.Caminho}";
-            if (await RevisoesExcedemLimiteAsync(repo, null, objetoDoStash, cancelar))
+            if (await MedirRevisoesAsync(repo, null, objetoDoStash, cancelar) == TamanhoDasRevisoes.Excede)
                 return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.MuitoGrande));
             depois = await LerObjetoAsync(repo, objetoDoStash, cancelar);
         }
@@ -350,7 +351,17 @@ public sealed partial class ServicoDiff(IGit git)
     public async Task<Resultado<ModeloDiff>> MontarAsync(string repo, ArquivoAlterado arquivo, CancellationToken cancelar = default) =>
         await MontarLocalAsync(repo, arquivo, EscopoDoDiff.Todas, cancelar);
 
-    public async Task<Resultado<ModeloDiff>> MontarLocalAsync(string repo, ArquivoAlterado arquivo, EscopoDoDiff escopo, CancellationToken cancelar = default)
+    public Task<Resultado<ModeloDiff>> MontarLocalAsync(string repo, ArquivoAlterado arquivo, EscopoDoDiff escopo, CancellationToken cancelar = default) =>
+        MontarLocalAsync(repo, arquivo, escopo, comparar: true, cancelar);
+
+    /// <summary>
+    /// Os mesmos lados da prévia local, sem compará-los: aplicar trecho e copiar patch só conferem se a prévia ainda vale.
+    /// Texto igual tem a comparação da prévia; texto diferente recusa a ação.
+    /// </summary>
+    internal Task<Resultado<ModeloDiff>> LerLocalAsync(string repo, ArquivoAlterado arquivo, EscopoDoDiff escopo, CancellationToken cancelar = default) =>
+        MontarLocalAsync(repo, arquivo, escopo, comparar: false, cancelar);
+
+    async Task<Resultado<ModeloDiff>> MontarLocalAsync(string repo, ArquivoAlterado arquivo, EscopoDoDiff escopo, bool comparar, CancellationToken cancelar)
     {
         string? referencia = null;
         if (escopo != EscopoDoDiff.Todas && arquivo.Tipo == TipoAlteracao.Modificado)
@@ -372,7 +383,7 @@ public sealed partial class ServicoDiff(IGit git)
         if (escopo == EscopoDoDiff.Staging)
         {
             var indice = await LerVersaoFiltradaAsync(repo, ":" + nomeNoIndice, cancelar);
-            return (await MontarConteudoAsync(antes, indice, cancelar)).Mapear(m => ComOrigemLocal(m, referencia, revisao));
+            return (await MontarConteudoAsync(antes, indice, comparar, cancelar)).Mapear(m => ComOrigemLocal(m, referencia, revisao));
         }
         var caminho = Path.Combine(repo, arquivo.Caminho.Replace('/', Path.DirectorySeparatorChar));
         if (TamanhoDe(caminho) > LimiteDeBytes || antes?.LongLength > LimiteDeBytes)
@@ -380,7 +391,7 @@ public sealed partial class ServicoDiff(IGit git)
 
         var (atual, erro) = await LerSeExistirAsync(caminho, cancelar);
         if (erro is not null) return Resultado.Falha<ModeloDiff>(Mensagens.Formatar("DiffNaoLeu", arquivo.Nome), erro);
-        return (await MontarConteudoAsync(antes, atual, cancelar)).Mapear(m => ComOrigemLocal(m, referencia, revisao));
+        return (await MontarConteudoAsync(antes, atual, comparar, cancelar)).Mapear(m => ComOrigemLocal(m, referencia, revisao));
     }
 
     static ModeloDiff ComOrigemLocal(ModeloDiff modelo, string? referencia, string? revisao) =>
@@ -395,7 +406,10 @@ public sealed partial class ServicoDiff(IGit git)
         return head.EhOk ? head.Valor : null;
     }
 
-    async Task<Resultado<ModeloDiff>> MontarConteudoAsync(byte[]? antes, byte[]? atual, CancellationToken cancelar)
+    Task<Resultado<ModeloDiff>> MontarConteudoAsync(byte[]? antes, byte[]? atual, CancellationToken cancelar) =>
+        MontarConteudoAsync(antes, atual, comparar: true, cancelar);
+
+    async Task<Resultado<ModeloDiff>> MontarConteudoAsync(byte[]? antes, byte[]? atual, bool comparar, CancellationToken cancelar)
     {
         cancelar.ThrowIfCancellationRequested();
         if (antes?.LongLength > LimiteDeBytes || atual?.LongLength > LimiteDeBytes)
@@ -411,8 +425,13 @@ public sealed partial class ServicoDiff(IGit git)
         if ((atual is not null && Codificacoes.Binario(atual)) || (antes is not null && Codificacoes.Binario(antes)))
             return Resultado.Ok(ModeloDiff.SemConteudo(SemTexto.Binario, novo, excluido));
 
-        return Resultado.Ok(await Task.Run(
-            () => _construtor.Construir(antes is null ? null : ArquivoTexto.De(antes), atual is null ? null : ArquivoTexto.De(atual)), cancelar));
+        return Resultado.Ok(await Task.Run(() =>
+        {
+            var (esquerda, direita) = (antes is null ? null : ArquivoTexto.De(antes), atual is null ? null : ArquivoTexto.De(atual));
+            if (!comparar) return new ModeloDiff(esquerda, direita, []);
+            Interlocked.Increment(ref _comparacoes);
+            return _construtor.Construir(esquerda, direita);
+        }, cancelar));
     }
 
     static bool ImagemRaster(ReadOnlySpan<byte> bytes) =>

@@ -5,15 +5,42 @@ namespace GitStation.Core.Diff;
 
 public sealed partial class ServicoDiff
 {
-    async Task<bool> RevisoesExcedemLimiteAsync(string repo, string? antes, string? depois, CancellationToken cancelar)
+    /// <summary>Cabe: todos os objetos são blobs dentro do limite. Desconhecido: algum não respondeu como blob (ausente, árvore, falha).</summary>
+    enum TamanhoDasRevisoes { Desconhecido, Cabe, Excede }
+
+    async Task<TamanhoDasRevisoes> MedirRevisoesAsync(string repo, string? antes, string? depois, CancellationToken cancelar)
     {
         var objetos = new[] { antes, depois }.OfType<string>().ToArray();
-        if (objetos.Length == 0) return false;
+        if (objetos.Length == 0) return TamanhoDasRevisoes.Desconhecido;
         var comando = Git.Em(repo).Comando("cat-file");
         var tamanhos = objetos.Any(o => o.Contains('\n'))
             ? await ConsultarTamanhosSeparadamenteAsync(comando, objetos, cancelar)
             : await ConsultarTamanhosEmLoteAsync(comando, objetos, cancelar);
-        return tamanhos.Length == objetos.Length && tamanhos.All(t => t is not null) && tamanhos.Any(t => t > LimiteDeBytes);
+        if (tamanhos.Length != objetos.Length || tamanhos.Any(t => t is null)) return TamanhoDasRevisoes.Desconhecido;
+        return tamanhos.Any(t => t > LimiteDeBytes) ? TamanhoDasRevisoes.Excede : TamanhoDasRevisoes.Cabe;
+    }
+
+    /// <summary>
+    /// Lê os lados do diff de revisões. Com os dois já medidos como blobs dentro do limite, num só <c>git cat-file --batch</c>;
+    /// senão (ou se o lote não fechar), um <c>cat-file blob</c> por lado, que devolve o erro do git para o lado que falhou.
+    /// </summary>
+    async Task<(Resultado<byte[]>? Antes, Resultado<byte[]>? Depois)> LerRevisoesAsync(
+        string repo, string? antes, string? depois, TamanhoDasRevisoes tamanho, CancellationToken cancelar)
+    {
+        if (tamanho == TamanhoDasRevisoes.Cabe && antes is not null && depois is not null
+            && EstagiosDoConflito.PodeLerEmLote(antes) && EstagiosDoConflito.PodeLerEmLote(depois))
+        {
+            var entrada = Encoding.UTF8.GetBytes($"{antes}\n{depois}\n");
+            var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Comando("cat-file").Opcao("--batch").ComEntrada(entrada), cancelar);
+            cancelar.ThrowIfCancellationRequested();
+            if (saida.Sucesso && EstagiosDoConflito.Ler(saida.Saida, 2) is [{ Conteudo: { } ladoAntes }, { Conteudo: { } ladoDepois }])
+                return (Resultado.Ok(ladoAntes), Resultado.Ok(ladoDepois));
+        }
+        var lidoAntes = antes is null ? null : await LerObjetoAsync(repo, antes, cancelar);
+        cancelar.ThrowIfCancellationRequested();
+        var lidoDepois = depois is null ? null : await LerObjetoAsync(repo, depois, cancelar);
+        cancelar.ThrowIfCancellationRequested();
+        return (lidoAntes, lidoDepois);
     }
 
     async Task<long?[]> ConsultarTamanhosEmLoteAsync(GitArgs comando, string[] objetos, CancellationToken cancelar)

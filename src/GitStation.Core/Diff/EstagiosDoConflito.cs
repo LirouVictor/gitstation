@@ -19,9 +19,9 @@ internal static class EstagiosDoConflito
             .ComEntrada(Encoding.UTF8.GetBytes($":1:{arquivo}\n:2:{arquivo}\n:3:{arquivo}\n"));
 
     /// <summary>Saída do lote: por pedido, "id tipo tamanho\n" + conteúdo + "\n", ou "nome missing\n". Nulo se a saída não fecha.</summary>
-    public static Estagio[]? Ler(byte[] saida)
+    public static Estagio[]? Ler(byte[] saida, int pedidos = 3)
     {
-        var estagios = new Estagio[3];
+        var estagios = new Estagio[pedidos];
         var posicao = 0;
         for (var i = 0; i < estagios.Length; i++)
         {

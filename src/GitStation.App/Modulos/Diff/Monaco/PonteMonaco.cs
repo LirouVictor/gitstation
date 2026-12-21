@@ -39,6 +39,12 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     /// <summary>Mensagem vinda do JS (o "pronto" a ponte trata sozinha).</summary>
     internal event Action<string, JsonElement>? Recebeu;
 
+    /// <summary>
+    /// "calcularDiffSvn" (os dois lados inteiros do diff), entregue cru para o dono interpretar fora da thread da UI: com
+    /// 100 mil linhas por lado, o JsonDocument e os dois string[] custavam ~90 ms de UI a cada edição ou troca de espaços.
+    /// </summary>
+    internal event Action<string>? PediuBlocos;
+
     /// <summary>O editor carregou: hora de mandar tema e opções.</summary>
     internal event Action? Pronto;
 
@@ -278,11 +284,20 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
     void AoReceber(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         if (e.Source != AmbienteMonaco.Endereco) return;
-        using var documento = JsonDocument.Parse(e.WebMessageAsJson);
+        var json = e.WebMessageAsJson;
+        if (PediuBlocos is { } pediuBlocos && EhPedidoDeBlocos(json))
+        {
+            pediuBlocos(json);
+            return;
+        }
+        using var documento = JsonDocument.Parse(json);
         var tipo = documento.RootElement.GetProperty("tipo").GetString() ?? "";
         if (tipo == "pronto") AoPronto();
         else Recebeu?.Invoke(tipo, documento.RootElement);
     }
+
+    // O diff-svn.js monta o objeto com "tipo" primeiro e o WebView2 preserva a ordem. Outro formato cai no caminho comum.
+    internal static bool EhPedidoDeBlocos(string json) => json.StartsWith("{\"tipo\":\"calcularDiffSvn\"", StringComparison.Ordinal);
 
     void AoPronto()
     {

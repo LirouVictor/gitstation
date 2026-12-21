@@ -24,8 +24,11 @@ public sealed class TamanhoDoDiffTests
 
     sealed class GitComLeituraDeBlobProibida(IGit interno) : IGit
     {
-        public Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default) =>
-            interno.ExecutarBrutoAsync(args, cancelar);
+        public Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default)
+        {
+            args.Argumentos.Take(2).SequenceEqual(["cat-file", "--batch"]).Should().BeFalse();
+            return interno.ExecutarBrutoAsync(args, cancelar);
+        }
 
         public Task<Resultado<SaidaProcesso>> ExecutarAsync(GitArgs args, CancellationToken cancelar = default)
         {

@@ -6,6 +6,7 @@ import { DetailedLineRangeMapping } from './node_modules/monaco-editor/esm/vs/ed
 
 function ligarDiffSvn(host) {
     const cargas = new WeakMap();
+    const respondidos = new WeakMap();
     const esperas = new Map();
     let numero = 0;
 
@@ -27,6 +28,24 @@ function ligarDiffSvn(host) {
         });
     }
 
+    // Os blocos dependem só dos dois textos e da opção de espaços. Na mesma carga, voltar a opção, trocar de colunas (o
+    // Monaco recalcula por causa dos movimentos) ou desfazer repete um pedido já respondido: a versão alternativa do modelo
+    // volta ao mesmo número quando o desfazer restaura o texto. Outra carga tem modelos novos e pede de novo.
+    function guardados(original, modificado, antes, depois, ignorarEspacos) {
+        let porChave = respondidos.get(original);
+        if (!porChave) respondidos.set(original, porChave = new Map());
+        const chave = [modificado.id, original.getAlternativeVersionId(), modificado.getAlternativeVersionId(), antes.length, depois.length, ignorarEspacos].join(',');
+        return {
+            blocos: porChave.get(chave),
+            guardar(blocos) {
+                if (!blocos) return;
+                porChave.delete(chave);
+                porChave.set(chave, blocos);
+                if (porChave.size > 8) porChave.delete(porChave.keys().next().value);
+            },
+        };
+    }
+
     if (host) StandaloneServices.initialize({
         diffProviderFactoryService: {
             createDiffProvider(options) {
@@ -42,8 +61,9 @@ function ligarDiffSvn(host) {
 
                         const antes = original.getLinesContent();
                         const depois = modificado.getLinesContent();
+                        const guardado = guardados(original, modificado, antes, depois, opcoes.ignoreTrimWhitespace);
                         const [blocos, detalhe] = await Promise.all([
-                            pedir(carga, antes, depois, opcoes.ignoreTrimWhitespace, token),
+                            guardado.blocos ?? pedir(carga, antes, depois, opcoes.ignoreTrimWhitespace, token).then(b => (guardado.guardar(b), b)),
                             monaco.computeDiff(original, modificado, opcoes, token),
                         ]);
                         if (!blocos || token.isCancellationRequested) return detalhe;

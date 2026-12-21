@@ -24,7 +24,7 @@ public sealed partial class ServicoDiff
         if (inverter) comando = comando.Opcao("-R");
         var diff = await git.ExecutarAsync(comando.Caminhos([arquivo.Caminho]), cancelar);
         if (!diff.EhOk) return Resultado.Falha<Nada>(diff.Erro);
-        var atual = await MontarLocalAsync(repo, arquivo, escopo, cancelar);
+        var atual = await LerLocalAsync(repo, arquivo, escopo, cancelar);
         if (!atual.EhOk) return Resultado.Falha<Nada>(atual.Erro);
         if (string.IsNullOrEmpty(previa.ReferenciaLocal) || previa.ReferenciaLocal != atual.Valor.ReferenciaLocal)
             return Resultado.Falha<Nada>(Mensagens.Ler("DiffHeadMudou"));

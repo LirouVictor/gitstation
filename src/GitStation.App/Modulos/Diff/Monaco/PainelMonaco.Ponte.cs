@@ -19,6 +19,7 @@ public partial class PainelMonaco
         var ponte = new PonteMonaco(Area, Estado, this) { TemaDoEditor = _temaDoEditor };
         ponte.Pronto += EnviarOpcoes;
         ponte.Recebeu += AoReceber;
+        ponte.PediuBlocos += json => CalcularDiffSvnAsync(json).SemEsperar();
         ponte.Caiu += _pedidosDeTexto.Falhar;
         return ponte;
     }
@@ -37,7 +38,6 @@ public partial class PainelMonaco
         switch (tipo)
         {
             case "carregado": AoCarregar(m); break;
-            case "calcularDiffSvn": CalcularDiffSvnAsync(m).SemEsperar(); break;
             case "mudancaAtual": AoMudancaAtual(m.GetProperty("indice").GetInt32(), m.GetProperty("total").GetInt32()); break;
             case "ocorrenciaBusca" when m.GetProperty("carga").GetInt32() == _carga:
                 AtualizarOcorrencias(m.GetProperty("indice").GetInt32(), m.GetProperty("total").GetInt32(), m.GetProperty("limitada").GetBoolean());
@@ -50,17 +50,43 @@ public partial class PainelMonaco
         }
     }
 
-    async Task CalcularDiffSvnAsync(JsonElement mensagem)
+    /// <summary>
+    /// Interpreta e compara fora da thread da UI. Pedido de carga já trocada (no recebimento ou ao terminar) não tem
+    /// resposta: o diff-svn.js cancela ou esgota o prazo e fica com o diff do próprio Monaco.
+    /// </summary>
+    async Task CalcularDiffSvnAsync(string json)
     {
-        var pedido = mensagem.GetProperty("pedido").GetInt32();
-        var carga = mensagem.GetProperty("carga").GetInt32();
-        if (carga != _carga) return;
-        var antes = mensagem.GetProperty("antes").Deserialize<string[]>() ?? [];
-        var depois = mensagem.GetProperty("depois").Deserialize<string[]>() ?? [];
-        var ignorar = mensagem.GetProperty("ignorarEspacos").GetBoolean();
-        var blocos = await Task.Run(() => ConstrutorDiff.CompararLinhas(antes, depois, ignorar));
-        if (carga == _carga) _ponte?.Enviar("diffSvn", new { Pedido = pedido, Blocos = blocos });
+        var atual = _carga;
+        var resposta = await Task.Run(() => ResponderPedidoDeBlocos(json, atual));
+        if (resposta is not null && atual == _carga) _ponte?.Enviar("diffSvn", resposta);
     }
+
+    static object? ResponderPedidoDeBlocos(string json, int carga) => LerPedidoDeBlocos(json, carga) is { } p
+        ? new { p.Pedido, Blocos = ConstrutorDiff.CompararLinhas(p.Antes, p.Depois, p.IgnorarEspacos) }
+        : null;
+
+    /// <summary>
+    /// O "calcularDiffSvn" do diff-svn.js; nulo se a mensagem não tiver o formato esperado ou for de outra carga (aí os
+    /// dois lados nem viram string[]).
+    /// </summary>
+    internal static PedidoDeBlocos? LerPedidoDeBlocos(string json, int carga)
+    {
+        try
+        {
+            using var documento = JsonDocument.Parse(json);
+            var m = documento.RootElement;
+            var pedido = m.GetProperty("pedido").GetInt32();
+            if (m.GetProperty("carga").GetInt32() != carga) return null;
+            return new(pedido, carga, m.GetProperty("antes").Deserialize<string[]>() ?? [], m.GetProperty("depois").Deserialize<string[]>() ?? [],
+                m.GetProperty("ignorarEspacos").GetBoolean());
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
+        {
+            return null;
+        }
+    }
+
+    internal sealed record PedidoDeBlocos(int Pedido, int Carga, string[] Antes, string[] Depois, bool IgnorarEspacos);
 
     void AoTecla(string tecla)
     {
