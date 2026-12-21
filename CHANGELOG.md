@@ -1,11 +1,16 @@
 # Histórico de versões do GitStation
 
-## Em desenvolvimento
+## 0.3.12 - 2026-12-21
 
 ### Melhorado
 
 - Na barra lateral recolhida, um ponto verde indica quando o Fetch automático ou as regras de checkout estão ativos.
 - Comparar branches fica no menu Branch da barra de ações.
+- O histórico de commits carrega novas páginas sem reler as anteriores, filtra sem travar a janela e desenha o grafo mais rápido quando há muitas branches em paralelo.
+- A janela de cherry-pick lê até dois históricos por vez e dá prioridade à aba aberta.
+- O diff abre cada arquivo com menos processos do Git e não trava a janela ao ignorar espaços, editar ou desfazer em arquivos grandes.
+- A grade de projetos mostra cada projeto assim que ele é lido e procura worktrees sem travar a janela.
+- A Saída acompanha operações longas sem travar a janela.
 
 ## 0.3.11 - 2026-12-19
 

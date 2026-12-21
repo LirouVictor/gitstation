@@ -1,11 +1,16 @@
 # GitStation release history
 
-## In development
+## 0.3.12 - 2026-12-21
 
 ### Improved
 
 - In the collapsed sidebar, a green dot indicates when automatic fetch or checkout rules are enabled.
 - Compare branches is available from the Branch menu on the action bar.
+- Commit history loads new pages without rereading earlier ones, filters without freezing the window, and draws the graph faster when many branches run in parallel.
+- The cherry-pick window reads up to two histories at a time and prioritizes the open tab.
+- The diff opens each file with fewer Git processes and no longer freezes the window when ignoring whitespace, editing, or undoing in large files.
+- The project grid shows each project as soon as it is read and looks for worktrees without freezing the window.
+- The Output panel keeps up with long operations without freezing the window.
 
 ## 0.3.11 - 2026-12-19
 
