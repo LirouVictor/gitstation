@@ -23,6 +23,20 @@ public sealed class TextosRepetidosDoHistoricoTests
     }
 
     [Fact]
+    public void Indice_preserva_termos_dos_campos_separados_e_ignora_campo_ausente()
+    {
+        var indice = new IndiceCommits([
+            new("abc1234567", "JOÃO", null!, "AÇÃO", "HEAD -> refs/heads/ação", DateTime.UnixEpoch),
+            new("abc9876543", "Lia", "lia@exemplo.test", "Ação", "", DateTime.UnixEpoch),
+        ]);
+
+        Assert.Equal(new[] { 0, 1 }, indice.Buscar(new("aç")));
+        Assert.Equal(new[] { 0 }, indice.Buscar(new("ação joão abc1234567")));
+        Assert.Equal(new[] { 0 }, indice.Buscar(new("refs heads")));
+        Assert.Equal(new[] { 1 }, indice.Buscar(new("exemplo")));
+    }
+
+    [Fact]
     public async Task Autor_email_e_pai_reaproveitam_a_mesma_instancia()
     {
         using var repo = RepositorioDescartavel.Criar();

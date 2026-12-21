@@ -23,19 +23,30 @@ public sealed class IndiceCommits
         var mapa = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         for (var i = 0; i < commits.Count; i++)
         {
-            var texto = commits[i].Texto;
-            var cursor = 0;
-            while (ProximaPalavra(texto, ref cursor, out var faixa))
-            {
-                ref var entradas = ref CollectionsMarshal.GetValueRefOrAddDefault(mapa, texto[faixa], out _);
-                var lista = entradas ??= new(2);
-                if (lista.Count == 0 || lista[^1] != i) lista.Add(i);
-            }
+            var commit = commits[i];
+            Indexar(commit.Hash, i, mapa);
+            Indexar(commit.Assunto, i, mapa);
+            Indexar(commit.Autor, i, mapa);
+            Indexar(commit.Email, i, mapa);
+            Indexar(commit.Refs, i, mapa);
         }
 
         _chaves = [.. mapa.Keys];
         Array.Sort(_chaves, StringComparer.Ordinal);
         _listas = Array.ConvertAll(_chaves, k => mapa[k].ToArray());
+    }
+
+    static void Indexar(string? campo, int indice, Dictionary<string, List<int>> mapa)
+    {
+        if (string.IsNullOrEmpty(campo)) return;
+        var texto = campo.ToLowerInvariant();
+        var cursor = 0;
+        while (ProximaPalavra(texto, ref cursor, out var faixa))
+        {
+            ref var entradas = ref CollectionsMarshal.GetValueRefOrAddDefault(mapa, texto[faixa], out _);
+            var lista = entradas ??= new(2);
+            if (lista.Count == 0 || lista[^1] != indice) lista.Add(indice);
+        }
     }
 
     public int QuantidadePalavras => _chaves.Length;

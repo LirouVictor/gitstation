@@ -273,6 +273,7 @@
   <data name="HashOuRef" xml:space="preserve"><value>Hash ou referência do commit</value></data>
   <data name="HistoricoCherryPick" xml:space="preserve"><value>Cherry-pick - histórico</value></data>
   <data name="HistoricoParcial" xml:space="preserve"><value>Histórico parcial. {0}</value></data>
+  <data name="HistoricoRevisaoMudou" xml:space="preserve"><value>As referências mudaram durante a leitura. Tente rolar novamente ou atualizar o histórico.</value></data>
   <data name="HistoricoRecorte" xml:space="preserve"><value>{0} carregados · {1}</value></data>
   <data name="RoleParaMaisHistorico" xml:space="preserve"><value>Role para ver commits mais antigos</value></data>
   <data name="HistoricoSemReferencia" xml:space="preserve"><value>Este projeto não tem a branch ou tag {0}.</value></data>

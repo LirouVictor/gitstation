@@ -298,6 +298,7 @@
   <data name="HistoricoLinhas" xml:space="preserve"><value>Linhas {0}–{1}</value></data>
   <data name="HistoricoSelecioneTrecho" xml:space="preserve"><value>Selecione um trecho de um arquivo de texto.</value></data>
   <data name="HistoricoNenhumaBranch" xml:space="preserve"><value>(nenhuma branch)</value></data>
+  <data name="HistoricoPaginaIncompleta" xml:space="preserve"><value>O Git retornou uma página de commits incompleta.</value></data>
   <data name="ArgumentosAjuda" xml:space="preserve"><value>GitStation.exe [opções]
   --dados &lt;pasta&gt;          usa outra pasta de dados (padrão: %LOCALAPPDATA%\GitStation)
   --projetos &lt;pasta&gt;       usa os repositórios de uma pasta (teste)

@@ -1,9 +1,10 @@
 namespace GitStation.Core.Historico;
 
 /// <summary>Lê commits na ordem do Git. A busca local usa <see cref="IndiceCommits"/>.</summary>
-public sealed class LeitorDeHistorico(IGit git)
+public sealed partial class LeitorDeHistorico(IGit git)
 {
     const char Separador = '\x1f';
+    const string FormatoDaLinha = "--format=%H%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%P%x1f%s";
 
     /// <param name="escopo">Vazio é todas as branches; senão, um ref (branch, origin/branch ou tag).</param>
     public Task<Resultado<IReadOnlyList<CommitLinha>>> LerAsync(string repo, string escopo = "", bool merges = true, CancellationToken cancelar = default) =>
@@ -18,11 +19,22 @@ public sealed class LeitorDeHistorico(IGit git)
     async Task<Resultado<IReadOnlyList<CommitLinha>>> LerAsync(string repo, string escopo, bool merges, int? limite, CancellationToken cancelar)
     {
         var todas = string.IsNullOrWhiteSpace(escopo);
-        var args = Git.Em(repo).Comando("log").Opcao(todas ? "--date-order" : "--topo-order");
-        if (!merges) args = args.Opcao("--no-merges");
+        var args = Ordenar(Git.Em(repo).Comando("log"), todas, merges);
         if (limite is int maximo) args = args.Opcao("--max-count", maximo.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        args = args.Opcao("--format=%H%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%P%x1f%s");
-        args = todas ? args.Opcao("--all") : args.Opcao("--end-of-options").Argumento(escopo.Trim()).Opcao("--");
+        return await LerLinhasAsync(SelecionarEscopo(args.Opcao(FormatoDaLinha), escopo, todas), cancelar);
+    }
+
+    static GitArgs Ordenar(GitArgs args, bool todas, bool merges)
+    {
+        args = args.Opcao(todas ? "--date-order" : "--topo-order");
+        return merges ? args : args.Opcao("--no-merges");
+    }
+
+    static GitArgs SelecionarEscopo(GitArgs args, string escopo, bool todas) =>
+        todas ? args.Opcao("--all") : args.Opcao("--end-of-options").Argumento(escopo.Trim()).Opcao("--");
+
+    async Task<Resultado<IReadOnlyList<CommitLinha>>> LerLinhasAsync(GitArgs args, CancellationToken cancelar)
+    {
         var saida = await git.ExecutarAsync(args.ComTimeout(ConsultasGit.TempoLongo), cancelar);
         return saida.Mapear<IReadOnlyList<CommitLinha>>(s =>
         {
@@ -115,12 +127,22 @@ public sealed class LeitorDeHistorico(IGit git)
 
     public async Task<Resultado<MapaBranches>> MontarMapaAsync(string repo, CancellationToken cancelar = default)
     {
-        var refs = await git.ExecutarAsync(Git.Em(repo).Comando("for-each-ref").Opcao("--format=%(objectname) %(refname)").Argumento("refs/heads").Argumento("refs/remotes"), cancelar);
-        if (!refs.EhOk) return Resultado.Falha<MapaBranches>(refs.Erro);
+        try
+        {
+            cancelar.ThrowIfCancellationRequested();
+            var refs = await git.ExecutarAsync(Git.Em(repo).Comando("for-each-ref").Opcao("--format=%(objectname) %(refname)").Argumento("refs/heads").Argumento("refs/remotes"), cancelar);
+            cancelar.ThrowIfCancellationRequested();
+            if (!refs.EhOk) return Resultado.Falha<MapaBranches>(refs.Erro);
 
-        var args = Git.Em(repo).Comando("rev-list").Opcao("--topo-order").Opcao("--parents").Opcao("--branches").Opcao("--remotes").ComTimeout(ConsultasGit.TempoLongo);
-        var grafo = await git.ExecutarAsync(args, cancelar);
-        return grafo.Mapear(g => MapaBranches.Montar(Pontas(refs.Valor), g.Linhas()));
+            var args = Git.Em(repo).Comando("rev-list").Opcao("--topo-order").Opcao("--parents").Opcao("--branches").Opcao("--remotes").ComTimeout(ConsultasGit.TempoLongo);
+            var grafo = await git.ExecutarAsync(args, cancelar);
+            cancelar.ThrowIfCancellationRequested();
+            return grafo.Mapear(g => MapaBranches.Montar(Pontas(refs.Valor), g.Linhas(), cancelar));
+        }
+        catch (OperationCanceledException) when (cancelar.IsCancellationRequested)
+        {
+            return Resultado.Falha<MapaBranches>(Erro.Cancelado);
+        }
     }
 
     static List<(string Nome, string Hash)> Pontas(SaidaProcesso refs)

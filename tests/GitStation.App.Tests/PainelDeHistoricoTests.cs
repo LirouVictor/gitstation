@@ -3,13 +3,64 @@ using GitStation.Core.CherryPick;
 using GitStation.Core.Historico;
 using GitStation.TestKit;
 using GitStation.Core.Repos;
+using GitStation.Core.Armazenamento;
+using GitStation.Core.Projetos;
+using Microsoft.Extensions.DependencyInjection;
 using System.Globalization;
+using System.IO;
 using System.Text;
 
 namespace GitStation.App.Tests;
 
-public sealed class PainelDeHistoricoTests
+public sealed partial class PainelDeHistoricoTests
 {
+    [Fact]
+    public void Carrega_uma_visao_por_aba_e_publica_dados_novos_com_o_mesmo_filtro()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        using var outro = RepositorioDescartavel.Criar();
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            WpfDeTeste.CarregarRecursosDoApp();
+            using var servicos = ComposicaoDoApp.Montar(ModoDeInicio.Ler([]), new PastaDeDados(Path.Combine(repo.Raiz, "dados-app")));
+            var projetos = new ProjetosEmMemoria([repo.ComoProjeto(), outro.ComoProjeto("outro")]);
+            projetos.Marcar(repo.Caminho, true);
+            projetos.Marcar(outro.Caminho, true);
+            var git = GitDeTeste.Criar();
+            using var modelo = ActivatorUtilities.CreateInstance<JanelaCherryPickViewModel>(servicos, projetos,
+                new LeitorDeHistorico(git), new LeitorDeDetalhes(git), new SugestoesDeBranches(git));
+            modelo.LadoALado = false;
+            var publicacoes = new int[modelo.Paineis.Count];
+            for (var i = 0; i < modelo.Paineis.Count; i++)
+            {
+                var indice = i;
+                modelo.Paineis[i].PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(PainelDeHistorico.Visao)) publicacoes[indice]++;
+                };
+            }
+
+            await modelo.CarregarAsync();
+            var cargaInicial = publicacoes.ToArray();
+            var primeiro = modelo.Paineis[0];
+            var inicial = primeiro.Visao!.Cast<LinhaDeCommit>().Single(l => l.Assunto == "Commit inicial");
+            inicial.Marcado = true;
+            var cargaComDigitacao = modelo.CarregarAsync();
+            modelo.Texto = "inicial";
+            await cargaComDigitacao;
+            primeiro.Visao!.Cast<LinhaDeCommit>().Single().Marcado.Should().BeTrue();
+
+            await Task.Run(() => repo.Commitar("novo.txt", "novo\n", "Commit inicial novo"));
+            Array.Clear(publicacoes);
+            await modelo.CarregarAsync();
+            primeiro.Visao!.Cast<LinhaDeCommit>().Select(l => l.Assunto).Should().Equal("Commit inicial novo", "Commit inicial");
+            primeiro.Visao!.Cast<LinhaDeCommit>().Single(l => l.Commit.Hash == inicial.Commit.Hash).Marcado.Should().BeTrue();
+            modelo.PainelAtual = modelo.Paineis[1];
+            modelo.PainelAtual.Visao!.Cast<LinhaDeCommit>().Single().Assunto.Should().Be("Commit inicial");
+            cargaInicial.Concat(publicacoes).Should().Equal(1, 1, 1, 1);
+        });
+    }
+
     [Fact]
     public void Carrega_paginas_ao_rolar_e_pesquisa_fora_do_recorte()
     {
@@ -68,15 +119,15 @@ public sealed class PainelDeHistoricoTests
             inicial.Mapa.Should().NotBeNull();
             inicial.Marcado = true;
 
-            painel.Filtrar(new(Texto: "filtro-especifico"));
+            await painel.FiltrarAsync(new(Texto: "filtro-especifico"));
             painel.Visao!.Cast<LinhaDeCommit>().Should().ContainSingle();
-            painel.Filtrar(new(Autor: "Teste"));
+            await painel.FiltrarAsync(new(Autor: "Teste"));
             var ampla = painel.Visao!.Cast<LinhaDeCommit>().Single(l => l.Indice == inicial.Indice);
             ampla.Grafo.Should().BeSameAs(grafo);
             ampla.Marcado.Should().BeTrue();
             ampla.Mapa.Should().BeSameAs(inicial.Mapa);
 
-            painel.Filtrar(new());
+            await painel.FiltrarAsync(new());
             painel.Visao!.Cast<LinhaDeCommit>().Single(l => l.Indice == inicial.Indice).Grafo.Should().BeSameAs(grafo);
             await Task.Run(() => repo.Commitar("b.txt", "outro conteúdo\n", "novo commit"));
             await painel.CarregarAsync("HEAD", merges: true, atualizarBranches: true);
@@ -88,7 +139,7 @@ public sealed class PainelDeHistoricoTests
 
             await painel.CarregarAsync("revisao-inexistente", merges: true);
             var erro = painel.Status;
-            painel.Filtrar(new(Autor: "Teste"));
+            await painel.FiltrarAsync(new(Autor: "Teste"));
             painel.Visao.Should().BeNull();
             painel.Status.Should().Be(erro);
         });

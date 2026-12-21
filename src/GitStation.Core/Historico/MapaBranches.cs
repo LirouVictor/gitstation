@@ -39,11 +39,15 @@ public sealed class MapaBranches
     /// </summary>
     /// <param name="pontas">Nome da branch e hash da ponta.</param>
     /// <param name="linhas">Saída de <c>git rev-list --topo-order --parents</c>: filhos sempre antes dos pais.</param>
-    public static MapaBranches Montar(IReadOnlyList<(string Nome, string Hash)> pontas, IReadOnlyList<string> linhas)
+    /// <param name="cancelar">Interrompe a montagem se o mapa não for mais necessário.</param>
+    public static MapaBranches Montar(IReadOnlyList<(string Nome, string Hash)> pontas, IReadOnlyList<string> linhas,
+        CancellationToken cancelar = default)
     {
+        cancelar.ThrowIfCancellationRequested();
         var posicoes = new Dictionary<string, int>(linhas.Count, StringComparer.Ordinal);
         for (var i = 0; i < linhas.Count; i++)
         {
+            cancelar.ThrowIfCancellationRequested();
             var espaco = linhas[i].IndexOf(' ');
             posicoes[espaco < 0 ? linhas[i] : linhas[i][..espaco]] = i;
         }
@@ -51,6 +55,7 @@ public sealed class MapaBranches
         var branchesPorPonta = new Dictionary<int, List<int>>();
         for (var b = 0; b < pontas.Count; b++)
         {
+            cancelar.ThrowIfCancellationRequested();
             if (!posicoes.TryGetValue(pontas[b].Hash, out var ponta)) continue;
             if (!branchesPorPonta.TryGetValue(ponta, out var indices)) branchesPorPonta[ponta] = indices = new(1);
             indices.Add(b);
@@ -59,6 +64,7 @@ public sealed class MapaBranches
         var mascaras = new ulong[]?[linhas.Count];
         for (var i = 0; i < linhas.Count; i++)
         {
+            cancelar.ThrowIfCancellationRequested();
             if (branchesPorPonta.TryGetValue(i, out var indices))
                 mascaras[i] = AdicionarPontas(mascaras[i], indices);
             if (mascaras[i] is not { } mascara) continue;

@@ -152,7 +152,7 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
             || sender is not DataGrid { DataContext: PainelDeHistorico painel } || e.OriginalSource is not ScrollViewer rolagem)
             return;
         var anterior = painel.Visao;
-        await painel.CarregarMaisAsync();
+        await _modelo.CarregarMaisAsync(painel);
         if (painel.Visao is null || ReferenceEquals(anterior, painel.Visao) || !rolagem.IsLoaded) return;
         if (rolagem.VerticalOffset == 0 && e.VerticalOffset > 0) rolagem.ScrollToVerticalOffset(e.VerticalOffset);
     }

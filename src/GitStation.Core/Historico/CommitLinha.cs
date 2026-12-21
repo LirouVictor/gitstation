@@ -6,8 +6,8 @@ namespace GitStation.Core.Historico;
 public sealed record CommitResumido(string Hash, string Curto, string Data, string Autor, string Assunto, string Origem = "");
 
 /// <summary>
-/// Uma linha do histórico. <see cref="AutorTexto"/> fica pronto para o filtro de autor; <see cref="Texto"/> é montado na hora
-/// (só o índice o lê, uma vez): guardá-lo custava ~300 bytes por commit, ~9 MB num histórico de 27 mil.
+/// Uma linha do histórico. <see cref="AutorTexto"/> fica pronto para o filtro de autor.
+/// <see cref="Texto"/> é montado sob demanda para buscar trechos Unicode.
 /// </summary>
 public sealed record CommitLinha
 {

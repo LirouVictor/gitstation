@@ -298,6 +298,7 @@
   <data name="HistoricoLinhas" xml:space="preserve"><value>Lines {0}–{1}</value></data>
   <data name="HistoricoSelecioneTrecho" xml:space="preserve"><value>Select a range in a text file.</value></data>
   <data name="HistoricoNenhumaBranch" xml:space="preserve"><value>(no branch)</value></data>
+  <data name="HistoricoPaginaIncompleta" xml:space="preserve"><value>Git returned an incomplete page of commits.</value></data>
   <data name="ArgumentosAjuda" xml:space="preserve"><value>GitStation.exe [options]
   --dados &lt;folder&gt;         uses another data folder (default: %LOCALAPPDATA%\GitStation)
   --projetos &lt;folder&gt;      uses the repositories in a folder (testing)

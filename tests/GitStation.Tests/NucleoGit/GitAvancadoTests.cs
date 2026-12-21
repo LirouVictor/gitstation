@@ -183,6 +183,40 @@ public sealed class GitAvancadoTests : NucleoGitBase
     }
 
     [Fact]
+    public void Grafo_preserva_colunas_e_conexoes_ao_filtrar_historico_divergente()
+    {
+        var ramos = Enumerable.Range(0, 12).Select(i => $"ramo{i}").ToArray();
+        var commits = new[] { Linha("merge", true, ramos) }
+            .Concat(ramos.Select(ramo => Linha(ramo, false, "raiz")))
+            .Append(Linha("raiz", false)).ToArray();
+
+        Conferir(commits, ramos.Length, false);
+        Conferir(commits.Where(c => c.Hash != ramos[5]).ToArray(), ramos.Length - 1, true);
+
+        static CommitLinha Linha(string hash, bool merge, params string[] pais) =>
+            new(hash, "", "", "", "", DateTime.UnixEpoch, merge, pais);
+
+        static void Conferir(CommitLinha[] linhas, int ramosVisiveis, bool filtrado)
+        {
+            var esperado = new List<LinhaDoGrafo>
+            {
+                new(0, false, [], Enumerable.Range(0, ramosVisiveis).ToArray(), filtrado, true),
+                new(0, true, Enumerable.Range(1, ramosVisiveis - 1).Select(i => new LigacaoDoGrafo(i, i)).ToArray(),
+                    [0], false, false),
+            };
+            for (int trilhas = ramosVisiveis; trilhas >= 2; trilhas--)
+            {
+                var continuacoes = new[] { new LigacaoDoGrafo(0, 0) }
+                    .Concat(Enumerable.Range(2, trilhas - 2).Select(i => new LigacaoDoGrafo(i, i - 1))).ToArray();
+                esperado.Add(new(1, true, continuacoes, [0], false, false));
+            }
+            esperado.Add(new(0, true, [], [], false, false));
+
+            GrafoDeCommits.Montar(linhas).Should().BeEquivalentTo(esperado, opcoes => opcoes.WithStrictOrdering());
+        }
+    }
+
+    [Fact]
     public async Task Grafo_liga_merge_aos_dois_pais_e_indica_pais_filtrados()
     {
         Repo.Rodar("checkout", "-b", "feature/ramos");
