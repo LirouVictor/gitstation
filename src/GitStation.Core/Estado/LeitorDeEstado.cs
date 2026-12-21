@@ -45,7 +45,7 @@ public sealed record EstadoDoProjeto(Projeto Projeto)
 /// <param name="regras">As protegidas não entram na contagem de branches para limpar (a limpeza também as ignora).</param>
 public sealed class LeitorDeEstado(IGit git, IRegrasDeProtecao? regras = null)
 {
-    const int Paralelismo = 6;
+    internal const int Paralelismo = 6;
 
     public async Task<EstadoDoProjeto> LerAsync(Projeto projeto, CancellationToken cancelar = default)
     {
@@ -79,17 +79,20 @@ public sealed class LeitorDeEstado(IGit git, IRegrasDeProtecao? regras = null)
     {
         var estados = new EstadoDoProjeto[projetos.Count];
         var opcoes = new ParallelOptions { MaxDegreeOfParallelism = Paralelismo, CancellationToken = cancelar };
-        await Parallel.ForEachAsync(Enumerable.Range(0, projetos.Count), opcoes, async (i, c) =>
-        {
-            try
-            {
-                estados[i] = await LerAsync(projetos[i], c);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                estados[i] = new(projetos[i]) { Falha = ex.Message };
-            }
-        });
+        await Parallel.ForEachAsync(Enumerable.Range(0, projetos.Count), opcoes, async (i, c) => estados[i] = await LerOuFalhaAsync(projetos[i], c));
         return estados;
+    }
+
+    /// <summary>Como <see cref="LerAsync"/>, com o erro do projeto virando <c>Falha</c>.</summary>
+    internal async Task<EstadoDoProjeto> LerOuFalhaAsync(Projeto projeto, CancellationToken cancelar)
+    {
+        try
+        {
+            return await LerAsync(projeto, cancelar);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return new(projeto) { Falha = ex.Message };
+        }
     }
 }

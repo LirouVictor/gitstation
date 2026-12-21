@@ -64,6 +64,46 @@ public sealed class WorktreesTests : NucleoGitBase
     }
 
     [Fact]
+    public async Task Configuracao_rele_worktrees_fora_da_thread_e_nao_publica_leitura_cancelada_superada_ou_anterior_ao_salvar()
+    {
+        var dados = Directory.CreateTempSubdirectory("gitstation-releitura-");
+        try
+        {
+            var principal = Path.GetFullPath(Repo.Caminho);
+            var config = new ConfiguracaoDeProjetos(new PastaDeDados(dados.FullName), () => new CatalogoDeProjetos { Repositorios = [principal] });
+            var avisos = 0;
+            config.Alterado += (_, _) => avisos++;
+            var pasta = NovaWorktree("feature/a", "a");
+
+            using (var fechando = new CancellationTokenSource())
+            {
+                await fechando.CancelAsync();
+                await FluentActions.Awaiting(() => config.ReleWorktreesAsync(fechando.Token)).Should().ThrowAsync<OperationCanceledException>();
+            }
+            config.Worktrees.Should().BeEmpty("a leitura cancelada não publica");
+            avisos.Should().Be(0);
+
+            // A releitura começada depois supera a anterior: as duas terminam e a worktree nova é publicada uma vez só.
+            var antiga = config.ReleWorktreesAsync();
+            var nova = config.ReleWorktreesAsync();
+            await Task.WhenAll(antiga, nova);
+            config.Worktrees.Should().ContainSingle().Which.Caminho.Should().Be(Path.GetFullPath(pasta));
+            avisos.Should().Be(1);
+            await config.ReleWorktreesAsync();
+            avisos.Should().Be(1, "nada mudou");
+
+            // Salvar durante a leitura vence: a leitura antiga, que ainda vê a worktree, não a devolve para um projeto que saiu.
+            var anteriorAoSalvar = config.ReleWorktreesAsync();
+            config.Salvar(config.Catalogo with { Repositorios = [] }).EhOk.Should().BeTrue();
+            await anteriorAoSalvar;
+            config.Projetos.Should().BeEmpty();
+            config.Worktrees.Should().BeEmpty();
+            avisos.Should().Be(2, "só o Salvar avisou");
+        }
+        finally { dados.Delete(recursive: true); }
+    }
+
+    [Fact]
     public void Interpretar_worktrees_le_bloqueio_prunavel_e_detached_com_e_sem_motivo()
     {
         var texto = string.Join('\0', "worktree C:/r", "HEAD aaa", "branch refs/heads/main", "",

@@ -23,6 +23,18 @@ public interface IConfiguracaoDeProjetos : IModoBeta
     /// <summary>Relê só as worktrees (sem processo git), para as criadas ou removidas fora do app; avisa <see cref="Alterado"/> se mudaram.</summary>
     void ReleWorktrees() { }
 
+    /// <summary>
+    /// Como <see cref="ReleWorktrees"/>, com a leitura dos arquivos fora da thread de quem chama e a publicação (e o
+    /// <see cref="Alterado"/>) de volta nela. Chame da UI. Não publica se foi cancelada ou se outra releitura, um
+    /// <see cref="Salvar"/> ou um <see cref="SalvarRaiz"/> começou depois dela.
+    /// </summary>
+    Task ReleWorktreesAsync(CancellationToken cancelar = default)
+    {
+        cancelar.ThrowIfCancellationRequested();
+        ReleWorktrees();
+        return Task.CompletedTask;
+    }
+
     /// <summary>Texto para o usuário quando a configuração foi recuperada ou algo não pôde ser lido; vazio se está tudo bem.</summary>
     string Aviso { get; }
 
@@ -49,6 +61,10 @@ public sealed class ConfiguracaoDeProjetos : IConfiguracaoDeProjetos
     readonly Armazenamento<CatalogoDeProjetos> _backup;
     readonly Func<CatalogoDeProjetos> _padrao;
 
+    // Muda a cada releitura de worktrees e a cada Aplicar: a leitura superada por outra mais nova ou por uma configuração nova
+    // não publica.
+    int _geracao;
+
     public ConfiguracaoDeProjetos(PastaDeDados pasta, Func<CatalogoDeProjetos>? padrao = null)
     {
         _padrao = padrao ?? CatalogoDeProjetos.Padrao;
@@ -65,10 +81,22 @@ public sealed class ConfiguracaoDeProjetos : IConfiguracaoDeProjetos
 
     public IReadOnlyList<Projeto> Worktrees { get; private set; } = [];
 
-    public void ReleWorktrees()
+    public void ReleWorktrees() => Publicar(++_geracao, ResolvedorDeProjetos.WorktreesDe(Principais()));
+
+    public async Task ReleWorktreesAsync(CancellationToken cancelar = default)
     {
-        var atuais = ResolvedorDeProjetos.WorktreesDe(Projetos.Where(p => !p.EhWorktree));
-        if (atuais.SequenceEqual(Worktrees)) return;
+        var geracao = ++_geracao;
+        var principais = Principais();
+        var atuais = await Task.Run(() => ResolvedorDeProjetos.WorktreesDe(principais), cancelar);
+        cancelar.ThrowIfCancellationRequested();
+        Publicar(geracao, atuais);
+    }
+
+    Projeto[] Principais() => [.. Projetos.Where(p => !p.EhWorktree)];
+
+    void Publicar(int geracao, IReadOnlyList<Projeto> atuais)
+    {
+        if (geracao != _geracao || atuais.SequenceEqual(Worktrees)) return;
         Worktrees = atuais;
         Alterado?.Invoke(this, EventArgs.Empty);
     }
@@ -125,6 +153,7 @@ public sealed class ConfiguracaoDeProjetos : IConfiguracaoDeProjetos
     void Aplicar(CatalogoDeProjetos catalogo)
     {
         var resolvidos = ResolvedorDeProjetos.Resolver(catalogo);
+        _geracao++;
         Catalogo = catalogo with { Principais = new Dictionary<string, string>(resolvidos.Principais) };
         Projetos = resolvidos.Projetos;
         Worktrees = resolvidos.Worktrees;

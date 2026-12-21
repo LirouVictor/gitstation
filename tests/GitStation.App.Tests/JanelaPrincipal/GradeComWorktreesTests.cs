@@ -4,7 +4,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using GitStation.App.Galeria;
+using GitStation.Core;
 using GitStation.Core.Armazenamento;
+using GitStation.Core.Estado;
 using GitStation.TestKit;
 using Microsoft.Extensions.DependencyInjection;
 using GitStation.App.Modulos.JanelaPrincipal;
@@ -106,6 +108,202 @@ public sealed class GradeComWorktreesTests : IDisposable
 
         static ToggleButton Etiqueta(Window janela) => Controles.Visuais.Descendentes(janela).OfType<ToggleButton>()
             .Single(b => b.IsVisible && b.Style == janela.FindResource("AlternadorDeWorktrees"));
+    }
+
+    [Fact]
+    public void Worktree_criada_e_removida_fora_do_app_entra_e_sai_no_F5_com_uma_releitura_e_sem_linha_duplicada()
+    {
+        using var repo = RepositorioDescartavel.Criar();
+        var dados = Directory.CreateTempSubdirectory("gitstation-releitura-worktrees-");
+        try
+        {
+            WpfDeTeste.ExecutarAsync(async () =>
+            {
+                var principal = Path.GetFullPath(repo.Caminho);
+                var config = new ReleituraContada(new ConfiguracaoDeProjetos(new PastaDeDados(dados.FullName),
+                    () => new CatalogoDeProjetos { Repositorios = [principal] }));
+                var leitor = new LeitorContado();
+                using var grade = new GradeDeProjetosViewModel(new ProjetosConfigurados(config), config, leitor, _coordenador);
+                var pasta = Path.Combine(repo.Raiz, "wt", "externa");
+
+                // Fora do dispatcher: o Rodar do TestKit espera o processo de forma síncrona.
+                await Task.Run(() => repo.Rodar("worktree", "add", "-b", "externa", pasta));
+                await AtualizarAsync(grade);
+                grade.Visiveis.Select(i => i.Caminho).Should().Equal(principal, Path.GetFullPath(pasta));
+                config.Releituras.Should().Be(1, "a grade refeita pela worktree nova não relê o registro de novo");
+                leitor.Leituras.Should().Be(1);
+
+                await Task.Run(() => repo.Rodar("worktree", "remove", "--force", pasta));
+                await AtualizarAsync(grade);
+                grade.Visiveis.Select(i => i.Caminho).Should().Equal(principal);
+                config.Releituras.Should().Be(2);
+                leitor.Leituras.Should().Be(2);
+            });
+        }
+        finally { dados.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public void F5_e_foco_durante_a_descoberta_viram_uma_leitura_so_que_ja_inclui_a_worktree_nova()
+    {
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            var config = new DescobertaControlada([_loja]);
+            var leitor = new LeitorContado();
+            using var grade = new GradeDeProjetosViewModel(new ProjetosConfigurados(config), config, leitor, _coordenador);
+
+            var f5 = grade.AtualizarAsync();
+            grade.Lendo.Should().BeTrue("a descoberta já faz parte da leitura");
+            await grade.AtualizarAsync();
+            await grade.AtualizarAoFocarAsync();
+            config.Releituras.Should().Be(1);
+            leitor.Leituras.Should().Be(0, "a situação só é lida depois da descoberta");
+
+            config.Concluir([_hotfix]);
+            await f5;
+            grade.Visiveis.Select(i => i.Nome).Should().Equal("loja", "hotfix-frete");
+            leitor.Lidos.Should().ContainSingle().Which.Select(p => p.Nome).Should().Equal("loja", "hotfix-frete");
+            grade.Lendo.Should().BeFalse();
+        });
+    }
+
+    [Fact]
+    public void Configuracao_salva_durante_a_descoberta_vale_para_a_mesma_leitura_sem_reler()
+    {
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            var config = new DescobertaControlada([_loja]);
+            var leitor = new LeitorContado();
+            using var grade = new GradeDeProjetosViewModel(new ProjetosConfigurados(config), config, leitor, _coordenador);
+
+            var f5 = grade.AtualizarAsync();
+            config.Trocar([_loja, _api]);
+            grade.Visiveis.Select(i => i.Nome).Should().Equal("loja", "api");
+            config.Concluir(null);
+            await f5;
+            leitor.Lidos.Should().ContainSingle().Which.Select(p => p.Nome).Should().Equal("loja", "api");
+            config.Releituras.Should().Be(1);
+            grade.Lendo.Should().BeFalse();
+        });
+    }
+
+    [Fact]
+    public void Fechar_durante_a_descoberta_cancela_e_nao_le_nem_refaz_a_grade()
+    {
+        WpfDeTeste.ExecutarAsync(async () =>
+        {
+            var config = new DescobertaControlada([_loja]);
+            var leitor = new LeitorContado();
+            var grade = new GradeDeProjetosViewModel(new ProjetosConfigurados(config), config, leitor, _coordenador);
+
+            var f5 = grade.AtualizarAsync();
+            grade.Dispose();
+            config.Cancelamentos.Should().ContainSingle().Which.IsCancellationRequested.Should().BeTrue();
+            config.Concluir([_hotfix]);
+            await f5;
+            leitor.Leituras.Should().Be(0);
+            grade.Visiveis.Select(i => i.Nome).Should().Equal("loja");
+            config.Worktrees.Should().BeEmpty("a releitura cancelada não publica");
+        });
+    }
+
+    static readonly Projeto _loja = new("loja", @"C:\exemplo\loja");
+    static readonly Projeto _api = new("api", @"C:\exemplo\api");
+    static readonly Projeto _hotfix = new("hotfix-frete", @"C:\exemplo\loja.worktrees\hotfix-frete") { WorktreeDe = _loja.Caminho };
+
+    static async Task AtualizarAsync(GradeDeProjetosViewModel grade)
+    {
+        await grade.AtualizarAsync();
+        for (var i = 0; i < 400 && grade.Lendo; i++) await Task.Delay(10);
+        grade.Lendo.Should().BeFalse();
+    }
+
+    /// <summary>Configuração real, contando as releituras do registro de worktrees.</summary>
+    sealed class ReleituraContada(ConfiguracaoDeProjetos real) : IConfiguracaoDeProjetos
+    {
+        public int Releituras { get; private set; }
+
+        public void ReleWorktrees()
+        {
+            Releituras++;
+            real.ReleWorktrees();
+        }
+
+        public Task ReleWorktreesAsync(CancellationToken cancelar = default)
+        {
+            Releituras++;
+            return real.ReleWorktreesAsync(cancelar);
+        }
+
+        public CatalogoDeProjetos Catalogo => real.Catalogo;
+        public IReadOnlyList<Projeto> Projetos => real.Projetos;
+        public IReadOnlyList<Projeto> Worktrees => real.Worktrees;
+        public string Aviso => real.Aviso;
+        public bool Ligado => real.Ligado;
+        public Resultado<Nada> Salvar(CatalogoDeProjetos catalogo) => real.Salvar(catalogo);
+        public Resultado<Nada> SalvarModoBeta(bool ligado) => real.SalvarModoBeta(ligado);
+        public Resultado<Nada> SalvarRaiz(string raiz, IReadOnlyCollection<string> encontrados, IReadOnlyCollection<string> mostrados) =>
+            real.SalvarRaiz(raiz, encontrados, mostrados);
+
+        public event EventHandler? Alterado
+        {
+            add => real.Alterado += value;
+            remove => real.Alterado -= value;
+        }
+    }
+
+    /// <summary>Descoberta que só termina quando o teste manda, seguindo o contrato de <see cref="IConfiguracaoDeProjetos.ReleWorktreesAsync"/>.</summary>
+    sealed class DescobertaControlada(IReadOnlyList<Projeto> projetos) : IConfiguracaoDeProjetos
+    {
+        TaskCompletionSource<IReadOnlyList<Projeto>?>? _pendente;
+
+        public int Releituras { get; private set; }
+        public List<CancellationToken> Cancelamentos { get; } = [];
+        public CatalogoDeProjetos Catalogo { get; } = new();
+        public IReadOnlyList<Projeto> Projetos { get; private set; } = projetos;
+        public IReadOnlyList<Projeto> Worktrees { get; private set; } = [];
+        public string Aviso => "";
+        public bool Ligado => false;
+        public event EventHandler? Alterado;
+
+        public async Task ReleWorktreesAsync(CancellationToken cancelar = default)
+        {
+            Releituras++;
+            Cancelamentos.Add(cancelar);
+            _pendente = new();
+            var lidas = await _pendente.Task;
+            cancelar.ThrowIfCancellationRequested();
+            if (lidas is null) return;
+            Worktrees = lidas;
+            Alterado?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>Termina a descoberta; nulo é "nada mudou".</summary>
+        public void Concluir(IReadOnlyList<Projeto>? worktrees) => _pendente!.SetResult(worktrees);
+
+        public void Trocar(IReadOnlyList<Projeto> novos)
+        {
+            Projetos = novos;
+            Alterado?.Invoke(this, EventArgs.Empty);
+        }
+
+        public Resultado<Nada> Salvar(CatalogoDeProjetos catalogo) => Resultado.Ok();
+        public Resultado<Nada> SalvarModoBeta(bool ligado) => Resultado.Ok();
+        public Resultado<Nada> SalvarRaiz(string raiz, IReadOnlyCollection<string> encontrados, IReadOnlyCollection<string> mostrados) => Resultado.Ok();
+    }
+
+    sealed class LeitorContado : ILeitorDeSituacao
+    {
+        public int Leituras { get; private set; }
+
+        public List<IReadOnlyList<Projeto>> Lidos { get; } = [];
+
+        public Task<IReadOnlyList<SituacaoDoProjeto>> LerTodosAsync(IReadOnlyList<Projeto> projetos, CancellationToken cancelar = default)
+        {
+            Leituras++;
+            Lidos.Add(projetos);
+            return Task.FromResult<IReadOnlyList<SituacaoDoProjeto>>([.. projetos.Select(p => new SituacaoDoProjeto(new EstadoDoProjeto(p), ""))]);
+        }
     }
 
     // O clique passa pelos mesmos eventos de um clique real: PreviewMouseDown/MouseDown (túnel e bolha), que cada elemento traduz

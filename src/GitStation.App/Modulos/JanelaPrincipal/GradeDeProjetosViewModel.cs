@@ -37,6 +37,7 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     DateTimeOffset _ultimaLeitura = DateTimeOffset.MinValue;
     bool _sincronizando;
     bool _reler;
+    bool _descobrindo;
 
     [ObservableProperty]
     string _busca = "";
@@ -162,13 +163,11 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
             if (prioritarios is not null) _reler = true;
             return;
         }
-        // Worktree criada ou removida (pelo app ou fora dele): o registro do git é relido sem processo; se mudou, a grade se
-        // refaz e uma leitura completa já foi pedida por AoAlterarProjetos.
-        _configuracao.ReleWorktrees();
-        if (Lendo) return;
         Lendo = true;
         try
         {
+            await ReleWorktreesAsync();
+            if (_coordenador.EmAndamento) return;
             var todos = _todos.Select(i => i.Projeto).ToArray();
             if (prioritarios is { Count: > 0 })
             {
@@ -196,20 +195,19 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         }
     }
 
-    async Task LerProjetosAsync(Projeto[] projetos)
+    // Worktree criada ou removida (pelo app ou fora dele): o registro do git é relido sem processo e fora da UI. Se mudou, a
+    // grade se refaz (AoAlterarProjetos) antes de a leitura começar, então esta mesma leitura já cobre as linhas novas.
+    async Task ReleWorktreesAsync()
     {
-        if (projetos.Length == 0) return;
-        var anteriores = new Dictionary<string, SituacaoDoProjeto>(_lidas, StringComparer.OrdinalIgnoreCase);
-        var atuais = (await _leitor.LerTodosAsync(projetos, anteriores, _encerrar.Token)).ToDictionary(s => s.Projeto.Caminho, StringComparer.OrdinalIgnoreCase);
-        foreach (var item in _todos)
-            if (atuais.TryGetValue(item.Caminho, out var lida) && lida.Projeto.FonteDaVersao == item.Projeto.FonteDaVersao)
-            {
-                _lidas[item.Caminho] = lida;
-                item.Situacao = lida;
-            }
-        if (!string.IsNullOrWhiteSpace(Busca)) Filtrar();
-        else ContarGrupos();
-        await LerUltimosCommitsAsync(projetos);
+        _descobrindo = true;
+        try
+        {
+            await _configuracao.ReleWorktreesAsync(_encerrar.Token);
+        }
+        finally
+        {
+            _descobrindo = false;
+        }
     }
 
     partial void OnBuscaChanged(string value) => Filtrar();
@@ -221,8 +219,8 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         else
         {
             Reconstruir();
-            if (Lendo) _reler = true;
-            else LerAsync().SemEsperar();
+            if (!Lendo) LerAsync().SemEsperar();
+            else if (!_descobrindo) _reler = true;
         }
     }
 
