@@ -103,7 +103,8 @@ public sealed class GradeProgressivaTests : IDisposable
             var linhas = grade.Visiveis.ToList();
             var leitura = grade.LerAsync();
             _git.Liberar(_projetos[0]);
-            (await AteAsync(() => linhas[0].Situacao is not null)).Should().BeTrue();
+            (await AteAsync(() => linhas[0].Situacao is not null && _git.Status == 3))
+                .Should().BeTrue("os três status precisam estar em andamento antes de fechar");
 
             grade.Dispose();
             _git.Tokens.Should().OnlyContain(t => t.IsCancellationRequested, "o git da leitura prende a pasta do projeto");
