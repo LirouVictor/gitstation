@@ -12,6 +12,8 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 public sealed class TextoDaSaida : RichTextBox
 {
     ObservableCollection<LinhaDeSaida>? _linhas;
+    readonly List<LinhaDeSaida> _mostradas = [];
+    DispatcherOperation? _sincronizacao;
     DispatcherOperation? _rolagem;
 
     public TextoDaSaida()
@@ -26,15 +28,17 @@ public sealed class TextoDaSaida : RichTextBox
         Desligar();
         _linhas = linhas;
         Document.Blocks.Clear();
-        foreach (var linha in linhas) Adicionar(linha);
+        Sincronizar();
         linhas.CollectionChanged += AoMudarLinhas;
-        RolarAoFim();
     }
 
     internal void Desligar()
     {
         if (_linhas is not null) _linhas.CollectionChanged -= AoMudarLinhas;
         _linhas = null;
+        _mostradas.Clear();
+        _sincronizacao?.Abort();
+        _sincronizacao = null;
         _rolagem?.Abort();
         _rolagem = null;
     }
@@ -48,14 +52,47 @@ public sealed class TextoDaSaida : RichTextBox
         ScrollToHome();
     }
 
-    void AoMudarLinhas(object? sender, NotifyCollectionChangedEventArgs e)
+    // O documento acompanha a coleção uma vez por lote, abaixo da entrada (Background) e num só bloco de mudança. Com 5 mil
+    // parágrafos, cada mudança refaz o layout do documento inteiro: aplicar linha a linha, acima da entrada, travava a janela
+    // enquanto as linhas chegassem.
+    void AoMudarLinhas(object? sender, NotifyCollectionChangedEventArgs e) =>
+        _sincronizacao ??= Dispatcher.InvokeAsync(Sincronizar, DispatcherPriority.Background);
+
+    void Sincronizar()
     {
-        if (e.Action == NotifyCollectionChangedAction.Reset) Document.Blocks.Clear();
-        if (e.Action == NotifyCollectionChangedAction.Remove && Document.Blocks.FirstBlock is { } primeira)
-            Document.Blocks.Remove(primeira);
-        if (e.NewItems is null) return;
-        foreach (LinhaDeSaida linha in e.NewItems) Adicionar(linha);
+        _sincronizacao = null;
+        if (_linhas is not { } linhas) return;
+        var saem = LinhasQueSairam(linhas);
+        BeginChange();
+        try
+        {
+            if (saem < 0)
+            {
+                Document.Blocks.Clear();
+                _mostradas.Clear();
+            }
+            for (var i = 0; i < saem; i++) Document.Blocks.Remove(Document.Blocks.FirstBlock);
+            _mostradas.RemoveRange(0, Math.Max(saem, 0));
+            for (var i = _mostradas.Count; i < linhas.Count; i++)
+            {
+                Adicionar(linhas[i]);
+                _mostradas.Add(linhas[i]);
+            }
+        }
+        finally { EndChange(); }
         RolarAoFim();
+    }
+
+    // A Saída só tira linhas do começo e põe no fim. Devolve quantas linhas do começo do documento saíram, ou -1 quando o que
+    // sobra no documento não é o começo da coleção (Limpar): aí o documento recomeça.
+    int LinhasQueSairam(ObservableCollection<LinhaDeSaida> linhas)
+    {
+        if (linhas.Count == 0) return -1;
+        var saem = _mostradas.FindIndex(l => ReferenceEquals(l, linhas[0]));
+        if (saem < 0 || _mostradas.Count - saem > linhas.Count) return -1;
+        for (var i = saem; i < _mostradas.Count; i++)
+            if (!ReferenceEquals(_mostradas[i], linhas[i - saem])) return -1;
+        return saem;
     }
 
     void RolarAoFim()

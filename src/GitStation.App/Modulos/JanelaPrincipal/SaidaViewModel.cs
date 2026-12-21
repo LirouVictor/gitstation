@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Localizacao;
@@ -23,6 +24,10 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
     readonly IPreferenciasDeAparencia? _aparencia;
     readonly TimeProvider _relogio;
     readonly SynchronizationContext? _tela = SynchronizationContext.Current;
+    readonly object _travaDaFila = new();
+    List<LinhaDeSaida?> _pendentes = [];
+    bool _aplicacaoAgendada;
+    bool _descartada;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Alturas), nameof(AlturaDaGrade), nameof(AlturaDaSaida))]
@@ -111,6 +116,7 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _descartada = true;
         _saida.Adicionada -= AoAdicionar;
         _saida.Limpa -= AoLimpar;
         if (_atividade is not null) _atividade.Mudou -= AoMudarAtividade;
@@ -146,21 +152,56 @@ public sealed partial class SaidaViewModel : ObservableObject, IDisposable
 
     public void ConcluirArrasto() => _preferencias.Alterar(p => p with { AlturaDaSaida = AlturaPreferida });
 
-    void AoAdicionar(LinhaDeSaida linha) => NaTela(() =>
-    {
-        Linhas.Add(linha);
-        while (Linhas.Count > MaximoDeLinhas) Linhas.RemoveAt(0);
-        UltimaLinha = linha;
-        if (_atividade?.Ultimo is null) AtualizarFaixa();
-        if (linha.Tipo == TipoDeLinha.Erro && Recolhida) Alternar();
-    });
+    void AoAdicionar(LinhaDeSaida linha) => Enfileirar(linha);
 
-    void AoLimpar() => NaTela(() =>
+    void AoLimpar() => Enfileirar(null);
+
+    // Linhas (e Limpar, como null) entram numa fila na ordem da Saída; a tela aplica tudo o que chegou num só Post. Um Post por
+    // linha deixava 50 mil operações na frente da entrada e do desenho: a janela parava até a fila acabar.
+    void Enfileirar(LinhaDeSaida? evento)
     {
-        Linhas.Clear();
-        UltimaLinha = null;
-        AtualizarFaixa();
-    });
+        bool agendar;
+        lock (_travaDaFila)
+        {
+            _pendentes.Add(evento);
+            agendar = !_aplicacaoAgendada;
+            _aplicacaoAgendada = true;
+        }
+        if (agendar) NaTela(AplicarPendentes);
+    }
+
+    void AplicarPendentes()
+    {
+        // Fila nova a cada lote: depois de uma rajada, a antiga não fica presa com a capacidade do maior lote.
+        List<LinhaDeSaida?> lote;
+        lock (_travaDaFila)
+        {
+            (lote, _pendentes) = (_pendentes, []);
+            _aplicacaoAgendada = false;
+        }
+        if (_descartada) return;
+        var limpou = lote.LastIndexOf(null) + 1;
+        if (limpou > 0)
+        {
+            Linhas.Clear();
+            UltimaLinha = null;
+        }
+        if (limpou < lote.Count) Acrescentar(CollectionsMarshal.AsSpan(lote)[limpou..]!);
+        if (limpou > 0 || (limpou < lote.Count && _atividade?.Ultimo is null)) AtualizarFaixa();
+        if (Recolhida && lote.Any(l => l?.Tipo == TipoDeLinha.Erro)) Alternar();
+    }
+
+    // Só entra na tela o que cabe no limite visual: linha que sairia no mesmo lote não chega a ser desenhada (o histórico inteiro
+    // continua na SaidaDeOperacoes, para Copiar).
+    void Acrescentar(ReadOnlySpan<LinhaDeSaida> novas)
+    {
+        if (novas.Length > MaximoDeLinhas) novas = novas[^MaximoDeLinhas..];
+        var sobra = Linhas.Count + novas.Length - MaximoDeLinhas;
+        if (sobra > 0 && sobra >= Linhas.Count) Linhas.Clear();
+        else for (var i = 0; i < sobra; i++) Linhas.RemoveAt(0);
+        foreach (var linha in novas) Linhas.Add(linha);
+        UltimaLinha = novas[^1];
+    }
 
     /// <summary>Recalcula o texto da faixa ("há 3 min" envelhece: a tela chama de tempos em tempos).</summary>
     public void AtualizarFaixa()
