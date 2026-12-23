@@ -22,6 +22,15 @@ public static class TemasDoEditor
     [
         new(IdPadrao, Textos.Ler("TemaEditorGitStation"), true, GitStation),
         new("acompanhar", Textos.Ler("TemaEditorAcompanhar"), true, VsCode),
+        // Os mesmos fundos do tema Café do app, com sintaxe própria. É escolha à parte: vale com qualquer tema do app.
+        Fixo("cafe-claro", "Café Claro", new(true, "#FCF8F0", "#2E2118", "#F5EBD8", "#EFD9AF", "#5F4D3B", "#D8C9AF", "#4C7A33", "#B81F4F", "#2B5FA8", "#A3541F",
+            new("#625040", "#962F0C", "#35561F", "#852350", "#1D5062", "#643474", "#962F0C", "#643474", "#2E2118",
+                Funcao: "#634400", Constante: "#8A2434", Chave: "#1D5062", Colchetes: ["#634400", "#643474", "#1D5062", "#35561F", "#962F0C"]),
+            new(0x24, 0x1A, "#BF9400"))),
+        Fixo("cafe-escuro", "Café Escuro", new(false, "#120D0A", "#F2E3C6", "#1E1610", "#4D3524", "#BFA988", "#46372A", "#7FB069", "#F26D85", "#86B0F0", "#FFC08F",
+            new("#B39E7E", "#F0936D", "#A9C47F", "#DFA3BC", "#8FB9C4", "#C6A5D0", "#F0936D", "#C6A5D0", "#F2E3C6",
+                Funcao: "#E6BA58", Constante: "#EE9F96", Chave: "#8FB9C4", Colchetes: ["#E6BA58", "#C6A5D0", "#8FB9C4", "#A9C47F", "#F0936D"]),
+            new(0x26, 0x1A, "#7D5A1C"))),
         Fixo("dracula", "Dracula", new(false, "#282A36", "#F8F8F2", "#343746", "#44475A", "#6272A4", "#44475A", "#50FA7B", "#FF5555", "#8BE9FD", "#F1FA8C",
             new("#6272A4", "#FF79C6", "#F1FA8C", "#BD93F9", "#8BE9FD", "#50FA7B", "#FF79C6", "#50FA7B", "#F8F8F2"))),
         Fixo("catppuccin-latte", "Catppuccin Latte", new(true, "#EFF1F5", "#4C4F69", "#E6E9EF", "#CCD0DA", "#8C8FA1", "#BCC0CC", "#40A02B", "#D20F39", "#1E66F5", "#DF8E1D",

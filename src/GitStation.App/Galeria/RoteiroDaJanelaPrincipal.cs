@@ -27,7 +27,7 @@ public sealed class RoteiroDaJanelaPrincipal(IServicoDeTema tema, SaidaDeOperaco
         try
         {
             await Esperar(900);
-            foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro, "solarized-escuro", "solarized-claro", "mono-escuro", "mono-claro" })
+            foreach (var id in new[] { CatalogoDeTemas.IdEscuro, CatalogoDeTemas.IdClaro, "solarized-escuro", "solarized-claro", CatalogoDeTemas.IdCafeEscuro, CatalogoDeTemas.IdCafeClaro, "mono-escuro", "mono-claro" })
                 await CapturarTemaAsync(id);
             _verificacoes.AddRange(await lote.ExecutarAsync(_janela, pasta));
             _verificacoes.AddRange(await paridade.ExecutarAsync(_janela, pasta));

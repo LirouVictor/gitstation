@@ -20,7 +20,7 @@
         </Grid.RowDefinitions>
         <!-- Mesma faixa e barra das outras janelas (JanelaBase): sem isso a barra fica no cinza padrão do WPF UI. -->
         <StackPanel>
-            <gs:FaixaDoLogo/>
+            <gs:FaixaDoLogo gs:LogoGitStation.Cafe="{DynamicResource Tema.LogoCafe}"/>
             <ui:TitleBar x:Name="Barra" Padding="10,4,0,4" Background="{DynamicResource Tema.Fundo}" ButtonsForeground="{DynamicResource Tema.Texto}"/>
         </StackPanel>
         <d:AjudaDoDiff x:Name="Ajuda" Grid.Row="1" DoConflito="True" HorizontalAlignment="Right" Margin="10,0"/>

@@ -26,6 +26,8 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
 {
     public const string IdEscuro = "escuro";
     public const string IdClaro = "claro";
+    public const string IdCafeEscuro = "cafe-escuro";
+    public const string IdCafeClaro = "cafe-claro";
 
     readonly IReadOnlyList<DefinicaoDeTema> _base = MontarBase();
     IReadOnlyList<DefinicaoDeTema> _privados = [];
@@ -76,6 +78,8 @@ public sealed class CatalogoDeTemas : ICatalogoDeTemas
         Novo("claro", Textos.Ler("TemaClaro"), "escuro", false, PaletasBase.Clara),
         Novo("solarized-escuro", Textos.Ler("TemaSolarizedEscuro"), "solarized-claro", true, PaletasBase.SolarizedEscura),
         Novo("solarized-claro", Textos.Ler("TemaSolarizedClaro"), "solarized-escuro", false, PaletasBase.SolarizedClara),
+        Novo(IdCafeEscuro, Textos.Ler("TemaCafeEscuro"), IdCafeClaro, true, PaletasBase.CafeEscura),
+        Novo(IdCafeClaro, Textos.Ler("TemaCafeClaro"), IdCafeEscuro, false, PaletasBase.CafeClara),
         Monocromatico(true),
         Monocromatico(false),
         Familia("azul-escuro", Textos.Ler("TemaAzulEscuro"), "azul-claro", true, (0, 34, 92), (0x2F, 0x7B, 0xEA), (0x4A, 0x8F, 0xF2), (0x6E, 0xA8, 0xFF)),

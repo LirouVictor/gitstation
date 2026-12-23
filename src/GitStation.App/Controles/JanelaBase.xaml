@@ -62,6 +62,7 @@
   <Style x:Key="Janela.Base" TargetType="c:JanelaBase" BasedOn="{StaticResource {x:Type ui:FluentWindow}}">
 
     <Setter Property="c:LogoGitStation.Monocromatico" Value="{DynamicResource Tema.Monocromatico}"/>
+    <Setter Property="c:LogoGitStation.Cafe" Value="{DynamicResource Tema.LogoCafe}"/>
     <Setter Property="ExtendsContentIntoTitleBar" Value="True"/>
     <Setter Property="WindowBackdropType" Value="None"/>
     <Setter Property="WindowCornerPreference" Value="Round"/>

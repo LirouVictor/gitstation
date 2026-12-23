@@ -63,6 +63,36 @@ public static class PaletasBase
         "#0046AF", "#733BB4", "#4D8DFF", "#A57AF0",
     ]);
 
+    /// <summary>Marrom, creme e mostarda. Alterado em pêssego e erro rosado, para não se confundirem com o destaque mostarda.</summary>
+    public static IReadOnlyList<Color> CafeEscura { get; } = Ler(
+    [
+        "#211710", "#120D0A", "#2C2018", "#1A120D", "#46372A",
+        "#F2E3C6", "#BFA988", "#FBF3E2",
+        "#D8A840", "#E6BA58", "#8FC27C", "#FFC08F", "#F47C48", "#F26D85", "#86B0F0",
+        "#1C1410", "#2B2018", "#3B2C20", "#2A1E15", "#4B3423", "#3A2C20", "#241A13", "#4D3524",
+        "#1A130E", "#7D6A55", "#725A47",
+        "#86B0EF", "#B99AF2", "#8FC27B", "#F0915F", "#1E1610",
+        "#000000", "#E6D8BE", "#251B14", "#352719",
+        "#1A120E", "#F2E3C5", "#BFA987", "#120D0B", "#46372B", "#1E1611", "#4D3525",
+        "#4D8DFF", "#A57AF0", "#4D8DFE", "#A57AEF",
+        "#1A1508",
+    ]);
+
+    /// <summary>O par claro: creme no centro e a lateral marrom do Café escuro.</summary>
+    public static IReadOnlyList<Color> CafeClara { get; } = Ler(
+    [
+        "#F6EEDF", "#FCF8F0", "#EADFCB", "#F0E7D6", "#D8C9AF",
+        "#2E2118", "#6B5844", "#1C130D",
+        "#936600", "#A27200", "#4C7A33", "#A3541F", "#C93400", "#B81F4F", "#2B5FA8",
+        "#F8F2E6", "#EBE0CC", "#DDCDB0", "#E3D6BE", "#EACF9F", "#DFD1B8", "#ECE2CF", "#EFD9AF",
+        "#F1E8D8", "#A39378", "#BFAF94",
+        "#2C5FA8", "#7340B0", "#4D7A33", "#B9501C", "#F5EBD8",
+        "#000000", "#E6D8BE", "#241A13", "#352719",
+        "#211710", "#F2E3C6", "#BFA988", "#2C2018", "#46372A", "#372A1F", "#4D3524",
+        "#1F57B8", "#733BB5", "#4D8DFF", "#A57AF0",
+        "#FFFFFF",
+    ]);
+
     public static IReadOnlyList<Color> NeutraEscura { get; } = Ler(
     [
         "#1E1F22", "#2B2D30", "#36393D", "#252629", "#43464A",

@@ -11,7 +11,7 @@ public sealed record PreviaDoEditor(
     public static PreviaDoEditor De(PaletaDoEditor p)
     {
         var s = p.Sintaxe;
-        var alfa = (byte)(p.Claro ? 0x4D : 0x40);
+        var alfa = p.Faixas.Trecho;
         return new(Pincel(p.Fundo), Pincel(p.Texto), Pincel(p.Numeros), Pincel(s.Comentario), Pincel(s.PalavraChave), Pincel(s.Texto),
             Pincel(s.Numero), Pincel(s.Tipo), Pincel(s.Anotacao), Pincel(p.Inserido, alfa), Pincel(p.Removido, alfa));
     }

@@ -8,7 +8,7 @@
                  WindowBackdropType="None" ExtendsContentIntoTitleBar="True">
     <DockPanel Background="{DynamicResource Tema.Fundo}">
         <StackPanel DockPanel.Dock="Top">
-            <gs:FaixaDoLogo/>
+            <gs:FaixaDoLogo gs:LogoGitStation.Cafe="{DynamicResource Tema.LogoCafe}"/>
             <ui:TitleBar x:Name="Barra" Padding="10,4,0,4" Background="{DynamicResource Tema.Fundo}"
                          ButtonsForeground="{DynamicResource Tema.Texto}"/>
         </StackPanel>

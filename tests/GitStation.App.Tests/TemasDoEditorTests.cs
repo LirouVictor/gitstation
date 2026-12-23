@@ -40,7 +40,7 @@ public sealed partial class TemasDoEditorTests : IDisposable
         TemasDoEditor.Buscar("tema-que-saiu").Id.Should().Be(TemasDoEditor.IdPadrao);
         TemasDoEditor.Todos.Select(t => t.Id).Should().OnlyHaveUniqueItems();
         TemasDoEditor.Todos.Select(t => t.Nome).Should().Contain(["Dracula", "Catppuccin Latte", "Catppuccin Mocha", "One Dark",
-            "GitHub Claro", "GitHub Escuro", "Solarized Claro", "Solarized Escuro", "Monokai"]);
+            "GitHub Claro", "GitHub Escuro", "Solarized Claro", "Solarized Escuro", "Monokai", "Café Claro", "Café Escuro"]);
     }
 
     [Theory]
@@ -148,6 +148,36 @@ public sealed partial class TemasDoEditorTests : IDisposable
         dracula.Regras.Last(r => r.Token == "function").Foreground.Should().Be("50FA7B", "método cai na cor da anotação");
         dracula.Regras.Last(r => r.Token == "constant").Foreground.Should().Be("BD93F9", "constante cai na cor do número");
         dracula.Cores.Keys.Should().NotContain(k => k.StartsWith("editorBracketHighlight", StringComparison.Ordinal), "vale o padrão do Monaco");
+    }
+
+    [Theory]
+    [InlineData("cafe-escuro", CatalogoDeTemas.IdCafeEscuro)]
+    [InlineData("cafe-claro", CatalogoDeTemas.IdCafeClaro)]
+    public void Cafe_do_editor_e_independente_do_tema_do_app_e_se_le_tambem_nas_linhas_alteradas(string id, string app)
+    {
+        var tema = TemasDoEditor.Buscar(id);
+        tema.SegueOApp.Should().BeFalse("o editor tem escolha própria");
+        var p = tema.Paleta(_catalogo.Buscar(CatalogoDeTemas.IdEscuro)!);
+        p.Fundo.Should().Be(MontadorDoTemaMonaco.Hex(_catalogo.Buscar(app)![PapelDeCor.Painel]), "combina quando os dois são Café");
+
+        var s = p.Sintaxe;
+        string[] cores = [p.Numeros, s.Comentario, s.PalavraChave, s.Texto, s.Numero, s.Tipo, s.Anotacao, s.Delimitador, s.Funcao!, s.Constante!, s.Chave!, .. s.Colchetes!];
+
+        // Linha inteira nova ou removida: a faixa do trecho entra por cima da faixa da linha. As do conflito seguem o style.css.
+        static Color Sobre(Color fundo, string cor, double alfa) => DerivacaoDePaleta.Mistura(fundo, Ler(cor), alfa);
+        var fundo = Ler(p.Fundo);
+        Color LinhaInteira(string cor) => Sobre(Sobre(fundo, cor, p.Faixas.Linha / 255d), cor, p.Faixas.Trecho / 255d);
+        var css = MontadorDoTemaMonaco.Montar(p).Css;
+        var alterada = Sobre(fundo, css["--alteracao"], 0.20);
+        var fundos = new Dictionary<string, Color>
+        {
+            ["fundo"] = fundo, ["nova"] = LinhaInteira(p.Inserido), ["removida"] = LinhaInteira(p.Removido),
+            ["conflito"] = Sobre(fundo, css["--conflito"], 0.27), ["adição"] = Sobre(fundo, css["--adicao"], 0.25),
+            ["exclusão"] = Sobre(fundo, css["--exclusao"], 0.25), ["alterada"] = alterada, ["palavra"] = Sobre(alterada, css["--alteracao"], 0.38),
+        };
+        foreach (var cor in cores)
+            foreach (var (nome, atras) in fundos)
+                Contraste.Razao(Ler(cor), atras).Should().BeGreaterThanOrEqualTo(Contraste.TextoNormal, $"{id}: {cor} sobre {nome}");
     }
 
     [Fact]

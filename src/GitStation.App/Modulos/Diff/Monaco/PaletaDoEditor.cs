@@ -13,12 +13,23 @@ public sealed record SintaxeDoEditor(
     string? Funcao = null, string? Constante = null, string? Chave = null, IReadOnlyList<string>? Colchetes = null);
 
 /// <summary>
+/// Força das faixas do diff: opacidade do trecho e da linha (as duas se somam na linha inteira nova ou removida) e a cor
+/// das linhas alteradas no conflito.
+/// </summary>
+public sealed record FaixasDoEditor(byte Trecho, byte Linha, string Alteracao);
+
+/// <summary>
 /// Paleta de um tema do editor (diff e conflito), em <c>#RRGGBB</c>. <see cref="Linha"/> é a linha do cursor e o fundo das
 /// regiões recolhidas; <see cref="Inserido"/>, <see cref="Removido"/> e <see cref="Modificado"/> viram fundos translúcidos.
 /// </summary>
 public sealed record PaletaDoEditor(
     bool Claro, string Fundo, string Texto, string Linha, string Selecao, string Numeros, string Borda,
-    string Inserido, string Removido, string Modificado, string Aviso, SintaxeDoEditor Sintaxe);
+    string Inserido, string Removido, string Modificado, string Aviso, SintaxeDoEditor Sintaxe,
+    FaixasDoEditor? FaixasProprias = null)
+{
+    // Mais opaco no claro: o verde-água e o vermelho somem sobre o branco com a mesma transparência do escuro.
+    public FaixasDoEditor Faixas => FaixasProprias ?? (Claro ? new(0x4D, 0x24, "#BF9400") : new(0x40, 0x1F, "#FFCC43"));
+}
 
 /// <summary>Regra de token do Monaco: a cor vai sem o "#".</summary>
 public sealed record RegraMonaco(string Token, string Foreground, string FontStyle = "");
@@ -39,8 +50,7 @@ public static class MontadorDoTemaMonaco
 
     public static TemaMonaco Montar(PaletaDoEditor p)
     {
-        // Mais opaco no claro: o verde-água e o vermelho somem sobre o branco com a mesma transparência do escuro.
-        var (texto, linha) = p.Claro ? ("4D", "24") : ("40", "1F");
+        var (texto, linha) = (p.Faixas.Trecho.ToString("X2", CultureInfo.InvariantCulture), p.Faixas.Linha.ToString("X2", CultureInfo.InvariantCulture));
         var cores = new Dictionary<string, string>
         {
             ["editor.background"] = p.Fundo,
@@ -90,7 +100,7 @@ public static class MontadorDoTemaMonaco
         {
             ["--aviso"] = p.Aviso,
             ["--conflito"] = p.Claro ? "#B52A3A" : "#FF5F70",
-            ["--alteracao"] = p.Claro ? "#BF9400" : "#FFCC43",
+            ["--alteracao"] = p.Faixas.Alteracao,
             ["--exclusao"] = p.Claro ? "#C65B0A" : "#FF9E4A",
             ["--adicao"] = p.Claro ? "#168150" : "#49C98D",
             ["--escolhido"] = p.Modificado + "29",

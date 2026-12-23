@@ -51,6 +51,14 @@ public static class DicionarioDoTema
         var dicionario = new ResourceDictionary();
         var mono = tema.Id is "mono-claro" or "mono-escuro";
         dicionario["Tema.Monocromatico"] = mono;
+        var cafe = tema.Id is CatalogoDeTemas.IdCafeEscuro or CatalogoDeTemas.IdCafeClaro;
+        dicionario["Tema.LogoCafe"] = cafe;
+
+        // Contador parcial dos grupos na lateral ("3/9"). O mostarda do Café claro é escuro, para se ler no creme, e sumia no marrom.
+        var contador = tema[Destaque];
+        while (cafe && Contraste.Razao(contador, tema[PainelLateral]) < Contraste.TextoNormal)
+            contador = DerivacaoDePaleta.Mistura(contador, tema[TextoLateral], 0.1);
+        dicionario["Tema.ContadorDaLateral"] = Pincel(contador);
         dicionario["Tema.FundoStatus.Cor"] = tema[mono ? Texto : Azul];
         foreach (var papel in Enum.GetValues<PapelDeCor>())
         {

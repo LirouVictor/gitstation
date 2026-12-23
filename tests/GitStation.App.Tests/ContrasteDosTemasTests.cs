@@ -62,6 +62,17 @@ public class ContrasteDosTemasTests
 
     [Theory]
     [MemberData(nameof(Ids))]
+    public void Contador_da_lateral_se_le_no_Cafe_e_segue_o_destaque_nos_demais(string id) => WpfDeTeste.Executar(() =>
+    {
+        var tema = _catalogo.Buscar(id)!;
+        var cor = ((SolidColorBrush)DicionarioDoTema.Montar(tema)["Tema.ContadorDaLateral"]).Color;
+        if (id is CatalogoDeTemas.IdCafeEscuro or CatalogoDeTemas.IdCafeClaro)
+            Contraste.Razao(cor, tema[PapelDeCor.PainelLateral]).Should().BeGreaterThanOrEqualTo(Contraste.TextoNormal, id);
+        else cor.Should().Be(tema[PapelDeCor.Destaque], id);
+    });
+
+    [Theory]
+    [MemberData(nameof(Ids))]
     public void Destaque_e_cores_de_estado_se_leem_sobre_o_painel(string id)
     {
         var tema = _catalogo.Buscar(id)!;

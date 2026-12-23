@@ -10,10 +10,11 @@ public partial class FaixaDoLogo : UniformGrid
     {
         InitializeComponent();
         byte tom = 72;
+        var indice = 0;
         foreach (Rectangle parte in Children)
         {
             var cinza = new SolidColorBrush(Color.FromRgb(tom, tom, tom));
-            parte.Style = LogoGitStation.Estilo(typeof(Rectangle), Shape.FillProperty, parte.Fill, cinza);
+            parte.Style = LogoGitStation.Estilo(typeof(Rectangle), Shape.FillProperty, parte.Fill, cinza, LogoGitStation.FaixaCafe[indice++]);
             parte.ClearValue(Shape.FillProperty);
             tom += 32;
         }

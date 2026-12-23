@@ -45,6 +45,43 @@ public sealed partial class CoresDoLogoTests
             partes.Select(p => p.Fill).Should().Equal(originais);
         });
     }
+
+    [Theory]
+    [InlineData(Tema.CatalogoDeTemas.IdCafeEscuro)]
+    [InlineData(Tema.CatalogoDeTemas.IdCafeClaro)]
+    public void Cafe_troca_as_cores_do_logo_e_da_faixa_e_volta_as_originais(string id)
+    {
+        WpfDeTeste.Executar(() =>
+        {
+            var tema = new Tema.CatalogoDeTemas().Buscar(id)!;
+            var painel = new StackPanel();
+            var logo = new LogoGitStation();
+            var faixa = new FaixaDoLogo();
+            painel.Children.Add(logo);
+            painel.Children.Add(faixa);
+            painel.Resources.MergedDictionaries.Add(Tema.DicionarioDoTema.Montar(tema));
+            painel.Resources["Tema.LogoCafe"].Should().Be(true);
+            var partes = ((Canvas)((Border)logo.Child).Child).Children.OfType<System.Windows.Shapes.Shape>().ToList();
+            var listras = faixa.Children.OfType<System.Windows.Shapes.Shape>().ToList();
+            var originais = partes.Concat(listras).Select(p => p.Fill).ToList();
+
+            LogoGitStation.SetCafe(painel, true);
+            partes.Concat(listras).Select(p => p.Fill).Should().NotIntersectWith(originais);
+            ((SolidColorBrush)partes[^2].Fill).Color.Should().Be(tema[Tema.PapelDeCor.Texto], "o S segue o texto do tema");
+            listras.Select(p => ((SolidColorBrush)p.Fill).Color).Should().OnlyHaveUniqueItems();
+
+            LogoGitStation.SetCafe(painel, false);
+            partes.Concat(listras).Select(p => p.Fill).Should().Equal(originais);
+        });
+    }
+
+    [Fact]
+    public void Demais_temas_mantem_as_cores_do_logo() => WpfDeTeste.Executar(() =>
+    {
+        foreach (var tema in new Tema.CatalogoDeTemas().Todos.Where(t => !t.Id.StartsWith("cafe-", StringComparison.Ordinal)))
+            Tema.DicionarioDoTema.Montar(tema)["Tema.LogoCafe"].Should().Be(false, tema.Id);
+    });
+
     [Fact]
     public void Logo_e_station_do_app_usam_o_azul_e_o_roxo_claros_fora_do_monocromatico()
     {

@@ -69,6 +69,20 @@ public class CatalogoDeTemasTests
         Contraste(tema[PapelDeCor.TextoFracoLateral], tema[PapelDeCor.SelNaLateral]).Should().BeGreaterThanOrEqualTo(4.5);
     }
 
+    [Theory]
+    [InlineData(CatalogoDeTemas.IdCafeEscuro)]
+    [InlineData(CatalogoDeTemas.IdCafeClaro)]
+    public void Cafe_e_uma_familia_a_parte_com_superficies_quentes(string id)
+    {
+        var tema = _catalogo.Buscar(id)!;
+        _catalogo.Todos.Where(t => t.Escuro).Select(Modulos.Personalizacao.FamiliaDeTema.De).Should().ContainSingle(f => f.Nome == "Café")
+            .Which.Should().Be(new Modulos.Personalizacao.FamiliaDeTema(CatalogoDeTemas.IdCafeEscuro, CatalogoDeTemas.IdCafeClaro, "Café"));
+        foreach (var papel in new[] { PapelDeCor.Fundo, PapelDeCor.Painel, PapelDeCor.BotaoSutil, PapelDeCor.GradeSel, PapelDeCor.FundoLateral })
+            tema[papel].R.Should().BeGreaterThan(tema[papel].B, $"{id}: {papel}");
+        Contraste(tema[PapelDeCor.TextoFraco], tema[PapelDeCor.GradeSel]).Should().BeGreaterThanOrEqualTo(4.5);
+        Contraste(tema[PapelDeCor.TextoFracoLateral], tema[PapelDeCor.SelNaLateral]).Should().BeGreaterThanOrEqualTo(4.5);
+    }
+
     [Fact]
     public void Monocromatico_claro_tem_superficies_cinzas()
     {
@@ -89,10 +103,10 @@ public class CatalogoDeTemasTests
     }
 
     [Fact]
-    public void Tem_16_temas_em_8_pares()
+    public void Tem_18_temas_em_9_pares()
     {
-        _catalogo.Todos.Should().HaveCount(16);
-        _catalogo.Todos.Count(t => t.Escuro).Should().Be(8);
+        _catalogo.Todos.Should().HaveCount(18);
+        _catalogo.Todos.Count(t => t.Escuro).Should().Be(9);
         foreach (var tema in _catalogo.Todos)
         {
             var par = _catalogo.ParDe(tema);
@@ -205,7 +219,7 @@ public class CatalogoDeTemasTests
         var rejeitados = _catalogo.DefinirPrivados([Privado("escuro", "claro"), Privado("ruim", "claro") with { Destaque = "azul" }]);
 
         rejeitados.Should().BeEquivalentTo("escuro", "ruim");
-        _catalogo.Todos.Should().HaveCount(16);
+        _catalogo.Todos.Should().HaveCount(18);
     }
 
     [Fact]

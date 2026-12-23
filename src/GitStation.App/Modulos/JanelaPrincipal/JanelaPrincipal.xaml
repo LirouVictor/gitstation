@@ -172,7 +172,7 @@
 
     <Style x:Key="ContagemDoGrupo" TargetType="TextBlock" BasedOn="{StaticResource Texto.Legenda}">
       <Style.Triggers>
-        <DataTrigger Binding="{Binding Parcial}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tema.Destaque}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Parcial}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tema.ContadorDaLateral}"/></DataTrigger>
         <DataTrigger Binding="{Binding Completo}" Value="True">
           <Setter Property="Foreground" Value="{DynamicResource Tema.Texto}"/>
           <Setter Property="FontWeight" Value="SemiBold"/>

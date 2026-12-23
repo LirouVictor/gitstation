@@ -34,6 +34,7 @@ public class TextoSobreDestaqueTests
     [InlineData("amarelo-escuro")]
     [InlineData("amarelo-claro")]
     [InlineData("mono-escuro")]
+    [InlineData("cafe-escuro")]
     public void Destaques_claros_usam_texto_escuro(string id)
     {
         var tema = _catalogo.Buscar(id)!;
@@ -45,7 +46,7 @@ public class TextoSobreDestaqueTests
     [MemberData(nameof(Ids))]
     public void Demais_destaques_usam_texto_branco(string id)
     {
-        if (id is "amarelo-claro" or "amarelo-escuro" or "mono-escuro") return;
+        if (id is "amarelo-claro" or "amarelo-escuro" or "mono-escuro" or "cafe-escuro") return;
         _catalogo.Buscar(id)![PapelDeCor.TextoSobreDestaque].Should().Be(Colors.White, id);
     }
 

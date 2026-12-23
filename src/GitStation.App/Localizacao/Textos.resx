@@ -1395,6 +1395,8 @@ Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou configure uma ferrament
   <data name="TemaClaro" xml:space="preserve"><value>Claro</value></data>
   <data name="TemaSolarizedEscuro" xml:space="preserve"><value>GitStation Solarized escuro</value></data>
   <data name="TemaSolarizedClaro" xml:space="preserve"><value>GitStation Solarized claro</value></data>
+  <data name="TemaCafeEscuro" xml:space="preserve"><value>Café escuro</value></data>
+  <data name="TemaCafeClaro" xml:space="preserve"><value>Café claro</value></data>
   <data name="TemaMonoEscuro" xml:space="preserve"><value>Monocromático escuro</value></data>
   <data name="TemaMonoClaro" xml:space="preserve"><value>Monocromático claro</value></data>
   <data name="TemaAzulEscuro" xml:space="preserve"><value>Azul escuro</value></data>

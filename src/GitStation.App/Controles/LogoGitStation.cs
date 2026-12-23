@@ -7,7 +7,7 @@ using System.Windows.Shapes;
 namespace GitStation.App.Controles;
 
 /// <summary>
-/// O logo do GitStation (hexágono com o G e o S encaixados), em vetor. Fora do monocromático, as cores são as
+/// O logo do GitStation (hexágono com o G e o S encaixados), em vetor. Fora do monocromático e do Café, as cores são as
 /// mesmas do logo_desktop.svg e do gitstation.ico: amarelo, verde-água, laranja, o roxo claro (#A57AF0) e o azul claro do S
 /// (#4D8DFF, lateral #3F7BE6). O roxo não segue <c>Tema.MarcaRoxo</c> (que no Claro é o #733BB5 e continua no grafo e nos tons).
 /// </summary>
@@ -25,6 +25,14 @@ public sealed class LogoGitStation : Viewbox
 
     public static void SetMonocromatico(DependencyObject alvo, bool valor) => alvo.SetValue(MonocromaticoProperty, valor);
 
+    /// <summary>Tema Café: o logo, o nome e a faixa do topo trocam as cores do logo por mostarda, terracota, verde, creme e marrom.</summary>
+    public static readonly DependencyProperty CafeProperty = DependencyProperty.RegisterAttached(
+        "Cafe", typeof(bool), typeof(LogoGitStation), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static bool GetCafe(DependencyObject alvo) => (bool)alvo.GetValue(CafeProperty);
+
+    public static void SetCafe(DependencyObject alvo, bool valor) => alvo.SetValue(CafeProperty, valor);
+
     const double Quadro = 390;
 
     static readonly Brush _amarelo = Fixo(0xFD, 0xBC, 0x02);
@@ -33,6 +41,16 @@ public sealed class LogoGitStation : Viewbox
     static readonly Brush _roxo = Fixo(Roxo.R, Roxo.G, Roxo.B);
     static readonly Brush _azul = Fixo(Azul.R, Azul.G, Azul.B);
     static readonly Brush _azulDaLateral = Fixo(AzulDaLateralDoS.R, AzulDaLateralDoS.G, AzulDaLateralDoS.B);
+
+    // As cinco cores do Café, na ordem da faixa do topo. No logo e no nome, o S e o "Station" seguem o texto do tema
+    // (creme no escuro e na lateral marrom, marrom no centro claro), para continuarem legíveis com a Lateral clara.
+    static readonly Brush _mostarda = Fixo(0xD8, 0xA8, 0x40);
+    static readonly Brush _terracota = Fixo(0xD0, 0x6A, 0x47);
+    static readonly Brush _verdeOliva = Fixo(0x7F, 0x9D, 0x53);
+    static readonly Brush _areia = Fixo(0xD8, 0xBC, 0x8C);
+    static readonly Brush _marrom = Fixo(0x8C, 0x63, 0x52);
+
+    internal static IReadOnlyList<Brush> FaixaCafe { get; } = [_mostarda, _terracota, _verdeOliva, _areia, _marrom];
 
     public LogoGitStation()
     {
@@ -52,31 +70,36 @@ public sealed class LogoGitStation : Viewbox
         Child = new Border { Width = Quadro, Height = Quadro, ClipToBounds = false, Child = quadro };
     }
 
-    /// <summary>"Git" em laranja e "Station" no azul claro do logo, salvo no monocromático.</summary>
+    /// <summary>"Git" em laranja e "Station" no azul claro do logo, salvo no monocromático e no Café.</summary>
     public static TextBlock Nome(double tamanho)
     {
         var texto = new TextBlock { FontSize = tamanho, FontWeight = FontWeights.Bold };
-        texto.Inlines.Add(new Run("Git") { Style = Estilo(typeof(Run), Run.ForegroundProperty, _laranja, "Tema.TextoForte") });
-        texto.Inlines.Add(new Run("Station") { Style = Estilo(typeof(Run), Run.ForegroundProperty, _azul, "Tema.TextoFraco") });
+        texto.Inlines.Add(new Run("Git") { Style = Estilo(typeof(Run), Run.ForegroundProperty, _laranja, "Tema.TextoForte", _terracota) });
+        texto.Inlines.Add(new Run("Station") { Style = Estilo(typeof(Run), Run.ForegroundProperty, _azul, "Tema.TextoFraco", new DynamicResourceExtension("Tema.Texto")) });
         return texto;
     }
 
     static Path Parte(string dados, Brush cor)
     {
         var tom = cor == _laranja ? "Tema.TextoForte" : cor == _azul ? "Tema.Texto" : "Tema.TextoFraco";
-        return new Path { Data = Geometry.Parse(dados), Style = Estilo(typeof(Path), Shape.FillProperty, cor, tom) };
+        object cafe = cor == _amarelo ? _mostarda : cor == _verde ? _verdeOliva : cor == _roxo ? _marrom : cor == _laranja ? _terracota
+            : new DynamicResourceExtension(cor == _azul ? "Tema.Texto" : "Tema.TextoFraco");
+        return new Path { Data = Geometry.Parse(dados), Style = Estilo(typeof(Path), Shape.FillProperty, cor, tom, cafe) };
     }
 
-    static Style Estilo(Type tipo, DependencyProperty propriedade, Brush original, string tom) =>
-        Estilo(tipo, propriedade, original, new DynamicResourceExtension(tom));
+    static Style Estilo(Type tipo, DependencyProperty propriedade, Brush original, string tom, object cafe) =>
+        Estilo(tipo, propriedade, original, new DynamicResourceExtension(tom), cafe);
 
-    internal static Style Estilo(Type tipo, DependencyProperty propriedade, Brush original, object neutro)
+    internal static Style Estilo(Type tipo, DependencyProperty propriedade, Brush original, object neutro, object cafe)
     {
         var estilo = new Style(tipo);
         estilo.Setters.Add(new Setter(propriedade, original));
         var mono = new Trigger { Property = MonocromaticoProperty, Value = true };
         mono.Setters.Add(new Setter(propriedade, neutro));
         estilo.Triggers.Add(mono);
+        var quente = new Trigger { Property = CafeProperty, Value = true };
+        quente.Setters.Add(new Setter(propriedade, cafe));
+        estilo.Triggers.Add(quente);
         return estilo;
     }
 
