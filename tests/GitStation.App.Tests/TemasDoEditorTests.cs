@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.Messaging;
+using GitStation.App.Localizacao;
 using GitStation.App.Modulos.Diff.Monaco;
 using GitStation.App.Tema;
 using GitStation.Core.Armazenamento;
@@ -40,7 +41,8 @@ public sealed partial class TemasDoEditorTests : IDisposable
         TemasDoEditor.Buscar("tema-que-saiu").Id.Should().Be(TemasDoEditor.IdPadrao);
         TemasDoEditor.Todos.Select(t => t.Id).Should().OnlyHaveUniqueItems();
         TemasDoEditor.Todos.Select(t => t.Nome).Should().Contain(["Dracula", "Catppuccin Latte", "Catppuccin Mocha", "One Dark",
-            "GitHub Claro", "GitHub Escuro", "Solarized Claro", "Solarized Escuro", "Monokai", "Café Claro", "Café Escuro"]);
+            "Monokai", .. new[] { "TemaEditorGitHubClaro", "TemaEditorGitHubEscuro", "TemaEditorSolarizedClaro", "TemaEditorSolarizedEscuro",
+                "TemaCafeClaro", "TemaCafeEscuro" }.Select(chave => Textos.Ler(chave))]);
     }
 
     [Theory]

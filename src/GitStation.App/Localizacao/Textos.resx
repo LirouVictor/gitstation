@@ -1529,6 +1529,10 @@ Instale-o (go.microsoft.com/fwlink/p/?LinkId=2124703) ou configure uma ferrament
   <data name="RebaseAtalhoDescartarCommit" xml:space="preserve"><value>Descartar commit</value></data>
   <data name="TemaEditorGitStation" xml:space="preserve"><value>GitStation (segue o tema do app)</value></data>
   <data name="TemaEditorAcompanhar" xml:space="preserve"><value>Acompanhar o app (cores do VS Code)</value></data>
+  <data name="TemaEditorGitHubClaro" xml:space="preserve"><value>GitHub claro</value></data>
+  <data name="TemaEditorGitHubEscuro" xml:space="preserve"><value>GitHub escuro</value></data>
+  <data name="TemaEditorSolarizedClaro" xml:space="preserve"><value>Solarized claro</value></data>
+  <data name="TemaEditorSolarizedEscuro" xml:space="preserve"><value>Solarized escuro</value></data>
   <data name="ErroInesperado" xml:space="preserve"><value>Algo inesperado aconteceu e foi registrado.
 
 {0}

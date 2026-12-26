@@ -1529,6 +1529,10 @@ Install it (go.microsoft.com/fwlink/p/?LinkId=2124703) or configure an external 
   <data name="RebaseAtalhoDescartarCommit" xml:space="preserve"><value>Drop commit</value></data>
   <data name="TemaEditorGitStation" xml:space="preserve"><value>GitStation (follows the app theme)</value></data>
   <data name="TemaEditorAcompanhar" xml:space="preserve"><value>Follow the app (VS Code colors)</value></data>
+  <data name="TemaEditorGitHubClaro" xml:space="preserve"><value>GitHub (light)</value></data>
+  <data name="TemaEditorGitHubEscuro" xml:space="preserve"><value>GitHub (dark)</value></data>
+  <data name="TemaEditorSolarizedClaro" xml:space="preserve"><value>Solarized (light)</value></data>
+  <data name="TemaEditorSolarizedEscuro" xml:space="preserve"><value>Solarized (dark)</value></data>
   <data name="ErroInesperado" xml:space="preserve"><value>Something unexpected happened and was logged.
 
 {0}
