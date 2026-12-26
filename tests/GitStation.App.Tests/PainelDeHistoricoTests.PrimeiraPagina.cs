@@ -215,8 +215,12 @@ public sealed partial class PainelDeHistoricoTests
         static TaskCompletionSource NovaEspera() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         /// <summary>Se um log ou rev-list já tem processo aberto, esperando até o prazo.</summary>
-        public async Task<bool> LeituraAbertaAsync(TimeSpan prazo) =>
-            await Task.WhenAny(_leituraAberta.Task, Task.Delay(prazo)) == _leituraAberta.Task;
+        public async Task<bool> LeituraAbertaAsync(TimeSpan prazo)
+        {
+            try { await _leituraAberta.Task.WaitAsync(prazo); }
+            catch (TimeoutException) { return false; }
+            return true;
+        }
 
         public Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default) =>
             Interno.ExecutarBrutoAsync(args, cancelar);
