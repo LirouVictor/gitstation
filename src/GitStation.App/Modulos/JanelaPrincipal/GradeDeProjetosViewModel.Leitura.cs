@@ -1,4 +1,5 @@
 using System.Windows.Threading;
+using CommunityToolkit.Mvvm.Input;
 using GitStation.Core.Estado;
 using GitStation.Core.Projetos;
 
@@ -10,6 +11,77 @@ namespace GitStation.App.Modulos.JanelaPrincipal;
 /// </summary>
 public sealed partial class GradeDeProjetosViewModel
 {
+    /// <summary>Um lote da leitura em curso mudou linhas da grade: a saúde dos grupos acompanha. A <see cref="Lida"/> continua vindo uma vez, no fim.</summary>
+    public event Action? LoteLido;
+
+    /// <summary>F5 ou botão Atualizar: lê de novo, mesmo dentro do intervalo.</summary>
+    [RelayCommand]
+    public Task AtualizarAsync()
+    {
+        foreach (var item in _todos) item.PullRequestConsultadoEm = default;
+        return LerAsync();
+    }
+
+    /// <summary>Janela voltou ao foco: só lê se passou o intervalo e não há operação nem leitura em curso.</summary>
+    public Task AtualizarAoFocarAsync() =>
+        _relogio.GetUtcNow() - _ultimaLeitura < IntervaloEntreLeituras ? Task.CompletedTask : LerAsync();
+
+    /// <summary>Lê o estado de todos os projetos. Não faz nada durante uma operação (ela mesma pede a leitura ao terminar).</summary>
+    public async Task LerAsync(IReadOnlyList<Projeto>? prioritarios = null)
+    {
+        if (_coordenador.EmAndamento || _encerrar.IsCancellationRequested) return;
+        if (Lendo)
+        {
+            if (prioritarios is not null) _reler = true;
+            return;
+        }
+        Lendo = true;
+        try
+        {
+            await ReleWorktreesAsync();
+            if (_coordenador.EmAndamento) return;
+            var todos = _todos.Select(i => i.Projeto).ToArray();
+            if (prioritarios is { Count: > 0 })
+            {
+                var caminhos = prioritarios.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                await LerProjetosAsync([.. todos.Where(p => caminhos.Contains(p.Caminho))]);
+                todos = [.. todos.Where(p => !caminhos.Contains(p.Caminho))];
+            }
+            await LerProjetosAsync(todos);
+            _ultimaLeitura = _relogio.GetUtcNow();
+            Lida?.Invoke();
+            LerPullRequestsAsync().SemEsperar();
+        }
+        catch (OperationCanceledException) when (_encerrar.IsCancellationRequested)
+        {
+            // App fechando: a leitura foi interrompida de propósito.
+        }
+        finally
+        {
+            Lendo = false;
+            if (_reler && !_encerrar.IsCancellationRequested)
+            {
+                _reler = false;
+                LerAsync().SemEsperar();
+            }
+        }
+    }
+
+    // Worktree criada ou removida (pelo app ou fora dele): o registro do git é relido sem processo e fora da UI. Se mudou, a
+    // grade se refaz (AoAlterarProjetos) antes de a leitura começar, então esta mesma leitura já cobre as linhas novas.
+    async Task ReleWorktreesAsync()
+    {
+        _descobrindo = true;
+        try
+        {
+            await _configuracao.ReleWorktreesAsync(_encerrar.Token);
+        }
+        finally
+        {
+            _descobrindo = false;
+        }
+    }
+
     async Task LerProjetosAsync(Projeto[] projetos)
     {
         if (projetos.Length == 0) return;
@@ -24,8 +96,10 @@ public sealed partial class GradeDeProjetosViewModel
         {
             lotes.Encerrar();
         }
-        AplicarSituacoes(lidas);
+        var mudou = AplicarSituacoes(lidas);
         AtualizarLinhasLidas();
+        // Os últimos projetos podem chegar só no resultado final: a saúde dos grupos não espera os últimos commits.
+        if (mudou) LoteLido?.Invoke();
         await LerUltimosCommitsAsync(projetos);
     }
 
@@ -53,7 +127,9 @@ public sealed partial class GradeDeProjetosViewModel
 
     void PublicarLote(IReadOnlyList<SituacaoDoProjeto> lote)
     {
-        if (!_encerrar.IsCancellationRequested && AplicarSituacoes(lote)) AtualizarLinhasLidas();
+        if (_encerrar.IsCancellationRequested || !AplicarSituacoes(lote)) return;
+        AtualizarLinhasLidas();
+        LoteLido?.Invoke();
     }
 
     /// <summary>

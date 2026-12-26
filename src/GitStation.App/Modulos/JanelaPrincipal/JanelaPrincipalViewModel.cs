@@ -109,6 +109,8 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
             BarraLateral.AtualizarStashes(Grade.Stashes(), _relogio.GetUtcNow());
             BarraLateral.AtualizarBranchesParaLimpar(Grade.ParaLimpar());
         };
+        // O cartão Esquecidos fica para o fim (Lida): montado a cada lote, cresceria na tela e custaria ~30 ms a mais no lote da abertura.
+        Grade.LoteLido += () => BarraLateral.AtualizarSaude(Grade.Saude());
         // Uma vez por filtragem (o Filtrar avisa LinhasEquivalentes no fim), não a cada linha que entra ou sai: cada troca
         // recalcula a altura da grade e da Saída.
         Grade.PropertyChanged += (_, e) =>

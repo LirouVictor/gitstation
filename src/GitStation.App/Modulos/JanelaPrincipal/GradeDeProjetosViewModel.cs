@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitStation.App.Controles;
@@ -142,74 +141,6 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
     /// <summary>Algum projeto bate com o texto (sem esperar a grade filtrar, que vem depois de uma pausa na digitação).</summary>
     public bool AlgumCorresponde(string busca) => _todos.Any(i => i.Corresponde(busca.Trim()));
 
-    /// <summary>F5 ou botão Atualizar: lê de novo, mesmo dentro do intervalo.</summary>
-    [RelayCommand]
-    public Task AtualizarAsync()
-    {
-        foreach (var item in _todos) item.PullRequestConsultadoEm = default;
-        return LerAsync();
-    }
-
-    /// <summary>Janela voltou ao foco: só lê se passou o intervalo e não há operação nem leitura em curso.</summary>
-    public Task AtualizarAoFocarAsync() =>
-        _relogio.GetUtcNow() - _ultimaLeitura < IntervaloEntreLeituras ? Task.CompletedTask : LerAsync();
-
-    /// <summary>Lê o estado de todos os projetos. Não faz nada durante uma operação (ela mesma pede a leitura ao terminar).</summary>
-    public async Task LerAsync(IReadOnlyList<Projeto>? prioritarios = null)
-    {
-        if (_coordenador.EmAndamento || _encerrar.IsCancellationRequested) return;
-        if (Lendo)
-        {
-            if (prioritarios is not null) _reler = true;
-            return;
-        }
-        Lendo = true;
-        try
-        {
-            await ReleWorktreesAsync();
-            if (_coordenador.EmAndamento) return;
-            var todos = _todos.Select(i => i.Projeto).ToArray();
-            if (prioritarios is { Count: > 0 })
-            {
-                var caminhos = prioritarios.Select(p => p.Caminho).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                await LerProjetosAsync([.. todos.Where(p => caminhos.Contains(p.Caminho))]);
-                todos = [.. todos.Where(p => !caminhos.Contains(p.Caminho))];
-            }
-            await LerProjetosAsync(todos);
-            _ultimaLeitura = _relogio.GetUtcNow();
-            Lida?.Invoke();
-            LerPullRequestsAsync().SemEsperar();
-        }
-        catch (OperationCanceledException) when (_encerrar.IsCancellationRequested)
-        {
-            // App fechando: a leitura foi interrompida de propósito.
-        }
-        finally
-        {
-            Lendo = false;
-            if (_reler && !_encerrar.IsCancellationRequested)
-            {
-                _reler = false;
-                LerAsync().SemEsperar();
-            }
-        }
-    }
-
-    // Worktree criada ou removida (pelo app ou fora dele): o registro do git é relido sem processo e fora da UI. Se mudou, a
-    // grade se refaz (AoAlterarProjetos) antes de a leitura começar, então esta mesma leitura já cobre as linhas novas.
-    async Task ReleWorktreesAsync()
-    {
-        _descobrindo = true;
-        try
-        {
-            await _configuracao.ReleWorktreesAsync(_encerrar.Token);
-        }
-        finally
-        {
-            _descobrindo = false;
-        }
-    }
-
     partial void OnBuscaChanged(string value) => Filtrar();
 
     void AoAlterarProjetos(object? origem, EventArgs e)
@@ -288,80 +219,6 @@ public sealed partial class GradeDeProjetosViewModel : ObservableObject, IDispos
         OnPropertyChanged(nameof(SemProjetos));
         AvisarEscopoDoLote();
         ContarGrupos();
-    }
-
-    /// <summary>Só os projetos (não as worktrees), na ordem salva; as worktrees vêm logo depois do principal em <see cref="ComWorktrees"/>.</summary>
-    IEnumerable<ItemDeProjeto> ProjetosNaOrdem()
-    {
-        var projetos = _todos.Where(i => !i.EhWorktree);
-        if (_preferencias?.Valor.OrdemDosProjetos is not { Count: > 0 } ordem) return projetos;
-        var posicoes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        for (var i = 0; i < ordem.Count; i++)
-            if (ordem[i] is { Length: > 0 } caminho) posicoes.TryAdd(caminho, i);
-        return projetos.OrderBy(item => posicoes.GetValueOrDefault(item.Caminho, int.MaxValue));
-    }
-
-    internal void MoverProjeto(ItemDeProjeto item, MovimentoDeProjeto movimento)
-    {
-        if (_preferencias is null || item.EhWorktree) return;
-        if (Agrupar)
-        {
-            MoverNoGrupo(item, movimento);
-            return;
-        }
-
-        var ordem = ProjetosNaOrdem().ToList();
-        var atual = ordem.FindIndex(i => i.Caminho.Equals(item.Caminho, StringComparison.OrdinalIgnoreCase));
-        if (atual < 0) return;
-
-        var destino = movimento switch
-        {
-            MovimentoDeProjeto.Inicio => 0,
-            MovimentoDeProjeto.Cima => Math.Max(0, atual - 1),
-            MovimentoDeProjeto.Baixo => Math.Min(ordem.Count - 1, atual + 1),
-            _ => ordem.Count - 1,
-        };
-        MoverNaOrdem(ordem, atual, destino);
-    }
-
-    internal bool MoverProjeto(ItemDeProjeto item, ItemDeProjeto referencia, bool depois)
-    {
-        if (_preferencias is null || item == referencia || item.EhWorktree) return false;
-        if (referencia.EhWorktree) referencia = _todos.First(i => !i.EhWorktree && i.Caminho.Equals(referencia.Projeto.WorktreeDe, StringComparison.OrdinalIgnoreCase));
-        var ordem = ProjetosNaOrdem().ToList();
-        var atual = ordem.IndexOf(item);
-        var destino = ordem.IndexOf(referencia);
-        if (atual < 0 || destino < 0) return false;
-        return MoverNaOrdem(ordem, atual, destino + (depois ? 1 : 0) - (atual < destino ? 1 : 0));
-    }
-
-    bool MoverNaOrdem(List<ItemDeProjeto> ordem, int atual, int destino)
-    {
-        if (destino == atual || _preferencias is null) return false;
-        var projeto = ordem[atual];
-        ordem.RemoveAt(atual);
-        ordem.Insert(destino, projeto);
-        _preferencias.Alterar(p => p with { OrdemDosProjetos = [.. ordem.Select(i => i.Caminho)] });
-        ReordenarLinhas();
-        return true;
-    }
-
-    internal void RestaurarOrdem()
-    {
-        if (_preferencias?.Valor.OrdemDosProjetos is null) return;
-        _preferencias.Alterar(p => p with { OrdemDosProjetos = null });
-        ReordenarLinhas();
-    }
-
-    void ReordenarLinhas()
-    {
-        var visiveis = Visiveis.ToHashSet();
-        var ordem = ComWorktrees(ProjetosNaOrdem(), Busca.Trim()).Where(visiveis.Contains).ToList();
-        for (var i = 0; i < ordem.Count; i++)
-        {
-            var atual = Visiveis.IndexOf(ordem[i]);
-            if (atual != i) Visiveis.Move(atual, i);
-        }
     }
 
     void AvisarEscopoDoLote()
