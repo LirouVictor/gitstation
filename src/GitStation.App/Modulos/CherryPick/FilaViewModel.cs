@@ -45,13 +45,13 @@ public sealed class PassoDaFila(ItemDaFila item) : ObservableObject
 
     static string Rotulo(EstadoDoItem estado) => estado switch
     {
-        EstadoDoItem.Pendente => "Pendente",
-        EstadoDoItem.Aplicando => "Aplicando",
-        EstadoDoItem.Aplicado => "Aplicado",
-        EstadoDoItem.Pulado => "Pulado",
-        EstadoDoItem.Conflito => "Conflito",
-        EstadoDoItem.Erro => "Erro",
-        _ => "Desfeito",
+        EstadoDoItem.Pendente => Textos.Ler("FilaItemPendente"),
+        EstadoDoItem.Aplicando => Textos.Ler("FilaItemAplicando"),
+        EstadoDoItem.Aplicado => Textos.Ler("FilaItemAplicado"),
+        EstadoDoItem.Pulado => Textos.Ler("FilaItemPulado"),
+        EstadoDoItem.Conflito => Textos.Ler("FilaItemConflito"),
+        EstadoDoItem.Erro => Textos.Ler("FilaItemErro"),
+        _ => Textos.Ler("FilaItemDesfeito"),
     };
 }
 

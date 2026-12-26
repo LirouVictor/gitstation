@@ -59,6 +59,7 @@
   <data name="ErroCanceladoExplicacao" xml:space="preserve"><value>The operation was canceled before it finished.</value></data>
   <data name="GitNaoIniciou" xml:space="preserve"><value>did not start</value></data>
   <data name="GitTempoLimite" xml:space="preserve"><value>timed out</value></data>
+  <data name="GitCancelado" xml:space="preserve"><value>canceled</value></data>
   <data name="GitCodigo" xml:space="preserve"><value>exit code {0}</value></data>
   <data name="GitTerminou" xml:space="preserve"><value>[{0}] Git finished · {1} · {2:0.000} s</value></data>
   <data name="GitLinhasOmitidas" xml:space="preserve"><value>[{0}] {1} more lines omitted.</value></data>
@@ -98,6 +99,7 @@
   <data name="FilaDesfeitoAoAbortar" xml:space="preserve"><value>undone when the queue was aborted</value></data>
   <data name="FilaVoltouAoHead" xml:space="preserve"><value>"{0}" is back at the initial HEAD</value></data>
   <data name="FilaConcluidoNoGit" xml:space="preserve"><value>applied (finished by you in git)</value></data>
+  <data name="FilaAplicado" xml:space="preserve"><value>applied</value></data>
   <data name="ArquivoAdicionado" xml:space="preserve"><value>Added</value></data>
   <data name="ArquivoExcluido" xml:space="preserve"><value>Deleted</value></data>
   <data name="ArquivoModificado" xml:space="preserve"><value>Modified</value></data>
@@ -280,6 +282,7 @@
   <data name="BuscaVersaoDoGit" xml:space="preserve"><value>Could not confirm the Git version to use the exact period.</value></data>
   <data name="BuscaVerifiqueGit" xml:space="preserve"><value>Check the Git installation or select another period.</value></data>
   <data name="BuscaGitAntigo" xml:space="preserve"><value>The exact period requires Git 2.37 or newer. Installed version: {0}.</value></data>
+  <data name="BuscaNaPastaFalhou" xml:space="preserve"><value>Search: {0}: {1}</value></data>
   <data name="BuscaAtualizeGit" xml:space="preserve"><value>Update Git or select another period.</value></data>
   <data name="CherryPickGitAntigo" xml:space="preserve"><value>Cherry-pick requires Git {0} or newer. Installed version: {1}.</value></data>
   <data name="CherryPickAtualizeGit" xml:space="preserve"><value>Update Git for Windows and try again.</value></data>
@@ -673,6 +676,7 @@
   <data name="StashesAplicados_Outros" xml:space="preserve"><value>{0} stashes applied</value></data>
   <data name="StashMantidos" xml:space="preserve"><value> (kept in the list)</value></data>
   <data name="SyncNome" xml:space="preserve"><value>Pull with stash</value></data>
+  <data name="SyncStash" xml:space="preserve"><value>GitStation: pull with stash {0}</value></data>
   <data name="PastaNaoEncontrada" xml:space="preserve"><value>folder not found</value></data>
   <data name="SyncDetached" xml:space="preserve"><value>detached HEAD - check out a branch</value></data>
   <data name="SyncEmAndamento" xml:space="preserve"><value>an operation is in progress - finish or abort it first</value></data>
@@ -864,6 +868,13 @@
   <data name="Alterados_Outros" xml:space="preserve"><value>{0} changed</value></data>
   <data name="Linhas_Um" xml:space="preserve"><value>{0} line</value></data>
   <data name="Linhas_Outros" xml:space="preserve"><value>{0} lines</value></data>
+  <data name="LinhasAdicionadas_Um" xml:space="preserve"><value>{0} line added</value></data>
+  <data name="LinhasAdicionadas_Outros" xml:space="preserve"><value>{0} lines added</value></data>
+  <data name="LinhasRemovidas_Um" xml:space="preserve"><value>{0} removed</value></data>
+  <data name="LinhasRemovidas_Outros" xml:space="preserve"><value>{0} removed</value></data>
+  <data name="Renomes_Um" xml:space="preserve"><value>{0} rename</value></data>
+  <data name="Renomes_Outros" xml:space="preserve"><value>{0} renames</value></data>
+  <data name="EstadoLimpo" xml:space="preserve"><value>clean</value></data>
   <data name="ArquivosNovos_Um" xml:space="preserve"><value>{0} new file</value></data>
   <data name="ArquivosNovos_Outros" xml:space="preserve"><value>{0} new files</value></data>
   <data name="CommitsAplicados_Um" xml:space="preserve"><value>{0} commit applied</value></data>

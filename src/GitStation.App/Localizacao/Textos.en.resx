@@ -316,6 +316,7 @@
   <data name="MonacoAlturaComparacao" xml:space="preserve"><value>Comparison panel height</value></data>
   <data name="MonacoBarraResultado" xml:space="preserve"><value>Result   •   the file to be saved   •   editable</value></data>
   <data name="MonacoBlame" xml:space="preserve"><value>File blame</value></data>
+  <data name="MonacoBlameDe" xml:space="preserve"><value>Blame of {0}</value></data>
   <data name="MonacoCommitsPorTrecho" xml:space="preserve"><value>Commits for each block</value></data>
   <data name="MonacoComparacao" xml:space="preserve"><value>File comparison</value></data>
   <data name="MonacoConflito" xml:space="preserve"><value>Conflict {0} · {1}</value></data>
@@ -359,6 +360,7 @@
   <data name="ProjetosMarcados" xml:space="preserve"><value>{0} repositories selected</value></data>
   <data name="ProjetosOrigem" xml:space="preserve"><value>Source repositories</value></data>
   <data name="ProntoMarqueProjetos" xml:space="preserve"><value>Ready. Select repositories to get started.</value></data>
+  <data name="Pronto" xml:space="preserve"><value>Ready</value></data>
   <data name="PropriedadeXmlDica" xml:space="preserve"><value>Property path below the root element</value></data>
   <data name="ProtecaoBranches" xml:space="preserve"><value>Branch protection</value></data>
   <data name="ProtecaoConvencao" xml:space="preserve"><value>Branch protection and commit conventions</value></data>
@@ -750,6 +752,7 @@
   <data name="GradeNaoVersionado" xml:space="preserve"><value>{0} untracked</value></data>
   <data name="GradeNaoVersionados" xml:space="preserve"><value>{0} untracked</value></data>
   <data name="GradeLendo" xml:space="preserve"><value>reading…</value></data>
+  <data name="ProjetoLendoVersao" xml:space="preserve"><value>Reading…</value></data>
   <data name="GradeLimpo" xml:space="preserve"><value>clean</value></data>
   <data name="GradeSemUpstream" xml:space="preserve"><value>no upstream</value></data>
   <data name="GradeUpstreamIndisponivel" xml:space="preserve"><value>upstream unavailable</value></data>
@@ -804,12 +807,17 @@
   <data name="ConfigOpcaoRequerSalvar" xml:space="preserve"><value>Click Save to apply this option.</value></data>
   <data name="ConfigFecharSemSalvar" xml:space="preserve"><value>Close and discard unsaved settings?</value></data>
   <data name="ConfigPendentes" xml:space="preserve"><value>Unsaved settings</value></data>
+  <data name="RegraDeCheckoutNova" xml:space="preserve"><value>Rule {0}</value></data>
+  <data name="ExemploDoEditorComentario" xml:space="preserve"><value>// adds up the order items</value></data>
+  <data name="ExemploDoEditorParametro" xml:space="preserve"><value> name) {</value></data>
+  <data name="ExemploDoEditorExpressao" xml:space="preserve"><value>items.size() != </value></data>
   <data name="ExploradorTitulo" xml:space="preserve"><value>Repository Explorer</value></data>
   <data name="ExploradorEscolhaComparacao" xml:space="preserve"><value>Choose a branch, tag, or commit in the comparison field.</value></data>
   <data name="ExploradorRevisaoIgual" xml:space="preserve"><value>The comparison revision points to the open commit. Choose another revision.</value></data>
   <data name="ExploradorBranchCriada" xml:space="preserve"><value>Created branch {0}.</value></data>
   <data name="ReflogNenhumaMovimentacao" xml:space="preserve"><value>No reflog entries found.</value></data>
   <data name="ReflogContagem" xml:space="preserve"><value>{0} of {1} entries</value></data>
+  <data name="ReflogTodosOsTipos" xml:space="preserve"><value>All</value></data>
   <data name="BuscaDiferenciarMaiusculas" xml:space="preserve"><value>Match case</value></data>
   <data name="BuscaPalavrasInteiras" xml:space="preserve"><value>Match whole words</value></data>
   <data name="BuscaExpressaoRegular" xml:space="preserve"><value>Regular expression</value></data>
@@ -826,6 +834,7 @@
   <data name="HistoricoLinhasRastreando" xml:space="preserve"><value>Tracing selected lines…</value></data>
   <data name="HistoricoArquivoSemHistorico" xml:space="preserve"><value>No history</value></data>
   <data name="HistoricoArquivoErro" xml:space="preserve"><value>Could not read history: {0}</value></data>
+  <data name="HistoricoArquivoMaisRecentes" xml:space="preserve"><value>{0} most recent</value></data>
   <data name="HistoricoArquivoErroDiff" xml:space="preserve"><value>Could not open the diff for this commit: {0}</value></data>
   <data name="HistoricoArquivoSemDiffDeTexto" xml:space="preserve"><value>This commit has no text diff for the file (binary, image, or large file). Use "View full commit".</value></data>
   <data name="BlameErro" xml:space="preserve"><value>Could not run blame: {0}</value></data>
@@ -876,6 +885,7 @@
   <data name="FormularioIgnoradoFormato" xml:space="preserve"><value>Skipped · {0}</value></data>
   <data name="FormularioMarcarArquivoFormato" xml:space="preserve"><value>Include {0} in the commit</value></data>
   <data name="FormularioContagemArquivoFormato" xml:space="preserve"><value>{0} files</value></data>
+  <data name="FormularioContagemUmArquivo" xml:space="preserve"><value>1 file</value></data>
   <data name="HistoricoVerDiffDeFormato" xml:space="preserve"><value>View diff for {0}</value></data>
   <data name="ListaMarcarArquivoFormato" xml:space="preserve"><value>Select {0}</value></data>
   <data name="RebaseAcaoDoCommitFormato" xml:space="preserve"><value>Action for {0}</value></data>
@@ -1034,6 +1044,17 @@
   <data name="FilaParada" xml:space="preserve"><value>Stopped: you can resume at any time</value></data>
   <data name="FilaConcluida" xml:space="preserve"><value>Completed (nothing was pushed to origin)</value></data>
   <data name="FilaAbortada" xml:space="preserve"><value>Aborted</value></data>
+  <data name="FilaRotuloTotal" xml:space="preserve"><value>In queue</value></data>
+  <data name="FilaRotuloAplicados" xml:space="preserve"><value>Applied</value></data>
+  <data name="FilaRotuloPulados" xml:space="preserve"><value>Skipped</value></data>
+  <data name="FilaRotuloPendentes" xml:space="preserve"><value>Pending</value></data>
+  <data name="FilaItemPendente" xml:space="preserve"><value>Pending</value></data>
+  <data name="FilaItemAplicando" xml:space="preserve"><value>Applying</value></data>
+  <data name="FilaItemAplicado" xml:space="preserve"><value>Applied</value></data>
+  <data name="FilaItemPulado" xml:space="preserve"><value>Skipped</value></data>
+  <data name="FilaItemConflito" xml:space="preserve"><value>Conflict</value></data>
+  <data name="FilaItemErro" xml:space="preserve"><value>Error</value></data>
+  <data name="FilaItemDesfeito" xml:space="preserve"><value>Undone</value></data>
   <data name="TransferenciaExportada" xml:space="preserve"><value>Settings exported to {0}.</value></data>
   <data name="TransferenciaSecaoProjetos" xml:space="preserve"><value>Projects and groups</value></data>
   <data name="TransferenciaSecaoGit" xml:space="preserve"><value>Git and checkout rules</value></data>

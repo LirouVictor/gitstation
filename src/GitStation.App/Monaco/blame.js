@@ -137,7 +137,7 @@ export function ligarBlame(monaco, enviar, opcoesDoEditor) {
         mostrar(novos, uri) {
             criar();
             document.body.classList.add('blame');
-            raiz.setAttribute('aria-label', `Blame de ${novos.caminho}`);
+            raiz.setAttribute('aria-label', texto('MonacoBlameDe', 'Blame de {0}', novos.caminho));
             const anterior = modelo;
             dados = novos;
             sobre = -1;

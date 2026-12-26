@@ -29,7 +29,7 @@ public sealed partial class LinhaDeProjeto(Projeto projeto, string grupo) : Obse
         : Textos.Ler("ProjetosSemFonte");
 
     [ObservableProperty]
-    string _versao = projeto.FonteDaVersao is null ? "—" : "Lendo…";
+    string _versao = projeto.FonteDaVersao is null ? "—" : Textos.Ler("ProjetoLendoVersao");
 }
 
 /// <summary>Adiciona e remove repositórios no catálogo do GitStation.</summary>
@@ -230,7 +230,7 @@ public partial class PainelDeProjetos : UserControl
             new CampoTexto("arquivo", Textos.Ler("ProjetoFonteDaVersaoArquivo"), atual?.Arquivo ?? "", Dica: Textos.Ler("ProjetoFonteDaVersaoExemplos")),
             new CampoTexto("propriedade", Textos.Ler("ProjetoFonteDaVersaoPropriedade"), atual?.Propriedade ?? "",
                 Dica: Textos.Ler("ProjetoFonteDaVersaoExemplosPropriedade")),
-        ], "Salvar", Altura: 580);
+        ], Textos.Ler("Salvar"), Altura: 580);
         if (await _janelas.AbrirDialogoAsync(JanelaDeFormulario.Id, pedido) is not RespostaDeFormulario resposta) return;
         var arquivo = resposta.Texto("arquivo");
         if (arquivo.Length > 0 && !GitStation.Core.Estado.ArquivoDeVersao.Valido(arquivo))

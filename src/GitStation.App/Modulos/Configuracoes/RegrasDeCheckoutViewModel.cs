@@ -98,7 +98,7 @@ public sealed partial class RegrasDeCheckoutViewModel : ObservableObject
     public RegraDeCheckout Montar() => RegraDeCheckout.Com(Ligada, [.. Regras.Select(r => r.Montar())]);
 
     [RelayCommand]
-    void Adicionar() => Regras.Add(new AlinhamentoEditavel { Nome = $"Regra {Regras.Count + 1}" });
+    void Adicionar() => Regras.Add(new AlinhamentoEditavel { Nome = Textos.Formatar("RegraDeCheckoutNova", Regras.Count + 1) });
 
     [RelayCommand]
     void Remover(AlinhamentoEditavel? regra)

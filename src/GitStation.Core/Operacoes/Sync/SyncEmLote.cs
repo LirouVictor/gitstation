@@ -29,7 +29,7 @@ public sealed class SyncEmLote(
         if ((await consultas.OperacaoEmAndamentoAsync(repo, cancelar)).Length > 0)
             return ResultadoDoProjeto<ResultadoDeSync>.Aviso(Mensagens.Ler("SyncEmAndamento"));
 
-        var guardou = await guarda.GuardarAsync(repo, $"GitStation: pull com stash {DateTime.Now:yyyyMMdd-HHmmss}", cancelar);
+        var guardou = await guarda.GuardarAsync(repo, Mensagens.Formatar("SyncStash", $"{DateTime.Now:yyyyMMdd-HHmmss}"), cancelar);
         if (!guardou.EhOk) return ResultadoDoProjeto<ResultadoDeSync>.Falha(new Erro(guardou.Erro.Causa, Mensagens.Ler("SyncPullNaoFeito")));
 
         var pull = await git.ExecutarAsync(PullEmLote.Comando(repo), cancelar);

@@ -86,7 +86,7 @@ public sealed partial class LiteraisEmPortuguesTests
         Literais(codigo).Select(l => l.Texto).Should().Equal("um", "x ", "dentro", " y", "v\"w");
     }
 
-    static bool Ignorado(string raiz, string arquivo)
+    internal static bool Ignorado(string raiz, string arquivo)
     {
         var partes = Path.GetRelativePath(raiz, arquivo).Split(Path.DirectorySeparatorChar);
         return partes[..^1].Any(p => PastasIgnoradas.Contains(p, StringComparer.Ordinal))

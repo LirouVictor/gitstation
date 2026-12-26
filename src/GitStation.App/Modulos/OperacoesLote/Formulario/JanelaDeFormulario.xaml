@@ -71,7 +71,7 @@
               <Setter Property="Text" Value="{Binding ItemCount, StringFormat={loc:Texto FormularioContagemArquivoFormato}}"/>
               <Style.Triggers>
                 <DataTrigger Binding="{Binding ItemCount}" Value="1">
-                  <Setter Property="Text" Value="1 arquivo"/>
+                  <Setter Property="Text" Value="{loc:Texto FormularioContagemUmArquivo}"/>
                 </DataTrigger>
               </Style.Triggers>
             </Style>

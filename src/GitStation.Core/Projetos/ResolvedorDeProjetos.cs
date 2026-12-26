@@ -174,7 +174,7 @@ public static class ResolvedorDeProjetos
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or ArgumentException)
         {
-            avisos.Add($"Busca: {pasta}: {ex.Message}");
+            avisos.Add(Mensagens.Formatar("BuscaNaPastaFalhou", pasta, ex.Message));
         }
     }
 }

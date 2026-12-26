@@ -25,7 +25,7 @@ public sealed record CampoInformacao(string Chave, string Rotulo, IReadOnlyList<
     Action<System.Windows.Window, int>? AbrirLinha = null) : CampoDeFormulario(Chave, Rotulo);
 
 public sealed record CampoPreviaDePush(IReadOnlyList<GitStation.Core.Operacoes.Push.PreviaDePush> Projetos)
-    : CampoDeFormulario("previa", "Projetos");
+    : CampoDeFormulario("previa", Localizacao.Textos.Ler("Projetos"));
 
 /// <summary>Lista com uma caixa por item; a resposta devolve os ids dos marcados.</summary>
 public sealed record CampoLista(string Chave, string Rotulo, IReadOnlyList<ItemMarcavel> Itens) : CampoDeFormulario(Chave, Rotulo);

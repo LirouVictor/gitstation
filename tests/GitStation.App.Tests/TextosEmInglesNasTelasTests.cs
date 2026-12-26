@@ -14,7 +14,7 @@ namespace GitStation.App.Tests;
 /// <summary>O que aparecia em português ou cortado com a interface em inglês: data do histórico, ficha do blame e dados de exemplo.</summary>
 public sealed class TextosEmInglesNasTelasTests
 {
-    static T NoIdioma<T>(string codigo, Func<T> ler)
+    internal static T NoIdioma<T>(string codigo, Func<T> ler)
     {
         var anterior = CultureInfo.CurrentUICulture;
         try

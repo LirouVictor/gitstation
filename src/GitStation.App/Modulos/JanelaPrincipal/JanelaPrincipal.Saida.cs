@@ -13,7 +13,7 @@ public partial class JanelaPrincipal
     void CopiarTextoDaSaida(string texto)
     {
         try { Clipboard.SetText(texto); }
-        catch (System.Runtime.InteropServices.ExternalException) { Notificar("Copiar", Textos.Ler("CopiaAreaDeTransferenciaOcupada"), true); }
+        catch (System.Runtime.InteropServices.ExternalException) { Notificar(Textos.Ler("Copiar"), Textos.Ler("CopiaAreaDeTransferenciaOcupada"), true); }
     }
 
     void AoClicarCabecalhoDaSaida(object sender, MouseButtonEventArgs e)

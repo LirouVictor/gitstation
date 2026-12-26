@@ -50,7 +50,7 @@ public static class ApresentacaoDoEstado
             etiquetas.Add(new(Plural.De(estado.NaoVersionados, "NaoVersionados"), TomDaEtiqueta.Amarelo)
                 { Tipo = TipoDeEtiquetaDoEstado.NaoVersionado, Quantidade = estado.NaoVersionados });
         if (etiquetas.Count == 0)
-            etiquetas.Add(new("limpo", TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.Limpo });
+            etiquetas.Add(new(Mensagens.Ler("EstadoLimpo"), TomDaEtiqueta.Discreto) { Tipo = TipoDeEtiquetaDoEstado.Limpo });
         return etiquetas;
     }
 

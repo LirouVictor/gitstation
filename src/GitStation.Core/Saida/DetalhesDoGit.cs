@@ -29,7 +29,7 @@ internal static partial class DetalhesDoGit
         var contexto = Contexto(args);
         var estado = resultado.FalhaAoIniciar is not null ? Mensagens.Ler("GitNaoIniciou")
             : resultado.Expirou ? Mensagens.Ler("GitTempoLimite")
-            : resultado.Cancelado ? "cancelado"
+            : resultado.Cancelado ? Mensagens.Ler("GitCancelado")
             : Mensagens.Formatar("GitCodigo", resultado.CodigoDeSaida);
         var bloco = new List<string>();
         if (args.ArgumentosSemConfig.FirstOrDefault(a => !a.StartsWith('-')) is { } comando && _comSaida.Contains(comando))

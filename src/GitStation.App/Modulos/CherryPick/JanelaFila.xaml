@@ -38,16 +38,16 @@
             </Style>
           </WrapPanel.Resources>
           <TextBlock Style="{StaticResource ContagemDaFila}">
-            Na fila <Run Text="{Binding Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}"/>
+            <Run Text="{loc:Texto FilaRotuloTotal}"/> <Run Text="{Binding Total, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.TextoForte}"/>
           </TextBlock>
           <TextBlock Style="{StaticResource ContagemDaFila}">
-            Aplicados <Run Text="{Binding Aplicados, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Verde}"/>
+            <Run Text="{loc:Texto FilaRotuloAplicados}"/> <Run Text="{Binding Aplicados, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Verde}"/>
           </TextBlock>
           <TextBlock Style="{StaticResource ContagemDaFila}">
-            Pulados <Run Text="{Binding Pulados, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Amarelo}"/>
+            <Run Text="{loc:Texto FilaRotuloPulados}"/> <Run Text="{Binding Pulados, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Amarelo}"/>
           </TextBlock>
           <TextBlock Style="{StaticResource ContagemDaFila}">
-            Pendentes <Run Text="{Binding Pendentes, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Azul}"/>
+            <Run Text="{loc:Texto FilaRotuloPendentes}"/> <Run Text="{Binding Pendentes, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Tema.Azul}"/>
           </TextBlock>
           <TextBlock Text="{Binding TextoDoEstado}" Style="{StaticResource Texto.Legenda}" Margin="0,0,0,4"/>
         </WrapPanel>

@@ -36,7 +36,7 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Indicador))]
-    string _mensagem = "Pronto";
+    string _mensagem = Textos.Ler("Pronto");
 
     [ObservableProperty]
     string _versaoDoGit = "";

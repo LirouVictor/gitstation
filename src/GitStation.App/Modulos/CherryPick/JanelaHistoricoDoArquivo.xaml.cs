@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using GitStation.App.Controles;
 using GitStation.App.Modulos.Diff;
 using GitStation.App.Modulos.JanelaPrincipal;
+using GitStation.Core;
 using GitStation.Core.Diff;
 using GitStation.Core.Historico;
 using GitStation.Core.Interacao;
@@ -22,7 +23,7 @@ public sealed record LinhaDoHistoricoDoArquivo(CommitDoArquivo Commit, string Qu
     public string Menos => Commit.Removidas is { } n ? $"−{n}" : "";
 
     public string DicaDasLinhas => Commit.Adicionadas is null ? Textos.Ler("HistoricoArquivoSemContagem")
-        : $"{Commit.Adicionadas} linhas adicionadas, {Commit.Removidas} removidas";
+        : $"{Plural.De(Commit.Adicionadas.Value, "LinhasAdicionadas")}, {Plural.De(Commit.Removidas ?? 0, "LinhasRemovidas")}";
 
     /// <summary>Vazio quando o nome é o de hoje; "renomeado de X" no commit do renome; o nome antigo nos commits de antes dele.</summary>
     public string Renome { get; init; } = "";
@@ -134,7 +135,7 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         _pausaDaBusca.Stop();
         _leituraDaPrevia.Cancelar();
         var leitura = ++_leitura;
-        Ficha.Text = "Carregando…";
+        Ficha.Text = Textos.Ler("Carregando");
         var selecionado = Selecionada?.Commit.Hash;
         Anteriores.Visibility = Visibility.Collapsed;
         _linhasCarregadas = [];
@@ -152,8 +153,8 @@ public partial class JanelaHistoricoDoArquivo : JanelaBase, IJanelaComParametro
         Anteriores.Visibility = temMais ? Visibility.Visible : Visibility.Collapsed;
         var linhas = historico.Valor.Take(_limite).ToArray();
         var renomes = linhas.Count(l => l.Commit.Renomeou);
-        Ficha.Text = (temMais ? $"{_limite} mais recentes" : linhas.Length == 1 ? "1 commit" : $"{linhas.Length} commits")
-            + (renomes == 0 ? "" : renomes == 1 ? "   •   1 renome" : $"   •   {renomes} renomes");
+        Ficha.Text = (temMais ? Textos.Formatar("HistoricoArquivoMaisRecentes", _limite) : Plural.De(linhas.Length, "Commits"))
+            + (renomes == 0 ? "" : "   •   " + Plural.De(renomes, "Renomes"));
         _linhasCarregadas = linhas;
         AjustarAlturaInicial(linhas.Length);
         AplicarBusca(selecionado);

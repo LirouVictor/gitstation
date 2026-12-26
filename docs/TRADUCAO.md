@@ -41,7 +41,7 @@ Exibição usa o formato da cultura do Windows (`"d"`, `"g"`, `CultureInfo.Curre
 - Exceção de programação (`InvalidOperationException`, `ArgumentException`): indica bug, não é mensagem para o usuário.
 - Trechos da saída do git que o código compara (`FalhasDoGit`, git em português) e os marcadores de conflito (`ConflitoTexto`).
 
-O `LiteraisEmPortuguesTests` varre os `.cs` do App e do Core e falha em literal com acento fora disso; nos `.xaml` do App, falha em atributo com acento que não use `{loc:Texto}`. A lista de exceções do teste é curta e cada item diz o motivo; exceção que deixa de ser usada também falha. Frase sem acento passa despercebida: revise o diff.
+O `LiteraisEmPortuguesTests` varre os `.cs` do App e do Core e falha em literal com acento fora disso; nos `.xaml` do App, falha em atributo com acento que não use `{loc:Texto}`. A lista de exceções do teste é curta e cada item diz o motivo; exceção que deixa de ser usada também falha. O `PortuguesSemAcentoTests` cobre o resto pelo vocabulário: acusa palavra que existe nos recursos em português e em nenhum em inglês, em texto do XAML (atributo ou corpo do elemento) e em frase no C#. Palavra solta no C# (`"Pendente"`) continua passando, porque costuma ser id: revise o diff.
 
 ## Notas de versão
 

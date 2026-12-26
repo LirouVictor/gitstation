@@ -59,6 +59,7 @@
   <data name="ErroCanceladoExplicacao" xml:space="preserve"><value>A operação foi cancelada antes de terminar.</value></data>
   <data name="GitNaoIniciou" xml:space="preserve"><value>não iniciou</value></data>
   <data name="GitTempoLimite" xml:space="preserve"><value>tempo limite excedido</value></data>
+  <data name="GitCancelado" xml:space="preserve"><value>cancelado</value></data>
   <data name="GitCodigo" xml:space="preserve"><value>código {0}</value></data>
   <data name="GitTerminou" xml:space="preserve"><value>[{0}] Git terminou · {1} · {2:0.000} s</value></data>
   <data name="GitLinhasOmitidas" xml:space="preserve"><value>[{0}] Mais {1} linhas omitidas.</value></data>
@@ -98,6 +99,7 @@
   <data name="FilaDesfeitoAoAbortar" xml:space="preserve"><value>desfeito ao abortar a fila</value></data>
   <data name="FilaVoltouAoHead" xml:space="preserve"><value>"{0}" voltou ao HEAD inicial</value></data>
   <data name="FilaConcluidoNoGit" xml:space="preserve"><value>aplicado (concluído por você no git)</value></data>
+  <data name="FilaAplicado" xml:space="preserve"><value>aplicado</value></data>
   <data name="ArquivoAdicionado" xml:space="preserve"><value>Adicionado</value></data>
   <data name="ArquivoExcluido" xml:space="preserve"><value>Excluído</value></data>
   <data name="ArquivoModificado" xml:space="preserve"><value>Modificado</value></data>
@@ -280,6 +282,7 @@
   <data name="BuscaVersaoDoGit" xml:space="preserve"><value>Não foi possível confirmar a versão do Git para usar o período exato.</value></data>
   <data name="BuscaVerifiqueGit" xml:space="preserve"><value>Verifique a instalação do Git ou selecione outro período.</value></data>
   <data name="BuscaGitAntigo" xml:space="preserve"><value>O período exato exige Git 2.37 ou mais recente. Versão instalada: {0}.</value></data>
+  <data name="BuscaNaPastaFalhou" xml:space="preserve"><value>Busca: {0}: {1}</value></data>
   <data name="BuscaAtualizeGit" xml:space="preserve"><value>Atualize o Git ou selecione outro período.</value></data>
   <data name="CherryPickGitAntigo" xml:space="preserve"><value>O cherry-pick exige Git {0} ou mais recente. Versão instalada: {1}.</value></data>
   <data name="CherryPickAtualizeGit" xml:space="preserve"><value>Atualize o Git for Windows e tente de novo.</value></data>
@@ -673,6 +676,7 @@
   <data name="StashesAplicados_Outros" xml:space="preserve"><value>{0} stashes aplicados</value></data>
   <data name="StashMantidos" xml:space="preserve"><value> (mantidos na lista)</value></data>
   <data name="SyncNome" xml:space="preserve"><value>Pull com stash</value></data>
+  <data name="SyncStash" xml:space="preserve"><value>GitStation: pull com stash {0}</value></data>
   <data name="PastaNaoEncontrada" xml:space="preserve"><value>pasta não encontrada</value></data>
   <data name="SyncDetached" xml:space="preserve"><value>detached HEAD - faça checkout de uma branch</value></data>
   <data name="SyncEmAndamento" xml:space="preserve"><value>há uma operação em andamento - conclua ou aborte antes</value></data>
@@ -864,6 +868,13 @@
   <data name="Alterados_Outros" xml:space="preserve"><value>{0} alterados</value></data>
   <data name="Linhas_Um" xml:space="preserve"><value>{0} linha</value></data>
   <data name="Linhas_Outros" xml:space="preserve"><value>{0} linhas</value></data>
+  <data name="LinhasAdicionadas_Um" xml:space="preserve"><value>{0} linha adicionada</value></data>
+  <data name="LinhasAdicionadas_Outros" xml:space="preserve"><value>{0} linhas adicionadas</value></data>
+  <data name="LinhasRemovidas_Um" xml:space="preserve"><value>{0} removida</value></data>
+  <data name="LinhasRemovidas_Outros" xml:space="preserve"><value>{0} removidas</value></data>
+  <data name="Renomes_Um" xml:space="preserve"><value>{0} renome</value></data>
+  <data name="Renomes_Outros" xml:space="preserve"><value>{0} renomes</value></data>
+  <data name="EstadoLimpo" xml:space="preserve"><value>limpo</value></data>
   <data name="ArquivosNovos_Um" xml:space="preserve"><value>{0} arquivo novo</value></data>
   <data name="ArquivosNovos_Outros" xml:space="preserve"><value>{0} arquivos novos</value></data>
   <data name="CommitsAplicados_Um" xml:space="preserve"><value>{0} commit aplicado</value></data>

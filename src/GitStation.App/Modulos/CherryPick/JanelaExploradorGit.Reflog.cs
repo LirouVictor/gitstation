@@ -6,7 +6,7 @@ namespace GitStation.App.Modulos.CherryPick;
 
 public partial class JanelaExploradorGit
 {
-    const string TodosOsTipos = "Todos";
+    static string TodosOsTipos => Textos.Ler("ReflogTodosOsTipos");
     IReadOnlyList<EntradaDoReflog>? _reflog;
 
     async Task LerReflogAsync(PedidoExploradorGit pedido)
@@ -52,7 +52,7 @@ public partial class JanelaExploradorGit
     {
         var termos = busca.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return [.. entradas.Where(e =>
-            (tipo is null or TodosOsTipos || e.Tipo.Equals(tipo, StringComparison.OrdinalIgnoreCase))
+            (tipo is null || tipo == TodosOsTipos || e.Tipo.Equals(tipo, StringComparison.OrdinalIgnoreCase))
             && (desde is null || e.Data?.Date >= desde.Value.Date)
             && termos.All(t => e.Hash.Contains(t, StringComparison.OrdinalIgnoreCase)
                 || e.Rotulo.Contains(t, StringComparison.OrdinalIgnoreCase)))];

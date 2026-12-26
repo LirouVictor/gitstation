@@ -58,7 +58,7 @@ public sealed class AplicadorDaFila(IGit git, ConsultasGit consultas)
         else
         {
             item.HeadAplicado = depois;
-            Definir(item, EstadoDoItem.Aplicado, "aplicado");
+            Definir(item, EstadoDoItem.Aplicado, Mensagens.Ler("FilaAplicado"));
         }
     }
 
