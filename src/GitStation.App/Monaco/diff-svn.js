@@ -1,10 +1,60 @@
 import { WorkerBasedDiffProviderFactoryService } from './node_modules/monaco-editor/esm/vs/editor/browser/widget/diffEditor/diffProviderFactoryService.js';
 import { StandaloneServices } from './node_modules/monaco-editor/esm/vs/editor/standalone/browser/standaloneServices.js';
 import { IInstantiationService } from './node_modules/monaco-editor/esm/vs/platform/instantiation/common/instantiation.js';
+import { IEditorWorkerService } from './node_modules/monaco-editor/esm/vs/editor/common/services/editorWorker.js';
 import { LineRange } from './node_modules/monaco-editor/esm/vs/editor/common/core/ranges/lineRange.js';
 import { DetailedLineRangeMapping } from './node_modules/monaco-editor/esm/vs/editor/common/diff/rangeMapping.js';
 
+// O worker calcula um diff por vez e não sabe parar. O cálculo que ninguém mais espera tem este prazo, contado do começo
+// dele, para terminar sozinho; depois o worker é encerrado, e o arquivo seguinte recomeça num novo.
+const PRAZO_DO_CANCELADO = 500;
+
+function ligarDetalhes() {
+    const emCurso = new Set();
+
+    // O Monaco não tem API para isto: estes são os campos em que ele guarda o worker, e sem worker ele cria outro.
+    function reiniciarWorker() {
+        const gerente = StandaloneServices.get(IEditorWorkerService)._workerManager;
+        gerente._editorWorkerClient?.dispose();
+        gerente._editorWorkerClient = null;
+        for (const calculo of emCurso) calculo.comecar();
+    }
+
+    return (monaco, original, modificado, opcoes, token) => new Promise((resolver, rejeitar) => {
+        const inicio = performance.now();
+        let vez = 0;
+        let prazo;
+        const terminar = (sair, valor) => {
+            vez++;
+            clearTimeout(prazo);
+            for (const inscricao of inscricoes) inscricao.dispose();
+            emCurso.delete(calculo);
+            sair(valor);
+        };
+        const calculo = {
+            // O cálculo que estava no worker encerrado não responde mais; só a última vez vale.
+            comecar() {
+                const esta = ++vez;
+                monaco.computeDiff(original, modificado, opcoes, token).then(
+                    diff => { if (esta === vez) terminar(resolver, diff); },
+                    erro => { if (esta === vez) terminar(rejeitar, erro); });
+            },
+        };
+        const cancelar = () => {
+            prazo ??= setTimeout(() => {
+                terminar(resolver, { changes: [], identical: false, quitEarly: true, moves: [] });
+                reiniciarWorker();
+            }, Math.max(0, PRAZO_DO_CANCELADO - (performance.now() - inicio)));
+        };
+        // Trocar de arquivo não cancela o token (o Monaco 0.58 não solta o modelo anterior do diff), mas descarta os textos.
+        const inscricoes = [token.onCancellationRequested(cancelar), original.onWillDispose(cancelar), modificado.onWillDispose(cancelar)];
+        emCurso.add(calculo);
+        calculo.comecar();
+    });
+}
+
 function ligarDiffSvn(host) {
+    const calcularDetalhes = ligarDetalhes();
     const cargas = new WeakMap();
     const respondidos = new WeakMap();
     const esperas = new Map();
@@ -57,14 +107,14 @@ function ligarDiffSvn(host) {
                     async computeDiff(original, modificado, opcoes, token) {
                         const carga = cargas.get(original);
                         if (carga === undefined || original.isDisposed() || modificado.isDisposed())
-                            return monaco.computeDiff(original, modificado, opcoes, token);
+                            return calcularDetalhes(monaco, original, modificado, opcoes, token);
 
                         const antes = original.getLinesContent();
                         const depois = modificado.getLinesContent();
                         const guardado = guardados(original, modificado, antes, depois, opcoes.ignoreTrimWhitespace);
                         const [blocos, detalhe] = await Promise.all([
                             guardado.blocos ?? pedir(carga, antes, depois, opcoes.ignoreTrimWhitespace, token).then(b => (guardado.guardar(b), b)),
-                            monaco.computeDiff(original, modificado, opcoes, token),
+                            calcularDetalhes(monaco, original, modificado, opcoes, token),
                         ]);
                         if (!blocos || token.isCancellationRequested) return detalhe;
                         return montarDiff(blocos, detalhe, antes, depois);

@@ -8,7 +8,7 @@ await mkdir(outdir);
 await build({
     entryPoints: {
         diff: resolve('diff.js'),
-        'editor.worker': resolve('node_modules/monaco-editor/esm/vs/editor/editor.worker.js'),
+        'editor.worker': resolve('editor.worker.js'),
     },
     outdir,
     bundle: true,

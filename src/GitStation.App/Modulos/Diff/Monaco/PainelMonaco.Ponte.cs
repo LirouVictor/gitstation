@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using GitStation.Core.Diff;
 
@@ -52,7 +53,8 @@ public partial class PainelMonaco
 
     /// <summary>
     /// Interpreta e compara fora da thread da UI. Pedido de carga já trocada (no recebimento ou ao terminar) não tem
-    /// resposta: o diff-svn.js cancela ou esgota o prazo e fica com o diff do próprio Monaco.
+    /// resposta: o diff-svn.js cancela ou esgota o prazo e fica com o diff do próprio Monaco. Pedido malformado da carga
+    /// atual tem resposta sem blocos, para o JS usar o diff do Monaco já.
     /// </summary>
     async Task CalcularDiffSvnAsync(string json)
     {
@@ -61,9 +63,43 @@ public partial class PainelMonaco
         if (resposta is not null && atual == _carga) _ponte?.Enviar("diffSvn", resposta);
     }
 
-    static object? ResponderPedidoDeBlocos(string json, int carga) => LerPedidoDeBlocos(json, carga) is { } p
-        ? new { p.Pedido, Blocos = ConstrutorDiff.CompararLinhas(p.Antes, p.Depois, p.IgnorarEspacos) }
-        : null;
+    internal static object? ResponderPedidoDeBlocos(string json, int carga)
+    {
+        if (LerPedidoDeBlocos(json, carga) is { } p) return new { p.Pedido, Blocos = ConstrutorDiff.CompararLinhas(p.Antes, p.Depois, p.IgnorarEspacos) };
+        return IdentificarPedidoMalformado(json, carga) is { } pedido ? new { Pedido = pedido, Blocos = (object?)null } : null;
+    }
+
+    /// <summary>
+    /// O "pedido" de uma mensagem que <see cref="LerPedidoDeBlocos"/> recusou, lido mesmo com o JSON cortado ou com os
+    /// lados fora do formato. Só quando "pedido" e "carga" aparecem uma vez cada, no nível de cima, como inteiros, e a carga
+    /// é a atual. Sem isso não há a quem responder com segurança: o JS esgota o prazo, como antes.
+    /// </summary>
+    static int? IdentificarPedidoMalformado(string json, int carga)
+    {
+        int? pedido = null, cargaLida = null;
+        var repetido = false;
+        var leitor = new Utf8JsonReader(Encoding.UTF8.GetBytes(json), isFinalBlock: false, state: default);
+        try
+        {
+            if (!leitor.Read() || leitor.TokenType != JsonTokenType.StartObject) return null;
+            while (leitor.Read() && leitor.TokenType == JsonTokenType.PropertyName)
+            {
+                var nome = leitor.GetString();
+                if (!leitor.Read()) break;
+                if (nome is "pedido" or "carga")
+                {
+                    int? valor = leitor.TokenType == JsonTokenType.Number && leitor.TryGetInt32(out var v) ? v : null;
+                    if (valor is null) return null;
+                    ref var destino = ref nome == "pedido" ? ref pedido : ref cargaLida;
+                    repetido |= destino is not null;
+                    destino = valor;
+                }
+                else if (!leitor.TrySkip()) break;
+            }
+        }
+        catch (JsonException) { }
+        return !repetido && cargaLida == carga ? pedido : null;
+    }
 
     /// <summary>
     /// O "calcularDiffSvn" do diff-svn.js; nulo se a mensagem não tiver o formato esperado ou for de outra carga (aí os

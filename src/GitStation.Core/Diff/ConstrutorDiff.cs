@@ -11,31 +11,31 @@ namespace GitStation.Core.Diff;
 /// </summary>
 public sealed class ConstrutorDiff
 {
-    readonly Differ _differ = new();
-    readonly PalavrasDiff _palavras;
+    readonly PalavrasDiff _palavras = new(new Differ());
 
-    public ConstrutorDiff() => _palavras = new(_differ);
-
-    public ModeloDiff Construir(ArquivoTexto? esquerda, ArquivoTexto? direita) => (esquerda, direita) switch
+    /// <summary>O cancelamento vale entre as etapas e dentro da comparação das linhas; só o motor nativo roda até o fim.</summary>
+    public ModeloDiff Construir(ArquivoTexto? esquerda, ArquivoTexto? direita, CancellationToken cancelar = default) => (esquerda, direita) switch
     {
         (null, null) => ModeloDiff.SemConteudo(SemTexto.Vazio),
         (null, { } d) => new ModeloDiff(null, d, [new(false, 0, 0, 0, d.Linhas.Count, [])]) { Novo = true },
         ({ } e, null) => new ModeloDiff(e, null, [new(false, 0, e.Linhas.Count, 0, 0, [])]) { Excluido = true },
-        ({ } e, { } d) => Comparar(e, d),
+        ({ } e, { } d) => Comparar(e, d, cancelar),
     };
 
     /// <summary>Blocos do svn diff de dois textos, ou nulo quando o motor nativo não está disponível.</summary>
     public static IReadOnlyList<Bloco>? CompararLinhas(IReadOnlyList<string> esquerda, IReadOnlyList<string> direita,
         bool ignorarEspacos = false) => LibSvnDiff.CompararLinhas(esquerda, direita, ignorarEspacos);
 
-    ModeloDiff Comparar(ArquivoTexto esq, ArquivoTexto dir)
+    ModeloDiff Comparar(ArquivoTexto esq, ArquivoTexto dir, CancellationToken cancelar)
     {
+        cancelar.ThrowIfCancellationRequested();
         var segmentos = new List<Segmento>();
         var (i, j) = (0, 0);
-        foreach (var bloco in CompararLinhas(esq.Linhas, dir.Linhas) ?? BlocosDiff.Entre(esq.Linhas, dir.Linhas, _differ))
+        foreach (var bloco in CompararLinhas(esq.Linhas, dir.Linhas) ?? BlocosDiff.Entre(esq.Linhas, dir.Linhas, cancelar))
         {
+            cancelar.ThrowIfCancellationRequested();
             Iguais(esq, dir, i, j, bloco.AIni - i, segmentos);
-            Detalhar(esq, dir, bloco, segmentos);
+            Detalhar(esq, dir, bloco, segmentos, cancelar);
             (i, j) = (bloco.AIni + bloco.ALen, bloco.BIni + bloco.BLen);
         }
         Iguais(esq, dir, i, j, esq.Linhas.Count - i, segmentos);
@@ -49,13 +49,13 @@ public sealed class ConstrutorDiff
     }
 
     /// <summary>Dentro de um bloco alterado, separa o que só mudou espaços do que mudou de verdade.</summary>
-    void Detalhar(ArquivoTexto esq, ArquivoTexto dir, Bloco bloco, List<Segmento> saida)
+    void Detalhar(ArquivoTexto esq, ArquivoTexto dir, Bloco bloco, List<Segmento> saida, CancellationToken cancelar)
     {
         var (i, j) = (0, 0);
-        foreach (var b in BlocosDiff.Entre(Chaves(esq, bloco.AIni, bloco.ALen), Chaves(dir, bloco.BIni, bloco.BLen), _differ))
+        foreach (var b in BlocosDiff.Entre(Chaves(esq, bloco.AIni, bloco.ALen), Chaves(dir, bloco.BIni, bloco.BLen), cancelar))
         {
             Iguais(esq, dir, bloco.AIni + i, bloco.BIni + j, b.AIni - i, saida);
-            saida.Add(Mudanca(esq, dir, new(bloco.AIni + b.AIni, b.ALen, bloco.BIni + b.BIni, b.BLen)));
+            saida.Add(Mudanca(esq, dir, new(bloco.AIni + b.AIni, b.ALen, bloco.BIni + b.BIni, b.BLen), cancelar));
             (i, j) = (b.AIni + b.ALen, b.BIni + b.BLen);
         }
         Iguais(esq, dir, bloco.AIni + i, bloco.BIni + j, bloco.ALen - i, saida);
@@ -82,11 +82,12 @@ public sealed class ConstrutorDiff
         }
     }
 
-    Segmento Mudanca(ArquivoTexto esq, ArquivoTexto dir, Bloco bloco)
+    Segmento Mudanca(ArquivoTexto esq, ArquivoTexto dir, Bloco bloco, CancellationToken cancelar)
     {
         var pares = new List<Par>(Math.Min(bloco.ALen, bloco.BLen));
         for (var k = 0; k < Math.Min(bloco.ALen, bloco.BLen); k++)
         {
+            cancelar.ThrowIfCancellationRequested();
             var (e, d) = (bloco.AIni + k, bloco.BIni + k);
             var tipo = Classificar(esq, dir, e, d);
             var (pe, pd) = tipo == Trivial.Nao ? _palavras.Comparar(esq.Linhas[e], dir.Linhas[d]) : ([], []);

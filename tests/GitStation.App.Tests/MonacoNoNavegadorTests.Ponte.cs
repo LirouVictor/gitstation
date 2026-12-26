@@ -53,12 +53,76 @@ public sealed partial class MonacoNoNavegadorTests
         PonteMonaco.EhPedidoDeBlocos("{\"pedido\":1,\"tipo\":\"calcularDiffSvn\"}").Should().BeFalse();
         PonteMonaco.EhPedidoDeBlocos("{\"tipo\":\"calcularDiffSvnX\"}").Should().BeFalse();
 
-        // JSON inválido ou incompleto não derruba a ponte: sem resposta, o JS esgota o prazo e usa o diff do Monaco.
+        // JSON inválido ou incompleto não derruba a ponte nem vira string[] (a resposta, se houver, vai sem blocos: teste abaixo).
         PainelMonaco.LerPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",", 1).Should().BeNull();
         PainelMonaco.LerPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",\"pedido\":1}", 1).Should().BeNull();
         PainelMonaco.LerPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",\"pedido\":\"1\",\"carga\":1,\"antes\":[],\"depois\":[],\"ignorarEspacos\":true}", 1).Should().BeNull();
         PainelMonaco.LerPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",\"pedido\":1,\"carga\":1,\"antes\":{},\"depois\":[],\"ignorarEspacos\":true}", 1).Should().BeNull();
         PainelMonaco.LerPedidoDeBlocos("[]", 1).Should().BeNull();
+    }
+
+    [Fact]
+    public void Pedido_de_blocos_malformado_da_carga_atual_tem_resposta_vazia_com_o_mesmo_pedido()
+    {
+        // Os lados não viram string[], mas pedido e carga estão legíveis: resposta já, sem blocos (o JS usa o diff do Monaco).
+        const string formatoErrado = "{\"tipo\":\"calcularDiffSvn\",\"pedido\":3,\"carga\":5,\"antes\":{},\"depois\":[],\"ignorarEspacos\":true}";
+        const string cortado = "{\"tipo\":\"calcularDiffSvn\",\"pedido\":3,\"carga\":5,\"antes\":[\"a\",\"b";
+        foreach (var json in new[] { formatoErrado, cortado })
+        {
+            using var resposta = JsonDocument.Parse(PonteMonaco.SerializarMensagem("diffSvn", PainelMonaco.ResponderPedidoDeBlocos(json, 5)));
+            var dados = resposta.RootElement.GetProperty("dados");
+            dados.GetProperty("pedido").GetInt32().Should().Be(3);
+            dados.GetProperty("blocos").ValueKind.Should().Be(JsonValueKind.Null);
+        }
+
+        // Carga trocada, ou sem como saber a quem responder: sem resposta (o JS cancela ou esgota o prazo, como antes).
+        PainelMonaco.ResponderPedidoDeBlocos(formatoErrado, 6).Should().BeNull("pedido de carga trocada não tem resposta");
+        PainelMonaco.ResponderPedidoDeBlocos(cortado, 6).Should().BeNull();
+        PainelMonaco.ResponderPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",", 5).Should().BeNull();
+        PainelMonaco.ResponderPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",\"pedido\":3,", 5).Should().BeNull("sem carga");
+        PainelMonaco.ResponderPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",\"pedido\":\"3\",\"carga\":5,\"antes\":{}}", 5).Should().BeNull();
+        PainelMonaco.ResponderPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",\"x\":{\"pedido\":3,\"carga\":5},\"antes\":{}}", 5).Should().BeNull("só vale o nível de cima");
+        PainelMonaco.ResponderPedidoDeBlocos("{\"tipo\":\"calcularDiffSvn\",\"pedido\":3,\"pedido\":4,\"carga\":5,\"antes\":{}}", 5).Should().BeNull("pedido ambíguo");
+        PainelMonaco.ResponderPedidoDeBlocos("[]", 5).Should().BeNull();
+    }
+
+    [Fact]
+    public void Pedido_de_blocos_malformado_mostra_o_diff_do_Monaco_sem_esperar_o_prazo()
+    {
+        if (SemNavegador()) return;
+        Rodar(async () =>
+        {
+            var (janela, painel) = await AbrirAsync(new PainelMonaco { PermiteEditar = true });
+            try
+            {
+                painel.ConfigurarEscopoLocal(EscopoDoDiff.AreaDeTrabalho);
+                // "antes" vira objeto: o C# não monta os string[]. As respostas sem blocos são contadas por pedido.
+                await painel.AvaliarAsync("""
+                    window.ponteS19 = { pedidos: [], nulos: [] };
+                    (() => {
+                      const w = window.chrome.webview;
+                      const original = w.postMessage.bind(w);
+                      w.postMessage = m => {
+                        if (m.tipo === 'calcularDiffSvn') { window.ponteS19.pedidos.push(m.pedido); m = { ...m, antes: {} }; }
+                        return original(m);
+                      };
+                      w.addEventListener('message', e => {
+                        if (e.data.tipo === 'diffSvn' && e.data.dados.blocos === null) window.ponteS19.nulos.push(e.data.dados.pedido);
+                      });
+                    })();
+                    """);
+                var modelo = new ConstrutorDiff().Construir(ArquivoTexto.DeTexto("a\nb\nc\n"), ArquivoTexto.DeTexto("a\nB\nc\n"));
+                painel.Mostrar(new ArquivoAlterado("um.txt", TipoAlteracao.Modificado), modelo);
+                await EsperarRespostasVaziasAsync(painel, 1);
+                await EsperarAsync(() => painel.TextoFicha.Text is "1 mudança" or "Mudança 1 de 1");
+
+                // Fechar com um pedido malformado em curso: nada chega ao WebView parado e nada estoura.
+                painel.ChaveEspacos.IsChecked = false;
+                janela.Close();
+                await Task.Delay(300);
+            }
+            finally { janela.Close(); }
+        });
     }
 
     [Fact]
@@ -111,6 +175,18 @@ public sealed partial class MonacoNoNavegadorTests
             }
             finally { janela.Close(); }
         });
+    }
+
+    /// <summary>Cada pedido feito teve sua resposta sem blocos, na ordem, e foram <paramref name="total"/>.</summary>
+    static async Task EsperarRespostasVaziasAsync(PainelMonaco painel, int total)
+    {
+        const string script = "JSON.stringify(window.ponteS19.nulos) === JSON.stringify(window.ponteS19.pedidos) ? window.ponteS19.nulos.length : -1";
+        var limite = DateTime.UtcNow.AddSeconds(20);
+        while (await painel.AvaliarAsync(script) != total.ToString(System.Globalization.CultureInfo.InvariantCulture))
+        {
+            if (DateTime.UtcNow > limite) throw new TimeoutException("Pedido malformado sem resposta: " + await painel.AvaliarAsync("JSON.stringify(window.ponteS19)"));
+            await Task.Delay(50);
+        }
     }
 
     static async Task<(int Blocos, int Mudancas)> ContadoresAsync(PainelMonaco painel)

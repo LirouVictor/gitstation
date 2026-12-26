@@ -1,14 +1,11 @@
 using GitStation.App.Controles;
 using GitStation.App.Localizacao;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using CommunityToolkit.Mvvm.Input;
-using GitStation.Core.Personalizacao;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using Wpf.Ui.Appearance;
@@ -19,7 +16,7 @@ namespace GitStation.App.Modulos.Diff.Monaco;
 /// O WebView com o Monaco (<c>Monaco/diff.js</c>) e a troca de mensagens JSON com <c>tipo</c>. O que sai antes do
 /// "pronto" fica na fila; das mensagens que trocam o conteúdo do editor só vale a última.
 /// </summary>
-internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement dono)
+internal sealed partial class PonteMonaco(Grid area, TextBlock estado, FrameworkElement dono)
 {
     static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     static readonly string[] SoOUltimo = ["mostrar", "limpar", "conflito", "blame", "arquivo", "limparArquivo"];
@@ -233,19 +230,6 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
         web.Dispose();
     }
 
-    internal void Enviar(string tipo, object? dados = null)
-    {
-        if (Parou) return;
-        var json = SerializarMensagem(tipo, dados);
-        if (_pronto)
-        {
-            Tocar(core => core.PostWebMessageAsJson(json));
-            return;
-        }
-        if (SoOUltimo.Contains(tipo)) _fila.RemoveAll(m => SoOUltimo.Contains(m.Tipo));
-        _fila.Add((tipo, json));
-    }
-
     /// <summary>
     /// Todo uso do WebView2 depois de pronto passa por aqui. O navegador pode cair antes de o ProcessFailed chegar, e aí
     /// o acesso lança (InvalidOperationException, COMException, ObjectDisposedException): isso vira a mesma parada da
@@ -267,74 +251,4 @@ internal sealed class PonteMonaco(Grid area, TextBlock estado, FrameworkElement 
             return false;
         }
     }
-
-    internal static string SerializarMensagem(string tipo, object? dados) => JsonSerializer.Serialize(new { tipo, dados }, Json);
-
-    /// <summary>Todas as chaves "Monaco*" dos recursos, no idioma da tela: texto novo na página só precisa da chave no .resx.</summary>
-    internal static string PrepararLocalizacao()
-    {
-        var dados = new
-        {
-            Idioma = CultureInfo.CurrentUICulture.Name,
-            Textos = Textos.ChavesComPrefixo("Monaco").ToDictionary(chave => chave, Textos.Ler, StringComparer.Ordinal),
-        };
-        return "globalThis.gitstationLocalizacao = " + JsonSerializer.Serialize(dados, Json) + ";";
-    }
-
-    void AoReceber(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
-    {
-        if (e.Source != AmbienteMonaco.Endereco) return;
-        var json = e.WebMessageAsJson;
-        if (PediuBlocos is { } pediuBlocos && EhPedidoDeBlocos(json))
-        {
-            pediuBlocos(json);
-            return;
-        }
-        using var documento = JsonDocument.Parse(json);
-        var tipo = documento.RootElement.GetProperty("tipo").GetString() ?? "";
-        if (tipo == "pronto") AoPronto();
-        else Recebeu?.Invoke(tipo, documento.RootElement);
-    }
-
-    // O diff-svn.js monta o objeto com "tipo" primeiro e o WebView2 preserva a ordem. Outro formato cai no caminho comum.
-    internal static bool EhPedidoDeBlocos(string json) => json.StartsWith("{\"tipo\":\"calcularDiffSvn\"", StringComparison.Ordinal);
-
-    void AoPronto()
-    {
-        _pronto = true;
-        estado.Text = "";
-        DefinirVisibilidade(_visivel);
-        EnviarTema();
-        Pronto?.Invoke();
-        var fila = _fila.ToList();
-        _fila.Clear();
-        foreach (var (_, json) in fila)
-            if (!Tocar(core => core.PostWebMessageAsJson(json))) break;
-    }
-
-    // Sem o serviço, o claro/escuro do WPF UI decide; com ele, o serviço avisa (inclusive troca de família e de destaque).
-    void AoMudarTema(ApplicationTheme tema, Color destaque)
-    {
-        if (TemaDoEditor is null) dono.Dispatcher.BeginInvoke(EnviarTema);
-    }
-
-    void AoMudarTemaDoEditor() => dono.Dispatcher.BeginInvoke(EnviarTema);
-
-    void EnviarTema()
-    {
-        Enviar("tema", TemaDoEditor?.Atual() ?? TemaSemServico());
-        Enviar("fonte", MensagemDeFonte(TemaDoEditor?.Fonte ?? FonteDoEditor.De(new PreferenciasDeAparencia())));
-    }
-
-    /// <summary>Família em CSS (cada nome entre aspas, alternativas e <c>monospace</c> no fim), tamanho e ligaduras.</summary>
-    internal static object MensagemDeFonte(FonteDoEditor fonte) => new
-    {
-        familia = string.Join(", ", fonte.ComAlternativas().Select(f => $"'{f.Replace("'", "", StringComparison.Ordinal)}'").Append("monospace")),
-        tamanho = fonte.Tamanho,
-        ligaduras = fonte.Ligaduras,
-        minimo = FonteDoEditor.TamanhoMinimo,
-        maximo = FonteDoEditor.TamanhoMaximo,
-    };
-
-    static TemaMonaco TemaSemServico() => MontadorDoTemaMonaco.Montar(ServicoDoTemaDoEditor.PaletaPadrao());
 }
