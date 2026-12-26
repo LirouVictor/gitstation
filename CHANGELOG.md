@@ -1,5 +1,23 @@
 # Histórico de versões do GitStation
 
+## 0.3.13 - 2026-12-25
+
+### Novo
+
+- Tema Café, claro e escuro, no app e no editor de código. Os dois são escolhidos separadamente.
+
+### Melhorado
+
+- O histórico de commits mostra os primeiros commits mais cedo e não trava a janela ao abrir vários projetos lado a lado.
+- O diff abre muito mais rápido quando uma linha alterada fica ao lado de um grande bloco de linhas novas e mantém o destaque exato dos caracteres alterados.
+- Fechar um arquivo com comparação demorada não atrasa mais o arquivo seguinte.
+- A situação dos grupos na barra lateral acompanha a leitura dos projetos, sem esperar o último terminar.
+- O cherry-pick exige Git 2.45 ou mais recente. Com uma versão anterior, o app avisa na abertura e recusa o cherry-pick antes de mudar a fila ou o repositório.
+
+### Corrigido
+
+- Com o idioma em inglês, a fila de cherry-pick, o histórico do arquivo, o reflog, os nomes dos temas do editor e outros pontos do app ainda mostravam textos em português.
+
 ## 0.3.12 - 2026-12-21
 
 ### Melhorado

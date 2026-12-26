@@ -1,5 +1,23 @@
 # GitStation release history
 
+## 0.3.13 - 2026-12-25
+
+### New
+
+- Coffee theme, light and dark, for the app and the code editor. Each one is chosen separately.
+
+### Improved
+
+- Commit history shows the first commits sooner and no longer freezes the window when several projects open side by side.
+- The diff opens much faster when a changed line sits next to a large block of new lines, and it keeps the exact highlight of the changed characters.
+- Closing a file with a slow comparison no longer delays the next file.
+- Group status in the sidebar updates as projects are read, without waiting for the last one.
+- Cherry-pick requires Git 2.45 or newer. With an older version, the app shows a notice at startup and refuses to cherry-pick before changing the queue or the repository.
+
+### Fixed
+
+- With the language set to English, the cherry-pick queue, file history, reflog, editor theme names, and other parts of the app still showed text in Portuguese.
+
 ## 0.3.12 - 2026-12-21
 
 ### Improved
