@@ -64,17 +64,14 @@ public sealed class BuscaDeAlteracoes(IGit git)
 
     async Task<Erro?> ValidarVersaoDoPeriodoExatoAsync(string repo, CancellationToken cancelar)
     {
-        var saida = await git.ExecutarBrutoAsync(Git.Em(repo).Opcao("--version"), cancelar);
+        var versao = await VersaoGit.LerAsync(git, repo, cancelar);
         cancelar.ThrowIfCancellationRequested();
-        const string prefixo = "git version ";
-        var linha = saida.PrimeiraLinha();
-        if (!saida.Sucesso || !linha.StartsWith(prefixo, StringComparison.OrdinalIgnoreCase)
-            || !Version.TryParse(string.Join('.', linha[prefixo.Length..].Split('.').Take(2)), out var versao))
+        if (versao.Numero is null)
             return new Erro(Mensagens.Ler("BuscaVersaoDoGit"),
                 AcaoSugerida: Mensagens.Ler("BuscaVerifiqueGit"));
 
-        return versao >= VersaoMinimaDoPeriodoExato ? null
-            : new Erro(Mensagens.Formatar("BuscaGitAntigo", linha[prefixo.Length..]),
+        return versao.Numero >= VersaoMinimaDoPeriodoExato ? null
+            : new Erro(Mensagens.Formatar("BuscaGitAntigo", versao.Texto),
                 AcaoSugerida: Mensagens.Ler("BuscaAtualizeGit"));
     }
 

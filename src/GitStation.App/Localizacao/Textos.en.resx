@@ -437,6 +437,7 @@
   <data name="AtualizacaoAutomaticaDica" xml:space="preserve"><value>Checks when enabled, on startup, and every 6 hours while GitStation is open. You choose when to install.</value></data>
   <data name="AtualizacaoErroPreferencia" xml:space="preserve"><value>Could not save the update preference. {0}</value></data>
   <data name="AtualizacaoVersaoDisponivel" xml:space="preserve"><value>GitStation {0} is available.</value></data>
+  <data name="AvisoGitAntigo" xml:space="preserve"><value>The installed Git ({0}) is older than the minimum version ({1}). Cherry-pick only works after you update Git for Windows.</value></data>
   <data name="AtualizacaoNaoVerificada" xml:space="preserve"><value>Updates have not been checked yet.</value></data>
   <data name="AtualizacaoParaVersao" xml:space="preserve"><value>Update to {0}</value></data>
   <data name="AtualizacaoVoltarAnterior" xml:space="preserve"><value>Roll back to the previous version</value></data>

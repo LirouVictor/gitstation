@@ -5,6 +5,9 @@ namespace GitStation.Core.CherryPick;
 /// </summary>
 public sealed class AplicadorDaFila(IGit git, ConsultasGit consultas)
 {
+    /// <summary>Por que a fila não pode rodar com o Git instalado (<c>--empty=drop</c>); nulo se pode.</summary>
+    public async Task<Erro?> ConferirGitAsync(CancellationToken cancelar = default) => (await VersaoGit.LerAsync(git, cancelar)).ErroDoCherryPick;
+
     public async Task AplicarAsync(ItemDaFila item, Action salvar, CancellationToken cancelar = default)
     {
         var repo = item.Caminho;

@@ -281,6 +281,8 @@
   <data name="BuscaVerifiqueGit" xml:space="preserve"><value>Check the Git installation or select another period.</value></data>
   <data name="BuscaGitAntigo" xml:space="preserve"><value>The exact period requires Git 2.37 or newer. Installed version: {0}.</value></data>
   <data name="BuscaAtualizeGit" xml:space="preserve"><value>Update Git or select another period.</value></data>
+  <data name="CherryPickGitAntigo" xml:space="preserve"><value>Cherry-pick requires Git {0} or newer. Installed version: {1}.</value></data>
+  <data name="CherryPickAtualizeGit" xml:space="preserve"><value>Update Git for Windows and try again.</value></data>
   <data name="DataAgora" xml:space="preserve"><value>now</value></data>
   <data name="DataHaMinutos" xml:space="preserve"><value>{0} min ago</value></data>
   <data name="DataHaHoras" xml:space="preserve"><value>{0} h ago</value></data>

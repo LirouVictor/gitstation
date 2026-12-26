@@ -28,6 +28,10 @@ public sealed class FilaDeCherryPickEmLote(
         return string.IsNullOrWhiteSpace(servico.Fila.Destino) ? new Erro(Mensagens.Ler("FilaInformeDestino"), null, Mensagens.Ler("FilaPreenchaDestino")) : null;
     }
 
+    // Antes da prévia, que já grava a fila como "rodando".
+    protected override async Task<Erro?> ValidarAsync(OpcoesDaFila opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
+        Validar(opcoes, alvo) ?? await aplicador.ConferirGitAsync(cancelar);
+
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDaFila opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
         var fila = servico.Fila;

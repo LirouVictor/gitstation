@@ -59,10 +59,14 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
         return await BackupsSeConcluiuAsync() is { Length: > 0 } relatorio ? relatorio : null;
     }
 
+    // Continuar, pular e abortar funcionam em qualquer Git; aplicar de novo, não. Recusar antes preserva a resolução e a pausa.
+    async Task<Erro?> RecusaParaReaplicarAsync(CancellationToken cancelar) => (await VersaoGit.LerAsync(git, cancelar)).ErroDoCherryPick;
+
     /// <summary>Item com erro volta a pendente. Se o git ficou em cherry-pick, ele é abortado para o item recomeçar limpo.</summary>
     public async Task<string?> TentarDeNovoAsync(CancellationToken cancelar = default)
     {
         if (Fila.ItemAtual is not { Resolvido: false } item) return Mensagens.Ler("FilaSemItemAtivo");
+        if (await RecusaParaReaplicarAsync(cancelar) is { } recusa) return recusa.ToString();
         if (await EncerrarCherryPickAsync(item, "--abort", cancelar) is { } erro) return erro;
         (item.Estado, item.Detalhe, item.Arquivos) = (EstadoDoItem.Pendente, "", []);
         Fila.Estado = EstadoDaFila.Parada;
@@ -206,13 +210,11 @@ public sealed class ControleDaFila(ServicoDaFila servico, IGit git, ConsultasGit
             Concluir(item, EstadoDoItem.Aplicado, Mensagens.Ler("FilaConcluidoNoGit"));
             return (Retomada.Pronto, await BackupsSeConcluiuAsync());
         }
-        else
-        {
-            (item.Estado, item.Detalhe, item.Arquivos) = (EstadoDoItem.Pendente, "", []);
-            Fila.Estado = EstadoDaFila.Parada;
-            servico.Salvar();
-        }
 
+        if (await RecusaParaReaplicarAsync(cancelar) is { } recusa) return (Retomada.Erro, recusa.ToString());
+        (item.Estado, item.Detalhe, item.Arquivos) = (EstadoDoItem.Pendente, "", []);
+        Fila.Estado = EstadoDaFila.Parada;
+        servico.Salvar();
         return (Retomada.Pronto, "");
     }
 

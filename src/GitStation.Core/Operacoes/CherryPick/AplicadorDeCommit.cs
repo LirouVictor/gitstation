@@ -7,6 +7,9 @@ public enum DesfechoDoCommit { Aplicado, Pulado, Abortado }
 /// <summary>Um commit de cada vez: <c>-x</c> registra a origem e <c>--empty=drop</c> descarta o que já existe no destino.</summary>
 public sealed class AplicadorDeCommit(IGit git, ConsultasGit consultas, IResolvedorDeConflitos resolvedor)
 {
+    /// <summary>Por que o cherry-pick não pode rodar com o Git instalado (<c>--empty=drop</c>); nulo se pode.</summary>
+    public async Task<Erro?> ConferirGitAsync(CancellationToken cancelar = default) => (await VersaoGit.LerAsync(git, cancelar)).ErroDoCherryPick;
+
     public async Task<DesfechoDoCommit> AplicarAsync(Projeto projeto, CommitResumido commit, CancellationToken cancelar = default)
     {
         while (true)

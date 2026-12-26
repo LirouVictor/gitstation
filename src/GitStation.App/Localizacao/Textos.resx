@@ -437,6 +437,7 @@
   <data name="AtualizacaoAutomaticaDica" xml:space="preserve"><value>Verifica ao ativar, ao abrir o GitStation e a cada 6 horas enquanto estiver aberto. Você escolhe quando instalar.</value></data>
   <data name="AtualizacaoErroPreferencia" xml:space="preserve"><value>Não foi possível salvar a preferência de atualização. {0}</value></data>
   <data name="AtualizacaoVersaoDisponivel" xml:space="preserve"><value>GitStation {0} disponível.</value></data>
+  <data name="AvisoGitAntigo" xml:space="preserve"><value>O Git instalado ({0}) é anterior à versão mínima ({1}). O cherry-pick só funciona depois de atualizar o Git for Windows.</value></data>
   <data name="AtualizacaoNaoVerificada" xml:space="preserve"><value>Ainda não verificado.</value></data>
   <data name="AtualizacaoParaVersao" xml:space="preserve"><value>Atualizar para {0}</value></data>
   <data name="AtualizacaoVoltarAnterior" xml:space="preserve"><value>Voltar para a versão anterior</value></data>

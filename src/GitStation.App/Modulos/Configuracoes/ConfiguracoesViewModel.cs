@@ -321,7 +321,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     async Task CarregarAmbienteAsync()
     {
-        VersaoDoGit = await _ambiente.VersaoDoGitAsync();
+        VersaoDoGit = (await _ambiente.VersaoDoGitAsync()).Exibicao;
     }
 
     void Avisar(string texto, bool erro = false)

@@ -17,6 +17,9 @@ public sealed class CherryPickEmLote(
 
     public override IReadOnlyList<Projeto> ProjetosAlvo(OpcoesDeCherryPick opcoes) => [.. opcoes.Planos.Select(p => p.Projeto)];
 
+    protected override async Task<Erro?> ValidarAsync(OpcoesDeCherryPick opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar) =>
+        Validar(opcoes, alvo) ?? await aplicador.ConferirGitAsync(cancelar);
+
     protected override Task<Previa?> MontarPreviaAsync(OpcoesDeCherryPick opcoes, IReadOnlyList<Projeto> alvo, CancellationToken cancelar)
     {
         var detalhes = opcoes.Planos.Select(p => p.Falha is null ? Mensagens.Formatar("CherryPickPlano", p.Projeto.Nome, Plural.De(p.Commits.Count, "Commits"), p.Destino) : $"{p.Projeto.Nome}: {p.Falha}");

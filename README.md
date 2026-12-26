@@ -56,7 +56,7 @@ The app data (repositories, groups, preferences) is kept in `%LOCALAPPDATA%\GitS
 ### Requirements
 
 - Windows 10 or 11, 64-bit.
-- [Git for Windows](https://git-scm.com/download/win) on the PATH.
+- [Git for Windows](https://git-scm.com/download/win) 2.45 or newer on the PATH. With an older version, the app shows a notice and cherry-pick is unavailable.
 - Microsoft Edge WebView2 Runtime for the built-in diff, conflict editor, rebase and blame. If it is missing, you can install it later in Settings → Git. External tools are selected by executable, with automatic setup for WinMerge and TortoiseGit.
 - The installer is self-contained: there is no need to install .NET.
 

@@ -723,6 +723,12 @@
             <TextBlock x:Name="TextoDoAvisoDeAtualizacao" Style="{StaticResource Texto.Corpo}" VerticalAlignment="Center" TextWrapping="Wrap"/>
           </DockPanel>
         </Border>
+        <Border x:Name="AvisoDoGit" Visibility="{Binding TemAvisoDoGit, Converter={x:Static c:Conversores.VisivelSe}}" Style="{StaticResource Cartao.Padrao}" Margin="16,8,16,0" Padding="10">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{loc:Texto Fechar}" Command="{Binding DispensarAvisoDoGitCommand}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding AvisoDoGit}" Style="{StaticResource Texto.Corpo}" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          </DockPanel>
+        </Border>
       </StackPanel>
 
       <!-- Só o cartão de ações: o contador de marcados fica ao lado das pílulas quando cabe (CabecalhoDeProjetos). -->

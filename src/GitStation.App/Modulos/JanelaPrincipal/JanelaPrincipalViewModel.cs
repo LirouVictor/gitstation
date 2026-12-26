@@ -41,6 +41,13 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     [ObservableProperty]
     string _versaoDoGit = "";
 
+    /// <summary>Git abaixo da versão mínima: cartão no topo, uma vez por abertura do app, até dispensar. Vazio, não aparece.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemAvisoDoGit))]
+    string _avisoDoGit = "";
+
+    public bool TemAvisoDoGit => AvisoDoGit.Length > 0;
+
     [ObservableProperty]
     string _modoSsh = "";
 
@@ -170,6 +177,9 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
     [RelayCommand]
     void CancelarAgora() => _coordenador.Cancelar();
 
+    [RelayCommand]
+    void DispensarAvisoDoGit() => AvisoDoGit = "";
+
     /// <summary>Mensagem pontual da barra de status (aviso do canto também passa por aqui).</summary>
     public void Informar(string texto) => Mensagem = texto;
 
@@ -253,7 +263,9 @@ public sealed partial class JanelaPrincipalViewModel : ObservableObject, IDispos
 
     async Task CarregarAmbienteAsync(InformacoesDoAmbiente ambiente)
     {
-        VersaoDoGit = await ambiente.VersaoDoGitAsync();
+        var versao = await ambiente.VersaoDoGitAsync();
+        VersaoDoGit = versao.Exibicao;
+        if (versao.AbaixoDaMinima) AvisoDoGit = Textos.Formatar("AvisoGitAntigo", versao.Texto, VersaoGit.Minima);
         ModoSsh = await ambiente.ModoSshAsync();
     }
 
