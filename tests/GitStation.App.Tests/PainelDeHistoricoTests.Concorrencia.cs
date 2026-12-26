@@ -156,11 +156,15 @@ public sealed partial class PainelDeHistoricoTests
     }
 
     static void ComCargaControlada(Func<JanelaCherryPickViewModel, GitComCargaControlada, Task> testar,
-        Action<RepositorioDescartavel>? preparar = null)
+        Action<RepositorioDescartavel>? preparar = null, int paineis = 5) =>
+        ComCargaControlada((modelo, git, _) => testar(modelo, git), preparar, paineis);
+
+    static void ComCargaControlada(Func<JanelaCherryPickViewModel, GitComCargaControlada, IServiceProvider, Task> testar,
+        Action<RepositorioDescartavel>? preparar = null, int paineis = 5)
     {
         using var repo = RepositorioDescartavel.Criar();
         preparar?.Invoke(repo);
-        var nomes = Enumerable.Range(0, 5).Select(i => repo.ComoProjeto($"projeto-{i}") with
+        var nomes = Enumerable.Range(0, paineis).Select(i => repo.ComoProjeto($"projeto-{i}") with
         {
             Caminho = Path.Combine(repo.Raiz, $"painel-{i}"),
         }).ToArray();
@@ -175,7 +179,7 @@ public sealed partial class PainelDeHistoricoTests
             using var modelo = ActivatorUtilities.CreateInstance<JanelaCherryPickViewModel>(servicos, projetos,
                 new LeitorDeHistorico(git), new LeitorDeDetalhes(git), new SugestoesDeBranches(git));
             modelo.LadoALado = false;
-            try { await testar(modelo, git); }
+            try { await testar(modelo, git, servicos); }
             finally { git.LiberarTodos(); }
         });
     }
@@ -192,7 +196,14 @@ public sealed partial class PainelDeHistoricoTests
         public int Lidos => Volatile.Read(ref _lidos);
         public int Cancelados => Volatile.Read(ref _cancelados);
         public Task<string> ProximoAsync() => _iniciados.Reader.ReadAsync().AsTask().WaitAsync(PrazoDaCarga);
+        public string? ProjetoComMapaRetido { get; set; }
         public void Falhar(string projeto) => _portas[projeto].SetResult(false);
+        /// <summary>Libera só a leitura em curso: a próxima do mesmo projeto volta a esperar.</summary>
+        public void Liberar(string projeto)
+        {
+            _portas.TryRemove(projeto, out var porta).Should().BeTrue();
+            porta!.SetResult(true);
+        }
         public void LiberarTodos() => _liberar.TrySetResult();
 
         public Task<SaidaProcesso> ExecutarBrutoAsync(GitArgs args, CancellationToken cancelar = default) =>
@@ -217,6 +228,8 @@ public sealed partial class PainelDeHistoricoTests
                     throw;
                 }
             }
+            else if (args.Repositorio == ProjetoComMapaRetido && args.Argumentos.Contains("rev-list"))
+                await _liberar.Task.WaitAsync(cancelar);
             return await _git.ExecutarAsync(ArgumentosReais(args), cancelar);
         }
 

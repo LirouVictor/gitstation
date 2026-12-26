@@ -59,6 +59,11 @@ public sealed record GitArgs
 
     public GitArgs ComEntrada(byte[] entrada) => this with { Entrada = entrada };
 
+    internal Task? EntradaDepoisDe { get; private init; }
+
+    /// <summary>Abre o processo já, mas só entrega a entrada quando <paramref name="antes"/> terminar.</summary>
+    internal GitArgs ComEntradaDepoisDe(Task antes) => this with { Entrada = Entrada ?? [], EntradaDepoisDe = antes };
+
     public override string ToString() => "git " + string.Join(' ', Argumentos.Select(a => a.Contains(' ') ? $"\"{a}\"" : a));
 
     GitArgs Com(ImmutableArray<string> args) => this with { _args = args };

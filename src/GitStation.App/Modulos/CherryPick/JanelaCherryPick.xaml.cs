@@ -53,14 +53,20 @@ public partial class JanelaCherryPick : JanelaBase, IJanelaComParametro
             if (e.PropertyName == nameof(JanelaCherryPickViewModel.AbasVisiveis)) Abas.Visibility = _modelo.AbasVisiveis ? Visibility.Visible : Visibility.Collapsed;
             if (e.PropertyName is nameof(JanelaCherryPickViewModel.LadoALado) or nameof(JanelaCherryPickViewModel.Paineis))
                 AjustarLarguraDosPaineis();
+            if (e.PropertyName is nameof(JanelaCherryPickViewModel.LadoALado) or nameof(JanelaCherryPickViewModel.PainelAtual)) MontarPaineis();
             if (e.PropertyName is nameof(JanelaCherryPickViewModel.Escopo) or "") MarcarEscopo();
         };
         MarcarEscopo();
+        MontarPaineis();
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => CampoBusca.Focus()), Key.F, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(AoAlternarLayoutComando), Key.L, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => _ = AoCherryPickComando()), Key.Enter, ModifierKeys.Control));
         InputBindings.Add(new KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(() => _modelo.CarregarAsync().SemEsperar()), Key.F5, ModifierKeys.None));
-        Loaded += (_, _) => _modelo.CarregarAsync().SemEsperar();
+        Loaded += (_, _) =>
+        {
+            _modelo.CarregarAsync().SemEsperar();
+            MontarPaineis();
+        };
         Closed += (_, _) => _modelo.Dispose();
     }
 

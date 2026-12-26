@@ -29,7 +29,8 @@ public sealed class GitExecutor(IProcessoRunner runner, IAmbienteSsh ssh, string
         if (args.EditorDeCommit is { } editorDoCommit) ambiente["GIT_EDITOR"] = editorDoCommit;
 
         var comando = new ComandoProcesso(
-            executavel, ["-c", "color.ui=false", "-c", "core.quotepath=false", .. args.Argumentos], args.Repositorio, ambiente, args.Timeout ?? _timeoutPadrao, args.Entrada);
+            executavel, ["-c", "color.ui=false", "-c", "core.quotepath=false", .. args.Argumentos], args.Repositorio, ambiente, args.Timeout ?? _timeoutPadrao, args.Entrada,
+            args.EntradaDepoisDe);
         var detalhes = console is { RegistrarComandoGit: true } ? console : null;
         detalhes?.EscreverDetalheGit($"[{DetalhesDoGit.Contexto(args)}] > {DetalhesDoGit.Comando(args)}", TipoDeLinha.Comando);
         var resultado = await runner.ExecutarAsync(comando, cancelar);

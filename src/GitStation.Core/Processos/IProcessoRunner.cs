@@ -2,14 +2,18 @@ using System.Text;
 
 namespace GitStation.Core.Processos;
 
-/// <summary>O que executar. <c>Ambiente</c> com valor nulo remove a variável do processo filho.</summary>
+/// <summary>
+/// O que executar. <c>Ambiente</c> com valor nulo remove a variável do processo filho. Com <c>EntradaDepoisDe</c>, o processo já
+/// nasce, mas só recebe a entrada (e o fim dela) quando a tarefa termina; se ela falhar, o processo é encerrado.
+/// </summary>
 public sealed record ComandoProcesso(
     string Arquivo,
     IReadOnlyList<string> Argumentos,
     string? PastaDeTrabalho = null,
     IReadOnlyDictionary<string, string?>? Ambiente = null,
     TimeSpan? Timeout = null,
-    byte[]? Entrada = null);
+    byte[]? Entrada = null,
+    Task? EntradaDepoisDe = null);
 
 /// <summary>Saída em bytes (binários, codificações diferentes de UTF-8) com atalhos em texto.</summary>
 public sealed record SaidaProcesso(

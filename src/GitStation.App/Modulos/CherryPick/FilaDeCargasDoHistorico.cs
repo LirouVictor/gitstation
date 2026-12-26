@@ -1,11 +1,15 @@
+using System.ComponentModel;
+
 namespace GitStation.App.Modulos.CherryPick;
 
 // Usada pelo Dispatcher da janela: a aba ativa pode mudar enquanto os pedidos aguardam.
 sealed class FilaDeCargasDoHistorico(Func<PainelDeHistorico?> painelAtual)
 {
-    readonly int _limite = 2;
+    const int VagasAteOAtivoPublicar = 2;
+    readonly int _limite = 3;
     readonly List<Carga> _pendentes = [];
     readonly HashSet<PainelDeHistorico> _ativos = [];
+    readonly HashSet<PainelDeHistorico> _publicados = [];
     bool _despachando;
 
     sealed record Carga(PainelDeHistorico Painel, Func<bool, Task> Ler, bool Atualizar, TaskCompletionSource Fim);
@@ -39,16 +43,24 @@ sealed class FilaDeCargasDoHistorico(Func<PainelDeHistorico?> painelAtual)
         _pendentes.Clear();
     }
 
-    void Despachar()
+    // Vale a visão desta carga, não a que já estava na tela. Sem carga do painel ativo (terminou, falhou), nada a proteger.
+    int VagasPara(PainelDeHistorico? atual) =>
+        atual is not null && (_pendentes.Exists(carga => carga.Painel == atual) || (_ativos.Contains(atual) && !_publicados.Contains(atual)))
+            ? VagasAteOAtivoPublicar : _limite;
+
+    void Despachar(bool liberouVaga = false)
     {
         if (_despachando) return;
         _despachando = true;
         try
         {
-            while (_ativos.Count < _limite && _pendentes.Count > 0)
+            while (_pendentes.Count > 0)
             {
                 var atual = painelAtual();
                 var indice = _pendentes.FindIndex(carga => carga.Painel == atual && !_ativos.Contains(carga.Painel));
+                // A vaga que abre é da aba ativa, mesmo com outras três leituras em curso antes da troca de aba.
+                if (_ativos.Count >= VagasPara(atual) && !(liberouVaga && indice >= 0)) break;
+                liberouVaga = false;
                 if (indice < 0) indice = _pendentes.FindIndex(carga => !_ativos.Contains(carga.Painel));
                 if (indice < 0) break;
                 var carga = _pendentes[indice];
@@ -65,6 +77,7 @@ sealed class FilaDeCargasDoHistorico(Func<PainelDeHistorico?> painelAtual)
 
     async Task ExecutarAsync(Carga carga)
     {
+        carga.Painel.PropertyChanged += AoPublicar;
         try
         {
             await carga.Ler(carga.Atualizar);
@@ -76,8 +89,16 @@ sealed class FilaDeCargasDoHistorico(Func<PainelDeHistorico?> painelAtual)
         }
         finally
         {
+            carga.Painel.PropertyChanged -= AoPublicar;
             _ativos.Remove(carga.Painel);
-            Despachar();
+            _publicados.Remove(carga.Painel);
+            Despachar(liberouVaga: true);
         }
+    }
+
+    // O mapa de branches ainda ocupa a vaga depois da visão.
+    void AoPublicar(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PainelDeHistorico.Visao) && _publicados.Add((PainelDeHistorico)sender!)) Despachar();
     }
 }

@@ -119,16 +119,9 @@
     <ScrollViewer x:Name="AreaDosPaineis" Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Disabled" SizeChanged="AoRedimensionarPaineis">
     <ItemsControl x:Name="Paineis" ItemsSource="{Binding Paineis}">
-      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-      <ItemsControl.ItemContainerStyle>
-        <Style TargetType="ContentPresenter">
-          <Setter Property="Visibility" Value="Collapsed"/>
-          <Style.Triggers><DataTrigger Binding="{Binding Visivel}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-        </Style>
-      </ItemsControl.ItemContainerStyle>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate>
-          <Border Style="{StaticResource Cartao.Padrao}" Margin="0,0,8,0" Padding="8">
+      <ItemsControl.Resources>
+        <!-- Conteúdo do cartão de um projeto. A janela monta um por vez (JanelaCherryPick.Montagem.cs). -->
+        <DataTemplate x:Key="ConteudoDoPainel">
             <Grid>
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -308,6 +301,7 @@
                 </GridSplitter.Template>
               </GridSplitter>
               <c:GradePadrao x:Name="GradeArquivos" Grid.Row="3" ItemsSource="{Binding ArquivosDoCommit}" MouseDoubleClick="AoDuploCliqueArquivo" KeyDown="AoTeclaNoArquivo"
+                             Visibility="{Binding ArquivosMontados, Converter={x:Static c:Conversores.VisivelSe}}"
                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                              TituloVazio="{loc:Texto NenhumArquivo}" DescricaoVazia="{loc:Texto ArquivosAlteradosCommitDica}">
                 <c:GradePadrao.Columns>
@@ -328,6 +322,30 @@
                 </c:GradePadrao.Columns>
               </c:GradePadrao>
             </Grid>
+        </DataTemplate>
+      </ItemsControl.Resources>
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemContainerStyle>
+        <Style TargetType="ContentPresenter">
+          <Setter Property="Visibility" Value="Collapsed"/>
+          <Style.Triggers><DataTrigger Binding="{Binding Visivel}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+        </Style>
+      </ItemsControl.ItemContainerStyle>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Border Style="{StaticResource Cartao.Padrao}" Margin="0,0,8,0" Padding="8">
+            <ContentPresenter Content="{Binding}">
+              <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><Border/></DataTemplate></Setter.Value></Setter>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ConteudoMontado}" Value="True">
+                      <Setter Property="ContentTemplate" Value="{StaticResource ConteudoDoPainel}"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ContentPresenter.Style>
+            </ContentPresenter>
           </Border>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

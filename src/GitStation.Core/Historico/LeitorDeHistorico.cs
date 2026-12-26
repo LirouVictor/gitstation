@@ -8,20 +8,15 @@ public sealed partial class LeitorDeHistorico(IGit git)
 
     /// <param name="escopo">Vazio é todas as branches; senão, um ref (branch, origin/branch ou tag).</param>
     public Task<Resultado<IReadOnlyList<CommitLinha>>> LerAsync(string repo, string escopo = "", bool merges = true, CancellationToken cancelar = default) =>
-        LerAsync(repo, escopo, merges, null, cancelar);
+        LerAsync(repo, escopo, merges, null, null, cancelar);
 
-    public Task<Resultado<IReadOnlyList<CommitLinha>>> LerPrimeirosAsync(string repo, string escopo, bool merges, int limite, CancellationToken cancelar = default)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limite);
-        return LerAsync(repo, escopo, merges, limite, cancelar);
-    }
-
-    async Task<Resultado<IReadOnlyList<CommitLinha>>> LerAsync(string repo, string escopo, bool merges, int? limite, CancellationToken cancelar)
+    async Task<Resultado<IReadOnlyList<CommitLinha>>> LerAsync(string repo, string escopo, bool merges, int? limite, Task? foto,
+        CancellationToken cancelar)
     {
         var todas = string.IsNullOrWhiteSpace(escopo);
         var args = Ordenar(Git.Em(repo).Comando("log"), todas, merges);
         if (limite is int maximo) args = args.Opcao("--max-count", maximo.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        return await LerLinhasAsync(SelecionarEscopo(args.Opcao(FormatoDaLinha), escopo, todas), cancelar);
+        return await LerLinhasAsync(SelecionarEscopo(args.Opcao(FormatoDaLinha), escopo, todas, foto), cancelar);
     }
 
     static GitArgs Ordenar(GitArgs args, bool todas, bool merges)
@@ -30,8 +25,12 @@ public sealed partial class LeitorDeHistorico(IGit git)
         return merges ? args : args.Opcao("--no-merges");
     }
 
-    static GitArgs SelecionarEscopo(GitArgs args, string escopo, bool todas) =>
-        todas ? args.Opcao("--all") : args.Opcao("--end-of-options").Argumento(escopo.Trim()).Opcao("--");
+    static GitArgs SelecionarEscopo(GitArgs args, string escopo, bool todas, Task? foto)
+    {
+        // O Git trata os argumentos em ordem: com --stdin antes do escopo, ele só resolve refs e decorações no fim da entrada.
+        if (foto is not null) args = args.Opcao("--stdin").ComEntradaDepoisDe(foto);
+        return todas ? args.Opcao("--all") : args.Opcao("--end-of-options").Argumento(escopo.Trim()).Opcao("--");
+    }
 
     async Task<Resultado<IReadOnlyList<CommitLinha>>> LerLinhasAsync(GitArgs args, CancellationToken cancelar)
     {

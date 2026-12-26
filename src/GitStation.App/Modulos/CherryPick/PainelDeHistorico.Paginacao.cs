@@ -19,19 +19,11 @@ public sealed partial class PainelDeHistorico
         var continuacao = expandir ? _continuacao : null;
         var historicoAnterior = _historico;
         // As páginas já lidas são imutáveis. A conferência imediatamente anterior à publicação libera seu uso.
-        var revisao = continuacao?.TemPaginaNoBuffer(LimiteInicial) == true
-            ? Resultado.Ok(continuacao.Revisao)
-            : await Task.Run(() => leitor.FotografarAsync(Projeto.Caminho, escopo, merges, cancelar), cancelar);
+        var revisao = continuacao?.TemPaginaNoBuffer(LimiteInicial) == true ? continuacao.Revisao : null;
         var erro = Textos.Ler("HistoricoRevisaoMudou");
         for (var tentativa = 0; tentativa < 2 && leitura == _leitura; tentativa++)
         {
-            if (!revisao.EhOk)
-            {
-                erro = revisao.Erro.Causa;
-                break;
-            }
-
-            var atual = await Task.Run(() => PrepararPaginaAsync(leitura, revisao.Valor, anteriores, continuacao, expandir, cancelar), cancelar);
+            var atual = await Task.Run(() => PrepararPaginaAsync(leitura, revisao, escopo, merges, anteriores, continuacao, expandir, cancelar), cancelar);
             if (leitura != _leitura) return;
             if (!atual.EhOk)
             {
@@ -42,13 +34,19 @@ public sealed partial class PainelDeHistorico
             _historico = atual.Valor;
             await SolicitarFiltroAsync();
             if (leitura != _leitura || _historico?.Pagina is null) return;
-            revisao = atual.Valor.Pagina!.RevisaoAtual ?? revisao;
             _historico = historicoAnterior;
+            var publicacao = atual.Valor.Pagina!;
+            if (publicacao.RevisaoAtual is { EhOk: false } falha)
+            {
+                erro = falha.Erro.Causa;
+                break;
+            }
+            revisao = publicacao.RevisaoAtual?.Valor ?? publicacao.Pagina.Revisao;
             continuacao = null;
         }
 
         if (leitura == _leitura)
-            await MostrarFalhaAsync(leitura, escopo, expandir, revisao.EhOk ? erro : revisao.Erro.Causa, cancelar);
+            await MostrarFalhaAsync(leitura, escopo, expandir, erro, cancelar);
     }
 
     async Task<bool> ConfirmarPaginaAsync(HistoricoLido historico, CancellationToken cancelar)
@@ -70,10 +68,12 @@ public sealed partial class PainelDeHistorico
         return true;
     }
 
-    async Task<Resultado<HistoricoLido>> PrepararPaginaAsync(int leitura, RevisaoDoHistorico revisao,
-        IReadOnlyList<CommitLinha> anteriores, ContinuacaoDoHistorico? continuacao, bool expandir, CancellationToken cancelar)
+    async Task<Resultado<HistoricoLido>> PrepararPaginaAsync(int leitura, RevisaoDoHistorico? revisao, string escopo,
+        bool merges, IReadOnlyList<CommitLinha> anteriores, ContinuacaoDoHistorico? continuacao, bool expandir, CancellationToken cancelar)
     {
-        var lida = await leitor.LerPaginaAsync(revisao, LimiteInicial, anteriores, continuacao, cancelar);
+        var lida = await (revisao is null
+            ? leitor.FotografarELerPaginaAsync(Projeto.Caminho, escopo, merges, LimiteInicial, anteriores, continuacao, cancelar)
+            : leitor.LerPaginaAsync(revisao, LimiteInicial, anteriores, continuacao, cancelar));
         return lida.Mapear(pagina =>
         {
             List<CommitLinha> commits = pagina.Reiniciou ? [.. pagina.Commits] : [.. anteriores, .. pagina.Commits];

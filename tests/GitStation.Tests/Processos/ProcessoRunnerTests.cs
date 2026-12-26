@@ -75,6 +75,60 @@ public class ProcessoRunnerTests
         }
     }
 
+    [Fact]
+    public async Task Entrada_adiada_so_chega_quando_a_tarefa_termina()
+    {
+        var antes = new TaskCompletionSource();
+        var execucao = _runner.ExecutarAsync(Cmd("findstr x", entrada: "x1\n"u8.ToArray()) with { EntradaDepoisDe = antes.Task });
+        await Task.Delay(500);
+        execucao.IsCompleted.Should().BeFalse();
+
+        antes.SetResult();
+
+        var saida = await execucao.WaitAsync(TimeSpan.FromSeconds(10));
+        saida.Sucesso.Should().BeTrue();
+        saida.Texto.Trim().Should().Be("x1");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Cancelamento_ou_timeout_encerra_quem_ainda_espera_a_entrada(bool cancelar)
+    {
+        using var cts = new CancellationTokenSource();
+        var comando = Cmd("findstr x", cancelar ? null : TimeSpan.FromMilliseconds(300), entrada: []) with { EntradaDepoisDe = new TaskCompletionSource().Task };
+        var execucao = _runner.ExecutarAsync(comando, cts.Token);
+        if (cancelar) await cts.CancelAsync();
+
+        var saida = await execucao.WaitAsync(TimeSpan.FromSeconds(10));
+
+        (saida.Cancelado, saida.Expirou, saida.Sucesso).Should().Be((cancelar, !cancelar, false));
+    }
+
+    [Fact]
+    public async Task Falha_da_tarefa_esperada_encerra_o_processo_e_chega_a_quem_chamou()
+    {
+        var pasta = Directory.CreateTempSubdirectory("gitstation-entrada-adiada-").FullName;
+        try
+        {
+            var antes = new TaskCompletionSource();
+            var comando = new ComandoProcesso("cmd.exe", ["/c", "ping -n 30 127.0.0.1 >nul"], pasta, Entrada: [], EntradaDepoisDe: antes.Task);
+            var execucao = _runner.ExecutarAsync(comando);
+            await Task.Delay(500);
+            EmUso(pasta).Should().BeTrue();
+
+            antes.SetException(new InvalidOperationException("foto falhou"));
+
+            await execucao.Invoking(e => e.WaitAsync(TimeSpan.FromSeconds(10))).Should().ThrowAsync<InvalidOperationException>().WithMessage("foto falhou");
+            for (var i = 0; i < 40 && EmUso(pasta); i++) await Task.Delay(50);
+            EmUso(pasta).Should().BeFalse();
+        }
+        finally
+        {
+            Directory.Delete(pasta, recursive: true);
+        }
+    }
+
     // Renomear a pasta falha enquanto algum processo a tem como pasta de trabalho.
     static bool EmUso(string pasta)
     {

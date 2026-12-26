@@ -20,7 +20,7 @@ public sealed class ProcessoRunner : IProcessoRunner
 
         var saida = LerTudoAsync(processo.StandardOutput.BaseStream);
         var erro = LerTudoAsync(processo.StandardError.BaseStream);
-        await EscreverEntradaAsync(processo, comando.Entrada);
+        if (comando.EntradaDepoisDe is null) await EscreverEntradaAsync(processo, comando.Entrada);
 
         using var limite = new CancellationTokenSource();
         if (comando.Timeout is { } t) limite.CancelAfter(t);
@@ -30,12 +30,22 @@ public sealed class ProcessoRunner : IProcessoRunner
         using var aoCancelar = cancelar.Register(() => Encerrar(processo, esperar: true));
         try
         {
+            if (comando.EntradaDepoisDe is { } antes)
+            {
+                await antes.WaitAsync(junto.Token);
+                await EscreverEntradaAsync(processo, comando.Entrada);
+            }
             await processo.WaitForExitAsync(junto.Token);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (junto.IsCancellationRequested)
         {
             Encerrar(processo);
             await processo.WaitForExitAsync(CancellationToken.None);
+        }
+        catch
+        {
+            Encerrar(processo, esperar: true);
+            throw;
         }
 
         var cancelado = cancelar.IsCancellationRequested;
