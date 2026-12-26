@@ -29,7 +29,10 @@ public sealed class PosicaoDeJanelasTests
             WpfDeTeste.Executar(() =>
             {
                 var foraDaTela = JanelasForaDaTela.LigadoNaThread;
+                // O gancho e a variável, cada um sozinho, fazem o LembrarJanela não restaurar. As janelas deste teste nunca são mostradas.
+                var pedido = Environment.GetEnvironmentVariable(JanelasForaDaTela.Variavel);
                 JanelasForaDaTela.Desligar();
+                Environment.SetEnvironmentVariable(JanelasForaDaTela.Variavel, null);
                 var dona = new Window();
                 var diff = new JanelaDiff.Fabrica(servico, preferencias).Criar("repo-de-teste");
                 try
@@ -39,7 +42,13 @@ public sealed class PosicaoDeJanelasTests
                     diff.WindowState.Should().Be(WindowState.Maximized);
                     diff.WindowStartupLocation.Should().Be(WindowStartupLocation.Manual);
                 }
-                finally { diff.Close(); dona.Close(); if (foraDaTela) JanelasForaDaTela.Ligar(); }
+                finally
+                {
+                    diff.Close();
+                    dona.Close();
+                    Environment.SetEnvironmentVariable(JanelasForaDaTela.Variavel, pedido);
+                    if (foraDaTela) JanelasForaDaTela.Ligar();
+                }
             });
         }
         finally { if (System.IO.Directory.Exists(pasta)) System.IO.Directory.Delete(pasta, recursive: true); }
